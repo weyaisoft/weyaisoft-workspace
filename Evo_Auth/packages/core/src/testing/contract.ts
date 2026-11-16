@@ -4455,53 +4455,53 @@ export function runStorageContract(
         const adapter = createAdapter({});
         const ada = await passwordUser(adapter, "ada@example.com");
         const bob = await passwordUser(adapter, "bob@example.com");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "a first name, never reverified");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "set", username: "ada" }, "a first name, never reverified");
         sameUsername(await usernameOf(adapter, ada.userId), "ada", "the stored name");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "unchanged", username: "ada" }, "the name already held, never reverified");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "unchanged", username: "ada" }, "the name already held, never reverified");
         const eventsBefore = (await eventsOf(adapter, bob.userId)).length;
-        sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "taken" }, "another user's name");
+        sameUsername(await adapter.changeUsername({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "taken" }, "another user's name");
         sameUsername([await usernameOf(adapter, bob.userId), (await eventsOf(adapter, bob.userId)).length], [undefined, eventsBefore], "nothing written for the taken name");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.l", CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a change, never reverified");
-        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a removal, never reverified");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada.l"), { outcome: "reverification_required" }, "a change, never reverified");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, null), { outcome: "reverification_required" }, "a removal, never reverified");
         sameUsername(await usernameOf(adapter, ada.userId), "ada", "the name after the refusals");
         await reverified(adapter, ada.sessionId);
         const stamp = await verifiedAt(adapter, ada.sessionId);
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.l", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.l" }, "a change after a reverification");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada.l"), { outcome: "changed", username: "ada.l" }, "a change after a reverification");
         sameUsername([typeof stamp, await verifiedAt(adapter, ada.sessionId)], ["number", undefined], "the change uses the reverification up");
         // The old name is free the moment the change commits, and a first name leaves the reverification as it was.
         await reverified(adapter, bob.sessionId);
         const bobStamp = await verifiedAt(adapter, bob.sessionId);
-        sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "the old name taken by another user at once");
+        sameUsername(await adapter.changeUsername({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "set", username: "ada" }, "the old name taken by another user at once");
         sameUsername(await verifiedAt(adapter, bob.sessionId), bobStamp, "a first name leaves the reverification as it was");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.lovelace", CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a second change straight after the first");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada.lovelace"), { outcome: "reverification_required" }, "a second change straight after the first");
         await reverified(adapter, ada.sessionId);
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.lovelace", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.lovelace" }, "a second change after a new reverification");
-        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a removal straight after a change");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada.lovelace"), { outcome: "changed", username: "ada.lovelace" }, "a second change after a new reverification");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, null), { outcome: "reverification_required" }, "a removal straight after a change");
         await reverified(adapter, ada.sessionId);
-        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "removed", username: null }, "a removal");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, null), { outcome: "removed", username: null }, "a removal");
         sameUsername(await verifiedAt(adapter, ada.sessionId), undefined, "the removal uses the reverification up");
         sameUsername(await usernameOf(adapter, ada.userId), undefined, "no name after the removal");
-        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "unchanged", username: null }, "a removal with no name");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, null), { outcome: "unchanged", username: null }, "a removal with no name");
         adapter.clock.advance((CHANGE_WINDOW_SECONDS + 1) * 1000);
-        sameUsername(await adapter.changeUsername(bob.sessionId, "bob", CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a change once the window has passed");
+        sameUsername(await adapter.changeUsername({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "bob"), { outcome: "reverification_required" }, "a change once the window has passed");
         const events = await eventsOf(adapter, ada.userId);
         sameUsername(events.filter((type) => type === "username_changed").length, 4, "username_changed for the set, the two changes and the removal, none for the no-ops");
         const rowsOfEvents = (await rows(adapter, "authEvents")).filter((event) => event.type === "username_changed");
         scanFor(JSON.stringify(rowsOfEvents), ["ada.lovelace", "ada.l\"", "\"ada\""], "a username_changed event");
         await adapter.revokeSession(ada.sessionId, "self");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "not_live" }, "an ended session");
-        for (const bad of ["Ada", "ab", "ada@x", "12345"]) await refused(adapter.changeUsername(bob.sessionId, bad, CHANGE_WINDOW_SECONDS), "a name not in its stored form");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "not_live" }, "an ended session");
+        for (const bad of ["Ada", "ab", "ada@x", "12345"]) await refused(adapter.changeUsername({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, bad), "a name not in its stored form");
       },
     );
 
     contractCase("TST-0211: a user with no email account cannot set a name and can remove one they hold, after a reverification", USERNAME_FLOWS, async () => {
       const adapter = createAdapter({});
       const github = await signIn(adapter);
-      sameUsername(await adapter.changeUsername(github.sessionId, "octo", CHANGE_WINDOW_SECONDS), { outcome: "no_email_account" }, "a set with no email account");
+      sameUsername(await adapter.changeUsername({ sessionId: github.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "octo"), { outcome: "no_email_account" }, "a set with no email account");
       await holdsName(adapter, github.userId, "octo");
-      sameUsername(await adapter.changeUsername(github.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a removal, never reverified");
+      sameUsername(await adapter.changeUsername({ sessionId: github.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, null), { outcome: "reverification_required" }, "a removal, never reverified");
       await reverified(adapter, github.sessionId);
-      sameUsername(await adapter.changeUsername(github.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "removed", username: null }, "the held name released");
+      sameUsername(await adapter.changeUsername({ sessionId: github.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, null), { outcome: "removed", username: null }, "the held name released");
       sameUsername(await usernameOf(adapter, github.userId), undefined, "no name");
     });
 
@@ -4509,7 +4509,7 @@ export function runStorageContract(
       const adapter = createAdapter({});
       const ada = await passwordUser(adapter, "ada@example.com");
       const bob = await passwordUser(adapter, "bob@example.com");
-      const both = await Promise.all([adapter.changeUsername(ada.sessionId, "lovelace", CHANGE_WINDOW_SECONDS), adapter.changeUsername(bob.sessionId, "lovelace", CHANGE_WINDOW_SECONDS)]);
+      const both = await Promise.all([adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "lovelace"), adapter.changeUsername({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "lovelace")]);
       sameUsername(both.map((outcome) => outcome.outcome).sort(), ["set", "taken"], "one set and one taken");
       const holders = await adapter.transact((tx) => tx.query("users", "by_username", { eq: ["lovelace"] }));
       sameUsername(holders.length, 1, "one holder");
@@ -4523,12 +4523,12 @@ export function runStorageContract(
         const adapter = createAdapter({});
         const ada = await passwordUser(adapter, "ada@example.com");
         const bob = await passwordUser(adapter, "bob@example.com");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "the name set");
+        sameUsername(await adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "set", username: "ada" }, "the name set");
         sameUsername(await adapter.deleteUserStart(ada.userId), { outcome: "started" }, "deletion started");
         const marked = await adapter.transact((tx) => tx.get("users", ada.userId));
         sameUsername([typeof marked?.deletedAt, marked?.username], ["number", undefined], "deletedAt set and the name cleared in one write");
         sameUsername(await adapter.readUsernameSignIn("ada"), { outcome: "none" }, "the name signs nothing in");
-        sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "another user takes it at once");
+        sameUsername(await adapter.changeUsername({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "ada"), { outcome: "set", username: "ada" }, "another user takes it at once");
         for (let run = 0; run < 10 && (await adapter.cleanupBatch(ada.userId)).outcome !== "done"; run += 1);
         const anonymised = await adapter.transact((tx) => tx.get("users", ada.userId));
         sameUsername([anonymised?.displayName, anonymised?.username], ["", undefined], "the anonymised row has no name");
@@ -4622,7 +4622,7 @@ export function runStorageContract(
       const adapter = createAdapter({});
       const ada = await passwordUser(adapter, "ada@example.com");
       const bob = await signUpNamed(adapter, "bob@example.com", "wanted");
-      const [changed, completed] = await Promise.all([adapter.changeUsername(ada.sessionId, "wanted", CHANGE_WINDOW_SECONDS), completeNamed(adapter, bob, true)]);
+      const [changed, completed] = await Promise.all([adapter.changeUsername({ sessionId: ada.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, "wanted"), completeNamed(adapter, bob, true)]);
       check(completed.outcome === "signed_in", "the completion signs up either way");
       const told = [changed.outcome === "taken", "usernameTaken" in completed && completed.usernameTaken === true];
       sameUsername(told.filter(Boolean).length, 1, "exactly one loser");
@@ -4639,6 +4639,129 @@ export function runStorageContract(
       check(taken.outcome === "second_factor", `expected second_factor, got ${taken.outcome}`);
       sameUsername(["usernameTaken" in taken ? taken.usernameTaken : undefined, await usernameOf(adapter, taken.pending.userId)], [true, undefined], "a taken name told in the step answer");
       sameUsername((await rows(adapter, "emailChallenges")).length, 0, "both challenges used up");
+    });
+
+    // ---- usernames for admins, apps and the hub (TST-0220, TST-0221, ARC-0135, ARC-0139, ARC-0140; review 18 sections 5
+    // and 6, section 12 point 9) ----
+
+    const ADMIN_USERNAME_FLOWS: readonly OperationName[] = [...USERNAME_FLOWS, "banUser", "deleteUserStart", "adminGetUser", "adminListUsers"];
+    /** The username_changed rows about a user, as type and actor only. */
+    const nameEvents = async (adapter: StorageContractAdapter, userId: string) =>
+      (await rows(adapter, "authEvents"))
+        .filter((event) => event.type === "username_changed" && event.userId === userId)
+        .map((event) => (event.actorUserId === undefined ? "username_changed" : `username_changed by ${event.actorUserId}`));
+
+    contractCase(
+      "TST-0220: changeUsername by user id: the app sets and changes with no reverification and no actor, an admin's clear names the admin and touches no session, and taken, no_email_account, not_found and unchanged write nothing",
+      ADMIN_USERNAME_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com");
+        const bob = await passwordUser(adapter, "bob@example.com");
+        const admin = await signIn(adapter);
+        const app = (userId: string) => ({ userId, actorUserId: null });
+        sameUsername(await adapter.changeUsername(app(ada.userId), "ada"), { outcome: "set", username: "ada" }, "the app's first name");
+        sameUsername(await adapter.changeUsername(app(ada.userId), "ada"), { outcome: "unchanged", username: "ada" }, "the app's set to the name held");
+        sameUsername(await adapter.changeUsername(app(ada.userId), "ada.l"), { outcome: "changed", username: "ada.l" }, "the app's change, never reverified");
+        sameUsername(await adapter.changeUsername(app(bob.userId), "ada.l"), { outcome: "taken" }, "the app's set to another user's name");
+        sameUsername([await usernameOf(adapter, bob.userId), await nameEvents(adapter, bob.userId)], [undefined, []], "nothing written for the taken name");
+        sameUsername(await adapter.changeUsername(app(admin.userId), "octo"), { outcome: "no_email_account" }, "the app's set for a user with no email account");
+        sameUsername(await nameEvents(adapter, ada.userId), ["username_changed", "username_changed"], "the set and the change, with no actor");
+
+        await reverified(adapter, ada.sessionId);
+        const stamp = await verifiedAt(adapter, ada.sessionId);
+        const clear = { userId: ada.userId, actorUserId: admin.userId };
+        sameUsername(await adapter.changeUsername(clear, null), { outcome: "removed", username: null }, "the admin's clear");
+        sameUsername([await usernameOf(adapter, ada.userId), await verifiedAt(adapter, ada.sessionId)], [undefined, stamp], "the name cleared and the user's session untouched");
+        sameUsername((await nameEvents(adapter, ada.userId)).at(-1), `username_changed by ${admin.userId}`, "the clear names the admin");
+        sameUsername(await adapter.changeUsername(clear, null), { outcome: "unchanged", username: null }, "a clear with no name held");
+        sameUsername((await nameEvents(adapter, ada.userId)).length, 3, "no event for the clear that changed nothing");
+        sameUsername(await adapter.changeUsername(app(bob.userId), "ada.l"), { outcome: "set", username: "ada.l" }, "the cleared name taken at once");
+
+        // A banned user's name is cleared like any other; a deleted or missing user is not found.
+        await adapter.banUser(bob.userId);
+        sameUsername(await adapter.changeUsername({ userId: bob.userId, actorUserId: admin.userId }, null), { outcome: "removed", username: null }, "a banned user's clear");
+        await adapter.deleteUserStart(bob.userId);
+        sameUsername(await adapter.changeUsername(app(bob.userId), "bob"), { outcome: "not_found" }, "a deleted user");
+        sameUsername(await adapter.changeUsername(app("users:missing"), "bob"), { outcome: "not_found" }, "a missing user");
+        for (const bad of [{ userId: "", actorUserId: null }, { userId: ada.userId }, { userId: ada.userId, actorUserId: "" }, { sessionId: ada.sessionId, userId: ada.userId }]) {
+          await refused(adapter.changeUsername(bad as never, "ada"), "a changer of neither shape");
+        }
+      },
+    );
+
+    contractCase("TST-0220: the admin's user read and list carry the username, or null", ADMIN_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const bob = await passwordUser(adapter, "bob@example.com");
+      await holdsName(adapter, ada.userId, "ada");
+      sameUsername([(await adapter.adminGetUser(ada.userId))?.user.username, (await adapter.adminGetUser(bob.userId))?.user.username], ["ada", null], "the user read");
+      const listed = await adapter.adminListUsers({ search: null, banned: false, cursor: null });
+      check(listed.outcome === "page", `the list: expected page, got ${listed.outcome}`);
+      sameUsername(
+        listed.users.map((entry) => [entry.id, entry.username]),
+        [
+          [ada.userId, "ada"],
+          [bob.userId, null],
+        ],
+        "the list's entries",
+      );
+    });
+
+    contractCase(
+      "TST-0220: the admin search by username finds a prefix in any letter case through by_username, keeps to the banned filter, and pages with its own cursor",
+      ADMIN_USERNAME_FLOWS,
+      async () => {
+        const adapter = createAdapter({});
+        const now = adapter.clock.now();
+        const named = (username?: string) => ({
+          displayName: username ?? "unnamed",
+          avatarUrl: null,
+          createdAt: now,
+          updatedAt: now,
+          publicMetadata: {},
+          privateMetadata: {},
+          ...(username === undefined ? {} : { username }),
+        });
+        // 101 names under "page.", one page and one more; a user beside the range, and one with no name.
+        const ids = await adapter.transact(async (tx) => {
+          const made: string[] = [];
+          for (let i = 0; i <= 100; i += 1) made.push(await tx.insert("users", named(`page.${String(i).padStart(3, "0")}`)));
+          await tx.insert("users", named("pagez"));
+          await tx.insert("users", named());
+          return made;
+        });
+        const search = (text: string, cursor: string | null = null, banned = false) => adapter.adminListUsers({ search: { by: "username", text }, banned, cursor });
+        const names = (outcome: Awaited<ReturnType<typeof search>>) => (outcome.outcome === "search" ? outcome.users.map((entry) => entry.username) : outcome.outcome);
+
+        const first = await search("PAGE.");
+        check(first.outcome === "search" && first.nextCursor !== null, "a full first page with a next cursor");
+        sameUsername(names(first), ids.slice(0, 100).map((_, i) => `page.${String(i).padStart(3, "0")}`), "the first page, in name order, found with capitals");
+        const second = await search("PAGE.", first.nextCursor);
+        sameUsername([names(second), second.outcome === "search" ? second.nextCursor : "none"], [["page.100"], null], "the last page");
+        sameUsername(names(await search("page.05")), ["page.050", "page.051", "page.052", "page.053", "page.054", "page.055", "page.056", "page.057", "page.058", "page.059"], "a longer prefix");
+        sameUsername(names(await search("nobody")), [], "no match");
+
+        await adapter.banUser(ids[7] as string);
+        sameUsername(names(await search("page.", null, true)), ["page.007"], "the banned filter");
+
+        // A cursor of another search, a made-up one and one whose user has since left the range are refused.
+        sameUsername(names(await search("page.", "accounts.AAAA")), "invalid_cursor", "another search's cursor");
+        sameUsername(names(await search("page.", "usernames.bm9ib2R5")), "invalid_cursor", "a cursor naming no user");
+        await adapter.transact((tx) => tx.patch("users", ids[99] as string, { username: "moved.away" }));
+        sameUsername(names(await search("page.", first.nextCursor)), "invalid_cursor", "a cursor whose user has a name outside the range");
+      },
+    );
+
+    contractCase("TST-0221: a redeemed code carries the account's login, and the user's username beside it once one is held", REDEEM_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      const signed = await signIn(adapter, who);
+      const before = await adapter.redeemAuthCode((await issued(adapter, signed)).grant.codeHash);
+      sameUsername(before.outcome === "redeemed" ? [before.user.login, "username" in before.user] : before.outcome, [who.login, false], "the account's login and no username with no name held");
+      await holdsName(adapter, signed.userId, "octo.cat");
+      const after = await adapter.redeemAuthCode((await issued(adapter, signed)).grant.codeHash);
+      sameUsername(after.outcome === "redeemed" ? [after.user.login, after.user.username] : after.outcome, [who.login, "octo.cat"], "the login and the username once one is held");
     });
 
     // ---- passkey sign-up (TST-0200, ARC-0126; review 17 section 3 and section 12 points 1, 2, 3, 7, 11, 12, 13 and 18) ----

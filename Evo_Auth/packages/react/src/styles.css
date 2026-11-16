@@ -1673,6 +1673,25 @@
   width: 56px;
 }
 
+/* With usernames on, the Username column sits between User and Providers (review 18 section 16, S2). Its room comes
+   mostly from Email, so User still fits a name beside the Admin and You badges and Providers two chips; Created and
+   Status keep their widths. */
+:where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="user"]) {
+  width: 28%;
+}
+
+:where(.evo-admin-table col[data-evo-col="username"]) {
+  width: 16%;
+}
+
+:where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="providers"]) {
+  width: 17%;
+}
+
+:where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="email"]) {
+  width: 13%;
+}
+
 :where(.evo-admin-table th) {
   height: 40px;
   padding: 0 var(--evo-space-4);
@@ -2367,6 +2386,11 @@
 
 :where(.evo-admin-details > dt:last-of-type, .evo-admin-details > dd:last-of-type) {
   border-block-end: 0;
+}
+
+/* The Username row's Clear sits at the row's end, compact, as the other rows' controls do. */
+:where(.evo-admin-details > dd[data-evo-username-row] > .evo-admin-button) {
+  margin-inline-start: auto;
 }
 
 :where(.evo-admin-metadata) {

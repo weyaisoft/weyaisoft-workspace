@@ -35,6 +35,7 @@ const USER = {
   publicMetadata: { plan: "pro" },
   privateMetadata: { note: "server only" },
   email: "ada@example.com",
+  username: "ada.l",
 };
 
 const EVENT_BODY = JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: USER } });
@@ -98,6 +99,14 @@ describe("verifyWebhook accepts", () => {
     expect(await verifyWebhook(input(delivery(created)))).toEqual({ type: "user.created", timestamp: NOW, data: { user } });
     const deleted = JSON.stringify({ type: "user.deleted", timestamp: NOW, data: { id: "users:1" } });
     expect(await verifyWebhook(input(delivery(deleted)))).toEqual({ type: "user.deleted", timestamp: NOW, data: { id: "users:1" } });
+  });
+
+  it("TST-0221: a user without a username member, as a delivery signed before usernames, reading it as null; and null as sent", async () => {
+    const { username: _dropped, ...older } = USER;
+    const before = JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: older } });
+    expect(await verifyWebhook(input(delivery(before)))).toEqual({ type: "user.updated", timestamp: NOW, data: { user: { ...older, username: null } } });
+    const none = JSON.stringify({ type: "user.created", timestamp: NOW, data: { user: { ...USER, username: null } } });
+    expect(await verifyWebhook(input(delivery(none)))).toEqual({ type: "user.created", timestamp: NOW, data: { user: { ...USER, username: null } } });
   });
 
   it("the six organisation event types, returning their payloads and leaving out private metadata", async () => {
@@ -302,6 +311,7 @@ describe("verifyWebhook refuses", () => {
       JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: { ...USER, publicMetadata: [] } } }),
       JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: { ...USER, email: undefined } } }),
       JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: { ...USER, bannedAt: "yesterday" } } }),
+      JSON.stringify({ type: "user.updated", timestamp: NOW, data: { user: { ...USER, username: 7 } } }),
       JSON.stringify({ type: "user.deleted", timestamp: NOW, data: { id: "" } }),
     ];
     for (const body of bodies) expect(await code(input(delivery(body)))).toBe("invalid_body");

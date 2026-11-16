@@ -111,6 +111,7 @@ export interface ListEntry {
   readonly providers: readonly string[];
   readonly isAdmin: boolean;
   readonly email?: string | null;
+  readonly username?: string | null;
 }
 
 export const entry = (id: string, displayName: string, over: Partial<ListEntry> = {}): ListEntry => ({

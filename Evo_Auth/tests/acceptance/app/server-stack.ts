@@ -185,8 +185,14 @@ export interface ServerStack {
    */
   requireSecondFactor(required: boolean): Promise<void>;
   /**
+   * Test-only: lists these user ids in admins.userIds in the copy's shared config module and restarts the app's
+   * evo-auth-server on it (the app's dev server reloads the module itself), as an operator would; an empty list puts the
+   * example's empty list back. The two-step setting requireSecondFactor last set is kept.
+   */
+  listAdmins(userIds: readonly string[]): Promise<void>;
+  /**
    * Removes a user's second factor with the server's own command, evo-auth-server users second-factor remove, run in
-   * the copy's folder as an operator would; the example has no admin page. Rejects with the command's output, scrubbed.
+   * the copy's folder as an operator would. Rejects with the command's output, scrubbed.
    */
   removeSecondFactor(userId: string): Promise<string>;
   /**
@@ -406,6 +412,15 @@ export async function startServerStack(): Promise<ServerStack> {
       return Math.round((Date.now() - began) / 100) / 10;
     }
 
+    // What listAdmins and requireSecondFactor have set in the copy's config module, each kept when the other changes.
+    let admins: readonly string[] = [];
+    let required = false;
+    const rewrite = async (): Promise<void> => {
+      const example = readFileSync(join(SERVER_EXAMPLE_DIR, CONFIG_FILE), "utf8");
+      writeFileSync(join(variables.copy, CONFIG_FILE), rewrittenConfig(example, admins, required));
+      await restart();
+    };
+
     return {
       origin: SERVER_APP_ORIGIN,
       github,
@@ -413,10 +428,13 @@ export async function startServerStack(): Promise<ServerStack> {
       timings,
       bindCheck,
       serverOutput: () => parts.map((part) => `--- ${part.name}\n${scrub(part.server?.output() ?? "(not running)")}`).join("\n"),
-      async requireSecondFactor(required) {
-        const example = readFileSync(join(SERVER_EXAMPLE_DIR, CONFIG_FILE), "utf8");
-        writeFileSync(join(variables.copy, CONFIG_FILE), rewrittenConfig(example, [], required));
-        await restart();
+      async requireSecondFactor(value) {
+        required = value;
+        await rewrite();
+      },
+      async listAdmins(userIds) {
+        admins = [...userIds];
+        await rewrite();
       },
       removeSecondFactor(userId) {
         return new Promise((resolve, reject) => {

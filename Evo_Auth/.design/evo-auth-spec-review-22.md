@@ -202,6 +202,225 @@ Confidence: 70%.
 
 **Overall confidence: 68%.** What holds it down: checks 2, 3, 4, 10 and 13 are documented but unmeasured, and how React Router's own origin check interacts with ours.
 
+## 7. Rulings on the design attack
+
+The design was attacked on 16 November 2026 by an agent that read React Router 8.5.1's shipped source. It raised 15 findings (F1 to F15). The author accepted all 15: the shipped source is better evidence than the docs the design was written from, and each finding names its lines. Where this section differs from sections 1 to 6, this section holds. The design changes in seven places:
+
+- the middleware's request (F1);
+- the action's failure answer and the client hook (F2);
+- the pieces that move to core (F4);
+- absolute redirects (F5);
+- Express in place of the plain listener (F6);
+- error-page headers (F7);
+- the developer's files (F8).
+
+The spike drops to 13 checks.
+
+### The rulings
+
+**F1. Accepted.** Before calling `getAuth`, the middleware builds a request on `url`, keeping the raw request's method and headers. The state it stores is then right for document and data requests alike. `requireAuth` keeps reading the stored state. A unit case checks that `/protected.data?_routes=…`, `/a/b/_.data` and `/_.data` each yield a `redirect=` of the page's own path.
+
+**F2. Accepted.**
+
+- `requireAuthForAction(args)` returns `{ ok: true, auth }` or `{ ok: false, response }`, where `response` is `data({ ok: false, error: "unauthenticated" }, { status: 401 })`. The action returns `response`.
+- A 4xx answer triggers no revalidation (`optimize-revalidation.md:24-26`), so the page doesn't reload and the form keeps its input.
+- `useFreshSubmit` becomes `useFreshFetcher()`, which wraps `useFetcher`. It keeps the last submission. When `fetcher.data` reads `unauthenticated`, it calls `getToken({ force: true })` once and submits once more.
+- What's shared in `@evo-auth/react` shrinks to the predicate `isUnauthenticated(value)` and the forced-refresh step. `useFreshRetry(run)` is dropped as a shared piece.
+- A navigation `<Form>` isn't covered: the guide says protected forms use `fetcher.Form`.
+
+**F3. Accepted; the reason for open question 1 was wrong.** The server can't tell a fetcher load from a navigation. So the documented behaviour is: a loader that calls `requireAuth` answers an expired token with a full reload through the handshake, whatever asked for it. That's the same outcome as a document load, and it loses no form input after F2.
+
+- New member: `readAuth(args)` returns the state without redirecting, for a panel or poll that must not reload. It answers its own 401 instead.
+- The default for open question 1 stays (the handshake lives in `requireAuth`), with this reason.
+
+**F4. Accepted.** These also move into core in slice 1:
+
+- `createNonce()`;
+- `signInLocation(config, pathAndQuery)`: the loop-guard marker removed from `redirect=`, checked with `validateRedirect(…, { relativeOnly: true })`, and an absolute `signInUrl` handled;
+- the frozen `{ ok: false, error: "unauthenticated" }` value with its type.
+
+The Next.js `marker.ts` keeps only the address-bar strip.
+
+**F5. Accepted.**
+
+- `requireAuth` throws absolute URLs, built on the origin of `config.publicUrl`. React Router leaves an absolute address alone (`router.js:2712`).
+- `basePath` and `signInUrl` are full paths that include the basename.
+- The package adds no basename. Open question 7's default is reversed.
+- The spike gets one basename case.
+
+**F6. Accepted.** Open question 5 flips: the example uses Express.
+
+- The client address comes from `req.socket.remoteAddress`, never `req.ip`.
+- `trust proxy` is off in the example, because nothing is in front of it.
+- The guide's deployment section:
+  - sets `trust proxy` bounded to the proxy's own address, so `request.url` carries the browser's protocol and host;
+  - takes the client address from the edge-overwritten header (review 19 section 12 Q1);
+  - says every origin in core's `allowedOrigins` must also be in React Router's `allowedActionOrigins`.
+- Spike 10 shrinks to the one case of an HTTPS proxy in front of Express.
+
+**F7. Accepted.**
+
+- `entry.server.tsx` uses the context's nonce, or makes one with `createNonce()` when there isn't one (404, 405). In that case it sets `PAGE_HEADERS` and `pagePolicy` on the response itself. New member: `documentSetup(loadContext)` returns `{ nonce, headers }`.
+- With no loader data, the root `Layout` passes the provider a signed-out initial state. The provider then runs its normal start-up refresh.
+
+**F8. Accepted.** The developer's files are listed below. The root has a loader, so every client-side navigation makes a data request and runs the middleware. Spike 9 is restated as a guide rule: protection comes only from a route's own loader calling `requireAuth`. A route without one is unprotected.
+
+**F9. Accepted.**
+
+- `pagePolicy(nonce, { scriptEval, inlineStyles })`. Each framework passes its own development needs: Next.js passes both in development (`NODE_ENV`), and Vite apps pass `inlineStyles` in development (`import.meta.env.DEV`).
+- Core gets new unit tests for each shape. None exist to move today.
+- `examples/tanstack-server/src/lib/csp.server.ts` moves onto `pagePolicy` in slice 1.
+
+**F10. Accepted.** The guide says a protected route's `shouldRevalidate` returns `defaultShouldRevalidate` except in its own specific cases, and never `false` always. Otherwise neither `AuthRefresh` nor Back protects it.
+
+**F11. Accepted.** `clientAddressContext` has no default on purpose. The guide's troubleshooting section names `proxy_refused` for a server without `getLoadContext`, and the example never runs `react-router dev`.
+
+**F12. Accepted.** Spike 12 is dropped. A data prefetch's response is never read, and a redirect on a data request is a 202 body that nothing follows (`single-fetch.js:146-155`).
+
+**F13. Accepted.** Open question 2's wording becomes:
+
+- GET, HEAD and OPTIONS go to the loader;
+- POST, PUT, PATCH and DELETE go to the action;
+- any other method gets 405.
+
+A resource route exports neither a default component nor an `ErrorBoundary`. One splat file stays.
+
+**F14. Accepted.** Labels corrected:
+
+- Vite: 7 or newer (`@react-router/dev` peers `vite ^7 || ^8`);
+- React: `>=19.2.7`;
+- #15603 is on React Router's own tracker, open, reproduced on 8.4.0;
+- #15083's explanation is the reporter's own retraction, with one later report still open;
+- #14851 has no maintainer answer.
+
+**F15. Accepted.** The 307 thrown by the middleware carries `PAGE_HEADERS` and the policy itself, as the Next.js proxy does (`create-evo-auth.ts:170-175`).
+
+### The package as it now stands
+
+**Peers:** `react-router ^8.5`, `react >=19.2.7`, Vite 7 or newer in the app, and `@evo-auth/core` and `@evo-auth/react` on the workspace line.
+
+**Entry `.`:** `createEvoAuth(config, { target, secrets? })` returns:
+
+| Member | What it is |
+|---|---|
+| `middleware` | For the root (detail below) |
+| `authContext` | The context key holding the verified state |
+| `authRoute` | `{ loader, action }` for `auth/*` |
+| `requireAuth(args)` | A `SignedInState`. On a data request that's signed out with `handshakeLocation`, it throws `redirectDocument` to the absolute handshake address; otherwise signed out, it throws `redirect` to the absolute `signInLocation` |
+| `readAuth(args)` | The state, with no redirect |
+| `requireAuthForAction(args)` | `{ ok: true, auth }` or `{ ok: false, response }`, the response being the 401 |
+| `documentSetup(loadContext)` | `{ nonce, headers }`, for `entry.server` |
+| `clientAddressContext` | The context key the server fills with the socket address |
+
+What the `middleware` does:
+
+- skips `{basePath}/*`;
+- rebuilds the request on `url`, then calls `getAuth`;
+- for a document request in the `handshake` state, throws a 307 carrying `PAGE_HEADERS` and the policy;
+- otherwise stores the state and the nonce, and after `next()` sets `PAGE_HEADERS` and `pagePolicy`.
+
+**Entry `./client`:**
+
+- `AuthRefresh`: `useAuthTransitions` with `useRevalidator().revalidate`;
+- `useFreshFetcher()`.
+
+**The developer's files:**
+
+| File | What it holds |
+|---|---|
+| `app/lib/auth.server.ts` | `createEvoAuth` |
+| `app/root.tsx` | `middleware = [evo.middleware]`; a `loader` returning `context.get(evo.authContext)`; `Layout` rendering `AuthProvider` (signed-out initial state when loader data is missing) and `AuthRefresh`; `Scripts` and `ScrollRestoration` |
+| `app/routes.ts` | Adds `route("auth/*", "routes/auth.ts")` |
+| `app/routes/auth.ts` | `export const { loader, action } = evo.authRoute` |
+| `app/entry.server.tsx` | Calls `documentSetup(loadContext)`, passes the nonce to `<ServerRouter nonce>` and `renderToPipeableStream({ nonce })`, and merges the headers |
+| `server.ts` | Express; Vite in middleware mode for development and the build in production; `getLoadContext(req)` returns a `RouterContextProvider` with `clientAddressContext` set to `req.socket.remoteAddress` |
+| `react-router.config.ts` | Unchanged (`ssr` on) |
+| A protected route | A `loader` calling `requireAuth` |
+
+### Shared pieces for slice 1
+
+- **Into core:**
+  - `pagePolicy(nonce, { scriptEval, inlineStyles })`, with new unit tests for each shape;
+  - `createNonce()`;
+  - `signInLocation(config, pathAndQuery)`;
+  - the unauthenticated value and its type.
+- **Into `@evo-auth/react`:** `useAuthTransitions({ refresh })`, `isUnauthenticated`, and the forced-refresh step.
+- **Changed to use them:** `@evo-auth/nextjs`.
+  - `csp.ts` is deleted;
+  - `marker.ts` keeps only the address-bar strip;
+  - `signInLocation` comes from core;
+  - `AuthRefresh` and `useFreshSession` become wrappers;
+  - its client tests move with the logic, and its spec files are rerun in the VM.
+- **Also changed:** `examples/tanstack-server/src/lib/csp.server.ts` moves onto `pagePolicy`.
+- **Ordering:** after Next.js step 1 merges.
+
+### The spike, as it now stands
+
+A scratch React Router 8.5.1 app with the Express server and the server package, in a VM, in three engines unless a check says otherwise. This table replaces section 3's.
+
+| # | What it decides | The check |
+|---|---|---|
+| 1 | Document handshake | An expired session cookie and a live uat, then a document GET of a protected page: one 307 carrying `PAGE_HEADERS` and the CSP, one rotation, the page signed in |
+| 2 | Client-side handshake | The same state, then a `<Link>` click: `redirectDocument` leads to a document load, one rotation, the page signed in, `redirect=` the page's path (a plain page, a trailing-slash page and the root), the marker stripped once the provider mounts. Also record that every navigation makes a data request, because of the root loader |
+| 3 | `useFreshFetcher` | A fetcher submit after expiry on a protected page: the action answers 401, no revalidation request, no reload, one refresh, one resubmit, the input kept, the save done |
+| 4 | A fetcher load after expiry | A `fetcher.load` to a `requireAuth` loader reloads through the handshake once; one to a `readAuth` loader answers 401 with no reload |
+| 5 | Basename | An app under `/app`: `requireAuth`'s absolute redirects and the middleware's 307 reach `/app/auth/handshake` exactly once |
+| 6 | Streamed page | A page with a deferred value: the headers set after `next()` are present; every `<script>` in the served bytes (read with curl, streamed ones included) carries the nonce; no CSP report. Production, and development with `inlineStyles` only: record whether Vite's development needs `'unsafe-eval'` |
+| 7 | 404 and 405 pages | `PAGE_HEADERS` and the CSP present from `entry.server`, the scripts carry the nonce, and the provider renders the signed-out initial state |
+| 8 | Client address on Express | `req.socket.remoteAddress` reaches `clientAddress` in development (Vite middleware) and production; a forged `X-Forwarded-For` doesn't |
+| 9 | HTTPS proxy | nginx terminating TLS in front of Express with `trust proxy` bounded to nginx: an app action and `/auth/*` POSTs succeed, and a forged `X-Forwarded-For` doesn't change the address; with `trust proxy` off, the app action answers React Router's 400 (the guide's warning) |
+| 10 | Back after a sign-out in another tab | No signed-in page, sampled every 15 ms; record any `pageshow` with `persisted=true` |
+| 11 | Hidden and visible tab | Headless with the visibility overridden (reload when hidden, revalidate when visible), plus the hand-run real background tab by review 19 section 16 R2's method |
+| 12 | Leaving | Sign out on a protected page lands on `afterSignOutUrl` with `RedirectToSignIn` present, and account deletion on a `requireAuth` page lands there too (review 19 section 16 R3) |
+| 13 | Hydration warning | Whether #15603's `<Links>` nonce warning appears in development and in production |
+
+**Settled by the source, so not spiked:**
+
+| Old check | Settled by |
+|---|---|
+| 5's v8 half (`getLoadContext(request, client)`) | `@react-router/node/dist/index.d.ts:9-12`, `index.js:23-27` (and Express is used anyway) |
+| 9 (a route with no loader) | `optimize-revalidation.md:24-25` and `single-fetch.js:126-127`; now a guide rule |
+| 10's "who refuses first" | `lib/actions.js:12-29`, `server-runtime/server.js:212-219,325-338` |
+| 11 (root middleware on resource routes) | `router.js:1731-1738` |
+| 12 (prefetch) | Moot, per F12 |
+| 13 (context is `loadContext`) | `server-runtime/server.js:56,220-221,293` |
+
+Run checks 2, 3 and 6 first. If any of the three fails, the package's shape changes before the other ten matter.
+
+### Open questions that remain, with defaults
+
+1. **`readAuth`'s failure answer:** default, the loader returns `data(null, { status: 401 })`, and the guide shows the panel handling it.
+2. **Protected navigation forms:** default, `fetcher.Form` only; `useFreshFetcher` doesn't wrap `useSubmit`.
+3. **`trust proxy`:** default, off in the example, and bounded to the proxy's address in the guide's deployment section, never `true`.
+4. **`allowedActionOrigins`:** default, the package doesn't set it, and the guide gives the rule from F6.
+5. **Development CSP under Vite:** default, `inlineStyles` only, unless spike 6 shows Vite needs `'unsafe-eval'`.
+6. **The supported floor:** 8.5, revisited only if the spike needs a newer minor.
+
+Questions 1 to 9 of section 6 are otherwise settled above: Q1 (F3), Q2 (F13), Q3 (F2), Q4 kept, Q5 (F6), Q6 (F9), Q7 (F5), Q8 (F7), Q9 kept.
+
+**Confidence: 72%.** It rises from 68% because six of the old assumptions are now settled by the source. What holds it down: checks 2, 3 and 6 decide the package's main paths, and none of the 13 has been run.
+
+## 8. Rulings after the spike
+
+The spike ran on 16 November 2026 (`docs/spikes/react-router.md`): React Router 8.5.1, Vite 8.3.8, Express 5.3.0, React 19.3.1, in Chromium, Firefox and WebKit. All 13 checks of section 7 hold; checks 4 and 5 hold with a difference the design did not expect. The author read the report in full and ruled on ten points. Where this section differs from section 7, this section holds.
+
+- **D1. The auth relay makes its redirects absolute.** The loader and action behind `/auth/*` turn any relative `Location` in the relay's answer (303, 307, 302) into an absolute address on `publicUrl`'s origin before returning it. React Router then leaves it alone (`router.js:2709-2718`). Without this, sign-in and the handshake break under any basename. The package carries the rewrite, with a unit case for a relative `Location` and one that is already absolute. Nothing for the guide. 90%.
+- **D2. `requireAuth` is for page loaders only.** Guide rule: a loader reached by `fetcher.load`, and any resource route, uses `readAuth` and answers its own 401; otherwise the reload lands on the fetcher's URL, which for a resource route is raw JSON. `requireAuth`'s doc comment says this, and section 7's F3 sentence reads "the reload goes to the URL the request named". 85%.
+- **D3. Two plain exports replace `authRoute`.** `createEvoAuth` returns `authLoader` and `authAction`. `app/routes/auth.ts` is `export const loader = evo.authLoader;` and `export const action = evo.authAction;`. The destructured form fails 8.5.1's build. 95%.
+- **D4. The development server runs Node with `--conditions=development`.** The example's `dev` script and the guide use `node --conditions=development server.ts --dev`, with the reason in one line: without it, Node loads React Router's production copy beside Vite's development copy, and `AuthRefresh` finds no router. `ssr.noExternal` is rejected, because it would split the context key between `server.ts` and the app. 85%.
+- **D5. The development policy allows Vite's live-reload socket.** In core (slice 1), `pagePolicy` gains `connectSrc?: readonly string[]`, extra `connect-src` sources added only when the caller passes them. Development passes Vite's HMR socket origin (`ws://localhost:24678` by default). The TanStack example passes the same option when it moves onto `pagePolicy` in slice 1. Development needs no `'unsafe-eval'`, as measured. 85%.
+- **D6. F7 is corrected.** Only the 404 skips the middleware; a 405 runs it. 95%.
+- **D7. The policy option and the 404 page.** (a) `createEvoAuth(config, { target, secrets?, policy? })`, where `policy` is `{ scriptEval?, inlineStyles?, connectSrc? }`. (b) The developer's files add a splat route, `route("*", "routes/not-found.tsx")`, whose loader throws `data(null, { status: 404 })`, so an unknown path matches a route and the middleware and root loader run. The root loader returns `{ auth, publicConfig: publicConfig(config) }`, computed on the server. The config module is never imported into the browser bundle. `documentSetup` stays as the backstop for anything that still skips the middleware. Slice 2's first check: the splat route runs the middleware and root loader on `/nope`, and the built root chunk holds no core code. 80%.
+- **D8. The `{basePath}/*` skip compares the decoded path; `redirect=` keeps the path as sent.** The skip decodes `url.pathname` one segment at a time and tests the prefix on the result; a path with malformed encoding is not skipped. `redirect=` stays exactly as the request sent it, and `validateRedirect`'s relative-only rule keeps it on the site. Unit cases: `/%61uth/handshake` is skipped like `/auth/handshake`; a malformed path is not skipped; an encoded protected path comes back encoded. Not a security point: the skip guards no privilege, an encoded path it misses still reaches the auth relay under core's own rules, and `redirect=` cannot leave the site. 85%.
+- **D9. Triage.** #15603's warning appears in development only, as a console line; the page hydrates and works. The guide's development notes name it. Nothing is built. 90%.
+- **D10. Recorded as review 19 section 16 R2 rules.** The real background tab is proven by hand in Chromium and Firefox. WebKit is named as not proven by hand; its headless run with the visibility overridden holds. 90%.
+
+**What is still unchecked, and where it goes.** Nothing blocks slice 1, which moves the shared pieces into core and `@evo-auth/react`, plus D5's `connectSrc`. Into slice 2's own checks: `react-router typegen` and a type-check of the example; the development server for checks 1, 4, 5, 7, 9, 10 and 12, in Chromium; a browser case for expiry racing the provider's own refresh, with the page clock moved and no cookie dropped, as Next.js S6 (b); D7's splat check; D8's unit cases. Into slice 3: the Convex example. Stays not proven: a real deployment (public host, HTTP/2, a real certificate), and Playwright's back-forward cache in Firefox and WebKit, as for Next.js.
+
+**Build order:** unchanged. Slice 1 still waits for Next.js step 1 to merge, because both change the shared pieces.
+
+**Confidence: 80%,** up from 72%. All 13 checks held and the two differences have measured fixes. What holds it down: D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked.
+
 ## Sources
 
 - React Router middleware: https://reactrouter.com/how-to/middleware

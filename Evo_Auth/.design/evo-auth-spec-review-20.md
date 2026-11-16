@@ -306,3 +306,35 @@ Records pass 40 wrote review 20 into the planning records (BRN-0108, REQ-0210 to
   - The local backend's timings aren't the cloud's, so the margin is stated as being from the local backend. The guide tells the operator to rerun with `next` whatever the timings turn out to be.
 
 Confidence: 88%.
+
+## 12. Rulings on the build (2026-11-16)
+
+IMP-0122 was built on branch `t3/key-rotation` at `07177290`. The builder met six places the design could be read two ways and made choices nothing settled. The author read the hand-over on that commit and ruled. A1 to A6 stand as built; B1 and B7 each gain one thing; B3's figures stand until the local backend's measurement comes back; the guides gain the new variable and the action (C1).
+
+**Read two ways**
+
+- **A1. As built; the record is corrected to "two log lines".** `second_factor.changed_twice` is logged before the 503 that follows a second `changed` answer, so an operator can tell a race from a lost key. Both lines carry the reason `unavailable` and no user id. 90%.
+- **A2. As built.** A second first-confirm on a row that is already confirmed stays `refused`: the row is refused by its state before any text is compared, and the retry under section 11 R1 would reach the same refusal. A double confirm of a replacement answers `changed`. 85%.
+- **A3. As built.** The Convex action lives in `http-actions.ts` and is re-exported from `index.ts`, because the lint rule `evo-auth/component-reach` lets only that file import the storage adapter. The public import path stays `@evo-auth/convex`. 95%.
+- **A4. As built.** Only `resealSecondFactors` is exported from the core root; the storage types are exported from `@evo-auth/core/storage`, as the other operations' types are. 90%.
+- **A5. As built.** `resealSecondFactors` takes `stop()` beside `{ after }`; it is how the action works through pages until it nears its time budget (section 10). A unit case covers it: `stop()` turning true between pages returns that page's counts and `next`. 90%.
+- **A6. As built.** A row that changes on the first try and opens under neither key on the retry is listed under its user id once. 90%.
+
+**Choices nothing settled**
+
+- **B1. As built, plus: one run counts each row once, by its id.** The page cursor is `${_creationTime}|${_id}`; if the cursor's row was deleted the read falls back to `gte` on `_creationTime`, which can read tied rows twice but never skips one. A tied row read twice is not counted or listed twice. The server command holds that across its whole loop, and the Convex action within each call. The storage page limit's cap of 10,000 stands. 85%.
+- **B2. As built.** The server command reads pages of 200 rows.
+- **B3. The figures stand until the local backend's measurement comes back:** 1,000 rows a page on Convex, and no new page after 8 minutes (measured on the in-process harness: 5.9 ms a row, 1,180,071 bytes for a 1,000-row page). Either of these would change them: one page taking longer on the local backend than the 2-minute margin, or a page reading more than a tenth of the 16 MiB or 32,000-document limits. Then the page size drops until both hold, and ARC-0145 records the local backend's figures in place of the harness's. 80%.
+- **B4. As built.** An empty pending secret appears in the sealed texts as `pendingSecretSealed: null`.
+- **B5. As built (Q7).** The routes open the whole row, at confirm too, before comparing anything.
+- **B6. As built.** The wording of both checks' warnings, with a separate wording when the previous key equals the key.
+- **B7. As built, plus one line in the command.** Backup codes stored as HMACs before this change are not migrated, which is right since nothing has been released. But the reseal command must recognise backup codes in the old format (43-character HMACs, a different length from a seal) and print them on their own line: "Backup codes in the old format: N (the person makes new codes, or the factor is removed)". Otherwise an operator reads them as rows under neither key and goes looking for a lost key. The `CHANGELOG.md` note stays. 85%.
+
+**Outside the builder's paths**
+
+- **C1. The review adds them.** `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` as an optional row in the environment tables of `docs/convex.md` and `docs/server.md` ("only during a rotation", linking to `rotating-secrets.md`), and the reseal action's snippet beside `createEmailJob` in `docs/convex.md`, checked by `check:snippets`. 90%.
+- **C2. Confirmed.** TST-0227's Convex run line names `packages/convex/test/component/second-factor-reseal.test.ts`. 95%.
+
+**The rest as built, confirmed:** no cookie name changed, SQLite's schema version stays 9, and the component's tables are unchanged.
+
+Confidence: 87% (the author's).
