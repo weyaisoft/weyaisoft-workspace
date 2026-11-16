@@ -213,6 +213,7 @@ export const defaultLocalization = Object.freeze({
   emailOrUsernameLabel: "Email or username",
   usernameSignInRefused: "That username, email address or password isn't right.",
   resetLedeUsername: "Enter the email address for your account.",
+  usernameDifferentEntry: "Use a different email or username",
   usernameTitle: "Username",
   usernameNoEmail: "Add an email address to choose a username.",
   usernameEmptyTitle: "No username yet",

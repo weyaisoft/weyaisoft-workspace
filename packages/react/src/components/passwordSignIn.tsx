@@ -180,7 +180,7 @@ export function PasswordStep({ basePath, address, username = false, usernames = 
         </button>
       </form>
       <StepFoot
-        backText={text.emailDifferentAddress}
+        backText={usernames ? text.usernameDifferentEntry : text.emailDifferentAddress}
         onBack={onBack}
         right={
           other === null ? null : (

@@ -133,6 +133,22 @@ describe("SignIn's password step reached with a username", () => {
     expect(alertText(off.container)).not.toBe(en.usernameSignInRefused);
   });
 
+  it("names an email or a username in its back link while usernames are on, whatever was typed", async () => {
+    const named = await continuedWith(DATA, UN_HELD);
+    expect(buttonByText(named.container, en.usernameDifferentEntry)).toBeDefined();
+    expect(text(named.container)).not.toContain(en.emailDifferentAddress);
+    await named.unmount();
+    const typed = await continuedWith(DATA, EP_EMAIL);
+    expect(buttonByText(typed.container, en.usernameDifferentEntry)).toBeDefined();
+    expect(text(typed.container)).not.toContain(en.emailDifferentAddress);
+  });
+
+  it("keeps \"Use a different address\" in its back link while usernames are off", async () => {
+    const off = await continuedWith(OFF, EP_EMAIL);
+    expect(buttonByText(off.container, en.emailDifferentAddress)).toBeDefined();
+    expect(text(off.container)).not.toContain(en.usernameDifferentEntry);
+  });
+
   it("shows the existing rate-limited line for a 429", async () => {
     const tab = await usernameTried(DATA, { status: 429, body: { error: "rate_limited" } });
     expect(alertText(tab.container)).toBe(en.passwordRateLimited);
