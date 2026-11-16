@@ -13,7 +13,10 @@
 // TST-0187: a real version 6 file, made from the statements kept in schema-v6.ts and holding a user, an email account, a
 // password and a second factor, is backed up and migrated to the current version with the signInChallenges table, its rows
 // intact. TST-0200: a real version 7 file, made from the statements kept in schema-v7.ts and holding a user, an email
-// account and an email challenge, is backed up and migrated to version 8 with its rows kept and the new fields empty.
+// account and an email challenge, is backed up and migrated to the current version with its rows kept and the new fields
+// empty. TST-0211: a real version 8 file, made from the statements kept in schema-v8.ts and holding users, is backed up and
+// migrated to version 9 with the username column filled from the JSON and its unique index, and a release that reads
+// version 8 refuses a version 9 file.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -24,7 +27,7 @@ import { createMemoryClock } from "@evo-auth/core/testing";
 import { openSqliteStorage, type OpenInternals, type SqliteAdapter } from "../../src/storage/adapter.js";
 import { SqliteFailure, openConnection, type Connection } from "../../src/storage/driver.js";
 import { migrate } from "../../src/storage/migrate.js";
-import { SchemaVersionRefusal, indexedFieldStep, timestamp, type SchemaPlan } from "../../src/storage/migrations.js";
+import { MIGRATIONS, SchemaVersionRefusal, indexedFieldStep, timestamp, type SchemaPlan } from "../../src/storage/migrations.js";
 import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { SCHEMA_V1_STATEMENTS } from "./schema-v1.js";
 import { SCHEMA_V2_STATEMENTS } from "./schema-v2.js";
@@ -33,6 +36,7 @@ import { SCHEMA_V4_STATEMENTS } from "./schema-v4.js";
 import { SCHEMA_V5_STATEMENTS } from "./schema-v5.js";
 import { SCHEMA_V6_STATEMENTS } from "./schema-v6.js";
 import { SCHEMA_V7_STATEMENTS } from "./schema-v7.js";
+import { SCHEMA_V8_STATEMENTS } from "./schema-v8.js";
 import { closeAfter, context, freshPath, secondConnection } from "./support.js";
 
 const AT = Date.UTC(2026, 10, 13, 10, 45, 12, 345);
@@ -75,8 +79,9 @@ function schemaOf(path: string): string[] {
 }
 
 /**
- * An older file: a version 1 file with a banned and an unbanned user, then without users.bannedAt and its index, at
- * `version`, in delete journal mode unless `wal` is set. Returns the users' ids.
+ * An older file: a version 1 file with a banned and an unbanned user, then without users.bannedAt and users.username and
+ * their indexes, at `version`, in delete journal mode unless `wal` is set. Returns the users' ids. Both columns go, so the
+ * step that adds them back in their order leaves the table as a new file has it.
  */
 async function olderFile(path: string, version: number, wal = false): Promise<{ banned: string; plain: string }> {
   const adapter = openSqliteStorage({ path, clock: createMemoryClock() });
@@ -84,14 +89,17 @@ async function olderFile(path: string, version: number, wal = false): Promise<{ 
   await adapter.close();
   withConnection(path, (c) => {
     c.exec(`DROP INDEX "users_by_bannedAt"`);
+    c.exec(`DROP INDEX "users_by_username"`);
+    c.exec(`DROP INDEX "users_by_username_unique"`);
     c.exec(`ALTER TABLE "users" DROP COLUMN "bannedAt"`);
+    c.exec(`ALTER TABLE "users" DROP COLUMN "username"`);
     c.exec(`PRAGMA user_version = ${version}`);
     if (!wal) c.exec("PRAGMA journal_mode = DELETE");
   });
   return ids;
 }
 
-/** A plan to version 3 whose steps record their order; step 3 adds users.bannedAt and runs `inside` after it. */
+/** A plan to version 3 whose steps record their order; step 3 adds users.bannedAt and users.username and runs `inside` after them. */
 function testPlan(calls: number[], inside: (connection: Connection) => void = () => undefined): SchemaPlan {
   return {
     version: 3,
@@ -102,6 +110,7 @@ function testPlan(calls: number[], inside: (connection: Connection) => void = ()
         step: (connection) => {
           calls.push(3);
           indexedFieldStep("users", "bannedAt")(connection);
+          indexedFieldStep("users", "username")(connection);
           inside(connection as Connection);
         },
       },
@@ -950,14 +959,13 @@ describe("TST-0200: a version 7 file holding a user, an email account and an ema
     });
   }
 
-  it("is backed up, then migrated to version 8 with its rows kept and the new fields empty, and the new fields round-trip", async () => {
+  it("is backed up, then migrated to the current version with its rows kept and the new fields empty, and the new fields round-trip", async () => {
     const path = freshPath();
     versionSevenFile(path);
     const copy = `${path}.pre-v7-${STAMP}.bak`;
     const adapter = open(path, {});
-    expect(SCHEMA_VERSION).toBe(8);
-    expect(adapter.opened).toEqual({ kind: "migrated", from: 7, to: 8, backup: copy });
-    expect(versionOf(path)).toBe(8);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 7, to: SCHEMA_VERSION, backup: copy });
+    expect(versionOf(path)).toBe(SCHEMA_VERSION);
 
     const [users, challenges] = await adapter.transact(context(), async (tx) => [
       (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName, row.passkeyUserHandle ?? null]),
@@ -992,10 +1000,76 @@ describe("TST-0200: a version 7 file holding a user, an email account and an ema
     });
 
     // Opened again it is current, and its schema is a new file's.
-    expect(open(path, {}).opened).toEqual({ kind: "current", version: 8 });
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: SCHEMA_VERSION });
     const created = freshPath();
     expect(open(created, {}).opened).toEqual({ kind: "fresh" });
     expect(schemaOf(path)).toEqual(schemaOf(created));
+  });
+});
+
+describe("TST-0211: a version 8 file holding users", () => {
+  /**
+   * A version 8 file as a release before usernames wrote it: its own statements and rows, user_version 8. One row's JSON
+   * holds a username, as no release wrote, so the test shows the column is filled from the JSON and not left empty.
+   */
+  function versionEightFile(path: string): void {
+    withConnection(path, (c) => {
+      for (const statement of SCHEMA_V8_STATEMENTS) c.exec(statement);
+      c.run(`INSERT INTO "users" ("_id", "_creationTime", "doc", "bannedAt") VALUES (?, ?, ?, ?)`, ["v8-ada", 1, JSON.stringify({ ...user("Ada"), username: "ada" }), null]);
+      c.run(`INSERT INTO "users" ("_id", "_creationTime", "doc", "bannedAt") VALUES (?, ?, ?, ?)`, ["v8-bob", 2, JSON.stringify(user("Bob", 7)), 7]);
+      c.exec("PRAGMA user_version = 8");
+    });
+  }
+
+  it("is backed up, then migrated to version 9 with its rows kept, the username column filled from the JSON and kept unique", async () => {
+    const path = freshPath();
+    versionEightFile(path);
+    const copy = `${path}.pre-v8-${STAMP}.bak`;
+    const adapter = open(path, {});
+    expect(SCHEMA_VERSION).toBe(9);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 8, to: 9, backup: copy });
+    expect(versionOf(path)).toBe(9);
+
+    const [all, named, banned] = await adapter.transact(context(), async (tx) => [
+      (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName, row.username ?? null]),
+      (await tx.query("users", "by_username", { eq: ["ada"] })).map((row) => row._id),
+      (await tx.query("users", "by_bannedAt", { eq: [7] })).map((row) => row._id),
+    ]);
+    expect(all).toEqual([
+      ["v8-ada", "Ada", "ada"],
+      ["v8-bob", "Bob", null],
+    ]);
+    expect(named).toEqual(["v8-ada"]);
+    expect(banned).toEqual(["v8-bob"]);
+
+    // The unique index holds: another user cannot take the name, and a freed name can be taken.
+    await expect(adapter.transact(context(), (tx) => tx.patch("users", "v8-bob", { username: "ada" }))).rejects.toThrow();
+    await adapter.transact(context(), (tx) => tx.patch("users", "v8-ada", { username: undefined }));
+    await adapter.transact(context(), (tx) => tx.patch("users", "v8-bob", { username: "ada" }));
+    expect(await adapter.transact(context(), async (tx) => (await tx.query("users", "by_username", { eq: ["ada"] })).map((row) => row._id))).toEqual(["v8-bob"]);
+    await adapter.close();
+
+    // The copy is the file as it was, at version 8.
+    withConnection(copy, (c) => {
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(8);
+      expect(columnsOf(c, "users")).not.toContain("username");
+    });
+
+    // Opened again it is current, and its schema is a new file's.
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: 9 });
+    const created = freshPath();
+    expect(open(created, {}).opened).toEqual({ kind: "fresh" });
+    expect(schemaOf(path)).toEqual(schemaOf(created));
+  });
+
+  it("is refused, unchanged, by a release that reads version 8", async () => {
+    const path = freshPath();
+    await open(path, {}).close();
+    expect(versionOf(path)).toBe(9);
+    const before = hashOf(path);
+    const releaseEight: SchemaPlan = { version: 8, migrations: MIGRATIONS.filter((migration) => migration.version <= 8) };
+    expect(() => open(path, { plan: releaseEight })).toThrow("the database file is at schema version 9; this version of @evo-auth/server reads version 8");
+    expect(hashOf(path)).toBe(before);
   });
 });
 

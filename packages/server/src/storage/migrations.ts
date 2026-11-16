@@ -51,7 +51,10 @@ export interface Migration {
  * Version 8 is passkey sign-up (ARC-0126): the fields it adds, emailChallenges.verifiedAt, userHandle and noticedAt and
  * users.passkeyUserHandle, are optional, unindexed and in the JSON, so its step changes no table; the version still moves,
  * so a release from before it, which would compare a sign-up passkey's handle with the user's id and refuse every sign-in
- * with it, refuses the file instead of running against it. Every other table belongs to version 1.
+ * with it, refuses the file instead of running against it. Version 9 is usernames (review 18 section 4, ARC-0135): the
+ * users column username, filled from each row's JSON, with its index and its unique index, so two users can never hold
+ * one name and a release from before it, which knows nothing of usernames, refuses the file. Every other table belongs
+ * to version 1.
  */
 export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 2, step: newTableStep("passkeys") }),
@@ -64,6 +67,7 @@ export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 6, step: newTableStep("secondFactors") }),
   Object.freeze({ version: 7, step: newTableStep("signInChallenges") }),
   Object.freeze({ version: 8, step: steps() }),
+  Object.freeze({ version: 9, step: missingFieldStep("users", "username") }),
 ]);
 
 /** One step that runs the given steps in order, in the migration's one transaction. */

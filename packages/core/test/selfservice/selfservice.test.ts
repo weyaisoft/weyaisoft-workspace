@@ -76,6 +76,7 @@ describe("GET /me", () => {
         avatarUrl: USER.avatarUrl,
         publicMetadata: USER.publicMetadata,
         createdAt: user?.createdAt,
+        username: null,
       },
       accounts: [{ provider: "github", providerUserId: account?.providerUserId, login: account?.login, linkedAt: account?.linkedAt }],
       session: { id: a.sessionId, expiresAt: session.expiresAt },
@@ -109,7 +110,7 @@ describe("GET /me", () => {
     const user = world.adapter.dump("users").find((row) => row._id === a.userId);
     const account = world.adapter.dump("accounts").find((row) => row.userId === a.userId);
     expect(JSON.parse(captured.body)).toEqual({
-      user: { id: a.userId, displayName: USER.displayName, avatarUrl: USER.avatarUrl, publicMetadata: USER.publicMetadata, createdAt: user?.createdAt },
+      user: { id: a.userId, displayName: USER.displayName, avatarUrl: USER.avatarUrl, publicMetadata: USER.publicMetadata, createdAt: user?.createdAt, username: null },
       accounts: [{ provider: "github", providerUserId: account?.providerUserId, login: account?.login, linkedAt: account?.linkedAt }],
       session: { id: a.sessionId, expiresAt: sessionRow(world, a.sessionId).expiresAt },
       secondFactor: { authenticator: false, backupCodesRemaining: 0 },

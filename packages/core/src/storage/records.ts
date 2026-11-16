@@ -60,6 +60,7 @@ export const AUTH_EVENT_TYPES = Object.freeze([
   "second_factor_removed",
   "backup_codes_regenerated",
   "backup_code_used",
+  "username_changed",
 ] as const);
 export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
 
@@ -96,6 +97,13 @@ export interface UserFields {
    * deleted. Every passkey of theirs carries it as WebAuthn's user.id; a user without one uses their _id.
    */
   passkeyUserHandle?: string | undefined;
+  /**
+   * The user's username (review 18 sections 3 and 4, ARC-0135): a second name for their email account's password, in its
+   * stored form (lower-case, by the username rule), unique across users through by_username. Set, changed and removed
+   * only by changeUsername, which checks the name is free and writes it in one operation; kept while the user is banned
+   * or has no email account; cleared when deletion starts, freeing it.
+   */
+  username?: string | undefined;
 }
 
 /**
@@ -611,7 +619,7 @@ export type SignInChallengeDoc = Doc<"signInChallenges">;
  * insertion, which is how a flow pages through a table (listUsers).
  */
 export const INDEXES = Object.freeze({
-  users: Object.freeze({ by_bannedAt: ["bannedAt"], by_creationTime: ["_creationTime"] }),
+  users: Object.freeze({ by_bannedAt: ["bannedAt"], by_username: ["username"], by_creationTime: ["_creationTime"] }),
   accounts: Object.freeze({
     by_provider_providerUserId: ["provider", "providerUserId"],
     by_userId: ["userId"],
@@ -678,6 +686,8 @@ export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
 
 /** The indexes an adapter keeps unique: an insert that repeats the values of one is refused. */
 export const UNIQUE_INDEXES = Object.freeze({
+  // A user without a username holds no entry in it, as for every unique index over an optional field.
+  users: Object.freeze(["by_username"] as const),
   accounts: Object.freeze(["by_provider_providerUserId"] as const),
   sessions: Object.freeze(["by_sessionId"] as const),
   authCodes: Object.freeze(["by_codeHash"] as const),

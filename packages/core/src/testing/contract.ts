@@ -4390,6 +4390,144 @@ export function runStorageContract(
       same((await adapter.getUser(ada.userId))?.displayName, "Ada Lovelace", "the name after the refusals");
     });
 
+    // ---- usernames (TST-0211, ARC-0135, ARC-0136, ARC-0138; review 18 sections 4 and 5, section 12 points 1, 3, 5 and 10) ----
+
+    /** same, with every object's keys sorted, since adapters give an answer's members in their own order. */
+    const sameUsername = (actual: unknown, expected: unknown, what: string): void => same(sortedKeys(actual), sortedKeys(expected), what);
+    const USERNAME_FLOWS: readonly OperationName[] = ["changeUsername", "readUsernameSignIn", ...SIGN_IN_FLOWS];
+    const usernameOf = async (adapter: StorageContractAdapter, userId: string) => (await adapter.transact((tx) => tx.get("users", userId)))?.username;
+    const holdsName = async (adapter: StorageContractAdapter, userId: string, username: string) =>
+      adapter.transact((tx) => tx.patch("users", userId, { username }));
+
+    always("TST-0211: keeps by_username unique, holds no entry for a user without a name, and reads users through it", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const user = (username?: string) => ({
+        displayName: "U",
+        avatarUrl: null,
+        createdAt: now,
+        updatedAt: now,
+        publicMetadata: {},
+        privateMetadata: {},
+        ...(username === undefined ? {} : { username }),
+      });
+      const first = await adapter.transact((tx) => tx.insert("users", user("ada")));
+      await adapter.transact(async (tx) => {
+        await tx.insert("users", user());
+        await tx.insert("users", user());
+      });
+      await refused(adapter.transact((tx) => tx.insert("users", user("ada"))), "a second user with a held name");
+      const second = await adapter.transact((tx) => tx.insert("users", user("bob")));
+      await refused(adapter.transact((tx) => tx.patch("users", second, { username: "ada" })), "a patch to a held name");
+      const found = await adapter.transact((tx) => tx.query("users", "by_username", { eq: ["ada"] }));
+      sameUsername(found.map((row) => row._id), [first], "the user found by name");
+      await adapter.transact((tx) => tx.patch("users", first, { username: undefined }));
+      await adapter.transact((tx) => tx.patch("users", second, { username: "ada" }));
+      sameUsername((await adapter.transact((tx) => tx.query("users", "by_username", { eq: ["ada"] }))).map((row) => row._id), [second], "a freed name taken");
+    });
+
+    contractCase("TST-0211: readUsernameSignIn finds the password of the name's email account, and none for every other name", USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      await holdsName(adapter, ada.userId, "ada");
+      sameUsername(
+        await adapter.readUsernameSignIn("ada"),
+        { outcome: "found", accountId: ada.accountId, emailLower: "ada@example.com", hash: CONTRACT_PASSWORD_HASH, disabled: false },
+        "a held name",
+      );
+      sameUsername(await adapter.readUsernameSignIn("nobody"), { outcome: "none" }, "an unknown name");
+      const bare = await passwordUser(adapter, "bare@example.com", null);
+      await holdsName(adapter, bare.userId, "bare");
+      sameUsername(await adapter.readUsernameSignIn("bare"), { outcome: "none" }, "a name whose email account has no password");
+      const github = await signIn(adapter);
+      await holdsName(adapter, github.userId, "github.user");
+      sameUsername(await adapter.readUsernameSignIn("github.user"), { outcome: "none" }, "a name of a user with no email account");
+      await adapter.banUser(ada.userId);
+      sameUsername(await adapter.readUsernameSignIn("ada"), { outcome: "none" }, "a banned user's name");
+      sameUsername(await usernameOf(adapter, ada.userId), "ada", "a ban keeps the name");
+      for (const bad of ["Ada", "a", "ada@example.com", "", "12345"]) await refused(adapter.readUsernameSignIn(bad), "a name not in its stored form");
+    });
+
+    contractCase(
+      "TST-0211: changeUsername sets a first name with no reverification, refuses a taken name with nothing written, changes and removes with a recent one, frees the old name at once, and records username_changed",
+      [...USERNAME_FLOWS, "checkSession"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com");
+        const bob = await passwordUser(adapter, "bob@example.com");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "a first name, never reverified");
+        sameUsername(await usernameOf(adapter, ada.userId), "ada", "the stored name");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "unchanged", username: "ada" }, "the name already held, never reverified");
+        const eventsBefore = (await eventsOf(adapter, bob.userId)).length;
+        sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "taken" }, "another user's name");
+        sameUsername([await usernameOf(adapter, bob.userId), (await eventsOf(adapter, bob.userId)).length], [undefined, eventsBefore], "nothing written for the taken name");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.l", CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a change, never reverified");
+        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a removal, never reverified");
+        sameUsername(await usernameOf(adapter, ada.userId), "ada", "the name after the refusals");
+        await reverified(adapter, ada.sessionId);
+        const stamp = await verifiedAt(adapter, ada.sessionId);
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.l", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.l" }, "a change after a reverification");
+        sameUsername(await verifiedAt(adapter, ada.sessionId), stamp, "the change leaves the reverification as it was");
+        // The old name is free the moment the change commits.
+        sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "the old name taken by another user at once");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.lovelace", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.lovelace" }, "a second change in the same window");
+        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "removed", username: null }, "a removal");
+        sameUsername(await usernameOf(adapter, ada.userId), undefined, "no name after the removal");
+        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "unchanged", username: null }, "a removal with no name");
+        adapter.clock.advance((CHANGE_WINDOW_SECONDS + 1) * 1000);
+        sameUsername(await adapter.changeUsername(bob.sessionId, "bob", CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a change once the window has passed");
+        const events = await eventsOf(adapter, ada.userId);
+        sameUsername(events.filter((type) => type === "username_changed").length, 4, "username_changed for the set, the two changes and the removal, none for the no-ops");
+        const rowsOfEvents = (await rows(adapter, "authEvents")).filter((event) => event.type === "username_changed");
+        scanFor(JSON.stringify(rowsOfEvents), ["ada.lovelace", "ada.l\"", "\"ada\""], "a username_changed event");
+        await adapter.revokeSession(ada.sessionId, "self");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "not_live" }, "an ended session");
+        for (const bad of ["Ada", "ab", "ada@x", "12345"]) await refused(adapter.changeUsername(bob.sessionId, bad, CHANGE_WINDOW_SECONDS), "a name not in its stored form");
+      },
+    );
+
+    contractCase("TST-0211: a user with no email account cannot set a name and can remove one they hold, after a reverification", USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const github = await signIn(adapter);
+      sameUsername(await adapter.changeUsername(github.sessionId, "octo", CHANGE_WINDOW_SECONDS), { outcome: "no_email_account" }, "a set with no email account");
+      await holdsName(adapter, github.userId, "octo");
+      sameUsername(await adapter.changeUsername(github.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a removal, never reverified");
+      await reverified(adapter, github.sessionId);
+      sameUsername(await adapter.changeUsername(github.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "removed", username: null }, "the held name released");
+      sameUsername(await usernameOf(adapter, github.userId), undefined, "no name");
+    });
+
+    contractCase("TST-0211: two users asking for one name at once: exactly one gets it", USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const bob = await passwordUser(adapter, "bob@example.com");
+      const both = await Promise.all([adapter.changeUsername(ada.sessionId, "lovelace", CHANGE_WINDOW_SECONDS), adapter.changeUsername(bob.sessionId, "lovelace", CHANGE_WINDOW_SECONDS)]);
+      sameUsername(both.map((outcome) => outcome.outcome).sort(), ["set", "taken"], "one set and one taken");
+      const holders = await adapter.transact((tx) => tx.query("users", "by_username", { eq: ["lovelace"] }));
+      sameUsername(holders.length, 1, "one holder");
+      sameUsername(holders[0]?._id, both[0].outcome === "set" ? ada.userId : bob.userId, "the holder is the one that was set");
+    });
+
+    contractCase(
+      "TST-0211: deleteUserStart frees the name in the same write as deletedAt, the anonymised row has none, and another user can take it at once",
+      [...USERNAME_FLOWS, "deleteUserStart", "cleanupBatch"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com");
+        const bob = await passwordUser(adapter, "bob@example.com");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "the name set");
+        sameUsername(await adapter.deleteUserStart(ada.userId), { outcome: "started" }, "deletion started");
+        const marked = await adapter.transact((tx) => tx.get("users", ada.userId));
+        sameUsername([typeof marked?.deletedAt, marked?.username], ["number", undefined], "deletedAt set and the name cleared in one write");
+        sameUsername(await adapter.readUsernameSignIn("ada"), { outcome: "none" }, "the name signs nothing in");
+        sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "another user takes it at once");
+        for (let run = 0; run < 10 && (await adapter.cleanupBatch(ada.userId)).outcome !== "done"; run += 1);
+        const anonymised = await adapter.transact((tx) => tx.get("users", ada.userId));
+        sameUsername([anonymised?.displayName, anonymised?.username], ["", undefined], "the anonymised row has no name");
+        sameUsername(await usernameOf(adapter, bob.userId), "ada", "the new holder keeps it after the cleanup");
+      },
+    );
+
     // ---- passkey sign-up (TST-0200, ARC-0126; review 17 section 3 and section 12 points 1, 2, 3, 7, 11, 12, 13 and 18) ----
 
     /** same, with every object's keys sorted, since adapters give an answer's members in their own order. */

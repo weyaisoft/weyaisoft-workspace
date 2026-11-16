@@ -74,6 +74,8 @@ export interface SelfUser {
    * as WebAuthn's user.id. /me does not show it.
    */
   readonly passkeyUserHandle?: string;
+  /** The user's username (ARC-0135), present only while they hold one; /me shows it, or null. */
+  readonly username?: string;
 }
 
 /**
@@ -1028,6 +1030,30 @@ export type CompleteAddEmailOutcome =
 /** setDisplayName's answer: `updated`, or `not_found` for a missing or deleted user. */
 export type SetDisplayNameOutcome = { readonly outcome: "updated" } | { readonly outcome: "not_found" };
 
+// ---- Usernames (review 18 sections 4 and 5, ARC-0135 to ARC-0138) ----
+
+/**
+ * readUsernameSignIn's answer (ARC-0136): `found` for a name held by a user who may sign in and has an email account with
+ * a password, with that account's id and address, the stored hash the caller verifies outside storage and whether it is
+ * off; `none` for every other name, which the caller verifies against the dummy hash.
+ */
+export type ReadUsernameSignInOutcome =
+  | { readonly outcome: "found"; readonly accountId: string; readonly emailLower: string; readonly hash: string; readonly disabled: boolean }
+  | { readonly outcome: "none" };
+
+/**
+ * changeUsername's answer (ARC-0138): `set` (a first name), `changed`, `removed` or `unchanged` (nothing to do), each
+ * with the name now held or null; `taken` when another user holds the name; `no_email_account` for a set by a user with
+ * none; `reverification_required` for a change or removal without a recent reverification; `not_live` for a session
+ * that is not live.
+ */
+export type ChangeUsernameOutcome =
+  | { readonly outcome: "set" | "changed" | "removed" | "unchanged"; readonly username: string | null }
+  | { readonly outcome: "taken" }
+  | { readonly outcome: "no_email_account" }
+  | { readonly outcome: "reverification_required" }
+  | { readonly outcome: "not_live" };
+
 // ---- The second factor (ARC-0115, review 16 sections 3, 4, 7 and 13 to 15) ----
 
 /**
@@ -1545,6 +1571,14 @@ export interface Operations {
   reverifyWithSecondFactor(tx: Transaction, sessionId: string, proof: SecondFactorProof, notify: boolean): Promise<ReverifyWithSecondFactorOutcome>;
   /** POST /account/name's change (REQ-0177): sets the user's display name, already checked by isDisplayName. */
   setDisplayName(tx: Transaction, userId: string, displayName: string): Promise<SetDisplayNameOutcome>;
+  /** POST /username/sign-in's read (ARC-0136): the password of the email account of the user holding `username`. */
+  readUsernameSignIn(tx: Transaction, username: string): Promise<ReadUsernameSignInOutcome>;
+  /**
+   * POST /account/username's change (ARC-0138): sets, changes or removes (null) the live session's user's username,
+   * checking the name is free and writing it in one operation; a change or removal needs a recent reverification, which
+   * it does not use up.
+   */
+  changeUsername(tx: Transaction, sessionId: string, username: string | null, maxAgeSeconds: number): Promise<ChangeUsernameOutcome>;
   /** The user's authenticator row for the route handler, sealed secrets included, or null (ARC-0115). */
   readSecondFactor(tx: Transaction, userId: string): Promise<SecondFactorRow | null>;
   /**
@@ -1693,6 +1727,8 @@ export const OPERATION_NAMES = Object.freeze([
   "reverifyWithCode",
   "reverifyWithSecondFactor",
   "setDisplayName",
+  "readUsernameSignIn",
+  "changeUsername",
   "readSecondFactor",
   "startSecondFactor",
   "confirmSecondFactor",

@@ -343,6 +343,8 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       binding.mutate("reverifyWithPassword", mutations.reverifyWithPassword, { sessionId, accountId, verifiedHash }),
     reverifyWithCode: (proof, sessionId) => binding.mutate("reverifyWithCode", mutations.reverifyWithCode, { proof: plainCodeProof(proof), sessionId }),
     setDisplayName: (userId, displayName) => binding.mutate("setDisplayName", mutations.setDisplayName, { userId, displayName }),
+    readUsernameSignIn: (username) => binding.query(queries.readUsernameSignIn, { username }),
+    changeUsername: (sessionId, username, maxAgeSeconds) => binding.mutate("changeUsername", mutations.changeUsername, { sessionId, username, maxAgeSeconds }),
     readSecondFactor: (userId) => binding.query(queries.readSecondFactor, { userId }),
     startSecondFactor: (starter, secretSealed) =>
       binding.mutate("startSecondFactor", mutations.startSecondFactor, {
