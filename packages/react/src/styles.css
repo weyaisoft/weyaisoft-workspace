@@ -1673,14 +1673,15 @@
   width: 56px;
 }
 
-/* With usernames on, the Username column sits between User and Providers (review 18 section 16, S2); the others give
-   it room, and Created and Status keep their widths. */
+/* With usernames on, the Username column sits between User and Providers (review 18 section 16, S2). Its room comes
+   mostly from Email, so User still fits a name beside the Admin and You badges and Providers two chips; Created and
+   Status keep their widths. */
 :where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="user"]) {
-  width: 24%;
+  width: 28%;
 }
 
 :where(.evo-admin-table col[data-evo-col="username"]) {
-  width: 14%;
+  width: 16%;
 }
 
 :where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="providers"]) {
@@ -1688,7 +1689,7 @@
 }
 
 :where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="email"]) {
-  width: 19%;
+  width: 13%;
 }
 
 :where(.evo-admin-table th) {
