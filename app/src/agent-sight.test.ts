@@ -8,7 +8,9 @@
 import { expect, test } from 'vitest'
 // tools.ts first: it imports sight.ts for OPERATIONS, and the two import each other.
 import { callOperation as callTool, type Store } from '../../scripts/agent-tool/tools.ts'
-import { positions, type BoxMap, type Camera, type Image } from '../../scripts/agent-tool/sight.ts'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { positions, tree, type BoxMap, type Camera, type Image } from '../../scripts/agent-tool/sight.ts'
 import walkthrough from './fixtures/walkthrough-boxes.json'
 import cas from '../cas-image.json'
 
@@ -85,4 +87,34 @@ test('tree gives what is inside what from the store\'s image, with each capsule\
   expect(roots.every(r => !(cas.capsules as Record<string, { home?: unknown }>)[r.id].home)).toBe(true)
   expect(reply(await callTool(store, { agent: 'claude' }, 'tree', { root: 'no.such' })))
     .toEqual({ error: true, text: 'There is no capsule "no.such" in this world.' })
+})
+
+test('tree gives each capsule its own text, none of a child capsule\'s, and reads the builder skill back', async () => {
+  const entry = (text: string) => ({ text })
+  const image: Image = {
+    capsules: { 'a': { declaration: { id: 'a' } }, 'a.b': { declaration: { id: 'a.b' }, home: { capsule: 'a', host: 'children' } },
+      'a.b.c': { declaration: { id: 'a.b.c' }, home: { capsule: 'a.b', host: 'children' } } },
+    text: { 'en-GB': { 'a.title': entry('A'), 'a.b.title': entry('B'), 'a.b.body': entry('words of b'), 'a.b.c.title': entry('C'), 'orphan.x': entry('none') },
+      'fr-FR': { 'a.title': entry('Le A') } } }
+  const a = JSON.parse(reply(await callTool(storeOf(image), { agent: 'claude' }, 'tree', { root: 'a' })).text)
+  expect(a.text).toEqual({ 'a.title': 'A' })
+  expect(a.inside[0].text).toEqual({ 'a.b.title': 'B', 'a.b.body': 'words of b' })
+  expect(a.inside[0].inside[0].text).toEqual({ 'a.b.c.title': 'C' })
+  // A capsule with no entries has no text.
+  expect(tree({ ...image, text: {} }, 'a')).not.toHaveProperty('text')
+
+  // The agent package's own skill: its body reads back, whole, from the skill capsule and not from the Skills group above it.
+  const dir = resolve(process.cwd(), '..', 'packages', 'agent')
+  const skills = Object.fromEntries(['agent.claude.skills', 'agent.claude.skills.build'].map(id =>
+    [id, JSON.parse(readFileSync(resolve(dir, `${id}.json`), 'utf8'))]))
+  const words = JSON.parse(readFileSync(resolve(dir, 'text.en-GB.json'), 'utf8')).entries as Record<string, string>
+  const pack: Image = { capsules: { 'agent.claude.skills': { declaration: skills['agent.claude.skills'] },
+    'agent.claude.skills.build': { declaration: skills['agent.claude.skills.build'], home: { capsule: 'agent.claude.skills', host: 'members' } } },
+  text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([k, v]) => [k, entry(v)])) } }
+  const group = JSON.parse(reply(await callTool(storeOf(pack), { agent: 'claude' }, 'tree', { root: 'agent.claude.skills' })).text)
+  const build = group.inside[0]
+  expect(build.id).toBe('agent.claude.skills.build')
+  expect(build.text['agent.claude.skills.build.body']).toBe(words['agent.claude.skills.build.body'])
+  expect(build.text['agent.claude.skills.build.body']).toContain('set_text replaces the whole entry')
+  expect(Object.keys(group.text ?? {}).some(k => k.startsWith('agent.claude.skills.build.'))).toBe(false)
 })
