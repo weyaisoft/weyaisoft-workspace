@@ -2,10 +2,12 @@
 // and without PublicKeyCredential; the sign-in ceremony; the profile's Passkeys section with its list, add, rename and
 // remove through a fake navigator.credentials; the confirm-identity choices with and without a passkey; the three
 // browser outcomes; base64url converted by hand, with the browser's JSON helpers never called; and usePasskeys. TST-0202:
-// passkey sign-up's card, S1 to S4 with every string and refusal, and SignIn's landing for its emailed link.
+// passkey sign-up's card, S1 to S4 with every string and refusal, and SignIn's landing for its emailed link. TST-0205
+// on the card: passkey autofill on SignIn's email field, its autocomplete, where it runs, and every other way to sign
+// in stopping it before it sends anything.
 
 import { act, createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SignIn, SignUp, UserProfile } from "../../src/components/index.js";
 import { rememberAddress } from "../../src/email/address.js";
@@ -147,6 +149,155 @@ describe("SignIn's passkey button", () => {
     await click(passkeyButton(root) as HTMLElement);
     expect(text(root.querySelector('[role="alert"]'))).toBe("Couldn't sign you in with a passkey. Try again, or use another way to sign in.");
     expect(assign).not.toHaveBeenCalled();
+  });
+});
+
+// ---- SignIn's passkey autofill (TST-0205, ARC-0131) ------------------------------------------------------------------
+
+const AUTOFILL = { ...ON, emailAuth: { password: false, code: true, link: false, signUp: false }, emailDelivery: true };
+const AUTOFILL_BODY = '{"conditional":true}';
+const optionBodies = (): (string | undefined)[] => api.current.calls.filter((call) => call.path === "/passkeys/signin/options").map((call) => call.body);
+const emailField = (root: ParentNode): HTMLInputElement => root.querySelector<HTMLInputElement>("[data-evo-email-form] input[name=email]") as HTMLInputElement;
+
+/** Autofill's options and a browser request the test settles later. */
+function autofillRequest(): ReturnType<typeof held> {
+  api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));
+  const request = held();
+  fake.gets.push(request.promise);
+  return request;
+}
+
+/** Records, for each request the card sends from now, whether autofill's first request had been aborted by then. */
+function abortedWhenSent(): { path: string; aborted: boolean | undefined }[] {
+  const seen: { path: string; aborted: boolean | undefined }[] = [];
+  const inner = api.current.fetch;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    seen.push({ path: String(input).slice(CONFIG.basePath.length), aborted: fake.getRequests[0]?.signal?.aborted });
+    return inner(input, init);
+  });
+  return seen;
+}
+
+async function typeAddress(field: HTMLInputElement, value: string): Promise<void> {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  await act(async () => {
+    setter?.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle();
+}
+
+describe("SignIn's passkey autofill on the email field", () => {
+  it("the field's autocomplete is \"email webauthn\", and with passkeys on and a browser that can, it asks with { conditional: true } and mediation conditional", async () => {
+    supportPasskeys(true);
+    autofillRequest();
+    const root = await signIn(AUTOFILL);
+    expect(emailField(root).getAttribute("autocomplete")).toBe("email webauthn");
+    expect(optionBodies()).toEqual([AUTOFILL_BODY]);
+    expect(fake.getRequests.map((request) => request.mediation)).toEqual(["conditional"]);
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+    expect(text(passkeyButton(root))).toBe("Sign in with a passkey");
+  });
+
+  it("does not run with passkeys off, without an email field, or in a browser that cannot", async () => {
+    supportPasskeys(true);
+    const off = await signIn({ ...AUTOFILL, passkeys: false });
+    expect(emailField(off).getAttribute("autocomplete")).toBe("email webauthn");
+    const noField = await signIn({ ...ON, emailAuth: { password: false, code: false, link: false, signUp: false } });
+    expect(noField.querySelector("input[name=email]")).toBeNull();
+    expect(passkeyButton(noField)).toBeDefined();
+    supportPasskeys(false);
+    await signIn(AUTOFILL);
+    expect(optionBodies()).toEqual([]);
+    expect(fake.getRequests).toEqual([]);
+  });
+
+  it("does not run while a second step is on screen", async () => {
+    supportPasskeys(true);
+    locate("/sign-in?evo_step=second_factor");
+    api.current.on("GET", "/signin/second-factor", ok({ step: "verify", methods: ["authenticator", "passkey"], expiresAt: NOW + 600_000, account: "a•••@example.test" }));
+    const root = await signIn({ ...AUTOFILL, secondFactor: { enabled: true, required: false } });
+    expect(text(root.querySelector("h2"))).toBe(en.secondStepTitle);
+    expect(optionBodies()).toEqual([]);
+  });
+
+  it("a picked passkey is verified and lands where the passkey button lands", async () => {
+    supportPasskeys(true);
+    const request = autofillRequest();
+    api.current.on("POST", "/passkeys/signin/verify", ok({ accessToken: "token-new", expiresAt: NOW + 900_000 }));
+    await signIn(AUTOFILL, "/notes?x=1");
+    await act(async () => request.resolve(assertion()));
+    await settle();
+    expect(posts().map((call) => call.path)).toEqual(["/passkeys/signin/options", "/passkeys/signin/verify"]);
+    expect(assign.mock.calls).toEqual([["/notes?x=1"]]);
+  });
+
+  it("a refusal shows the passkey refusal line and autofill starts again quietly", async () => {
+    supportPasskeys(true);
+    const first = autofillRequest();
+    api.current.on("POST", "/passkeys/signin/verify", refused(400, "invalid_request"));
+    const root = await signIn(AUTOFILL);
+    autofillRequest();
+    await act(async () => first.resolve(assertion()));
+    await settle();
+    expect(text(root.querySelector('[role="alert"]'))).toBe("Couldn't sign you in with a passkey. Try again, or use another way to sign in.");
+    expect(optionBodies()).toEqual([AUTOFILL_BODY, AUTOFILL_BODY]);
+    expect(fake.getRequests[1]?.signal?.aborted).toBe(false);
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("the passkey button aborts autofill before its own options, and autofill starts again after a cancelled prompt", async () => {
+    supportPasskeys(true);
+    autofillRequest();
+    const root = await signIn(AUTOFILL);
+    const seen = abortedWhenSent();
+    api.current.on("POST", "/passkeys/signin/options", ok(SIGN_IN_OPTIONS));
+    fake.gets.push(throws("NotAllowedError"));
+    autofillRequest();
+    await click(passkeyButton(root) as HTMLElement);
+    expect(seen[0]).toEqual({ path: "/passkeys/signin/options", aborted: true });
+    expect(optionBodies()).toEqual([AUTOFILL_BODY, undefined, AUTOFILL_BODY]);
+    expect(fake.getRequests.map((request) => request.mediation)).toEqual(["conditional", undefined, "conditional"]);
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("the address's Continue aborts autofill before it asks for the code, and the code step runs none", async () => {
+    supportPasskeys(true);
+    autofillRequest();
+    const root = await signIn(AUTOFILL);
+    const seen = abortedWhenSent();
+    api.current.on("POST", "/email/sign-in/code", ok({ sent: true }));
+    await typeAddress(emailField(root), "ada@example.test");
+    await click(root.querySelector("[data-evo-email-form] button[type=submit]"));
+    expect(seen).toEqual([{ path: "/email/sign-in/code", aborted: true }]);
+    expect(root.querySelector("input[autocomplete=one-time-code]")).not.toBeNull();
+    expect(optionBodies()).toEqual([AUTOFILL_BODY]);
+  });
+
+  it("Continue with a malformed address, pressed from the focused field, leaves autofill running", async () => {
+    supportPasskeys(true);
+    autofillRequest();
+    const root = await signIn(AUTOFILL);
+    const field = emailField(root);
+    await act(async () => field.focus());
+    await typeAddress(field, "ada@");
+    await act(async () => {
+      root.querySelector("[data-evo-email-form]")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    await settle();
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(fake.getRequests.length).toBe(1);
+    expect(fake.getRequests[0]?.signal?.aborted).toBe(false);
+    expect(posts().map((call) => call.path)).toEqual(["/passkeys/signin/options"]);
+  });
+
+  it("a provider's button aborts autofill before it leaves", async () => {
+    supportPasskeys(true);
+    autofillRequest();
+    const root = await signIn(AUTOFILL);
+    await click([...root.querySelectorAll<HTMLButtonElement>("button.evo-provider-button")].find((button) => text(button) === "Sign in with GitHub") as HTMLElement);
+    expect(fake.getRequests[0]?.signal?.aborted).toBe(true);
+    expect(assign.mock.calls).toEqual([["/api/auth/github/start?redirect=%2F"]]);
   });
 });
 

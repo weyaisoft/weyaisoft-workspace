@@ -92,6 +92,35 @@ const CSP_LISTENER = `
   });
 `;
 
+/**
+ * Passkey autofill off unless a case asks for it (allowPasskeyAutofill). Playwright's virtual authenticator answers a
+ * conditional request at once with the first passkey it holds, with no list and no person, so with autofill on every
+ * page that shows the sign-in card's email field would sign in before a case could click anything. The browser's
+ * isConditionalMediationAvailable answers false instead; whatever is assigned to it later (the authenticator's
+ * credentials.install()) is kept and answered once the case has asked for autofill.
+ */
+const AUTOFILL_OFF = `
+  (() => {
+    const constructor = globalThis.PublicKeyCredential;
+    if (typeof constructor !== "function") return;
+    let given = constructor.isConditionalMediationAvailable;
+    Object.defineProperty(constructor, "isConditionalMediationAvailable", {
+      configurable: true,
+      get() {
+        return globalThis.__evoPasskeyAutofill === true ? given : async () => false;
+      },
+      set(value) {
+        given = value;
+      },
+    });
+  })();
+`;
+
+/** Lets the sign-in card's passkey autofill run in this context's pages (passkey-autofill-cases.ts). */
+export async function allowPasskeyAutofill(context: BrowserContext): Promise<void> {
+  await context.addInitScript("globalThis.__evoPasskeyAutofill = true;");
+}
+
 /** Makes the context report page errors, CSP violations and unexpected console errors into the returned guard. */
 export async function instrument(context: BrowserContext): Promise<Guard> {
   const guard: Guard = { problems: [], allowed: [], expected: [] };
@@ -99,6 +128,7 @@ export async function instrument(context: BrowserContext): Promise<Guard> {
     guard.problems.push(`${kind}: ${detail}`);
   });
   await context.addInitScript(CSP_LISTENER);
+  await context.addInitScript(AUTOFILL_OFF);
   // The URLs whose latest request ended cut short (each engine reports that before the page error it causes).
   const cutShort = new Set<string>();
   const answered = new WeakSet<Request>();

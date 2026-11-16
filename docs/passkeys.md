@@ -70,6 +70,7 @@ With passkeys on at a hub, its chooser counts the passkey as a way in and links 
 ## What the user sees
 
 - **`SignIn`** ends its list with "Sign in with a passkey", when the browser can use one. While the browser shows its own prompt, the button waits and the provider buttons are held. After a successful sign-in the browser goes to the `redirect` prop, or to the page the user is on, exactly as after a provider sign-in, and the provider reads the new session there.
+- **Autofill on the email field.** Clicking the sign-in card's email field can show the person's saved passkeys in the browser's own autofill list; picking one signs them in with no button and no typing. See [Autofill](#autofill).
 - **`UserProfile`** has a Passkeys section. Each passkey shows its name, when it was added, when it was last used, and "Synced" or "This device only". The user can add, rename and remove passkeys.
 - **Adding** asks for a recent confirmation of identity first: "Use a passkey" when the user already has one this browser can use, otherwise the provider. Then a row names the new passkey, filled with "Passkey on Windows" (or the system the browser reports), or "Passkey" when the system cannot be read, and the user can change it before the browser's prompt.
 - **Every confirmed action** in the profile (deleting the account, connecting or disconnecting an account, adding or removing a passkey) and on the admin page (ban, unban, delete) offers "Use a passkey" beside the provider when the user has a passkey this browser can use. A passkey confirms in place, with no trip to the provider.
@@ -78,6 +79,18 @@ With passkeys on at a hub, its chooser counts the passkey as a way in and links 
 The last way to sign in, accounts and passkeys counted together, cannot be removed, by the user or by an admin. An admin who wants to stop a user signing in bans or deletes them instead.
 
 Removing a passkey ends the user's other sessions: the user's own removal signs out every other device, and its confirmation says so; an admin's removal signs the user out everywhere. See [Revocation](security-model.md#revocation).
+
+## Autofill
+
+Autofill has no setting. It runs on `SignIn`'s email field whenever `publicConfig.passkeys` is `true`, the card shows that field (an email sign-in method is on: `emailAuth.code`, `emailAuth.link` or `emailAuth.password`) and the browser answers `PublicKeyCredential.isConditionalMediationAvailable()` with `true`. Nothing is added to the card: the field's `autocomplete` is `"email webauthn"`, and the browser draws the list.
+
+- **The request.** When the field appears, the card posts `POST {basePath}/passkeys/signin/options` with `{ "conditional": true }` and asks the browser with `navigator.credentials.get({ mediation: "conditional" })`. The browser shows nothing until the person clicks the field, and then offers the site's passkeys beside any saved addresses. Picking one posts it to `/passkeys/signin/verify`, with the same limits and refusals as the button, and lands where the button lands.
+- **A pending second step stays as it is.** For `{ "conditional": true }` the options route always answers the ordinary sign-in options and leaves a pending second step's cookie alone, so reloading the sign-in page during a second step, or opening it in another tab, cancels nothing. See [Two-step sign-in in the security model](security-model.md#two-step-sign-in).
+- **One request at a time.** "Sign in with a passkey", a provider's button, the address's Continue and "Create an account" each stop autofill before they send anything. While the card shows a second step, or any step that replaces the email field, autofill is not running.
+- **Keeping it fresh.** The challenge lasts 120 seconds, so the card asks again every 110 seconds, but only while the tab is visible and the field does not have focus, so an open list is never closed under the person. It also asks again when the tab becomes visible, when the field gains focus with a request older than about 90 seconds, and after a refusal. Each refresh is one options request; it writes nothing and counts no limit.
+- **A refusal** shows "Couldn't sign you in with a passkey. Try again, or use another way to sign in.", and the list is offered again.
+- **Where it is not.** The sign-up card has nothing to fill. The shared sign-in server's chooser page has no script, so it has no autofill; the hub's own sign-in page, which is `SignIn`, has it.
+- **The browser decides.** Whether a browser offers passkeys in a field marked `"email webauthn"`, and how its list looks, is the browser's. A browser that answers `false`, or has no `isConditionalMediationAvailable`, shows the card exactly as before.
 
 ## When the browser's prompt does not finish
 
@@ -100,13 +113,14 @@ The three-browser suite (`tests/acceptance/app/passkeys.spec.ts`, `hub-passkeys.
 - confirming identity with it before removing a passkey and before deleting the account; renaming; removing, after which the server refuses that passkey at sign-in;
 - refusal of a passkey made for another `rpId`, of a signature counter that went backwards, and of a banned or deleted user;
 - at a hub, a person whose only way in is a passkey signing in to an app through the chooser, and confirming their identity for an app with a fresh `auth_time`, or cancelling and the app receiving `login_required`;
-- signing up with an address and a passkey on both examples, signing back in with it, a second passkey from another browser joining the same account, the notice to an address that already has one, a closed prompt, and the emailed link in the browser that asked and in another.
+- signing up with an address and a passkey on both examples, signing back in with it, a second passkey from another browser joining the same account, the notice to an address that already has one, a closed prompt, and the emailed link in the browser that asked and in another;
+- autofill (`passkey-autofill.spec.ts` and `server-passkey-autofill.spec.ts`): a passkey made at sign-up signing in when the sign-in page opens, the button still signing in beside autofill, and a second step pending in another tab left as it was.
 
-The virtual authenticator always makes ES256 keys, always reports the user present and verified, never reports a backed-up (synced) passkey, and shows no account chooser. So these need a real device: Windows Hello, iCloud Keychain, Google Password Manager and security keys, signing in with a phone by QR code, the real user-verification prompts, an RS256 passkey (Windows Hello on many machines; the server's RS256 check is tested in core), the "Synced" label, and the refusal of a response without user verification (tested in core).
+The virtual authenticator always makes ES256 keys, always reports the user present and verified, never reports a backed-up (synced) passkey, and shows no account chooser. It answers a conditional request at once with the first passkey it holds, with no list and no person, and ignores the abort signal, so the suite proves autofill's requests and what follows a pick, not the browser's list or that stopping autofill closes it. The hook's rules for starting, refreshing, restarting and stopping are proved against a stand-in for `navigator.credentials` with a test clock. So these need a real device: Windows Hello, iCloud Keychain, Google Password Manager and security keys, signing in with a phone by QR code, the real user-verification prompts, the browser's autofill list and its closing when autofill stops, an RS256 passkey (Windows Hello on many machines; the server's RS256 check is tested in core), the "Synced" label, and the refusal of a response without user verification (tested in core).
 
 ## Limits
 
 - The server enforces its own rules; see [Passkeys in the security model](security-model.md#passkeys) for the checks, the counter rule and what an attacker would need.
-- Passkey autofill in a sign-in field and attestation (knowing which make of authenticator the user has) are not offered.
+- Attestation (knowing which make of authenticator the user has) is not offered.
 - Someone at an unattended browser on the "Create your passkey" step could finish the sign-up with their own passkey, as with any sign-up left open. That step lives 5 minutes after the address is proved.
 - Removing a passkey here does not remove it from the user's device or password manager, which may still list it until the user deletes it there.
