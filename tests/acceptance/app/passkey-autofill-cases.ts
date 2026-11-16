@@ -11,8 +11,11 @@
 // A person who made their account with a passkey (its user handle the 22-character handle, not the user's id) opens the
 // sign-in page and is signed in by autofill, with no click; the "Sign in with a passkey" button still signs in beside
 // autofill; and a second step pending in another tab of the same browser is not cancelled by autofill's request, whose
-// options are the ordinary ones. Every address is made up, under example.test.
+// options are the ordinary ones. TST-0208's screenshots of the card are taken here too, only when asked for. Every
+// address is made up, under example.test.
 
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import type { BrowserContext, BrowserContextOptions, Page, Request, TestType } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { allowPasskeyAutofill, clickWhenHydrated, settle } from "./fixtures.js";
@@ -158,6 +161,34 @@ export function passkeyAutofillCases(test: AnyTest, label: string): void {
 
       // Tab one's second step is still pending and signs in with the authenticator's code.
       await finishWithCode(page, address, await authenticator.next());
+    });
+  });
+
+  // TST-0208: the sign-in card with autofill running and the email field focused, light and dark at 1440 by 900, only
+  // when EVO_AUTH_PASSKEY_AUTOFILL_SHOTS names a folder. The authenticator holds no passkey, so the page stays on the
+  // card; a headless browser's screenshot holds the page only, so the browser's own list is never in it.
+  test.describe(`${label}: passkey autofill screenshots`, () => {
+    const folder = process.env["EVO_AUTH_PASSKEY_AUTOFILL_SHOTS"] ?? "";
+    test.skip(folder === "", "screenshots are taken only when EVO_AUTH_PASSKEY_AUTOFILL_SHOTS names a folder");
+    test.use({ viewport: { width: 1440, height: 900 }, actionTimeout: 60_000, navigationTimeout: 90_000 });
+
+    test(`${label}: the sign-in card with autofill running and the email field focused`, async ({ page, context, browserName }: Fixtures) => {
+      await context.credentials.install();
+      await allowPasskeyAutofill(context);
+      const posts = passkeyPosts(context);
+      await page.goto("/sign-in");
+      const field = page.getByLabel("Email address");
+      await clickWhenHydrated(field);
+      await expect(field).toBeFocused();
+      await expect(field).toHaveAttribute("autocomplete", "email webauthn");
+      await expect.poll(() => posts.filter((post) => post.body === CONDITIONAL).length, { timeout: 30_000 }).toBeGreaterThan(0);
+      await settle(page);
+      mkdirSync(folder, { recursive: true });
+      for (const scheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.screenshot({ path: join(folder, `REQ-0195-${label}-email-focused-${scheme}-${browserName}.png`) });
+      }
     });
   });
 }
