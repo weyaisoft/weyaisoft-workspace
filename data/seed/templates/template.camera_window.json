@@ -3,7 +3,7 @@
   "parent_id": "store.templates",
   "kind": "dock",
   "label": "{name}",
-  "description": "A camera's own window (Synapse_Overlay's camera window: region camera-window, bottom right): made once per camera when it is first opened, shown only while open, its picture with Start or Stop in its title bar; moved any time, where the owner puts it kept for that camera.",
+  "description": "A camera's own window (Synapse_Overlay's camera window: region camera-window, bottom right): made once per camera when it is first opened, shown only while open, its picture with Start or Stop in its title bar; moved and resized any time, where the owner puts it kept for that camera.",
   "order": 8,
   "owner": "synapse",
   "lifetime": null,
@@ -24,7 +24,7 @@
       "closable": true
     },
     "sizing": {
-      "resizable": false,
+      "resizable": true,
       "mode": "fit"
     },
     "frame": {

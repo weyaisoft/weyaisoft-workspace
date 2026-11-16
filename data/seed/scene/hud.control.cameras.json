@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Cameras",
-  "description": "Opens the Cameras panel, or shuts it when it is open (Synapse_Overlay's Cameras key).",
+  "description": "Opens the Cameras panel, or shuts it when it is open.",
   "order": 6,
   "owner": "synapse",
   "lifetime": null,

@@ -357,7 +357,8 @@
     }
     var src = typeof v.src === "string" && CAMERA_SRC.test(v.src) ? v.src : null, img = src ? cams[src] : null;
     var shape = img && img.naturalWidth > 0 && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : o.shape;
-    var rw = (fr.width || 1280) * o.share, rh = (fr.height || 800) * o.share;
+    // Its room: the size the owner gave the window by its corner, else its share of the screen (the overlay's region).
+    var rw = fr.size ? fr.size.width : (fr.width || 1280) * o.share, rh = fr.size ? fr.size.height : (fr.height || 800) * o.share;
     var w = Math.max(1, Math.floor(Math.min(rw, (rh - (o.bar || 0)) * shape))), h = Math.max(1, Math.floor(w / shape));
     if (src) {
       if (!img) {
