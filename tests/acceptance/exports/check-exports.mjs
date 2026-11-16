@@ -16,7 +16,8 @@
 //     entry only (ARC-0064, ARC-0089), and the organisation names listed in LEFT_OUT_EXCEPTIONS that a role, permission
 //     or invitation pattern would refuse: AuthApiInvitation and hasPermission on the main entry, the invitation and
 //     member-role types the adapters need on ./storage (ARC-0084, ARC-0087), hasPermission on @evo-auth/convex's main
-//     entry (ARC-0088), and AcceptInvitation and its props on @evo-auth/react's (ARC-0090). Passkeys and organisations
+//     entry (ARC-0088), and AcceptInvitation and its props on @evo-auth/react's (ARC-0090) and on @evo-auth/nextjs's ./client,
+//     which re-exports them (ARC-0151). Passkeys and organisations
 //     are built, so their other names are held by the list alone;
 //   - the declarations an entry point reaches use RegExp as the type of a member or a parameter, which phase 1 takes nowhere
 //     in its options (RegExp redirect origins are left out, REQ-0070).
@@ -87,6 +88,13 @@ const LEFT_OUT_EXCEPTIONS = {
   },
   "@evo-auth/react": {
     ".": new Set([
+      "AcceptInvitation",
+      "AcceptInvitationProps",
+    ]),
+  },
+  // The client entry of @evo-auth/nextjs re-exports @evo-auth/react's components, AcceptInvitation among them (ARC-0151).
+  "@evo-auth/nextjs": {
+    "./client": new Set([
       "AcceptInvitation",
       "AcceptInvitationProps",
     ]),
