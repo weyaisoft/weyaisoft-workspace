@@ -89,7 +89,7 @@ On the standalone server, run it in the server's folder, with the server's envir
 evo-auth-server second-factor reseal
 ```
 
-It exits 0 when it reports 0 and 0, and 1 otherwise; run it again until it exits 0.
+It exits 0 when it reports 0 and 0, and 1 otherwise. A person still under the previous key only needs another run. A person under neither key, or with backup codes in the old format, needs the step in its paragraph below first; another run alone never exits 0 while they are listed.
 
 On Convex, the reseal is an action of your app, made in the same file as the email job and run with `npx convex run`. It runs inside the deployment, where the keys are:
 
@@ -107,7 +107,7 @@ export const secondFactorReseal = createSecondFactorReseal(components.evoauth, {
 npx convex run auth:secondFactorReseal
 ```
 
-It answers `{ resealed, stillPrevious, neither, oldFormat, next }`. One run starts no new page after 200 seconds, so it answers before `npx convex run` stops waiting at 5 minutes; while `next` is not null, run it again from there with `npx convex run auth:secondFactorReseal '{"after": "<next>"}'`, adding up the counts. A pass that started with no `after` and ended with `next` null, with `stillPrevious` 0 and `neither` and `oldFormat` empty in every run, is the 0 and 0 of step 3; otherwise start another pass. The page size and the time a run allows were measured on a local Convex backend, not on Convex's cloud or your deployment, and the time's margin is set against the 5 minutes `npx convex run` waits, so rerun with `next` whatever your timings are. If `npx convex run` prints 'Failed to run function … Error', run it again with `{}`.
+It answers `{ resealed, stillPrevious, neither, oldFormat, next }`. One run starts no new page after 200 seconds, so it answers before `npx convex run` stops waiting at 5 minutes; while `next` is not null, run it again from there with `npx convex run auth:secondFactorReseal '{"after": "<next>"}'`, adding up the counts. A pass that started with no `after` and ended with `next` null, with `stillPrevious` 0 and `neither` and `oldFormat` empty in every run, is the 0 and 0 of step 3. Otherwise start another pass, after the step below for each person listed in `neither` or `oldFormat`: another pass alone never empties those lists. The page size and the time a run allows were measured on a local Convex backend, not on Convex's cloud or your deployment, and the time's margin is set against the 5 minutes `npx convex run` waits, so rerun with `next` whatever your timings are. If `npx convex run` prints 'Failed to run function … Error', run it again with `{}`.
 
 Both refuse to run without `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS`, naming it.
 
