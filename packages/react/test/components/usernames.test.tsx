@@ -210,10 +210,13 @@ describe("UserProfile's Username section", () => {
     expect(text(usernameSection(none.container))).toContain(en.usernameNoPassword);
   });
 
-  it("with no email account: the line, and a held name keeps Remove only", async () => {
+  it("with no email account: the line, plain as Password's, and a held name keeps Remove only", async () => {
     const empty = await usernameProfile(DATA, { email: false });
     expect(text(usernameSection(empty.container))).toContain(en.usernameNoEmail);
     expect(usernameSection(empty.container).querySelector("button")).toBeNull();
+    // P2: a plain line like the Password section's, with no icon and no shaded box.
+    expect(text(usernameSection(empty.container).querySelector("[data-evo-quiet-row]"))).toBe(en.usernameNoEmail);
+    expect(usernameSection(empty.container).querySelector("[data-evo-halo], svg")).toBeNull();
     await empty.unmount();
     const held = await usernameProfile(DATA, { username: UN_HELD, email: false });
     const section = usernameSection(held.container);

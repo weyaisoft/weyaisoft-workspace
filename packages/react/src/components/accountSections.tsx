@@ -1262,6 +1262,16 @@ export function UsernameSection({ shared, username, account, returned, onReturnS
         </div>
       );
     }
+    if (username === null && account === undefined) {
+      // No email account and no name held: a plain line, as the Password section shows in the same state (P2).
+      return (
+        <ul className={part("list")} aria-labelledby={titleId}>
+          <li className={part("notice")} data-evo-quiet-row="">
+            {text.usernameNoEmail}
+          </li>
+        </ul>
+      );
+    }
     if (username === null) {
       return (
         <div className={part("list")}>
@@ -1269,22 +1279,14 @@ export function UsernameSection({ shared, username, account, returned, onReturnS
             <span data-evo-halo="" aria-hidden="true">
               <Icon name="user" size={18} />
             </span>
-            {account === undefined ? (
-              <div>
-                <p>{text.usernameNoEmail}</p>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <b>{text.usernameEmptyTitle}</b>
-                  <p>{text.usernameEmptyBody}</p>
-                </div>
-                <button ref={rowActionRef} type="button" className={part("revokeButton")} onClick={openEditor}>
-                  <Icon name="plus" size={14} />
-                  {text.usernameAdd}
-                </button>
-              </>
-            )}
+            <div>
+              <b>{text.usernameEmptyTitle}</b>
+              <p>{text.usernameEmptyBody}</p>
+            </div>
+            <button ref={rowActionRef} type="button" className={part("revokeButton")} onClick={openEditor}>
+              <Icon name="plus" size={14} />
+              {text.usernameAdd}
+            </button>
           </div>
         </div>
       );
