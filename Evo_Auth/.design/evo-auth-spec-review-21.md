@@ -556,3 +556,57 @@ Sources the author gave for these rulings:
 - **R22. As read.** TST-0256 also verifies REQ-0240, the build order.
 - **C3. As done.** REQ-0048 approves vitepress for `site/` only (Q15); step 1 had merged without that change.
 - **Order.** When both are ready, IMP-0129 (release gates) is built before React Router's slice 2 (IMP-0126), because it makes the package lists read from the workspace. A preference, not a dependency.
+
+## Ruling on the tag after the move to plain git (2026-11-16)
+
+Q5 was ruled for a standalone checkout that reached the monorepo through a subtree sync, where a pushed tag would have carried that checkout's own history. On 16 November 2026 the project became the `Evo_Auth/` folder of a normal clone, and `scripts/workspace_sync.py` was removed (pull request 201). So Q5's command can't be built. **This ruling replaces Q5's last two sentences, row 9 of "The owner's list, in order", B3's second bullet and R19. Where it disagrees with any text above, this ruling wins.**
+
+**The name and the commit.**
+
+- The tag is annotated: `evo-auth/v<v>`. Git's own page says annotated tags are for releases. The `evo-auth/` prefix keeps it apart from other projects' tags in the shared namespace.
+- It sits on the tagged commit that the notes name (A2 step 7): the release commit itself, not the merge commit on main.
+- Merges here are merge commits only, so after the release branch merges the release commit stays on main unchanged. Its `Evo_Auth/` folder is exactly what was released. Other projects' folders at that commit come with it and are harmless.
+- The merge commit isn't used. Another lane may have merged into `Evo_Auth/` between the release branch joining main and its own merge.
+
+**What a push sends now.** `git push` sends the named ref and "all necessary data that isn't already on the remote" (git-push). Once the tagged commit is on origin's main, pushing `refs/tags/evo-auth/v<v>` sends one tag object: the name, the commit id, the tagger's name and email, and the message. No commit goes with it. The old reason for the sync command is gone, provided the commit is on origin's main first. The check below holds that.
+
+**Who pushes.** The owner makes the tag and pushes it, as step 9 of his list. It stays optional and his call. No agent makes or pushes the tag. This keeps REQ-0239's rule that the agent prepares and checks each act and only the owner performs it.
+
+**What replaces `workspace_sync.py tag`: `pnpm run release --tag-check`.** It is a read-only mode of `release.mjs`, built in step 2 (IMP-0129) beside the retiring of `--tag-and-upload`:
+
+- It takes the tagged commit and version from the notes in `temp/release/<v>/`, and runs `git fetch origin main` (a read).
+- It refuses unless the tagged commit is an ancestor of `origin/main`.
+- It refuses if a tag named `evo-auth/v<v>`, locally or on origin, names any other commit.
+- Otherwise it prints whichever of the owner's two commands are still to run:
+  ```
+  git tag -a evo-auth/v<v> <tagged commit> -m "Evo Auth <v>"
+  git push origin refs/tags/evo-auth/v<v>
+  ```
+  Or, once the tag is on origin, it reports that origin's tag resolves to the tagged commit. The agent runs it before and after his act and records the result beside the notes.
+- The decision is a pure function over the notes' commit, the ancestry result and the existing tags, tested in `--self-test` the same way `publishRefusal` is today.
+- Nothing in `release.mjs` runs `git tag` or `git push`.
+
+**What stands between an agent and an accidental push.**
+
+- No agent makes the tag, so no clone holds an `evo-auth/*` tag until the owner makes one right before he pushes it. Pushing a branch, which is all AGENTS.md has agents push, sends no tag under git's default `push.default=simple` unless `push.followTags` is set, and this clone doesn't set it.
+- `--tag-and-upload` and its bare `v<version>` push go in step 2. Until then pitfalls.json's first entry stands: never run it.
+- `--tag-check` can't send anything.
+- No hook is added. The root `.githooks` are the monorepo's, outside this folder's commits, and a refusing hook would also stop the owner's own push.
+
+**Step 9 of the owner's list now reads:**
+
+| Step | Act | What it sends outside |
+|---|---|---|
+| 9 | Optional, his call. Once the release commit is on main, the agent runs `--tag-check`. He runs the two commands it prints. The agent runs `--tag-check` again to confirm | One tag object (name, commit id, his name and email, message) to the private monorepo. No commit |
+
+**B3's second bullet now reads:** The tag is `git tag -a evo-auth/v<v> <tagged commit>`, made and pushed by the owner with the commands `--tag-check` prints, only after the tagged commit is on origin's main.
+
+**R19 now reads:** `--tag-check` is built in step 2 (IMP-0129). No sync command is built.
+
+**What the author checked:** Q5, the owner's list, B3 and R19 above; REQ-0239, ARC-0163 and IMP-0129; `publishRefusal` and `tagAndUpload` in `scripts/release.mjs`; the clone (git 2.54.0, only `remote.origin.*` set, no `push.default` or `push.followTags`, no local tag, none on origin, no `pre-push` hook); and git's own pages for push and tag. Not checked by the author: that a tag named exactly `evo-auth` cannot share the repository with `evo-auth/v<v>` (git's ref-naming rule, from memory; no such tag exists).
+
+**Checked by the lead afterwards:** GitHub has no tag rule on the monorepo. The rulesets API answers 403 "Upgrade to GitHub Pro or make this repository public to enable this feature", so no ruleset can exist there, and the repository lists no tags.
+
+**Records:** REQ-0239, ARC-0163, IMP-0129 and TST-0252 go to revision 2 with this ruling. That `--tag-check`'s cases belong to TST-0252 is the lead's reading: the ruling names the self-test and not the test record.
+
+**Confidence:** complexity Low, 85%. What holds it down: A2 step 7 has to write the tagged commit into the notes in a form `--tag-check` can read, and that format is built in the same step, so the builder agrees the two.
