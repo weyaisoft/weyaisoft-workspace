@@ -1,0 +1,21 @@
+{
+  "id": "hud.notifications.bell.menu",
+  "parent_id": "hud.notifications.bell",
+  "kind": "menu",
+  "label": "Attention key menu",
+  "description": "Leaves out every entry of the button menu, so a right-click on this key does nothing, as on Synapse_Overlay's Notifications dock (bell.md, mute-the-voice.md: right-click: nothing).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": [
+      "menu.button.move",
+      "menu.button.show_as",
+      "menu.button.remove"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

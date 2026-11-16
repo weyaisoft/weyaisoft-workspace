@@ -258,6 +258,8 @@ def menu(store, tree, node_id, view=None):
             item["options"] = picks(store, tree, node, item.pop("picks"))
         grouped.setdefault(sid, []).append(item)
     out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
+    if not out:
+        return None  # Nothing offered: a right-click opens nothing (the bell and Mute keys omit every entry).
     return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
 
 
