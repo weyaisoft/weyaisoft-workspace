@@ -4,7 +4,8 @@
 // curves. Open, a double-click or Enter goes inside a box and the breadcrumb comes back out. Dragging a box saves its
 // position as the person (set_setting); the toolbar's Undo runs the person's undo and History shows the History page.
 // The operations themselves are proved against a real store in app/convex/agent-tool.test.ts; here the store's side of
-// runOperation is the boundary, so what the canvas sends is checked.
+// runOperation is the boundary, so what the canvas sends is checked. The order tests (issue 895) run the real runOperation
+// and operations against a store stand-in that answers a save when the test says.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -12,11 +13,14 @@ import { ImageView } from './App'
 import type { AppImage } from './image'
 import { live } from './fixtures/live-connection'
 import { autoPlaces, canvasLevel, lastOwnChange, SIZE } from './map-canvas'
+import { StoreRefused } from './store'
 import { word, type Fills } from './words'
 import cas from '../cas-image.json'
 
 const run = vi.hoisted(() => vi.fn())
+const storeCall = vi.hoisted(() => vi.fn())
 vi.mock('./map-operations', () => ({ runOperation: run }))
+vi.mock('./store', async original => ({ ...await original<typeof import('./store')>(), callStore: storeCall }))
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
   const machines = (await import('./fixtures/machines')).machineStub()
@@ -28,6 +32,7 @@ vi.mock('./bar-runtime', async () => {
 beforeEach(async () => {
   live.reset()
   run.mockReset()
+  storeCall.mockReset()
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
   vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}] as unknown as DOMRectList)
@@ -271,4 +276,76 @@ test('the last own change is the person\'s newest that no undo of theirs has und
     counts: {} as never })
   expect(lastOwnChange([entry(5, 'undo.4'), entry(4, 'set'), entry(3, 'set', 'q'), entry(2, 'move')], 'p')?.revision).toBe(2)
   expect(lastOwnChange([entry(1, 'undo.1')], 'p')).toBeUndefined()
+})
+
+// A store stand-in for the order tests (issue 895): it holds the world's revision and History, gives client_world with the
+// dragged capsule and the setting it takes, and refuses a change set whose base revision the world has moved on from, as
+// the store does. A change set waits for answer() before it is taken, as a save that takes a while to reach the store;
+// with moveFirst the agent's change lands while the first one waits.
+type Line = { revision: number; name: string; made_by: { kind: string; id: string }; intent: string }
+function standIn(moveFirst = false) {
+  const me = { kind: 'person', id: store.address.profile }
+  const world = { revision: 14, history: [{ revision: 13, name: 'person.set_setting', made_by: me, intent: 'Set' }] as Line[], undid: [] as number[] }
+  let answer = () => {}, sets = 0
+  const answered = new Promise<void>(resolve => { answer = resolve })
+  const doc = (value: unknown) => JSON.stringify(value)
+  storeCall.mockImplementation(async (_address: unknown, name: string, args: Record<string, unknown>) => {
+    if (name === 'client_world') return doc({ world_revision: world.revision, documents: [
+      ['capsule', doc({ schema: 'capsuleer/capsule@1', id: SCRIPT, revision: 1, type: { id: 'script', version: 1 } })],
+      ['settings', doc({ schema: 'capsuleer/setting-catalogue@1', settings: [{ id: 'placement.map_position' }] })]] })
+    if (name === 'history') return [...world.history].reverse()
+    if (name === 'undo_change_set') {
+      world.undid.push(args.revision as number)
+      world.history.push({ revision: ++world.revision, name: `undo.${String(args.revision)}`, made_by: me, intent: 'Undo' })
+      return null
+    }
+    if (name !== 'apply_change_set') throw new Error(name)
+    await answered
+    if (moveFirst && sets++ === 0) world.history.push({ revision: ++world.revision, name: 'agent.set_setting', made_by: { kind: 'agent', id: 'agent.claude' }, intent: 'Set' })
+    const set = JSON.parse(args.change_set as string) as { base_world_revision: number; made_by: Line['made_by']; intent: string }
+    if (set.base_world_revision !== world.revision) throw new StoreRefused('{"refusals":[{"code":"R_WORLD_REVISION"}]}',
+      `R_WORLD_REVISION: the change set is based on revision ${set.base_world_revision}; the world is at ${world.revision}`)
+    world.history.push({ revision: ++world.revision, name: args.name as string, made_by: set.made_by, intent: set.intent })
+    return null
+  })
+  return { world, answer }
+}
+const realOperations = async () => {
+  store.refresh.mockClear()
+  run.mockImplementation((await vi.importActual<typeof import('./map-operations')>('./map-operations')).runOperation)
+}
+const dragScript = async (pointerId: number) => {
+  press(SCRIPT, pointerId, 100, 100)
+  await follow('pointermove', pointerId, 200, 150)
+  await follow('pointerup', pointerId, 200, 150)
+}
+
+test('an Undo pressed while a drag\'s save is still out undoes that drag once it lands, and the drag is not refused', async () => {
+  await realOperations()
+  const { world, answer } = standIn()
+  canvas(image(), true)
+  open(TEA)
+  await dragScript(11)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  expect(world.undid).toEqual([])
+  answer()
+  await waitFor(() => expect(world.undid).toEqual([15]))
+  expect(world.history.map(line => [line.revision, line.name])).toEqual([[13, 'person.set_setting'], [15, 'person.set_setting'], [16, 'undo.15']])
+  expect(within(tree()).queryByRole('alert')).toBeNull()
+})
+
+test('a drag whose world moved on before its save arrived is made again on the newer world, not refused', async () => {
+  await realOperations()
+  const { world, answer } = standIn(true)
+  canvas(image(), true)
+  open(TEA)
+  const start = { x: Number.parseInt(box(SCRIPT).style.left), y: Number.parseInt(box(SCRIPT).style.top) }
+  answer()
+  await dragScript(12)
+  await waitFor(() => expect(world.revision).toBe(16))
+  expect(world.history.at(-1)).toMatchObject({ revision: 16, name: 'person.set_setting', made_by: { kind: 'person', id: store.address.profile } })
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  expect(within(tree()).queryByRole('alert')).toBeNull()
+  expect(box(SCRIPT)).toHaveStyle({ left: `${start.x + 100}px`, top: `${start.y + 50}px` })
 })

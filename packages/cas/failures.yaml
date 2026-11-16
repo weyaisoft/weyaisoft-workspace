@@ -887,3 +887,9 @@ failures:
     status: closed
     fix: 'PR 891: each drop keeps the world revision its set_setting made (the operation''s result), and its place goes once the canvas draws an image of that revision or newer (the image''s own revision, which the live store gives beside its world revision: the store moves the world on at the commit and the image only once emitted), which holds the move or whatever undid or replaced it; an image from before the move still leaves the box where it was dropped'
     test: {file: app/src/map-canvas.test.tsx, name: 'a dropped box goes where the image says once the image is of its move''s world or newer: %s'}
+  - id: FAIL-0111
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The Map page''s Canvas view ran each of the person''s operations (app/src/map-operations.ts runOperation) as soon as it was made, and none was made again when the world moved on. A drag''s save takes about a second to reach the store, so an Undo pressed in that time read History before the move was in it and undid the person''s earlier change; when it landed first the move was refused with R_WORLD_REVISION, and when the move landed first the Undo still undid the earlier change (live check of PR 891 on the Ubuntu PC, issue 895). A move was also refused whenever any other change reached the store between its read and its save.'
+    concerns: {code: app/src/map-operations.ts}
+    status: open
