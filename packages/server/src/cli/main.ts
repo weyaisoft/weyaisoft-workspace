@@ -8,6 +8,7 @@ import { checkCommand } from "./check.js";
 import { backupCommand, migrateCommand } from "./database.js";
 import { Refusal } from "./refusal.js";
 import { startCommand } from "./start.js";
+import { secondFactorResealCommand } from "./second-factor.js";
 import { usersCommand } from "./users.js";
 import { webhooksFailedCommand, webhooksRedeliverCommand } from "./webhooks.js";
 
@@ -43,6 +44,9 @@ Commands:
   users delete <id>           Delete the user.
   users second-factor remove <id>
                               Remove the user's second factor, for someone locked out: their sessions end.
+  second-factor reseal        While EVO_AUTH_SECOND_FACTOR_KEY is replaced: seal again under it every second factor
+                              still under EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS. Prints the counts; exits 1 until it
+                              reports 0 and 0. Refuses without EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS.
   webhooks failed             List the webhook deliveries that gave up.
   webhooks redeliver <id>     Make a failed delivery due again, with the same id.
 
@@ -51,7 +55,7 @@ Options (every command):
                               --server writes it.
   --                          Ends the options: every word after it is an argument, for an id that starts with --.
 
-Commands that write to the database (users, webhooks redeliver) create their delivery rows but never deliver them: the
+Commands that write to the database (users, second-factor reseal, webhooks redeliver) create their delivery rows but never deliver them: the
 running server sends them. No command except start runs jobs or takes the lease. No command prints a secret.
 
 Exit codes: 0 done; 1 refused or failed; 2 unknown command or option.`;
@@ -134,6 +138,11 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
       const { optionsFile, positionals } = parseArguments(args, ["<id>"]);
       await usersCommand(io, sub, positionals[0]!, optionsFile);
       return EXIT_OK;
+    }
+    case "second-factor": {
+      const [sub, ...args] = rest;
+      if (sub !== "reseal") throw new UsageError(sub === undefined ? "second-factor needs reseal." : `second-factor ${sub} is not a command.`);
+      return (await secondFactorResealCommand(io, parseArguments(args).optionsFile)) ? EXIT_OK : EXIT_REFUSED;
     }
     case "webhooks": {
       const [sub, ...args] = rest;
