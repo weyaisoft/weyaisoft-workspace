@@ -4,7 +4,8 @@ main thread, and runs until its stop event is set.
 
 --runtime DIR runs on another runtime folder (the tests); --port N serves on another port (0: any free one);
 --no-windows runs the tool server alone (the tests, so no window ever opens on the owner's PC). With windows, behaviours
-marked to run once at start (the Programs dock filling itself with the apps used most) run beside the window host. The running record
+marked to run once at start (the Programs dock filling itself with the apps used most) run beside the window host.
+Every enabled service Synapse runs is started at start-up and stopped at a clean stop (services_run.py). The running record
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
 that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log.
@@ -45,17 +46,19 @@ def main(argv=None):
             with open(args.runtime / "host.log", "a", encoding="utf-8") as log:
                 log.write(time.strftime("%H:%M:%S ") + f"seed upgrade: {node_id} kept as the owner had it; the shipped "
                           f"change merged into it breaks its kind: {'; '.join(why)[:2000]}\n")
-        providers = parts["providers"]
+        providers, runner = parts["providers"], parts["runner"]
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
         try:
             server.start()
             providers.start()
+            threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
             if args.no_windows:
                 claim.wait_for_stop()
             else:
                 run_host(args.runtime, store, parts, claim)
         finally:
+            runner.close()  # Each service Synapse started is stopped, before the store closes.
             providers.close()
             server.close()
             services.close()
@@ -85,7 +88,7 @@ def run_host(runtime, store, parts, claim):
         with lock, open(Path(runtime) / "host.log", "a", encoding="utf-8") as f:
             f.write(time.strftime("%H:%M:%S ") + line + "\n")
 
-    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log)
+    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

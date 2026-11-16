@@ -1,0 +1,18 @@
+{
+  "id": "icon.enable",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Enable",
+  "description": "Enable icon: Synapse_Overlay's enable line drawing (panel.html ICONS), 24 units.",
+  "order": 60,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3v8 M6.3 6.3a8 8 0 1 0 11.4 0'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

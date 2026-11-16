@@ -13,7 +13,8 @@ returning problems, and `run(ctx)`: does the work and reports through ctx.report
 capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode, remove a
 node, move a node among its siblings or to another parent, reset a dock's window, open or close a dock, say a feature
 is not built yet); starting, restarting and closing programs and scripts are in programs.py, running
-a service's tool is in services.py, and filling a dock with the apps used most is in apps.py.
+a service's tool is in services.py, enabling, disabling and restarting the services Synapse runs in services_run.py,
+and filling a dock with the apps used most is in apps.py.
 """
 from __future__ import annotations
 
@@ -45,6 +46,9 @@ class Capability:
     targets: Callable = lambda inputs, element: []
     states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
     owns: Callable | None = None  # ([inputs], pid) -> [bool]: whether a process is the program each would run
+    asks: Callable | None = None  # (inputs, element) -> {"what", "where"}: an ask's own words (services_run.py)
+    before_ask: Callable | None = None  # (inputs, element) -> problems, checked before any ask (and again in prepare)
+    binds: Callable | None = None  # (inputs, element) -> what an ask names beyond its inputs; changed by Approve: fails
     validator: Draft202012Validator = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -422,16 +426,18 @@ FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMO
              NOT_BUILT)
 
 
-def framework_registry(programs=None, services=None, apps=None):
+def framework_registry(programs=None, services=None, apps=None, runner=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
-    services.Services) and filling a dock with the apps used most (apps.py, with the given apps.Windows)."""
+    services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
+    disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner)."""
     from . import apps as apps_mod
     from . import layouts as layouts_mod
     from . import programs as programs_mod
     from . import services as services_mod
+    from . import services_run
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
-                     *apps_mod.capabilities(apps), *layouts_mod.capabilities()])
+                     *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner)])
 
 
 def _copy(value):

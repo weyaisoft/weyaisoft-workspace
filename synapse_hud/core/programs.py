@@ -128,6 +128,96 @@ def system_program(name):
     return os.path.join(buf.value, name)
 
 
+# Process trees: the one walk every part of Synapse uses (programs, services, provider host commands). Windows keeps a
+# process's parent pid after the parent ends and gives that pid out again, so a parent pid alone (taskkill /T, psutil's
+# children()) may name an older process whose parent ended. A process counts as a member's child only when it was
+# created no earlier than that member, checked against each member, not the root alone.
+
+def process_table():
+    """{pid: (parent pid, created)} of the processes running now."""
+    return {p.pid: (p.info["ppid"], p.info["create_time"]) for p in psutil.process_iter(["ppid", "create_time"])}
+
+
+def members(root, table):
+    """The root and each process it, or one of those, started, from table {pid: (parent pid, created)}. A process
+    counts as a member's child only when its parent pid is that member's and it was created no earlier than that
+    member: one created before is an older process whose parent ended and whose pid the member now has."""
+    if (table.get(root) or (None, None))[1] is None:
+        return [root] if root in table else []
+    kids = {}
+    for pid, (ppid, _) in table.items():
+        kids.setdefault(ppid, []).append(pid)
+    out, stack = [root], [root]
+    while stack:
+        parent = stack.pop()
+        for pid in kids.get(parent, ()):
+            created = table[pid][1]
+            if pid not in out and created is not None and created >= table[parent][1]:
+                out.append(pid)
+                stack.append(pid)
+    return out
+
+
+def own_tree(roots):
+    """psutil.Process for each root (a pid, or a psutil.Process already bound to its start) and every process it
+    started (members), each bound to the start time checked, so one whose pid is given out again is never acted on."""
+    table = process_table()
+    out = {}
+    for root in roots:
+        try:
+            root = root if isinstance(root, psutil.Process) else psutil.Process(root)
+            created = table.get(root.pid, (None, None))[1]
+            if created is not None and root.create_time() != created:
+                continue  # Its pid names another process now.
+        except psutil.Error:
+            continue
+        out.setdefault(root.pid, root)
+        for pid in members(root.pid, table)[1:]:
+            try:
+                p = psutil.Process(pid)
+                if p.create_time() == table[pid][1]:
+                    out.setdefault(pid, p)
+            except psutil.Error:
+                pass
+    return list(out.values())
+
+
+def end_tree(pid, force, wait_s):
+    """End the process Synapse started (pid, whose handle its Popen holds) and the processes it started (members),
+    each named to taskkill by its own pid (/PID a /PID b ..., and /F when force; hidden, no shell; never /T, which
+    follows parent pids alone). A handle is held on each from the check to taskkill's end, so none of the pids it
+    names can be reused in between. Returns taskkill's exit code (0: each was ended or asked to close; 0 too when none
+    is left), or None when it did not finish."""
+    table = process_table()
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.argtypes, k.OpenProcess.restype = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE
+    k.CloseHandle.argtypes, k.CloseHandle.restype = [wintypes.HANDLE], wintypes.BOOL
+    handles, pids = [], []
+    try:
+        for member in members(pid, table):
+            handle = k.OpenProcess(0x1000, False, member)  # PROCESS_QUERY_LIMITED_INFORMATION: holds the pid.
+            if not handle:
+                continue  # Ended since the look.
+            handles.append(handle)
+            try:  # The process the handle holds is the one checked (not a new one on a reused pid).
+                if psutil.Process(member).create_time() == table[member][1]:
+                    pids.append(member)
+            except psutil.Error:
+                pass
+        if not pids:
+            return 0
+        proc = subprocess.Popen([system_program("taskkill.exe"), *[a for p in pids for a in ("/PID", str(p))]]
+                                + (["/F"] if force else []), shell=False, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
+        try:
+            return proc.wait(timeout=wait_s + 5)
+        except subprocess.TimeoutExpired:
+            return None
+    finally:
+        for handle in handles:
+            k.CloseHandle(handle)
+
+
 def command(inputs, python=sys.executable):
     """What Windows is given (never through a shell): an argument list, or for a .bat or .cmd script the whole command
     line as cmd reads it (/s: everything between its first and last quote, as written; problem() has refused every
@@ -217,10 +307,7 @@ class System:
         return _package_family(pid)
 
     def family(self, pid):
-        try:
-            return {pid, *(c.pid for c in psutil.Process(pid).children(recursive=True))}
-        except psutil.Error:
-            return {pid}
+        return {pid, *(p.pid for p in own_tree([pid]))}
 
     def windows(self):
         """[(hwnd, pid)] of the windows the owner sees (as the taskbar and Alt+Tab list them), front to back."""
@@ -253,15 +340,7 @@ class System:
     def tree(self, pids):
         """The processes of pids and everything they started, taken now: each psutil.Process is bound to its start
         time, so one whose pid Windows later gives to another process is never acted on."""
-        procs = {}
-        for pid in pids:
-            try:
-                root = psutil.Process(pid)
-                for p in (root, *root.children(recursive=True)):
-                    procs.setdefault(p.pid, p)
-            except psutil.Error:
-                pass
-        return list(procs.values())
+        return own_tree(pids)
 
     def wait_ended(self, procs, wait_s):
         """Wait up to wait_s for the processes taken by tree() to end."""
@@ -276,15 +355,8 @@ class System:
                 subprocess.run([taskkill, "/PID", str(p.pid)], shell=False, stdin=subprocess.DEVNULL,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
         _, alive = psutil.wait_procs(procs, timeout=wait_s)
-        left = {}
-        for p in alive:
-            try:
-                for q in (p, *p.children(recursive=True)):
-                    left.setdefault(q.pid, q)
-            except psutil.Error:
-                pass
         forced = set()
-        for p in left.values():
+        for p in own_tree(alive) if alive else []:
             try:
                 p.kill()  # psutil refuses a pid that now names another process.
                 forced.add(p.pid)
