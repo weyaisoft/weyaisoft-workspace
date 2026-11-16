@@ -79,10 +79,13 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     expect([agent?.type.id, agent?.home?.capsule, agent?.home?.host, agent?.values?.['placement.shown']]).toEqual(['group', app, 'contents', false])
     expect(inside('agent.claude')).toEqual(['agent.claude.skills', 'agent.claude.tools'])
     expect(['agent.claude.skills', 'agent.claude.tools'].map(id => declared(id)?.type.id)).toEqual(['group', 'group'])
-    // Skills: the builder skill, a text capsule whose body is a text entry.
-    expect(inside('agent.claude.skills')).toEqual(['agent.claude.skills.build'])
-    const skill = declared('agent.claude.skills.build')
-    expect([skill?.type.id, skill?.content?.props?.body_key]).toEqual(['text', 'agent.claude.skills.build.body'])
+    // Skills: the builder skill and the skill about the agent's own skills, each a text capsule whose body is a text entry,
+    // the second after the first in placement order (the tool joins them in that order).
+    expect(inside('agent.claude.skills')).toEqual(['agent.claude.skills.build', 'agent.claude.skills.own'])
+    for (const id of ['agent.claude.skills.build', 'agent.claude.skills.own']) {
+      expect([declared(id)?.type.id, declared(id)?.content?.props?.body_key], id).toEqual(['text', `${id}.body`])
+    }
+    expect(declared('agent.claude.skills.build')?.values?.['placement.order'] ?? 0).toBeLessThan(declared('agent.claude.skills.own')?.values?.['placement.order'])
     // Tools: one script per operation, started by its call trigger, its effect the operation of the same name, and its
     // description naming each of its inputs.
     const tools = inside('agent.claude.tools')
@@ -106,6 +109,9 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     const shipped = docs.find(d => d.schema === 'capsuleer/text@1').entries as Record<string, string>
     expect(Object.fromEntries(keys.map(key => [key, words[key]]))).toEqual(Object.fromEntries(keys.map(key => [key, shipped[key]])))
     expect(keys.every(key => shipped[key])).toBe(true)
+    // The store keeps a text entry to 2,000 characters. Each packaged skill stays at 1,900 or under, so the agent can add a
+    // line or two to its own skill before it has to start another (the builder skill, the longest, is 1,900 as shipped).
+    for (const key of ['agent.claude.skills.build.body', 'agent.claude.skills.own.body']) expect(shipped[key].length, key).toBeLessThanOrEqual(1900)
     // The set is logged under the folder's name, which dev_store.refresh_cas reads to know the store has taken it in.
     expect(rows.document.some(d => d.name.startsWith(`${AGENT}/seed@`))).toBe(true)
     // Issue 862: the seed is the system's (dev_store.MAKER), not an agent's, so a person's Undo of it, which History offers

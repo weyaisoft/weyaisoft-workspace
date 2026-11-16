@@ -288,6 +288,10 @@ function serverOn(t: T) {
   return { server, tools, call, ok, changed }
 }
 const AGENT_TEXT = JSON.parse(FILES['packages/agent/text.en-GB.json']).entries as Record<string, string>
+// The packaged skills, joined as the instructions are: the builder skill, then the skill about the agent's own skills.
+const PACKAGED_SKILLS = `${AGENT_TEXT['agent.claude.skills.build.body']}
+
+${AGENT_TEXT['agent.claude.skills.own.body']}`
 const OPERATIONS = ['add_output', 'add_rule', 'add_script', 'add_step', 'add_theme', 'add_trigger', 'add_variable', 'bind', 'change_logic',
   'change_variable', 'create', 'delete', 'list_types', 'move', 'positions', 'remove_logic', 'rename', 'screenshot', 'set_setting', 'set_text',
   'set_value', 'tree', 'undo', 'wire']
@@ -297,7 +301,7 @@ test("the tool list and the instructions are the Agent's capsules, and the agent
   const { server, tools, call, ok, changed } = serverOn(t)
   const init = await server.handle({ jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { capabilities: any; instructions: string }
   expect(init.capabilities.tools).toEqual({ listChanged: true })
-  expect(init.instructions).toBe(AGENT_TEXT['agent.claude.skills.build.body'])
+  expect(init.instructions).toBe(PACKAGED_SKILLS)
 
   // One tool per script in agent.claude.tools, named by its title, described by its intent and description, taking its in
   // ports: a JSON text argument (create's settings) takes any JSON value.
@@ -336,6 +340,22 @@ test("the tool list and the instructions are the Agent's capsules, and the agent
   await ok('undo')
   expect(changed()).toBe(4)
   expect((await tools()).find(tool => tool.name === 'rename')!.description).toBe(`${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.intent}\n\n${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.description}`)
+})
+
+test("the agent adds a skill, a text capsule in its Skills group, and its words follow the two packaged skills in the instructions", async () => {
+  const t = await loaded()
+  const { server, ok } = serverOn(t)
+  const instructions = async () => (await server.handle({ jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { instructions: string }).instructions
+  expect(await instructions()).toBe(PACKAGED_SKILLS)
+  // The second packaged skill tells it where its skills are and the steps used below.
+  for (const word of ['agent.claude.skills', 'create', 'set_text', 'content.props.body_key', 'placement.order']) expect(AGENT_TEXT['agent.claude.skills.own.body']).toContain(word)
+  await ok('create', { type: 'text', parent: 'agent.claude.skills', name: 'Notes', id: 'agent.claude.skills.notes',
+    intent: 'What the agent has learned about this world.', description: 'A skill kept beside the packaged ones.' })
+  const words = 'Pages in this world are named by their purpose.'
+  expect((await ok('set_text', { capsule: 'agent.claude.skills.notes', name: 'body', value: words })).key).toBe('agent.claude.skills.notes.body')
+  await ok('set_setting', { capsule: 'agent.claude.skills.notes', setting: 'content.props.body_key', value: 'agent.claude.skills.notes.body' })
+  await ok('set_setting', { capsule: 'agent.claude.skills.notes', setting: 'placement.order', value: 2 })
+  expect(await instructions()).toBe(`${PACKAGED_SKILLS}\n\n${words}`)
 })
 
 test("only scripts in the Agent's Tools group are tools, and a tool or operation that can't be offered is left out with its reason", async () => {

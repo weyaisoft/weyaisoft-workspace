@@ -857,3 +857,11 @@ failures:
     status: closed
     fix: 'PR 867: tree returns each capsule''s own en-GB text entries (an entry belongs to the longest capsule id its key starts with), and the tree tool''s description and the builder skill say to read it before set_text'
     test: {file: app/src/agent-sight.test.ts, name: 'tree gives each capsule its own text, none of a child capsule''s, and reads the builder skill back'}
+  - id: FAIL-0107
+    date: '2026-11-16'
+    kind: wrong_capsule
+    what_failed: 'The packaged builder skill (agent.claude.skills.build.body) was 1,977 characters against the store''s 2,000 a text entry may hold, so the agent could add one line to its own skill and the second was refused (violates maxLength), and it said nowhere where its skills are or how to add more.'
+    concerns: {capsule: agent.claude.skills.build}
+    status: closed
+    fix: 'PR 873: the builder skill keeps all its teaching (tightened to 1,900 characters), and a second text capsule in agent.claude.skills, Your skills, says where the agent''s skills are and how to add another (create, set_text, content.props.body_key, placement.order); the tool joins them in placement order'
+    test: {file: app/convex/agent-tool.test.ts, name: 'the agent adds a skill, a text capsule in its Skills group, and its words follow the two packaged skills in the instructions'}
