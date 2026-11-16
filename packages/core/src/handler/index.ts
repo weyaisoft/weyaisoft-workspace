@@ -71,8 +71,16 @@ import { SECOND_STEP_STORAGE_OPERATIONS, type SecondStepRouteName, handleSecondS
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
 import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
-import { ADD_EMAIL_ROUTES, ADD_EMAIL_STORAGE_OPERATIONS, PASSWORD_STORAGE_OPERATIONS, type PasswordRouteName, handlePassword } from "../email/password-routes.js";
+import {
+  ADD_EMAIL_ROUTES,
+  ADD_EMAIL_STORAGE_OPERATIONS,
+  PASSWORD_STORAGE_OPERATIONS,
+  USERNAME_SIGN_IN_STORAGE_OPERATIONS,
+  type PasswordRouteName,
+  handlePassword,
+} from "../email/password-routes.js";
 import { NAME_STORAGE_OPERATIONS, handleAccountName } from "../selfservice/name.js";
+import { USERNAME_STORAGE_OPERATIONS, handleAccountUsername } from "../selfservice/username.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
 import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
@@ -230,6 +238,9 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const anyEmailRoute = emailRoutes.code || emailRoutes.link || emailRoutes.password;
   // With secondFactor.enabled off the second factor's paths are not in the table: every method on them is not found.
   const secondFactorRoutes = config.secondFactor.enabled;
+  // With usernames.enabled off the username paths are not in the table: every method on them is not found. The names
+  // stay stored and come back into force when it is turned on again (review 18 section 9).
+  const usernameRoutes = config.usernames.enabled;
   // The sender every request uses unless the host adapter gives one: email.sender when it is a function.
   const configSender = typeof config.email.sender === "function" ? (config.email.sender as EmailSender) : undefined;
   const needsSender = config.email.sender !== null && configSender === undefined;
@@ -250,6 +261,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(secondFactorRoutes ? SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS : []),
       ...(secondFactorRoutes ? SECOND_STEP_STORAGE_OPERATIONS : []),
       ...(adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS : []),
+      ...(usernameRoutes ? [...USERNAME_SIGN_IN_STORAGE_OPERATIONS, ...USERNAME_STORAGE_OPERATIONS] : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -292,6 +304,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       emailRoutes,
       secondFactorRoutes,
       passkeySignUpRoutes,
+      usernameRoutes,
     );
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
@@ -361,6 +374,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleUnlinkAccount(request, selfService());
       case "accountName":
         return handleAccountName(request, selfService());
+      case "accountUsername":
+        return handleAccountUsername(request, selfService());
       case "link":
         return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets, flowKey, cookies });
       case "hubAuthorize":
@@ -421,7 +436,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "emailAddVerify":
       case "emailReverifyPassword":
       case "emailReverifyCode":
-      case "emailReverifyVerify": {
+      case "emailReverifyVerify":
+      case "usernameSignIn": {
         // The two address routes and the identity code run with passwords off too, and hash nothing; the others need the pepper.
         const addOnly = (ADD_EMAIL_ROUTES as readonly string[]).includes(route.name);
         if (keys.emailKey === undefined || (!addOnly && pieces.pepper === null)) throw new Error("auth.handler: the email-challenge key or the pepper is missing");

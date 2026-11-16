@@ -477,6 +477,8 @@ class Harness {
       reverifyWithPassword: (sessionId, accountId, verifiedHash) => m("mutations.reverifyWithPassword")({ sessionId, accountId, verifiedHash }),
       reverifyWithCode: (proof, sessionId) => m("mutations.reverifyWithCode")({ proof: plain(proof), sessionId }),
       setDisplayName: (userId, displayName) => m("mutations.setDisplayName")({ userId, displayName }),
+      readUsernameSignIn: (username) => q("readUsernameSignIn")({ username }),
+      changeUsername: (sessionId, username, maxAgeSeconds) => m("mutations.changeUsername")({ sessionId, username, maxAgeSeconds }),
       readSecondFactor: (userId) => q("readSecondFactor")({ userId }),
       startSecondFactor: (starter, secretSealed) => m("mutations.startSecondFactor")({ starter: plain(starter), secretSealed }),
       confirmSecondFactor: async (userId, secretSealed, step, backupCodeHashes, notify) =>

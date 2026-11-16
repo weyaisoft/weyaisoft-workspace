@@ -31,6 +31,8 @@ const REQ_0020: Record<string, readonly string[]> = {
     "lastActiveOrganizationId?",
     // passkeyUserHandle? from review 17 (ARC-0126): a passkey sign-up's user handle.
     "passkeyUserHandle?",
+    // username? from review 18 (ARC-0135): the user's username, unique through by_username.
+    "username?",
   ],
   // email?, emailVerified?, loginLower? and emailLower? from review 11 (ARC-0044, section D).
   accounts: ["userId", "provider", "providerUserId", "login", "linkedAt", "email?", "emailVerified?", "loginLower?", "emailLower?"],
@@ -136,7 +138,7 @@ const REQ_0020: Record<string, readonly string[]> = {
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
 const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
-  users: { by_bannedAt: ["bannedAt"] },
+  users: { by_bannedAt: ["bannedAt"], by_username: ["username"] },
   accounts: {
     by_provider_providerUserId: ["provider", "providerUserId"],
     by_userId: ["userId"],
@@ -261,6 +263,7 @@ describe("component boundary", () => {
         "reverifyWithCode",
         "reverifyWithSecondFactor",
         "setDisplayName",
+        "changeUsername",
         "startSecondFactor",
         "confirmSecondFactor",
         "acceptTotpStep",
@@ -296,6 +299,7 @@ describe("component boundary", () => {
         "readSecondFactor",
         "readSignInChallenge",
         "readPasskeySignUp",
+        "readUsernameSignIn",
       ].map(
         (name) => [name, "public query" as const],
       ),
@@ -454,8 +458,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(61);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(23);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(62);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(24);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

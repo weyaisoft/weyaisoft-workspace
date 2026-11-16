@@ -59,6 +59,9 @@ export const tableFields = {
     // A passkey sign-up's user handle (ARC-0126), written only when such a user is created. Optional, so rows written
     // before it need no backfill.
     passkeyUserHandle: v.optional(v.string()),
+    // The user's username (review 18 section 4, ARC-0135), unique through by_username. Optional, so rows written before
+    // it need no backfill.
+    username: v.optional(v.string()),
   },
   accounts: {
     userId: v.string(),

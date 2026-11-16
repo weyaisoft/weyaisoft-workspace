@@ -28,6 +28,10 @@ import { checkEndpoint } from "../providers/request.js";
 import type { Provider } from "../providers/types.js";
 import { checkRedirectTarget } from "../redirect/target.js";
 import { ROLE_KEY_PATTERN, SYSTEM_PERMISSIONS } from "../storage/records.js";
+import { MAX_RESERVED_USERNAMES, isUsername, normalizeUsername } from "../usernames/rule.js";
+
+const USERNAME_RULE =
+  "must pass the username rule: 3 to 30 of a-z, 0-9, dot, dash and underscore, starting and ending with a letter or digit, no two of dot, dash and underscore side by side, and not all digits";
 
 /**
  * email.sender as the configuration holds it (ARC-0094): the app's function, or on Convex a reference to one of the app's
@@ -78,6 +82,7 @@ export interface AuthConfigInput {
   readonly email?: { readonly sender?: EmailSenderSetting; readonly templates?: EmailTemplates };
   readonly emailAuth?: { readonly password?: boolean; readonly code?: boolean; readonly link?: boolean; readonly signUp?: boolean };
   readonly password?: { readonly minLength?: number; readonly breachCheck?: boolean };
+  readonly usernames?: { readonly enabled?: boolean; readonly reserved?: readonly string[] };
   readonly secondFactor?: { readonly enabled?: boolean; readonly required?: boolean };
   readonly providers: readonly ConfigProvider[];
 }
@@ -129,6 +134,11 @@ export interface AuthConfig {
   readonly emailAuth: { readonly password: boolean; readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
   /** The password rules (ARC-0098, ARC-0101), read only while emailAuth.password is true. */
   readonly password: { readonly minLength: number; readonly breachCheck: boolean };
+  /**
+   * Sign-in by username (ARC-0134, review 18 section 2): off by default, and needs emailAuth.password. `reserved` holds
+   * the names usernames.reserved adds to the built-in list, each passing the username rule; empty by default.
+   */
+  readonly usernames: { readonly enabled: boolean; readonly reserved: readonly string[] };
   /**
    * Two-step sign-in (ARC-0111, REQ-0179): `enabled` lets users turn on a second factor; `required` makes everyone have
    * one, and needs `enabled`. Both off by default.
@@ -325,6 +335,8 @@ function checkString(setting: SettingDefinition, value: string): Problem {
       return ROLE_KEY_PATTERN.test(value) ? undefined : ROLE_KEY_RULE;
     case "organizationCreation":
       return (ORGANIZATION_CREATION_MODES as readonly string[]).includes(value) ? undefined : `must be ${setting.limitsText}`;
+    case "username":
+      return isUsername(normalizeUsername(value)) ? undefined : USERNAME_RULE;
     default:
       return undefined;
   }
@@ -848,6 +860,15 @@ export function checkConfig(input: unknown): ConfigCheck {
   // Two-step sign-in (ARC-0111): requiring a second factor that users may not set up would lock everyone out.
   if (resolved.get("secondFactor.required") === true && resolved.get("secondFactor.enabled") !== true) {
     issues.push({ setting: "secondFactor.required", problem: "needs secondFactor.enabled set to true" });
+  }
+  // Usernames (ARC-0134, review 18 section 2): a username is a second name for an email account's password, so without
+  // passwords it signs nothing in; and the reserved list has a ceiling.
+  if (resolved.get("usernames.enabled") === true && resolved.get("emailAuth.password") !== true) {
+    issues.push({ setting: "usernames.enabled", problem: "needs emailAuth.password set to true, since a username signs in with the email account's password" });
+  }
+  const reservedNames = resolved.get("usernames.reserved");
+  if (Array.isArray(reservedNames) && reservedNames.length > MAX_RESERVED_USERNAMES) {
+    issues.push({ setting: "usernames.reserved", problem: `must list at most ${MAX_RESERVED_USERNAMES} names` });
   }
   if (resolved.get("organizations.enabled") === true && resolved.get("organizations.invitationUrl") === null) {
     issues.push({ setting: "organizations.invitationUrl", problem: "is required while organizations.enabled is true" });

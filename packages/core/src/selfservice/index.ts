@@ -106,6 +106,8 @@ export interface MeBody {
     readonly avatarUrl: string | null;
     readonly publicMetadata: unknown;
     readonly createdAt: number;
+    /** The user's username, or null (review 18 section 5, ARC-0138): present whether or not usernames.enabled is on. */
+    readonly username: string | null;
   };
   readonly accounts: readonly {
     readonly provider: string;
@@ -418,7 +420,7 @@ async function readRevokeBody(request: Request): Promise<string | null> {
 
 /**
  * GET {basePath}/me: the caller's user, linked accounts and session, built field by field from getSelf. 200
- * {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, providerUserId, login,
+ * {user: {id, displayName, avatarUrl, publicMetadata, createdAt, username (or null)}, accounts: [{provider, providerUserId, login,
  * linkedAt}], session: {id, expiresAt}}, times in milliseconds since the epoch; the email account alone also carries
  * passwordSet, passwordChangedAt (or null) and passwordDisabled (review 15 section 5, the five points, point 2); then
  * secondFactor: {authenticator, backupCodesRemaining, enabledAt with an authenticator} (ARC-0122); privateMetadata, an email and anything
@@ -448,6 +450,7 @@ export async function handleMe(request: Request, ctx: SelfServiceContext): Promi
         avatarUrl: user.avatarUrl,
         publicMetadata: user.publicMetadata,
         createdAt: user.createdAt,
+        username: typeof user.username === "string" ? user.username : null,
       },
       accounts: accounts.map((account) => ({
         provider: account.provider,

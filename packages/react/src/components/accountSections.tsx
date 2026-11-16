@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// UserProfile's Name, Email address and Password sections (ARC-0104, REQ-0171, REQ-0177, PRD/mockups/REQ-0171.html),
+// UserProfile's Name, Email address, Password and Username sections (ARC-0104, REQ-0171, REQ-0177, PRD/mockups/REQ-0171.html),
 // drawn in the pattern of the Passkeys section: a row with its actions, an editor on the row, and a line under the list
 // once a change is saved.
 //
@@ -27,9 +27,10 @@ import { type FormEvent, type ReactNode, type RefObject, useEffect, useId, useRe
 import { usePartClass } from "../appearance/index.js";
 import type { UserAccount } from "../hooks/index.js";
 import type { GetToken } from "../hooks/request.js";
-import { changeName, changePassword, removeEmailAccount, startAddressChange, verifyAddressChange } from "../email/account.js";
+import { type UsernameFailure, changeName, changePassword, changeUsername, removeEmailAccount, startAddressChange, verifyAddressChange } from "../email/account.js";
 import { looksLikeAddress } from "../email/address.js";
 import type { PasswordRefusal } from "../email/password.js";
+import { isUsername, normalizeUsername } from "../email/username.js";
 import { type ResolvedLocalization, formatMessage, useLocalization } from "../localization/index.js";
 import { Dialog } from "./dialog.js";
 import { CODE_LENGTH, CODE_TRIES, CodeField, withAddress } from "./emailSignIn.js";
@@ -268,7 +269,7 @@ interface ConfirmDialogProps {
   readonly shared: SectionShared;
   readonly methods: IdentityMethods;
   readonly title: string;
-  readonly icon: "mail" | "lock";
+  readonly icon: "mail" | "lock" | "user";
   readonly intro: string;
   readonly returnFocus: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
@@ -1003,6 +1004,390 @@ export function PasswordSection({ shared, account, returned, onReturnSeen }: Pas
           }}
           unavailable={unavailable}
         />
+      ) : null}
+    </div>
+  );
+}
+
+// ---- Username --------------------------------------------------------------------------------------------------------
+//
+// Username (review 18 sections 7 and 12 points 3 and 5; ARC-0138), shown while publicConfig.usernames is true and GET /me
+// says what the person holds. With no email account the section says one is needed, and a name still held keeps its
+// Remove. With an address and no name: "No username yet" and "Add a username". With a name: the name, Change and
+// Remove, and a line when no password is set, since a username signs in with the password. Save and Remove go to
+// POST /account/username at once; the first name needs no confirmation of identity, and a change or removal that the
+// server answers 403 reverification_required opens the confirm-identity dialog (the remove dialog switches to its
+// choices), then is sent again. The rule is checked here first, so a name it refuses sends nothing; the reserved list is
+// the server's.
+
+/** The section's editor: the draft and how the change was confirmed, if it was. */
+type UsernameEditor = { readonly draft: string; readonly confirmed: Confirmed | null; readonly error: string | null; readonly saving: boolean };
+
+type UsernameDialog = { readonly kind: "confirm" } | { readonly kind: "remove"; readonly returned: boolean; readonly choose: boolean };
+
+export interface UsernameSectionProps {
+  readonly shared: SectionShared;
+  /** The name held, or null for none. */
+  readonly username: string | null;
+  /** The email account, undefined when the person has none. */
+  readonly account: UserAccount | undefined;
+  /** A username action the profile came back to from the provider's confirmation; null for none. */
+  readonly returned: "username-change" | "username-remove" | null;
+  readonly onReturnSeen: () => void;
+}
+
+function usernameRefusal(error: UsernameFailure, text: ResolvedLocalization): string {
+  switch (error) {
+    case "username_invalid":
+      return text.usernameInvalid;
+    case "username_reserved":
+      return text.usernameReserved;
+    case "username_taken":
+      return text.usernameTaken;
+    case "no_email_account":
+      return text.usernameNoEmail;
+    case "rate_limited":
+      return text.orgRefusedRateLimited;
+    default:
+      return text.usernameFailed;
+  }
+}
+
+export function UsernameSection({ shared, username, account, returned, onReturnSeen }: UsernameSectionProps): ReactNode {
+  const part = usePartClass();
+  const text = useLocalization();
+  const titleId = useId();
+  const fieldId = useId();
+  const hintId = useId();
+  const errorId = useId();
+  const [editor, setEditor] = useState<UsernameEditor | null>(null);
+  const [dialog, setDialog] = useState<UsernameDialog | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  // Where the focus goes once the editor or a dialog closes: the row's own control, at once after Cancel, or once GET /me
+  // has answered with the name `to` after a save or a removal, since the row's control changes with it.
+  const [refocus, setRefocus] = useState<"now" | { readonly to: string | null } | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  const rowActionRef = useRef<HTMLButtonElement | null>(null);
+  const fieldRef = useRef<HTMLInputElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (refocus === null || editor !== null || dialog !== null || rowActionRef.current === null) return;
+    if (refocus !== "now" && username !== refocus.to) return;
+    setRefocus(null);
+    rowActionRef.current.focus();
+  }, [refocus, editor, dialog, username]);
+
+  // Back from the provider's confirmation: changing opens the editor, removing reopens its dialog, which still waits for
+  // a click. Nothing is sent by the return itself.
+  useEffect(() => {
+    if (returned === null) return;
+    onReturnSeen();
+    if (returned === "username-change") {
+      if (username !== null && account !== undefined) setEditor({ draft: "", confirmed: "provider", error: null, saving: false });
+    } else if (username !== null) setDialog({ kind: "remove", returned: true, choose: false });
+  }, [returned, onReturnSeen, username, account]);
+
+  const removeConfirm = useIdentityConfirm({
+    methods: shared.methods,
+    intro: text.confirmIdentityNeeded,
+    getToken: shared.getToken,
+    basePath: shared.basePath,
+    reverifyWithPasskey: shared.reverifyWithPasskey,
+    onConfirmed: () => void remove(),
+    onProvider: () => {
+      if (!shared.startProviderReverification({ kind: "username-remove" })) setUnavailable(true);
+    },
+  });
+
+  // ---- saving ----
+
+  const send = async (name: string, confirmed: Confirmed | null): Promise<void> => {
+    setEditor({ draft: name, confirmed, error: null, saving: true });
+    const result = await changeUsername(shared.getToken, shared.basePath, name);
+    if (!mounted.current) return;
+    if (result.ok) {
+      setEditor(null);
+      setFresh(true);
+      setRefocus({ to: result.username });
+      shared.onChanged();
+      return;
+    }
+    if (result.error === "reverification_required") {
+      setEditor({ draft: name, confirmed: null, error: null, saving: false });
+      setUnavailable(false);
+      setDialog({ kind: "confirm" });
+      return;
+    }
+    setEditor({ draft: name, confirmed, error: usernameRefusal(result.error, text), saving: false });
+    fieldRef.current?.focus();
+  };
+
+  // The card's trimming and the rule: a name the rule refuses is answered here and nothing is sent.
+  const save = (event: FormEvent): void => {
+    event.preventDefault();
+    if (editor === null || editor.saving) return;
+    const name = normalizeUsername(editor.draft.trim());
+    if (!isUsername(name)) {
+      setEditor({ ...editor, error: text.usernameInvalid });
+      fieldRef.current?.focus();
+      return;
+    }
+    void send(name, editor.confirmed);
+  };
+
+  const openEditor = (): void => {
+    setFresh(false);
+    setProblem(null);
+    setEditor({ draft: username ?? "", confirmed: null, error: null, saving: false });
+  };
+
+  const closeEditor = (): void => {
+    if (editor?.saving === true) return;
+    setEditor(null);
+    setRefocus("now");
+  };
+
+  const confirmed = (via: ConfirmedVia): void => {
+    setDialog(null);
+    if (editor !== null) void send(normalizeUsername(editor.draft.trim()), via);
+  };
+
+  // ---- removing ----
+
+  const openRemove = (opener: HTMLButtonElement): void => {
+    openerRef.current = opener;
+    setFresh(false);
+    setProblem(null);
+    setUnavailable(false);
+    removeConfirm.reset();
+    setDialog({ kind: "remove", returned: false, choose: false });
+  };
+
+  async function remove(): Promise<void> {
+    if (removing) return;
+    setRemoving(true);
+    setProblem(null);
+    const result = await changeUsername(shared.getToken, shared.basePath, null);
+    if (!mounted.current) return;
+    setRemoving(false);
+    if (result.ok) {
+      setDialog(null);
+      setEditor(null);
+      setRefocus({ to: result.username });
+      shared.onChanged();
+      return;
+    }
+    if (result.error !== "reverification_required") {
+      setDialog((now) => (now?.kind === "remove" ? { ...now, choose: false } : now));
+      setProblem(result.error === "rate_limited" ? text.orgRefusedRateLimited : text.usernameFailed);
+      return;
+    }
+    if (confirmsInPlace(shared.methods)) {
+      removeConfirm.reset();
+      setDialog((now) => (now?.kind === "remove" ? { ...now, choose: true } : now));
+    } else if (!shared.startProviderReverification({ kind: "username-remove" })) setUnavailable(true);
+  }
+
+  const closeDialog = (): void => {
+    if (removing || removeConfirm.busy) return;
+    setDialog(null);
+    setProblem(null);
+    setUnavailable(false);
+  };
+
+  // ---- rows ----
+
+  const row = (): ReactNode => {
+    if (editor !== null) {
+      return (
+        <div className={part("list")}>
+          <div className={part("passkeyEdit")} data-evo-fresh="">
+            <OutlineTile name="user" />
+            <form data-evo-editor="" noValidate onSubmit={save}>
+              <div data-evo-edit-head="">
+                <label htmlFor={fieldId}>{text.usernameField}</label>
+                <ConfirmedLine via={editor.confirmed} provider={shared.providerLabel} />
+              </div>
+              <div data-evo-edit-line="">
+                <input
+                  ref={fieldRef}
+                  id={fieldId}
+                  className={part("passkeyField")}
+                  name="new-username"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  autoFocus
+                  value={editor.draft}
+                  readOnly={editor.saving}
+                  aria-invalid={editor.error !== null ? true : undefined}
+                  aria-describedby={editor.error !== null ? errorId : hintId}
+                  onChange={(event) => setEditor({ ...editor, draft: event.target.value, error: null })}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && !editor.saving) {
+                      event.preventDefault();
+                      closeEditor();
+                    }
+                  }}
+                />
+                <button type="submit" className={part("confirmButton")} data-evo-variant="primary" aria-disabled={editor.saving ? true : undefined} aria-busy={editor.saving ? true : undefined}>
+                  {editor.saving ? <Icon name="spinner" size={14} /> : null}
+                  {editor.saving ? text.nameSaving : text.nameSave}
+                </button>
+                <button type="button" className={part("revokeButton")} aria-disabled={editor.saving ? true : undefined} onClick={closeEditor}>
+                  {text.cancel}
+                </button>
+              </div>
+              {editor.error !== null ? (
+                <FieldError id={errorId} text={editor.error} />
+              ) : (
+                <div data-evo-edit-hint="" id={hintId}>
+                  <span>{text.usernameHint}</span>
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      );
+    }
+    if (username === null && account === undefined) {
+      // No email account and no name held: a plain line, as the Password section shows in the same state (P2).
+      return (
+        <ul className={part("list")} aria-labelledby={titleId}>
+          <li className={part("notice")} data-evo-quiet-row="">
+            {text.usernameNoEmail}
+          </li>
+        </ul>
+      );
+    }
+    if (username === null) {
+      return (
+        <div className={part("list")}>
+          <div className={part("passkeyEmpty")}>
+            <span data-evo-halo="" aria-hidden="true">
+              <Icon name="user" size={18} />
+            </span>
+            <div>
+              <b>{text.usernameEmptyTitle}</b>
+              <p>{text.usernameEmptyBody}</p>
+            </div>
+            <button ref={rowActionRef} type="button" className={part("revokeButton")} onClick={openEditor}>
+              <Icon name="plus" size={14} />
+              {text.usernameAdd}
+            </button>
+          </div>
+        </div>
+      );
+    }
+    const line = account === undefined ? text.usernameNoEmail : account.passwordSet !== true ? text.usernameNoPassword : null;
+    return (
+      <ul className={part("list")} aria-labelledby={titleId}>
+        <li data-evo-row-x="" data-evo-fresh={fresh ? "" : undefined}>
+          <OutlineTile name="user" />
+          <div>
+            <span data-evo-label-line="">
+              <span className={part("rowLabel")}>{username}</span>
+              {fresh ? <FreshNote /> : null}
+            </span>
+            {line !== null ? <span className={part("rowText")}>{line}</span> : null}
+          </div>
+          <span data-evo-row-actions="">
+            {account !== undefined ? (
+              <button ref={rowActionRef} type="button" className={part("revokeButton")} onClick={openEditor}>
+                {text.nameChange}
+              </button>
+            ) : null}
+            <button
+              ref={account === undefined ? rowActionRef : undefined}
+              type="button"
+              className={part("revokeButton")}
+              aria-label={formatMessage(text.emailRemoveLabel, { address: username })}
+              onClick={(event) => openRemove(event.currentTarget)}
+            >
+              {text.emailRemove}
+            </button>
+          </span>
+        </li>
+      </ul>
+    );
+  };
+
+  const removal = dialog?.kind === "remove" ? dialog : null;
+  return (
+    <div className={part("section")}>
+      <h3 id={titleId} className={part("sectionTitle")}>
+        {text.usernameTitle}
+      </h3>
+      {row()}
+
+      {dialog?.kind === "confirm" ? (
+        <ConfirmDialog
+          shared={shared}
+          methods={shared.methods}
+          title={text.passkeyReverifyTitle}
+          icon="user"
+          intro={text.confirmIdentityNeeded}
+          returnFocus={fieldRef}
+          onClose={closeDialog}
+          onConfirmed={confirmed}
+          onProvider={() => {
+            if (!shared.startProviderReverification({ kind: "username-change" })) setUnavailable(true);
+          }}
+          unavailable={unavailable}
+        />
+      ) : null}
+
+      {removal !== null && username !== null ? (
+        <Dialog
+          role="alertdialog"
+          icon={<Icon name="trash" size={18} />}
+          title={text.usernameRemoveTitle}
+          onClose={closeDialog}
+          returnFocus={openerRef}
+          initialFocus={cancelRef}
+          footer={
+            <>
+              {removal.choose ? removeConfirm.footerStart : null}
+              <button ref={cancelRef} type="button" className={part("cancelButton")} onClick={closeDialog}>
+                {text.cancel}
+              </button>
+              {removal.choose ? (
+                removeConfirm.footerEnd
+              ) : (
+                <button type="button" className={part("confirmButton")} aria-disabled={removing ? true : undefined} aria-busy={removing ? true : undefined} onClick={() => void remove()}>
+                  <Icon name="trash" />
+                  {removing ? text.emailRemoving : text.emailRemove}
+                </button>
+              )}
+            </>
+          }
+        >
+          <p>{text.usernameRemoveBody}</p>
+          <div data-evo-passkey-card="">
+            <OutlineTile name="user" />
+            <div>
+              <b>{username}</b>
+            </div>
+          </div>
+          {removal.returned && !removal.choose && problem === null && shared.providerLabel !== null ? (
+            <p className={part("notice")}>{formatMessage(text.usernameRemoveReturned, { provider: shared.providerLabel })}</p>
+          ) : null}
+          {removal.choose ? removeConfirm.body : null}
+          <ProblemLine text={problem} />
+          {unavailable ? <ProblemLine text={text.accountActionUnavailable} /> : null}
+        </Dialog>
       ) : null}
     </div>
   );

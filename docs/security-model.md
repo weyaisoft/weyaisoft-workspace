@@ -120,6 +120,17 @@ These apply while `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is 
 - **The breach check can be skipped.** A new password is checked against Pwned Passwords by the first 5 hexadecimal characters of its SHA-1 only. When the service cannot be reached the check is skipped and the password is accepted, with `password.breach_check_unavailable` in the log. Set `password.breachCheck` to `false` to turn the check off.
 - **An email account is never joined to another account because the address matches.** A user has one email address, and changing it moves the password and ends the other sessions.
 
+## Usernames
+
+These apply while `usernames.enabled` is on (see [Email and password](email-password.md#usernames)).
+
+- **A username names the email account's password, and nothing more.** Signing in with one checks the same password, signs in to the same session and asks for the same second step as the address. A user holds a name only while they have an email account; one without can still remove a name they hold.
+- **A refused username sign-in looks the same whatever the cause.** An unknown name, a wrong password, a user with no password and a turned-off password all answer `invalid_credentials` after the same storage calls and the same hash, against a fixed dummy hash when there is none. A name that fails the public rule is answered at once with the same reason and no hash, so nobody can make the server hash a password for a name that cannot exist.
+- **The account bucket follows what was typed.** `password_sign_in_account` counts a username's failures under the username's own hash and an address's under the address's, so ten wrong passwords for a name do not hold up sign-in by the address, nor tie the name to the address by the answer they cause. The per-client-address bucket is shared. The 100 failures in a row that turn a password off count both ways in together.
+- **Usernames are public.** Anyone willing to make an account can learn which names are taken, and anyone who knows a name can turn that person's password off with 100 wrong tries, at most 10 every 15 minutes, until they reset it by email. Nothing may rely on a name being hard to find out.
+- **Changing or removing a name needs a recent confirmation.** Without one, someone at an unlocked, signed-in browser with an account of their own could free the person's name and take it. The first name needs none, and a change or removal uses the confirmation up, so the next one asks again. One storage operation checks that a name is free and writes it, and every attempt with a well-formed body counts in the `username_change` bucket, 10 a day for each user.
+- **A deleted user's name is freed at once,** in the same write that starts the deletion, so it is never held by an account being removed.
+
 ## Two-step sign-in
 
 With `secondFactor.enabled` on, a correct first factor can lead to a second step instead of a session. The routes are listed in [Two-step sign-in](second-factor.md#the-routes) and exist only while the setting is on.

@@ -46,6 +46,11 @@ export interface UserResource<TPublicMetadata = Record<string, unknown>> {
   readonly createdAt: number | undefined;
   /** Undefined until GET /me has answered, and from an older server that does not send it. */
   readonly secondFactor: UserSecondFactor | undefined;
+  /**
+   * The user's username, or null when they hold none (ARC-0138). Undefined until GET /me has answered, and from an older
+   * server that does not send it.
+   */
+  readonly username: string | null | undefined;
 }
 
 export interface UseUserResult<TPublicMetadata = Record<string, unknown>> {
@@ -63,6 +68,7 @@ interface Profile {
   readonly accounts: readonly UserAccount[];
   readonly createdAt: number;
   readonly secondFactor: UserSecondFactor | undefined;
+  readonly username: string | null | undefined;
 }
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -70,8 +76,10 @@ const isNumber = (value: unknown): value is number => typeof value === "number" 
 // The documented body of GET /me for this user, or null. Only the fields the hook uses are read.
 function parseProfile(body: unknown, userId: string): Profile | null {
   if (!isRecord(body) || !isRecord(body.user) || !Array.isArray(body.accounts)) return null;
-  const { id, publicMetadata, createdAt } = body.user;
+  const { id, publicMetadata, createdAt, username } = body.user;
   if (id !== userId || !isRecord(publicMetadata) || !isNumber(createdAt)) return null;
+  // The username (ARC-0138): absent from an older server; refused when present but neither text nor null.
+  if (username !== undefined && username !== null && typeof username !== "string") return null;
   const accounts: UserAccount[] = [];
   for (const entry of body.accounts as unknown[]) {
     if (
@@ -112,7 +120,7 @@ function parseProfile(body: unknown, userId: string): Profile | null {
       ...(value.enabledAt === undefined ? {} : { enabledAt: value.enabledAt }),
     });
   }
-  return { publicMetadata, accounts: Object.freeze(accounts), createdAt, secondFactor };
+  return { publicMetadata, accounts: Object.freeze(accounts), createdAt, secondFactor, username };
 }
 
 /** The signed-in user: `useUser<{ plan: string }>()` types publicMetadata. */
@@ -133,6 +141,7 @@ export function useUser<TPublicMetadata = Record<string, unknown>>(): UseUserRes
         accounts: profile?.accounts,
         createdAt: profile?.createdAt,
         secondFactor: profile?.secondFactor,
+        username: profile?.username,
       },
     };
   }, [isLoaded, isSignedIn, user, profile, failed, reload]);
