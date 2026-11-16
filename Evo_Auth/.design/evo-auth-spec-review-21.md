@@ -610,3 +610,47 @@ Q5 was ruled for a standalone checkout that reached the monorepo through a subtr
 **Records:** REQ-0239, ARC-0163, IMP-0129 and TST-0252 go to revision 2 with this ruling. That `--tag-check`'s cases belong to TST-0252 is the lead's reading: the ruling names the self-test and not the test record.
 
 **Confidence:** complexity Low, 85%. What holds it down: A2 step 7 has to write the tagged commit into the notes in a form `--tag-check` can read, and that format is built in the same step, so the builder agrees the two.
+
+## devConsoleSender's local rule, by host (2026-11-16)
+
+The IMP-0131 build (pull request 229, branch `auth/init-stack`, head `00561e5c`) found three gaps in Q4: core cannot see `evo-auth-server`'s listen host, so every send on the server stacks was refused; reading `CONVEX_CLOUD_URL` in core needs `globalThis.process`, which the `[evo-auth/core-globals]` lint rule forbids; and bare `npx evo-auth` lines remained outside the task's paths. The spec's author ruled as follows. Q4's rule (the auth side must be local) stands; this says how each host tells core.
+
+**W1. The host says whether the auth side is local; core reads nothing itself.** Core reads no environment variable and no global and never looks at a request. `packages/core/src/email/dev-console.ts` loses `runtimeEnv()` and its environment-reading `isLocalAuthSide`, whose export leaves `email/index.ts` (it was never a root export). The sender prints only when its second argument holds `localAuthSide === true`; missing or false, it throws before writing anything, so core logs `email.send_failed` with no code and the person's answer does not change. No `process` or `globalThis.process` is left in core.
+
+**W2. One optional field, `localAuthSide?: boolean`, on two contexts:** `EmailJobContext` (for `auth.sendEmailChallenge`) and `AuthHandlerContext` (for `auth.handler`, from which the member and admin invitation routes send, `selfservice/organizations.ts:626` and `admin/index.ts:1026`, through `sendInvitationEmail`). Each entry checks it as it checks `sendEmail`: anything given that is not a boolean is a TypeError naming `context.localAuthSide`; missing counts as false.
+
+**W3. How it reaches the sender.** The job (`email/job.ts`) and the handler (`handler/index.ts`, where it picks `wired.context.sendEmail ?? configSender`) each wrap the chosen sender once per call, `(m, o) => sender(m, { ...o, localAuthSide })`, through a small helper in `email/send.ts`. `EmailSender`'s second argument gains `readonly localAuthSide?: boolean`. `deliverEmail`'s signature and the admin and self-service contexts do not change.
+
+**W4. The standalone server, and so the Next.js server stack, whose auth side is `evo-auth-server start`.** `createServer` keeps a flag, false at first, set once `listen()` has bound its address to whether that host passes the existing `isLoopback`. The email job (`create-server.ts:289`) and every `auth.handler` call pass `localAuthSide` from the flag at the time of the call. An app that mounts `handler` and calls only `start()` never sets the flag, so the sender refuses there: the configured host is not where a mounted handler is served. `createServer`'s options do not change and nothing reads `CONVEX_CLOUD_URL`. `evo-auth-server start` calls `listen()` (`cli/start.ts:82`), so all three stacks get their codes printed.
+
+**W5. Convex.** `packages/convex/src/client/env.ts`, already the one place that package names `process.env`, gains `localAuthSide()`: the hostname of `CONVEX_CLOUD_URL` is `localhost`, `[::1]` or in 127.0.0.0/8; an address that does not parse is false. `createEmailJob`'s handler and `registerRoutes`' HTTP action call it on each run and pass the result in both contexts.
+
+**W6.** A Node server with a loopback `CONVEX_CLOUD_URL` no longer counts as local: core does not read it (W1) and the server never does (W4).
+
+**W7. A self-hosted Convex backend left on its default `CONVEX_CLOUD_URL` but served publicly stands, as the dev mailbox's rule does.** With devMode on, `validateConfig` already requires an http `publicUrl` on a loopback host (`validate.ts:757-762`), so every link, cookie and redirect points at the operator's own machine; Convex's self-hosting guide has the operator set `CONVEX_CLOUD_ORIGIN` to the public URL when a domain routes to the backend, and the `http://127.0.0.1:3210` default applies only when it is unset; and the code goes only to the deployment's own log, read by the operator who already holds the database and keys. The same covers a devMode server behind a proxy on the same machine. `docs/email.md` gains one sentence: on a self-hosted backend, set `CONVEX_CLOUD_ORIGIN` before anyone reaches it from elsewhere, because left at its loopback default it counts as local.
+
+**W8. The remaining bare `npx` lines join IMP-0131:** `docs/server.md:31` and `:46`, `docs/troubleshooting.md:4`, `README.md:23`, `:29` and `:45`. A scan of every tracked `.md` file outside `.design/`, `PRD/`, `.claude/` and `.fleet/` found no others.
+
+**W9. check:docs scans** `docs/**/*.md`, the root `README.md`, `packages/*/README.md` and `examples/*/README.md`, and leaves out `.design/` and `PRD/`, which quote the forbidden form on purpose. Its self-test asserts the list includes `README.md` and `packages/core/README.md`.
+
+**W10. Public API and CHANGELOG.** Additions only: `localAuthSide?` on `AuthHandlerContext`, `EmailJobContext` and `EmailSender`'s second argument; `createServer` and the Convex adapter take no new option. One bullet under `[Unreleased]` → `### Added` in `CHANGELOG.md`:
+
+> - `devConsoleSender()` in `@evo-auth/core`, the development sender `evo-auth init --stack` sets: it prints each message's code and link in the auth side's terminal instead of sending it. `validateConfig` refuses it without `cookies.devMode`, and each send is refused, logged as `email.send_failed`, unless the host says the auth side is local: `evo-auth-server` once `listen()` has bound a loopback address, and the Convex adapter when the deployment's `CONVEX_CLOUD_URL` is on a loopback host. A host says so through the new optional `localAuthSide` member of `auth.handler`'s and `auth.sendEmailChallenge`'s context, and a sender reads it from its second argument.
+
+`docs/email.md`'s sentence "every send is refused until the server tells core its listen host" is replaced with the W4 and W5 rule and the note on mounted handlers.
+
+**Paths added to IMP-0131:** `packages/core/src/handler/index.ts`, `packages/server/src/server/create-server.ts`, `packages/server/test/server/listen.test.ts`, `packages/convex/src/client/env.ts`, `packages/convex/src/client/http-actions.ts`, `packages/convex/test/client/email.test.ts`, `docs/server.md`, `docs/troubleshooting.md`, `README.md`, `CHANGELOG.md`.
+
+**Tests, each with `--bail 1`:**
+
+- T1, fails at `00561e5c` (`packages/core/test/email/dev-console.test.ts`): with `CONVEX_CLOUD_URL` stubbed to `http://127.0.0.1:3210` and no `localAuthSide`, `deliverEmail(devConsoleSender(), …)` prints nothing and logs `email.send_failed` with no code; `localAuthSide: true` prints the code and link; `false` and missing refuse.
+- T2 (same folder, `createAuth` over the testing adapter): `sendEmailChallenge` with `{ localAuthSide: true }` prints, without it refuses; `localAuthSide: "yes"` is a TypeError; a member invitation through `auth.handler` with `localAuthSide: true` prints the link, without it refuses.
+- T3, fails without the fix (`packages/server/test/server/listen.test.ts`): `createServer` with a devMode config and `devConsoleSender()`, `listen()` on `127.0.0.1` port 0, a password sign-up: the job prints the code; a server given only `start()`, its `handler` called directly, refuses.
+- T4 (`packages/convex/test/client/email.test.ts`): the email job prints with `CONVEX_CLOUD_URL` `http://127.0.0.1:3210` and refuses with `https://happy-otter-123.convex.cloud`.
+- Checks: `pnpm test:core test/email test/config`, `pnpm test:server test/server/listen.test.ts`, `pnpm test:convex test/client/email.test.ts`, `pnpm lint`, `pnpm check:docs`, and after `pnpm build`, `node tests/acceptance/exports/check-exports.mjs`.
+
+**Not settled by the author:** a running local backend was not checked for setting `CONVEX_CLOUD_URL` to `http://127.0.0.1:3210` (the dev mailbox relies on the same read); `check:api` has no previous release to compare with.
+
+**Confidence:** complexity Medium, 85%. What holds it down: how the server and Convex test harnesses run the job and catch the log (T3, T4).
+
+**Records:** IMP-0131 goes to revision 3 (paths, the rule by host, the test line) and TST-0254 to revision 2 (T1 to T4).

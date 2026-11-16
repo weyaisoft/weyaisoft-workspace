@@ -158,7 +158,7 @@ class Screens:
         self.adb = adb
         self.discovery = Discovery(adb, self.port, self.clock, self.local_ips, self.probe, self.emit,
                                    ids=KnownIds(self), timing=self.timing)
-        self.app = ScreenApp(adb, self.tools, self.port, self.clock, self.emit)
+        self.app = ScreenApp(adb, self.tools, self.port, self.clock, self.timing, self.emit)
 
     def start(self):
         self.thread = threading.Thread(target=self._run, daemon=True, name="screens")

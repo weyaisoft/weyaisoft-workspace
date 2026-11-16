@@ -593,6 +593,18 @@
             "minimum": 1,
             "maximum": 3600,
             "description": "A network host on 5555 that did not connect is left alone this long (CONNECT_BACKOFF_S)."
+          },
+          "app_retry_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Synapse Screen's app: an unreadable browser check, or an install that failed, is tried again this long after (screens/app.py RETRY_S). 1: the service's own step; 3600: the longest wait any HUD record allows. A guard: no measurement sets either end."
+          },
+          "app_install_s": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 3600,
+            "description": "How long one adb install or uninstall of Synapse Screen may run before it is taken as failed (screens/app.py INSTALL_S). 10: a guard against a limit no install could meet; 3600: the longest wait any HUD record allows. No measurement sets either end."
           }
         },
         "description": "How often the screens service looks and checks (Synapse_Overlay screens/screens.py and discovery.py). Seconds run from the service's own step (1 s) to an hour, the longest wait any HUD record allows (config.linked_hosts retry_s)."
@@ -610,7 +622,9 @@
         "wireless_s": 5,
         "slow_s": 60,
         "ask_again_s": 60,
-        "connect_backoff_s": 600
+        "connect_backoff_s": 600,
+        "app_retry_s": 60,
+        "app_install_s": 120
       }
     },
     "sits_under": [
