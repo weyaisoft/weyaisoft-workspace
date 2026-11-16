@@ -44,6 +44,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry
 
 from synapse_hud.core.cameras.cameras import CameraError
+from synapse_hud.core.screens.screens import ScreenError
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.lighting import lights as lights_mod
@@ -96,9 +97,10 @@ class Call:
 
 
 class Tools:
-    def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, lights=None):
+    def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
+                 lights=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
-        self.cameras, self.lights = cameras, lights
+        self.cameras, self.screens, self.lights = cameras, screens, lights
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -108,6 +110,7 @@ class Tools:
                              "render.label": self.render_label, "render.comment": self.render_comment,
                              "view.hide": self.hide, "view.settings_open": self.settings_open,
                              "cameras.list": self.cameras_list, "cameras.window": self.camera_window,
+                             "screens.list": self.screens_list, "screens.show": self.screen_show_request,
                              "lights.get": self.lights_get, "lights.set": self.lights_set}
 
     # Records.
@@ -487,6 +490,47 @@ class Tools:
         except CameraError as e:
             raise Refused(409, "refused", str(e)) from None
         return {"answer": "allow", "status": "done", "camera_id": camera_id, "window": window}
+
+    def _screen_list(self):
+        """The screens and the screen list node their rules sit on; Refused when this build runs no screens."""
+        node = self.screens.holder() if self.screens is not None else None
+        if node is None:
+            raise Refused(501, "no_capability", "this build runs no screens")
+        return self.screens, node
+
+    def screens_list(self, call):
+        """Each screen the owner has (name, serial, connected, text size, tilt, its six show switches), as
+        Synapse_Overlay's screens_list: checked as the tool's permission on the screen list."""
+        screens, node = self._screen_list()
+        asked = self.permit(call, [node["id"]], [call.permission])
+        if asked:
+            return asked
+        return {"answer": "allow", **screens.listing()}
+
+    def screen_show_request(self, call):
+        """One of a screen's six show switches, as Synapse_Overlay's screen_show_request: already so answers unchanged;
+        otherwise checked as action:screen_show on the screen list, which the permission defaults leave an ask for
+        agents, in the list's own words ("Show <Field> on <screen>?"). No tool sets Full screen."""
+        screens, node = self._screen_list()
+        screen, field, on = call.args["screen"], call.args["field"], call.args["on"]
+        words = node["fields"]["words"]
+        row = screens.row_named(screen)
+        if row is None:
+            raise Refused(404, "not_found", fill_words(words["no_screen"], screen=str(screen)[:40]))
+        key = f"show_{field}"
+        if bool(row.get(key)) == on:
+            return {"answer": "allow", "status": "unchanged", "screen": screen, "field": field, "on": on}
+        title = field.capitalize()
+        say = {"what": words["ask_title"],
+               "where": fill_words(words["ask_on" if on else "ask_off"], field=title, screen=screen)}
+        asked = self.permit(call, [node["id"]], [call.permission, "action:screen_show"], words=say)
+        if asked:
+            return asked
+        try:
+            screens.set_switch(node, screen, key, on)
+        except ScreenError as e:
+            raise Refused(409, "refused", str(e)) from None
+        return {"answer": "allow", "status": "done", "screen": screen, "field": field, "on": on}
 
     def _light_list(self):
         """The light list node the lighting settings and their rules sit on; Refused when there is none."""

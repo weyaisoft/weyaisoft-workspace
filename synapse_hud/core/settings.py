@@ -95,6 +95,15 @@ class Secrets:
     def has(self, key):
         return self._file(key).exists()
 
+    def get(self, key):
+        """The text sealed under key, or None when none is (for Synapse's own keys, such as the screens' page key;
+        a setting's secret is never read back to a page or an agent)."""
+        try:
+            sealed = self._file(key).read_bytes()
+        except FileNotFoundError:
+            return None
+        return _dpapi(False, sealed, key.encode("utf-8")).decode("utf-8")
+
     def delete(self, key):
         try:
             self._file(key).unlink()

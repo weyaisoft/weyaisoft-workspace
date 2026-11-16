@@ -16,8 +16,9 @@ usb_cameras(): this PC's cameras from Windows' device list (SetupAPI, read only)
 Each camera found is {"row": the cameras setting's row fields but name, "open": how a reader opens it}, its id stable
 for the same camera: usb-<vid>-<pid>-<8 hex of the device's instance id>.
 
-A phone's or tablet's cameras (the overlay's android_cameras, read from Screens' adb discovery) and a linked host's are
-not found here: the HUD has neither Screens nor linked hosts yet (cameras.md, "What the HUD does not have yet").
+android_cameras(devices): each phone's or tablet's back and front cameras as the screens' adb discovery read them from
+its features (the overlay's android_cameras), id <serial>-<position>, opened by scrcpy-server (phone.py). A linked
+host's cameras are not found here: the HUD has no linked hosts yet (cameras.md, "What the HUD does not have yet").
 """
 from __future__ import annotations
 
@@ -235,4 +236,15 @@ def usb_cameras(devices=windows_devices, paths=interface_paths):
             found.append({"row": {"id": usb_id(d["instance"]), "device": "PS3 Eye" + (f" {n + 1}" if n else ""),
                                   "position": "usb", "kind": "ps3eye", "available": True},
                           "open": {"usb": n, "ports": usb_ports(d.get("location"))}})
+    return found
+
+
+def android_cameras(devices):
+    """Each Android screen's cameras. devices: the screens discovery's {serial: {kind, name, cameras, ...}}."""
+    found = []
+    for serial, d in sorted(devices.items()):
+        for position in d.get("cameras") or ():
+            found.append({"row": {"id": f"{serial}-{position}", "device": _clean(d["name"], serial),
+                                  "position": position, "kind": d["kind"], "available": True},
+                          "open": {"adb": serial, "facing": position}})
     return found

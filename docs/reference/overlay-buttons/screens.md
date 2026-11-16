@@ -78,5 +78,19 @@ no tool sets full_screen
 
 ## 4. What the HUD does not have yet
 
-- The Screens key's behaviour (`hud.control.screens.press` is `feature.not_built`).
-- A screens list of phones, tablets and TVs found by adb, with per-screen show switches and Full screen.
+Built on feat/screens (evidence: `docs/evidence/screens/README.md`): the key and its panel (`hud.screens`, kind
+`screen_list`), the screens list and every screen found (settings on `hud.screens.list`), adb discovery
+(`synapse_hud/core/screens`), rows added once, the page opened once on a screen that shows something, Full screen
+through Synapse Screen, a screen's page (`/screen`) and a TV's camera panel (`/camera/panel`) on the tool server's port,
+the phones' and tablets' cameras in the Cameras panel, and the agent tools `screens_list` and `screen_show_request`.
+Still missing, because what they rest on is not in the HUD yet or is an open question:
+
+- Synapse Screen for the HUD: the overlay's app loads only `http://localhost:8840/` (its build's port), so a TV's page,
+  a panel over a TV and Full screen wait for a ruling (evidence README, point 1).
+- Running beside Synapse_Overlay's screens service on the same devices (evidence README, point 2): until ruled, the
+  service finds nothing on the owner's PC because the HUD's `runtime/tools` has no platform-tools.
+- The page's Capture tab and the Deck's capture keys (the HUD has no capture modes), the Feed tab and its voice (no
+  feed or voice), the battery line and alerts (no attention alerts yet), and a screen's camera picture (the modes' camera
+  gate: shut while the HUD has no modes, so the Camera tab says the active mode does not allow it).
+- The Settings window's Screens rows (text size, deck grid, tilt, fps, panel corner, screen layout) and its battery
+  settings: those belong to Settings, not this button.

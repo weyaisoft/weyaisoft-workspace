@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Screens",
-  "description": "Opens the screens list to move a window to another monitor.",
+  "description": "Opens the Screens panel, or shuts it when it is open.",
   "order": 7,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.screens.press",
-    "does": "Not built yet: opens the screens list to move a window to another monitor."
+    "does": "Opens the Screens panel: what each phone, tablet and TV shows, and its Full screen."
   },
   "settings": {},
   "permissions": []

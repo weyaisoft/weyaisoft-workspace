@@ -1,0 +1,130 @@
+{
+  "id": "tool.screens_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "screens_list",
+  "description": "the owner's screens (Synapse_Overlay's screens_list): each phone, tablet or TV in his screens list, its name and serial, connected (found by adb now; null when screens are not run here), its text size and tilt, and show: which of its six parts it shows (deck, capture, theme, approvals, feed, camera). Checked as describe on the Screens panel's list.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "screens_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "screens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "serial",
+              "connected",
+              "text_size",
+              "tilt",
+              "show"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "serial": {
+                "type": "string"
+              },
+              "connected": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "text_size": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "tilt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "show": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "deck",
+                  "capture",
+                  "theme",
+                  "approvals",
+                  "feed",
+                  "camera"
+                ],
+                "properties": {
+                  "deck": {
+                    "type": "boolean"
+                  },
+                  "capture": {
+                    "type": "boolean"
+                  },
+                  "theme": {
+                    "type": "boolean"
+                  },
+                  "approvals": {
+                    "type": "boolean"
+                  },
+                  "feed": {
+                    "type": "boolean"
+                  },
+                  "camera": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "screens.list"
+  },
+  "settings": {},
+  "permissions": []
+}

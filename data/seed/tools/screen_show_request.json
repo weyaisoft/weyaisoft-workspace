@@ -1,0 +1,101 @@
+{
+  "id": "tool.screen_show_request",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "screen_show_request",
+  "description": "Asks the owner to show (on true) or stop showing (on false) one part on one of his screens (Synapse_Overlay's screen_show_request): field deck, capture, theme, approvals, feed or camera; screen by its name as screens_list gives it. It asks him first (\"Show <Field> on <screen>?\"): call again with the same inputs and the grant his Approve gives. unchanged when already so. No tool sets a screen's Full screen.",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "screen_show_request",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "screen": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "field": {
+          "enum": [
+            "deck",
+            "capture",
+            "theme",
+            "approvals",
+            "feed",
+            "camera"
+          ]
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "screen",
+        "field",
+        "on"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "unchanged"
+          ]
+        },
+        "screen": {
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "deck",
+            "capture",
+            "theme",
+            "approvals",
+            "feed",
+            "camera"
+          ]
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "screens.show"
+  },
+  "settings": {},
+  "permissions": []
+}
