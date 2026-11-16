@@ -7,12 +7,12 @@
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 
-import { emailOf } from "./email-fixtures.js";
+import { accountMenuOf, emailOf, hasSession, readMailbox } from "./email-fixtures.js";
 import { clickWhenHydrated, settle } from "./fixtures.js";
 import { expect, test } from "./nextjs-fixtures.js";
-import { passwordOf, signUp } from "./password-cases.js";
+import { choosePassword, passwordOf } from "./password-cases.js";
 
 const FOLDER = process.env["EVO_NEXT_SHOTS"] ?? "";
 
@@ -39,6 +39,49 @@ async function shot(page: Page, id: string): Promise<void> {
     await page.screenshot({ path: join(FOLDER, `nextjs-${id}-${scheme}${engine === "chromium" ? "" : `-${engine}`}.png`), fullPage: true });
   }
   await page.emulateMedia({ colorScheme: "light" });
+}
+
+/**
+ * Waits until the mailbox lists a message to `address`, loading the page again until it does. The mailbox's empty state
+ * has no Refresh, so a mailbox page that rendered before the email job stored the message never shows it, and
+ * readMailbox, which presses Refresh, waits on it in vain.
+ */
+async function mailed(context: BrowserContext, address: string): Promise<void> {
+  const page = await context.newPage();
+  try {
+    await expect
+      .poll(
+        async () => {
+          await page.goto("/mailbox");
+          await settle(page);
+          return page.getByRole("region", { name: "Emails" }).locator("button.mailbox-row").filter({ hasText: address }).count();
+        },
+        { message: `the mailbox lists a message to ${address}`, timeout: 30_000 },
+      )
+      .toBeGreaterThan(0);
+  } finally {
+    await page.close();
+  }
+}
+
+/** password-cases.ts's signUp, with the wait for the code's email before the mailbox is read. */
+async function signUp(page: Page, context: BrowserContext, address: string, password: string): Promise<void> {
+  await page.goto("/sign-up");
+  await choosePassword(page);
+  const field = page.getByLabel("Email address");
+  await clickWhenHydrated(field);
+  await field.fill(address);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible({ timeout: 30_000 });
+  expect(await hasSession(page)).toBe(false);
+  await mailed(context, address);
+  const message = await readMailbox(context, address);
+  expect(message.code).toMatch(/^\d{6}$/);
+  await page.getByLabel("Code").fill(message.code as string);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(accountMenuOf(page, address)).toBeVisible({ timeout: 30_000 });
+  await settle(page);
 }
 
 /** Opens a page and waits for its heading and for it to settle. */
