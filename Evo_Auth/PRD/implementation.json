@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 352,
+  "revision": 353,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54708,10 +54708,10 @@
     },
     {
       "id": "IMP-0131",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 21 step 3b: init --stack, devConsoleSender with its local-only rule, the registry install line, and the guides' bare npx lines fixed with check:docs refusing them",
-      "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
+      "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, packages/core/test/handler/create-auth.test.ts (only its pinned list of the core root's exports, which devConsoleSender joins; added on 16 November 2026 after that pin was found failing on main for exports another task added without it, pitfalls.json), scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -54832,6 +54832,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The paths and the test line gain packages/core/test/handler/create-auth.test.ts, which pins the core root's exports: devConsoleSender is a new root export, and the pin sits outside the folders this task's test line named."
         }
       ],
       "evidence": []
@@ -54960,8 +54964,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "init --stack, which the pages run."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0131's change of 16 November 2026 (the pinned export test joins its paths and test line); nothing here changes."
         }
       ],
       "history": [
@@ -55121,8 +55125,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "init --stack."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0131's change of 16 November 2026 (the pinned export test joins its paths and test line); nothing here changes."
         },
         {
           "id": "IMP-0132",
@@ -55776,8 +55780,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 3b."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0131's change of 16 November 2026 (the pinned export test joins its paths and test line); nothing here changes."
         }
       ],
       "history": [
