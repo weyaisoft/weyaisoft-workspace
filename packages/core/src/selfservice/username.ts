@@ -79,7 +79,7 @@ export async function handleAccountUsername(request: Request, ctx: SelfServiceCo
       username = checked.username;
     }
     const storage = c.storage as unknown as Pick<Storage, "changeUsername">;
-    const changed = await storage.changeUsername(caller.sessionId, username, c.config.reverification.maxAgeSeconds);
+    const changed = await storage.changeUsername({ sessionId: caller.sessionId, maxAgeSeconds: c.config.reverification.maxAgeSeconds }, username);
     switch (changed?.outcome) {
       case "set":
       case "changed":

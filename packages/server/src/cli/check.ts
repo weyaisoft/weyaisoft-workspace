@@ -20,10 +20,16 @@
 // enforced; it is not a problem, so check still exits 0, since turning the setting off can be deliberate. While
 // EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set, a WARNING: line names it, never its value, and the exit code stays as it was
 // (REQ-0210): the key is being replaced, and the reseal command counts what is still under the old one.
+//
+// Usernames (review 18 section 9, ARC-0140): while usernames.enabled is off and users still hold a username, a WARNING:
+// line gives their count and says those names sign nobody in; and whatever the setting, a WARNING: line gives the count
+// and the names the reserved list (the built-in names and usernames.reserved) would now refuse, which stay held because
+// the list applies to new choices only. Neither is a problem, so check still exits 0. Core's evo-auth check reads no
+// users and has neither line.
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { createAuth, fromEnv, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
+import { createAuth, fromEnv, isReservedUsername, isValidatedConfig, type AuthSecrets } from "@evo-auth/core";
 import { LEASE_TABLE, quoted } from "../storage/schema.js";
 import { openConnection } from "../storage/driver.js";
 import { SCHEMA_PLAN, readVersion } from "../storage/migrations.js";
@@ -66,6 +72,8 @@ interface FileState {
   readonly roles: readonly { readonly role: unknown; readonly count: number }[];
   /** How many users have a confirmed second factor; 0 when the file is at another version. */
   readonly secondFactors: number;
+  /** The usernames users hold, in name order; empty when the file is at another version. */
+  readonly usernames: readonly string[];
 }
 
 /** A role key as organizations.roles names one; any other text from the file is not printed. */
@@ -95,13 +103,16 @@ function readFileState(path: string): FileState {
     connection.exec("PRAGMA busy_timeout = 5000");
     connection.exec("PRAGMA query_only = ON");
     const version = readVersion(connection);
-    if (version !== SCHEMA_PLAN.version) return { version, leaseExpiresAt: null, roles: [], secondFactors: 0 };
+    if (version !== SCHEMA_PLAN.version) return { version, leaseExpiresAt: null, roles: [], secondFactors: 0, usernames: [] };
     const lease = connection.get(`SELECT "expiresAt" FROM ${quoted(LEASE_TABLE)} WHERE "id" = 1`, []);
     const roles = connection
       .all(`SELECT json_extract("doc", '$.role') AS "role", count(*) AS "count" FROM ${quoted("memberships")} GROUP BY 1 ORDER BY 1`, [])
       .map((row) => ({ role: row["role"], count: Number(row["count"]) }));
     const factors = connection.get(`SELECT count(*) AS "count" FROM ${quoted("secondFactors")} WHERE "confirmedAt" IS NOT NULL`, []);
-    return { version, leaseExpiresAt: lease === undefined ? null : Number(lease["expiresAt"]), roles, secondFactors: Number(factors?.["count"] ?? 0) };
+    const usernames = connection
+      .all(`SELECT "username" FROM ${quoted("users")} WHERE "username" IS NOT NULL ORDER BY "username"`, [])
+      .map((row) => String(row["username"]));
+    return { version, leaseExpiresAt: lease === undefined ? null : Number(lease["expiresAt"]), roles, secondFactors: Number(factors?.["count"] ?? 0), usernames };
   } finally {
     connection.close();
   }
@@ -157,6 +168,19 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
           if (!config.secondFactor.enabled && left > 0) {
             io.out(
               `  WARNING: ${left} ${left === 1 ? "user has" : "users have"} a second factor, which is not being enforced while secondFactor.enabled is off.`,
+            );
+          }
+          const held = state.usernames.length;
+          if (!config.usernames.enabled && held > 0) {
+            io.out(`  WARNING: ${held} ${held === 1 ? "user holds a username, which signs" : "users hold a username, which sign"} nobody in while usernames.enabled is off.`);
+          }
+          // A name matches the reserved list only when its letters and digits are a reserved name's, so what is printed
+          // is a name made of those and dots, dashes and underscores.
+          const reserved = state.usernames.filter((name) => isReservedUsername(name, config.usernames.reserved));
+          if (reserved.length > 0) {
+            const one = reserved.length === 1;
+            io.out(
+              `  WARNING: ${reserved.length} held ${one ? "username is" : "usernames are"} on the reserved list and ${one ? "stays" : "stay"} held, since the list applies to new choices only: ${reserved.join(", ")}.`,
             );
           }
         }

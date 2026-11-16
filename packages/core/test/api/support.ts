@@ -54,6 +54,7 @@ export function storageDouble(): { storage: AuthApiStorage; calls: DoubleCall[] 
     setPrivateMetadata: async (...args) => (record("setPrivateMetadata", args), { outcome: "updated" }),
     deleteUserStart: async (...args) => (record("deleteUserStart", args), { outcome: "started" }),
     removeSecondFactor: async (...args) => (record("removeSecondFactor", args), { outcome: "removed" }),
+    changeUsername: async (...args) => (record("changeUsername", args), { outcome: "set", username: args[1] }),
     // The organisation operations answer not_found or an empty page: these tests reach the user methods.
     createOrganization: async (...args) => (record("createOrganization", args), { outcome: "user_not_found" }),
     getOrganization: async (...args) => (record("getOrganization", args), { outcome: "not_found" }),

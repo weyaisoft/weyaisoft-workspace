@@ -21,7 +21,7 @@ export type Outcome<T> =
   /** getToken gave no token: nobody is signed in. */
   | { readonly kind: "signed-out" };
 
-export type SearchBy = "id" | "login" | "email";
+export type SearchBy = "id" | "login" | "email" | "username";
 
 export interface ListUser {
   readonly id: string;
@@ -34,6 +34,8 @@ export interface ListUser {
   readonly isAdmin: boolean;
   /** undefined when the response carries no email field; null when it says the user has none. */
   readonly email: string | null | undefined;
+  /** The user's username (ARC-0139); null when they hold none, undefined from an older server that sends none. */
+  readonly username: string | null | undefined;
 }
 
 export interface UsersPage {
@@ -79,6 +81,8 @@ export interface UserDetail {
   readonly memberships: readonly AdminMembership[] | undefined;
   /** The user's two-step sign-in (ARC-0122); undefined from an older server that sends none. */
   readonly secondFactor: AdminSecondFactor | undefined;
+  /** The user's username (ARC-0139); null when they hold none, undefined from an older server that sends none. */
+  readonly username: string | null | undefined;
 }
 
 /** Whether the user has an authenticator, how many backup codes are left and, with one, since when. */
@@ -184,7 +188,8 @@ export interface EventsPage {
 }
 
 /** A write on one user behind a confirmation; second-factor/remove posts to /admin/user/second-factor/remove. */
-export type WriteAction = "ban" | "unban" | "delete" | "second-factor/remove";
+/** Each user write by its path under /admin/user/; "username" is the username's clear (ARC-0139). */
+export type WriteAction = "ban" | "unban" | "delete" | "second-factor/remove" | "username";
 
 // ---- field readers: each returns undefined for a value of the wrong type ---------------------------------------------
 
@@ -235,10 +240,12 @@ function listUser(entry: unknown): ListUser | undefined {
   const providers = list(entry.providers, str);
   const isAdmin = typeof entry.isAdmin === "boolean" ? entry.isAdmin : undefined;
   const email = entry.email === undefined ? undefined : nullable(entry.email, str);
+  const username = entry.username === undefined ? undefined : nullable(entry.username, str);
   if (id === undefined || displayName === undefined || avatarUrl === undefined || createdAt === undefined || bannedAt === undefined) return undefined;
   if (login === undefined || providers === undefined || isAdmin === undefined) return undefined;
   if (entry.email !== undefined && email === undefined) return undefined;
-  return { id, displayName, avatarUrl, createdAt, bannedAt, login, providers: [...new Set(providers)], isAdmin, email };
+  if (entry.username !== undefined && username === undefined) return undefined;
+  return { id, displayName, avatarUrl, createdAt, bannedAt, login, providers: [...new Set(providers)], isAdmin, email, username };
 }
 
 function readUsers(body: unknown): UsersPage | undefined {
@@ -319,7 +326,9 @@ function readDetail(body: unknown): UserDetail | undefined {
   if (metadata === undefined || metadata === null || typeof metadata !== "object" || Array.isArray(metadata) || accounts === undefined) return undefined;
   const secondFactor = body.secondFactor === undefined ? undefined : secondFactorOf(body.secondFactor);
   if (body.secondFactor !== undefined && secondFactor === undefined) return undefined;
-  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys, memberships, secondFactor };
+  const username = user.username === undefined ? undefined : nullable(user.username, str);
+  if (user.username !== undefined && username === undefined) return undefined;
+  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys, memberships, secondFactor, username };
 }
 
 function session(entry: unknown): AdminSession | undefined {

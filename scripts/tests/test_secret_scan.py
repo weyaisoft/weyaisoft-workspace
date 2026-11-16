@@ -1,4 +1,3 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 TST-0001
 """Optional secret scan: classify without exposing suspected values."""
 from pathlib import Path
 import sys

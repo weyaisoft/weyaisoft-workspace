@@ -34,7 +34,7 @@ import type { EmailCodeProof, PasskeySignUpProof, PendingSlot, ReplacedSession, 
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
-import { plainActor, plainPolicy, serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
+import { plainActor, plainChanger, plainPolicy, serverOperations, type Binding, type EvoAuthComponent } from "./component.js";
 
 function plain(candidates: readonly VerifiedCandidate[]): { generation: number; nonceHash: string }[] {
   return candidates.map(({ generation, nonceHash }) => ({ generation, nonceHash }));
@@ -378,7 +378,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     reverifyWithCode: (proof, sessionId) => binding.mutate("reverifyWithCode", mutations.reverifyWithCode, { proof: plainCodeProof(proof), sessionId }),
     setDisplayName: (userId, displayName) => binding.mutate("setDisplayName", mutations.setDisplayName, { userId, displayName }),
     readUsernameSignIn: (username) => binding.query(queries.readUsernameSignIn, { username }),
-    changeUsername: (sessionId, username, maxAgeSeconds) => binding.mutate("changeUsername", mutations.changeUsername, { sessionId, username, maxAgeSeconds }),
+    changeUsername: (changer, username) => binding.mutate("changeUsername", mutations.changeUsername, { changer: plainChanger(changer), username }),
     readSecondFactor: (userId) => binding.query(queries.readSecondFactor, { userId }),
     startSecondFactor: (starter, secretSealed) =>
       binding.mutate("startSecondFactor", mutations.startSecondFactor, {

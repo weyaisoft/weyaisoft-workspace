@@ -4,6 +4,7 @@
 // from authorize to an id_token for the client, the code is used once, and every answer on a hub path carries
 // frame-ancestors 'none'. Requests go through t.fetch with the fake GitHub, as the app's proxy forwards them.
 
+import { memorySender } from "@evo-auth/core/testing";
 import { describe, expect, it } from "vitest";
 import { base64url, randomText } from "./encoding.js";
 import { Browser, componentRows, createWorld, decodeJwt, expectRefusal, send, signIn, type World } from "./support.js";
@@ -11,8 +12,10 @@ import { Browser, componentRows, createWorld, decodeJwt, expectRefusal, send, si
 const CLIENT = "https://notes.example.net";
 const REDIRECT = `${CLIENT}/auth/evo/callback`;
 
-function hubWorld(): Promise<World> {
-  return createWorld({ config: { appId: "evo-hub", hub: { enabled: true, allowedClients: [REDIRECT] } } });
+function hubWorld(usernames = false): Promise<World> {
+  // usernames.enabled needs the email account's password, so its world has a sender.
+  const names = usernames ? { email: { sender: memorySender() }, emailAuth: { password: true }, password: { breachCheck: false }, usernames: { enabled: true } } : {};
+  return createWorld({ config: { appId: "evo-hub", hub: { enabled: true, allowedClients: [REDIRECT] }, ...names } });
 }
 
 async function authorizeQuery(): Promise<{ query: string; verifier: string; nonce: string; state: string }> {
@@ -76,6 +79,24 @@ describe("TST-0100 on Convex: the hub's routes through registerRoutes", () => {
 
     // The code is used up: a second exchange is refused as caused by the code (review 14 section 17.3).
     await expectRefusal(await token(world, form), 400, "invalid_grant");
+  });
+
+  it("TST-0221: puts the user's username in the id_token as preferred_username, read through the component when the code is redeemed", async () => {
+    const world = await hubWorld(true);
+    const { browser } = await signIn(world);
+    const [user] = await componentRows(world, "users");
+    const exchangeOnce = async () => {
+      const attempt = await authorizeQuery();
+      const authorized = await browser.send(`${world.config.basePath}/oidc/authorize?${attempt.query}`);
+      const code = new URL(authorized.headers.get("location") as string).searchParams.get("code") as string;
+      const exchanged = await token(world, { grant_type: "authorization_code", code, redirect_uri: REDIRECT, client_id: CLIENT, code_verifier: attempt.verifier });
+      expect(exchanged.status).toBe(200);
+      return decodeJwt(((await exchanged.json()) as { id_token: string }).id_token).payload as Record<string, unknown>;
+    };
+    const before = await exchangeOnce();
+    await world.t.runInComponent("evoauth", (ctx: { db: { patch: (id: string, value: object) => Promise<void> } }) => ctx.db.patch(user?._id as string, { username: "ada.l" }));
+    const after = await exchangeOnce();
+    expect([typeof before.preferred_username, before.preferred_username === "ada.l", after.preferred_username]).toEqual(["string", false, "ada.l"]);
   });
 
   it("refuses an authorize request from a client off the list on the hub", async () => {

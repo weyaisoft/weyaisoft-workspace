@@ -284,15 +284,18 @@ export interface AdminUserEntry {
   readonly login?: string;
   /** The distinct provider ids of the user's accounts, in linking order. */
   readonly providers: readonly string[];
+  /** The user's username (ARC-0139), or null when they hold none; carried whether or not usernames are on. */
+  readonly username: string | null;
 }
 
 /**
  * adminListUsers' input: a search or null, the banned filter, and a page cursor or null. A search names the one field
- * it matches, `by`, and its text: the stored user id exactly, or the start of an account's login or email in any
- * letter case (review 14 section 15.2). A search by login or email pages with the nextCursor of its own last page.
+ * it matches, `by`, and its text: the stored user id exactly, the start of an account's login or email in any letter
+ * case (review 14 section 15.2), or the start of the user's username in any letter case (ARC-0139). A search by login,
+ * email or username pages with the nextCursor of its own last page.
  */
 export interface AdminListUsersInput {
-  readonly search: { readonly by: "id" | "login" | "email"; readonly text: string } | null;
+  readonly search: { readonly by: "id" | "login" | "email" | "username"; readonly text: string } | null;
   readonly banned: boolean;
   readonly cursor: string | null;
 }
@@ -316,6 +319,8 @@ export interface AdminUserView {
     readonly createdAt: number;
     readonly bannedAt: number | null;
     readonly publicMetadata: Metadata;
+    /** The user's username (ARC-0139), or null when they hold none; carried whether or not usernames are on. */
+    readonly username: string | null;
   };
   readonly accounts: readonly (Readonly<Pick<AccountFields, "provider" | "login" | "linkedAt">> & {
     readonly email?: string;
@@ -406,13 +411,15 @@ export type IssueAuthCodeOutcome =
 
 /**
  * The hub user's claims a redeemed code carries (ARC-0053): the user's displayName and avatarUrl, the primary account's
- * login (the earliest linked; absent with no account or an empty login), and the user's email with the primary
- * account's emailVerified, both absent when the user has no email.
+ * login (the earliest linked; absent with no account or an empty login), the user's username (absent when they hold
+ * none), and the user's email with the primary account's emailVerified, both absent when the user has no email. A flow
+ * reads no config: the hub's token route puts the username in place of the login only while usernames.enabled is on.
  */
 export interface AuthCodeUser {
   readonly displayName: string;
   readonly avatarUrl: string | null;
   readonly login?: string;
+  readonly username?: string;
   readonly email?: string;
   readonly emailVerified?: boolean;
 }
@@ -1058,17 +1065,28 @@ export type ReadUsernameSignInOutcome =
   | { readonly outcome: "none" };
 
 /**
+ * Who changes a username (ARC-0138 to ARC-0140). The person's own route passes the session and
+ * reverification.maxAgeSeconds: the session must be live, and a change or removal of a held name needs a recent
+ * verification, which it uses up. The admin's clear passes the user and the admin as actorUserId; the server API's
+ * setUsername passes the user and null. Neither checks a verification here: the admin route checks the admin's own.
+ */
+export type UsernameChanger =
+  | { readonly sessionId: string; readonly maxAgeSeconds: number }
+  | { readonly userId: string; readonly actorUserId: string | null };
+
+/**
  * changeUsername's answer (ARC-0138): `set` (a first name), `changed`, `removed` or `unchanged` (nothing to do), each
  * with the name now held or null; `taken` when another user holds the name; `no_email_account` for a set by a user with
- * none; `reverification_required` for a change or removal without a recent reverification; `not_live` for a session
- * that is not live.
+ * none; `reverification_required` for the person's own change or removal without a recent reverification; `not_live`
+ * for the person's session that is not live; `not_found` for a user named by id who is missing or deleted.
  */
 export type ChangeUsernameOutcome =
   | { readonly outcome: "set" | "changed" | "removed" | "unchanged"; readonly username: string | null }
   | { readonly outcome: "taken" }
   | { readonly outcome: "no_email_account" }
   | { readonly outcome: "reverification_required" }
-  | { readonly outcome: "not_live" };
+  | { readonly outcome: "not_live" }
+  | { readonly outcome: "not_found" };
 
 // ---- The second factor (ARC-0115, review 16 sections 3, 4, 7 and 13 to 15) ----
 
@@ -1648,11 +1666,12 @@ export interface Operations {
   /** POST /username/sign-in's read (ARC-0136): the password of the email account of the user holding `username`. */
   readUsernameSignIn(tx: Transaction, username: string): Promise<ReadUsernameSignInOutcome>;
   /**
-   * POST /account/username's change (ARC-0138): sets, changes or removes (null) the live session's user's username,
-   * checking the name is free and writing it in one operation; a change or removal needs a recent reverification, which
-   * it uses up.
+   * Sets, changes or removes (null) a user's username, checking the name is free and writing it in one operation: POST
+   * /account/username's change for the live session's user, whose change or removal of a held name needs a recent
+   * reverification, which it uses up (ARC-0138); the admin's clear and the server API's setUsername by user id, with
+   * the admin or null as actor (ARC-0139, ARC-0140).
    */
-  changeUsername(tx: Transaction, sessionId: string, username: string | null, maxAgeSeconds: number): Promise<ChangeUsernameOutcome>;
+  changeUsername(tx: Transaction, changer: UsernameChanger, username: string | null): Promise<ChangeUsernameOutcome>;
   /** The user's authenticator row for the route handler, sealed secrets included, or null (ARC-0115). */
   readSecondFactor(tx: Transaction, userId: string): Promise<SecondFactorRow | null>;
   /**

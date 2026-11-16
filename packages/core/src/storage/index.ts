@@ -116,6 +116,7 @@ export {
   type SetDisplayNameOutcome,
   type ReadUsernameSignInOutcome,
   type ChangeUsernameOutcome,
+  type UsernameChanger,
   type SecondFactorView,
   type PendingSlot,
   type PendingSignIn,

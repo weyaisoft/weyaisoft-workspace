@@ -37,6 +37,7 @@ import {
   replacedSession,
   revokeReason,
   secondFactorRemover,
+  usernameChanger,
   secondFactorProof,
   secondFactorReseal,
   secondFactorSealedTexts,
@@ -511,12 +512,12 @@ export const setDisplayName = mutation({
   handler: (ctx, { settings, hooks, userId, displayName }) => flows.setDisplayName(mutationTransaction(ctx, settings, hooks), userId, displayName),
 });
 
-// POST /account/username's change (ARC-0138): checks the name is free and writes it, or removes it, in this one mutation,
-// so Convex's serializable transactions decide a race for one name.
+// A username's change (ARC-0138 to ARC-0140): POST /account/username for the person's session, the admin's clear and
+// the server API's setUsername by user id. It checks the name is free and writes it, or removes it, in this one
+// mutation, so Convex's serializable transactions decide a race for one name.
 export const changeUsername = mutation({
-  args: { ...operationContext, sessionId: v.string(), username: v.union(v.string(), v.null()), maxAgeSeconds: v.number() },
-  handler: (ctx, { settings, hooks, sessionId, username, maxAgeSeconds }) =>
-    flows.changeUsername(mutationTransaction(ctx, settings, hooks), sessionId, username, maxAgeSeconds),
+  args: { ...operationContext, changer: usernameChanger, username: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, changer, username }) => flows.changeUsername(mutationTransaction(ctx, settings, hooks), changer, username),
 });
 
 // Two-step sign-in (ARC-0115 to ARC-0119, review 16 sections 13 to 15). The route handler opens the sealed secret and

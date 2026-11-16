@@ -306,3 +306,52 @@ Records pass 40 wrote review 20 into the planning records (BRN-0108, REQ-0210 to
   - The local backend's timings aren't the cloud's, so the margin is stated as being from the local backend. The guide tells the operator to rerun with `next` whatever the timings turn out to be.
 
 Confidence: 88%.
+
+## 12. Rulings on the build (2026-11-16)
+
+IMP-0122 was built on branch `t3/key-rotation` at `07177290`. The builder met six places the design could be read two ways and made choices nothing settled. The author read the hand-over on that commit and ruled. A1 to A6 stand as built; B1 and B7 each gain one thing; B3's figures stand until the local backend's measurement comes back; the guides gain the new variable and the action (C1).
+
+**Read two ways**
+
+- **A1. As built; the record is corrected to "two log lines".** `second_factor.changed_twice` is logged before the 503 that follows a second `changed` answer, so an operator can tell a race from a lost key. Both lines carry the reason `unavailable` and no user id. 90%.
+- **A2. As built.** A second first-confirm on a row that is already confirmed stays `refused`: the row is refused by its state before any text is compared, and the retry under section 11 R1 would reach the same refusal. A double confirm of a replacement answers `changed`. 85%.
+- **A3. As built.** The Convex action lives in `http-actions.ts` and is re-exported from `index.ts`, because the lint rule `evo-auth/component-reach` lets only that file import the storage adapter. The public import path stays `@evo-auth/convex`. 95%.
+- **A4. As built.** Only `resealSecondFactors` is exported from the core root; the storage types are exported from `@evo-auth/core/storage`, as the other operations' types are. 90%.
+- **A5. As built.** `resealSecondFactors` takes `stop()` beside `{ after }`; it is how the action works through pages until it nears its time budget (section 10). A unit case covers it: `stop()` turning true between pages returns that page's counts and `next`. 90%.
+- **A6. As built.** A row that changes on the first try and opens under neither key on the retry is listed under its user id once. 90%.
+
+**Choices nothing settled**
+
+- **B1. As built, plus: one run counts each row once, by its id.** The page cursor is `${_creationTime}|${_id}`; if the cursor's row was deleted the read falls back to `gte` on `_creationTime`, which can read tied rows twice but never skips one. A tied row read twice is not counted or listed twice. The server command holds that across its whole loop, and the Convex action within each call. The storage page limit's cap of 10,000 stands. 85%.
+- **B2. As built.** The server command reads pages of 200 rows.
+- **B3. The figures stand until the local backend's measurement comes back:** 1,000 rows a page on Convex, and no new page after 8 minutes (measured on the in-process harness: 5.9 ms a row, 1,180,071 bytes for a 1,000-row page). Either of these would change them: one page taking longer on the local backend than the 2-minute margin, or a page reading more than a tenth of the 16 MiB or 32,000-document limits. Then the page size drops until both hold, and ARC-0145 records the local backend's figures in place of the harness's. 80%.
+- **B4. As built.** An empty pending secret appears in the sealed texts as `pendingSecretSealed: null`.
+- **B5. As built (Q7).** The routes open the whole row, at confirm too, before comparing anything.
+- **B6. As built.** The wording of both checks' warnings, with a separate wording when the previous key equals the key.
+- **B7. As built, plus one line in the command.** Backup codes stored as HMACs before this change are not migrated, which is right since nothing has been released. But the reseal command must recognise backup codes in the old format (43-character HMACs, a different length from a seal) and print them on their own line: "Backup codes in the old format: N (the person makes new codes, or the factor is removed)". Otherwise an operator reads them as rows under neither key and goes looking for a lost key. The `CHANGELOG.md` note stays. 85%.
+
+**Outside the builder's paths**
+
+- **C1. The review adds them.** `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` as an optional row in the environment tables of `docs/convex.md` and `docs/server.md` ("only during a rotation", linking to `rotating-secrets.md`), and the reseal action's snippet beside `createEmailJob` in `docs/convex.md`, checked by `check:snippets`. 90%.
+- **C2. Confirmed.** TST-0227's Convex run line names `packages/convex/test/component/second-factor-reseal.test.ts`. 95%.
+
+**The rest as built, confirmed:** no cookie name changed, SQLite's schema version stays 9, and the component's tables are unchanged.
+
+Confidence: 87% (the author's).
+
+## 13. Rulings on the readings of records pass 42 (2026-11-16)
+
+- **R15. The old-format backup codes are detected in core.** `resealSecondFactors` returns the rows whose backup codes are in the old format in its result, so the server command and the Convex action both report them from one source. This refines section 12 B7, which named the command only.
+- **R16. As read.** `CHANGELOG.md` is among IMP-0122's paths.
+- **C5. As done.** ARC-0145 names `http-actions.ts` for the Convex action, as section 12 A3 rules.
+
+## 14. Rulings after the VM run and the local-backend measurement (2026-11-16)
+
+A VM agent ran the new rotation spec and the two second-factor spec files in Chromium, Firefox and WebKit on `07177290`, and ran R9's measurement on a local Convex backend: 10,000 rows, each with a confirmed secret and ten backup codes under the previous key, resealed by the example's own action (`temp/key-rotation/vm-run.md`).
+
+- **M1. Confirmed.** Page size 1,000 stands. ARC-0145 records the local backend's figures in place of the harness's: about 75 ms a row; about 0.8 ms for a row already under the new key; at most 77 s a page; about 1.26 MB and about 1,004 documents per page read, both under a tenth of Convex's limits. 95%.
+- **M2. The budget drops to 200 s, replacing the 8 minutes.** The operator's `npx convex run` stopped waiting at 300 s (HTTP 408 at 300,001 ms) while the action carried on and returned its `next` to nobody. The action now starts no new page after 200 s; at most one more page (77 s) follows, so a call ends by about 277 s and every call returns its `next`. No Convex document states the 300 s, and cloud is not measured. The guide gains one line: "If `npx convex run` prints 'Failed to run function … Error', run it again with `{}`." Starting from `{}` is sound: rows already under the new key cost about 0.8 ms each, the compare-and-set makes a row resealed twice impossible, and the counts are per call. Tests: a unit case pins the 200 s budget and the no-new-page rule; the VM reruns the 10,000-row run, expecting no 408, every call returning counts and `next`, and a final 0 and 0. A self-scheduling action is more machinery than the job needs. 85%.
+- **M3. The storage page limit's cap drops from 10,000 to 8,000,** under Convex's 8,192-row read: the shared contract should not promise what one adapter cannot return. One constant, one unit case. This replaces the cap in section 12 B1. 85%.
+- **M4. Two reseal actions at once are checked once in the VM before the task is marked built:** two calls started together reach a final 0 and 0, with no row counted twice within one call. It is what an operator does after an error. Convex cloud is recorded as not proven, because no account is created; the guide says the figures are from the local backend and that the budget's margin is set against the command's cutoff. The Node runtime needs no check: the budget answers to the command's 300 s, not to a runtime's action limit. 85%.
+
+Confidence: 85% (the author's).

@@ -722,12 +722,15 @@ export async function hubToken(request: Request, ctx: HubRouteContext): Promise<
   if (redeemed.outcome !== "redeemed") return refuseGrant();
   if (!(await grantMatches(redeemed, presented))) return refuseGrant();
 
+  // The id_token's preferred_username is the user's username only while usernames.enabled is on; with it off nothing
+  // uses a stored name, so the claim is the account's login as before (review 18 section 16, A4).
+  const { username, ...claims } = redeemed.user;
   const idToken = await mintIdToken(config, signingKey, {
     clientId: redeemed.clientId,
     userId: redeemed.userId,
     nonce: redeemed.nonce,
     authTime: redeemed.authTime,
-    user: redeemed.user,
+    user: config.usernames.enabled && typeof username === "string" ? { ...claims, login: username } : claims,
     issuedAtMs: ctx.clock(),
   });
   const body = {

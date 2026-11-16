@@ -400,6 +400,45 @@ Questions 1 to 9 of section 6 are otherwise settled above: Q1 (F3), Q2 (F13), Q3
 
 **Confidence: 72%.** It rises from 68% because six of the old assumptions are now settled by the source. What holds it down: checks 2, 3 and 6 decide the package's main paths, and none of the 13 has been run.
 
+## 8. Rulings after the spike
+
+The spike ran on 16 November 2026 (`docs/spikes/react-router.md`): React Router 8.5.1, Vite 8.3.8, Express 5.3.0, React 19.3.1, in Chromium, Firefox and WebKit. All 13 checks of section 7 hold; checks 4 and 5 hold with a difference the design did not expect. The author read the report in full and ruled on ten points. Where this section differs from section 7, this section holds.
+
+- **D1. The auth relay makes its redirects absolute.** The loader and action behind `/auth/*` turn any relative `Location` in the relay's answer (303, 307, 302) into an absolute address on `publicUrl`'s origin before returning it. React Router then leaves it alone (`router.js:2709-2718`). Without this, sign-in and the handshake break under any basename. The package carries the rewrite, with a unit case for a relative `Location` and one that is already absolute. Nothing for the guide. 90%.
+- **D2. `requireAuth` is for page loaders only.** Guide rule: a loader reached by `fetcher.load`, and any resource route, uses `readAuth` and answers its own 401; otherwise the reload lands on the fetcher's URL, which for a resource route is raw JSON. `requireAuth`'s doc comment says this, and section 7's F3 sentence reads "the reload goes to the URL the request named". 85%.
+- **D3. Two plain exports replace `authRoute`.** `createEvoAuth` returns `authLoader` and `authAction`. `app/routes/auth.ts` is `export const loader = evo.authLoader;` and `export const action = evo.authAction;`. The destructured form fails 8.5.1's build. 95%.
+- **D4. The development server runs Node with `--conditions=development`.** The example's `dev` script and the guide use `node --conditions=development server.ts --dev`, with the reason in one line: without it, Node loads React Router's production copy beside Vite's development copy, and `AuthRefresh` finds no router. `ssr.noExternal` is rejected, because it would split the context key between `server.ts` and the app. 85%.
+- **D5. The development policy allows Vite's live-reload socket.** In core (slice 1), `pagePolicy` gains `connectSrc?: readonly string[]`, extra `connect-src` sources added only when the caller passes them. Development passes Vite's HMR socket origin (`ws://localhost:24678` by default). The TanStack example passes the same option when it moves onto `pagePolicy` in slice 1. Development needs no `'unsafe-eval'`, as measured. 85%.
+- **D6. F7 is corrected.** Only the 404 skips the middleware; a 405 runs it. 95%.
+- **D7. The policy option and the 404 page.** (a) `createEvoAuth(config, { target, secrets?, policy? })`, where `policy` is `{ scriptEval?, inlineStyles?, connectSrc? }`. (b) The developer's files add a splat route, `route("*", "routes/not-found.tsx")`, whose loader throws `data(null, { status: 404 })`, so an unknown path matches a route and the middleware and root loader run. The root loader returns `{ auth, publicConfig: publicConfig(config) }`, computed on the server. The config module is never imported into the browser bundle. `documentSetup` stays as the backstop for anything that still skips the middleware. Slice 2's first check: the splat route runs the middleware and root loader on `/nope`, and the built root chunk holds no core code. 80%.
+- **D8. The `{basePath}/*` skip compares the decoded path; `redirect=` keeps the path as sent.** The skip decodes `url.pathname` one segment at a time and tests the prefix on the result; a path with malformed encoding is not skipped. `redirect=` stays exactly as the request sent it, and `validateRedirect`'s relative-only rule keeps it on the site. Unit cases: `/%61uth/handshake` is skipped like `/auth/handshake`; a malformed path is not skipped; an encoded protected path comes back encoded. Not a security point: the skip guards no privilege, an encoded path it misses still reaches the auth relay under core's own rules, and `redirect=` cannot leave the site. 85%.
+- **D9. Triage.** #15603's warning appears in development only, as a console line; the page hydrates and works. The guide's development notes name it. Nothing is built. 90%.
+- **D10. Recorded as review 19 section 16 R2 rules.** The real background tab is proven by hand in Chromium and Firefox. WebKit is named as not proven by hand; its headless run with the visibility overridden holds. 90%.
+
+**What is still unchecked, and where it goes.** Nothing blocks slice 1, which moves the shared pieces into core and `@evo-auth/react`, plus D5's `connectSrc`. Into slice 2's own checks: `react-router typegen` and a type-check of the example; the development server for checks 1, 4, 5, 7, 9, 10 and 12, in Chromium; a browser case for expiry racing the provider's own refresh, with the page clock moved and no cookie dropped, as Next.js S6 (b); D7's splat check; D8's unit cases. Into slice 3: the Convex example. Stays not proven: a real deployment (public host, HTTP/2, a real certificate), and Playwright's back-forward cache in Firefox and WebKit, as for Next.js.
+
+**Build order:** unchanged. Slice 1 still waits for Next.js step 1 to merge, because both change the shared pieces.
+
+**Confidence: 80%,** up from 72%. All 13 checks held and the two differences have measured fixes. What holds it down: D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked.
+
+## 9. Rulings on the readings of records pass 42
+
+Records pass 42 wrote this review into the planning records on 16 November 2026 (BRN-0110, REQ-0225 to REQ-0233, ARC-0155 to ARC-0161, IMP-0125 to IMP-0127, TST-0239 to TST-0248) and took fourteen readings where the review is silent. The author checked them against the code.
+
+- **R1 to R6. As read.** The package's folder is `packages/react-router` with the script `test:react-router`. The repository wiring follows the Next.js package's, with the example's own dependencies on the approved list, exact-pinned. `secrets?` defaults to reading the environment on first use. The server example takes the TanStack server example's settings, usernames on. The Convex example has the TanStack Convex example's pages. The browser stack is a worker-scoped fixture.
+- **R7. As read, with one addition.** The spec files carry over the spike's checks, and checks 5 (basename) and 9 (HTTPS proxy) each need their own build. The HTTPS-proxy case needs nginx, so it is tagged and runs in the VM only.
+- **R8. As read.** React's shared pieces go in `packages/react/src/hooks`, with their tests in `test/hooks`.
+- **R9. Changed: both policy files move onto `pagePolicy`,** `examples/tanstack-server/src/lib/csp.server.ts` and `examples/tanstack-convex/src/lib/csp.server.ts`. Leaving one behind keeps a third policy alive. `examples/tanstack-convex/test/start/csp-build.test.ts` is rerun.
+- **R10. Changed: slice 1 reruns `browser.spec.ts`'s nonce and policy cases on both stacks,** because the policy builder behind them changes.
+- **R11, R12. As read.** Roles for the three slices: standard, complex, standard. Slices 2 and 3 each run the full suite once before merging, because their lockfile changes.
+- **R13. Changed: `docs/supported-versions.md` gains one sentence** outside the table naming React Router 8.5 and later in framework mode, as review 19 N4 did for Next.js.
+- **R14. As read.** Slice 3's screenshots follow the rule in `AGENTS.md`.
+- **`useFreshRetry`** was dropped in section 7 F2; wherever earlier text names it, in this review or review 18 section 15, that name no longer stands.
+
+IMP-0125 can be briefed as it stands once IMP-0123 merges, with R9 and R10. When both are ready, IMP-0129 (release gates, review 21) is built before slice 2, because it makes the package lists read from the workspace; a preference, not a dependency.
+
+Confidence: 88% (the author's).
+
 ## Sources
 
 - React Router middleware: https://reactrouter.com/how-to/middleware

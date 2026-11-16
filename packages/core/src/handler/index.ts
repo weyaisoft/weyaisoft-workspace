@@ -35,6 +35,7 @@ import {
   ADMIN_ORGANIZATION_STORAGE_OPERATIONS,
   ADMIN_PASSKEY_STORAGE_OPERATIONS,
   ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS,
+  ADMIN_USERNAME_STORAGE_OPERATIONS,
   ADMIN_STORAGE_OPERATIONS,
   type AdminContext,
   type AdminRouteName,
@@ -265,6 +266,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(secondFactorRoutes ? SECOND_STEP_STORAGE_OPERATIONS : []),
       ...(adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS : []),
       ...(usernameRoutes ? [...USERNAME_SIGN_IN_STORAGE_OPERATIONS, ...USERNAME_STORAGE_OPERATIONS] : []),
+      ...(adminRoutes && usernameRoutes ? ADMIN_USERNAME_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
