@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 321,
+  "revision": 345,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -50854,11 +50854,11 @@
     },
     {
       "id": "IMP-0123",
-      "revision": 6,
+      "revision": 8,
       "kind": "task",
       "title": "Review 19 step 1: Next.js with the standalone server: the package @evo-auth/nextjs, core's two additive changes, the provider's signingOut, examples/nextjs-server, the guide and the first browser cases",
-      "description": "Review 19 section 11 step 1 with sections 12 and 13 (S7), for REQ-0216 to REQ-0224 and the items review 19 changes (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds ARC-0147 to ARC-0154 and the changes to ARC-0002, ARC-0012, ARC-0017, ARC-0018, ARC-0021, ARC-0027 (text only) and ARC-0091 that records pass 41 wrote. No mockup and no mockup step: the example's pages are the TanStack examples' pages built with the existing components in the approved look, shown to the owner as screenshots (TST-0235). Built so: (1) the package packages/nextjs (@evo-auth/nextjs) with its two entries, its manifest and tests, wired into tsconfig.json, the root package.json (a test:nextjs script, vitest run --project nextjs --passWithNoTests) and the repository checks of ARC-0147 (check-dependencies, check-packed-manifest, check-snippets and their fixtures, the export fixtures). (2) createEvoAuth and proxy(), routeHandlers, getAuth(request?), requireAuth(request?), requireAuthForAction() and nonce() (REQ-0217, REQ-0218, ARC-0148, ARC-0149), with secrets read on first use. (3) Core's two additive changes (ARC-0150): SignedOutState.handshakeLocation in packages/core/src/server/index.ts and validateRedirect exported from packages/core/src/index.ts. (4) @evo-auth/react's signingOut on AuthSnapshot, the context and useAuth() (packages/react/src/provider/manager.ts, packages/react/src/hooks/useAuth.ts, ARC-0151), with React unit cases. (5) The client entry with its named re-exports, AuthRefresh and useFreshSession (ARC-0151). (6) examples/nextjs-server with its custom server and clientAddress (ARC-0152, ARC-0153), its pages, its README, and a protected page with a server action that calls requireAuthForAction and is called through useFreshSession. (7) The guide docs/nextjs.md with the development note on the doubled handshake and the client-address recipes in order, the proxy page's pointer, and the supported-versions text (REQ-0222). (8) a worker-scoped browser stack fixture for the example, tests/acceptance/app/nextjs-stack.ts, in the server stack's shape (review 19 section 15 A1: the repository has no Playwright webServer entry), sharing ports 3010 and 3011 with the TanStack server stack, which relies on the run having one worker, and refusing with a message naming the port when that port is taken, with tests/acceptance/app/nextjs-fixtures.ts beside it, and the spec files nextjs-signin.spec.ts and nextjs-session.spec.ts with the cases of REQ-0222, the first being S1's: click Sign out in WebKit and land on afterSignOutUrl, run in Chromium and Firefox too. Section 13 S7's list is all of it: S1's signingOut with its unit cases, S2's strip with the marker removed from the redirect= value, S3's guide note, and the browser cases from S1, S6 (b) and S6 (c). Built beside IMP-0119, from main (review 19 section 14 N2): it needs nothing of IMP-0119's code, since signingOut lives in manager.ts, types.ts and useAuth.ts and reads no username field, and the Next example's pages render the same components as main. Whichever of the two merges second reruns pnpm test:react test/provider test/hooks and the export check on the joined result; IMP-0119 has merged, so this task does that when it joins main in. It shares only tests/acceptance/exports/phase-1-exports.json and check-exports.mjs with IMP-0120, IMP-0121 and IMP-0122 (names added to the same lists), and touches none of their other files: IMP-0122 changes core's second-factor and storage files, packages/convex and packages/server, and none of core's server folder or packages/react; whichever of these merges second reruns the export check. Paths it may change: packages/nextjs/**, packages/core/src/server/**, packages/core/src/index.ts, packages/core/test/server/**, packages/react/src/provider/**, packages/react/src/hooks/useAuth.ts, packages/react/src/controls/gates.tsx, packages/react/src/components/userProfile.tsx, packages/react/test/provider/**, packages/react/test/hooks/**, packages/react/test/components/**, tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts, tests/acceptance/app/server-session.spec.ts, examples/nextjs-server/**, tests/acceptance/app/nextjs-signin.spec.ts, tests/acceptance/app/nextjs-session.spec.ts, the Next stack and fixtures files it adds under tests/acceptance/app/, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, playwright.config.ts, package.json, tsconfig.json, pnpm-lock.yaml, scripts/check-dependencies.mjs, scripts/check-packed-manifest.mjs, scripts/check-snippets.mjs, scripts/fixtures/dependencies/**, scripts/fixtures/packed/**, scripts/fixtures/snippets/**, docs/nextjs.md, docs/proxy-and-client-address.md, docs/supported-versions.md. Done when, each with --bail 1: pnpm test:core test/server; pnpm test:react test/provider test/hooks test/components/delete.test.tsx; pnpm test:nextjs test/proxy test/server test/client test/address (the folders of TST-0229 to TST-0232); in examples/nextjs-server, pnpm test (its custom-server recipe test, TST-0232). After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the package's two entries and validateRedirect, and pnpm check:deps and pnpm check:packed pass. The task's browser spec files, tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts, and, rerun once, tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts (for its \"Sign out everywhere\" case) and tests/acceptance/app/unlink-signs-out.spec.ts (review 19 section 14 N5), tests/acceptance/app/server-session.spec.ts with section 15 A5's new case, and tests/acceptance/app/server-account.spec.ts for the existing account-deletion case (section 16 R3; a reading of the records), pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those seven files), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. TST-0234, the really hidden tab, is a hand-run check in the VM's own desktop by section 16 R2's method, never on the Windows PC; the automated headed case that skipped itself is removed, and the headless case with visibilityState overridden stays in nextjs-session.spec.ts. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0235, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite; the lockfile changed, which is wide impact, so the full suite (pnpm check:repo with the three-browser suite) runs once in a VM before the merge (review 19 section 15), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it changes the proxy and the request headers it sets, how a page's session is read and which origin rule applies to it, the handshake path for a client-side navigation, core's public contract and the client address. What holds the author's confidence down, for the builder: section 12 points 2 and 3 (the origin rule for a built request and the handshake for an RSC fetch) and point 5 (AuthRefresh). Tests it writes: TST-0229, TST-0230, TST-0231, TST-0232, TST-0233, TST-0234 and TST-0235. Review 19 sections 14 to 16, ruled after records pass 41 wrote this task (they win where this text disagrees). N1: nextjs-session.spec.ts gets one browser case that presses the protected page's server action twice, once signed in and once after the token has expired (useFreshSession refreshes once and the action then succeeds); step 2's nextjs-actions.spec.ts holds the fuller set. Review 19 section 14 N5 as section 16 R3 restates it: signingOut is set on every path where this tab itself navigates to afterSignOutUrl, which today is signOut() and UserProfile's account deletion, and never where the tab settles in place: \"Sign out everywhere\" (it settles in place with no navigation, browser.spec.ts; with the flag set there, AuthRefresh would skip its refresh and a Next page would keep showing server-rendered data), an unlink, or a 401 from elsewhere. For the deletion (R3, a bug fixed in IMP-0123: UserProfile's Delete account went signed out with signingOut false and then navigated, and on a Next page AuthRefresh's router.refresh() could race that navigation and land the person on sign-in), the provider gains an internal method on its context, not on useAuth, that sets signingOut and publishes; confirmDelete (packages/react/src/components/userProfile.tsx) calls it after the 200 and before its getToken({ force: true }), so the signed-out snapshot already carries the flag. Section 15 A5: RedirectToSignIn (packages/react/src/controls/gates.tsx) does nothing while signingOut is true, because a page that renders it ran its effect once isSignedIn turned false, after signOut() had called location.assign(afterSignOutUrl), and its navigation to signInUrl replaced that one (a second cause of S1's fault, measured by the builder); both AuthRefresh and RedirectToSignIn hold off while signingOut is true. The Next.js protected page stays without RedirectToSignIn, since requireAuth() protects it on the server; the guide's sentence is advice: \"A page that requireAuth() protects doesn't need RedirectToSignIn.\" The unit cases: \"Sign out everywhere\" leaves signingOut false (N5); a successful delete leaves it true and a refused delete leaves it false, and AuthRefresh makes no refresh on that sequence (R3); signing out on a page that renders RedirectToSignIn navigates only to afterSignOutUrl (A5; the case is in packages/react/test/hooks/controls.test.tsx); the browser case on examples/tanstack-server: Sign out from the protected page lands on afterSignOutUrl in three engines (A5, in server-session.spec.ts). N3: each Next example takes the page list of its own TanStack counterpart. N4: docs/supported-versions.md gets no Next.js row; a sentence outside the table names Next.js 16.4 and later with the App Router, and the row comes from review 21's release gates. N6: the builder has a VM of its own (the fleet-vm skill) for next build, next start and one Chromium run of its two spec files, closed at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's, under review 18 section 13's three conditions (the VM agent may fix a spec's selectors or set-up but never weakens an assertion). N7: the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; the guide names both ways a developer turns telemetry off, NEXT_TELEMETRY_DISABLED=1 and next telemetry disable; the package never sets it for an app. A2: expiry in the browser cases is made by dropping the session cookie, which for getAuth takes the same path as an expired token. A3: S6 c's client-side handshake case runs on the example's development server (the custom server with dev: true, what pnpm dev runs) and on the custom server with a production build; bare next dev under each bundler renders, signs in and follows one link. A4: the path list names examples/nextjs-server/.gitignore (inside examples/nextjs-server/**) in place of the root .gitignore. C1: AuthRefresh takes publicConfig as a required prop. C9: the development mailbox's list answers only for a loopback Host, no Forwarded header and a loopback X-Forwarded-For. D: examples/nextjs-server/shared/auth-config.ts sets usernames: { enabled: true }, as its counterpart does. R1: signout.spec.ts waits for the second tab to hydrate before the first tab signs out, so it tests the broadcast it says it tests; the state of a tab still loading when another tab signs out is logged as triage. R4: the guide's local walk-through uses the custom-server recipe, which works on a bare localhost; the deployment section keeps the edge-overwritten header first; the troubleshooting section says that every /auth request refused with proxy_refused means the client address is empty, and to check which recipe is in use. Ruling R17 on records pass 42 (review 19 section 16): the deletion case in tests/acceptance/app/passkeys.spec.ts is rerun beside server-account.spec.ts, since both press UserProfile's confirmDelete, which R3 changed.",
-      "status": "accepted",
+      "description": "Review 19 section 11 step 1 with sections 12 and 13 (S7), for REQ-0216 to REQ-0224 and the items review 19 changes (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds ARC-0147 to ARC-0154 and the changes to ARC-0002, ARC-0012, ARC-0017, ARC-0018, ARC-0021, ARC-0027 (text only) and ARC-0091 that records pass 41 wrote. No mockup and no mockup step: the example's pages are the TanStack examples' pages built with the existing components in the approved look, shown to the owner as screenshots (TST-0235). Built so: (1) the package packages/nextjs (@evo-auth/nextjs) with its two entries, its manifest and tests, wired into tsconfig.json, the root package.json (a test:nextjs script, vitest run --project nextjs --passWithNoTests) and the repository checks of ARC-0147 (check-dependencies, check-packed-manifest, check-snippets and their fixtures, the export fixtures). (2) createEvoAuth and proxy(), routeHandlers, getAuth(request?), requireAuth(request?), requireAuthForAction() and nonce() (REQ-0217, REQ-0218, ARC-0148, ARC-0149), with secrets read on first use. (3) Core's two additive changes (ARC-0150): SignedOutState.handshakeLocation in packages/core/src/server/index.ts and validateRedirect exported from packages/core/src/index.ts. (4) @evo-auth/react's signingOut on AuthSnapshot, the context and useAuth() (packages/react/src/provider/manager.ts, packages/react/src/hooks/useAuth.ts, ARC-0151), with React unit cases. (5) The client entry with its named re-exports, AuthRefresh and useFreshSession (ARC-0151). (6) examples/nextjs-server with its custom server and clientAddress (ARC-0152, ARC-0153), its pages, its README, and a protected page with a server action that calls requireAuthForAction and is called through useFreshSession. (7) The guide docs/nextjs.md with the development note on the doubled handshake and the client-address recipes in order, the proxy page's pointer, and the supported-versions text (REQ-0222). (8) a worker-scoped browser stack fixture for the example, tests/acceptance/app/nextjs-stack.ts, in the server stack's shape (review 19 section 15 A1: the repository has no Playwright webServer entry), sharing ports 3010 and 3011 with the TanStack server stack, which relies on the run having one worker, and refusing with a message naming the port when that port is taken, with tests/acceptance/app/nextjs-fixtures.ts beside it, and the spec files nextjs-signin.spec.ts and nextjs-session.spec.ts with the cases of REQ-0222, the first being S1's: click Sign out in WebKit and land on afterSignOutUrl, run in Chromium and Firefox too. Section 13 S7's list is all of it: S1's signingOut with its unit cases, S2's strip with the marker removed from the redirect= value, S3's guide note, and the browser cases from S1, S6 (b) and S6 (c). Built beside IMP-0119, from main (review 19 section 14 N2): it needs nothing of IMP-0119's code, since signingOut lives in manager.ts, types.ts and useAuth.ts and reads no username field, and the Next example's pages render the same components as main. Whichever of the two merges second reruns pnpm test:react test/provider test/hooks and the export check on the joined result; IMP-0119 has merged, so this task does that when it joins main in. It shares only tests/acceptance/exports/phase-1-exports.json and check-exports.mjs with IMP-0120, IMP-0121 and IMP-0122 (names added to the same lists), and touches none of their other files: IMP-0122 changes core's second-factor and storage files, packages/convex and packages/server, and none of core's server folder or packages/react; whichever of these merges second reruns the export check. Paths it may change: packages/nextjs/**, packages/core/src/server/**, packages/core/src/index.ts, packages/core/test/server/**, packages/react/src/provider/**, packages/react/src/hooks/useAuth.ts, packages/react/src/controls/gates.tsx, packages/react/src/components/userProfile.tsx, packages/react/test/provider/**, packages/react/test/hooks/**, packages/react/test/components/**, tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts, tests/acceptance/app/server-session.spec.ts, examples/nextjs-server/**, tests/acceptance/app/nextjs-signin.spec.ts, tests/acceptance/app/nextjs-session.spec.ts, the Next stack and fixtures files it adds under tests/acceptance/app/, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, playwright.config.ts, package.json, tsconfig.json, pnpm-lock.yaml, scripts/check-dependencies.mjs, scripts/check-packed-manifest.mjs, scripts/check-snippets.mjs, scripts/fixtures/dependencies/**, scripts/fixtures/packed/**, scripts/fixtures/snippets/**, docs/nextjs.md, docs/proxy-and-client-address.md, docs/supported-versions.md. Done when, each with --bail 1: pnpm test:core test/server; pnpm test:react test/provider test/hooks test/components/delete.test.tsx; pnpm test:nextjs test/proxy test/server test/client test/address (the folders of TST-0229 to TST-0232); in examples/nextjs-server, pnpm test (its custom-server recipe test, TST-0232). After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the package's two entries and validateRedirect, and pnpm check:deps and pnpm check:packed pass. The task's browser spec files, tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts, and, rerun once, tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts (for its \"Sign out everywhere\" case) and tests/acceptance/app/unlink-signs-out.spec.ts (review 19 section 14 N5), tests/acceptance/app/server-session.spec.ts with section 15 A5's new case, and tests/acceptance/app/server-account.spec.ts for the existing account-deletion case (section 16 R3; a reading of the records), pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those seven files), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. TST-0234, the really hidden tab, is a hand-run check in the VM's own desktop by section 16 R2's method, never on the Windows PC; the automated headed case that skipped itself is removed, and the headless case with visibilityState overridden stays in nextjs-session.spec.ts. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0235, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite; the lockfile changed, which is wide impact, so the full suite (pnpm check:repo with the three-browser suite) runs once in a VM before the merge (review 19 section 15), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it changes the proxy and the request headers it sets, how a page's session is read and which origin rule applies to it, the handshake path for a client-side navigation, core's public contract and the client address. What holds the author's confidence down, for the builder: section 12 points 2 and 3 (the origin rule for a built request and the handshake for an RSC fetch) and point 5 (AuthRefresh). Tests it writes: TST-0229, TST-0230, TST-0231, TST-0232, TST-0233, TST-0234 and TST-0235. Review 19 sections 14 to 16, ruled after records pass 41 wrote this task (they win where this text disagrees). N1: nextjs-session.spec.ts gets one browser case that presses the protected page's server action twice, once signed in and once after the token has expired (useFreshSession refreshes once and the action then succeeds); step 2's nextjs-actions.spec.ts holds the fuller set. Review 19 section 14 N5 as section 16 R3 restates it: signingOut is set on every path where this tab itself navigates to afterSignOutUrl, which today is signOut() and UserProfile's account deletion, and never where the tab settles in place: \"Sign out everywhere\" (it settles in place with no navigation, browser.spec.ts; with the flag set there, AuthRefresh would skip its refresh and a Next page would keep showing server-rendered data), an unlink, or a 401 from elsewhere. For the deletion (R3, a bug fixed in IMP-0123: UserProfile's Delete account went signed out with signingOut false and then navigated, and on a Next page AuthRefresh's router.refresh() could race that navigation and land the person on sign-in), the provider gains an internal method on its context, not on useAuth, that sets signingOut and publishes; confirmDelete (packages/react/src/components/userProfile.tsx) calls it after the 200 and before its getToken({ force: true }), so the signed-out snapshot already carries the flag. Section 15 A5: RedirectToSignIn (packages/react/src/controls/gates.tsx) does nothing while signingOut is true, because a page that renders it ran its effect once isSignedIn turned false, after signOut() had called location.assign(afterSignOutUrl), and its navigation to signInUrl replaced that one (a second cause of S1's fault, measured by the builder); both AuthRefresh and RedirectToSignIn hold off while signingOut is true. The Next.js protected page stays without RedirectToSignIn, since requireAuth() protects it on the server; the guide's sentence is advice: \"A page that requireAuth() protects doesn't need RedirectToSignIn.\" The unit cases: \"Sign out everywhere\" leaves signingOut false (N5); a successful delete leaves it true and a refused delete leaves it false, and AuthRefresh makes no refresh on that sequence (R3); signing out on a page that renders RedirectToSignIn navigates only to afterSignOutUrl (A5; the case is in packages/react/test/hooks/controls.test.tsx); the browser case on examples/tanstack-server: Sign out from the protected page lands on afterSignOutUrl in three engines (A5, in server-session.spec.ts). N3: each Next example takes the page list of its own TanStack counterpart. N4: docs/supported-versions.md gets no Next.js row; a sentence outside the table names Next.js 16.4 and later with the App Router, and the row comes from review 21's release gates. N6: the builder has a VM of its own (the fleet-vm skill) for next build, next start and one Chromium run of its two spec files, closed at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's, under review 18 section 13's three conditions (the VM agent may fix a spec's selectors or set-up but never weakens an assertion). N7: the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; the guide names both ways a developer turns telemetry off, NEXT_TELEMETRY_DISABLED=1 and next telemetry disable; the package never sets it for an app. A2: expiry in the browser cases is made by dropping the session cookie, which for getAuth takes the same path as an expired token. A3: S6 c's client-side handshake case runs on the example's development server (the custom server with dev: true, what pnpm dev runs) and on the custom server with a production build; bare next dev under each bundler renders, signs in and follows one link. A4: the path list names examples/nextjs-server/.gitignore (inside examples/nextjs-server/**) in place of the root .gitignore. C1: AuthRefresh takes publicConfig as a required prop. C9: the development mailbox's list answers only for a loopback Host, no Forwarded header and a loopback X-Forwarded-For. D: examples/nextjs-server/shared/auth-config.ts sets usernames: { enabled: true }, as its counterpart does. R1: signout.spec.ts waits for the second tab to hydrate before the first tab signs out, so it tests the broadcast it says it tests; the state of a tab still loading when another tab signs out is logged as triage. R4: the guide's local walk-through uses the custom-server recipe, which works on a bare localhost; the deployment section keeps the edge-overwritten header first; the troubleshooting section says that every /auth request refused with proxy_refused means the client address is empty, and to check which recipe is in use. Ruling R17 on records pass 42 (review 19 section 16): the deletion case in tests/acceptance/app/passkeys.spec.ts is rerun beside server-account.spec.ts, since both press UserProfile's confirmDelete, which R3 changed. As built (merge 484b6c36, 16 Nov 2026): as review 19 sections 15 to 17 rule. The package has three entries: the root, ./client and ./admin (a use client re-export of AdminPanel, section 17 P2). The example carries the TanStack server example's pages, /admin among them, with no requireAuth on it and no header link (P3). Its admin browser spec runs on the custom development server in three engines, the whole case in Chromium on next dev --webpack and a signed-out render check on the next start webpack build (Q1, Q2). refusedWith in the shared username cases finds the card's own refusal, because a Next.js app's route announcer is a second alert (Q4). Triage, not fixed: L8 readMailbox can wait on a page rendered before the email arrived; L9 the design detector's side-stripe finding at the example's app.css; L10 docs/nextjs.md's hidden-tab sentence could name the L6 measurement; L12 a comment in the example's server/settings.ts names the TanStack webhook path; L13 the forged X-Forwarded-For case in nextjs-session.spec.ts; L15 a doc comment left above refuseIfTaken in nextjs-stack.ts; L17 under next dev --webpack the first development sign-in in Firefox can land back on /sign-in; L23 a comment in scripts/run-gate.mjs says The two examples where there are three; L25 with /admin added to warmUp, nextjs-signin's password case failed and the cause is not established, so nobody adds /admin to warmUp until it is (Q3); L26 the same bare getByRole alert locator in password-cases.ts, email-cases.ts and second-factor-cases.ts, to fix in the change that first reuses them from a Next spec; L28 the h1 rule that excludes .evo-admin h1 gives the development mailbox's heading a 1.5rem bottom margin, as in the TanStack example. Not checked: the administrator flow on a production build (no development mailbox there); the hidden-tab hand check is TST-0234.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51113,7 +51113,13 @@
           "review_note": "Read ARC-0091 r2: the export surface and the export check."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/nextjs/src/index.ts",
+          "check": "On merge 484b6c36 the lead ran: pnpm test:nextjs (proxy, server, client, address) 5 files 57 tests; pnpm test:core (create-auth, server folder) 4 files 97 tests; pnpm test:react (provider, hooks, the delete case) 17 files 517 tests; the Next.js example's typecheck, 13 tests and build (ten routes, /admin among them); check-exports, check:docs, check:snippets, check:deps, check:links and lint clean. Reviewer B ran the full gate once in a VM on 7307e5f3 (457 browser cases), before the joins of main and the admin page",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51138,6 +51144,14 @@
         {
           "revision": 6,
           "summary": "The spec author's rulings on the readings of records pass 42, 16 November 2026."
+        },
+        {
+          "revision": 7,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 8,
+          "summary": "Merged as 484b6c36 after five security review rounds, the author's rulings in review 19 sections 15 to 17, and the review of the admin page addition"
         }
       ]
     },
@@ -51260,8 +51274,8 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the dependency is met; @evo-auth/nextjs/admin, which review 19 section 17 P5 names for this task, exists"
         }
       ],
       "evidence": [],
@@ -51286,11 +51300,11 @@
     },
     {
       "id": "TST-0229",
-      "revision": 2,
+      "revision": 4,
       "kind": "automated_test",
       "title": "The Next.js package and its proxy: createEvoAuth's members, secrets on first use, proxy()'s steps, x-evo-url and x-nonce overwritten, the matcher literal, the nonce policy, the export check and what stays out",
       "description": "Review 19 sections 5 and 12 (points 6, 7, 12, 13, 14) (REQ-0216, REQ-0217, REQ-0223, ARC-0147, ARC-0148). Unit tests in packages/nextjs/test/proxy with Request and NextRequest fakes, a test config and test keys. createEvoAuth returns exactly proxy, routeHandlers, getAuth, requireAuth, requireAuthForAction and nonce and has no proxyConfig; routeHandlers has the seven methods and each is the one createAuthProxy mount; created with no keys in the environment it does not throw, and throws a SecretsError naming the variable on first use and reads the keys once. proxy(): next() untouched for the auth base path and a path under it, and applied to /authors; x-evo-url and x-nonce are overwritten whatever the request carries, with the path and query of the request URL; the nonce in the request's Content-Security-Policy equals x-nonce and the policy has no 'unsafe-inline' or 'unsafe-eval' in production; PAGE_HEADERS are on the response; a GET document request with an expired session and a live uat is answered with a 307 to the state's location, and any other matched request goes on with next(); no auth cookie is set or read by the proxy itself. The matcher the guide prints is checked as text against the example's proxy.ts: the source holds auth(?:/|$) and the missing clauses. The client entry and the server entry hold exactly the names of REQ-0216 (the export check, after pnpm build). No export, setting, example or guide text exists for the Pages Router, Next.js 15, the Edge runtime, calling the auth side directly, Partial Prerendering or React Router, and the guide lists them with their reasons (REQ-0223). The repository checks of ARC-0147 pass with the package present: pnpm check:deps and pnpm check:packed, and their new fixtures. Written by IMP-0123 in packages/nextjs/test/proxy, run by pnpm test:nextjs test/proxy with --bail 1, then pnpm build and node tests/acceptance/exports/check-exports.mjs, pnpm check:deps and pnpm check:packed.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51391,11 +51405,17 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the cases match what was built"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/nextjs/test/proxy/proxy.test.ts",
+          "check": "The lead's pnpm test:nextjs run on merge 484b6c36 with test/proxy: 5 files, 57 tests, none failed; check-exports clean",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51404,16 +51424,24 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 4,
+          "summary": "Its cases ran on merge 484b6c36 or, for the browser parts, in a VM by the reviewers; see the evidence"
         }
       ]
     },
     {
       "id": "TST-0230",
-      "revision": 2,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Reading the session in Next.js: getAuth once per request, the origin rule with and without the request, the placeholder, requireAuth's four redirects, requireAuthForAction, the marker's removal, a click racing the refresh, and core's handshakeLocation",
       "description": "Review 19 sections 3 and 6 and section 12 (points 2, 3, 4, 10, 11, 12) and section 13 (S2, S4, S6 b) (REQ-0218, REQ-0031, REQ-0043, ARC-0149, ARC-0150). Unit tests in packages/nextjs/test/server with next/headers and next/navigation faked, and in core's packages/core/test/server. getAuth() with no argument runs once per request (two calls, one verification); it builds a write when an Origin header is present and a GET otherwise, copying Sec-Fetch-*, Accept and Purpose; a cross-origin POST to a route handler reads signed out with the request passed and without it (the two cases of point 2); without x-evo-url the placeholder URL is used, both handshake paths read signed out and no redirect= is added; the URL's origin is ignored (a test with an off-origin x-evo-url). requireAuth(): redirects to the handshake location on handshake; to handshakeLocation on a signed-out state that carries one; otherwise to the sign-in page with ?redirect= set to the path and query of x-evo-url, with the marker removed from the value and with no redirect= when validateRedirect falls back or x-evo-url is missing; a reload carrying the marker with an expired token reads signed out with no handshake location and lands on the sign-in page without a marker in redirect=. requireAuthForAction() answers { ok: true, auth } when signed in and { ok: false, error: \"unauthenticated\" } otherwise, never redirects and never throws; a request built as a write never reaches handshake. A click racing the provider's own refresh (S6 b): requireAuth called while the access token has just expired and a refresh is in flight redirects to the handshake location once and does not loop. nonce() returns x-nonce or null. Core: handshakeLocation is a string for an unmarked non-document, non-prefetch GET with a live uat and null for a document request (which answers handshake), a marked request, a prefetch, a HEAD, a POST, uat 0, a missing or malformed uat and the origin refusal; the location removes the marker and keeps other parameters; the handshake endpoint ignores _rsc and rsc: 1 (S4); validateRedirect imports from the root. Written by IMP-0123 in packages/nextjs/test/server and packages/core/test/server/get-auth.test.ts, run by pnpm test:nextjs test/server and pnpm test:core test/server with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51514,11 +51542,17 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the cases match what was built"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/nextjs/test/server/read.test.ts",
+          "check": "The lead's runs on merge 484b6c36: pnpm test:nextjs with test/server, and pnpm test:core test/server, none failed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51527,16 +51561,24 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 4,
+          "summary": "Its cases ran on merge 484b6c36 or, for the browser parts, in a VM by the reviewers; see the evidence"
         }
       ]
     },
     {
       "id": "TST-0231",
-      "revision": 4,
+      "revision": 6,
       "kind": "automated_test",
       "title": "The Next.js client entry and the provider's signingOut: the four cases of signingOut, AuthRefresh's actions, the marker's strip, useFreshSession's single retry, and the entry rendering under both bundlers",
       "description": "Review 19 section 3 and section 12 (points 4, 5, 8, 9) and section 13 (S1, S2, S6 e) (REQ-0219, REQ-0027, REQ-0080, ARC-0151, ARC-0017). React unit cases in packages/react/test/provider and packages/react/test/hooks: signingOut is true only after this tab's own successful sign-out, from the 200 of /signout and before the signed-out snapshot, and stays true; it is false after a broadcast from another tab, after a 401, after an identity change and after a refused sign-out; useAuth() returns it and nothing it returned before is gone. Package unit cases in packages/nextjs/test/client with the router and visibility faked: AuthRefresh reloads on identityChanged; reloads on a move to signed out while the tab is hidden; calls router.refresh() on that move while visible and on an organisation change; does nothing while signingOut is true; strips the marker once per address with history.replaceState, keeping the path, the other parameters and the fragment and navigating nowhere; useFreshSession returns the action's answer when it is not the unauthenticated failure, and on the failure calls getToken({ force: true }) once and the action once more and returns that answer, never a third call. The client entry builds and renders AuthProvider from a server layout with a named re-export of a component and a hook, in next dev and next dev --webpack, in next build then next start under both bundlers, and in the custom server in production and in dev (the six setups the spike measured), with no console error; the package and the example compile as TypeScript (S6 e). Written by IMP-0123 in packages/react/test/provider, packages/react/test/hooks and packages/nextjs/test/client, run by pnpm test:react test/provider test/hooks and pnpm test:nextjs test/client with --bail 1; the six-setup render is a case of the example's browser spec in TST-0233. Added by review 19 sections 14 to 16: \"Sign out everywhere\" leaves signingOut false (N5); a successful account deletion from UserProfile leaves signingOut true and a refused one leaves it false, and AuthRefresh makes no refresh on that sequence (R3; packages/react/test/components/delete.test.tsx and packages/nextjs/test/client); signing out on a page that renders RedirectToSignIn navigates only to afterSignOutUrl (A5; the case is in packages/react/test/hooks/controls.test.tsx); AuthRefresh takes publicConfig as a required prop (C1). Run lines, added: pnpm test:react test/components/delete.test.tsx with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51637,11 +51679,17 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the cases match what was built"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/nextjs/test/client/client.test.tsx",
+          "check": "The lead's runs on merge 484b6c36: pnpm test:nextjs with test/client, and pnpm test:react test/provider test/hooks (17 files, 517 tests), none failed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51658,16 +51706,24 @@
         {
           "revision": 4,
           "summary": "The spec author's ruling C1 on records pass 42, 16 November 2026: the folder packages/react/test/controls does not exist."
+        },
+        {
+          "revision": 5,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 6,
+          "summary": "Its cases ran on merge 484b6c36 or, for the browser parts, in a VM by the reviewers; see the evidence"
         }
       ]
     },
     {
       "id": "TST-0232",
-      "revision": 2,
+      "revision": 4,
       "kind": "automated_test",
       "title": "The client address on the Next.js server example: a forged X-Forwarded-For does not change the address the auth side sees, the recipe reads the whole header, and the guide's order of recipes",
       "description": "Review 19 section 12 point 1 and section 13 measurement 2 and S5 (REQ-0220, REQ-0045, ARC-0152). In examples/nextjs-server's own tests and packages/nextjs/test/address: the example's clientAddress, given a Request with an x-forwarded-for value, returns the whole header with no split; the custom server, started on 127.0.0.1 with a fake handler, replaces a forged x-forwarded-for (one address, and a list of two) with the socket address before the handler runs, in production mode and in dev mode; and a request through the example's route handler to a fake auth side gives that side the socket address, not the forged one. The guide docs/nextjs.md holds the two recipes in the order REQ-0220 gives, says that bare next start gives no trustworthy address with base-server.js line 604, and holds no recipe that reads the leftmost entry; docs/proxy-and-client-address.md's Next section points to the guide. The same case runs in a browser in TST-0233. Written by IMP-0123 in examples/nextjs-server/test and packages/nextjs/test/address, run by pnpm test in the example and pnpm test:nextjs test/address with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51762,11 +51818,17 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the cases match what was built"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/nextjs/test/address/address.test.ts",
+          "check": "The lead's runs on merge 484b6c36: pnpm test:nextjs with test/address, and the Next.js example's own 13 tests, none failed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51775,16 +51837,24 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 4,
+          "summary": "Its cases ran on merge 484b6c36 or, for the browser parts, in a VM by the reviewers; see the evidence"
         }
       ]
     },
     {
       "id": "TST-0233",
-      "revision": 3,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Next.js with the standalone server in three browsers: sign-in, sign-out landing on afterSignOutUrl, expiry on a full load and on a client-side navigation, the handshake in Firefox and WebKit and under next dev, a click racing the refresh, cross-tab Back, and a forged X-Forwarded-For",
       "description": "Review 19 sections 9, 11 and 12 and section 13 (S1, S2, S3, S6 b and c) (REQ-0222, REQ-0218, REQ-0219, REQ-0221, REQ-0220, ARC-0153, ARC-0154). On examples/nextjs-server, in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, with the fake GitHub as the one provider; expiry is made by dropping the session cookie, not by a shortened token life, since for getAuth a dropped session cookie takes the same path as an expired token (review 19 section 15 A2), except the click racing the provider's own refresh, which keeps the clock running. The first case is S1's: click Sign out and land on afterSignOutUrl, in WebKit and in Chromium and Firefox too. Then, in tests/acceptance/app/nextjs-signin.spec.ts: sign-in by password, by passkey and by the fake provider, ending on the protected page; the second step; reverification (a guarded action and a new vat read by the server). In tests/acceptance/app/nextjs-session.spec.ts: sign-out across tabs, with the other tab reloaded (the tab's visibility simulated by overriding document.visibilityState, as the spike did) and Back showing no signed-in page, sampled every 15 ms; an expired token on a full load (one handshake, one rotation, the page signed in) and on a client-side navigation (the redirect inside the RSC payload, one handshake request, one rotation, the page signed in, a later POST /auth/token answering 200, and the address after landing without the loop-guard marker); a protected page; the client-side handshake under next dev and on the custom server in Firefox and WebKit (S6 c, one case each); a click racing the provider's own refresh with the clock running (S6 b); a forged X-Forwarded-For through the example, which does not change the address (section 12); the client entry rendering AuthProvider under each of the six setups of TST-0231 with no console error; and the matcher keeping a prefetch out of the proxy. Under next dev the doubled handshake is allowed and the second is recorded as refresh_grace_reuse (S3). Written by IMP-0123 as tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts, run as pnpm exec playwright test with those two files and, rerun once, tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts and tests/acceptance/app/unlink-signs-out.spec.ts (review 19 section 14 N5), tests/acceptance/app/server-session.spec.ts (section 15 A5) and tests/acceptance/app/server-account.spec.ts (section 16 R3; a reading of the records), never the whole browser suite. Added by review 19 sections 14 to 16: in nextjs-session.spec.ts, one case presses the protected page's server action twice, once signed in and once after the token has expired, and useFreshSession refreshes once and the action then succeeds (N1); the client-side handshake case of S6 c runs on the example's development server (the custom server with dev: true) and on the custom server with a production build, and bare next dev under each bundler renders, signs in and follows one link (A3); the headless case with document.visibilityState overridden stays, and the automated headed case is removed (R2, TST-0234). On examples/tanstack-server, in server-session.spec.ts: Sign out from the protected page lands on afterSignOutUrl in three engines (A5). signout.spec.ts waits for the second tab to hydrate before the first tab signs out (R1). The existing account-deletion case is rerun (R3).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51897,11 +51967,17 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the cases match what was built"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/nextjs-session.spec.ts",
+          "check": "Reviewer A, in a VM on the Ubuntu server on ea0d53ab: nextjs-signin 6 cases and nextjs-session 12 cases, each in Chromium, Firefox and WebKit, none failed. Reviewer A of the admin page, in a VM on dceb1959: nextjs-usernames-admin in Chromium (with both webpack runs), Firefox and WebKit, none failed. The lead did not rerun the browser cases on the merge",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51914,6 +51990,14 @@
         {
           "revision": 3,
           "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
+        },
+        {
+          "revision": 4,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 5,
+          "summary": "Its cases ran on merge 484b6c36 or, for the browser parts, in a VM by the reviewers; see the evidence"
         }
       ]
     },
@@ -52018,8 +52102,8 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the hand check is unchanged and is being run in a VM on that commit"
         }
       ],
       "evidence": [],
@@ -52047,11 +52131,11 @@
     },
     {
       "id": "TST-0235",
-      "revision": 2,
+      "revision": 4,
       "kind": "user_check",
       "title": "Screenshots of the built examples/nextjs-server pages, in the approved look, are shown to the owner",
       "description": "Review 19 section 11 step 1 (REQ-0222): the example's pages are the pages the TanStack server example has, built with the existing components in the look the owner has already approved, so they are built straight into the example and shown to him as screenshots of the built pages, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md). The screenshots are taken from the example in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite. Written by IMP-0123 as tests/acceptance/app/nextjs-shots.spec.ts.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52140,11 +52224,17 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the cases match what was built"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/nextjs-shots.spec.ts",
+          "check": "The spec's captures from a VM (temp/nextjs-step-1/shots, 40 images in three engines; temp/nextjs-admin/shots for /admin) were looked at by the lead on 16 Nov 2026 and the pages shown to the owner in the lead's thread that day",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -52153,6 +52243,14 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Merged as 484b6c36 on 16 Nov 2026 after five security review rounds and the review of the admin page addition"
+        },
+        {
+          "revision": 4,
+          "summary": "Its cases ran on merge 484b6c36 or, for the browser parts, in a VM by the reviewers; see the evidence"
         }
       ],
       "steps": [
@@ -52645,8 +52743,8 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the dependency is met; nothing in IMP-0125's text changes"
         }
       ],
       "history": [
@@ -54393,8 +54491,8 @@
         {
           "id": "IMP-0123",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 8,
+          "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the dependency is met; the package has a third entry, ./admin, for the release gates to cover"
         }
       ],
       "history": [
