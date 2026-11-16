@@ -1,4 +1,8 @@
 #!/bin/sh
-# Refuse a pushed platform fix without a failure log entry, and a log that breaks its schema (BRN-0126).
+# Refuse a pushed platform fix without a failure log entry, and a log that breaks its schema (BRN-0126); then run
+# the type check, planning check and schema-examples test for the paths the pushed commits change, stopping at the
+# first failure (scripts/push_checks.py). Both read the pushed refs, so they are read once and given to each.
 root=$(git rev-parse --show-toplevel) || exit 1
-exec sh "$root/scripts/fleet_hook.sh" python scripts/failure_log.py --pre-push "$@"
+refs=$(cat)
+printf '%s\n' "$refs" | sh "$root/scripts/fleet_hook.sh" python scripts/failure_log.py --pre-push "$@" || exit $?
+printf '%s\n' "$refs" | exec sh "$root/scripts/fleet_hook.sh" python scripts/push_checks.py "$@"
