@@ -177,7 +177,7 @@ function UserIdLine({ userId, part, text }: { readonly userId: string; readonly 
 }
 
 function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly mayReturn: boolean }): ReactNode {
-  const { getToken, publicConfig } = useAuthContext();
+  const { getToken, markSigningOut, publicConfig } = useAuthContext();
   const host = useContext(ProfileHostContext);
   const userResult = useUser();
   const sessions = useSessions();
@@ -544,6 +544,9 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
     // The user changed or signed out while the request was in flight: nothing more is shown or started for it.
     if (!mounted.current) return;
     if (answer !== null && answer.status === 200) {
+      // This tab navigates to afterSignOutUrl below: signingOut is set first, so the signed-out snapshot already carries
+      // it and a framework's refresh component (Next.js's AuthRefresh) or RedirectToSignIn leaves that navigation alone.
+      markSigningOut();
       // The cookies are gone, so this refresh is refused and the provider signs the tab out and tells the other tabs.
       await getToken({ force: true }).catch(() => null);
       navigation.assign(publicConfig.afterSignOutUrl);
