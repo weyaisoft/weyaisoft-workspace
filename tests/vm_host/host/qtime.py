@@ -3,13 +3,14 @@
 USB tablet (as qclick.py), then QEMU's own framebuffer dumped over and over until a region of the screen changes. The
 same way for any program in the guest, so the HUD and Synapse_Overlay are timed alike. Runs on linux-host.
 
-Usage: qtime.py VMNAME X Y --region X0 Y0 X1 Y1 [--right] [--away AX AY] [--wait S] [--label L]
+Usage: qtime.py VMNAME X Y --region X0 Y0 X1 Y1 [--right] [--away AX AY] [--wait S] [--gap MS] [--label L]
   X Y      where to click (guest screen px, 1280x800)
   region   the part of the screen watched (x1, y1 exclusive), where the click's effect shows and the key itself does
            not (its hover and pressed looks are not the effect)
   away     where the pointer rests before and goes straight after the click (default 640 700), so no tooltip or hover
            look lands in the region
   wait     how long to keep dumping after the click (default 2.5 s)
+  gap      ms to wait between dumps (default 0: about 4 ms apart on linux-host)
 Prints one JSON line: first_ms (the first dump that differs from the one before the click), final_ms (the first dump
 that already matches the last one: the screen had settled), the dumps taken and their mean spacing in ms. Each time
 is when that dump returned, so it is at most one spacing late. first_ms is null when nothing changed."""
@@ -31,6 +32,7 @@ ap.add_argument("--right", action="store_true")
 ap.add_argument("--away", type=int, nargs=2, default=[640, 700])
 ap.add_argument("--wait", type=float, default=2.5)
 ap.add_argument("--label", default="")
+ap.add_argument("--gap", type=float, default=0)
 a = ap.parse_args()
 
 sock = None
@@ -91,13 +93,16 @@ button = "right" if a.right else "left"
 send(move(*a.away))
 time.sleep(0.8)  # Whatever the pointer's move started has settled.
 before = dump()
+send(move(a.x, a.y))  # On its own report first: Raw Input puts a press where the pointer was before its report moved
+time.sleep(0.05)  # it, so a press in the moving report is not where the page got it (the HUD ignores such a click).
 t0 = time.monotonic()
-send(move(a.x, a.y) + [{"type": "btn", "data": {"down": True, "button": button}}])
+send([{"type": "btn", "data": {"down": True, "button": button}}])
 send([{"type": "btn", "data": {"down": False, "button": button}}])
 send(move(*a.away))
 frames = []
 while time.monotonic() - t0 < a.wait:
     frames.append((time.monotonic() - t0, dump()))
+    time.sleep(a.gap / 1000)
 os.unlink(DUMP)
 first = next((t for t, fr in frames if fr != before), None)
 last = frames[-1][1]
