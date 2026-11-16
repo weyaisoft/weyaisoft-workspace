@@ -1500,24 +1500,12 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
 
     def test_a_button_whose_feature_is_not_built_says_so_never_done(self):
         """fix/dock-controls item 7: Cameras, Layout and the other buttons not built yet logged "done" on the owner's
-        click. Their press now says the feature is not built yet (feature.not_built: the owner is told, the run
-        fails with the reason); no shipped button still reports a not-built feature as done."""
-        now, logged = [100.0], []
-        host = self._host(now, [500, 300, 386, 120])
-        host.log = logged.append
-        window = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
-        window.model = host.model_for(window)
-        self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "press", "node": "hud.notifications.voice", "pointer": True, "x": 100, "y": 50})
-        self.assertEqual(logged[-1], "hud.notifications: pressed hud.notifications.voice: failed The voice is not built yet.")
+        click; their press then said the feature was not built yet (feature.not_built). With Lights, the bell and Mute
+        built, every shipped key runs its own feature: no shipped behaviour is feature.not_built any more."""
         self.assertEqual([b["id"] for b in self.store.nodes("behaviour")
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
-        not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
-                     if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 0)  # Every key is built: Settings, Stack monitor, Services, Layout, Cameras,
-        # Screens, Lights, the bell and Mute.
-        for button in not_built:
-            self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
+        self.assertEqual([b["parent_id"] for b in self.store.nodes("behaviour")
+                          if b["fields"]["capability"] == "feature.not_built"], [])
 
     def test_a_press_on_another_window_closes_an_open_menu(self):
         """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked
