@@ -1,0 +1,18 @@
+{
+  "id": "hud.cameras.list.auto",
+  "parent_id": "hud.cameras.list",
+  "kind": "behaviour",
+  "label": "Auto",
+  "description": "Screens show the camera picked for you, a phone on a cable first.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.pick",
+    "inputs": {
+      "camera": "auto"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

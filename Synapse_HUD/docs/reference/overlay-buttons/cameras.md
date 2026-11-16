@@ -99,5 +99,16 @@ windows      memory only
 
 ## 4. What the HUD does not have yet
 
-- The Cameras key's behaviour (`hud.control.cameras.press` is `feature.not_built`).
-- Any camera code: listing, camera windows, the camera-pick for screens (no camera code in `synapse_hud/`).
+Built on feat/cameras (evidence: `docs/evidence/cameras/README.md`): the key, the panel, the list kept from this PC's
+USB cameras (webcams through DirectShow, a PS3 Eye on WinUSB), the camera-pick, camera windows with their stream, and
+the agent tools `cameras_list` and `camera_window`. Still missing, because what they rest on is not in the HUD yet:
+
+- Phones' and tablets' cameras (the overlay's `finders.android_cameras` and `phone.py`): they come from the Screens
+  feature's adb discovery, which the HUD does not have yet.
+- Screens showing the pick (a phone's or tablet's Camera tab, a TV's camera panel, `cameras.screen_view`): the
+  Screens feature. The pick is kept and said on the panel; nothing else reads it yet.
+- A linked host's cameras (`host_agent/link.py`): the HUD has no linked hosts yet.
+- The modes' camera gate (`captures_on`): the HUD has no modes; only windows view cameras, and they run whatever the
+  mode, as the overlay's do.
+- The Settings window's Cameras group rows (each camera's name and Connected/Disconnected words, `row_view`) and the
+  launcher's Cameras heading: those belong to Settings and the launcher, not this button.

@@ -4,7 +4,8 @@
    names, then the open menu or tooltip the view asks for.
 
    Nothing is ever parsed as markup: text is set as text, icons are built element by element from the checked SVG tree
-   the model carries (allowed shapes and attributes only, checked here again), images are data URLs only, and custom
+   the model carries (allowed shapes and attributes only, checked here again), images are data URLs only (but a
+   camera window's picture: its stream on this PC's loopback, address checked), and custom
    properties are set through the CSSOM. The page code keeps no records of its own: every label, icon, look and size
    comes from the model. */
 (function () {
@@ -265,6 +266,123 @@
       c.appendChild(row);
     });
     return c;
+  }
+
+  // ---- the camera list (the Cameras panel): Synapse_Overlay's menu panel cards (panel.html groupBlock, itemsRow) from
+  // the window host's lines (view values): a card "Your cameras" with Automatic first, then each camera's line (its
+  // name, its type to the right, its controls as icons, its status under it), and a card of the cameras not connected,
+  // shut until opened. A card open or shut is the page's own (view.camera_ui), never sent to the host.
+
+  function words2(text, map) {
+    var t = String(text);
+    Object.keys(map || {}).forEach(function (k) { t = t.split("{" + k + "}").join(String(map[k])); });
+    return t;
+  }
+  function cameraCard(ctx, n, key, label, summary, open, body) {
+    var o = style(ctx, "camera_list").options, card = el("section", "cl-card"), h = el("button", "cl-head");
+    h.type = "button"; h.dataset.cfold = key; h.setAttribute("aria-expanded", String(open));
+    h.appendChild(el("span", "cl-fold", open ? o.fold_open : o.fold_shut));
+    h.appendChild(el("span", "t", label));
+    if (summary && !open) h.appendChild(el("span", "s", summary));
+    if (n.fields.words.fold) h.title = n.fields.words.fold;
+    card.appendChild(h);
+    body.hidden = !open; card.appendChild(body);
+    return card;
+  }
+  function cameraList(ctx, n) {
+    var f = n.fields, v = ctx.view.values[n.id] || {}, lines = v.lines || {}, items = lines.items || [];
+    var o = style(ctx, "camera_list").options, ui = (ctx.view.camera_ui || {})[n.id] || {};
+    var c = el("div", "cml"); c.setAttribute("role", "group"); c.setAttribute("aria-label", f.heading);
+    if (v.notice) { var nt = el("p", "cl-notice", v.notice); nt.setAttribute("role", "alert"); c.appendChild(nt); }
+    if (!items.length) { c.appendChild(el("p", "cl-empty", lines.empty || f.empty)); return c; }
+    var body = el("div", "cl-body");
+    items.forEach(function (it, i) {
+      var row = el("div", "cl-line"), name = el("span", "cl-name");
+      if (it.current) { row.setAttribute("aria-current", "true"); name.appendChild(el("span", "cl-mark", o.current_mark)); }
+      name.appendChild(document.createTextNode(it.label));
+      row.appendChild(name);
+      if (it.text) row.appendChild(el("span", "cl-text", it.text));
+      (it.acts || []).forEach(function (a) {  // Icons, each named by its tooltip (the overlay's act tips).
+        var b = el("button", "ib"); b.type = "button"; b.title = a.tip; b.setAttribute("aria-label", a.tip);
+        b.dataset.act = a.id; b.dataset.row = i; b.dataset.label = it.label;
+        var ic = icon(ctx, a.icon);
+        if (ic) b.appendChild(ic); else b.appendChild(el("span", "cl-word", a.label));
+        row.appendChild(b);
+      });
+      body.appendChild(row);
+      if (it.status) {
+        var st = el("div", "cl-status", it.status.text); st.dataset.state = it.status.state; st.setAttribute("role", "status");
+        look(ctx, st, "camera_list", it.status.state);
+        body.appendChild(st);
+      }
+    });
+    c.appendChild(cameraCard(ctx, n, "list", f.heading, "", ui.list !== false, body));
+    var gone = lines.gone || [];
+    if (gone.length) {
+      var gb = el("div", "cl-body");
+      gone.forEach(function (it) {
+        var row = el("div", "cl-line"); row.appendChild(el("span", "cl-name", it.label));
+        if (it.text) row.appendChild(el("span", "cl-text", it.text));
+        gb.appendChild(row);
+      });
+      var sum = words2(gone.length === 1 ? f.words.gone_one : f.words.gone_many, {n: gone.length});
+      c.appendChild(cameraCard(ctx, n, "gone", f.gone_heading, sum, ui.gone === true, gb));
+    }
+    return c;
+  }
+
+  // ---- a camera window's picture (Synapse_Overlay panel.html cameraBlock, camFit): the stream fills the window edge to
+  // edge on black at the stream's shape, as big as its share of the screen allows; without a stream, why not. Its Start
+  // or Stop goes in the window's title bar. A picture is kept across draws (by its address), so drawing again never
+  // reconnects its stream; one no longer drawn has its address taken away, which ends the stream.
+
+  var CAMERA_SRC = /^http:\/\/127\.0\.0\.1:\d{1,5}\/camera\/stream\?c=[A-Za-z0-9._-]{1,72}&k=[0-9a-f]{64}&n=\d{1,12}$/;
+  var cams = {}, camsUsed = {};
+  function cameraView(ctx, n) {
+    var f = n.fields, v = ctx.view.values[n.id] || {}, o = style(ctx, "camera_view").options, fr = ctx.view.frame || {};
+    var box = el("div", "camv"); box.setAttribute("role", "img"); box.setAttribute("aria-label", v.name || n.label);
+    look(ctx, box, "camera_view", v.state || "stopped");
+    if (ctx.tbar) {  // Start while stopped, Stop while on (panels.json camera actions), before the window's own controls.
+      var a = (f.acts || []).filter(function (x) { return x.id === (v.running ? "stop" : "start"); })[0];
+      if (a) {
+        var b = el("button", "ib cv-act"); b.type = "button"; b.title = a.tip; b.setAttribute("aria-label", a.tip);
+        b.dataset.act = a.id; b.dataset.node = n.id;
+        var ic = icon(ctx, a.icon); if (ic) b.appendChild(ic); else b.appendChild(el("span", "cl-word", a.label));
+        ctx.tbar.insertBefore(b, ctx.tbar.querySelector(".grp"));
+      }
+      if (v.state === "failed" || v.running) {  // Live, or why there is no picture, beside the title (panel.html ttl-s).
+        var said = el("span", "cv-st", v.text); look(ctx, said, "camera_view", v.state);
+        ctx.tbar.insertBefore(said, ctx.tbar.querySelector(".cv-act") || ctx.tbar.querySelector(".grp"));
+      }
+    }
+    var src = typeof v.src === "string" && CAMERA_SRC.test(v.src) ? v.src : null, img = src ? cams[src] : null;
+    var shape = img && img.naturalWidth > 0 && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : o.shape;
+    // Its room: the size the owner gave the window by its corner, else its share of the screen (the overlay's region).
+    var rw = fr.size ? fr.size.width : (fr.width || 1280) * o.share, rh = fr.size ? fr.size.height : (fr.height || 800) * o.share;
+    var w = Math.max(1, Math.floor(Math.min(rw, (rh - (o.bar || 0)) * shape))), h = Math.max(1, Math.floor(w / shape));
+    if (src) {
+      if (!img) {
+        img = el("img", "cv-pic"); img.alt = "";
+        img.addEventListener("error", function () { img.style.visibility = "hidden"; });  // Black, no broken icon.
+        img.addEventListener("load", function () { ctx.container.dispatchEvent(new CustomEvent("synapse-camera")); },
+                             {once: true});  // Its shape is known now: the window is drawn again at it.
+        img.src = src; cams[src] = img;
+      }
+      camsUsed[src] = true;
+      img.style.setProperty("width", w + "px"); img.style.setProperty("height", h + "px");
+      box.appendChild(img);
+    } else {
+      var off = el("div", "cv-off", v.state === "running" ? f.words.connecting : v.text);
+      off.style.setProperty("width", w + "px"); off.style.setProperty("height", h + "px");
+      box.appendChild(off);
+    }
+    return box;
+  }
+  function dropCams() {  // After a draw: a picture no longer drawn stops its stream.
+    Object.keys(cams).forEach(function (src) {
+      if (!camsUsed[src]) { cams[src].removeAttribute("src"); delete cams[src]; }
+    });
+    camsUsed = {};
   }
 
   // ---- marks (positions relative to the dock)
@@ -853,6 +971,7 @@
 
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
+                camera_list: cameraList, camera_view: cameraView,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
                 settings: settings, monitor: monitor};
 
@@ -883,6 +1002,7 @@
     var root = node(ctx, model.root);
     if (view.motion === "enter" || view.motion === "leave") root.classList.add("p-" + view.motion);  // A window opening or closing.
     container.appendChild(root);
+    dropCams();
     var overlay = null, anchor = null, mode = null;
     if (view.menu) { overlay = menuBox(ctx, view.menu); mode = "menu"; }
     else if (view.tooltip) { overlay = tooltipBox(ctx, view.tooltip); mode = "tip"; }
