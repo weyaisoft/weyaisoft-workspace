@@ -185,6 +185,29 @@ Empty text falls back to the built-in text, and a subject that holds the code fa
 
 The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off, because its messages hold live codes and sign-in links. To receive codes there, set `email.sender` to a real sender. See [the Convex guide](convex.md#signing-in-by-email-in-the-example).
 
+## The development sender
+
+`devConsoleSender()` from `@evo-auth/core` sends nothing: it prints each message's address, subject, code and link in the auth side's terminal, so a first sign-up needs no mail account. `evo-auth init --stack` sets it as `email.sender` (see [the command line](command-line.md#init---stack)).
+
+```ts
+import { devConsoleSender, validateConfig } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "http://localhost:3000/auth",
+  cookies: { devMode: true },
+  providers: [],
+  emailAuth: { password: true, signUp: true },
+  email: { sender: devConsoleSender() },
+});
+```
+
+It is the one sender that may log a code, so it is held to local development twice:
+
+- `validateConfig` refuses it unless `cookies.devMode` is on.
+- Each send refuses unless the auth side is local. On Convex that is a local backend: the deployment's own address, `CONVEX_CLOUD_URL`, on a loopback host, so the code shows in the `npx convex dev` terminal. A cloud deployment made by `npx convex dev` runs the same config with devMode on, and there it refuses. It never judges from anything a request carries.
+
+A refused send writes nothing; Evo Auth logs `email.send_failed`, with no code, and the person's answer does not change. On the standalone Node server (`evo-auth-server`) every send is refused until the server tells core its listen host, which is how a server is shown to be local; the server does not do that yet. Replace it with a sender that calls your mail service before you deploy.
+
 ## What stays out
 
 - SMS.

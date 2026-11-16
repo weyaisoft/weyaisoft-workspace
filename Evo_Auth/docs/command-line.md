@@ -10,7 +10,7 @@ evo-auth --help
 
 | Command | What it does |
 | --- | --- |
-| `init` | Writes `evo-auth.config.ts` and `.env.example`, writes a new `EVO_AUTH_SECRET` and a new `EVO_AUTH_PASSWORD_PEPPER` to the env file, and prints the command that installs the release tarballs. With `--server` it also writes the server options file. |
+| `init` | Writes `evo-auth.config.ts` and `.env.example`, writes a new `EVO_AUTH_SECRET` and a new `EVO_AUTH_PASSWORD_PEPPER` to the env file, and prints the command that installs the packages. With `--server` it also writes the server options file. With `--stack` it writes a working starting point for one of three stacks instead. |
 | `keys generate` | Makes a signing key and writes `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` to the env file. |
 | `keys rotate` | Stages a new signing key. Signing does not change. |
 | `keys activate <kid>` | Moves signing to the staged key, after you type `yes`. Also the rollback. |
@@ -36,9 +36,12 @@ Name the file with `--file`, not with Node's `--env-file`. Node loads a file nam
 
 ```
 evo-auth init [--from <where>] [--file <file>] [--hub <url>] [--server]
+evo-auth init --stack <stack> [--from <where>]
 ```
 
-- `--from <where>`: where the tarballs are. An `http` or `https` URL prefix (no user name, password, query or fragment), or a folder. The default is the current folder.
+- `--stack <stack>`: write a starting point that signs in with no OAuth app and no mail account, for `tanstack-server`, `tanstack-convex` or `nextjs-server`. See [`init --stack`](#init---stack) below. It cannot be combined with `--file`, `--hub`, `--server` or `--convex`.
+
+- `--from <where>`: install from the release tarballs instead of the registry. An `http` or `https` URL prefix (no user name, password, query or fragment), or a folder.
 - `--file <file>`: the env file for the master secret. The default is `.env.local`.
 - `--hub <url>`: `Sign in through the shared sign-in server at <url>, its publicUrl: the config lists evoHub({ url }) instead of github(), and .env.example has no provider variable.` `<url>` is the server's own `publicUrl`: an `https` URL, or `http` on a loopback host (`localhost`, `127.0.0.0/8` or `[::1]`) for development, made of its origin followed by its `basePath`, such as `https://auth.example.com/auth`. It must have that path, with no trailing slash, no user name, password, query or fragment, and be written as a URL parser writes it back (lower-case scheme and host, no default port, no `.` or `..` segment). See [evoHub()](providers.md#evohub-the-shared-sign-in-server).
 
@@ -60,13 +63,39 @@ Otherwise it writes:
 - `evo-auth.config.ts`: a skeleton that default-exports `validateConfig({ publicUrl: "http://localhost:3000/auth", cookies: { devMode: true }, providers: [github()] })`. It is valid for local development. It enables GitHub, so the auth side refuses to start until the GitHub client id and secret are set. For production, set an https `publicUrl` and remove `cookies.devMode`. With `--hub <url>` the skeleton lists `providers: [evoHub({ url: "<url>" })]` instead of `github()`, and it needs no provider variable: this app's origin is its client id, and it has no client secret. The skeleton's comment names this app's callback address, `http://localhost:3000/auth/evo/callback`, and `evo-auth check` then prints the exact callback address to add to the server's `hub.allowedClients` and says that no client secret is needed.
 - `.env.example`: every `EVO_AUTH_*` name from the config definition. The required ones are empty assignments. Each provider of the skeleton gets both of its variables, `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` with its id in upper case, as empty assignments: `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` for `github()`. The optional ones, such as `EVO_AUTH_PROXY_SECRET`, `EVO_AUTH_PASSWORD_PEPPER` and `EVO_AUTH_SECOND_FACTOR_KEY`, are commented out, so a copied template with its optional lines untouched still starts: a variable that is set but empty is refused. `EVO_AUTH_STAGED_SIGNING_KEY` is left out, because the command line writes it. With `--hub <url>` no provider variable is written: the `evoHub()` provider has none, so the file holds only the `EVO_AUTH_*` names that are not a provider's. If you add a provider to the config, add its two variables yourself; see [Sign-in providers](providers.md).
 
-It then prints the install command:
+It then prints the install command, for the package manager it was run under (read from `npm_config_user_agent`, which pnpm, npm, yarn and bun set for the programs they run; `npm install` when it is not set):
 
 ```
-npm install ./evo-auth-core-0.1.0.tgz ./evo-auth-convex-0.1.0.tgz ./evo-auth-react-0.1.0.tgz
+pnpm add @evo-auth/core@0.1.0 @evo-auth/convex@0.1.0 @evo-auth/react@0.1.0
 ```
 
-With `--from https://example.com/releases/` the same command names the three URLs. Nothing is fetched. Nothing is on npm: a URL install works only if the owner has published the tarballs at that address, for example under their git remote.
+With `--from` it prints `npm install` of the release tarballs instead: with `--from https://example.com/releases/` the three URLs, with a folder the three file paths in it. Nothing is fetched. A URL install works only if the tarballs are published at that address.
+
+### `init --stack`
+
+```
+pnpm exec evo-auth init --stack tanstack-server
+```
+
+Run it in the app's folder after creating the app and installing the packages. The folder must be a git repository whose ignore rules cover `.env.local`. It checks everything first, and refuses, changing nothing, when:
+
+- any file it would write already exists. It never overwrites a file, and never edits one: `package.json` is never touched.
+- git is missing, the folder is not in a git repository, or git does not confirm `.env.local` is ignored.
+- `.env.local` already assigns `EVO_AUTH_SECRET`, `EVO_AUTH_SIGNING_KEY`, `EVO_AUTH_PUBLIC_KEYS`, `EVO_AUTH_STAGED_SIGNING_KEY` or `EVO_AUTH_PROXY_SECRET`. It never replaces a secret or a key. Its other lines, such as the ones `npx convex dev` writes, are kept.
+- for `tanstack-convex`, the `convex` package is not installed.
+
+Otherwise it writes `EVO_AUTH_SECRET`, `EVO_AUTH_SIGNING_KEY`, `EVO_AUTH_PUBLIC_KEYS`, `EVO_AUTH_PROXY_SECRET`, `EVO_AUTH_PASSWORD_PEPPER` and `EVO_AUTH_SECOND_FACTOR_KEY` to `.env.local` (a pepper or second-factor key already there is kept), and nowhere else: no file it writes holds a secret, and nothing it prints shows one. Each process that needs them loads `.env.local` itself with `process.loadEnvFile`, in a file `init` writes, keeping any variable already set in the environment.
+
+Every stack gets `evo-auth.config.ts`: `publicUrl` `http://localhost:3000/auth`, `cookies.devMode`, no provider, `emailAuth: { password: true, signUp: true }` and `email.sender: devConsoleSender()`, which prints each code in the auth side's terminal (see [Email](email.md)). Then:
+
+| Stack | It also writes |
+| --- | --- |
+| `tanstack-server` | `evo-auth.server.mjs` (loads `.env.local`, listens on `127.0.0.1:3001`), `src/lib/evo-auth.server.ts`, `src/routes/auth/$.ts`, `src/middleware/evo-auth.ts`, `src/components/evo-auth-root.tsx`, `src/routes/sign-in.tsx`, `src/routes/sign-up.tsx`, and `src/start.ts` if the app has none |
+| `tanstack-convex` | `convex/convex.config.ts`, `convex/auth.config.ts`, `convex/http.ts`, `convex/auth.ts`, and the same `src/` files with `ConvexProviderWithEvoAuth` in the root component. It then sets the six variables on the Convex deployment, each value on standard input |
+| `nextjs-server` | `evo-auth.server.mjs`, `lib/auth.ts`, `proxy.ts`, `app/auth/[...path]/route.ts`, `app/sign-in/page.tsx`, `app/sign-up/page.tsx` (under `src/` when the app keeps `app/` there), and `server.mjs`, the custom server that loads `.env.local` and sets `x-forwarded-for` to each connection's address |
+
+It prints each edit to an existing file for you to make, with the file's name: the three edits to the root route or layout, the line for `src/start.ts` when that file exists, and the `.gitignore` line for the server's database. Last it prints the install command and the commands that start it.
+
 
 ## `evo-auth keys generate`
 

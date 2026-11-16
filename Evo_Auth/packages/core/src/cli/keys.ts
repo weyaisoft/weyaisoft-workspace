@@ -42,13 +42,13 @@ export interface KeysOptions {
 
 const KEY_VARIABLES = [SIGNING_KEY_VARIABLE, PUBLIC_KEYS_VARIABLE, STAGED_SIGNING_KEY_VARIABLE] as const;
 
-async function newKeyPair(): Promise<{ privateJwk: Es256PrivateJwk; publicJwk: Es256PublicJwk }> {
+export async function newKeyPair(): Promise<{ privateJwk: Es256PrivateJwk; publicJwk: Es256PublicJwk }> {
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   return { privateJwk: await exportPrivateJwk(pair.privateKey), publicJwk: await exportPublicJwk(pair.publicKey) };
 }
 
 /** The text of a private key variable: the JWK's kty, crv, x, y and d as JSON. */
-function privateKeyText(jwk: Es256PrivateJwk): string {
+export function privateKeyText(jwk: Es256PrivateJwk): string {
   return JSON.stringify({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d });
 }
 
