@@ -624,9 +624,9 @@ class AsksAndEdit(unittest.TestCase):
         self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "approved")
 
     def test_a_pointer_resting_on_a_button_does_not_redraw_it_again_and_again(self):
-        """The page draws a button's tooltip once; drawing puts a new button under the still pointer, which must not
-        start another draw (seen in the VM: a draw every half second replaced the button under real clicks). Runs the
-        page under Node with a stand-in DOM."""
+        """A button's tooltip shows once while the pointer rests on it, and the dock is never drawn again for it (seen
+        in the VM: a draw every half second replaced the button under real clicks; the tooltip now has a window of its
+        own, so the dock is drawn only for its model). Runs the page under Node with a stand-in DOM."""
         import shutil
         import subprocess
         node = shutil.which("node")
@@ -654,7 +654,7 @@ console.log(draws);
 """
         out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.assertEqual(out.stdout.strip(), "2", out.stderr)  # The model, then its tooltip: nothing more.
+        self.assertEqual(out.stdout.strip(), "1", out.stderr)  # The model: nothing more.
 
     def test_a_dock_acts_as_owner_only_on_his_real_click(self):
         """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click
@@ -1517,11 +1517,12 @@ const all = ["n.hide", "n.voice", "n.bell"];
 window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 1);
 globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
 handlers.pointerover({target: {closest: () => ({dataset: {node: "n.hide"}})}, screenX: 5, screenY: 5});
-const shown = draws[draws.length - 1].tooltip;
+const tip = () => (posts.filter((p) => p.type === "tip").pop() || {}).node || null;
+const shown = tip();
 window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 2);
-const same = draws[draws.length - 1].tooltip;
+const same = tip();
 window.synapseHud.draw(keys(all, []), 3);
-console.log(JSON.stringify([shown, same, draws[draws.length - 1].tooltip || null]));
+console.log(JSON.stringify([shown, same, tip()]));
 """)
         self.assertEqual(out, ["n.hide", "n.hide", None])
 
@@ -1538,7 +1539,7 @@ const run = () => { const due = [...timers.values()]; timers.clear(); due.forEac
 window.synapseHud.draw({view: {}, nodes: {}, styles: {}, menus: {}}, 2);
 const onKey = (id, x, buttons) => ({target: {closest: (s) => s === ".key" ? {dataset: {node: id}} : null},
                                     screenX: x, screenY: 5, buttons});
-const tip = () => draws[draws.length - 1].tooltip || null;
+const tip = () => (posts.filter((p) => p.type === "tip").pop() || {}).node || null;
 handlers.pointerover(onKey("k.edit", 5, 0));
 docHandlers.pointerdown({button: 0, isTrusted: true, pointerType: "mouse", clientX: 5, clientY: 5, timeStamp: 1,
                          target: {closest: () => null}});
@@ -1550,6 +1551,76 @@ handlers.pointerover(onKey("k.theme", 12, 0)); run();
 console.log(JSON.stringify([pressed, held, tip()]));
 """)
         self.assertEqual(out, [None, None, "k.theme"])
+
+    def test_a_tooltip_shows_without_drawing_the_dock_again_or_changing_its_box(self):
+        """docs/evidence/click-under-tooltip: Edit's tooltip overhung its dock, so showing it grew the window to the
+        left; the page moved the dock in its window at once and the host moved the window 14 to 47 ms later, and a
+        click pressed in between landed on the next key and did nothing. The page now draws nothing for a tooltip and
+        reports no new box: it says which key's tooltip shows, with the key's and the dock's boxes in its frame, for
+        the tooltip window, and says none when the pointer leaves."""
+        out = self._page("""
+const box = (left, top, width, height) => () => ({left, top, width, height, right: left + width, bottom: top + height});
+const dock = {getBoundingClientRect: box(30, 4, 300, 44)};
+const key = {dataset: {node: "k.edit"}, getBoundingClientRect: box(40, 8, 36, 36), closest: (s) => s === ".dock" ? dock : null};
+hud.querySelectorAll = (s) => s === ".key[data-node]" ? [key] : [];
+hud.getBoundingClientRect = box(-20, 0, 853, 506);  // The frame, shifted so the dock is at the window's top left.
+const frame = {width: 853, height: 506, x: 50, y: 4};
+window.synapseHud.draw({view: {frame}, nodes: {}, styles: {}, menus: {}}, 2);
+const drawn = () => posts.filter((p) => p.type === "drawn").length, before = [draws.length, drawn()];
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: (s) => s === ".key" ? key : null}, screenX: 5, screenY: 5});
+const shown = posts.filter((p) => p.type === "tip").pop();
+handlers.pointerleave({screenX: 9, screenY: 400});
+const gone = posts.filter((p) => p.type === "tip").pop();
+console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], shown, gone]));
+""")
+        frame = {"width": 853, "height": 506, "x": 50, "y": 4}
+        self.assertEqual(out, [0, 0, {"type": "tip", "node": "k.edit", "key": [60, 8, 36, 36], "dock": [50, 4, 300, 44],
+                                      "frame": frame}, {"type": "tip", "node": None}])
+
+    def test_a_tooltip_shows_in_its_own_window_beside_its_key_and_the_dock_window_never_moves(self):
+        """docs/evidence/click-under-tooltip: a tooltip drawn in the dock's window moved the window's origin, and clicks
+        pressed as it showed did nothing. The host draws it in the tooltip window from the dock's model and puts that
+        window where the page placed the tooltip in the dock's frame; the dock's window is never placed for it. A
+        dock saying none takes its own tooltip away (put away, never hidden), not another dock's."""
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        frame = {"width": 853, "height": 506, "x": 400, "y": 0}
+        key = {"kind": "button", "fields": {"label": "Edit"}}
+        model = {"root": "hud.control", "nodes": {"hud.control": {"kind": "dock"}, "hud.control.edit": key},
+                 "styles": {"button": {"options": {}}}, "vars": {"--t-ink": "#fff"}, "theme": {"id": "t"}, "look": {},
+                 "view": {"states": {"hud.control.edit": "on"}, "frame": frame}}
+        dock = self._window(ask=False, node_id="hud.control", model=model, frame=frame, dock=[600, 0, 450, 66],
+                            visible=True)
+        other = self._window(ask=False, node_id="hud.programs", model=model, frame=frame, dock=[0, 700, 300, 66],
+                             visible=True)
+        handed = []
+
+        def draw(m):
+            handed.append(m)
+            tip.seq += 1
+            return True
+        tip = self._window(ask=False, tip=True, node_id=host_module.TIP_DOCK, seq=0, drawn=None, visible=False,
+                           follow_scale=lambda s: None, draw=draw)
+        tip.hwnd, host.tip_window = 9, tip
+        calls = []
+        with mock.patch.object(host_module.win32, "scale", return_value=1.5),                 mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: calls.append(("place", h))),                 mock.patch.object(host_module.win32, "bring_back", side_effect=lambda h, r: calls.append(("back", h, r))),                 mock.patch.object(host_module.win32, "to_front", side_effect=lambda h, r=None: calls.append(("front", h))),                 mock.patch.object(host_module.win32, "put_away", side_effect=lambda h: calls.append(("away", h))):
+            host.on_message(dock, {"type": "tip", "node": "hud.control.edit", "key": [440, 4, 36, 36],
+                                   "dock": [400, 0, 300, 44], "frame": frame})
+            self.assertEqual(handed[-1]["nodes"], {"hud.control.edit": key})
+            self.assertEqual(handed[-1]["view"], {"states": {"hud.control.edit": "on"}, "frame": frame, "tip": {
+                "node": "hud.control.edit", "key": [440, 4, 36, 36], "dock": [400, 0, 300, 44]}})
+            host.on_message(tip, {"type": "drawn", "node": "hud.control.edit", "x": 350, "y": 50, "width": 200,
+                                  "height": 60, "frame": frame, "seq": 1})
+            self.assertEqual(calls, [("back", tip.hwnd, [525, 75, 300, 90]), ("front", tip.hwnd)])
+            host.on_message(other, {"type": "tip", "node": None})  # Another dock's none.
+            self.assertTrue(tip.visible)
+            host.on_message(dock, {"type": "tip", "node": None})
+            self.assertEqual(calls[-1], ("away", tip.hwnd))
+            self.assertFalse(tip.visible)
+            self.assertNotIn(("place", dock.hwnd), calls)
 
     def test_an_opening_at_a_warning_shows_that_warning(self):
         """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
