@@ -1,7 +1,7 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0057 REQ-0084 REQ-0085 REQ-0086 ARC-0025 ARC-0038 IMP-0049 TST-0069 TST-0070 TST-0071
 // Mount-snippet check (REQ-0057, TST-0069). Node built-ins and the installed TypeScript compiler only.
 //
-//   pnpm check:snippets    type-check every mount snippet in README.md and docs/, then run every fixture under
+//   pnpm check:snippets    type-check every mount snippet in README.md, docs/ and packages/*/README.md, then run every fixture under
 //                          scripts/fixtures/snippets and require its stated outcome
 //
 // The marker. A mount snippet is a fenced code block (``` or ~~~) whose info string is exactly
@@ -514,7 +514,8 @@ function markdownFiles(directory) {
 }
 
 async function checkRepository(counter) {
-  const files = [join(root, "README.md"), ...(existsSync(join(root, "docs")) ? markdownFiles(join(root, "docs")) : [])].filter((path) => existsSync(path));
+  const packageReadmes = existsSync(join(root, "packages")) ? readdirSync(join(root, "packages")).sort().map((name) => join(root, "packages", name, "README.md")) : [];
+  const files = [join(root, "README.md"), ...(existsSync(join(root, "docs")) ? markdownFiles(join(root, "docs")) : []), ...packageReadmes].filter((path) => existsSync(path));
   let found = 0;
   for (const path of files) {
     const label = relative(root, path).replaceAll("\\", "/");
@@ -790,7 +791,7 @@ async function main() {
     if (!(await checkSelfTests())) return 1;
     makeWorkspace();
     const counter = { next: 0 };
-    console.log("Mount snippets in README.md and docs/:");
+    console.log("Mount snippets in README.md, docs/ and packages/*/README.md:");
     if (!(await checkRepository(counter))) return 1;
     console.log("Fixtures (each must behave as stated):");
     if (!(await checkFixtures(counter))) return 1;

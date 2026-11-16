@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "React provider, hooks and components for @evo-auth/core.",
   "license": "MIT",
+  "keywords": [
+    "auth",
+    "authentication",
+    "react",
+    "hooks",
+    "components",
+    "evo-auth"
+  ],
   "type": "module",
   "sideEffects": [
     "./dist/styles.css"
@@ -43,5 +51,8 @@
     "convex": "1.49.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

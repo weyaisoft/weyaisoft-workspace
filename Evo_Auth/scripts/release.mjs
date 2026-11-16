@@ -33,6 +33,10 @@
 //   pnpm run release --self-test           every fixture under scripts/fixtures/release, a run of the real check-schema.mjs
 //                                          on a schema with breaks, and the pure decisions of step 4, the notes,
 //                                          --verify-published and --tag-check; it needs `pnpm build` done, and no network
+//   pnpm run release --apply-docs-address  writes the docs address of scripts/release-settings.json into each package: its
+//                                          homepage field and the links between the markers in its README.md (nothing when no
+//                                          address is set: no homepage, an empty block). It changes only those files, for the
+//                                          release commit, and sends nothing anywhere.
 //   --cookie-record <folder>               where the recorded production-cookie run is read from
 //                                          (default temp/acceptance/cookie-probe)
 //
@@ -105,7 +109,16 @@ import {
   surfaceChangelogFaults,
   workspacePackages,
 } from "../tests/acceptance/exports/surface.mjs";
-import { readTar } from "./check-packed-manifest.mjs";
+import {
+  checkSettings,
+  docsLinksBlock,
+  DOCS_LINKS_END,
+  DOCS_LINKS_START,
+  readDocsLinksBlock,
+  readmeLinkTargets,
+  readReleaseSettings,
+  readTar,
+} from "./check-packed-manifest.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "release");
@@ -331,6 +344,71 @@ function packedFaults(manifests, version) {
     walk(manifest, "");
   }
   return faults;
+}
+
+// ---- the docs address: homepage and the README links (review 21 A1, Q12) ----
+
+/** The package.json and README.md text with the docs address of `settings` applied. Pure. */
+function withDocsAddress(manifestText, readmeText, settings) {
+  const manifest = JSON.parse(manifestText);
+  const next = {};
+  for (const [key, value] of Object.entries(manifest)) {
+    if (key === "homepage") continue;
+    next[key] = value;
+    if (key === "description" && settings.docsUrl !== null) next.homepage = settings.docsUrl;
+  }
+  if (settings.docsUrl !== null && next.homepage === undefined) next.homepage = settings.docsUrl;
+  const eol = manifestText.includes("\r\n") ? "\r\n" : "\n";
+  const readme = readmeText.replaceAll("\r\n", "\n");
+  if (readDocsLinksBlock(readme) === null) fail("a README.md has no docs-links block (the markers are written in the other READMEs)");
+  const start = readme.indexOf(DOCS_LINKS_START) + DOCS_LINKS_START.length;
+  const end = readme.indexOf(DOCS_LINKS_END);
+  const block = docsLinksBlock(settings.docsUrl);
+  return {
+    manifest: JSON.stringify(next, null, 2).replaceAll("\n", eol) + eol,
+    readme: `${readme.slice(0, start)}\n${block}${readme.slice(end)}`,
+  };
+}
+
+function applyDocsAddress() {
+  const settings = readReleaseSettings(root);
+  for (const [directory] of releasedPackages()) {
+    const manifestPath = join(root, directory, "package.json");
+    const readmePath = join(root, directory, "README.md");
+    if (!existsSync(readmePath)) fail(`${directory}/README.md is missing`);
+    const { manifest, readme } = withDocsAddress(readFileSync(manifestPath, "utf8"), readFileSync(readmePath, "utf8"), settings);
+    writeFileSync(manifestPath, manifest);
+    writeFileSync(readmePath, readme);
+    console.log(`  ${directory}: ${settings.docsUrl === null ? "no docs address: no homepage, empty links block" : `homepage and links ${settings.docsUrl}`}`);
+  }
+}
+
+/**
+ * The faults of a README's links: each must be an absolute https address and must resolve. `statusOf(url)` answers the
+ * HTTP status, or throws when the address cannot be reached. Nothing is asked when the README has no link. The docs
+ * address is the owner's own site; no package name is sent anywhere.
+ */
+async function readmeLinkFaults(name, readme, statusOf) {
+  const faults = [];
+  for (const target of new Set(readmeLinkTargets(readme))) {
+    if (!/^https:\/\/[^/\s]/.test(target)) {
+      faults.push(`${name}: README.md links to "${target}", which is not an absolute https address`);
+      continue;
+    }
+    try {
+      const status = await statusOf(target);
+      if (status < 200 || status >= 300) faults.push(`${name}: README.md links to ${target}, which answers ${status}`);
+    } catch (error) {
+      faults.push(`${name}: README.md links to ${target}, which could not be reached (${error.message})`);
+    }
+  }
+  return faults;
+}
+
+async function fetchStatus(url) {
+  const response = await fetch(url, { method: "GET", redirect: "follow" });
+  await response.arrayBuffer();
+  return response.status;
 }
 
 // ---- tarballs, notes and their hashes ----
@@ -668,7 +746,15 @@ async function dryRun({ cookieRecord, installProof }) {
   if (gate.faults.length > 0) fail(`the release is blocked:\n${gate.faults.map((line) => `  ${line}`).join("\n")}`);
   for (const line of gate.lines) console.log(line);
 
-  console.log("2/6 clean build and packed-manifest check (pnpm run check:packed)");
+  console.log("2/6 README links, then a clean build and the packed-manifest check (pnpm run check:packed)");
+  readReleaseSettings(root);
+  const linkFaults = [];
+  for (const [directory, name] of packages) {
+    const readmePath = join(root, directory, "README.md");
+    if (!existsSync(readmePath)) fail(`${directory}/README.md is missing`);
+    linkFaults.push(...(await readmeLinkFaults(name, readFileSync(readmePath, "utf8"), fetchStatus)));
+  }
+  if (linkFaults.length > 0) fail(`nothing is packed: a README holds a link it cannot resolve:\n${linkFaults.map((line) => `  ${line}`).join("\n")}`);
   runPnpm(["run", "check:packed"], root, { quiet: true });
   console.log("  ok");
 
@@ -1061,6 +1147,36 @@ async function selfTest() {
   report(remoteTagCommit(`${other}\trefs/tags/evo-auth/v0.1.0\n${tagged}\trefs/tags/evo-auth/v0.1.0^{}\n`, "evo-auth/v0.1.0") === tagged, "an annotated tag on origin is read through to its commit");
   report(remoteTagCommit("", "evo-auth/v0.1.0") === null, "no tag on origin reads as none");
 
+  console.log("README links and the docs address:");
+  {
+    const served = (table) => async (url) => {
+      if (!(url in table)) throw new Error("no answer");
+      return table[url];
+    };
+    const good = "# P\n\n[Docs](https://docs.example.test/)\n";
+    report((await readmeLinkFaults("p", good, served({ "https://docs.example.test/": 200 }))).length === 0, "a link that answers 200 is accepted");
+    report((await readmeLinkFaults("p", "# P\n\nNo links.\n", served({}))).length === 0, "a README with no link asks nothing");
+    report((await readmeLinkFaults("p", good, served({ "https://docs.example.test/": 404 }))).some((line) => line.includes("answers 404")), "a link that answers 404 refuses the pack");
+    report((await readmeLinkFaults("p", good, served({}))).some((line) => line.includes("could not be reached")), "a link that cannot be reached refuses the pack");
+    report((await readmeLinkFaults("p", "[x](docs/a.md)", served({}))).some((line) => line.includes("not an absolute https address")), "a relative link refuses the pack");
+    report((await readmeLinkFaults("p", "[x](http://docs.example.test/)", served({}))).some((line) => line.includes("not an absolute https address")), "an http link refuses the pack");
+    const manifest = '{\n  "name": "@evo-auth/x",\n  "description": "d",\n  "license": "MIT"\n}\n';
+    const readme = `# X\n\n${DOCS_LINKS_START}\n${DOCS_LINKS_END}\n`;
+    const none = withDocsAddress(manifest, readme, checkSettings({ docsUrl: null, repositoryPrivate: true }));
+    report(!none.manifest.includes("homepage") && readDocsLinksBlock(none.readme) === "", "no docs address: no homepage and an empty links block");
+    const set = withDocsAddress(manifest, readme, checkSettings({ docsUrl: "https://docs.example.test/", repositoryPrivate: true }));
+    report(JSON.parse(set.manifest).homepage === "https://docs.example.test" && readDocsLinksBlock(set.readme) === docsLinksBlock("https://docs.example.test"), "a docs address gives the homepage and the two links");
+    const again = withDocsAddress(set.manifest, set.readme, checkSettings({ docsUrl: null, repositoryPrivate: true }));
+    report(!again.manifest.includes("homepage") && readDocsLinksBlock(again.readme) === "", "removing the docs address removes both");
+    let refused = false;
+    try {
+      checkSettings({ docsUrl: "http://docs.example.test", repositoryPrivate: true });
+    } catch {
+      refused = true;
+    }
+    report(refused, "an http docs address is refused");
+  }
+
   console.log("The publishing step is gone and nothing here tags or pushes:");
   const self = fileURLToPath(import.meta.url);
   for (const flag of ["--tag-and-upload", "--go-ahead"]) {
@@ -1103,20 +1219,21 @@ async function main() {
         const value = args[++i];
         if (value === undefined || value.startsWith("--")) fail("--registry needs a URL");
         registry = checkRegistry(value);
-      } else if (["--install-proof", "--self-test", "--tag-check"].includes(arg)) {
+      } else if (["--install-proof", "--self-test", "--tag-check", "--apply-docs-address"].includes(arg)) {
         if (flags.has(arg)) fail(`${arg} is given more than once`);
         flags.add(arg);
       } else {
-        fail(`unknown argument ${arg}; the options are --install-proof, --self-test, --verify-published <version> [--registry <url>], --tag-check and --cookie-record <folder>`);
+        fail(`unknown argument ${arg}; the options are --install-proof, --self-test, --verify-published <version> [--registry <url>], --tag-check, --apply-docs-address and --cookie-record <folder>`);
       }
     }
-    const modes = ["--self-test", "--verify-published", "--tag-check"].filter((flag) => flags.has(flag));
+    const modes = ["--self-test", "--verify-published", "--tag-check", "--apply-docs-address"].filter((flag) => flags.has(flag));
     if (modes.length > 1) fail(`${modes.join(" and ")} cannot be given together`);
     if (registry !== null && !flags.has("--verify-published")) fail("--registry goes with --verify-published only");
     if (modes.length === 1 && (flags.has("--install-proof") || cookieRecord !== DEFAULT_COOKIE_RECORD)) fail(`${modes[0]} takes no --install-proof or --cookie-record`);
     if (flags.has("--self-test")) return await selfTest();
     if (flags.has("--verify-published")) return await verifyPublished({ version: publishedVersion, registry: registry ?? NPM_REGISTRY });
     if (flags.has("--tag-check")) return tagCheck();
+    if (flags.has("--apply-docs-address")) return applyDocsAddress();
     await dryRun({ cookieRecord, installProof: flags.has("--install-proof") });
   } catch (error) {
     console.error(error instanceof ReleaseError ? `release: ${error.message}` : (error?.stack ?? String(error)));
