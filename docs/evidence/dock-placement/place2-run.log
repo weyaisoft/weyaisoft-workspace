@@ -1,0 +1,40 @@
+synhud-place2 (fork of synhud-win150: 1280x800, 150%, text size 110), build final/dock-placement 4ef6b680.
+Rects are device px from tests/vm_host/rects.py; drags are hardware drags (qclick.py --to); "moved" lines are host.log.
+The pointer was moved to an empty spot (1100, 500) before each rects line, so no tooltip widens a window.
+
+== fresh database, 150%
+work [0, 0, 1280, 740]; hud.control: [494, 18, 768, 66]; hud.notifications: [260, 18, 222, 66]; hud.programs: [490, 638, 300, 66]
+== Edit on (hardware click on Edit, 604, 51)
+work [0, 0, 1280, 740]; hud.control: [494, 18, 768, 114]; hud.notifications: [182, 18, 300, 114]; hud.programs: [490, 590, 300, 114]
+== drag Programs by its title bar (560, 614) to (300, 420)
+work [0, 0, 1280, 740]; hud.control: [494, 18, 768, 114]; hud.notifications: [182, 18, 300, 114]; hud.programs: [230, 395, 300, 114]
+18:09:59 hud.programs: moved by -260,-194; anchor left, offsets now 153,71
+== drag Notifications by its title bar (230, 42) to (690, 300)
+work [0, 0, 1280, 740]; hud.control: [494, 18, 768, 114]; hud.notifications: [642, 276, 300, 114]; hud.programs: [230, 395, 300, 114]
+18:10:13 hud.notifications: moved by 460,258; anchor top_right, offsets now 307,204
+== drag Control by its title bar (540, 42) to (240, 342)
+work [0, 0, 1280, 740]; hud.control: [194, 317, 768, 114]; hud.notifications: [342, 623, 300, 114]; hud.programs: [230, 395, 300, 114]
+18:10:32 hud.control: moved by -300,300; anchor centre, offsets now -41,19
+== Edit off (hardware click on Edit, 304, 397)
+work [0, 0, 1280, 740]; hud.control: [194, 365, 768, 66]; hud.notifications: [420, 671, 222, 66]; hud.programs: [230, 443, 300, 66]
+== HUD stopped and started on the same database
+work [0, 0, 1280, 740]; hud.control: [194, 365, 768, 66]; hud.notifications: [420, 671, 222, 66]; hud.programs: [230, 443, 300, 66]
+
+== fresh database again, 150%
+work [0, 0, 1280, 740]; hud.control: [494, 18, 768, 66]; hud.notifications: [260, 18, 222, 66]; hud.programs: [490, 638, 300, 66]
+== live scaling change to 125% (run.ps1 scale 125)
+work [0, 0, 1280, 750]; hud.control: [625, 15, 640, 55]; hud.notifications: [430, 15, 185, 55]; hud.programs: [515, 665, 250, 55]
+== live scaling change to 100% (run.ps1 scale 100)
+work [0, 0, 1280, 760]; hud.control: [756, 12, 512, 44]; hud.notifications: [600, 12, 148, 44]; hud.programs: [540, 692, 200, 44]
+
+== key pitch: icon centres on the QEMU screendumps (keys.py: columns of icon ink in each dock's rect)
+150% Control  centres [525.5, 603.5, 681.5, 760.5, 839.0, 917.0, 994.5, 1072.5, 1150.5, 1229.0]
+150% Control  pitch [78.0, 78.0, 79.0, 78.5, 78.0, 77.5, 78.0, 78.0, 78.5]
+150% Notifications centres [291.5, 369.5, 448.0]  pitch [78.0, 78.5]
+150% Programs centres [521.5, 600.0, 677.5] pitch [78.5, 77.5]  (its fourth key was under a Windows toast)
+150% hovered Layout key (its hover edge, row y 30, column x 662): left edge column 657, right edge column 707 (51 px wide)
+125% Control  pitch [64.5, 65.5, 64.5, 65.0, 65.0, 65.0, 65.0, 65.0, 65.0]
+125% Notifications pitch [65.0, 65.0]
+100% Control  pitch [51.5, 52.5, 52.0, 52.0, 52.0, 52.0, 52.0, 51.5, 52.0]
+100% Notifications pitch [51.5, 52.5]
+100% Programs pitch [51.5, 52.0, 52.0]
