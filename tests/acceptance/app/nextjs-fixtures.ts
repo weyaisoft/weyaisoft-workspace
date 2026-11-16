@@ -40,7 +40,7 @@ export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
   try {
     const development = next.current().includes("dev");
     for (let pass = 0; pass < 2; pass++) {
-      for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", "/admin", ...(development ? ["/mailbox"] : [])]) {
+      for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", ...(development ? ["/mailbox"] : [])]) {
         const page = await context.newPage();
         await page.goto(`${next.origin}${path}`, { waitUntil: "networkidle", timeout: 180_000 });
         await page.close();
@@ -51,6 +51,9 @@ export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
     if (development) {
       await context.request.post(`${next.origin}/auth/token`, { maxRedirects: 0, timeout: 180_000 });
       await context.request.post(`${next.origin}/webhooks/evo-auth`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
+      // The route the development mailbox takes each email on (400: not a message), compiled before a sign-up by email
+      // sends the first one; compiled then, webpack's rebuild reloads the sign-up page that is waiting for its code.
+      await context.request.post(`${next.origin}/dev/mailbox`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
     }
   } finally {
     await context.close();
