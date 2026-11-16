@@ -1,0 +1,77 @@
+{
+  "id": "hud.cameras.list",
+  "parent_id": "hud.cameras",
+  "kind": "camera_list",
+  "label": "Cameras",
+  "description": "Automatic, then each camera here (and the owner's own pick while it is away) with its type, what it is doing and its controls; the cameras not connected in their own card, shut until opened.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "heading": "Your cameras",
+    "gone_heading": "Not connected",
+    "empty": "No cameras found yet.",
+    "kinds": {
+      "phone": "Phone",
+      "tablet": "Tablet",
+      "tv": "TV",
+      "webcam": "Webcam",
+      "ps3eye": "PS3 Eye"
+    },
+    "words": {
+      "automatic": "Automatic",
+      "showing": "Showing {name}",
+      "none_connected": "No camera connected",
+      "device": ", {device}",
+      "waiting": "Waiting for {device} to connect",
+      "on_screens": "On your screens",
+      "for_now": " for now",
+      "window_open": "window open",
+      "window_stopped": ", stopped",
+      "camera_on": "camera on",
+      "gone_one": "{n} camera",
+      "gone_many": "{n} cameras",
+      "fold": "Show or hide the cameras not connected",
+      "refused": "Not done: {reason}",
+      "changed": "the list changed; try again",
+      "not_offered": "{act} is not offered on that line now",
+      "no_window": "no window is open for {name}: open it first",
+      "disconnected_agent": "{name} is disconnected",
+      "ask_title": "Synapse asks for your approval",
+      "ask_open": "Open {name} in its own window? Its camera comes on.",
+      "ask_start": "Start {name}'s window again? Its camera comes on."
+    },
+    "acts": [
+      {
+        "id": "auto",
+        "label": "Auto",
+        "tip": "Choose automatically: a phone's back camera first, then its front",
+        "icon": "icon.use",
+        "behaviour": "hud.cameras.list.auto"
+      },
+      {
+        "id": "screen",
+        "label": "Screen",
+        "tip": "Show {name} on your screens",
+        "icon": "icon.screen",
+        "behaviour": "hud.cameras.list.screen"
+      },
+      {
+        "id": "open",
+        "label": "Open",
+        "tip": "Open {name} in its own window",
+        "icon": "icon.open",
+        "behaviour": "hud.cameras.list.open"
+      },
+      {
+        "id": "close",
+        "label": "Close",
+        "tip": "Close {name}'s window",
+        "icon": "icon.close",
+        "behaviour": "hud.cameras.list.close"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

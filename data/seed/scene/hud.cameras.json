@@ -1,0 +1,42 @@
+{
+  "id": "hud.cameras",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Cameras",
+  "description": "The Cameras panel (Synapse_Overlay's Cameras menu): opened and shut by the Control dock's Cameras button or its x; Automatic, each camera with its type and what it is doing, show it on your screens and open or close its window, the cameras not connected in a card shut until opened. It sits under the Control dock where the settings window does, stepped 5 x 32 px in from it as the overlay steps its menu panels (control.py STEP, Cameras 5th).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Cameras"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": -160,
+      "offset_y": 160
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    },
+    "frame": {
+      "min_width": 200,
+      "max_height": 640,
+      "moves_any_time": true
+    }
+  },
+  "permissions": []
+}

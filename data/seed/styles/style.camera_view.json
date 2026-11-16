@@ -1,0 +1,49 @@
+{
+  "id": "style.camera_view",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Camera window look",
+  "description": "How a camera window is drawn, as Synapse_Overlay's camera window: the picture fills the window edge to edge on black at the stream's shape, as big as share of the screen allows (its camera-window region, bottom right, 0.3), or a box saying why there is no picture.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "camera_view"
+    ],
+    "vars": {
+      "cv-off-pad": {
+        "px": 8
+      },
+      "cv-off-text": {
+        "px": 12.5
+      },
+      "cv-back": "#000"
+    },
+    "looks": {
+      "stopped": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "running": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "failed": {
+        "fg": {
+          "token": "alert_fg"
+        }
+      }
+    },
+    "options": {
+      "fallback_look": "stopped",
+      "share": 0.3,
+      "shape": 1.7778,
+      "bar": 32
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

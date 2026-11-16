@@ -2,16 +2,16 @@
   "id": "hud.control.cameras.press",
   "parent_id": "hud.control.cameras",
   "kind": "behaviour",
-  "label": "Cameras (not built yet)",
-  "description": "Says that Cameras is not built yet.",
+  "label": "Cameras",
+  "description": "Opens the Cameras panel, or shuts it when it is open.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "Cameras",
-      "message": "Cameras is not built yet."
+      "target": "hud.cameras",
+      "mode": "toggle"
     }
   },
   "settings": {},

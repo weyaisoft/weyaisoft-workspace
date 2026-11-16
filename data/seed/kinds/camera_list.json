@@ -1,0 +1,347 @@
+{
+  "id": "kind.camera_list",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "camera list",
+  "description": "The Cameras panel's list (Synapse_Overlay's Cameras menu, control.py _cameras): Automatic, then each camera with its type, what it is doing and its controls, the cameras not connected in a card of their own; it keeps the cameras found (cameras) and the camera screens show (camera_pick), both written only by Synapse's cameras and this list's own controls. Every word it shows is a field.",
+  "order": 47,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading",
+        "gone_heading",
+        "empty",
+        "kinds",
+        "words",
+        "acts"
+      ],
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "gone_heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "empty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Shown when no camera is listed."
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "phone",
+            "tablet",
+            "tv",
+            "webcam",
+            "ps3eye"
+          ],
+          "properties": {
+            "phone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "tablet": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "tv": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "webcam": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "ps3eye": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "description": "Each camera type's word (the overlay schema's x-labels)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "automatic",
+            "showing",
+            "none_connected",
+            "device",
+            "waiting",
+            "on_screens",
+            "for_now",
+            "window_open",
+            "window_stopped",
+            "camera_on",
+            "gone_one",
+            "gone_many",
+            "fold",
+            "refused",
+            "changed",
+            "not_offered",
+            "no_window",
+            "disconnected_agent",
+            "ask_title",
+            "ask_open",
+            "ask_start"
+          ],
+          "properties": {
+            "automatic": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "showing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "none_connected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "device": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "waiting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "on_screens": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "for_now": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "window_open": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "window_stopped": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "camera_on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "gone_one": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "gone_many": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "fold": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "refused": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "changed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_offered": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_window": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "disconnected_agent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_open": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_start": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "A line's words ({name}, {device}), the Not connected card's summary ({n}), a refused click's ({reason}, {act}) and an agent's camera_window ask and refusals ({name})."
+        },
+        "acts": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "tip",
+              "behaviour"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "auto",
+                  "screen",
+                  "open",
+                  "close"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tip": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "icon": {
+                "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+              },
+              "behaviour": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              }
+            }
+          },
+          "description": "Each control a line may offer: its label, its tooltip ({name}: the line's camera), icon and the behaviour it runs, with the camera picked as {\"$choice\": \"id\"}."
+        }
+      }
+    },
+    "declares_settings": {
+      "cameras": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "id",
+            "device",
+            "position",
+            "kind",
+            "available"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 60,
+              "pattern": "^[!-~ -￿]([ -~ -￿]*[!-~ -￿])?$"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "device": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            },
+            "position": {
+              "enum": [
+                "back",
+                "front",
+                "usb"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "phone",
+                "tablet",
+                "tv",
+                "webcam",
+                "ps3eye"
+              ]
+            },
+            "available": {
+              "type": "boolean"
+            }
+          }
+        },
+        "description": "The cameras found, kept across restarts: a camera unplugged stays, marked not available; written only by Synapse's cameras (Synapse_Overlay's cameras setting)."
+      },
+      "camera_pick": {
+        "type": "string",
+        "maxLength": 72,
+        "pattern": "^(auto|[A-Za-z0-9._-]+)$",
+        "description": "The camera screens show: auto, or a camera's id. Set only by the Cameras panel's Automatic and Show on your screens (Synapse_Overlay's camera-pick, readOnly in Settings)."
+      }
+    },
+    "default_settings": {
+      "cameras": [],
+      "camera_pick": "auto"
+    },
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "camera.pick",
+      "camera.window"
+    ],
+    "render": "camera_list"
+  },
+  "settings": {},
+  "permissions": []
+}

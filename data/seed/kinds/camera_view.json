@@ -1,0 +1,132 @@
+{
+  "id": "kind.camera_view",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "camera view",
+  "description": "A camera window's picture (Synapse_Overlay's camera window, cameras.py _blocks): the camera's stream while the window is on, else why not, and Start or Stop in its window's title bar. Every word it shows is a field.",
+  "order": 48,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera",
+        "words",
+        "acts"
+      ],
+      "properties": {
+        "camera": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "^([A-Za-z0-9._-]+|\\{camera\\})$",
+          "description": "The camera it shows (its id in the camera list); {camera} in the template, filled when a window is made from it."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stopped",
+            "disconnected",
+            "live",
+            "error",
+            "connecting"
+          ],
+          "properties": {
+            "stopped": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "disconnected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "live": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "error": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "connecting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "What the picture says when it shows none ({reason}: a reader's)."
+        },
+        "acts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "tip",
+              "behaviour"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "start",
+                  "stop"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tip": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "icon": {
+                "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+              },
+              "behaviour": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              }
+            }
+          },
+          "description": "Start (shown while stopped) and Stop (while on), in the title bar."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "camera.window"
+    ],
+    "render": "camera_view"
+  },
+  "settings": {},
+  "permissions": []
+}

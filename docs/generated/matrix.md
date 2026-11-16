@@ -11,6 +11,8 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | attention_list | - | - | - | describe, find | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
 | button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| camera_list | - | - | - | describe, find | camera.pick, camera.window |
+| camera_view | - | - | - | describe, find | camera.window |
 | choice | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | code | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |
@@ -59,6 +61,8 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | attention_list | tool:attention | attention.list | - | Your own newest 100 attention items (of one status, if given), newest first. |
 | attention_post | tool:attention | attention.post | - | Puts an item in the owner's attention bell: notify (he sees and dismisses it), ask (he picks one of your choices) or review (he approves or rejects your images or HTML mock). He answers only by his own click in the attention panel; in a T3 thread his answer line is sent there, else read it with attention_get. For a tool that needs his Approve, just call that tool: the trusted ask surface asks him. |
 | attention_withdraw | tool:attention | attention.withdraw | - | Closes one of your own open attention items as withdrawn; nothing is sent. |
+| camera_window | tool:act | cameras.window | - | A camera's own window, as the owner's Cameras panel and the window's buttons work it (Synapse_Overlay's camera_window): open (its camera comes on), start, stop (off, the window stays) or close. stop and close act at once; open and start ask the owner first: call again with the same inputs and the grant his Approve gives. unchanged when already so. camera_id as cameras_list gives it. |
+| cameras_list | tool:describe | cameras.list | - | the owner's cameras (Synapse_Overlay's cameras_list): each one's id, name, kind, position, here (found now), window (null, running or stopped: camera_window) and on (its camera running now); pick: the camera the owner picked for his screens (auto or a camera id; only his Cameras panel sets it) and shown: the camera screens show now. Never a stream address or device path. Checked as describe on the Cameras panel's list. |
 | create | tool:create | node.create | * | Creates an element under a parent (null: at the top), checked against its kind; you become its owner. |
 | delete | tool:delete | node.delete | * | Deletes an element and everything under it. |
 | describe | tool:describe | node.describe | * | Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot. |

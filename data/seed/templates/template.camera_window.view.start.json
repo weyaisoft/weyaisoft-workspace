@@ -1,0 +1,18 @@
+{
+  "id": "template.camera_window.view.start",
+  "parent_id": "template.camera_window.view",
+  "kind": "behaviour",
+  "label": "Start",
+  "description": "Turns the camera on in this window.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.window",
+    "inputs": {
+      "act": "start"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

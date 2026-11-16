@@ -5,10 +5,13 @@ the permission it needs and the capability it calls. Tools.call(caller, name, ar
 against its input schema (nothing is ever fetched), and runs the capability it names from CAPABILITIES; a new tool
 record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix;
 the render tools (core/renders.py): render, render_save, render_label and render_comment; answer: the owner's answer to
-the caller's own ask (with the grant, once, when he approved); and the attention tools (core/attention.py):
-attention_post, attention_get, attention_list and attention_withdraw, each reaching only the caller's own items, checked
-as the tool's permission on store.attention. A post keeps the thread or pane the caller's identity claims (the bridge's
-X-Synapse-Identity, providers.py) with the token it was posted with, so the owner's answer line goes back there.
+the caller's own ask (with the grant, once, when he approved); the cameras' cameras_list and camera_window
+(core/cameras/cameras.py, Synapse_Overlay's agent_tools.py): a read of the cameras, and a camera's own window, where
+stop and close act at once and open and start (each turns a camera on) ask the owner first. No tool sets the camera pick;
+and the attention tools (core/attention.py): attention_post, attention_get, attention_list and attention_withdraw,
+each reaching only the caller's own items, checked as the tool's permission on store.attention. A post keeps the
+thread or pane the caller's identity claims (the bridge's X-Synapse-Identity, providers.py) with the token it was
+posted with, so the owner's answer line goes back there.
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -44,6 +47,7 @@ from referencing import Registry
 
 from synapse_hud.core.attention import STORE as ATTENTION
 from synapse_hud.core.attention import AttentionError
+from synapse_hud.core.cameras.cameras import CameraError
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
@@ -58,6 +62,13 @@ PERMISSION_KIND = "kind.permission"
 VIEW_ACTIONS = ("show", "hide", "open")  # Actions on what is shown; every other action runs the node's behaviour.
 FIND_LIMIT = 100
 RUN_FIELDS = ("run_exe", "run_args", "run_cwd", "enabled")  # A service's program and whether Synapse starts it.
+
+
+def fill_words(text, **values):
+    out = str(text)
+    for k, v in values.items():
+        out = out.replace("{" + k + "}", str(v))
+    return out
 
 
 class Refused(Exception):
@@ -88,9 +99,10 @@ class Call:
 
 
 class Tools:
-    def __init__(self, store, permissions, behaviours, answers=None, renders=None, attention=None, providers=None):
+    def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, attention=None,
+                 providers=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
-        self.attention, self.providers = attention, providers
+        self.cameras, self.attention, self.providers = cameras, attention, providers
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -99,6 +111,7 @@ class Tools:
                              "render.make": self.render_make, "render.save": self.render_save,
                              "render.label": self.render_label, "render.comment": self.render_comment,
                              "view.hide": self.hide, "view.settings_open": self.settings_open,
+                             "cameras.list": self.cameras_list, "cameras.window": self.camera_window,
                              "attention.post": self.attention_post, "attention.get": self.attention_get,
                              "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw}
 
@@ -146,9 +159,10 @@ class Tools:
             return "allow"
         return answer
 
-    def permit(self, call, nodes, actions, inputs=None):
+    def permit(self, call, nodes, actions, inputs=None, words=None):
         """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
-        bound to, when more than the call's own inputs."""
+        bound to, when more than the call's own inputs; words: what an ask says on the trusted surface ({what,
+        where})."""
         pairs = [(a, n) for a in _unique(actions) for n in _unique(nodes)]
         worst, chosen = -1, pairs[0]
         for action, node_id in pairs:
@@ -156,7 +170,8 @@ class Tools:
             if rank > worst:
                 worst, chosen = rank, (action, node_id)
         action, node_id = chosen
-        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant)
+        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant,
+                                            words=words)
         if decision.answer == "deny":
             raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
                                          f"({'refused at ' + decision.source if decision.source else 'no rule allows it'})")
@@ -472,6 +487,50 @@ class Tools:
             return asked
         self.behaviours.view.open(dock, beside=dock, focus=f"settings.{group}")
         return {"answer": "allow", "node": dock, "done": "open"}
+
+    def _camera_list(self):
+        """The cameras and the camera list node their rules sit on; Refused when this build runs no cameras."""
+        node = self.cameras.holder() if self.cameras is not None else None
+        if node is None:
+            raise Refused(501, "no_capability", "this build runs no cameras")
+        return self.cameras, node
+
+    def cameras_list(self, call):
+        """Each camera (id, name, kind, position, here, window, on), the pick and the camera shown (Synapse_Overlay's
+        cameras_list): checked as the tool's permission on the camera list."""
+        cameras, node = self._camera_list()
+        asked = self.permit(call, [node["id"]], [call.permission])
+        if asked:
+            return asked
+        return {"answer": "allow", **cameras.listing()}
+
+    def camera_window(self, call):
+        """A camera's own window, as Synapse_Overlay's camera_window: already so answers unchanged; stop and close at
+        once; open and start (each turns the camera on whatever the mode) checked as action:camera_<act> on the camera
+        list, which the permission defaults leave an ask for agents, in the list's own words."""
+        cameras, node = self._camera_list()
+        camera_id, act = call.args["camera_id"], call.args["act"]
+        try:
+            state = cameras.window_of(camera_id)
+        except CameraError as e:
+            raise Refused(404, "not_found", str(e)) from None
+        if {"open": state == "running", "start": state == "running", "stop": state == "stopped",
+                "close": state is None}[act]:
+            return {"answer": "allow", "status": "unchanged", "window": state}
+        name, words = cameras.name_of(camera_id), node["fields"]["words"]
+        if act == "start" and state is None:
+            raise Refused(409, "refused", fill_words(words["no_window"], name=name))
+        if act == "open" and not cameras.here(camera_id):
+            raise Refused(409, "refused", fill_words(words["disconnected_agent"], name=name))
+        say = {"what": words["ask_title"], "where": fill_words(words["ask_" + act], name=name)}             if act in ("open", "start") else None
+        asked = self.permit(call, [node["id"]], [call.permission, f"action:camera_{act}"], words=say)
+        if asked:
+            return asked
+        try:
+            window = cameras.window_act(camera_id, act)
+        except CameraError as e:
+            raise Refused(409, "refused", str(e)) from None
+        return {"answer": "allow", "status": "done", "camera_id": camera_id, "window": window}
 
     def owner(self, caller):
         if caller == OWNER or caller.startswith(("agent:", "provider:")):

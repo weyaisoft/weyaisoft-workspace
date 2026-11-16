@@ -1,0 +1,564 @@
+"""the owner's cameras (docs/reference/overlay-buttons/cameras.md), ported from Synapse_Overlay's camera/cameras.py and the
+Cameras menu of its control.py (_cameras, _camera_lines, _camera_act): the cameras list, the pick, camera windows and
+the Cameras panel's lines.
+
+The list (the cameras setting on the camera list node, kind camera_list, as the overlay's cameras setting; written only
+by this module): every FIND_S seconds the finder (finders.py) lists this PC's USB cameras. A camera already listed
+keeps its name and its place and is marked here now; one not found is kept, marked gone; a new one is added named
+after its device and position, told apart from a name in use by a number. At CAMERAS_MAX rows gone ones are dropped
+first, oldest first; more cameras than that are not listed. The setting is written only when it changes.
+
+The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
+set it, no tool does): the owner's camera while it is here; else a phone's back camera, one on the cable first, then a
+phone's front camera, then any camera not on a TV. Screens show the pick in the overlay; the HUD has no screens yet, so
+the pick is kept and said ("On your screens", "Showing <name>") and nothing else reads it.
+
+Camera windows (REQ-0033): any listed camera opens in a window of its own, a dock made once per camera from the
+template template.camera_window (id hud.camera.<12 hex of its id's SHA-256>, so where the owner moves it is kept per
+camera), shown only while open (show.when opened), from its line on the Cameras panel (Open, Close) or an agent's
+camera_window. A window starts with its camera on (the owner, 2026-11-11: "if i launch a camera it needs to fucking come
+on"); Stop turns the camera off and keeps the window, Start turns it on again, Close (or its x) ends it. Windows live in
+memory only and are not opened again after a restart. Its picture is the camera's stream on the tool server's loopback
+port (stream.py) under a key only this run knows.
+
+A camera runs only while a window views it (feeds.py). Discovering a camera never turns it on.
+
+Lock order: Cameras.lock, then the store's. The view is opened and shut only after Cameras.lock is let go, since its
+listeners (the window host) take locks of their own and call back in here.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import itertools
+import re
+import secrets
+import threading
+import time
+
+from ..store import StaleRevision
+from ..tree import Tree
+from . import finders
+from .feeds import Feeds
+from .ps3eye import Ps3EyeReader
+from .readers import ReaderError, WebcamReader
+
+CAMERAS_MAX = 8  # The cameras setting's maxItems.
+NAME_MOST = 60  # The row's name maxLength: a device's name (at most 40), its position and a number fit whole.
+OLD_NAME_MOST = 24  # What names were cut to before: a name cut so from its device's name is made whole (merge).
+FIND_S = 5
+AUTO = "auto"
+LABELS = {"back": " back", "front": " front", "usb": ""}
+FIELDS = ("name", "id", "device", "position", "kind", "available")
+TEMPLATE = "template.camera_window"
+WINDOW = "hud.camera."  # A camera window's dock id: this and 12 hex of its camera id's SHA-256.
+LABEL_MAX, STATUS_MAX, ROWS_MAX = 120, 160, 100  # Synapse_Overlay protocol LABEL_MAX, ROW_STATUS_MAX, LIST_ROWS_MAX.
+NAME_REFUSED = re.compile(r"[^ -~ -￿]+")  # What the row's name pattern refuses (C1 controls, emoji).
+
+whole_words = finders.whole_words
+
+
+class CameraError(ValueError):
+    """A camera act refused, in words the owner reads on the panel ("Not done: ...") or an agent gets back."""
+
+
+def clip_name(text, most=NAME_MOST):
+    """text as a name the cameras setting accepts: refused characters become spaces, runs of space one, at most most
+    long and never cut inside a word; "Camera" when nothing is left."""
+    return whole_words(" ".join(NAME_REFUSED.sub(" ", text).split()), most) or "Camera"
+
+
+def unique_name(base, taken):
+    """base clipped to NAME_MOST, numbered when its casefold is in taken."""
+    name, n = clip_name(base), 2
+    while name.casefold() in taken:
+        suffix = f" {n}"
+        name, n = clip_name(base, NAME_MOST - len(suffix)) + suffix, n + 1
+    return name
+
+
+def default_name(row):
+    """A camera's name before it is told apart from another: its device's name and position ("Galaxy S22+ back")."""
+    return row["device"] + LABELS[row["position"]]
+
+
+def merge(rows, found):
+    """The cameras setting after a finding (see the module's words). rows: the setting's rows; found: the finder's
+    rows (all fields but name). A TV's row goes, as a TV has no camera, and a name cut to OLD_NAME_MOST from its
+    device's name is made whole."""
+    rows = [r for r in rows if r["kind"] != "tv"]
+    by_id = {f["id"]: f for f in found}
+    out = [{"name": r["name"], **by_id[r["id"]]} if r["id"] in by_id else {**r, "available": False} for r in rows]
+    known, taken = {r["id"] for r in rows}, {r["name"].casefold() for r in rows}
+    for r in out:
+        whole = default_name(r)
+        if len(r["name"]) == OLD_NAME_MOST < len(whole) and whole.startswith(r["name"]):
+            taken.discard(r["name"].casefold())
+            r["name"] = unique_name(whole, taken)
+            taken.add(r["name"].casefold())
+    for f in found:
+        if f["id"] not in known:
+            name = unique_name(default_name(f), taken)
+            taken.add(name.casefold())
+            known.add(f["id"])
+            out.append({"name": name, **f})
+    while len(out) > CAMERAS_MAX:
+        gone = next((i for i, r in enumerate(out) if not r["available"]), None)
+        if gone is None:
+            break
+        del out[gone]
+    return [{k: r[k] for k in FIELDS} for r in out[:CAMERAS_MAX]]
+
+
+def pick(rows, chosen, cabled):
+    """The camera id screens show, or None. cabled(camera_id): whether its phone is on a USB cable."""
+    rows = [r for r in rows if r["available"]]
+    if chosen != AUTO and any(r["id"] == chosen for r in rows):
+        return chosen
+
+    def first(test):
+        ids = [r["id"] for r in rows if test(r)]
+        return sorted(ids, key=lambda i: not cabled(i))[0] if ids else None  # Stable: listed order otherwise.
+
+    return (first(lambda r: r["kind"] == "phone" and r["position"] == "back")
+            or first(lambda r: r["kind"] == "phone" and r["position"] == "front")
+            or first(lambda r: r["kind"] != "tv"))
+
+
+def window_key(camera_id):
+    return WINDOW + hashlib.sha256(camera_id.encode("utf-8")).hexdigest()[:12]
+
+
+def fill(text, **values):
+    out = str(text)
+    for k, v in values.items():
+        out = out.replace("{" + k + "}", str(v))
+    return out
+
+
+def _cut(value, limit):
+    value = str(value)
+    return value if len(value) <= limit else value[:limit - 1] + "…"
+
+
+class Cameras:
+    """store; view (behaviours.View: a camera window is a dock shown while open); emit(line): one log line. find_usb,
+    make_reader(info, sink), clock and allowed(): stand-ins in tests (allowed: whether the active mode allows the camera
+    for a screen; the HUD has no modes or screens, so never)."""
+
+    def __init__(self, store, view, emit=lambda line: None, find_usb=finders.usb_cameras, make_reader=None,
+                 clock=time.monotonic, allowed=lambda: False):
+        self.store, self.view, self.emit, self.clock = store, view, emit, clock
+        self.tree = Tree(store)
+        self.find_usb = find_usb
+        self.make_reader = make_reader or self._reader
+        self.lock = threading.RLock()
+        self.key = secrets.token_bytes(32)  # This run's: a window's stream key is no good after a restart.
+        self.found = {}  # camera id -> how a reader opens it (replaced whole, so a reader's start reads it unlocked)
+        self.windows = {}  # window dock id -> {"id": camera id, "running", "n"}
+        self.nonce = itertools.count(1)
+        self.said = self.running_was = None
+        self.left_out = 0  # Cameras found but not listed: the list is full of cameras here now.
+        self.port = None  # The tool server's port, where a window's picture is served (stream.py).
+        self.listeners = []  # Called when the list, the pick, a window or a running camera changes.
+        self.feeds = Feeds(self._open_reader, allowed, clock=clock, emit=emit)
+        self.stopping = threading.Event()
+        self.thread = None
+        view.listeners.append(self._view_changed)
+
+    # The list and the pick ---------------------------------------------------------------------------------------------
+    def holder(self):
+        """The camera list node that keeps the cameras and the pick (the first, by id), or None."""
+        nodes = sorted(self.store.nodes("camera_list"), key=lambda n: n["id"])
+        return nodes[0] if nodes else None
+
+    def values(self):
+        """(rows, pick) as kept, or ([], auto) with no camera list."""
+        node = self.holder()
+        if node is None:
+            return [], AUTO
+        values = self.tree.settings(node["id"])["values"]
+        return list(values.get("cameras") or []), values.get("camera_pick") or AUTO
+
+    def _set(self, key, value):
+        """One of the holder's own settings (cameras or camera_pick), checked by the camera_list kind's schema."""
+        for _ in range(3):
+            node = self.holder()
+            if node is None:
+                raise CameraError("there is no camera list")
+            if node["settings"].get(key) == value:
+                return False
+            settings = {**node["settings"], key: value}
+            try:
+                self.store.update(node["id"], {"settings": settings}, node["revision"])
+            except StaleRevision:
+                continue
+            return True
+        raise CameraError("the camera list kept changing; try again")
+
+    def refresh(self):
+        """Find the cameras and keep the list to them (outside Cameras.lock: listing USB devices takes a while)."""
+        said = None
+        try:
+            found = self.find_usb()
+        except OSError as e:  # Kept as last found: one failed listing does not mark this PC's cameras gone.
+            found, said = None, f"USB cameras could not be listed: {e}"[:300]
+        changed, shut = False, []
+        with self.lock:
+            if found is not None:
+                self.found = {f["row"]["id"]: f["open"] for f in found}
+                rows, _ = self.values()
+                new = merge(rows, [f["row"] for f in found])
+                if new != rows:
+                    try:
+                        changed = self._set("cameras", new)
+                    except Exception as e:  # noqa: BLE001 - said once; the list is tried again next time.
+                        said = f"the cameras list could not be kept: {e}"[:300]
+                left_out = len({f["row"]["id"] for f in found} - {r["id"] for r in new})
+                if left_out != self.left_out:
+                    self.left_out, changed = left_out, True
+                if changed:
+                    shut = self._list_changed()
+        for key in shut:
+            self.view.close(key)
+        if said != self.said:
+            self.said = said
+            if said:
+                self.emit(f"cameras: finding failed: {said}")
+        if changed:
+            self._tell()
+
+    def _list_changed(self):
+        """The list changed: a window whose camera is no longer listed ends (returned, for its dock to be shut once
+        Cameras.lock is let go); the others show the new rows."""
+        rows = {r["id"] for r in self.values()[0]}
+        gone = [k for k, w in self.windows.items() if w["id"] not in rows]
+        for key in gone:
+            self.windows.pop(key, None)
+        return gone
+
+    def picked(self):
+        rows, chosen = self.values()
+        return pick(rows, chosen, lambda camera_id: False)  # No phone is on a cable: the HUD reads no phones yet.
+
+    def set_pick(self, camera_id):
+        """Automatic ("auto") or a camera here now as the one screens show (the Cameras panel's Automatic and Show on
+        your screens). CameraError for a camera not listed or not here."""
+        with self.lock:
+            if camera_id != AUTO:
+                row = self._rows().get(camera_id)
+                if row is None:
+                    raise CameraError(f"no camera {str(camera_id)[:72]}")
+                if not row["available"]:
+                    raise CameraError(f"camera {str(camera_id)[:72]} is not connected")
+            changed = self._set("camera_pick", camera_id)
+        if changed:
+            self._tell()
+        return "saved"
+
+    def _rows(self):
+        return {r["id"]: r for r in self.values()[0]}
+
+    # Readers -----------------------------------------------------------------------------------------------------------
+    def _open_reader(self, camera_id, sink):
+        info = self.found.get(camera_id)
+        if info is None:
+            raise ReaderError("the camera is disconnected")
+        return self.make_reader(info, sink)
+
+    @staticmethod
+    def _reader(info, sink):
+        if "dshow" in info:
+            return WebcamReader(sink, info["dshow"])
+        if "usb" in info:
+            return Ps3EyeReader(sink, info["usb"], ports=info.get("ports"))
+        raise ReaderError("this camera cannot be read here")
+
+    def stream_key(self, camera_id):
+        return hmac.new(self.key, b"pc:" + camera_id.encode("utf-8"), hashlib.sha256).hexdigest()
+
+    def src(self, camera_id, n):
+        return f"http://127.0.0.1:{self.port}/camera/stream?c={camera_id}&k={self.stream_key(camera_id)}&n={n}"
+
+    # Camera windows ----------------------------------------------------------------------------------------------------
+    def window_of(self, camera_id):
+        """camera_id's window: None when none is open, else running or stopped. CameraError for a camera not listed."""
+        with self.lock:
+            if camera_id not in self._rows():
+                raise CameraError(f"no camera {str(camera_id)[:72]}")
+            w = self.windows.get(window_key(camera_id))
+            return None if w is None else "running" if w["running"] else "stopped"
+
+    def name_of(self, camera_id):
+        row = self._rows().get(camera_id)
+        return row["name"] if row else str(camera_id)[:72]
+
+    def here(self, camera_id):
+        return bool((self._rows().get(camera_id) or {}).get("available"))
+
+    def open(self, camera_id):
+        """Open camera_id's window with its camera on (or turn on the one open). CameraError when it is not here."""
+        with self.lock:
+            row = self._rows().get(camera_id)
+            if row is None or not row["available"]:
+                raise CameraError(f"camera {str(camera_id)[:72]} is not connected")
+            key = self._window_dock(camera_id, row["name"])
+            w = self.windows.get(key)
+            if w is None:
+                self.windows[key] = {"id": camera_id, "running": True, "n": next(self.nonce)}
+            elif not w["running"]:
+                w["running"], w["n"] = True, next(self.nonce)
+        self.view.open(key, beside=key)
+        self._tell()
+        return "running"
+
+    def _window_dock(self, camera_id, name):
+        """The camera's window dock, made from the template the first time, its title the camera's name now."""
+        key = window_key(camera_id)
+        dock = self.store.get(key)
+        if dock is None:
+            root = self.tree.create_from_template(TEMPLATE, key, None, "synapse", label=name)
+            for node in self.tree.subtree(root["id"]):
+                self.store.update(node["id"], {"fields": _fill(node["fields"], name, camera_id),
+                                               "label": _fill(node["label"], name, camera_id),
+                                               "description": _fill(node["description"], name, camera_id)},
+                                  node["revision"])
+        elif dock["fields"].get("title") != name or dock["label"] != name:  # Renamed since: its title follows.
+            self.store.update(key, {"fields": {**dock["fields"], "title": name}, "label": name}, dock["revision"])
+        return key
+
+    def _view_changed(self, view, raised):
+        """A camera window's x (or anything else) shut its dock: that window ends and its camera stops."""
+        with self.lock:
+            gone = [k for k in self.windows if not view.is_open(k)]
+            for key in gone:
+                self.windows.pop(key, None)
+        if gone:
+            self._tell()
+
+    def window_act(self, camera_id, act):
+        """Open, start, stop or close camera_id's window as the panel's Open and Close, the window's Start and Stop and
+        its x do (camera_window; an agent's open and start only on the owner's Approve). Returns the window's state:
+        running, stopped or closed. CameraError for a camera not listed, one not here (open), or no window (start,
+        stop)."""
+        state = self.window_of(camera_id)
+        if act == "open":
+            return self.open(camera_id)
+        key = window_key(camera_id)
+        with self.lock:
+            state = self.window_of(camera_id)
+            if act == "close":
+                changed = self.windows.pop(key, None) is not None
+            else:
+                if state is None:
+                    raise CameraError(f"no window is open for {self.name_of(camera_id)}: open it first")
+                w = self.windows[key]
+                changed = w["running"] != (act == "start")
+                if changed:
+                    w["running"] = act == "start"
+                    if w["running"]:
+                        w["n"] = next(self.nonce)
+            out = "closed" if act == "close" else "running" if self.windows[key]["running"] else "stopped"
+        if act == "close" and changed:
+            self.view.close(key)
+        if changed:
+            self._tell()
+        return out
+
+    def window_still(self, camera_id, n):
+        """Whether a window's stream (camera_id, its n) is still wanted: the window is open, on, and not restarted."""
+        with self.lock:
+            w = self.windows.get(window_key(camera_id))
+            return w is not None and w["running"] and w["n"] == n
+
+    def window_view(self, view_node):
+        """What a camera window shows (its camera_view node's words): {name, state, text, src, running}. src is its
+        stream on the tool server's port while the window is on and the camera here."""
+        words = view_node["fields"]["words"]
+        camera_id = view_node["fields"]["camera"]
+        with self.lock:
+            row = self._rows().get(camera_id)
+            w = self.windows.get(window_key(camera_id))
+            name, src = _cut(row["name"] if row else camera_id, LABEL_MAX), None
+            if w is None or not w["running"]:
+                state, text = "stopped", words["stopped"]
+            elif row is None or not row["available"]:
+                state, text = "failed", words["disconnected"]
+            else:
+                status, said = self.feeds.status(camera_id)
+                state, text = ("failed", fill(words["error"], reason=said.removeprefix("Error: "))) \
+                    if status == "failed" else ("running", words["live"])
+                if self.port is not None:
+                    src = self.src(camera_id, w["n"])
+            return {"name": name, "state": state, "text": text[:300], "src": src,
+                    "running": bool(w and w["running"])}
+
+    # The Cameras panel's lines (control.py _camera_lines) ------------------------------------------------------------
+    def lines(self, node):
+        """The Cameras panel as its camera list node (words and acts) says it: {items, gone, empty}. items: Automatic
+        first, then each camera here and the owner's own pick while its device is away, each {id, label, text, status,
+        acts, current}; gone: the cameras not connected, {label, text}; empty: the hint when no camera is listed."""
+        f = node["fields"]
+        words, kinds = f["words"], f["kinds"]
+        acts_by = {a["id"]: a for a in f["acts"]}
+        with self.lock:
+            rows, chosen = self.values()
+            if not rows:
+                return {"items": [], "gone": [], "empty": f["empty"]}
+            running = set(self.feeds.running())
+            names = {r["id"]: r["name"] for r in rows}
+            own = chosen if chosen in names else AUTO  # One no longer listed shows as automatic.
+            shown_id = self.picked()
+            shown = names.get(shown_id)
+            win = {r["id"]: self.windows.get(window_key(r["id"])) for r in rows}
+
+        def what(r):  # Its type, and its device when its name does not already say it.
+            named = r["device"].casefold() in r["name"].casefold()
+            return kinds.get(r["kind"], r["kind"]) + ("" if named else fill(words["device"], device=r["device"]))
+
+        def act(act_id, name):
+            a = acts_by[act_id]
+            out = {"id": act_id, "label": a["label"], "tip": _cut(fill(a["tip"], name=name), LABEL_MAX)}
+            if a.get("icon"):
+                out["icon"] = a["icon"]
+            return out
+
+        auto = {"id": AUTO, "label": words["automatic"], "status": None, "acts": [], "current": own == AUTO,
+                "text": (fill(words["showing"], name=shown) if shown else words["none_connected"]) if own == AUTO
+                else ""}
+        if own != AUTO:
+            auto["acts"] = [act("auto", words["automatic"])]
+        items, gone = [auto], []
+        for r in rows:
+            if not r["available"] and r["id"] != own:
+                gone.append({"label": _cut(r["name"], LABEL_MAX), "text": what(r)})
+                continue
+            item, said, w = {"id": r["id"], "label": _cut(r["name"], LABEL_MAX), "text": what(r), "status": None,
+                             "acts": [], "current": r["id"] == own}, [], win[r["id"]]
+            if not r["available"]:  # the owner's own pick, its device away: what shows meanwhile is said on its own line.
+                said.append(fill(words["waiting"], device=r["device"] or r["name"]))
+            elif r["id"] == shown_id:  # Automatic's line names it too, when it is Automatic's choice.
+                said.append(words["on_screens"] + ("" if own in (AUTO, r["id"]) else words["for_now"]))
+            if w is not None:
+                said.append(words["window_open"] + ("" if w["running"] else words["window_stopped"]))
+            if r["id"] in running:
+                said.append(words["camera_on"])
+            if said:
+                text = ", ".join(said)
+                item["status"] = {"state": "running" if r["id"] in running else "stopped",
+                                  "text": _cut(text[0].upper() + text[1:], STATUS_MAX)}
+            acts = [] if r["id"] == own or not r["available"] else [act("screen", r["name"])]
+            if w is not None:
+                acts.append(act("close", r["name"]))
+            elif r["available"]:
+                acts.append(act("open", r["name"]))
+            item["acts"] = acts
+            items.append(item)
+        return {"items": items[:ROWS_MAX], "gone": gone[:ROWS_MAX], "empty": None}
+
+    def act(self, node, camera_id, act_id):
+        """A Cameras line's control, only one it offers now: Automatic's or a camera's Show on your screens (sets the
+        pick), a camera's Open or Close (its window, as camera_window does). Returns its status (saved, opened,
+        closed); CameraError when refused."""
+        words = node["fields"]["words"]
+        offered = {a["id"] for item in self.lines(node)["items"] if item["id"] == camera_id for a in item["acts"]}
+        if act_id not in offered:
+            raise CameraError(fill(words["not_offered"], act=str(act_id)[:20]))
+        if act_id in ("auto", "screen"):
+            return self.set_pick(AUTO if act_id == "auto" else camera_id)
+        return {"running": "opened"}.get(self.window_act(camera_id, act_id), "closed")
+
+    # Agent tools ----------------------------------------------------------------------------------------------------
+    def listing(self):
+        """cameras_list: each listed camera (id, name, kind, position, here now), its window (None, running or
+        stopped) and whether it is on, the camera pick and the camera screens show now (shown). Never a stream address
+        or device path."""
+        with self.lock:
+            running = set(self.feeds.running())
+            rows, chosen = self.values()
+            cameras = [{"id": r["id"], "name": r["name"], "kind": r["kind"], "position": r["position"],
+                        "here": r["available"], "window": self.window_of(r["id"]), "on": r["id"] in running}
+                       for r in rows]
+            return {"cameras": cameras, "pick": chosen, "shown": self.picked()}
+
+    # The tick and the end ----------------------------------------------------------------------------------------------
+    def start(self):
+        self.thread = threading.Thread(target=self._run, daemon=True, name="cameras")
+        self.thread.start()
+
+    def _run(self):
+        due = 0.0
+        while not self.stopping.is_set():
+            try:
+                self.tick(due)
+            except Exception as e:  # noqa: BLE001 - logged; the next tick tries again.
+                self.emit(f"cameras: tick failed: {type(e).__name__}: {e}"[:400])
+            if self.clock() >= due:
+                due = self.clock() + FIND_S
+            self.stopping.wait(1.0)
+
+    def tick(self, find_due=0.0):
+        """About once a second: find cameras when due; stop cameras no window views; tell listeners when what runs
+        changed (a window's picture says Live or why not)."""
+        self.feeds.tick()
+        if self.clock() >= find_due:
+            self.refresh()
+        running = self.feeds.running()
+        statuses = tuple(self.feeds.status(c) for c in sorted({w["id"] for w in list(self.windows.values())}))
+        if (running, statuses) != self.running_was:
+            self.running_was = (running, statuses)
+            self._tell()
+
+    def _tell(self):
+        for listener in list(self.listeners):
+            listener()
+
+    def close(self):
+        """Synapse is stopping: every camera stops and every stream ends (before the server closes)."""
+        self.stopping.set()
+        self.feeds.close()
+
+
+def _fill(value, name, camera_id):
+    """A camera window's copy of the template with {name} and {camera} filled (as apps._fill_text fills {name})."""
+    if isinstance(value, str):
+        return value.replace("{name}", name).replace("{camera}", camera_id)
+    if isinstance(value, dict):
+        return {k: _fill(v, name, camera_id) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_fill(v, name, camera_id) for v in value]
+    return value
+
+
+CAMERA = {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,72}$"}
+
+
+def capabilities(cameras=None):
+    """camera.pick and camera.window, run by the Cameras panel's lines and a camera window's Start and Stop (the owner's
+    clicks; an agent's camera_window goes through the tool, tools.py)."""
+    from ..capabilities import Capability, CapabilityError
+
+    def here(ctx):
+        return [] if cameras is not None else ["cameras are not run here"]
+
+    def run(work):
+        def go(ctx):
+            try:
+                ctx.report("done", result={"status": work(ctx)})
+            except CameraError as e:
+                raise CapabilityError(str(e)) from None
+        return go
+
+    def camera(ctx):  # The camera named, else the camera of the window the element sits in (its Start and Stop).
+        return ctx.inputs.get("camera") or ctx.element["fields"].get("camera")
+
+    return [Capability("camera.pick", "Sets the camera screens show: auto (a phone's back camera first, then its "
+                       "front, then any other) or a camera here now. Only the Cameras panel sets it.",
+                       {"type": "object", "additionalProperties": False, "required": ["camera"],
+                        "properties": {"camera": CAMERA}},
+                       run(lambda ctx: cameras.set_pick(ctx.inputs["camera"])), prepare=here),
+            Capability("camera.window", "Opens, starts, stops or closes a camera's own window: open and start turn "
+                       "its camera on, stop turns it off and keeps the window, close ends it.",
+                       {"type": "object", "additionalProperties": False, "required": ["act"],
+                        "properties": {"camera": CAMERA, "act": {"enum": ["open", "start", "stop", "close"]}}},
+                       run(lambda ctx: cameras.window_act(camera(ctx), ctx.inputs["act"])), prepare=here)]

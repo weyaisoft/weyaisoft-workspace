@@ -1,0 +1,123 @@
+{
+  "id": "tool.cameras_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "cameras_list",
+  "description": "the owner's cameras (Synapse_Overlay's cameras_list): each one's id, name, kind, position, here (found now), window (null, running or stopped: camera_window) and on (its camera running now); pick: the camera the owner picked for his screens (auto or a camera id; only his Cameras panel sets it) and shown: the camera screens show now. Never a stream address or device path. Checked as describe on the Cameras panel's list.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "cameras_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "cameras": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "position",
+              "here",
+              "window",
+              "on"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "phone",
+                  "tablet",
+                  "tv",
+                  "webcam",
+                  "ps3eye"
+                ]
+              },
+              "position": {
+                "enum": [
+                  "back",
+                  "front",
+                  "usb"
+                ]
+              },
+              "here": {
+                "type": "boolean"
+              },
+              "window": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "running",
+                  "stopped",
+                  null
+                ]
+              },
+              "on": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "pick": {
+          "type": "string"
+        },
+        "shown": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "cameras.list"
+  },
+  "settings": {},
+  "permissions": []
+}

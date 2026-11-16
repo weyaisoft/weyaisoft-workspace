@@ -1,0 +1,18 @@
+{
+  "id": "template.camera_window.view.stop",
+  "parent_id": "template.camera_window.view",
+  "kind": "behaviour",
+  "label": "Stop",
+  "description": "Turns the camera off; the window stays.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.window",
+    "inputs": {
+      "act": "stop"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

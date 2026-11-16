@@ -1,0 +1,1 @@
+import os, sys; os.environ.get("SYNAPSE_VMCAMERA_OFF") or __import__("vmcamera")

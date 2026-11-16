@@ -1,6 +1,6 @@
 # Synapse_HUD framework host on CPython 3.12 (Windows). Exact pins (ARC-0002), carried from Synapse_Overlay's
-# requirements.txt: the framework's needs only, no hardware, voice or camera packages. The first block is what the
-# framework imports; the rest are their dependencies as pip freeze reports them in .venv.
+# requirements.txt: the framework's needs and the cameras', no other hardware or voice packages. The first block is
+# what the framework imports; the rest are their dependencies as pip freeze reports them in .venv.
 pywebview==6.2.1
 pythonnet==3.2.1
 clr_loader==0.3.1
@@ -35,3 +35,12 @@ tomli==2.5.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 yarl==1.25.1
+# Cameras (Synapse_Overlay IMP-0014, its pins): PyAV reads webcams through DirectShow (FFmpeg in-process, no child
+# process) and Pillow makes JPEG; pyusb with libusb-package reads a PS3 Eye on WinUSB and numpy turns its raw frames
+# into colour. libusb-package needs importlib_resources.
+av==19.0.2
+pillow==13.0.0
+numpy==2.5.4
+pyusb==1.3.1
+libusb-package==1.0.30.1
+importlib_resources==7.1.0

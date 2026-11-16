@@ -1,0 +1,20 @@
+{
+  "id": "hud.cameras.list.screen",
+  "parent_id": "hud.cameras.list",
+  "kind": "behaviour",
+  "label": "Screen",
+  "description": "Phones, tablets and TVs show the camera picked from now on.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.pick",
+    "inputs": {
+      "camera": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
