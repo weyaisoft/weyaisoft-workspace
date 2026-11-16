@@ -377,6 +377,37 @@ The race of two accepts of one invitation (`contract.ts:2018`) joins the list of
 
 Three things hold it down: whether the planner uses the indexes, the retry rate under the savepoint rule, and whether pg's timeout and destroy behaviour is as assumed.
 
+## 9. Rulings after the spike (2026-11-16)
+
+The spike ran section 8's eleven checks on Postgres 16.16, 17.12 and 18.7 (pg 8.23.1, Node 26.3.0, in a VM on the Ubuntu server). Its report is `docs/spikes/postgres.md` (main `1fe37ac8`). All eleven hold; five hold with a difference the design did not expect. The author read the report in full and ruled. One ruling changes: the retry limit becomes a time budget instead of a count. Nothing needs measuring before slice 3 is briefed; the two new measurements go into slice 3's done-when.
+
+- **R1. The retry limit is a time budget, and the pool default is 4.** 75%.
+  - **The limit:** an operation starts no new attempt once 10 s have passed since its first attempt began. After that it answers `unavailable`. The backoff stays as the spike ran it: full jitter, up to 2 ms × 2^(n−1), capped at 100 ms.
+  - **Why not a count:** the worst attempt count depends on load and pool size, from 9 in check 1 to 48 in check 6. A time budget means the same thing at every pool size, and it is what a person signing in waits for. Section 5's "twice the worst, never under 10" is withdrawn.
+  - **The conflicts are accepted as inherent.** Postgres takes predicate locks on B-tree index pages, and a lookup for a key that does not exist yet is part of every new sign-in. Isolation and the schema do not change. The lever is how many transactions run at once, which is the pool size.
+  - **Why pool 4:** every deployment starts as a new database, and its first sign-ups arrive in bursts. On a new database pool 4 is the best measured (491 sign-ins a second, at most 12 attempts). On a populated database it gives 81% of pool 20's sign-ins (623 against 769 a second). Refresh at pool 4 is 1,131 a second, 3.7 times SQLite's 303 on the same VM. The guide says to raise the pool once the tables have filled.
+  - **The further measurement is in slice 3's done-when:** slice 3's builder runs check 6's new-database sign-in load (64 in flight, sequential provider ids) at pools 4 and 20, in the VM, on the real adapter. It holds when no operation answers `unavailable` and the slowest sign-in, whose time is recorded, finishes under 5 s, half the budget.
+- **R2. F3 stands as ruled.** 90%. No contract race surfaced as `23505`; all came back as `40001`. Slice 3 gets the directed blind-insert race as a test in `packages/postgres/test`: it is the only case that reaches the savepoint path.
+- **R3. Check 3's pass condition is reworded.** 90%. With `enable_sort`, `enable_seqscan` and `enable_bitmapscan` off, the plan walks the index with no sort. The planner choosing a sort for small result sets, or for whole-table reads with no limit, is a cost choice, not a fault in the index form. Slice 3's test: every query shape the builder emits, run with those settings off, uses its index. `IS NOT DISTINCT FROM` stays banned.
+- **R4. F4 gains three things, and no retry on a fresh connection.** 75%.
+  - **No retry:** the dead connection is noticed only when the 15 s query timeout runs out, so a retry would still cost 15 s. The case comes from an outage (a failover or a partition), where one `unavailable` is acceptable.
+  - **Keep-alive:** `keepAliveInitialDelayMillis` is 10 s on every connection. It matters most for the long-lived `LISTEN` connection; the 10 s renewal stays its fallback.
+  - **`idle_in_transaction_session_timeout` drops from 60 s to 10 s.** A dead backend's locks then clear inside the 15 s query timeout of a write waiting on them. The guide says hooks must finish well inside 10 s, because an operation is open while they run.
+  - **Unchanged:** query timeout 15 s, connect timeout 5 s.
+  - **Slice 3's VM case:** black-hole the connection of an operation holding a row lock, then start a second write to the same row. The second write commits within 15 s.
+- **R5. Commit listeners run outside the nested-call mark.** 95%. On Postgres, as on SQLite, they run after `COMMIT` under `inside.exit`. A requirement on the adapter, with a slice 3 test: a job scheduled by an operation wakes the in-process runner and is not refused.
+- **R6. The int8 parser and the lock key.** 95%. The `int8` parser is installed per pool, never on pg's global types, so an app's own pg use is untouched. The lock key is computed and used inside SQL and never selected back to the client.
+- **R7. The password lives only in `EVO_AUTH_DATABASE_URL`, percent-encoded.** 90%. The guide says not to rely on `.pgpass` (pg 8.23.1 marks it deprecated and pg 9 removes it) or on `PGPASSWORD`, which pg would otherwise fill in silently (F9). Connections without a password, such as peer or certificate authentication, stay possible through the URL.
+- **R8. Postgres 16 stays supported.** 85%. On 16 only creating the schema and truncating are slow, about 0.8 s each; operations cost the same as on 17 and 18. For an operator that is one slow first start or migration. `test:postgres` runs the full 212-case contract on 16 with truncation, as on 17 and 18, and takes longer there. The cause is logged as not established and is not chased.
+- **R9. Nothing is added to F7.** 90%. The refusal prevents both harms whatever the hook does, so the untried case (a hook writing a row the operation already wrote) cannot occur while the refusal is on. Check 11's two hooks, one reading and one writing, become slice 3's tests.
+- **R10. Slice 1 stands as section 8 has it.** 95%. With `jobs.list()` asynchronous, the Postgres harness reads the jobs table directly instead of keeping a copy, and it runs the serial-order case in its concurrent form instead of leaving it out.
+
+**Slices and order:** all four stand, in section 8's order. Slice 3's done-when gains: the check 6 rerun (R1), the blind-insert race (R2), the forced-planner index test (R3), the black hole with a second writer (R4), the commit-wake test (R5), and the two nested-call hooks (R9).
+
+**Confidence: 80%** (the author's; section 8 gave 70%). What holds it down: the new-database sign-in load under the 10 s budget and pool 4, which only slice 3's rerun proves; and slice 2's size, which the spike did not touch.
+
+Nothing is briefed from these rulings while the owner's hold on new work is in force (16 November 2026); review 23 is not yet in the planning records.
+
 ## Sources
 
 - PostgreSQL 18.7, 17.12, 16.16, 15.20, 14.25 and 19 RC 2 released: https://www.postgresql.org/about/news/postgresql-187-1712-1616-1520-1425-and-19-rc-2-released-3442/
