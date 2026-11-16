@@ -1931,7 +1931,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
     def test_hide_everything_leaves_notifications_reading_show_everything_and_stores_nothing(self):
         """fix/hide-and-fields item 1: Hide toggled only Control and Programs and its label never changed. As
         Synapse_Overlay's host._hide (toggle_all with bell_stays, from the bell dock's key): every dock hides but
-        Notifications, a dock the owner adds later too, and the key reads Show everything with the show icon (its own
+        Notifications, a dock the owner adds later too, and the key reads Show everything with the struck eye (its own
         records); pressed again everything shows. Nothing is stored, so a restart shows everything (STATE is live)."""
         from types import SimpleNamespace
 
@@ -1961,9 +1961,10 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual(host.wanted(), ["hud.notifications"], logged)
         state = model["view"]["states"][hide]
         self.assertEqual((state, model["nodes"][hide]["fields"]["states"][state]),
-                         ("on", {"label": "Show everything", "icon": "icon.show", "look": "normal",
+                         ("on", {"label": "Show everything", "icon": "icon.hide", "look": "normal",
                                 "tooltip": "Shows every dock again."}))
-        self.assertIn("icon.show", model["assets"])  # Drawn, not its first letter.
+        # the owner, 16 November 2026: the struck eye while everything is hidden, the open eye while it all shows.
+        self.assertIn("icon.hide", model["assets"])  # Drawn, not its first letter.
         self.assertEqual(model["problems"], [])
         # the owner's ask (fix/hide-collapse-icons): the voice key and the bell go too; only the Hide key stays, as the
         # hide behaviour's keep says (data), and the dock is drawn with that one key so it fits to it.
@@ -1974,6 +1975,8 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         model = press(110.0)
         self.assertEqual(sorted(host.wanted()), sorted(everything), logged)
         self.assertEqual(model["view"]["states"][hide], "off")
+        self.assertEqual(model["nodes"][hide]["fields"]["states"]["off"]["icon"], "icon.show")
+        self.assertIn("icon.show", model["assets"])
         self.assertEqual(model["nodes"]["hud.notifications"]["children"],
                          [hide, "hud.notifications.voice", "hud.notifications.bell"])  # Every key back.
         self.assertNotIn("omit", model["view"])
