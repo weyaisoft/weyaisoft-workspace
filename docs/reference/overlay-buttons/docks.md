@@ -151,7 +151,7 @@ docks file refused at start  -> Settings shows "Docks file not valid; using the 
 - the owner, 2026-11-14 (code comment `control.py:166`): the bell's dock "its x closes it, its line here opens it".
 - Where sources differ: `control.py:15` and REQ-0047 name two new-dock lines (Empty, Most used); the code has three,
   with "Scripts dock" (`control.py:71-72`), and the Notifications dock line first. The code is the truth.
-- Overlay build thread: had not answered the pseudocode request when read (up to item 29216).
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees with the above (Make, Open/Close, the Notifications dock line, dock_new asks first, no tool opens or closes a dock). Its extra points, checked against the code and folded in: a failed key keeps its failed state across redraws (`synapse_overlay/host/panel.html:4105-4108`); Gaming and Quiet give these panels `hide_after_s: 10` (`synapse_overlay/layouts/gaming.json:15-19`); with overlay-on off only the settings-cog, settings-panel and settings-window slots stay shown, so the menus stay (`synapse_overlay/hub.py:172-174`, `synapse_overlay/layout.py:29`).
 
 ## 4. What the HUD does not have yet
 

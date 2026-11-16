@@ -19,7 +19,8 @@ KEY edit ON control dock:
     (the service refuses control "edit" on the control dock with "edit is done by the host itself")
     -> toggle_edit()
   hotkey "edit" (default Ctrl+Alt+Enter, registered by the host with no-repeat) -> toggle_edit()
-  a dock's ⋯ "Move and resize" entry (plain panels only) and an empty dock's + also post "edit" -> toggle_edit()
+  a panel's ⋯ "Move and resize" entry (plain panels only), the launcher's "Edit overlays" and an empty dock's +
+  also post "edit" -> toggle_edit()
   hover: tooltip. right-click: nothing.
 ```
 
@@ -99,7 +100,7 @@ a frame that cannot be kept: logged by the service ("frame not kept"); the part 
 - the owner, 2026-11-12 12:41: "what if we gave docks a toolbar like panels have but we can just show or hide it? ...
   have it so the "edit move and resizr icon ahows the toolbar on all docks."
 - the owner, 2026-11-12 14:28: "why are the toolbars using a fucking different fucking border to the rest of the dock".
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: the launcher's "Edit overlays" entry is another way in (`synapse_overlay/host/panel.html:3153`). Its claim that the control dock's saved frame keeps its place but not its size was not checked and is left out.
 
 ## 4. What the HUD does not have yet
 

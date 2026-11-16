@@ -118,7 +118,7 @@ runtime/frames/<layout id>.json   that layout's frames
 - the owner, 2026-11-12 22:21: "Save as new layout Save as new layout just thought you would say that twice ... and tyhe
   absoluter fucking slop under Auto-switch layouts." (so: no sentence under Save, no help under the switch,
   `control.py:194`, `control.py:201`).
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees (Use, Save, Auto-switch, own-layout themes, no agent tool). Its wording of the refusal for an id that is no longer an option was not checked and is left out.
 
 ## 4. What the HUD does not have yet
 

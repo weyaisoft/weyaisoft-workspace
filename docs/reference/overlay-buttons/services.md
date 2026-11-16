@@ -77,8 +77,9 @@ at service start every enabled service not already answering is started; at a cl
 
 ```
 services_list (scope scene): each service's state, reason, enabled, and what can be asked of it now
-service_request(name, act enable|disable|restart, or the row's restart/unload tool): an ask; on Approve the same calls
-  as the owner's controls. Already so -> "unchanged"
+service_request(name, act enable|disable|restart, or the row's restart/unload tool): always an ask, Enable included
+  (the owner's own Enable acts at once); on Approve the same calls as the owner's controls. Already so -> "unchanged"
+an ask not answered in 600 s ends cancelled; Deny or the ask window closing: nothing happens
 ```
 
 ### Stored
@@ -105,7 +106,7 @@ process handles and states: memory only
   useless by your analogy".
 - Where sources differ: REQ-0047 says "Services (start, stop, restart, with state)"; the code offers Enable, Disable and
   Restart, Disable and Restart asked first. The code is the truth.
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: an agent's service_request asks first for Enable too (`synapse_overlay/services_run.py:288-290`), unlike the owner's Enable, which acts at once; the ask times out after 600 s (`synapse_overlay/approvals.py:52`). It notes the Deny and expiry path was not traced on its side either.
 
 ## 4. What the HUD does not have yet
 

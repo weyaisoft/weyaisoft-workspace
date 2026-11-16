@@ -26,6 +26,7 @@ left click -> service (key attention-bell, control "voice", values must be {}):
   reply "voice on" | "voice muted"
   the setting change draws the Notifications dock again with the other look
 
+while muted: new entries to be read are marked skipped, not queued; what was dropped is not replayed on unmute
 nothing else changes: chimes, the bell's ring, the screens' text
 ```
 
@@ -59,7 +60,7 @@ voice-on: settings registry, boolean, default true ("Speak": "Off: nothing is re
   would suddenly change that behaviour."
 - Overlay build thread item 29030 (2026-11-14): "The key shows muted after the voice was turned off from outside the
   bar" - agrees with the code: the key follows the voice-on setting, however it was set.
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: while muted, new entries are marked skipped, not queued (`synapse_overlay/voice/speech.py:225-227`); dropped speech is not replayed on unmute. The owner's words it quoted were checked in the transcript (2026-11-14 16:14): "Add the sound/mute icon next to the hide all show all icon. the sound icon must mute and unmute the voice only channel."
 
 ## 4. What the HUD does not have yet
 

@@ -74,7 +74,7 @@ no tool sets full_screen
   to be full screen should have a fullscreen togggle in it screens settings".
 - the owner, 2026-11-12 19:22: "in the settings cog theres some loose text under screens wtf is that doing there?" (the
   screens note is drawn inside its group: `cog.py:228-231`).
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees (one card per screen, no Full screen on a TV, screen_show_request covers the show switches only).
 
 ## 4. What the HUD does not have yet
 

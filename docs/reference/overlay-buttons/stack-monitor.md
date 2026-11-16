@@ -61,7 +61,7 @@ monitor_get (scope scene): the figures and each service's health, and whether th
   cotrol dock". (The monitor's own handle was removed: `host.py:1247-1248`.)
 - Where sources differ: REQ-0047's button list does not include Stack monitor; dock_keys.json and cog.py do. The code
   is the truth.
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees. It notes the monitor_panel tool's text "as its handle does" (`synapse_overlay/service.py:685`) is stale: the handle is gone, the key is the way in. Checked.
 
 ## 4. What the HUD does not have yet
 

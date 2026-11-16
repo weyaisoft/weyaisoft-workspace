@@ -127,6 +127,7 @@ items: runtime overlay.db attention_items (seen kept, so it outlasts a restart);
 - Overlay build thread items 29109-29179 (2026-11-14): a closed dock comes back while something needs him; the
   launcher's Attention works with it closed; the first item after a restart with it closed chimes. All three match the
   code above.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees (tooltip, badge, ring and chime rules, launcher with the dock closed, agents-call refusals).
 
 ## 4. What the HUD does not have yet
 

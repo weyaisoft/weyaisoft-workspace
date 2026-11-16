@@ -80,7 +80,7 @@ hotkeys setting: "themes" default "Ctrl+Alt+T"
   stupid shit ... it leaves a gap where the tick was surely just togles that can toggle a theme on or off would be best
   and only one toggle can show on at a time obviously but also check the fonts and sizes ... do not change font size".
   (The skin never sets the text size: `style.py:279-281`.)
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees (one switch per skin, off on the active one does nothing, Ctrl+Alt+T shows everything first, skin_set acts at once). It adds that the owner also said on 2026-11-12: "High contrast is fine but do not change font size that should be a setting in the settings cog not in a theme option".
 
 ## 4. What the HUD does not have yet
 

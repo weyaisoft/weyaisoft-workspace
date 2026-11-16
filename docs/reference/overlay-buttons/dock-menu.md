@@ -39,7 +39,10 @@ each entry shows only when offered now:
   Opacity, Clicks pass through: always
   Reset: when the dock is not locked
 actions sit as icons on one line, named by tooltips; the slider and the switch are labelled lines
-the dock's note (e.g. "Loading your most used apps…", errors) shows under the Dock section until his next click there
+the dock's note (e.g. "Loading your most used apps…", errors) shows under the Dock section until his next click there,
+  and only while the ⋯ menu is open
+a refused dock-tools click (control "dock") is NOT shown to the owner: the service sets a failed state on button "dock",
+  the page has no such button, the host only logs "no button dock in this panel" (an overlay flaw; do not copy)
 ```
 
 ### Add an app
@@ -73,7 +76,7 @@ shutting the menu by any means also closes the picker
 ```
 entry "Rename" (icon rename): click -> the entry becomes a text field on its own line (max 40, placeholder "No label",
   current label in it, focused); the menu moves back into the dock's own window while the field shows
-Enter or leaving the field: if the trimmed text differs from the label -> op rename {label}
+Enter, Tab or leaving the field (Escape puts the old text back): if the trimmed text differs from the label -> op rename {label}
   service: label must be text of at most 200, cleaned (control characters removed, trimmed, cut to 40); "" removes it
   stored; the dock's name everywhere becomes the label (toolbar title, ⋯ tooltip, Docks menu); empty -> "Programs n"
 ```
@@ -191,7 +194,7 @@ picker, notes, Remove's first click: memory only (page and service)
   or hidden by Edit).
 - Where sources differ: REQ-0052 says "Every menu opens inside its part"; since TASK-0068 (2026-11-13) the code shows
   every ⋯ menu in the host's menu window, except one showing a text field. The code is the truth.
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: a refusal on the dock's own controls (control id "dock") never reaches the owner: the service tries to show it on a button called "dock", the page has none, and the host only logs "no button dock in this panel" (`synapse_overlay/client.py:442-446`, `synapse_overlay/host/panel.html:4149`, `synapse_overlay/host/host.py:1007-1008`); do not copy this. The dock's notes (progress, errors, the Restart timeout) show only while its ⋯ menu is open (`panel.html:3439-3441`). Rename also commits on Tab, and Escape undoes (`panel.html:1782-1785`). The picker lists at most 400 apps and leaves out console programs (`synapse_overlay/apps.py:41`, `apps.py:46`). Remove this dock leaves its frames and docks_open entries behind (`docks.py:666-678` touches neither).
 
 ## 4. What the HUD does not have yet
 

@@ -68,6 +68,15 @@ HIDDEN, KEEP_ABOVE, BELL_STAYS: host memory only. A new host (service restart) s
 hotkey: the hotkeys setting, "hide" default "Ctrl+Alt+Backspace"
 ```
 
+### Failure cases
+
+```
+the hotkey is held by another program: the host keeps the old key, sends "hotkeys taken by another app: …" once and
+  tries again every 5 s; Settings' Hotkeys group says "Another program holds <keys>, so <action> is still on <old>.
+  Close that program or pick another key."
+a service restart: everything shows again (overlay issue #87)
+```
+
 ## 3. Sources
 
 - Key: `synapse_overlay/dock_keys.json:17`; drawn `synapse_overlay/attention.py:794-807`; tooltip
@@ -90,6 +99,7 @@ hotkey: the hotkeys setting, "hide" default "Ctrl+Alt+Backspace"
   hides the dock too: `host.py:1507-1509`, `host.py:720`).
 - Overlay build thread, 2026-11-15 23:58-23:59 (items 29211, 29216): a service restart undoes Hide everything; the
   thread put it back with the overlay's hide tool after restarting. Agrees with the code (memory only).
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees, including the three different hides (key keeps the dock, hotkey hides it, an agent keeps the dock and asks). Added from it, checked: a hotkey another program holds is also said under Settings' Hotkeys group: "Another program holds <keys>, so <action> is still on <old>. Close that program or pick another key." (`synapse_overlay/hotkeys.py:113-124`); the overlay_hide tool's text says "the control dock stays as the handle" (`synapse_overlay/service.py:654-655`), which is stale: the Notifications dock stays. The thread logged overlay issue #87: a restart forgets Hide everything.
 
 ## 4. What the HUD does not have yet
 

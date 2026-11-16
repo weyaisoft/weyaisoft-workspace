@@ -61,7 +61,11 @@ the owner's own docks (parts keyed `programs-dock-<id>`):
 - the owner's own words: the overlay's session transcripts under
   `C:\Users\owner\.claude\projects\D--Projects-Synapse-Overlay\` (user messages, times as logged, GMT) and the quotes the
   code carries in its comments with their dates.
-- The overlay's build thread (Fleet Scout Advisory): read up to item 29216. It had not yet answered the request for
-  per-button pseudocode, so nothing from it is folded in; see each file's last section.
+- The overlay's build thread (Fleet Scout Advisory): its per-button write-up (item 29239, 2026-11-16 00:15) was read
+  in full and each of its extra points checked against the code before being folded in; each file's sources say what
+  it added and where it differs. It differs from the code in two places, both in program-slot.md (the open key's
+  tooltip, and what an agent's dock_slot_start does for a program the owner opened himself); the code is taken as right.
+  It also flagged overlay text that is out of date (the overlay_hide and monitor_panel tool descriptions, the hotkeys
+  schema's "Settings and themes" title) and logged overlay issue #87 (a restart forgets Hide everything).
 - `docs/reference/synapse-overlay.md` and `synapse-overlay-features.md` in this repo were not used as a source; every
   claim here comes from the overlay's code or records.

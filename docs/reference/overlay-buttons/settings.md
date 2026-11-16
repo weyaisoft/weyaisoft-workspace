@@ -59,6 +59,8 @@ a change in the window (op set | secret | clear | add | edit | remove | reset | 
   a change to a look/UI setting draws every part again; any other redraws the cog, Settings and open menus
 the window's ×: OPEN = false; shut until the cog opens it again; one the host lost: the same
 OPEN is memory only: shut after a service restart
+the page cannot draw it: the host reports "the page could not draw the panel", the service treats it as lost; the owner
+  sees no panel and no message
 ```
 
 ### Agents
@@ -95,7 +97,7 @@ OPEN, the opened summary row, the group drawn open: memory only
   do the things that we need it to do".
 - the owner, 2026-11-09 14:14: "The overlay should have a global settings cog icon ... which opens the global settings
   menu where settings are categorised smartly in collapse epands."
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees. Added from it, checked: if the page cannot draw a part, the host sends "the page could not draw the panel" and the service treats the part as lost, so the owner sees no panel and no message (`synapse_overlay/host/host.py:504-507`, `synapse_overlay/client.py:394-399`); the hotkeys schema still titles the themes key "Settings and themes" (`schemas/overlay-settings.v1.schema.json:221`), which is stale: Ctrl+Alt+T opens Theme, not Settings.
 
 ## 4. What the HUD does not have yet
 

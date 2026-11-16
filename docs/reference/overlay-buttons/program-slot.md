@@ -149,7 +149,9 @@ op restart:
 ### Agents
 
 ```
-dock_slot_start(dock, slot) (scopes control and programs): start a slot as a click does; no ask (nothing stored)
+dock_slot_start(dock, slot) (scopes control and programs): no ask (nothing stored); NOT the same as a click:
+  it goes straight to start, refused "already running" only while the overlay itself runs the program; a program
+  the owner opened himself is started a second time, never brought to the front
 docks_list: each slot's name, kind (app | program) and whether it runs
 no tool closes, restarts, moves or removes a slot
 ```
@@ -195,7 +197,7 @@ an event "program" per start/fail/end to the overlay's own principal (store even
 - the owner, 2026-11-12 (code comment `foreground.py:121`): "why is chrome lit up its not even fucking open".
 - Where sources differ: REQ-0048 says "out of edit mode a right-click does nothing"; the code opens the run menu out of
   edit mode (`panel.html:1307-1314`, the owner 2026-11-12). The code is the truth.
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): mostly agrees. Where it differs from the code: (1) it gives the open tooltip as "<name>: Open: Running"; the code sets "<name>: open" (`synapse_overlay/host/panel.html:4166`). (2) It says dock_slot_start answers "already running" for an open program; the code refuses only while the overlay itself is running the program (`synapse_overlay/docks.py:636-647`, `docks.py:872-874`), so for a program the owner opened himself an agent's start launches a second copy. The code is the truth in both.
 
 ## 4. What the HUD does not have yet
 

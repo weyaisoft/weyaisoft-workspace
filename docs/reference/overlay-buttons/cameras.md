@@ -95,7 +95,7 @@ windows      memory only
   be better".
 - Where sources differ: REQ-0047 says "Cameras (start and stop each)"; the menu offers show on screens and open/close
   the window (start/stop are in the camera window itself). The code is the truth.
-- Overlay build thread: had not answered the pseudocode request when read.
+- Overlay build thread (item 29239, 2026-11-16 00:15): agrees (Automatic, show on screens, open/close window, Not connected card, camera_window asks for open and start).
 
 ## 4. What the HUD does not have yet
 
