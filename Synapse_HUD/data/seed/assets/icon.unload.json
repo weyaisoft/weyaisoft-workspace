@@ -1,0 +1,18 @@
+{
+  "id": "icon.unload",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Unload",
+  "description": "Unload icon: Synapse_Overlay's 'unload' line drawing (host/panel.html ICONS).",
+  "order": 74,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 14l7-8 7 8z M5 19h14'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

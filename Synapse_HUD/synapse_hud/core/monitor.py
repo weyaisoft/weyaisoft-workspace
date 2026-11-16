@@ -191,6 +191,10 @@ class Page:
             tone = _tone(spec, item)
             if tone:
                 row["tone"] = tone
+            acts = [{k: a[k] for k in ("id", "label", "icon") if k in a} for a in spec.get("acts", [])
+                    if item.get(a["when"]) is True and isinstance(item.get("id"), str)]
+            if acts:  # The item's own controls (Synapse_Overlay monitor.py _services_card), said with its id.
+                row["acts"], row["key"] = acts, item["id"]
             rows.append(row)
         if not rows:
             return [{"text": empty, "tone": "hint"}] if empty else []

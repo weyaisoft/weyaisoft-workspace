@@ -31,5 +31,11 @@
       "mode": "fit"
     }
   },
-  "permissions": []
+  "permissions": [
+    {
+      "who": "owner",
+      "what": "capability:service.tool",
+      "answer": "ask"
+    }
+  ]
 }

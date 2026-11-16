@@ -28,16 +28,34 @@ runs.
 At start-up (start_enabled) every enabled service not already answering is started (the answer checks run together);
 at a clean stop (close) each service Synapse started is stopped. Process handles and states live in memory only.
 Every word the panel shows, and the ask's, is a field of the service list record (kind service_list).
+
+The rest of Synapse_Overlay's services_run (docs/reference/overlay-buttons/services.md, Agents and Status):
+- Settings' Services rows (core/settings.py, a records list) show each run service's status line (row_status) and are
+  checked by row_check: a service Synapse holds a process for is not renamed or removed, and a program to run must
+  be one that can start.
+- status(): a service's own status (host-status.v2, Synapse_Overlay's overlay-status.v2) from its status tool (called
+  through tool.run's Services with its owner's rights, no inputs) or a GET on its status path at its manual URL's
+  loopback host and port, with its token as a bearer when it has one; statuses() reads them together, one check in
+  flight per service, each waited for up to a limit. A reply that fails the schema is unknown with the rule it broke.
+- service.tool: the stack monitor's Restart and Unload, its owner's own restart or unload tool called with no inputs,
+  asked first by the monitor's rules; ends no process.
+- listing() and request(): services_list and service_request for agents, every act an ask, Enable included; on the
+  grant the same calls as the owner's (apply).
 """
 from __future__ import annotations
 
+import http.client
+import json
 import os
 import socket
 import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from urllib.parse import urlsplit
+
+from jsonschema import Draft202012Validator
 
 from .capabilities import NODE_ID, Capability, CapabilityError
 from .programs import end_tree, members  # noqa: F401 - members: the walk end_tree uses, shared with programs.py
@@ -45,9 +63,66 @@ from .store import StaleRevision
 from .tree import Tree
 
 ACTS = ("enable", "disable", "restart")
+TOOL_ACTS = ("restart", "unload")  # Input pattern: the record fields <act>_tool a call may name (restart_tool, unload_tool).
 RUN_FIELDS = ("name", "run_exe", "run_args", "run_cwd", "stop_tool")  # What an ask names; Approve covers them.
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service"], "properties": {"service": NODE_ID}}
+TOOL_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service", "act"],
+               "properties": {"service": NODE_ID, "act": {"enum": list(TOOL_ACTS)}}}
 WATCH_S = 0.25
+STATUS_BODY_MAX = 1 << 20  # Security cap: a status reply past 1 MiB is refused unread (as the linked hosts' BODY_MAX).
+STATUS = Draft202012Validator(json.loads((Path(__file__).resolve().parents[2] / "data" / "schemas" /
+                                          "host-status.v2.schema.json").read_text(encoding="utf-8")))
+
+
+def get_status(url, token, timeout, w):
+    """(JSON, None) or (None, why) from a GET on a loopback URL with its token as a bearer; no redirect is followed and
+    nothing the reply says is quoted in why, which is worded by the service list's words w."""
+    from .services import loopback
+    if not loopback(url):
+        return None, w["status_not_local"]
+    parts = urlsplit(url)
+    conn = (http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection)(
+        parts.hostname, parts.port, timeout=timeout)
+    try:
+        conn.request("GET", (parts.path or "/") + (f"?{parts.query}" if parts.query else ""),
+                     headers={"Authorization": f"Bearer {token}"} if token else {})
+        reply = conn.getresponse()
+        body = reply.read(STATUS_BODY_MAX + 1)
+    except (OSError, http.client.HTTPException) as e:
+        return None, fill(w["status_silent"], kind=type(e).__name__)
+    finally:
+        conn.close()
+    if reply.status != 200:
+        return None, fill(w["status_http"], status=int(reply.status))
+    if len(body) > STATUS_BODY_MAX:
+        return None, w["status_big"]
+    try:
+        return json.loads(body.decode("utf-8")), None
+    except (UnicodeDecodeError, ValueError):
+        return None, w["status_not_json"]
+
+
+def status_problem(reply, w):
+    """None when reply fits host-status.v2, else the first rule it breaks, by where and which rule (not its text)."""
+    errors = sorted(STATUS.iter_errors(reply), key=lambda e: list(map(str, e.absolute_path)))
+    if not errors:
+        return None
+    where = "/".join(map(str, errors[0].absolute_path)) or w["status_whole"]
+    return fill(w["status_unfit"], where=where, rule=errors[0].validator)
+
+
+def status_text(status, f):
+    """A status's words after its state: version, up <duration>, detail (Synapse_Overlay monitor.py _status_text), in
+    the service list's fields f."""
+    from .readers import duration, one_line
+    w, words = f["words"], []
+    if status.get("version"):
+        words.append(status["version"])
+    if status.get("uptime_s") is not None:
+        words.append(fill(w["mon_up"], duration=duration(status["uptime_s"])))
+    if status.get("detail"):
+        words.append(one_line(status["detail"], f["reason_max"]))
+    return w["mon_join"].join(words)
 
 
 def answers(url, timeout):
@@ -91,6 +166,10 @@ class Runner:
         self.listeners = []  # Called with no arguments when a state changes (the window host redraws).
         self.stopped = threading.Event()
         self.threads = []
+        self.checking = {}  # record id -> its status check's thread, at most one in flight each
+        self.loaded = {}  # record id -> what its last status said it has loaded ([{gpu, model}])
+        self.requested = {}  # record id -> how its owner's restart or unload tool call went (services_list)
+        self.said = (0.0, None)  # (when, words) of the last restart or unload tool call's outcome (the monitor's)
 
     # Records and states.
 
@@ -141,28 +220,273 @@ class Runner:
         """The list's lines as the page draws them: {id, label, state, status, acts: [{id, label, icon}]}, worded by
         the service list record's fields."""
         f = service_list["fields"]
-        w, out = f["words"], []
+        out = []
         for rec in self.records():
             r = rec["fields"]
             if not r.get("run_exe"):
                 out.append({"id": rec["id"], "label": r["name"], "state": "not_run", "status": f["not_run"],
                             "acts": []})
                 continue
-            h = self.health(rec["id"])
-            state, reason = h["state"], h["reason"]
-            enabled = r.get("enabled") is True
-            text = (w["enabled"] if enabled else w["disabled"]) + ", " + w[h["shown"]]
-            if h["pid"] is not None:
-                text += fill(w["pid"], pid=h["pid"])
-            if reason:
-                text += fill(w["reason"], reason=reason)
-            elif state == "elsewhere" and enabled and not r.get("stop_tool") and h["shown"] == state:
-                text += w["no_stop_tool"]
+            state, text = self.status_line(rec, f)
             offered = self.offered(rec)
-            out.append({"id": rec["id"], "label": r["name"], "state": state, "status": clip(text, f["status_max"]),
+            out.append({"id": rec["id"], "label": r["name"], "state": state, "status": text,
                         "acts": [{k: a[k] for k in ("id", "label", "icon") if k in a}
                                  for a in f["acts"] if a["id"] in offered]})
         return out
+
+    def status_line(self, rec, f):
+        """(state, the line's status words) of a service Synapse runs, worded by the service list's fields f."""
+        w, r = f["words"], rec["fields"]
+        h = self.health(rec["id"])
+        state, reason = h["state"], h["reason"]
+        enabled = r.get("enabled") is True
+        text = (w["enabled"] if enabled else w["disabled"]) + ", " + w[h["shown"]]
+        if h["pid"] is not None:
+            text += fill(w["pid"], pid=h["pid"])
+        if reason:
+            text += fill(w["reason"], reason=reason)
+        elif state == "elsewhere" and enabled and not r.get("stop_tool") and h["shown"] == state:
+            text += w["no_stop_tool"]
+        return state, clip(text, f["status_max"])
+
+    def service_list(self):
+        """The service list record whose words the runner speaks in (the Services panel's), or None."""
+        return next(iter(sorted(self.store.nodes("service_list"), key=lambda n: (n["order"], n["id"]))), None)
+
+    def named(self, name):
+        return next((r for r in self.records() if r["fields"].get("name") == name), None)
+
+    # Settings' Services rows (core/settings.py records list; Synapse_Overlay services_run.row_view, _row_check).
+
+    def row_status(self, row):
+        """A Services row's status line (Settings shows the status only; the controls are the Services panel's), or
+        None for a service Synapse does not run."""
+        rec, node = self.named(row.get("name")), self.service_list()
+        if rec is None or node is None or not rec["fields"].get("run_exe"):
+            return None
+        state, text = self.status_line(rec, node["fields"])
+        return {"status": {"state": state, "text": text}}
+
+    def row_check(self, old, new):
+        """Why a Services row may not be written: renaming or removing one Synapse holds a process for, or a program
+        that cannot start (Synapse_Overlay services_run._row_check); else None."""
+        from .programs import problem
+        w = self.service_list()["fields"]["words"]
+        with self.lock:
+            busy = old is not None and old["id"] in self.held
+        if busy and (new is None or new.get("name") != old["fields"].get("name")):
+            return fill(w["busy"], name=old["fields"].get("name"))
+        if new is not None and new.get("run_exe"):
+            exe = new["run_exe"]
+            why = problem({"program": exe, "args": list(new.get("run_args") or []),
+                           "folder": new.get("run_cwd") or os.path.dirname(exe)})
+            if why:
+                return why.replace("inputs.program", w["its_program"]).replace("inputs.folder", w["its_folder"])
+        return None
+
+    # A service's own status (Synapse_Overlay monitor/sources.service_status, monitor.py _services).
+
+    def status(self, rec):
+        """(status, None), (None, why) or (None, None) for a service naming no status source: from its status tool
+        (Services.call with its owner's rights, no inputs), else a GET on its status path with its token."""
+        from .services import _scrub
+        f, sl = rec["fields"], self.service_list()["fields"]
+        w, most = sl["words"], sl["reason_max"]
+        token = None
+        try:
+            if f.get("status_tool"):
+                if self.services is None:
+                    raise CapabilityError(w["no_connection"])
+                reply = self.services.call(f["name"], f["status_tool"], {}, owner=rec["owner"])
+                if isinstance(reply, str):
+                    try:
+                        reply = json.loads(reply)
+                    except ValueError:
+                        return None, w["status_tool_not_json"]
+            elif f.get("status_path"):
+                parts = urlsplit(f["manual_url"])
+                host = f"[{parts.hostname}]" if ":" in (parts.hostname or "") else parts.hostname
+                url = (f"{parts.scheme}://{host}:{parts.port or (443 if parts.scheme == 'https' else 80)}"
+                       f"{f['status_path']}")
+                if self.services is not None:
+                    token = self.services.setup(f["name"], rec["owner"])[2]
+                reply, why = get_status(url, token, self.waits(rec["id"])["status_s"], w)
+                if why:
+                    return None, why
+            else:
+                return None, None
+        except CapabilityError as e:
+            return None, (fill(w["status_tool_failed"], reason=clip(str(e), most)) if f.get("status_tool") else
+                          clip(str(e), most))
+        except Exception as e:  # noqa: BLE001 - any failure is the row's reason, never raised.
+            return None, fill(w["status_unread"], kind=type(e).__name__)
+        reply = _scrub(reply, token)
+        why = status_problem(reply, w)
+        return (None, why) if why else (reply, None)
+
+    def statuses(self):
+        """{record id: (status, why)} for every service naming a status source, read together, one check in flight
+        per service, each waited for up to its service_run.status_wait_s (status_late)."""
+        w = self.service_list()["fields"]["words"]
+        started, out, waits = {}, {}, {}
+        for rec in self.records():
+            f = rec["fields"]
+            if not (f.get("status_tool") or f.get("status_path")):
+                continue
+            rid = rec["id"]
+            waits[rid] = self.waits(rid)["status_wait_s"]
+            with self.lock:
+                busy = rid in self.checking and self.checking[rid].is_alive()
+            if busy:
+                out[rid] = (None, fill(w["status_late"], wait=f"{waits[rid]:g}"))
+                continue
+            box = {}
+
+            def check(rec=rec, box=box):
+                box["result"] = self.status(rec)
+            thread = threading.Thread(target=check, daemon=True, name=f"service-status-{rid}")
+            with self.lock:
+                self.checking[rid] = thread
+            started[rid] = (thread, box)
+            thread.start()
+        begun = time.monotonic()
+        for rid, (thread, box) in started.items():
+            thread.join(max(0.0, begun + waits[rid] - time.monotonic()))
+            out[rid] = box.get("result") or (None, fill(w["status_late"], wait=f"{waits[rid]:g}"))
+            status = out[rid][0]
+            with self.lock:
+                self.loaded[rid] = list((status or {}).get("loaded") or [])
+        return out
+
+    # The owner's own restart and unload tools (the stack monitor's, and agents' service_request).
+
+    def tool_problems(self, inputs, element=None):
+        w = (self.service_list() or {"fields": {"words": {}}})["fields"]["words"]
+        rec = self.record(inputs.get("service"))
+        if rec is None:
+            return [fill(w["no_service"], id=str(inputs.get("service")))]
+        if not rec["fields"].get(f"{inputs.get('act')}_tool"):
+            return [fill(w["no_tool"], name=rec["fields"]["name"], act=inputs.get("act"))]
+        return []
+
+    def tool_asks(self, inputs, element=None):
+        """The ask's words for an owner's restart or unload tool (Synapse_Overlay monitor.py _ask)."""
+        rec = self.record(inputs.get("service"))
+        node = self.service_list()
+        if rec is None or node is None:
+            return None
+        sl, f, act = node["fields"], rec["fields"], inputs.get("act")
+        w = sl["words"]
+        with self.lock:
+            loaded = [fill(w["mon_loaded"], model=m["model"], gpu=m["gpu"]) for m in self.loaded.get(rec["id"], [])
+                      if m.get("gpu")]
+        return {"what": w["ask_title"],
+                "where": fill(w[f"ask_{act}_tool"], name=f["name"], tool=f.get(f"{act}_tool") or "",
+                              loaded=fill(w["loaded"], models=clip(w["mon_parts"].join(loaded), sl["reason_max"]))
+                              if loaded else "")}
+
+    def tool_binds(self, inputs):
+        rec = self.record(inputs.get("service"))
+        act = inputs.get("act")
+        return None if rec is None else [rec["id"], act, rec["fields"].get("name"), rec["fields"].get(f"{act}_tool")]
+
+    def call_tool(self, act, rid):
+        """Call the service's own restart or unload tool on a thread of its own, with no inputs; how it went is kept
+        (requested, said) and said to the listeners. Ends no process."""
+        rec = self.record(rid)
+        sl = self.service_list()["fields"]
+        w, f = sl["words"], rec["fields"]
+        name, tool, label = f["name"], f[f"{act}_tool"], w[f"{act}_tool_label"]
+        self.tell(rid, fill(w["calling"], Act=label, name=name, tool=tool))
+
+        def call():
+            try:
+                if self.services is None:
+                    raise CapabilityError(w["no_connection"])
+                self.services.call(name, tool, {}, owner=rec["owner"])
+                said = fill(w["called"], Act=label, name=name)
+            except Exception as e:  # noqa: BLE001 - how it went is said, never raised on this thread.
+                said = fill(w["call_failed"], Act=label, name=name,
+                            reason=clip(str(e) or type(e).__name__, sl["reason_max"]))
+            self.tell(rid, said)
+        self.spawn(call)
+
+    def tell(self, rid, said):
+        with self.lock:
+            self.requested[rid] = said
+            self.said = (time.monotonic(), said)
+        self.changed()
+
+    def tool_run(self, ctx):
+        rid, act = ctx.inputs["service"], ctx.inputs["act"]
+        self.call_tool(act, rid)
+        ctx.report("done", result={"service": rid, "act": act})
+
+    # Agents (Synapse_Overlay services_run.listing, offers, request).
+
+    def offers(self, rec):
+        """What an agent may ask for a service now: its Services line's controls, then its owner's restart and
+        unload tools."""
+        acts = list(self.offered(rec))
+        return acts + [a for a in TOOL_ACTS if rec["fields"].get(f"{a}_tool") and a not in acts]
+
+    def listing(self):
+        """services_list: each service's name, whether Synapse runs it, enabled, its state and reason, what is under
+        way, what an agent may ask for now (offers) and how an approved tool call went. Never a token, path or
+        command line."""
+        out = []
+        for rec in self.records():
+            f, rid = rec["fields"], rec["id"]
+            runs = bool(f.get("run_exe"))
+            state, reason = self.state(rid) if runs else (None, None)
+            with self.lock:
+                doing, last = self.doing.get(rid), self.requested.get(rid)
+            out.append({"name": f["name"], "runs": runs, "enabled": f.get("enabled") is True, "state": state,
+                        "reason": reason, "doing": doing, "offers": self.offers(rec), "last_request": last})
+        return {"services": out}
+
+    def request(self, name, act):
+        """An agent's service_request: None when it is already so (enable while enabled, disable while disabled);
+        else (the ask's words {what, where}, the record id). CapabilityError for no service or an act not offered."""
+        node = self.service_list()
+        w = node["fields"]["words"]
+        rec = self.named(name)
+        if rec is None:
+            raise CapabilityError(fill(w["no_service"], id=str(name)))
+        f, rid = rec["fields"], rec["id"]
+        with self.lock:
+            doing = rid in self.doing
+        enabled = f.get("enabled") is True
+        if f.get("run_exe") and not doing and (act, enabled) in (("enable", True), ("disable", False)):
+            return None
+        self.offered_or_refuse(rec, act, w)
+        if act == "enable":
+            words = {"what": w["ask_title"], "where": fill(w["ask_enable"], name=f["name"])}
+        elif act in self.offered(rec):
+            words = self.asks(act, {"service": rid}, node)
+        else:
+            words = self.tool_asks({"service": rid, "act": act})
+        return words, rid
+
+    def offered_or_refuse(self, rec, act, w):
+        offers = self.offers(rec)
+        if act not in offers:
+            raise CapabilityError(fill(w["offers_now"], name=rec["fields"]["name"], act=str(act),
+                                       offers=", ".join(offers) or w["nothing"]))
+
+    def apply(self, rid, act):
+        """An agent's request on the owner's grant, checked again (it may have changed while the ask waited): Enable,
+        Disable and Restart as the Services panel's, or the owner's own tool."""
+        w = self.service_list()["fields"]["words"]
+        rec = self.record(rid)
+        if rec is None:
+            raise CapabilityError(fill(w["no_service"], id=str(rid)))
+        self.offered_or_refuse(rec, act, w)
+        if act in self.offered(rec):
+            self.do(act, rid)
+        else:
+            self.call_tool(act, rid)
+        return {"service": rec["fields"]["name"], "act": act}
 
     # The capabilities.
 
@@ -205,6 +529,11 @@ class Runner:
 
     def run(self, act, ctx):
         rid = ctx.inputs["service"]
+        self.do(act, rid)
+        ctx.report("done", result={"service": rid, "act": act})
+
+    def do(self, act, rid):
+        """Enable now; Disable and Restart (already approved) on their own thread."""
         if act == "enable":
             self.set_enabled(rid, True)
             self.spawn(self.enable_start, rid)
@@ -215,7 +544,6 @@ class Runner:
                 self.doing[rid] = "stopping"
             self.spawn(self.stop_then_start if act == "restart" else self.stop_only, rid)
             self.changed()
-        ctx.report("done", result={"service": rid, "act": act})
 
     def set_enabled(self, rid, on):
         for _ in range(3):  # Another write between the read and this one: read again.
@@ -486,8 +814,19 @@ def capabilities(runner=None):
                           asks=(lambda inputs, element: runner.asks(act, inputs, element)) if runner else None,
                           before_ask=(lambda inputs, element: runner.problems(act, inputs, element)) if runner
                           else None, binds=lambda inputs, element: runner.binds(inputs) if runner else None)
+    def tool_problems(ctx):
+        if runner is None:
+            return ["services are not run here"]
+        return runner.tool_problems(ctx.inputs, ctx.element)
     return [one("enable", "Enables a service Synapse runs (started whenever Synapse starts) and starts it unless it "
                           "already answers."),
             one("disable", "Stops a service Synapse runs (its stop tool, else the process tree Synapse started) and "
                            "no longer starts it with Synapse."),
-            one("restart", "Stops a service Synapse runs, waits for it to end, then starts it again.")]
+            one("restart", "Stops a service Synapse runs, waits for it to end, then starts it again."),
+            Capability("service.tool", "Calls a service's own restart or unload tool (the one its record names), with "
+                       "no inputs; ends no process.", TOOL_SCHEMA,
+                       lambda ctx: runner.tool_run(ctx), prepare=tool_problems,
+                       targets=lambda inputs, element: [inputs["service"]],
+                       asks=(lambda inputs, element: runner.tool_asks(inputs, element)) if runner else None,
+                       before_ask=(lambda inputs, element: runner.tool_problems(inputs, element)) if runner else None,
+                       binds=lambda inputs, element: runner.tool_binds(inputs) if runner else None)]

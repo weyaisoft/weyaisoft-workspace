@@ -12,8 +12,6 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "target",
-        "path",
         "title"
       ],
       "properties": {
@@ -114,6 +112,23 @@
                 "minimum": 0,
                 "maximum": 99,
                 "description": "Where the field's row comes among the others (the overlay schema's property order); without it, by name."
+              },
+              "hidden": {
+                "type": "boolean",
+                "description": "A records list's field not shown and not set from the window (what the code keeps, such as where a secret is sealed)."
+              },
+              "read_only": {
+                "type": "boolean",
+                "description": "A list's field only its own controls change (Synapse_Overlay readOnly): left out of the window, refused when sent."
+              },
+              "args": {
+                "type": "boolean",
+                "description": "A records list's field held as a list of arguments, typed on one line as on a command line (split as Windows splits one)."
+              },
+              "key_field": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$",
+                "description": "A records list's secret field: the record field that names where it is sealed (<setting id>/<row name>/<field>) while it is set, else null."
               }
             }
           },
@@ -188,8 +203,128 @@
             "$ref": "urn:synapse-hud:node#/$defs/id"
           },
           "description": "Overlay on: the docks that stay while it is off (Synapse_Overlay layout.KEEP_ON)."
+        },
+        "records": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "under",
+            "kind"
+          ],
+          "properties": {
+            "under": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "kind": {
+              "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+            }
+          },
+          "description": "A list whose rows are the records of this kind under this node, in place of a target and path: Add makes one (the owner's), Edit changes it, Remove deletes it, each checked by the kind's schema, which is the row's."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not_object",
+            "no_field",
+            "read_only",
+            "two_rows",
+            "no_secret",
+            "stale",
+            "added",
+            "args",
+            "refused"
+          ],
+          "properties": {
+            "not_object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "no_field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "read_only": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "two_rows": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "no_secret": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "stale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "added": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "args": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "refused": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "description": "A records list's refusals and words: {title}, {field}, {name}, {owner} where they apply; added is a new record's description."
+        },
+        "text_max": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "A list row's line of its values is cut to this many characters (Synapse_Overlay cog.py ROW_TEXT_MAX); its edit form still has them all."
         }
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "target",
+            "path"
+          ],
+          "not": {
+            "required": [
+              "records"
+            ]
+          }
+        },
+        {
+          "required": [
+            "records",
+            "row_label",
+            "words"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "required": [
+                  "path"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "declares_settings": {
       "overlay_on": {

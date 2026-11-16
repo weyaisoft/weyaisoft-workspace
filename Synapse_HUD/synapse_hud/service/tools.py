@@ -14,6 +14,9 @@ The attention tools (core/attention.py): attention_post, attention_get, attentio
 each reaching only the caller's own items, checked as the tool's permission on store.attention. A post keeps the
 thread or pane the caller's identity claims (the bridge's X-Synapse-Identity, providers.py) with the token it was
 posted with, so the owner's answer line goes back there.
+The services' services_list and service_request (core/services_run.py, Synapse_Overlay's agent_tools.py): a read of
+each service's state and what may be asked for it, and a request, always an ask on the Services panel's list in its
+words, Enable included; with the grant it is checked again and done as the owner's own control does it.
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -106,9 +109,10 @@ class Call:
 
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
-                 lights=None, attention=None, providers=None, linked=None):
+                 lights=None, attention=None, providers=None, linked=None, runner=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
+        self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
         self.attention, self.providers = attention, providers
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
@@ -123,7 +127,8 @@ class Tools:
                              "lights.get": self.lights_get, "lights.set": self.lights_set,
                              "attention.post": self.attention_post, "attention.get": self.attention_get,
                              "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw,
-                             "linked.set": self.linked_host_set}
+                             "linked.set": self.linked_host_set,
+                             "services.list": self.services_list, "services.request": self.service_request}
 
     # Records.
 
@@ -619,6 +624,51 @@ class Tools:
         except (SettingsError, ValueError) as e:
             raise Refused(409, "refused", str(e)[:600]) from None
         return {"answer": "allow", "status": "done", "row": row, "outcome": outcome, "host": fields["name"]}
+
+    def _service_list(self):
+        """The runner and the Services panel's list, whose rules the services tools are checked on; Refused when this
+        build runs no services."""
+        node = self.runner.service_list() if self.runner is not None else None
+        if node is None:
+            spoken = next(iter(self.store.nodes("service_list")), None)
+            raise Refused(501, "no_capability", spoken["fields"]["words"]["unavailable"] if spoken else "")
+        return self.runner, node
+
+    def services_list(self, call):
+        """Synapse_Overlay's services_list: checked as the tool's permission on the Services panel's list."""
+        runner, node = self._service_list()
+        asked = self.permit(call, [node["id"]], [call.permission])
+        if asked:
+            return asked
+        return {"answer": "allow", **runner.listing()}
+
+    def service_request(self, call):
+        """Synapse_Overlay's service_request (agent_tools.py:323-329, services_run.py:271-338): unchanged when already
+        so; otherwise checked as action:service_request on the Services panel's list, which the permission defaults
+        leave an ask for agents, in its words, the grant bound to the service as it is now (its program and tools).
+        With the grant the act must still be offered; then it is done as the owner's control does it."""
+        runner, node = self._service_list()
+        name, act = call.args["name"], call.args["act"]
+        try:
+            asked = runner.request(name, act)
+        except CapabilityError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        if asked is None:
+            return {"answer": "allow", "status": "unchanged", "service": name, "act": act}
+        words, rid = asked
+        rec = self.store.get(rid)
+        # Security: the grant covers the service as the owner read it (what it runs and which of its tools are called).
+        bound = {**call.inputs, "service": [rid, *(rec["fields"].get(k) for k in (
+            "run_exe", "run_args", "run_cwd", "stop_tool", "restart_tool", "unload_tool"))]}
+        asked = self.permit(call, [node["id"]], [call.permission, "action:service_request"], inputs=bound,
+                            words=words)
+        if asked:
+            return asked
+        try:
+            done = runner.apply(rid, act)
+        except CapabilityError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        return {"answer": "allow", "status": "done", **done}
 
     def _light_list(self):
         """The light list node the lighting settings and their rules sit on; Refused when there is none."""
