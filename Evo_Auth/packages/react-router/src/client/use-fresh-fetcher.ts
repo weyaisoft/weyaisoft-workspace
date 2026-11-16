@@ -29,7 +29,7 @@ function submissionOf(fetcher: FetcherWithComponents<unknown>): Pick<Kept, "targ
 }
 
 /** useFetcher, which refreshes the token once and submits once more when its action answers unauthenticated. */
-export function useFreshFetcher<T = unknown>(options?: Parameters<typeof useFetcher>[0]): FetcherWithComponents<T> {
+export function useFreshFetcher<T = unknown>(options?: Parameters<typeof useFetcher>[0]): ReturnType<typeof useFetcher<T>> {
   const fetcher = useFetcher<T>(options);
   const forceRefresh = useForceRefresh();
   const kept = useRef<Kept | null>(null);
