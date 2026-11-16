@@ -11,9 +11,11 @@
 // consults a limiter. Every time is tx.now(). Nothing logs, and no error or event carries a nonce hash, a token, a
 // candidate or a provider value.
 //
-// A user with a second factor (a confirmed authenticator, ARC-0120) confirms identity only by a passkey, an authenticator
-// code or a backup code (reverifyWithSecondFactor, which takes the last two): reverifyStart, reverify, reverifyWithPassword and reverifyWithCode refuse them with nothing
-// written, each in its own operation, so a factor confirmed in between cannot be slipped past.
+// While secondFactor.enabled is on, a user with a second factor (a confirmed authenticator, ARC-0120) confirms identity
+// only by a passkey, an authenticator code or a backup code (reverifyWithSecondFactor, which takes the last two):
+// reverifyStart, reverify, reverifyWithPassword and reverifyWithCode refuse them with nothing written, each in its own
+// operation, so a factor confirmed in between cannot be slipped past. With the setting off a leftover factor restricts
+// nothing (review 16 section 17 point 13).
 
 import type {
   EmailCodeProof,
@@ -33,7 +35,7 @@ import { EMAIL_PROVIDER, provenChallenge, readProof } from "./email.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
 import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
 import { writeSessionEvents } from "./purge.js";
-import { acceptTotpStep, consumeBackupCode, hasSecondFactor } from "./second-factor.js";
+import { acceptTotpStep, confirmsOnlyBySecondFactor, consumeBackupCode } from "./second-factor.js";
 import { revokeLiveSession } from "./session.js";
 
 // A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
@@ -89,8 +91,9 @@ export async function reverifyStart(
     return { outcome: "reuse" };
   }
   if (match.outcome === "match") {
-    // A provider is weaker than signing in for a user with a second factor (ARC-0120): refused, nothing written.
-    return (await hasSecondFactor(tx, match.session.userId)) ? { outcome: "refused" } : { outcome: "accepted" };
+    // A provider is weaker than signing in for a user with a second factor while the setting is on (ARC-0120): refused,
+    // nothing written.
+    return (await confirmsOnlyBySecondFactor(tx, match.session.userId, "reverifyStart")) ? { outcome: "refused" } : { outcome: "accepted" };
   }
   return { outcome: "refused" };
 }
@@ -130,7 +133,7 @@ export async function reverify(tx: Transaction, sessionId: string, account: Prov
 
   const [linked] = await tx.query("accounts", "by_provider_providerUserId", { eq: [provider, providerUserId], limit: 1 });
   if (linked === undefined || linked.userId !== session.userId) return { outcome: "refused" };
-  if (await hasSecondFactor(tx, session.userId)) return { outcome: "refused" };
+  if (await confirmsOnlyBySecondFactor(tx, session.userId, "reverify")) return { outcome: "refused" };
 
   await stampReverified(tx, session, now);
   return { outcome: "reverified" };
@@ -185,9 +188,9 @@ async function liveSessionOf(tx: Transaction, sessionId: string, now: number): P
  * password outside storage against the hash readPassword gave:
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
- * 3. A user with a second factor is `refused` (ARC-0120). The account `accountId` must be the session user's email
- *    account, and its password still `verifiedHash` and not off; otherwise `refused`. A turned-off password never
- *    confirms anyone.
+ * 3. A user with a second factor, while secondFactor.enabled is on, is `refused` (ARC-0120). The account `accountId`
+ *    must be the session user's email account, and its password still `verifiedHash` and not off; otherwise `refused`.
+ *    A turned-off password never confirms anyone.
  * 4. The password's failure count goes back to 0, as after a right password at sign-in, and the session is stamped
  *    through the same write reverify makes.
  * Every answer but `reverified` writes nothing.
@@ -199,7 +202,7 @@ export async function reverifyWithPassword(tx: Transaction, sessionId: string, a
   requireNonEmptyString(verifiedHash, caller, "verifiedHash");
   const now = tx.now();
   const session = await liveSessionOf(tx, sessionId, now);
-  if (session === null || (await hasSecondFactor(tx, session.userId))) return REFUSED;
+  if (session === null || (await confirmsOnlyBySecondFactor(tx, session.userId, caller))) return REFUSED;
   const account = await tx.get("accounts", accountId);
   if (account === null || account.provider !== EMAIL_PROVIDER || account.userId !== session.userId) return REFUSED;
   const [password] = await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 });
@@ -214,9 +217,9 @@ export async function reverifyWithPassword(tx: Transaction, sessionId: string, a
  * third security review, point 2), as one operation:
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
- * 3. A user with a second factor is `refused` (ARC-0120). The challenge the proof names must be a reverify challenge of
- *    this session's user, started by this very session; otherwise `refused` before the code is compared, so it counts no
- *    try.
+ * 3. A user with a second factor, while secondFactor.enabled is on, is `refused` (ARC-0120). The challenge the proof
+ *    names must be a reverify challenge of this session's user, started by this very session; otherwise `refused`
+ *    before the code is compared, so it counts no try.
  * 4. The code (provenChallenge): a wrong code counts and the fifth deletes the challenge.
  * 5. The challenge's address must still be the user's email account; otherwise `refused`.
  * 6. The challenge is deleted, so the code works once, and the session is stamped through the same write reverify makes.
@@ -228,8 +231,9 @@ export async function reverifyWithCode(tx: Transaction, proof: EmailCodeProof, s
   requireNonEmptyString(sessionId, caller, "sessionId");
   const now = tx.now();
   const session = await liveSessionOf(tx, sessionId, now);
-  // A user with a second factor is refused before the code is compared, so the challenge counts no try (ARC-0120).
-  if (session === null || (await hasSecondFactor(tx, session.userId))) return REFUSED;
+  // A user with a second factor, while the setting is on, is refused before the code is compared, so the challenge counts
+  // no try (ARC-0120).
+  if (session === null || (await confirmsOnlyBySecondFactor(tx, session.userId, caller))) return REFUSED;
   const named = await tx.get("emailChallenges", given.challengeId);
   if (named === null || named.purpose !== "reverify" || named.userId !== session.userId || named.sessionId !== session.sessionId) return REFUSED;
   const proven = await provenChallenge(tx, { ...given, purposes: ["reverify"] }, now);

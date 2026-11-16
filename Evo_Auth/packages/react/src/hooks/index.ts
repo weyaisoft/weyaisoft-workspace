@@ -3,7 +3,7 @@
 // The hooks.
 
 export { useAuth, type UseAuthResult } from "./useAuth.js";
-export { useUser, type UseUserResult, type UserAccount, type UserResource } from "./useUser.js";
+export { useUser, type UseUserResult, type UserAccount, type UserResource, type UserSecondFactor } from "./useUser.js";
 export { RevokeError, useSessions, type SessionEntry, type UseSessionsResult } from "./useSessions.js";
 export { usePasskeys, type PasskeyActionResult, type UsePasskeysResult, type UserPasskey } from "./usePasskeys.js";
 export { useReverification, type UseReverificationOptions } from "./useReverification.js";

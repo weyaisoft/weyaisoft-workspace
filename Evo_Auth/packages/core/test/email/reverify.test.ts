@@ -26,7 +26,7 @@ interface PasswordWorld {
   readonly mail: MemorySender;
 }
 
-async function passwordWorld(emailAuth: Record<string, boolean> = {}, config: Partial<AuthConfigInput> = {}): Promise<PasswordWorld> {
+async function passwordWorld(emailAuth: Record<string, boolean> = {}, config: Partial<AuthConfigInput> = {}, env: Record<string, string> = {}): Promise<PasswordWorld> {
   const mail = memorySender();
   const world = await createWorld({
     config: {
@@ -35,7 +35,7 @@ async function passwordWorld(emailAuth: Record<string, boolean> = {}, config: Pa
       password: { breachCheck: false },
       ...config,
     },
-    env: { EVO_AUTH_PASSWORD_PEPPER: encode(randomBytes(32)) },
+    env: { EVO_AUTH_PASSWORD_PEPPER: encode(randomBytes(32)), ...env },
   });
   return { world, mail };
 }
@@ -355,9 +355,10 @@ describe("a reverification is used up when a change starts (review 15 section 5,
   });
 });
 
-describe("TST-0190: a person with a second factor confirms identity by neither password nor emailed code", () => {
+describe("TST-0190: while secondFactor.enabled is on, a person with a second factor confirms identity by neither password nor emailed code", () => {
   it("refuses the right password with the generic answer and sends no code, stamping nothing and counting nothing", async () => {
-    const pw = await passwordWorld({ code: true });
+    // A fixed, obviously fake second-factor key: the setting needs one.
+    const pw = await passwordWorld({ code: true }, { secondFactor: { enabled: true } }, { EVO_AUTH_SECOND_FACTOR_KEY: encode(new Uint8Array(32).fill(0x5f)) });
     const browser = await signUp(pw);
     const userId = pw.world.adapter.dump("users")[0]?._id as string;
     // A confirmed authenticator, as POST /second-factor/totp/confirm leaves one; storage never opens the secret.

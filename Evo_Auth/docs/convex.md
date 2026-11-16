@@ -99,8 +99,9 @@ Every name and rule is on the [generated reference](reference/configuration.md#e
 | `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` (for each enabled provider, the pair; `apple()` has `EVO_AUTH_APPLE_CLIENT_ID` and `EVO_AUTH_APPLE_PRIVATE_KEY`, and `x()` has the id `twitter`) | yes | no |
 | `EVO_AUTH_PROXY_SECRET` | yes, unless `cookies.devMode` is on | yes |
 | `EVO_AUTH_PASSWORD_PEPPER` | yes, while `emailAuth.password` is on (the example has it on) | no |
+| `EVO_AUTH_SECOND_FACTOR_KEY` | yes, while `secondFactor.enabled` is on | no |
 
-Values come from `evo-auth init` (the master secret and the password pepper) and `evo-auth keys generate` (the two key variables), both into `.env.local`. The proxy secret is not made by a command; see [Rotating secrets](rotating-secrets.md#making-a-secret).
+Values come from `evo-auth init` (the master secret, the password pepper and the second-factor key) and `evo-auth keys generate` (the two key variables), both into `.env.local`. The proxy secret is not made by a command; see [Rotating secrets](rotating-secrets.md#making-a-secret).
 
 Set a Convex variable with `npx convex env set NAME` and give the value on standard input, never as an argument, so it stays out of the process list and the shell history. `evo-auth keys generate --convex` and `evo-auth keys rotate --convex` do that for the key variables.
 
@@ -139,7 +140,7 @@ export const whoami = query({
 });
 ```
 
-It returns `{ userId, sessionId, name, picture, organization }`. It returns `null` when the caller has no verified token and for an identity whose issuer is not exactly `publicUrl`, which suits an app with two auth providers. On the client, `ConvexProviderWithEvoAuth` from `@evo-auth/react/convex` sends the access token with every Convex call.
+It returns `{ userId, sessionId, name, picture, organization, verifiedAt }`. `verifiedAt` is when the person last confirmed their identity, in milliseconds since the epoch, taken from the token's `vat` claim, and `null` for a session that was never confirmed (see [Recent confirmation in your own functions](#recent-confirmation-in-your-own-functions)). It returns `null` when the caller has no verified token and for an identity whose issuer is not exactly `publicUrl`, which suits an app with two auth providers. On the client, `ConvexProviderWithEvoAuth` from `@evo-auth/react/convex` sends the access token with every Convex call.
 
 Convex checks a token's signature and claims, not the session behind it. A token issued before a revocation still works in your Convex functions until it expires (`accessToken.lifetimeSeconds`, 300 seconds by default). The auth routes themselves check the session on every request.
 
@@ -170,6 +171,31 @@ export const deleteDocument = mutation({
 It returns the membership `{ organizationId, userId, role, permissions }` as stored now. Otherwise it throws a `ConvexError` whose `data` is `{ code: "unauthenticated" }` when the request has no Evo Auth identity, or `{ code: "forbidden" }` when the caller is not a member, their role lacks the permission, or organisations are off. It never says which of those it was.
 
 The issuer and your Convex functions must hold the same `organizations.roles`, because each works out the permissions from it.
+
+## Recent confirmation in your own functions
+
+For a function that must run only soon after the person confirmed their identity, `requireRecentVerification` reads the identity's `verifiedAt` (the token's `vat` claim) and refuses when it is missing or too old:
+
+```ts
+import { requireRecentVerification } from "@evo-auth/convex";
+import { v } from "convex/values";
+import { authConfig } from "../shared/auth-config.js";
+import { mutation } from "./_generated/server.js";
+
+export const deleteWorkspace = mutation({
+  args: { workspaceId: v.id("workspaces") },
+  handler: async (ctx, { workspaceId }) => {
+    await requireRecentVerification(ctx, authConfig, { maxAgeSeconds: 300 });
+    await ctx.db.delete(workspaceId);
+  },
+});
+```
+
+It returns when the confirmation is no more than `maxAgeSeconds` old. Otherwise it throws a `ConvexError` whose `data` is `{ code: "reverification_required", maxAgeSeconds }`. A caller with no Evo Auth identity gets `{ code: "unauthenticated" }` instead, as `requireMembership` gives: someone signed out is not shown the confirm-identity dialog. `maxAgeSeconds` is a whole number from 60 to 3600; another value, or a config `validateConfig` did not return, throws a `TypeError`. The helper writes nothing, so it never uses the confirmation up.
+
+In the browser, [`useReverification`](react.md#recent-confirmation-in-your-own-actions) catches that code, opens the confirm-identity dialog, and calls your function again once. The Node helper and the claim are described there.
+
+A confirmation changes one claim of the token, so subscribed Convex queries run again once when it happens. That is a rare event, the same as switching organisation, and it cannot be hidden: `requireRecentVerification` needs `vat` in the identity.
 
 ## Banning a user
 
@@ -258,7 +284,7 @@ In your app `config` is the shared config of section 2. Then give the job to the
 registerRoutes(http, components.evoauth, { config: authConfig, emailJob: internal.auth.emailJob });
 ```
 
-`registerRoutes` refuses to run without `emailJob` while any of `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is on, even when only `emailAuth.password` is on. The error names `emailJob` and every one of those settings that is on.
+`registerRoutes` refuses to run without `emailJob` while any of `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is on, even when only `emailAuth.password` is on. The error names `emailJob` and every one of those settings that is on. It is needed while `secondFactor.enabled` is on and `email.sender` is set too, because the second-factor notices are sent by it (see [Two-step sign-in](second-factor.md#the-notices)).
 
 A scheduled action on Convex runs at most once, so a storage failure inside the email job loses that one message and the person presses "Send a new code". That is an accepted limit of this adapter. Your sender action cannot be cancelled: it is passed `deadline`, the time in milliseconds since the epoch at which Evo Auth stops waiting, to set its own request timeout. The sender, the messages and the rest of the limits are on [Email](email.md#on-convex).
 

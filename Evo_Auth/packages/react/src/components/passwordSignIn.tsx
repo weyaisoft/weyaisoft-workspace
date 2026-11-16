@@ -22,9 +22,11 @@ import { currentRedirect } from "../controls/redirect.js";
 import { EMAIL_LIFETIME_MS, looksLikeAddress } from "../email/address.js";
 import { type PasswordRefusal, completePasswordReset, requestPasswordReset, signInWithPassword } from "../email/password.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
+import type { PendingStep } from "../secondFactor/api.js";
 import { EmailIcon } from "./emailIcons.js";
 import { CODE_LENGTH, CODE_TRIES, CardFrame, CodeField, Refusal, StepFoot, withAddress } from "./emailSignIn.js";
 import { Icon } from "./icons.js";
+import { useSecondStepHandoff } from "./stepHandoff.js";
 import { PasswordError, PasswordInput, PasswordRules, lengthOf, localRefusal, usePasswordPolicy } from "./passwordField.js";
 
 /** The address the step is for: the landing's who-row, at the top of the card. */
@@ -67,6 +69,7 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState<StepRefusal | null>(null);
   const [otherRefusal, setOtherRefusal] = useState<string | null>(null);
+  const handoff = useSecondStepHandoff();
   const held = checking || sending;
 
   useEffect(() => {
@@ -87,6 +90,10 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
     if (!mounted.current) return;
     if (result.ok) {
       setPassword("");
+      if (result.secondFactor !== undefined) {
+        handoff(result.secondFactor);
+        return;
+      }
       // The button keeps waiting until the browser leaves.
       navigation.assign(back ?? currentRedirect() ?? "/");
       return;
@@ -190,9 +197,10 @@ type CodeState = "typing" | "saving" | "wrong" | "void" | "expired";
 export function PasswordReset({ basePath, address: initial, back, appName, mounted, onLeave }: PasswordResetProps): ReactNode {
   const [phase, setPhase] = useState<ResetPhase>("ask");
   const [address, setAddress] = useState(initial);
+  const handoff = useSecondStepHandoff();
   if (phase === "done") return <ResetDone back={back} appName={appName} />;
   if (phase === "code") {
-    return <ResetCode basePath={basePath} address={address} appName={appName} mounted={mounted} onDifferent={() => setPhase("ask")} onSaved={() => setPhase("done")} />;
+    return <ResetCode basePath={basePath} address={address} appName={appName} mounted={mounted} onDifferent={() => setPhase("ask")} onSaved={(pending) => (pending === undefined ? setPhase("done") : handoff(pending, true))} />;
   }
   return (
     <ResetAsk
@@ -326,7 +334,7 @@ function ResetCode({
   readonly appName: string | null;
   readonly mounted: { readonly current: boolean };
   readonly onDifferent: () => void;
-  readonly onSaved: () => void;
+  readonly onSaved: (pending?: PendingStep) => void;
 }): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
@@ -390,7 +398,7 @@ function ResetCode({
     if (result.ok) {
       setPassword("");
       setDigits("");
-      onSaved();
+      onSaved(result.secondFactor);
       return;
     }
     if (result.error === "refused") {

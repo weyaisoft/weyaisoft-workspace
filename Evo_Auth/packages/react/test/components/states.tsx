@@ -30,6 +30,7 @@ import {
 } from "./setup.js";
 import { type OrgData, ORG_STATES } from "./orgStates.js";
 import { EMAIL_PASSWORD_STATES } from "./emailPasswordStates.js";
+import { TWO_STEP_STATES } from "./twoStepStates.js";
 import { REGISTER_OPTIONS, REVERIFY_OPTIONS, SIGN_IN_OPTIONS, assertion, fake, held, registration, supportPasskeys, throws } from "./webauthn.js";
 
 /** What a state is rendered with: the user's data and the provider's options. */
@@ -664,6 +665,7 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
 
   ...ORG_STATES,
   ...EMAIL_PASSWORD_STATES,
+  ...TWO_STEP_STATES,
 };
 
 export const STATE_NAMES = Object.keys(STATES);

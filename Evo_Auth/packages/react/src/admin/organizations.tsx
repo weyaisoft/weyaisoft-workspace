@@ -16,12 +16,14 @@ import { type FormEvent, type KeyboardEvent, type ReactNode, type RefObject, use
 import { Avatar, avatarHue } from "../components/avatar.js";
 import { IdentityChoices } from "../components/confirmIdentity.js";
 import { Dialog } from "../components/dialog.js";
+import { useIdentityConfirm } from "../components/identityConfirm.js";
 import { Banner, Field, OrgMark, RoleBadge, memberCount, roleLabel } from "../components/organizations/shared.js";
 import { forgetPending, readStoredPending, returnPathWith, reverifyProvider, reverifyUrl, storePending } from "../components/reverify.js";
 import { navigation } from "../controls/navigate.js";
 import { looksLikeAddress } from "../email/address.js";
 import type { UserAccount } from "../hooks/index.js";
 import { formatMessage } from "../localization/index.js";
+import { useAuthContext } from "../provider/index.js";
 import type { AdminCreatedInvitation, AdminInvitation, AdminMember, AdminOrganizationDetail, OrganizationsPage, Outcome, Refusal } from "./api.js";
 import { Badge, Button, EmptyState, IdChip, JsonView, Skeleton } from "./bits.js";
 import { type PanelSection, labelOf, placeOf, usePanel } from "./context.js";
@@ -859,6 +861,20 @@ function DeleteDialog({
   const providerId = reverifyProvider(myAccounts, config);
   const provider = labelOf(config, providerId ?? config.providers[0]?.id ?? "");
   const providerChoice = providerId === null ? null : { label: labelOf(config, providerId), index: placeOf(config, providerId) };
+  // An admin with an authenticator confirms in place with it, a backup code or a passkey, never the provider, which the
+  // server refuses for them (review 16 section 8), as on the user's page.
+  const { getToken } = useAuthContext();
+  const twoStep = passkeyConfirm.secondFactor === true;
+  const retry = useRef<() => void>(() => undefined);
+  const codeConfirm = useIdentityConfirm({
+    methods: { passkey: passkeyConfirm.offered, password: null, provider: null, code: null, secondFactor: true },
+    intro: base.confirmIdentityNeeded,
+    getToken,
+    basePath: config.basePath,
+    reverifyWithPasskey: passkeyConfirm.reverify,
+    onConfirmed: () => retry.current(),
+    onProvider: () => undefined,
+  });
 
   useEffect(() => {
     mounted.current = true;
@@ -891,7 +907,10 @@ function DeleteDialog({
     setSending(false);
     if (outcome.kind === "ok") onDone();
     else if (outcome.kind === "reverify") {
-      if (passkeyConfirm.offered) setChoosing(true);
+      if (twoStep) {
+        codeConfirm.reset();
+        setChoosing(true);
+      } else if (passkeyConfirm.offered) setChoosing(true);
       else if (returned) setProblem("again");
       else startReverification();
     } else if (outcome.kind === "signed-out") lost();
@@ -912,8 +931,13 @@ function DeleteDialog({
     } else if (result.error !== "cancelled") setPasskeyFailed(true);
   };
 
+  retry.current = () => {
+    setChoosing(false);
+    void confirm();
+  };
+
   const close = (): void => {
-    if (!waiting && !sending) onClose();
+    if (!waiting && !sending && !codeConfirm.busy) onClose();
   };
 
   return (
@@ -933,6 +957,8 @@ function DeleteDialog({
           <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={close}>
             {base.cancel}
           </button>
+          {choosing && twoStep ? codeConfirm.footerStart : null}
+          {choosing && twoStep ? codeConfirm.footerEnd : null}
           {choosing ? null : (
             <button type="button" className={basePart("confirmButton")} aria-disabled={sending ? true : undefined} aria-busy={sending ? true : undefined} onClick={() => void confirm()}>
               <AdminIcon name="trash" />
@@ -954,7 +980,8 @@ function DeleteDialog({
         <AdminIcon name="alert" size={14} />
         {text.deleteUserFinal}
       </p>
-      {choosing ? (
+      {choosing && twoStep ? codeConfirm.body : null}
+      {choosing && !twoStep ? (
         <IdentityChoices intro={base.confirmIdentityNeeded} provider={providerChoice} waiting={waiting} failed={passkeyFailed} onPasskey={() => void confirmWithPasskey()} onProvider={() => !waiting && startReverification()} />
       ) : null}
       {returned && problem === null && !choosing ? (

@@ -34,7 +34,7 @@
 // takes evo_email_link out of the address bar; with emailAuth.link on it shows the link's page, whose button is the
 // only thing that sends the token.
 
-import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { ROOT_CLASS, usePartClass, useVariablesRef } from "../appearance/index.js";
 import { SignInButton } from "../controls/index.js";
@@ -45,11 +45,15 @@ import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/addre
 import { requestEmailSignIn } from "../email/api.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
+import { searchWithoutMarker } from "../provider/browser.js";
 import { useAuthContext } from "../provider/index.js";
+import { type PendingStep, SECOND_STEP_PARAM, SECOND_STEP_VALUE, cancelSecondStep, readSecondStep } from "../secondFactor/api.js";
 import { EmailIcon } from "./emailIcons.js";
 import { EmailCodeStep, EmailLinkPage, EmailLinkSentStep, takeEmailLinkToken } from "./emailSignIn.js";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
 import { PasswordReset, PasswordStep } from "./passwordSignIn.js";
+import { SecondStep } from "./secondStep.js";
+import { SecondStepContext } from "./stepHandoff.js";
 import { SignUpCard } from "./signUp.js";
 
 export interface SignInProps {
@@ -83,6 +87,18 @@ function single(params: URLSearchParams, name: string): string | null {
   return values.length === 1 ? (values[0] as string) : null;
 }
 
+/**
+ * Removes ?evo_step=second_factor from the address bar, keeping everything else, and says whether it was there. The
+ * marker only makes the card ask GET /signin/second-factor; it never names a method (review 16 section 13 point 4).
+ */
+function takeStepMarker(): boolean {
+  const { pathname, search, hash } = window.location;
+  if (!new URLSearchParams(search).getAll(SECOND_STEP_PARAM).includes(SECOND_STEP_VALUE)) return false;
+  const kept = searchWithoutMarker(search, SECOND_STEP_PARAM);
+  window.history.replaceState(window.history.state, "", `${pathname}${kept ?? ""}${hash}`);
+  return true;
+}
+
 function readPageLink(): PageLink {
   const params = new URLSearchParams(window.location.search);
   const redirect = single(params, "redirect");
@@ -92,12 +108,21 @@ function readPageLink(): PageLink {
 
 export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
   const { isLoaded, isSignedIn, publicConfig, localization } = useAuthContext();
+  const { basePath } = publicConfig;
   const [supported, setSupported] = useState(false);
   const [link, setLink] = useState<PageLink | null>(null);
   // The email link's token, taken from the address once per mount and held in memory only.
   const emailToken = useRef<string | null | undefined>(undefined);
   const [landing, setLanding] = useState<string | null>(null);
+  // The pending second step being shown, and whether the marker's step is still being read.
+  const [second, setSecond] = useState<{ readonly pending: PendingStep; readonly afterReset: boolean } | null>(null);
+  const [readingStep, setReadingStep] = useState(false);
+  const stepRead = useRef(false);
   const mounted = useRef(true);
+  const handoff = useCallback((pending: PendingStep, afterReset?: boolean) => {
+    setLanding(null);
+    setSecond({ pending, afterReset: afterReset === true });
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -107,39 +132,69 @@ export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
       emailToken.current = takeEmailLinkToken();
       setLanding(emailToken.current);
     }
+    // Back from a provider with a second step pending: the server says what it is, or the normal sign-in shows.
+    if (!stepRead.current) {
+      stepRead.current = true;
+      if (takeStepMarker()) {
+        setReadingStep(true);
+        void readSecondStep(basePath).then((pending) => {
+          if (!mounted.current) return;
+          setReadingStep(false);
+          if (pending !== null) setSecond({ pending, afterReset: false });
+        });
+      }
+    }
     return () => {
       mounted.current = false;
     };
+    // The base path is read once, as the card reads the address once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (link?.reverify === true && link.back !== null) {
     return <ReverifyCard back={link.back} supported={supported} mounted={mounted} />;
   }
-  if (!isLoaded || isSignedIn) return null;
+  if (!isLoaded || isSignedIn || readingStep) return null;
   const given = redirect !== undefined && isRelativeRedirect(redirect) ? redirect : undefined;
-  if (landing !== null && publicConfig.emailAuth.link) {
+  if (second !== null) {
     return (
-      <EmailLinkPage
-        basePath={publicConfig.basePath}
-        token={landing}
+      <SecondStep
+        pending={second.pending}
+        afterReset={second.afterReset}
         back={given ?? link?.back ?? null}
-        codeOn={publicConfig.emailAuth.code}
-        appName={publicConfig.appName}
+        passkeySupported={publicConfig.passkeys && supported}
         mounted={mounted}
-        onLeave={() => setLanding(null)}
+        onLeave={() => setSecond(null)}
       />
     );
   }
+  if (landing !== null && publicConfig.emailAuth.link) {
+    return (
+      <SecondStepContext.Provider value={handoff}>
+        <EmailLinkPage
+          basePath={publicConfig.basePath}
+          token={landing}
+          back={given ?? link?.back ?? null}
+          codeOn={publicConfig.emailAuth.code}
+          appName={publicConfig.appName}
+          mounted={mounted}
+          onLeave={() => setLanding(null)}
+        />
+      </SecondStepContext.Provider>
+    );
+  }
   return (
-    <SignInCard
-      redirect={redirect ?? link?.back ?? undefined}
-      back={given ?? link?.back ?? null}
-      offerPasskey={publicConfig.passkeys && supported}
-      returnedFailed={link?.failed === true}
-      signUpUrl={signUpUrl}
-      localization={localization}
-      mounted={mounted}
-    />
+    <SecondStepContext.Provider value={handoff}>
+      <SignInCard
+        redirect={redirect ?? link?.back ?? undefined}
+        back={given ?? link?.back ?? null}
+        offerPasskey={publicConfig.passkeys && supported}
+        returnedFailed={link?.failed === true}
+        signUpUrl={signUpUrl}
+        localization={localization}
+        mounted={mounted}
+      />
+    </SecondStepContext.Provider>
   );
 }
 
@@ -189,7 +244,11 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
     setTriedPasskey(true);
     setEmailRefusal(null);
     setState("waiting");
-    void signInWithPasskey(publicConfig.basePath).then((result) => {
+    // A pending second step this browser may still hold would turn the passkey options into the step's own, so it is
+    // cancelled first (review 16 section 17 point 3); the cookie cannot be read here, so it is cancelled whenever
+    // two-step sign-in is on.
+    const before = publicConfig.secondFactor === undefined ? Promise.resolve() : cancelSecondStep(publicConfig.basePath);
+    void before.then(() => signInWithPasskey(publicConfig.basePath)).then((result) => {
       if (!mounted.current) return;
       if (result.ok) {
         // The button keeps waiting until the browser leaves.

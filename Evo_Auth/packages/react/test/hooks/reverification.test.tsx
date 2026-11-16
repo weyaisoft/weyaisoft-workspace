@@ -1,8 +1,9 @@
 // TST-0192, the hook's half: useReverification (ARC-0121) calls the app's action once when it passes; on the Node helper's
-// refusal or the Convex helper's error it asks the confirm-identity dialog's host to open with the app's text, refreshes
-// the token once the person confirmed, and calls the action one more time, returning that second result as it is. With
-// no host mounted, or a dialog closed without a confirmation, the first refusal comes back unchanged. How the host shows
-// the title and description (as plain text, with the defaults) is the dialog's, built with the screens (IMP-0115).
+// refusal or the Convex helper's error it asks the confirm-identity dialog's host to open with the app's text and, once
+// the person confirmed, calls the action one more time, returning that second result as it is. The host settles only
+// once the held token carries the new confirmation time (the answered token, or a refresh: review 16 section 17 point
+// 7), so the hook refreshes nothing itself. With no host mounted, or a dialog closed without a confirmation, the first
+// refusal comes back unchanged. The host itself is tested with the screens (test/components/reverificationHost).
 
 import { type ReactNode, act, createElement } from "react";
 import { type Root, createRoot } from "react-dom/client";
@@ -68,14 +69,14 @@ describe("TST-0192: useReverification", () => {
     expect([fn.mock.calls.length, requests.length, tokenCalls.length]).toEqual([1, 0, 0]);
   });
 
-  it("on the refusal opens the dialog with the app's text, refreshes the token, and calls the action once more", async () => {
+  it("on the refusal opens the dialog with the app's text and calls the action once more, leaving the token to the host", async () => {
     const fn = vi.fn<() => Promise<unknown>>().mockResolvedValueOnce(REFUSED).mockResolvedValueOnce({ ok: true, value: "done" });
     const { wrapped, requests, tokenCalls } = await mount(fn, { title: MARKUP_TITLE, description: "Needed for this." }, true);
     expect(await wrapped()).toEqual({ ok: true, value: "done" });
     expect(fn).toHaveBeenCalledTimes(2);
     // The title reaches the dialog exactly as the app wrote it, markup included, for the dialog to show as text.
     expect(requests).toEqual([{ title: MARKUP_TITLE, description: "Needed for this." }]);
-    expect(tokenCalls).toEqual([{ force: true }]);
+    expect(tokenCalls).toEqual([]);
   });
 
   it("returns a second refusal as it is, calling the action no third time", async () => {
