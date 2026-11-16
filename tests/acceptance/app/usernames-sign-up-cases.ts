@@ -6,7 +6,8 @@
 // rule refuses is refused under the sign-up card's field with nothing sent. Every address is made up, under example.test.
 //
 // Nothing here makes a request that answers 4xx (pitfalls.json's fifth entry): the taken name is said only at completion,
-// in a 200, U1's Save is POST /token then POST /account/username for a free name, both 200, and the card refuses a name
+// in a 200, U1's Save is POST /token then POST /account/username for a free name, both 200, leaving U1 by the header's
+// Profile link is the provider's own POST /token, 200, and the card refuses a name
 // the rule refuses before anything is sent. A reserved name can only be refused by the server, with a 400, so that state
 // is left to the React tests (TST-0217) and the screenshots, whose spec expects its own 4xx.
 
@@ -144,6 +145,23 @@ export function usernameSignUpCases(test: AnyTest, label: string): void {
       await expect(accountMenuOf(page, address)).toBeVisible({ timeout: 30_000 });
       await settle(page);
       await profileHolds(page, null);
+    });
+
+    test(`${label}: a person who leaves U1 by the header's Profile link sees the profile signed in, with no username`, async ({ page, context, browserName }: Fixtures) => {
+      test.setTimeout(300_000);
+      const name = usernameOf("left", browserName);
+      const holder = emailOf("signup-left-holder", browserName);
+      await signUpWithUsername(page, context, holder, passwordOf("signup-left-holder", browserName), name, false);
+      await signOut(page, nameOf(holder));
+
+      const address = emailOf("signup-left", browserName);
+      await signUpWithUsername(page, context, address, passwordOf("signup-left", browserName), name, true);
+      // The header still offers "Sign in" while U1 is open (review 18 section 15 P5); the Profile link leaves U1 in-app.
+      await page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name: "Profile", exact: true }).click();
+      await expect(page).toHaveURL(/\/profile$/);
+      await expect(usernameSection(page)).toBeVisible({ timeout: 30_000 });
+      await expect(usernameSection(page)).toContainText("No username yet");
+      await expect(accountMenuOf(page, address)).toBeVisible();
     });
 
     test(`${label}: a name the rule refuses is refused under the sign-up card's field and nothing is sent`, async ({ page, browserName }: Fixtures) => {

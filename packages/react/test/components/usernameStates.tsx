@@ -160,11 +160,18 @@ export const UN_CODE = "482913";
 /** A completion that signed the person in and says the chosen name was taken. */
 export const TAKEN_SIGNED_IN = ok({ accessToken: "a.b.c", expiresAt: NOW, usernameTaken: true });
 
-export const usernameSignUp = (data: StateData): Promise<Rendered> => mountWith(signedOut(data), () => createElement(SignUp));
+/** How a sign-up state is mounted: the context (signed out by default) and StrictMode. */
+export interface SignUpMount {
+  readonly context?: AuthContextValue;
+  readonly strict?: boolean;
+}
+
+export const usernameSignUp = (data: StateData, how: SignUpMount = {}): Promise<Rendered> =>
+  mountWith(how.context ?? signedOut(data), () => createElement(SignUp), undefined, how.strict === true);
 
 /** The sign-up card's password form with `username` typed and Create account pressed; reply answers POST /email/sign-up. */
-export async function signUpNamed(data: StateData, username: string, reply: ApiReply | "hold"): Promise<Rendered> {
-  const tab = await usernameSignUp(data);
+export async function signUpNamed(data: StateData, username: string, reply: ApiReply | "hold", how: SignUpMount = {}): Promise<Rendered> {
+  const tab = await usernameSignUp(data, how);
   await typeInto(tab.container.querySelector("input[autocomplete=username]"), EP_EMAIL);
   await typeInto(tab.container.querySelector("input[name=new-username]"), username);
   await typeInto(tab.container.querySelector("input[autocomplete=new-password]"), EP_PASSWORD);
@@ -174,8 +181,8 @@ export async function signUpNamed(data: StateData, username: string, reply: ApiR
 }
 
 /** A sign-up with UN_HELD whose code is then typed and sent; reply answers POST /email/verify. */
-export async function signUpCode(data: StateData, reply: ApiReply | "hold"): Promise<Rendered> {
-  const tab = await signUpNamed(data, UN_HELD, ok({ sent: true }));
+export async function signUpCode(data: StateData, reply: ApiReply | "hold", how: SignUpMount = {}): Promise<Rendered> {
+  const tab = await signUpNamed(data, UN_HELD, ok({ sent: true }), how);
   await typeInto(tab.container.querySelector("input[autocomplete=one-time-code]"), UN_CODE);
   answer("POST", "/email/verify", reply);
   await click(q(tab.container, "[data-evo-code-form] button[type=submit]"));
@@ -183,8 +190,8 @@ export async function signUpCode(data: StateData, reply: ApiReply | "hold"): Pro
 }
 
 /** State U1 with `name` typed and Save pressed; POST /token gives the token and reply answers POST /account/username. */
-export async function takenSaved(data: StateData, name: string, reply: ApiReply | "hold"): Promise<Rendered> {
-  const tab = await signUpCode(data, TAKEN_SIGNED_IN);
+export async function takenSaved(data: StateData, name: string, reply: ApiReply | "hold", how: SignUpMount = {}): Promise<Rendered> {
+  const tab = await signUpCode(data, TAKEN_SIGNED_IN, how);
   await typeInto(tab.container.querySelector("[data-evo-username-form] input"), name);
   api.current.on("POST", "/token", ok({ accessToken: "a.b.c", expiresAt: NOW }));
   answer("POST", "/account/username", reply);

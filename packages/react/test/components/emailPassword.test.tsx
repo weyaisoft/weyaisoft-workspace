@@ -398,6 +398,48 @@ describe("TST-0217: state U1 after sign-up", () => {
     }
   });
 
+  // Review 18 section 15 P5: U1 holds its own token while open; leaving it any way but Save or Skip, such as the app's
+  // header link, asks the provider for exactly one forced refresh, so the next page shows the person signed in.
+  const fresh = () => makeContext({ isSignedIn: false, publicConfig: NAMED.config });
+
+  it("U1 unmounted without Save or Skip asks the provider for exactly one forced refresh, and none while it is open", async () => {
+    const context = fresh();
+    const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN, { context: context.value });
+    expect(text(tab.container.querySelector("h2"))).toBe(en.usernameTakenTitle);
+    expect(context.tokenCalls).toEqual([]);
+    await tab.unmount();
+    await settle();
+    expect(context.tokenCalls).toEqual([{ force: true }]);
+  });
+
+  it("under StrictMode, U1's development double mount asks the provider for nothing while it is open", async () => {
+    const context = fresh();
+    const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN, { context: context.value, strict: true });
+    expect(text(tab.container.querySelector("h2"))).toBe(en.usernameTakenTitle);
+    await settle();
+    expect(context.tokenCalls).toEqual([]);
+    await tab.unmount();
+    await settle();
+    expect(context.tokenCalls).toEqual([{ force: true }]);
+  });
+
+  it("Skip and a saved name leave on a full page load and ask the provider for nothing", async () => {
+    const skipped = fresh();
+    const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN, { context: skipped.value });
+    await click(buttonByText(tab.container, en.usernameSkip));
+    expect(assign).toHaveBeenCalledTimes(1);
+    await tab.unmount();
+    await settle();
+    expect(skipped.tokenCalls).toEqual([]);
+
+    const saved = fresh();
+    const named = await takenSaved(NAMED, UN_NEW, ok({ username: UN_NEW }), { context: saved.value });
+    expect(assign).toHaveBeenCalledTimes(2);
+    await named.unmount();
+    await settle();
+    expect(saved.tokenCalls).toEqual([]);
+  });
+
   it("Skip follows the redirect with nothing sent", async () => {
     const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN);
     const before = postPaths().length;

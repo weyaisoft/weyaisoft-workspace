@@ -48,7 +48,7 @@ Render it inside `AuthProvider`.
 | --- | --- |
 | `isLoaded` | `false` only while a page with no `initialState` is finding out whether anyone is signed in. |
 | `isSignedIn`, `userId`, `sessionId` | The current state. `null` ids when signed out. |
-| `getToken({ force? })` | The current access token, or `null` when signed out. It waits for a refresh in flight when the token is within 30 seconds of expiry, and does not reject for a transient failure while a valid token is held. `force: true` starts a refresh and waits for it. |
+| `getToken({ force? })` | The current access token, or `null` when signed out. It waits for a refresh in flight when the token is within 30 seconds of expiry, and does not reject for a transient failure while a valid token is held. `force: true` starts a refresh and waits for it; signed out, it does so only when a sign-in finished on this page without a page load, and otherwise answers `null` with no request. |
 | `signOut()` | `POST {basePath}/signout`, then goes to `afterSignOutUrl`. Rejects, changing nothing, if the server did not answer 200. |
 | `identityChanged` | See above. |
 

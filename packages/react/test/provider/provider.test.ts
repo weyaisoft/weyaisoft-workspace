@@ -1057,6 +1057,20 @@ describe("getToken", () => {
     expect(server.calls).toHaveLength(0);
   });
 
+  it("signed out, force refreshes once uat names a new session, a sign-in finished on this page, and adopts and broadcasts the token", async () => {
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    // State U1 after sign-up: the completion set the cookies, and the page has not loaded again (section 15 P5).
+    setUat(UAT_A);
+    expect(await inAct(() => tab.value().getToken())).toBeNull();
+    expect(server.calls).toHaveLength(0);
+    const fresh = makeToken({ ttl: 300 });
+    server.reply(tokenReply(fresh));
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBe(fresh);
+    expect(server.calls).toEqual([expect.objectContaining({ url: "/api/auth/token", lockHeld: true })]);
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: true, userId: "user_a", sessionId: SID_A });
+    expect(channelLog).toEqual([{ type: "token", accessToken: fresh }]);
+  });
+
   it("called before a page with no initialState has settled, waits for the start-up refresh", async () => {
     setUat(UAT_A);
     const held = server.hold();

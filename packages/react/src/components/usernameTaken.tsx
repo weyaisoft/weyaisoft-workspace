@@ -8,7 +8,10 @@
 // 3). The page is not signed in yet in memory (the provider reads the new session on the next page load), so the token
 // for that one request comes from POST {basePath}/token with the session's cookies, as the provider gets one. A name the
 // rule refuses is answered on the card and nothing is sent; the server's refusals use the profile's strings. Skip, and a
-// saved name, go where the sign-up was heading.
+// saved name, go where the sign-up was heading, on a full page load. That token is never handed to the provider while U1
+// is open (an app's SignedOut around the card would unmount U1 at once); when U1 unmounts any other way, such as a press
+// on the app's own header link, it asks the provider for one forced refresh, which adopts the session from its cookie, so
+// the page the person moved to shows them signed in (review 18 section 15 A2 and P5).
 
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
@@ -17,6 +20,7 @@ import { changeUsername } from "../email/account.js";
 import { isUsername, normalizeUsername } from "../email/username.js";
 import { isRecord } from "../hooks/request.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
+import { useAuthContext } from "../provider/index.js";
 import { usernameRefusal } from "./accountSections.js";
 import { CardFrame } from "./emailSignIn.js";
 import { Icon } from "./icons.js";
@@ -57,9 +61,27 @@ export function UsernameTakenStep({ basePath, username, mounted, onDone }: Usern
   const [leaving, setLeaving] = useState(false);
   // One token per Save, fetched when the request is first sent; a forced retry fetches a fresh one.
   const token = useRef<Promise<string | null> | null>(null);
+  // Save or Skip has sent the browser on a full page load, which reads the session itself.
+  const left = useRef(false);
+  const { getToken: providerToken } = useAuthContext();
+  const adopt = useRef(providerToken);
+  adopt.current = providerToken;
+  const live = useRef(false);
 
   useEffect(() => {
     inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+      // Checked after the cleanup, so React's development double mount, which runs the effect again at once, asks nothing.
+      queueMicrotask(() => {
+        if (live.current || left.current) return;
+        void adopt.current({ force: true }).catch(() => null);
+      });
+    };
   }, []);
 
   const getToken = (options?: { readonly force?: boolean }): Promise<string | null> => {
@@ -70,6 +92,7 @@ export function UsernameTakenStep({ basePath, username, mounted, onDone }: Usern
   const leave = (): void => {
     if (leaving) return;
     setLeaving(true);
+    left.current = true;
     onDone();
   };
 
@@ -90,6 +113,7 @@ export function UsernameTakenStep({ basePath, username, mounted, onDone }: Usern
     if (result.ok) {
       // The button keeps waiting until the browser leaves.
       setLeaving(true);
+      left.current = true;
       onDone();
       return;
     }
