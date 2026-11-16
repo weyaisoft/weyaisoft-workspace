@@ -827,3 +827,11 @@ failures:
     status: closed
     fix: 'PR 848: core.schema.json''s handler list takes change, and core 29 adds a change effect for each agent tool operation, with read effects and create raising catalogued result events a script waits on and returns'
     examples: [capsuleer-schemas/examples/valid/agent-tools.json, capsuleer-schemas/examples/invalid/effect-handler-unknown.json, capsuleer-schemas/examples/invalid/agent-tool-input-unwired.json, capsuleer-schemas/examples/invalid/agent-tool-action-not-effect.json, capsuleer-schemas/examples/invalid/agent-tool-result-type.json]
+  - id: FAIL-0103
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The app map''s What drives what view said "a kind this view can''t read" for four op ports (interval_read.width, map_get.out, map_keys.out, map_put.value): core 28 (PR 783) gave core.schema.json the port type sources interval_width, optional_map_value, map_keys and map_value, and the view''s list of sources it has words for was not given them (issue 852).'
+    concerns: {code: app/src/app-map.tsx}
+    status: closed
+    fix: 'PR 854: the view''s FROM list takes the four sources and the catalogue text gives each its words, so every port in the real matrix reads in words'
+    test: {file: app/src/map-drives.test.tsx, name: 'every event, op, effect and port group in the matrix is one row, in the matrix order'}
