@@ -209,6 +209,20 @@ class FoundTests(ScreensBase):
         self.assertEqual(screens.listing()["screens"], [])
 
 
+class MostTests(ScreensBase):
+    def test_the_most_screens_listed_follows_the_screens_setting_maxitems(self):
+        declared = self.store.kinds.by_name["screen_list"]["fields"]["declares_settings"]["screens"]
+        self.assertEqual(self.screens.rows_most(), 10)
+        declared["maxItems"] = 2
+        self.assertEqual(self.screens.rows_most(), 2)
+        said = []
+        self.screens.emit = said.append
+        self.step()
+        self.assertEqual(len(self.rows()), 2)
+        self.assertEqual([s["reason"] for s in said if s.get("screens") == "row not added"],
+                         ["the screens list holds 2 screens"])
+
+
 class SwitchTests(ScreensBase):
     def setUp(self):
         super().setUp()

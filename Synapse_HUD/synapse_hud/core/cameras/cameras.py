@@ -8,8 +8,8 @@ phone's or tablet's back and front cameras as the screens' adb discovery read th
 host's cameras as the linked hosts' worker last read them (core/linked.py: "PS3 Eye on linux-host"), read through that
 host's SSH tunnel. A camera already listed keeps its name and its place and is marked here now; one not found is kept,
 marked gone; a new one is added named after its device and position (the camera list's names: "{device} back"), told
-apart from a name in use by a number. At CAMERAS_MAX rows gone ones are dropped first, oldest first; more cameras than
-that are not listed. The setting is written only when it changes.
+apart from a name in use by a number. At the cameras setting's maxItems rows gone ones are dropped first, oldest first; more cameras
+than that are not listed. The setting is written only when it changes.
 
 The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
 set it, no tool does): the owner's camera while it is here; else a phone's back camera, one on the cable first, then a
@@ -52,7 +52,6 @@ from .phone import SCRCPY, PhoneReader
 from .ps3eye import Ps3EyeReader
 from .readers import ReaderError, WebcamReader
 
-CAMERAS_MAX = 8  # The cameras setting's maxItems.
 NAME_MOST = 60  # The row's name maxLength: a device's name (at most 40), its position and a number fit whole.
 OLD_NAME_MOST = 24  # What names were cut to before: a name cut so from its device's name is made whole (merge).
 AUTO = "auto"
@@ -91,7 +90,12 @@ def default_name(row, names):
     return names[row["position"]].replace("{device}", row["device"])
 
 
-def merge(rows, found, names):
+def cameras_most(store):
+    """The cameras setting's maxItems, as the camera_list kind declares it."""
+    return store.kinds.by_name["camera_list"]["fields"]["declares_settings"]["cameras"]["maxItems"]
+
+
+def merge(rows, found, names, most):
     """The cameras setting after a finding (see the module's words). rows: the setting's rows; found: the finder's rows
     (all fields but name); names: the camera list's names field. A TV's row goes, as a TV has no camera, and a name cut
     to OLD_NAME_MOST from its device's name is made whole."""
@@ -111,12 +115,12 @@ def merge(rows, found, names):
             taken.add(name.casefold())
             known.add(f["id"])
             out.append({"name": name, **f})
-    while len(out) > CAMERAS_MAX:
+    while len(out) > most:
         gone = next((i for i, r in enumerate(out) if not r["available"]), None)
         if gone is None:
             break
         del out[gone]
-    return [{k: r[k] for k in FIELDS} for r in out[:CAMERAS_MAX]]
+    return [{k: r[k] for k in FIELDS} for r in out[:most]]
 
 
 def pick(rows, chosen, cabled):
@@ -237,7 +241,8 @@ class Cameras:
                 self.found = {f["row"]["id"]: f["open"] for f in found}
                 rows, _ = self.values()
                 node = self.holder()  # None: no list to keep (nothing is listed).
-                new = rows if node is None else merge(rows, [f["row"] for f in found], node["fields"]["names"])
+                new = rows if node is None else merge(rows, [f["row"] for f in found], node["fields"]["names"],
+                                          cameras_most(self.store))
                 if new != rows:
                     try:
                         changed = self._set("cameras", new)

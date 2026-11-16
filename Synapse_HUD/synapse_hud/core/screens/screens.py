@@ -70,7 +70,6 @@ KEY_SECRET = "screen-pages/key"
 SERIAL = re.compile(r"[A-Za-z0-9._-]{1,64}")
 TOKEN = re.compile(r"[0-9a-f]{64}")
 STEP_S = 1  # The loop's step: screens_timing's least interval.
-ROWS_MAX = 10  # The screens setting's maxItems.
 
 
 def tabs_of(row, kind=None):
@@ -251,6 +250,10 @@ class Screens:
         declared = self.store.kinds.by_name["screen_list"]["fields"]["declares_settings"]
         return declared["screens"]["items"]["properties"]
 
+    def rows_most(self):
+        """The screens setting's maxItems, as the screen_list kind declares it."""
+        return self.store.kinds.by_name["screen_list"]["fields"]["declares_settings"]["screens"]["maxItems"]
+
     def _values(self):
         node = self.holder()
         return self.tree.settings(node["id"])["values"] if node is not None else {}
@@ -313,8 +316,8 @@ class Screens:
             row = {"name": name, "serial": serial, "text_size": 150 if d["kind"] == "tablet" else 100, "tilt": 0,
                    "fps": 30}
             try:
-                if len(rows) >= ROWS_MAX:
-                    raise ScreenError(f"the screens list holds {ROWS_MAX} screens")
+                if len(rows) >= self.rows_most():
+                    raise ScreenError(f"the screens list holds {self.rows_most()} screens")
                 self._set("screens", lambda old, row=row: old + [row])
             except Exception as e:  # noqa: BLE001 - the store's refusal or a full list: said once.
                 self.refused.add(serial)
