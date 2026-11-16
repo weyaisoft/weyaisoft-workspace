@@ -97,7 +97,7 @@ Signing in by an emailed code or link, and by a password, is off until you turn 
 
 ## Usernames
 
-[`usernames.enabled`](reference/configuration.md#usernamesenabled), `false` by default, lets a person choose a username in the profile and sign in with it and their password instead of their address. `validateConfig` refuses it without `emailAuth.password`. [`usernames.reserved`](reference/configuration.md#usernamesreserved) adds up to 200 names nobody may choose to the built-in ones; `validateConfig` refuses an entry that does not follow the username rule, naming its place in the list and never the value. See [Email and password](email-password.md#usernames).
+[`usernames.enabled`](reference/configuration.md#usernamesenabled), `false` by default, lets a person choose a username in the profile, or when signing up with a password, and sign in with it and their password instead of their address. `validateConfig` refuses it without `emailAuth.password`. [`usernames.reserved`](reference/configuration.md#usernamesreserved) adds up to 200 names nobody may choose to the built-in ones; `validateConfig` refuses an entry that does not follow the username rule, naming its place in the list and never the value. See [Email and password](email-password.md#usernames).
 
 ## Passkeys
 

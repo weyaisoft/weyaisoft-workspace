@@ -30,6 +30,8 @@ Two-step sign-in adds two more, `secondFactors` (each user's authenticator secre
 
 Usernames add no table. `users` gains the optional `username` and the index `by_username`, and the auth event's type gains the member `username_changed`. Those are backward compatible, so Convex needs no migration; once a row holds one of them, rolling back to an earlier version needs that row changed first. `publicConfig` gains `usernames`, which an older `@evo-auth/react` ignores, and `GET /me` gains `user.username`, which an older one ignores too.
 
+Choosing a username at sign-up adds no table either. `emailChallenges` gains the optional `pendingUsername`, not indexed, and the component's `completeEmailSignIn` the optional argument `usernames`, absent read as false. Both are backward compatible, so Convex needs no migration, and the standalone server's schema version stays at 9: its challenge rows are stored whole, so the field needs no column. The answers of `/email/verify` and `/email/verify-link` can carry `usernameTaken`, which an older `@evo-auth/react` ignores; it then follows the redirect and the person adds a name from the profile.
+
 ## The standalone server's SQLite file
 
 The file of [the standalone server](server.md) holds its schema version, and each release reads one. `evo-auth-server migrate`, or the first `start` of a newer release, copies an older file to `<file>.pre-v<N>-<timestamp>.bak` and runs every step after its version in one transaction (see [Upgrading the server](server.md#8-upgrading)). A file a newer release wrote is refused and left unchanged.
