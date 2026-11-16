@@ -1,0 +1,19 @@
+{
+  "id": "setting.row_padding",
+  "parent_id": "settings.spacing",
+  "kind": "setting",
+  "label": "Row spacing",
+  "description": "The Row spacing setting.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "row_padding",
+    "title": "Row spacing",
+    "help": null,
+    "unit": "px"
+  },
+  "settings": {},
+  "permissions": []
+}

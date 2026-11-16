@@ -1,0 +1,17 @@
+{
+  "id": "settings.cameras",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Cameras",
+  "description": "The settings window's Cameras group.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Cameras",
+    "icon": "icon.camera",
+    "description": "The cameras found on this PC."
+  },
+  "settings": {},
+  "permissions": []
+}

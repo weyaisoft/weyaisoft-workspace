@@ -1,0 +1,18 @@
+{
+  "id": "icon.sizes",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Sizes",
+  "description": "Sizes icon: Synapse_Overlay's sizes line drawing (panel.html ICONS), 24 units.",
+  "order": 64,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

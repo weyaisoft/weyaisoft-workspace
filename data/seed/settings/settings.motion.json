@@ -1,0 +1,21 @@
+{
+  "id": "settings.motion",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Motion",
+  "description": "The settings window's Motion group.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Motion",
+    "icon": "icon.motion",
+    "description": "How menus and panels open and close.",
+    "reset": {
+      "label": "Back to the defaults",
+      "tip": "Put every {group} setting back to its default"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

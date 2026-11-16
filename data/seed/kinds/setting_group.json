@@ -1,0 +1,78 @@
+{
+  "id": "kind.setting_group",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "settings group",
+  "description": "A group of the settings window (REQ-0030, REQ-0031): its name, icon and description, its settings under it in order; a group with nothing to draw is left out, as Synapse_Overlay's cog leaves it out.",
+  "order": 40,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "icon",
+        "description"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "icon": {
+          "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "tip"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "tip": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          "description": "A foot row that puts every setting of the group back to its default (Synapse_Overlay's hotkeys Reset, cog.py op reset)."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "setting"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

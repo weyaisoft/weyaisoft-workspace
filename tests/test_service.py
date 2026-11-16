@@ -83,7 +83,8 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
                                         "render", "render_save", "render_label", "render_comment",  # IMP-0011.
-                                        "hide"})  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
+                                        "hide",  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
+                                        "settings_open"})  # Settings opened at a group (REQ-0031).
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

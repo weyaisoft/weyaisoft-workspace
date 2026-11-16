@@ -238,8 +238,8 @@ clear: the clear icon asks once -> {op: clear} -> the sealed file deleted; clear
 
 ```
 group "cog": corner := cog-corner setting (default top_right), inset := cog-offset (default 12)
-cell := cog-size (default 32); gap := 8; step := cell + gap = 40
-settings-window: at 0, row 1  ->  dx := inset + 0*step = 12 ; dy := inset + 1*step = 52 ; width 1100 ; height 800
+cell := cog-size (default 32) + frame 12 = 44 (layout.py:345-346); gap := 8; step := cell + gap = 52
+settings-window: at 0, row 1  ->  dx := inset + 0*step = 12 ; dy := inset + 1*step = 64 ; width 1100 ; height 800
 rect: from the corner, inset dx and dy, in logical px scaled by the monitor's DPI, kept inside the work area
       (a corner on the right counts dx from the right edge; a bottom corner counts dy from the bottom: above the dock)
 the window keeps that height whatever group is chosen (panel.html:3790-3792); a size the owner gives it is kept (sized)
@@ -259,7 +259,12 @@ schemas/overlay-settings.v1.schema.json:402-404).
   its default (settings.py:2324-2329).
 - Secrets: DPAPI-sealed files in `runtime/secrets/`, never in the database and never returned (settings.py:1306-1351).
 - Agents read values with `settings_get` (read only, never secrets, can wait for the version to pass one they have)
-  (settings.py:2336-2358). No tool writes a value (cog.py:21).
+  (settings.py:2336-2358). The cog module has no tool (cog.py:18-21), but three agent tools do write: `voice_set` and
+  `lights_set` set their own keys directly (agent_tools.py:112-129), and `overlay_on_request` sets overlay-on only on
+  the owner's Approve (agent_tools.py:299-305).
+- `settings_open(group)` opens Settings with that group drawn open, running the on_open hooks if it was shut, and
+  stores nothing; an unknown group is refused "no settings group <id>" (agent_tools.py:182-186, cog.py:689-698). The
+  stack monitor's Connect calls the same open_at("monitor"). No tool closes Settings.
 
 ## Failures and what the owner is told
 
@@ -279,5 +284,20 @@ schemas/overlay-settings.v1.schema.json:402-404).
 
 ## The overlay's own build thread
 
-Its Settings pseudocode had not arrived when this file was written (run in progress at 23:58, 15 Nov). Differences
-between its account and this one, once it arrives, are listed in `docs/evidence/settings/README.md`.
+Its write-up arrived after this file was first committed: `docs/reference/overlay-buttons-by-overlay-thread.md`
+(Synapse_Overlay master eccb6d3), Part 0 (what every dock key shares) and Part 1 (Settings). Each Part 1 step was
+checked against the code here: cog.py:196-243, 538-566, 608-618, 686-720, agent_tools.py:178-188, settings_panel.py:
+176-182, host.py:500-506 and client.py:393-399 all match it. What it adds to the account above:
+
+- The window's title bar has the padlock, ⋯ and × (Part 0: the control dock alone never has an ×).
+- After Find come the lead sections Modes and captures, Approvals and Kept items (cog.py:240-242, settings_panel.py:
+  179); they draw only in the overlay, whose features they belong to.
+- `settings_open(group)` (above), and the writes by `voice_set`, `lights_set` and `overlay_on_request`.
+- A click carrying values on the Settings key is refused "settings-cog: no button open" (cog.py:541-542); the key
+  then shows the failed state, red border and "Settings: Failed: <reason>" as its tooltip (client.py:445-446,
+  panel.html:4161-4167).
+- If the page cannot draw the window, the host reports "the page could not draw the panel", the part is treated as
+  lost and the owner sees no window and no message (host.py:503-505, client.py:393-399).
+- No hotkey opens Settings; the schema's "Opens this panel" text for Ctrl+Alt+T is stale (it opens Theme).
+
+No step it gives differs from the code.

@@ -1,0 +1,27 @@
+{
+  "id": "hud.settings",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Settings",
+  "description": "The settings window, opened and closed by the control dock's Settings button.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Settings"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "offset_x": -16,
+      "offset_y": 68
+    },
+    "orientation": "column",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": false
+    }
+  },
+  "permissions": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "settings.look",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Look",
+  "description": "The settings window's Look group.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Look",
+    "icon": "icon.show",
+    "description": "Showing the HUD and how docks look.",
+    "reset": {
+      "label": "Back to the defaults",
+      "tip": "Put every {group} setting back to its default"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

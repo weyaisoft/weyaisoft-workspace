@@ -1,0 +1,19 @@
+{
+  "id": "setting.dock_opacity",
+  "parent_id": "settings.look",
+  "kind": "setting",
+  "label": "Dock opacity",
+  "description": "The Dock opacity setting.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "dock_opacity",
+    "title": "Dock opacity",
+    "help": "For docks an assistant shows. Your own docks and the control dock use the theme's opacity.",
+    "unit": "%"
+  },
+  "settings": {},
+  "permissions": []
+}

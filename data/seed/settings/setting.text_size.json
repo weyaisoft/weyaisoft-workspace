@@ -1,0 +1,19 @@
+{
+  "id": "setting.text_size",
+  "parent_id": "settings.sizes",
+  "kind": "setting",
+  "label": "Text size",
+  "description": "The Text size setting.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "text_size",
+    "title": "Text size",
+    "help": "All HUD text. Themes don't change it.",
+    "unit": "%"
+  },
+  "settings": {},
+  "permissions": []
+}

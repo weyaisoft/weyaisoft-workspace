@@ -246,8 +246,10 @@
               "always",
               "hover",
               "hotkey",
-              "needs_owner"
-            ]
+              "needs_owner",
+              "opened"
+            ],
+            "description": "always; hover; hotkey; needs_owner; opened: only while the button that opens it has it open (the settings window, as Synapse_Overlay's cog.open), never kept across a restart"
           },
           "hotkey": {
             "anyOf": [

@@ -1,0 +1,17 @@
+{
+  "id": "settings.io",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Input and output",
+  "description": "The settings window's Input and output group.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Input and output",
+    "icon": "icon.io",
+    "description": "Stream access, where entries show and when they're read aloud."
+  },
+  "settings": {},
+  "permissions": []
+}

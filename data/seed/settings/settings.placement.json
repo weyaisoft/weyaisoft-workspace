@@ -1,0 +1,17 @@
+{
+  "id": "settings.placement",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Placement",
+  "description": "The settings window's Placement group.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Placement",
+    "icon": "icon.pin",
+    "description": "Where the docks and the cog sit."
+  },
+  "settings": {},
+  "permissions": []
+}

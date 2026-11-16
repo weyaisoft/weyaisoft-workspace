@@ -1,0 +1,18 @@
+{
+  "id": "icon.clear",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Clear",
+  "description": "Clear icon: Synapse_Overlay's clear line drawing (panel.html ICONS), 24 units.",
+  "order": 69,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM9 9l6 6M15 9l-6 6'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -48,6 +48,7 @@ import traceback
 from synapse_hud.core import drawing
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
+from synapse_hud.core.settings import Registry, SettingsError
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
 from synapse_hud.pages import HUD_PAGE
@@ -65,7 +66,8 @@ OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A press or release older than this when the page's message arrives was not the one that sent it.
 CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its click (posted at the same time) to be read.
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
-CLICKS = ("press", "choose", "control", "drag")  # Page messages that act as the owner on his own click.
+CLICKS = ("press", "choose", "control", "drag", "setting")  # Page messages that act as the owner on his own click.
+LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
 
 
 def _real(event, rect, now, at, scale):
@@ -168,6 +170,8 @@ class Window:
         self.pinned = None  # The scale the page was last set to draw at.
         self.scale_seen = None  # The window's scale at the host's last look at the display (Host.watch_display).
         self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
+        self.shown_n = 0  # Counts the times it was opened (the page's open motion plays once for each).
+        self.leaving = None  # While its closing motion plays: when it ends (monotonic s).
         self.click_through = False
         self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
@@ -369,6 +373,9 @@ class Host:
         self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
         self.view = behaviours.view
         self.tree = Tree(store)
+        self.registry = Registry(store)
+        self.notices = {}  # dock id -> the settings window's last refused change, shown until the next change or open
+        self.refusals = 0
         self.log_line = log
         self.windows = {}  # dock id -> Window
         self.ask_window = None
@@ -528,15 +535,27 @@ class Host:
     # What is shown.
 
     def wanted(self):
+        keeps = self._overlay_off()
         out = []
         for dock in drawing.shown_docks(self.store):
             values = self.tree.settings(dock["id"])["values"]
             show = values.get("show") or {}
+            if show.get("when") == "opened" and not self.view.is_open(dock["id"]):
+                continue  # The settings window: only while its button has it open (Synapse_Overlay cog.open).
+            if keeps is not None and dock["id"] not in keeps:
+                continue  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
             if not show.get("held_hidden") and self.view.shown(dock["id"]) \
                     and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above"))) \
                     and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    def _overlay_off(self):
+        """The docks that stay while the look setting overlay_on is off (its registry record's keeps), else None."""
+        if self.registry.look().get("overlay_on", True):
+            return None
+        record = self.registry.by_path("overlay_on")
+        return set((record or {}).get("fields", {}).get("keeps") or [])
 
     def _draws_something(self, dock_id):
         """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
@@ -577,7 +596,27 @@ class Host:
             view["open"] = self.opens[window.node_id]
         if window.node_id in self.closes:
             view["close"] = self.closes[window.node_id]
+        if window.node_id in self.notices:
+            view["notice"] = self.notices[window.node_id]
+        if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
+            view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
+            focus = self.view.focus_of(window.node_id)
+            if focus:
+                view["focus"] = focus  # The group settings_open asked for, shown once (cog.open_at).
         return drawing.model(self.store, window.node_id, view)
+
+    def leave_ms(self):
+        """How long a window's closing motion runs: 70% of motion_panels' duration (a fade of at most 100 ms while
+        motion is reduced, none for type none), as Synapse_Overlay's panel.html motion() and its leave do."""
+        look = self.registry.look()
+        m = look.get("motion_panels") or {}
+        ms = m.get("duration_ms", 0)
+        reduce = look.get("motion_reduce")
+        if m.get("type") == "none":
+            ms = 0
+        elif reduce == "always" or (reduce == "follow_windows" and not win32.animations_on()):
+            ms = min(ms, 100)
+        return min(round(ms * 0.7), LEAVE_MAX_MS)
 
     def outside_press(self, hit):
         """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
@@ -639,17 +678,37 @@ class Host:
             raises, self.raises = self.raises, []
             windows = list(self.windows.items())
         for dock_id, window in windows:
-            window.want = dock_id in wanted
+            was, window.want = window.want, dock_id in wanted
             window.set_click_through(self.wants_click_through(window))
             if window.want:
+                if not was:
+                    window.shown_n += 1
+                    window.leaving = None
+                    self.notices.pop(dock_id, None)  # Opened afresh: the last refusal is not said again (cog.py:545).
                 self.present(window, self.model_for(window))
             elif window.visible and window.hwnd:
+                if self._opened_dock(dock_id) and window.leaving is None:
+                    ms = self.leave_ms()
+                    if ms > 0:  # Its closing motion first, then put away (Synapse_Overlay host.py _leave).
+                        window.leaving = time.monotonic() + ms / 1000
+                        window.jobs.put(("js", f"window.synapseHud && window.synapseHud.leave({ms})"))
+                        threading.Timer(ms / 1000 + 0.02, self.dirty.set).start()
+                        continue
+                if window.leaving is not None and time.monotonic() < window.leaving:
+                    continue
+                window.leaving = None
                 win32.put_away(window.hwnd)
                 window.visible = False
         for dock_id in raises:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
                 self.raise_(window)  # An agent's raise (a show or open of the dock).
+
+    def _opened_dock(self, dock_id):
+        try:
+            return (self.settings(dock_id).get("show") or {}).get("when") == "opened"
+        except (NotFound, StoreError):
+            return False
 
     def _view_changed(self, view, raised):
         with self.lock:
@@ -808,6 +867,8 @@ class Host:
                     self.choose(window, message)
                 elif kind == "control":
                     self.control(window, message)
+                elif kind == "setting":
+                    self.setting(window, message)
                 elif message.get("what") in ("move", "resize"):
                     threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
         except Exception:  # noqa: BLE001 - logged; the page carries on.
@@ -862,12 +923,42 @@ class Host:
         if control == "lock":
             locked = (self.settings(window.node_id).get("frame") or {}).get("locked")
             self.set_setting(window.node_id, "frame.locked", not locked)
+        elif control == "close" and self._opened_dock(window.node_id):
+            self.view.close(window.node_id)  # The settings window's x: shut until its button opens it (cog.dismiss).
+            self.log(f"{window.node_id}: closed by its x")
         elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
             try:
                 set_shown(self.store, self.view, window.node_id, "close")
                 self.log(f"{window.node_id}: closed by its x; Docks opens it again")
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
+
+    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields")
+
+    def setting(self, window, message):
+        """the owner's change in the settings window (only after by_owner found his real click): the setting must be one
+        the page drew there; the registry checks and stores it, and a refusal is said at the window's top until the
+        next change or opening, as Synapse_Overlay's cog.click does (cog.py:553-566)."""
+        node = self._own_node(window, message.get("node"))
+        drawn = ((window.model or {}).get("settings") or {}).get("settings") or []
+        target = message.get("setting")
+        if node is None or node["kind"] != "settings_view" or target not in drawn:
+            self.log(f"{window.node_id}: setting {str(target)[:60]!r} is not one this window drew")
+            return
+        change = {k: message[k] for k in self.SETTING_KEYS if k in message}
+        if change.get("op") == "set" and "field" in change and change["field"] is None:
+            change.pop("field")
+        try:
+            self.registry.apply(target, change)
+        except SettingsError as e:
+            self.refusals += 1  # Each refusal draws afresh, so a control moved to a refused value goes back.
+            self.notices[window.node_id] = {"text": f"{e}", "n": self.refusals}
+            self.log(f"{window.node_id}: {target} {change.get('op')}: refused: {e}")
+            self.dirty.set()
+            return
+        self.notices.pop(window.node_id, None)
+        self.log(f"{window.node_id}: {target} {change.get('op')}: saved")
+        self.dirty.set()
 
     def set_setting(self, node_id, dotted, value):
         """the owner's change to one setting on node_id (from his click), kept on that node."""

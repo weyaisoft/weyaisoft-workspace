@@ -29,6 +29,9 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | provider | - | - | - | describe, find, act, create, move, delete | - |
 | render | - | - | - | describe, find, act, create, move, delete, render, render_label, render_comment | - |
 | service | - | - | - | describe, find, create, delete | - |
+| setting | - | - | - | describe, find | - |
+| setting_group | - | - | - | describe, find | - |
+| settings_view | - | - | - | describe, find | - |
 | skin | - | - | - | describe, find, act, create, move, delete | - |
 | status | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | store | - | - | - | describe, find, act, create, move, delete, render, render_save | - |
@@ -56,3 +59,4 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | render_comment | tool:render_comment | render.comment | render | Comments on a saved render, optionally pinned to a spot in the image ({x, y} in its pixels) or to an element drawn in it ({node}, plus tile when the element is in more than one tile). |
 | render_label | tool:render_label | render.label | render | Adds labels to a saved render (short tags such as before or dock v2), or removes them (only the render's owner or the owner removes a label). |
 | render_save | tool:render_save | render.save | store | Saves a render you made with render as a render record (in store.renders unless store names another store of renders): what was rendered, when, by whom, the image as an asset, where each tile and element sits, the problems found, and labels. |
+| settings_open | tool:act | view.settings_open | - | Opens Settings with one group shown, as the control dock's Settings key opens it (Synapse_Overlay's settings_open). Checked as opening the settings window. Nothing is stored and no setting changes; the owner closes it. |

@@ -1,0 +1,19 @@
+{
+  "id": "setting.vm_token",
+  "parent_id": "settings.vmtest",
+  "kind": "setting",
+  "label": "Token",
+  "description": "VM proof only: a secret.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "vm_token",
+    "title": "Token",
+    "secret": true,
+    "help": "Sealed for this Windows user."
+  },
+  "settings": {},
+  "permissions": []
+}

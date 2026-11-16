@@ -1,0 +1,19 @@
+{
+  "id": "setting.vm_name",
+  "parent_id": "settings.vmtest",
+  "kind": "setting",
+  "label": "Desk name",
+  "description": "VM proof only: a text value.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "vm_name",
+    "title": "Desk name",
+    "help": "Letters, digits and spaces.",
+    "placeholder": "Desk"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "settings.attention",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Attention",
+  "description": "The settings window's Attention group.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Attention",
+    "icon": "icon.bell",
+    "description": "The bell: sound, quiet hours, expiry and sending to your phone."
+  },
+  "settings": {},
+  "permissions": []
+}

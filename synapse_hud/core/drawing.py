@@ -20,11 +20,16 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+from .settings import Registry
 from .store import NotFound
 from .themes import theme_in_use
 from .tree import Tree
 
 STYLES = "store.styles"
+OWN = ("synapse", "owner")  # Docks of Synapse's and the owner's own; any other owner's dock is one an agent shows.
+LOOK_SENT = ("motion_reduce", "motion_menus", "motion_panels")  # Look values the page itself works with (motion).
+SETTINGS_ICONS = ("icon.edit", "icon.add", "icon.trash", "icon.check", "icon.close", "icon.clear", "icon.restart",
+                  "icon.cog")  # The settings window's row controls (Synapse_Overlay panel.html ICONS).
 VIEW = {"states": {}, "values": {}, "force": {}, "edit": False, "menu": None, "tooltip": None, "still": False}
 SVG_NS = "{http://www.w3.org/2000/svg}"
 SVG_TAGS = {"svg", "g", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon"}
@@ -55,7 +60,9 @@ def model(store, root_id, view=None, theme=None):
     if root is None:
         raise NotFound(f"no node {root_id!r}")
     kinds = store.kinds.by_name
-    styles = _styles(store)
+    registry = Registry(store)
+    look = registry.look()
+    styles = _styles(store, look)
     if theme is None:
         theme = theme_in_use(store)
     else:
@@ -68,12 +75,16 @@ def model(store, root_id, view=None, theme=None):
     problems = []
 
     drawn, order = {}, [root]
+    agents = root["kind"] == "dock" and root["owner"] not in OWN  # A dock an agent shows (REQ-0031 look settings).
     while order:
         node = order.pop(0)
         kind = kinds.get(node["kind"])
         if not kind or not kind["fields"].get("render") or node["kind"] == "menu":
             continue
-        settings = tree.settings(node["id"])["values"]
+        resolved = tree.settings(node["id"])
+        settings = resolved["values"]
+        if agents and look:
+            settings = _agent_look(settings, resolved["sources"], look)
         kids = [c for c in store.children(node["id"])]
         drawn[node["id"]] = {"id": node["id"], "kind": node["kind"], "label": node["label"],
                              "description": node["description"], "parent_id": node["parent_id"],
@@ -107,12 +118,27 @@ def model(store, root_id, view=None, theme=None):
             problems.append(f"{asset_id}: missing or not drawable; its first letter is shown")
         else:
             assets[asset_id] = drawable
-    return {"root": root_id, "nodes": drawn,
-            "kinds": {k: {"render": kinds[k]["fields"]["render"]} for k in sorted({n["kind"] for n in drawn.values()})},
-            "styles": out_styles, "vars": frame, "assets": assets, "menus": menus,
+    out = {"root": root_id, "nodes": drawn,
+           "kinds": {k: {"render": kinds[k]["fields"]["render"]} for k in sorted({n["kind"] for n in drawn.values()})},
+           "styles": out_styles, "vars": frame, "assets": assets, "menus": menus,
+           "look": {k: look[k] for k in LOOK_SENT if k in look},
             "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
                       "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
             "view": {**json.loads(json.dumps(VIEW)), **(view or {})}, "problems": problems}
+    views = [n for n in drawn.values() if n["kind"] == "settings_view"]
+    if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.
+        page = registry.page(((view or {}).get("notice") or {}).get("text"))
+        for g in page["groups"]:
+            if g["icon"] not in out["assets"]:
+                drawable = asset(store, g["icon"])
+                if drawable is not None:
+                    out["assets"][g["icon"]] = drawable
+        for icon_id in SETTINGS_ICONS:
+            drawable = asset(store, icon_id) if icon_id not in out["assets"] else None
+            if drawable is not None:
+                out["assets"][icon_id] = drawable
+        out["settings"] = page
+    return out
 
 
 def shown_docks(store):
@@ -191,7 +217,8 @@ def picks(store, tree, node, spec):
     top-level dock and what it holds, shown, hidden or empty alike; templates and sealed stores are in no dock) that
     `node` may move under by its kinds' placement rules, leaving out its own parent and anything inside it, in the
     order the docks draw. With top_level: every top-level node of the kind instead (the docks list), those whose
-    setting `only` is true, each with "state": state.on when its setting state.setting is true, else state.off."""
+    setting `only` is true, each with "state": state.on when its setting state.setting is true, else state.off; a node
+    for which `unless` holds is left out (_holds)."""
     kind = spec["kind"]
     if spec.get("top_level"):
         rows = []
@@ -200,6 +227,8 @@ def picks(store, tree, node, spec):
                 continue
             values = tree.settings(n["id"])["values"]
             if spec.get("only") and not _at(values, spec["only"]):
+                continue
+            if spec.get("unless") and _holds(values, spec["unless"]):
                 continue
             row = {"id": n["id"], "label": n["label"] or n["id"]}
             if spec.get("state"):
@@ -210,11 +239,20 @@ def picks(store, tree, node, spec):
     for n in store.nodes(kind):
         if n["id"] == node["parent_id"] or store.kinds.placement_errors(node, n):
             continue
+        if spec.get("unless") and _holds(tree.settings(n["id"])["values"], spec["unless"]):
+            continue
         path = tree.path(n["id"])
         top = path[0]
         if top["parent_id"] is None and top["kind"] == "dock" and node["id"] not in [p["id"] for p in path]:
             out.append(([(p["order"], p["id"]) for p in path], {"id": n["id"], "label": n["label"] or n["id"]}))
     return [item for _, item in sorted(out, key=lambda pair: pair[0])]
+
+
+def _holds(values, test):
+    """Whether a setting (dotted) is true, or with "=value" has that value (as draw.js whenHolds)."""
+    path, eq, want = test.partition("=")
+    have = _at(values, path)
+    return str(have) == want if eq else bool(have)
 
 
 def _at(values, dotted):
@@ -279,19 +317,44 @@ def svg_tree(text):
 
 # Styles and theme tokens.
 
-def _styles(store):
-    """{kind name: {"vars": {name: css}, "looks": {look: {"vars", "flags"}}, "options"}} from store.styles."""
-    out = {}
+def _agent_look(settings, sources, look):
+    """A node in a dock an agent shows: what it shows (icons, labels or both) and its frame's opacity are the look
+    settings dock_shows and dock_opacity wherever neither it nor a dock above it sets its own (Synapse_Overlay: "For
+    docks an assistant shows", schemas/overlay-settings.v1.schema.json:399-401)."""
+    out = dict(settings)
+    if "dock_shows" in look and str(sources.get("item_style", "")).startswith("kind."):
+        out["item_style"] = look["dock_shows"]
+    if "dock_opacity" in look and str(sources.get("frame.opacity", "")).startswith("kind."):
+        out["frame"] = {**(settings.get("frame") or {}), "opacity": look["dock_opacity"] / 100}
+    return out
+
+
+def _styles(store, look=None):
+    """{kind name: {"vars": {name: css}, "looks": {look: {"vars", "flags"}}, "options"}} from store.styles; look
+    values ({look: name}) and text sizes ({text: px}) are worked out from the look settings."""
+    out, ctx = {}, {"$look": look or {}}
     for rec in store.children(STYLES):
         f = rec["fields"]
         if rec["kind"] != "style" or f["applies_to"] == ["theme"]:
             continue  # The theme map is read by theme_vars().
-        done = {"vars": {k: css(v) for k, v in f["vars"].items()},
-                "looks": {name: _look(look) for name, look in f["looks"].items()}, "options": f["options"]}
+        done = {"vars": {k: css(v, ctx) for k, v in f["vars"].items()},
+                "looks": {name: _look(look_) for name, look_ in f["looks"].items()},
+                "options": _options(f["options"], ctx)}
         for kind in f["applies_to"]:
             if kind != "theme":
                 out[kind] = done
     return out
+
+
+def _options(value, ctx):
+    """A style's options with each look value ({look: name}) put in (the menu's gap from menu_gap)."""
+    if isinstance(value, dict):
+        if set(value) == {"look"}:
+            return _eval(value, ctx)
+        return {k: _options(v, ctx) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_options(v, ctx) for v in value]
+    return value
 
 
 def _look(look):
@@ -373,6 +436,14 @@ def _eval(value, doc):
         if not TOKEN.match(name):
             raise StyleError(f"not a token name: {name!r}")
         return f"color-mix(in srgb, var(--t-{name.replace('_', '-')}) {_num(pct)}%, transparent)"
+    if "look" in value:
+        looks = (doc or {}).get("$look") or {}
+        if value["look"] not in looks:
+            raise StyleError(f"no look setting {value['look']!r}")
+        return looks[value["look"]]
+    if "text" in value:
+        scale = ((doc or {}).get("$look") or {}).get("text_size", 100)
+        return f"{_num(round(value['text'] * scale / 100, 2))}px"
     if "px" in value:
         n = _eval(value["px"], doc)
         if not isinstance(n, (int, float)) or isinstance(n, bool):

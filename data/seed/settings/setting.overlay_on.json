@@ -1,0 +1,22 @@
+{
+  "id": "setting.overlay_on",
+  "parent_id": "settings.look",
+  "kind": "setting",
+  "label": "Overlay on",
+  "description": "The Overlay on setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "overlay_on",
+    "title": "Overlay on",
+    "help": "Off hides everything except the control dock, and stays off after a restart.",
+    "keeps": [
+      "hud.control",
+      "hud.settings"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

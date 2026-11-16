@@ -886,7 +886,7 @@ const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; 
 globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { docHandlers[t] = f; }};
 globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => posts.push(m)}}};
 globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};
-globalThis.SynapseDraw = {draw: (c, m) => { draws.push(m.view); return {root: el()}; }};
+globalThis.SynapseDraw = {draw: (c, m) => { draws.push(m.view); return {root: el()}; }, motionMs: () => 0};
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const target = (map) => ({closest: (s) => map[s] || null, matches: () => false});
 window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": {sections: []}}}, 1);
@@ -941,8 +941,9 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         control = self._window(ask=False, node_id="hud.control", frame=None, model=None)
         model = host.model_for(control)
         close = next(c for c in model["styles"]["dock"]["options"]["title_bar"] if c["id"] == "close")
-        self.assertEqual((close["when"], model["nodes"]["hud.control"]["settings"]["show"]["closable"]),
-                         ("show.closable", False))  # The page draws no x on the control dock.
+        show = model["nodes"]["hud.control"]["settings"]["show"]  # The page draws no x on the control dock: its x
+        self.assertEqual((close["when"], show["closable"], show.get("when")),  # shows when either holds (whenHolds).
+                         (["show.closable", "show.when=opened"], False, "always"))
         click(control, {"type": "control", "node": "hud.control", "control": "close"}, 110.0)
         self.assertIn("hud.control", restarted().wanted())  # A close sent for it anyway does nothing.
         click(control, {"type": "press", "node": "hud.control.docks"}, 115.0)
@@ -1036,7 +1037,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
         not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
                      if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 9)
+        self.assertEqual(len(not_built), 8)  # Settings opens its window now (REQ-0031).
         for button in not_built:
             self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 

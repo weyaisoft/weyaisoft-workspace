@@ -1,0 +1,60 @@
+{
+  "id": "setting.motion_menus",
+  "parent_id": "settings.motion",
+  "kind": "setting",
+  "label": "Menus",
+  "description": "The Menus setting.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "motion_menus",
+    "title": "Menus",
+    "help": null,
+    "fields": {
+      "type": {
+        "title": "Transition",
+        "labels": {
+          "glide": "Glide",
+          "fade": "Fade",
+          "slide": "Slide",
+          "scale": "Scale",
+          "none": "None"
+        },
+        "help": "Glide fades and moves a little; Slide wipes in from one side; Scale grows from where it opens.",
+        "order": 1
+      },
+      "direction": {
+        "title": "Comes from",
+        "labels": {
+          "auto": "Auto",
+          "down": "Above",
+          "up": "Below",
+          "left": "The right",
+          "right": "The left"
+        },
+        "help": "Auto: menus come away from the dock, panels out of the cog.",
+        "order": 2
+      },
+      "duration_ms": {
+        "title": "Duration",
+        "unit": "ms",
+        "help": "0 is instant. Closing takes 70% of this.",
+        "order": 3
+      },
+      "easing": {
+        "title": "Easing",
+        "labels": {
+          "smooth": "Smooth",
+          "spring": "Springy",
+          "gentle": "Gentle",
+          "linear": "Linear"
+        },
+        "order": 4
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

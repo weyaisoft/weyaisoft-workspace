@@ -1,0 +1,19 @@
+{
+  "id": "setting.menu_padding",
+  "parent_id": "settings.spacing",
+  "kind": "setting",
+  "label": "Menu padding",
+  "description": "The Menu padding setting.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "menu_padding",
+    "title": "Menu padding",
+    "help": null,
+    "unit": "px"
+  },
+  "settings": {},
+  "permissions": []
+}

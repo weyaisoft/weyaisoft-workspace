@@ -1,0 +1,17 @@
+{
+  "id": "settings.monitor",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Monitor",
+  "description": "The settings window's Monitor group.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Monitor",
+    "icon": "icon.monitor",
+    "description": "What the stack monitor shows, how often it updates, and T3 access."
+  },
+  "settings": {},
+  "permissions": []
+}
