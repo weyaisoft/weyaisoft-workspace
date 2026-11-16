@@ -125,7 +125,8 @@ test("the sign-up username screens: the card's field and state U1", async ({ pag
   await page.route(matcher, hold);
   try {
     await save.click();
-    await expect(save).toHaveAttribute("aria-busy", "true");
+    // While it saves the button reads "Saving…", so it is found as the form's submit button rather than by "Save".
+    await expect(u1.locator('button[type="submit"]')).toHaveAttribute("aria-busy", "true");
     await shot(page, "U-taken-saving");
   } finally {
     release();
