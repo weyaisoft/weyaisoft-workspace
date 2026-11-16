@@ -17,7 +17,9 @@
 // The second factor (review 16 section 13 point 12, section 15 point 6): EVO_AUTH_SECOND_FACTOR_KEY is reported present
 // when it is set, and createAuth names it missing while secondFactor.enabled is on. While the setting is off and users
 // still have a confirmed second factor, a WARNING: line gives their count and says those factors are not being
-// enforced; it is not a problem, so check still exits 0, since turning the setting off can be deliberate.
+// enforced; it is not a problem, so check still exits 0, since turning the setting off can be deliberate. While
+// EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set, a WARNING: line names it, never its value, and the exit code stays as it was
+// (REQ-0210): the key is being replaced, and the reseal command counts what is still under the old one.
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -211,6 +213,17 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
   const factorKey = "EVO_AUTH_SECOND_FACTOR_KEY";
   if (!faulty.has(factorKey) && io.env[factorKey] !== undefined && io.env[factorKey] !== "") {
     io.out(`  ${factorKey}: present${config?.secondFactor.enabled === true ? "" : "; unused while secondFactor.enabled is off"}`);
+  }
+  // While the key is being replaced (REQ-0210, ARC-0111): a warning naming the variable and never a value, which leaves the
+  // exit code as it was. Only the reseal command counts the rows still under the old key.
+  const previousKey = "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS";
+  const previous = io.env[previousKey];
+  if (!faulty.has(previousKey) && previous !== undefined && previous !== "") {
+    io.out(
+      previous === io.env[factorKey]
+        ? `  WARNING: ${previousKey} is set to the same value as ${factorKey}: a rotation has started. Set ${factorKey} to a new value, run evo-auth-server second-factor reseal until it reports 0 and 0, then remove ${previousKey}.`
+        : `  WARNING: ${previousKey} is set: the second-factor key is being replaced. Run evo-auth-server second-factor reseal until it reports 0 and 0, then remove ${previousKey} and restart.`,
+    );
   }
   const proxy = "EVO_AUTH_PROXY_SECRET";
   if (!faulty.has(proxy)) {
