@@ -19,6 +19,11 @@
   "path": ".put[0].capsule.trace.access[5]",
   "message": "trace access names a capsule its target cannot reach"
  },
+ "agent-order-to-text.json": {
+  "code": "L_WIRE_TYPE",
+  "path": ".capsules[0].wires[2]",
+  "message": "wire stray.order -> stray.order.do joins different value types or units"
+ },
  "agent-tool-action-not-effect.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".capsules[2].logic.op.action",

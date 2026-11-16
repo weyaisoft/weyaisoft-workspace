@@ -26,7 +26,8 @@ In order, it:
    --world demo seeds packages/demo/ (an app an agent built, exported with --export) the same way, in capsuleer-demo.
    Every world then takes packages/agent/ in as a seed set of its own (agent_seed): the Agent capsule for the agent
    called claude, hidden in the contents host of the world's app root (APP_ROOTS), with its Skills and Tools
-   (REQ-0007). A store made before that package existed takes it in at its next start (refresh_cas);
+   (REQ-0007). A store made before that package existed takes it in at its next start (refresh_cas), and one that
+   took it in before a later addition to it (AGENT_ADDITIONS) takes that addition in then, once, as a set of its own;
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
 With --export FOLDER it starts nothing: it reads the running store of the world named and writes what was built in it
@@ -215,6 +216,12 @@ WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank":
 AGENT = "packages/agent/"
 AGENT_ROOT = "agent.claude"
 APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
+# IMP-0011: each later addition to packages/agent/, by its name and the capsule it adds with everything whose id is under
+# it. A world whose store took packages/agent/ in before an addition existed takes the addition in once, as a seed set of
+# its own named AGENT + name (agent_addition), so its agent gets the new tool and keeps its own changes to the others; a
+# world that took the package in with the addition already in it has it. Either way the store then holds the addition's
+# text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
+AGENT_ADDITIONS = {"order": "agent.claude.tools.order"}
 # Who the store logs dev-store's own change sets (refresh, themes, catalogue steps, seeds) as made by: the system, not an
 # agent, since a person may undo any agent's change set from History (BRN-0147) and nobody may undo the system's, so
 # Undo can't take the platform's frame or a world's seed out (issue 862).
@@ -342,6 +349,19 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
             raise Refused(f"CAS refresh couldn't bring in {AGENT}; store reason: {error.reason}") from None
         print(f"CAS refresh brought in the agent's capsules from {AGENT}; capsules: put {len(agent['put'])}.")
         stepped = revision + 1
+    elif world is not None:
+        # A store that took packages/agent/ in before an addition takes the addition in, once each.
+        for name in agent_additions_due(rows):
+            addition = agent_addition(name, revision)
+            try:
+                apply(server, key, AGENT + name, addition)
+            except StoreError as error:
+                # The world runs on without it, the agent's own changes as they are (it may have taken away the group
+                # the addition goes in); the next start tries again.
+                print(f"CAS refresh couldn't bring in {AGENT_ADDITIONS[name]} from {AGENT}; store reason: {error.reason}")
+                continue
+            print(f"CAS refresh brought in {AGENT_ADDITIONS[name]} from {AGENT}; capsules: put {len(addition['put'])}.")
+            revision = stepped = revision + 1
     return stepped
 
 
@@ -759,6 +779,34 @@ def seed_change(folder, root=ROOT, *, base=0, home=None):
 def agent_seed(world, base, root=ROOT):
     """packages/agent/ as a seed set of the world's own on revision base, its Agent in the world's app root (APP_ROOTS)."""
     return seed_change(AGENT, root, base=base, home=APP_ROOTS[world])
+
+
+def agent_addition(name, base, root=ROOT):
+    """The addition AGENT_ADDITIONS names, from packages/agent/, as a seed set of its own on revision base: its capsule and
+    every capsule whose id is under it, each put new, and their text entries."""
+    mine = _under(AGENT_ADDITIONS[name])
+    change = seed_change(AGENT, root, base=base)
+    change["put"] = [put for put in change["put"] if mine(put["capsule"]["id"])]
+    text = {locale: {k: v for k, v in entries.items() if mine(k)} for locale, entries in change["text"].items()}
+    change["text"] = {locale: entries for locale, entries in text.items() if entries}
+    change.pop("themes", None)
+    change["intent"] = f"Add {AGENT_ADDITIONS[name]} to the agent from {AGENT.rstrip('/')}"
+    return change
+
+
+def agent_additions_due(rows, root=ROOT):
+    """The names of the AGENT_ADDITIONS a store whose owner tables are rows hasn't taken in: it holds none of their text."""
+    held = {row["key"] for row in rows["text_entry"]}
+    due = []
+    for name in AGENT_ADDITIONS:
+        keys = {k for entries in agent_addition(name, 0, root)["text"].values() for k in entries}
+        if not keys & held:
+            due.append(name)
+    return due
+
+
+def _under(capsule):
+    return lambda id: id == capsule or id.startswith(capsule + ".")
 
 
 def world_package(rows, loaded):

@@ -294,7 +294,7 @@ const PACKAGED_SKILLS = `${AGENT_TEXT['agent.claude.skills.build.body']}
 
 ${AGENT_TEXT['agent.claude.skills.own.body']}`
 const OPERATIONS = ['add_output', 'add_rule', 'add_script', 'add_step', 'add_theme', 'add_trigger', 'add_variable', 'bind', 'change_logic',
-  'change_variable', 'create', 'delete', 'list_types', 'move', 'positions', 'remove_logic', 'rename', 'screenshot', 'set_setting', 'set_text',
+  'change_variable', 'create', 'delete', 'list_types', 'move', 'order', 'positions', 'remove_logic', 'rename', 'screenshot', 'set_setting', 'set_text',
   'set_value', 'tree', 'undo', 'wire']
 
 test("the tool list and the instructions are the Agent's capsules, and the agent's change to its own tool reaches tools/list", async () => {
