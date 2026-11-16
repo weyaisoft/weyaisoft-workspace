@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 6,
+  "revision": 7,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -236,6 +236,47 @@
           "result": "pass"
         }
       ]
+    },
+    {
+      "id": "REQ-0008",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "A 2D map on the Map page where capsules are laid out and built",
+      "description": "1. A new view on CAS's Map page shows the capsules inside one capsule (apps, groups, programs, scripts, text and the rest) as boxes on a flat canvas.\n2. A person drags boxes where they want them and they stay there; each box's position is kept as a setting on that capsule. No new capsule type is added (standing rule BRN-0151).\n3. A person builds on the canvas: creates a capsule inside the one being viewed; moves or deletes a box; drags a wire from one port to another (thin wires carry values in programs, thick lines carry running order in scripts); and links any two capsules with a link that says how they relate, such as depends on or part of. A link is itself a capsule of an existing type, with settings naming the two capsules it joins.\n4. Opening a box goes inside it; a breadcrumb goes back out.\n5. Every gesture is the same checked change the agent's tools make, so it is listed in History and can be undone; the agent reads the same positions and links.\n6. Not included: live values shown on wires, and the 3D view.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "BRN-0153",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The 2D map where capsules sit at arranged positions and are built by creating and connecting them."
+        },
+        {
+          "id": "BRN-0154",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The same map used as a planning tool: idea capsules joined by link capsules (BRN-0112) that agents build from."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Read back to the owner on 16 Nov; awaits his answer. Draft with a mockup for him to approve or correct."
+        }
+      ],
+      "evidence": [],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0008.html",
+        "approval": {
+          "state": "pending"
+        }
+      }
     }
   ]
 }
