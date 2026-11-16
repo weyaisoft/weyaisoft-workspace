@@ -256,6 +256,7 @@ describe("the package root", () => {
         "x",
         "EMAIL_MESSAGE_TYPES",
         "normalizeEmail",
+        "devConsoleSender",
         "isReservedUsername",
         "validateRedirect",
       ].sort(),
