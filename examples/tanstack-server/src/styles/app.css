@@ -284,13 +284,19 @@ a:focus-visible {
   padding-block: 2rem 8rem;
 }
 
+/* The admin page: AdminPanel is laid out for desktop widths and takes up to 1184 px, so its column is wider. */
+.content:has(> .evo-admin) {
+  max-width: calc(1184px + 2rem);
+  padding-block-start: 2rem;
+}
+
 /* The sign-in page: the card, centred in the column. */
 .content > .evo-card {
   margin: 2.5rem auto 0;
 }
 
-/* The pages' own headings; the users page's title has its own size below. */
-h1:not(.page-title) {
+/* The pages' own headings; the users page's title has its own size below, and AdminPanel's heading keeps its own look. */
+h1:not(.page-title, .evo-admin h1) {
   margin: 0 0 1.5rem;
   font-family: var(--app-font-display);
   font-size: 1.75rem;
