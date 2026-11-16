@@ -16,16 +16,25 @@ still seen. Then:
   exits with its code, so hud_service.py start reports the failed start as before;
 - a stop asked while waiting to start it again: nothing is started.
 
-Each restart, give-up and clean stop is a dated line in runtime/service.log (the rolling log of __main__._log_file).
+The watcher itself may be killed while the HUD runs (issue 181). The HUD it started is told the watcher's pid
+(--watcher) and holds it (keep_watched, on the HUD's own thread): when that watcher ends while the HUD runs and no stop
+was asked, the HUD starts a new watcher, hidden, that adopts it (--adopt: it waits on that running HUD instead of
+starting one) and holds that one the same way, so the HUD is never left running unwatched.
+
+Each restart, give-up, clean stop and adoption is a dated line in runtime/service.log (the rolling log of
+__main__._log_file).
 """
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
 from collections import deque
 from pathlib import Path
+
+import psutil
 
 from synapse_hud import lifecycle
 from synapse_hud.__main__ import _log_file
@@ -46,10 +55,22 @@ def restart_values(runtime):
         store.close()
 
 
-def hud_command(runtime, port=None, windows=True, python=sys.executable):
+def _args(runtime, port, windows):
     runtime = Path(runtime).resolve()
-    return [str(python), "-m", "synapse_hud", *(["--runtime", str(runtime)] if runtime != lifecycle.RUNTIME else []),
+    return [*(["--runtime", str(runtime)] if runtime != lifecycle.RUNTIME else []),
             *(["--port", str(port)] if port is not None else []), *([] if windows else ["--no-windows"])]
+
+
+def hud_command(runtime, port=None, windows=True, python=sys.executable, watcher=None):
+    """The HUD's command; watcher: the pid of the watcher starting it, which the HUD holds (keep_watched)."""
+    return [str(python), "-m", "synapse_hud", *_args(runtime, port, windows),
+            *(["--watcher", str(watcher)] if watcher is not None else [])]
+
+
+def watcher_command(runtime, port=None, windows=True, adopt=None, python=sys.executable):
+    """The watcher's command; adopt: the pid of a running HUD it is to watch instead of starting one."""
+    return [str(python), "-m", "synapse_hud.supervisor", *_args(runtime, port, windows),
+            *(["--adopt", str(adopt)] if adopt is not None else [])]
 
 
 def _start(command):
@@ -74,10 +95,20 @@ def _wait(proc, runtime, on_up):
             return code, up
 
 
+def _adopt(pid, runtime, log):
+    """The running HUD (pid) held as a started one is. One already gone before it was held exits 1 when it left its
+    running record behind (it was killed), else 0 (it stopped cleanly)."""
+    proc = lifecycle.Process(pid)
+    log(f"watcher: watching the running HUD (pid {pid}), whose watcher had ended")
+    if not proc.handle:
+        proc.code = 1 if lifecycle.read_state(runtime) is not None else 0
+    return proc
+
+
 def watch(runtime=lifecycle.RUNTIME, port=None, windows=True, start=_start, values=restart_values, log=None,
-          python=sys.executable):
-    """Run the HUD until it stops cleanly, a stop is asked or the restarts run out. The exit code: 0 for a clean stop,
-    else the HUD's last code."""
+          python=sys.executable, adopt=None):
+    """Run the HUD until it stops cleanly, a stop is asked or the restarts run out; adopt: the pid of a running HUD to
+    watch first instead of starting one. The exit code: 0 for a clean stop, else the HUD's last code."""
     runtime = Path(runtime)
     runtime.mkdir(parents=True, exist_ok=True)
     log = log or _log_file(runtime / "service.log")
@@ -85,9 +116,11 @@ def watch(runtime=lifecycle.RUNTIME, port=None, windows=True, start=_start, valu
     if hold is None:
         return 0  # A watcher is already running for this runtime folder.
     try:
-        command, restarts, came_up, stopped_at = hud_command(runtime, port, windows, python), deque(), False, None
+        command = hud_command(runtime, port, windows, python, watcher=os.getpid())
+        restarts, came_up, stopped_at = deque(), False, None
+        proc = _adopt(adopt, runtime, log) if adopt is not None else start(command)
         while True:
-            code, up = _wait(start(command), runtime, lambda: stopped_at is not None and log(
+            code, up = _wait(proc, runtime, lambda: stopped_at is not None and log(
                 f"watcher: the HUD is running again, {time.monotonic() - stopped_at:.1f} s after it stopped"))
             came_up = came_up or up
             if code != 0:
@@ -120,8 +153,38 @@ def watch(runtime=lifecycle.RUNTIME, port=None, windows=True, start=_start, valu
             if hold.wait_for_stop(wait_s):
                 log("watcher: a stop was asked while waiting; not starting the HUD again")
                 return 0
+            proc = start(command)
     finally:
         hold.release()
+
+
+def keep_watched(runtime, claim, watcher, port=None, windows=True, start=_start, log=None, python=sys.executable):
+    """The HUD's side, on its own thread: hold its watcher (pid) and, when it ends while the HUD runs and no stop was
+    asked (it was killed), start a new watcher, hidden, that adopts this HUD, then hold that one the same way. A pid
+    that names a process started after this HUD is not its watcher (that one has ended and Windows gave its pid out
+    again), so a new watcher is started at once. A new watcher is started only once no watcher holds the watch mutex
+    (the one that ended may take a moment to let it go)."""
+    log = log or _log_file(Path(runtime) / "service.log")
+    held = lifecycle.Process(watcher)
+    try:
+        if held.handle and psutil.Process(watcher).create_time() > psutil.Process().create_time():
+            held.close()
+    except psutil.Error:
+        held.close()
+    command = watcher_command(runtime, port, windows, adopt=os.getpid(), python=python)
+    while True:
+        held.wait()
+        while lifecycle.watched(runtime) and not claim.wait_for_stop(POLL_S):
+            pass
+        if claim.stop_asked():
+            return
+        log(f"watcher: the watcher (pid {held.pid}) ended while the HUD ran; starting a new one to watch it")
+        try:
+            held = start(command)
+        except OSError as e:
+            log(f"watcher: a new watcher could not be started ({type(e).__name__}: {str(e)[:300]}); the HUD runs "
+                f"unwatched")
+            return
 
 
 def main(argv=None):
@@ -129,8 +192,9 @@ def main(argv=None):
     parser.add_argument("--runtime", type=Path, default=lifecycle.RUNTIME)
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--no-windows", action="store_true")
+    parser.add_argument("--adopt", type=int, default=None, help="watch this running HUD (pid) instead of starting one")
     args = parser.parse_args(argv)
-    return watch(args.runtime, port=args.port, windows=not args.no_windows)
+    return watch(args.runtime, port=args.port, windows=not args.no_windows, adopt=args.adopt)
 
 
 if __name__ == "__main__":

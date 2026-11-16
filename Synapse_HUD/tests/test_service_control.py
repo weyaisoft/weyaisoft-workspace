@@ -1,11 +1,15 @@
 """hud_service control logic on a temporary runtime folder: mutex, state file, stop, and the tool server answering on
 the port it records. No window is ever opened."""
 import http.client
+import json
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
+
+import psutil
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -76,6 +80,63 @@ class Control(unittest.TestCase):
         self.assertEqual(lines[-1], "stopped")
         self.assertRegex((self.runtime / "crash.log").read_text(encoding="utf-8"), r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d started")
 
+    def test_a_start_made_while_the_watcher_waits_waits_its_restart_wait_too(self):
+        hold = lifecycle.Claim.watch(self.runtime)  # A watcher waiting restart_wait_s to start the HUD again.
+        self.addCleanup(hold.release)
+        hud = []
+
+        def come_up():  # The HUD it starts, after a wait longer than start's own.
+            hud.append(lifecycle.Claim.take(self.runtime))
+            lifecycle.write_state(self.runtime, state="running", port=1)
+        timer = threading.Timer(1.0, come_up)
+        timer.start()
+        self.addCleanup(lambda: (timer.join(), [c.release() for c in hud if c]))
+        lines = []
+        self.assertEqual(hud_service.start(self.runtime, wait_s=0.3, out=lines.append,
+                                           values=lambda runtime: (1.5, 5, 300)), 0)
+        self.assertTrue(lines[0].startswith("running: pid"), lines)
+
+    def test_a_killed_watcher_is_replaced_by_one_that_watches_the_same_hud(self):
+        lines = []
+        try:
+            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0, windows=False), 0)
+            pid = lifecycle.read_state(self.runtime)["pid"]
+            watcher = _watcher(self.runtime)
+            watcher.kill()
+            watcher.wait(10)
+            self.assertTrue(hud_service._wait(lambda: lifecycle.watched(self.runtime)
+                                              and _watcher(self.runtime) not in (None, watcher), 20))
+            self.assertEqual(lifecycle.read_state(self.runtime)["pid"], pid)  # The same HUD, not a new one.
+            self.assertEqual(hud_service.status(self.runtime, out=lines.append), 0)
+            self.assertNotIn("not watched", lines[-1])
+        finally:
+            self.assertEqual(hud_service.stop(self.runtime, out=lines.append), 0)
+        self.assertFalse(lifecycle.watched(self.runtime))
+        log = (self.runtime / "service.log").read_text(encoding="utf-8")
+        self.assertIn(f"the watcher (pid {watcher.pid}) ended while the HUD ran; starting a new one", log)
+        self.assertIn(f"watching the running HUD (pid {pid})", log)
+        self.assertIn("the HUD stopped cleanly", log)
+
+    def test_what_a_killed_hud_started_is_ended_before_the_next_starts_its_own(self):
+        from synapse_hud import children
+        sleep, flags = [sys.executable, "-c", "import time; time.sleep(60)"], 0x08000000  # CREATE_NO_WINDOW
+        started = children.Children(self.runtime).track(subprocess.Popen, "a test service")(sleep, creationflags=flags)
+        other = subprocess.Popen(sleep, creationflags=flags)  # Not the HUD's: never ended.
+        self.addCleanup(lambda: [p.kill() or p.wait(10) for p in (started, other)])
+        self.assertTrue(hud_service._wait(lambda: psutil.Process(started.pid).children(), 10))
+        tree = psutil.Process(started.pid).children(recursive=True)  # What it started (the venv's interpreter).
+        entries = json.loads(children.path(self.runtime).read_text(encoding="utf-8"))
+        entries.append({"pid": other.pid, "created": psutil.Process(other.pid).create_time() - 5, "what": "reused"})
+        children.path(self.runtime).write_text(json.dumps(entries), encoding="utf-8")  # A pid given out again.
+        lines = []
+        self.assertEqual(children.end_left(self.runtime, lines.append), [started.pid])
+        self.assertIsNotNone(started.wait(10))
+        self.assertTrue(tree)
+        self.assertEqual(psutil.wait_procs(tree, timeout=10)[1], [])  # None of what it started is left.
+        self.assertIsNone(other.poll())
+        self.assertFalse(children.path(self.runtime).exists())
+        self.assertIn(f"ended a test service (pid {started.pid})", lines[0])
+
     def test_a_log_dates_each_line_and_rolls_over_keeping_three_old_files_as_the_overlays(self):
         from synapse_hud.__main__ import _log_file
         path = self.runtime / "host.log"
@@ -87,6 +148,21 @@ class Control(unittest.TestCase):
         self.assertRegex(path.read_text(encoding="utf-8"), r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d line 29 x")
         self.assertIn("line 27 ", (self.runtime / "host.log.1").read_text(encoding="utf-8"))  # Newest old file is .1.
         self.assertNotIn("line 00 ", "".join(p.read_text(encoding="utf-8") for p in self.runtime.iterdir()))
+
+
+def _watcher(runtime):
+    """The watcher process for runtime: the interpreter running synapse_hud.supervisor (not its venv launcher)."""
+    found = [p for p in psutil.process_iter(["cmdline"]) if "synapse_hud.supervisor" in (p.info["cmdline"] or [])
+             and str(Path(runtime).resolve()) in (p.info["cmdline"] or [])]
+    inner = [p for p in found if not any(q.pid != p.pid and _ppid(q) == p.pid for q in found)]
+    return inner[0] if inner else None
+
+
+def _ppid(p):
+    try:
+        return p.ppid()
+    except psutil.Error:
+        return None
 
 
 class _Hud:
