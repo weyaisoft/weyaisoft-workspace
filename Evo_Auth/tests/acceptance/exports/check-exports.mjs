@@ -420,7 +420,8 @@ const API_FIXTURES = [
   ["declaration-changed-not-breaking", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], []],
   ["declaration-changed-changed-unmarked", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['the declaration of ThingOptions changed" is not listed']],
   ["hidden-helper-changed", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['the declaration of ThingOptions changed" is not listed']],
-  ["hidden-local-changed", ["declaration-changed: @evo-auth/core entry .: the declaration of createThing changed"], ['the declaration of createThing changed" is not listed']],
+  ["generic-default-member-changed", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['the declaration of ThingOptions changed" is not listed']],
+  ["hidden-local-changed",["declaration-changed: @evo-auth/core entry .: the declaration of createThing changed"], ['the declaration of createThing changed" is not listed']],
   ["breaking-without-steps", ["export-removed: @evo-auth/core entry . no longer exports LIMIT"], ['breaking change "export-removed: @evo-auth/core entry . no longer exports LIMIT" is listed without upgrade steps']],
 ];
 

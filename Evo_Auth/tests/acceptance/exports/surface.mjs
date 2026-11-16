@@ -145,12 +145,17 @@ export function stripComments(text) {
 
 const BLOCK_START = /^(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?(?:interface|class|enum|const\s+enum|namespace|module|global)\b|^declare\s+global\b/;
 
+// Whether a block's header has closed every type parameter list it opened: a brace inside `<T = {}>` or
+// `<T extends { id: string }>` is a type, not the body. The `>` of `=>` closes nothing.
+const anglesClosed = (header) => (header.match(/</g) ?? []).length === (header.match(/(?<!=)>/g) ?? []).length;
+
 // The top-level statements of a comment-free declaration file, each as its text. A statement ends at a semicolon outside
 // brackets, or at the brace that closes the body of an interface, class, enum or namespace.
 export function splitStatements(text) {
   const statements = [];
   let start = 0;
   let depth = 0;
+  let openedAt = 0;
   let i = 0;
   const flush = (end) => {
     const statement = text.slice(start, end).trim();
@@ -163,10 +168,13 @@ export function splitStatements(text) {
       i = literalEnd(text, i);
       continue;
     }
-    if (c === "(" || c === "[" || c === "{") depth++;
-    else if (c === ")" || c === "]" || c === "}") {
+    if (c === "(" || c === "[" || c === "{") {
+      if (depth === 0) openedAt = i;
+      depth++;
+    } else if (c === ")" || c === "]" || c === "}") {
       depth--;
-      if (c === "}" && depth === 0 && BLOCK_START.test(text.slice(start, i).trim())) {
+      const header = text.slice(start, openedAt);
+      if (c === "}" && depth === 0 && BLOCK_START.test(header.trim()) && anglesClosed(header)) {
         // an interface, class, enum or namespace body closed; a type alias's object type ends at its semicolon
         let j = i + 1;
         while (j < text.length && /[ \t]/.test(text[j])) j++;
