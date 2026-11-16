@@ -1,0 +1,8 @@
+{
+  "files": {
+    "examples/next/package.json": "{\n  \"name\": \"example-next\",\n  \"version\": \"0.1.0\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./dist/index.d.ts\",\n      \"default\": \"./dist/index.js\"\n    }\n  }\n}\n",
+    "examples/next/next.config.mjs": "// SPDX-License-Identifier: MIT\nexport default {};\n",
+    "examples/next/.next/static/chunks/main.js": "export const k = \"dev:fake-deployment-123|AbCdEfGhIjKlMnOpQrStUvWx\";\n"
+  },
+  "remove": []
+}

@@ -7,7 +7,8 @@
 //
 // The check reads files and runs no build. The bundle scan reads built output, so build first: `pnpm build` for the three
 // packages (their dist folders) and the example's own build (`pnpm --filter <example package> build`, which writes
-// examples/<example>/dist/client). A missing build is reported as a failure that says what to build.
+// examples/<example>/dist/client, or examples/<example>/.next/static for a Next.js example, one with a next.config file). A
+// missing build is reported as a failure that says what to build.
 //
 // What it fails on, each with a message that names the file and the fault:
 //   missing-file          README.md, LICENSE, SECURITY.md, docs/security-model.md, CHANGELOG.md, CONTRIBUTING.md,
@@ -40,7 +41,8 @@
 //   clerk package names         packages/*/package.json and examples/*/package.json: name, every exports key and target,
 //                               every bin key
 //   version                     package.json at the root and in each package
-//   bundle                      every file under packages/*/dist and examples/*/dist/client
+//   bundle                      every file under packages/*/dist and examples/*/dist/client (examples/*/.next/static for a
+//                               Next.js example)
 //
 // A fixture is a JSON file under scripts/fixtures/public: ok.json holds a complete small repository as
 // { "files": { "<path>": "<text>" } }, and cases/<name>.json holds { "files": {...}, "remove": [...] }, which is laid over
@@ -69,7 +71,7 @@ const HEADER = "// SPDX-License-Identifier: MIT";
 const CODE_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"];
 const BINARY_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", ".ttf", ".eot", ".pdf", ".zip", ".gz", ".tgz"];
 // Folders a tool writes or installs; the repository reader does not enter them.
-const SKIPPED_FOLDERS = new Set(["node_modules", ".git", ".output", ".tanstack", ".vinxi", ".nitro", ".vite", ".turbo", "coverage"]);
+const SKIPPED_FOLDERS = new Set(["node_modules", ".git", ".output", ".tanstack", ".vinxi", ".nitro", ".vite", ".turbo", ".next", "coverage"]);
 const CHECK_SOURCE = "packages/core/src/cli/check.ts";
 // The line of check.ts that prints a provider's callback URL, which the GitHub guide's URL must match in form.
 const CALLBACK_PRINT = /\$\{config\.publicUrl\}\/\$\{provider\.id\}\/callback/;
@@ -163,6 +165,8 @@ const FIXTURES = [
   ["bundle-example-names-admin-key-variable", "examples/app/dist/client/assets/main.js names CONVEX_ADMIN_KEY"],
   ["bundle-package-not-built", "packages/convex/dist holds no built files"],
   ["bundle-example-not-built", "examples/app/dist/client holds no built files"],
+  ["bundle-next-example-holds-deploy-key", "examples/next/.next/static/chunks/main.js holds what looks like a deploy key"],
+  ["bundle-next-example-not-built", "examples/next/.next/static holds no built files"],
 ];
 
 // A failure the check expects and explains; main() prints its message, without a stack, and exits 1.
@@ -238,6 +242,8 @@ function readRepository() {
     // The example's own build output is read only where the client bundle lands.
     addFolder(tree, join(root, "examples", name), base, (rel) => rel === `${base}dist`);
     addFolder(tree, join(root, "examples", name, "dist", "client"), `${base}dist/client/`, () => false);
+    // A Next.js example's browser files: .next is skipped above, its static folder is read here.
+    addFolder(tree, join(root, "examples", name, ".next", "static"), `${base}.next/static/`, () => false);
   }
   return tree;
 }
@@ -290,7 +296,8 @@ function isGenerated(path) {
 
 // Build output is read only by the bundle scan.
 function isBuilt(path) {
-  return path.split("/").includes("dist");
+  const parts = path.split("/");
+  return parts.includes("dist") || parts.includes(".next");
 }
 
 function isExampleSource(path) {
@@ -478,7 +485,8 @@ function bundleFolders(tree) {
   for (const path of paths(tree, (name) => /^examples\/[^/]+\/package\.json$/.test(name))) {
     const base = path.slice(0, -"package.json".length);
     const name = readManifestName(tree.get(path));
-    folders.push({ folder: `${base}dist/client`, build: `pnpm --filter ${name ?? "<the example package>"} build` });
+    const next = ["next.config.mjs", "next.config.js", "next.config.ts"].some((file) => tree.has(`${base}${file}`));
+    folders.push({ folder: next ? `${base}.next/static` : `${base}dist/client`, build: `pnpm --filter ${name ?? "<the example package>"} build` });
   }
   return folders;
 }
