@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
-// TST-0231, the package's part: AuthRefresh's four actions and its silence while this tab's own sign-out navigates, the
-// marker's strip, useFreshSession's single retry, and the client entry's shape (ARC-0151). The provider's hooks and the
-// Next.js router are faked: the tests set what useAuth() and useOrganization() answer and re-render, as the provider
-// would publish a new snapshot.
+// TST-0231, the package's part: AuthRefresh's wiring of useAuthTransitions to router.refresh, the marker's strip,
+// useFreshSession's single retry, and the client entry's shape (ARC-0151). The decisions AuthRefresh makes (reload,
+// refresh, silence while signingOut) moved with their logic to packages/react/test/hooks/useAuthTransitions.test.tsx.
+// The provider's hooks and the Next.js router are faked: the tests set what useAuth() answers and re-render, as the
+// provider would publish a new snapshot.
 
 import { readFileSync } from "node:fs";
 import { URL as NodeURL, fileURLToPath } from "node:url";
@@ -23,13 +24,21 @@ interface FakeAuth {
 
 const fake = vi.hoisted(() => ({
   auth: {} as FakeAuth,
-  organization: { isLoaded: true, organization: null as { id: string } | null },
   refresh: (): void => undefined,
+  /** The options AuthRefresh gave useAuthTransitions on its latest render. */
+  transitions: null as { refresh: () => void } | null,
 }));
 
-vi.mock("@evo-auth/react", () => ({
+// isUnauthenticated is the real predicate; the hooks that read the provider are faked.
+vi.mock("@evo-auth/react", async (importActual) => ({
+  ...(await importActual<typeof import("@evo-auth/react")>()),
   useAuth: () => fake.auth,
-  useOrganization: () => fake.organization,
+  useAuthTransitions: (options: { refresh: () => void }) => {
+    fake.transitions = options;
+  },
+  useForceRefresh: () => async () => {
+    await fake.auth.getToken({ force: true });
+  },
 }));
 
 vi.mock("next/navigation", () => ({
@@ -53,9 +62,8 @@ function signedOut(over: Partial<FakeAuth> = {}): FakeAuth {
   return signedIn({ isSignedIn: false, ...over });
 }
 
-async function render(auth: FakeAuth, organization: { isLoaded: boolean; organization: { id: string } | null } = fake.organization): Promise<void> {
+async function render(auth: FakeAuth): Promise<void> {
   fake.auth = auth;
-  fake.organization = organization;
   await act(async () => {
     root ??= createRoot(document.body.appendChild(document.createElement("div")));
     root.render(createElement(AuthRefresh, { publicConfig: CONFIG }));
@@ -70,7 +78,7 @@ beforeEach(() => {
   refresh = vi.fn();
   reload = vi.fn();
   fake.refresh = refresh;
-  fake.organization = { isLoaded: true, organization: null };
+  fake.transitions = null;
   vi.stubGlobal("location", { ...window.location, reload, get pathname() { return document.location.pathname; }, get search() { return document.location.search; }, get hash() { return document.location.hash; } });
   history.replaceState(null, "", "/");
   setVisibility("visible");
@@ -85,61 +93,12 @@ afterEach(async () => {
 });
 
 describe("AuthRefresh", () => {
-  it("does nothing on its first render, signed in or signed out", async () => {
-    await render(signedOut({ identityChanged: true }));
-    expect(reload).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
-  });
-
-  it("reloads once when identityChanged turns true, and does not also refresh", async () => {
+  it("gives useAuthTransitions a refresh that calls the router's refresh", async () => {
     await render(signedIn());
-    await render(signedOut({ identityChanged: true }));
-    expect(reload).toHaveBeenCalledTimes(1);
+    expect(fake.transitions).not.toBeNull();
     expect(refresh).not.toHaveBeenCalled();
-  });
-
-  it("reloads a hidden tab that moves from signed in to signed out", async () => {
-    await render(signedIn());
-    setVisibility("hidden");
-    await render(signedOut());
-    expect(reload).toHaveBeenCalledTimes(1);
-    expect(refresh).not.toHaveBeenCalled();
-  });
-
-  it("refreshes a visible tab that moves from signed in to signed out, once", async () => {
-    await render(signedIn());
-    await render(signedOut());
-    await render(signedOut());
+    fake.transitions?.refresh();
     expect(refresh).toHaveBeenCalledTimes(1);
-    expect(reload).not.toHaveBeenCalled();
-  });
-
-  it("refreshes when the active organisation changes while signed in, not while its detail loads or when it is first known", async () => {
-    await render(signedIn(), { isLoaded: false, organization: null });
-    await render(signedIn(), { isLoaded: true, organization: { id: "org_a" } });
-    expect(refresh).not.toHaveBeenCalled();
-    await render(signedIn(), { isLoaded: false, organization: null });
-    expect(refresh).not.toHaveBeenCalled();
-    await render(signedIn(), { isLoaded: true, organization: { id: "org_b" } });
-    expect(refresh).toHaveBeenCalledTimes(1);
-    await render(signedIn(), { isLoaded: true, organization: null });
-    expect(refresh).toHaveBeenCalledTimes(2);
-  });
-
-  it("does nothing at all while this tab's own sign-out navigates (signingOut), hidden or visible", async () => {
-    await render(signedIn());
-    await render(signedOut({ signingOut: true }));
-    setVisibility("hidden");
-    await render(signedOut({ signingOut: true, identityChanged: true }));
-    expect(reload).not.toHaveBeenCalled();
-    expect(refresh).not.toHaveBeenCalled();
-  });
-
-  it("does nothing on a deleted account's sequence: signingOut set while signed in, then signed out (review 19 section 16 R3)", async () => {
-    await render(signedIn());
-    await render(signedIn({ signingOut: true }));
-    await render(signedOut({ signingOut: true }));
-    expect(refresh).not.toHaveBeenCalled();
     expect(reload).not.toHaveBeenCalled();
   });
 

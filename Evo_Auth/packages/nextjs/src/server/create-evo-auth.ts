@@ -24,20 +24,19 @@ import {
   type RenderSecrets,
   type SignedInState,
   type SignedOutState,
+  UNAUTHENTICATED,
   createAuthProxy,
   createGetAuth,
+  createNonce,
   fromEnv,
   isValidatedConfig,
-  publicConfig,
-  validateRedirect,
+  pagePolicy,
+  signInLocation,
 } from "@evo-auth/core";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { cache } from "react";
-
-import { searchWithoutParam } from "../marker.js";
-import { contentSecurityPolicy, createNonce } from "./csp.js";
 
 /** The secrets for each role; a role left out is read from process.env with fromEnv on first use. */
 export interface EvoAuthSecrets {
@@ -103,8 +102,6 @@ const NO_URL_PATH = "/";
 const READ_HEADERS = ["sec-fetch-dest", "sec-fetch-mode", "sec-fetch-site", "sec-fetch-user", "accept", "purpose", "sec-purpose"];
 const WRITE_HEADERS = ["origin", "sec-fetch-site"];
 
-const UNAUTHENTICATED: ActionAuthResult = Object.freeze({ ok: false, error: "unauthenticated" });
-
 /** A header value as a site-relative path and query; null when it is missing or does not parse. Any origin is dropped. */
 function pathOf(value: string | null): string | null {
   if (value === null || value === "") return null;
@@ -143,8 +140,7 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
   }
   const renderSecrets = secrets?.render;
   const proxySecrets = secrets?.proxy;
-  const { basePath, signInUrl } = config;
-  const loopGuardParam = publicConfig(config).loopGuardParam;
+  const { basePath } = config;
 
   let readSession: GetAuth | undefined;
   const session = (): GetAuth => (readSession ??= createGetAuth(config, renderSecrets ?? fromEnv(process.env, "render")));
@@ -160,7 +156,9 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
     if (url.pathname === basePath || url.pathname.startsWith(`${basePath}/`)) return NextResponse.next();
 
     const nonce = createNonce();
-    const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+    // next dev needs 'unsafe-eval' for its scripts and 'unsafe-inline' for the styles it injects; only then are they added.
+    const development = process.env.NODE_ENV === "development";
+    const policy = pagePolicy(nonce, { scriptEval: development, inlineStyles: development });
     const forwarded = new Headers(request.headers);
     forwarded.set(URL_HEADER, url.pathname + url.search);
     forwarded.set(NONCE_HEADER, nonce);
@@ -202,22 +200,10 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
     return request === undefined ? fromHeaders() : session()(request);
   }
 
-  /** signInUrl with redirect= set to the page asked for, marker removed, when the redirect rule accepts it. */
-  async function signInLocation(request: Request | undefined): Promise<string> {
+  /** The sign-in address with redirect= set to the page asked for (core's signInLocation). */
+  async function signInAddress(request: Request | undefined): Promise<string> {
     const asked = request === undefined ? pathOf((await headers()).get(URL_HEADER)) : pathOf(request.url);
-    let target: string | null = null;
-    if (asked !== null) {
-      const query = asked.indexOf("?");
-      const pathname = query < 0 ? asked : asked.slice(0, query);
-      const search = query < 0 ? "" : asked.slice(query);
-      target = pathname + (searchWithoutParam(search, loopGuardParam) ?? search);
-      if (validateRedirect(target, { config, relativeOnly: true }).fellBack) target = null;
-    }
-    const absolute = !signInUrl.startsWith("/");
-    const location = new URL(signInUrl, PLACEHOLDER_ORIGIN);
-    // Set with the URL API, so the parameter goes in the query even when signInUrl carries a query or a fragment.
-    if (target !== null) location.searchParams.set("redirect", target);
-    return absolute ? location.href : `${location.pathname}${location.search}${location.hash}`;
+    return signInLocation(config, asked);
   }
 
   async function requireAuth(request?: Request): Promise<SignedInState> {
@@ -226,7 +212,7 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
     // redirect() throws Next.js's own control-flow error; nothing here catches it.
     if (auth.state === "handshake") redirect(auth.location);
     if (auth.handshakeLocation !== null) redirect(auth.handshakeLocation);
-    redirect(await signInLocation(request));
+    redirect(await signInAddress(request));
   }
 
   async function requireAuthForAction(): Promise<ActionAuthResult> {
