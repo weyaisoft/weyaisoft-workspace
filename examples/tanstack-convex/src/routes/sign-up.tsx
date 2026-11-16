@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-// The sign-up page, where SignIn's "Create an account" leads. Signed out it shows SignUp: an address, a password with
-// its rules, then the code the email holds; redirect, when SignIn passed one on, is where the new account lands.
-// Signed in, it points to the profile.
+// The sign-up page, where SignIn's "Create an account" leads. Signed out it shows SignUp: an address, an optional
+// username (usernames are on in this example), a password with its rules, then the code the email holds, and, if the
+// name was taken meanwhile, the card that offers another; redirect, when SignIn passed one on, is where the new
+// account lands. Signed in, it points to the profile.
 
 import { SignUp, SignedIn } from "@evo-auth/react";
 import { Link, createFileRoute } from "@tanstack/react-router";
