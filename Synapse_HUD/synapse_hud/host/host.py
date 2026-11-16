@@ -8,6 +8,12 @@ mode) by WS_EX_LAYERED and WS_EX_TRANSPARENT, turned off by removing only WS_EX_
 (black back colour, DWM per-pixel blending, WebView2's background transparent). A window is shown without activation
 once its page has drawn; it is placed and sized from the dock's settings and what the page drew (place.py).
 
+Tooltips. A key's tooltip is drawn in one window of its own (TIP_DOCK, tip.html), made once, click-through, never
+focused, capture-excluded and put away while no tooltip shows, as Synapse_Overlay's keys use the system tooltip, a
+window of its own. The dock's page says which key's tooltip shows and where the key and dock are in its frame; the
+tooltip window draws it from that dock's model where the dock would have placed it. Showing or hiding a tooltip never
+moves, grows or redraws a dock's window (docs/evidence/click-under-tooltip).
+
 Focus. A window can take focus only while the pointer is over one of its text fields (WS_EX_NOACTIVATE comes off on
 hover and back on leaving); a field counts as focused only while its window is the foreground, because WebView2 moves
 page focus into a field when any part of a non-activating window is clicked: a page focus without the foreground is
@@ -103,11 +109,12 @@ from synapse_hud.core.services_run import fill
 from synapse_hud.core.settings import Registry, SettingsError
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
-from synapse_hud.pages import HUD_PAGE
+from synapse_hud.pages import HUD_PAGE, TIP_PAGE
 
 from . import place, win32
 
 ASK_DOCK = "hud.ask"
+TIP_DOCK = "hud.tip"  # The tooltip window's name (its title): no dock record, the host's own window.
 ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
 APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
@@ -250,8 +257,8 @@ class Api:
 
 
 class Window:
-    def __init__(self, host, node_id, ask=False):
-        self.host, self.node_id, self.ask = host, node_id, ask
+    def __init__(self, host, node_id, ask=False, tip=False):
+        self.host, self.node_id, self.ask, self.tip = host, node_id, ask, tip
         self.title = f"Synapse HUD {node_id}"
         self.pw, self.hwnd = None, 0
         self.ready = threading.Event()
@@ -329,7 +336,7 @@ class Window:
         now = parts(model)
         with self.lock:
             paged, self.paged = self.paged, (seq, now)
-        if paged is None:
+        if paged is None or self.tip:  # The tooltip window holds one key's tooltip: sent whole, it is small.
             return json.dumps({"full": model}, ensure_ascii=False, separators=(",", ":"))
         base, was = paged
         put = ",".join(f"[{json.dumps(list(k), ensure_ascii=False)},{t}]" for k, t in now.items() if was.get(k) != t)
@@ -392,7 +399,7 @@ class Window:
         work = place.work({}, win32.monitors())
         self.host.by_title[self.title] = self  # Before: once the loop runs, the window is made (and prepared) inside.
         self.pw = webview.create_window(
-            self.title, url=str(HUD_PAGE), js_api=Api(self), width=work[2], height=work[3], x=OFFSCREEN,
+            self.title, url=str(TIP_PAGE if self.tip else HUD_PAGE), js_api=Api(self), width=work[2], height=work[3], x=OFFSCREEN,
             y=OFFSCREEN, resizable=False, min_size=(1, 1), frameless=True, easy_drag=False, shadow=False, focus=False,
             on_top=False, transparent=True, background_color="#000000", text_select=False, zoomable=False,
             draggable=False)
@@ -437,9 +444,10 @@ class Window:
         except Exception:  # noqa: BLE001 - a .NET event handler: logged, and the window still shows.
             self.host.log(f"{self.node_id}: page scale not pinned: {traceback.format_exc(limit=4)}")
 
-    def keep_scale(self):
-        """On the window's thread: the page's scale set to the window's now (another monitor, or the scaling changed)."""
-        scale = win32.scale(self.hwnd)
+    def keep_scale(self, scale=None):
+        """On the window's thread: the page's scale set to the window's now (another monitor, or the scaling changed),
+        or to scale (the tooltip window draws at the scale of the dock it shows for)."""
+        scale = scale or win32.scale(self.hwnd)
         if self.controller is not None and self.pinned != scale:
             self.controller.RasterizationScale = scale
             self.pinned = scale
@@ -448,7 +456,7 @@ class Window:
         """From any thread: the window's scale is now scale; its page follows on the window's thread."""
         if self.controller is not None and self.pinned != scale and self.form is not None:
             from System import Action
-            self.form.BeginInvoke(Action(self.keep_scale))
+            self.form.BeginInvoke(Action(lambda: self.keep_scale(scale)))
 
     def rescale(self, scale):
         """The display changed: the page is set to the window's scale now and handed its model again at the next sync
@@ -560,6 +568,8 @@ class Host:
         self.log_line = log
         self.windows = {}  # dock id -> Window
         self.ask_window = None
+        self.tip_window = None  # The tooltip window (TIP_DOCK).
+        self.tip_on = None  # (dock window, key id, frame): the tooltip that shows, or is being drawn, for that dock.
         self.ask_shown = None  # The ask id on the surface.
         self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
         self.lock = threading.RLock()
@@ -625,6 +635,8 @@ class Host:
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
         self.ask_window = Window(self, ASK_DOCK, ask=True)
         self.ask_window.create(webview)
+        self.tip_window = Window(self, TIP_DOCK, tip=True)
+        self.tip_window.create(webview)
         self.sampler.start()
         wait = self.scan_programs()  # The program buttons' states before the first draw.
         from .foreground import ForegroundWatch, own_pids
@@ -645,7 +657,7 @@ class Host:
             self.foreground.stop()
         self.clicks.stop()
         self.dirty.set()
-        for window in [*self.windows.values(), self.ask_window]:
+        for window in [*self.windows.values(), self.ask_window, self.tip_window]:
             if window is not None:
                 window.close()
 
@@ -1122,12 +1134,14 @@ class Host:
         return window
 
     def hwnds(self):
-        return {w.hwnd for w in [*self.windows.values(), self.ask_window] if w is not None and w.hwnd}
+        return {w.hwnd for w in [*self.windows.values(), self.ask_window, self.tip_window] if w is not None and w.hwnd}
 
     def settings(self, node_id):
         return self.tree.settings(node_id)["values"]
 
     def wants_click_through(self, window):
+        if getattr(window, "tip", False):
+            return True  # A tooltip never takes a click meant for what is under it.
         if window.ask or self.view.edit:
             return False
         try:
@@ -1350,6 +1364,7 @@ class Host:
         with self.lock:
             for dock_id in [d for d in self.windows if self.store.get(d) is None
                             or self.store.get(d)["parent_id"] is not None or self.store.get(d)["kind"] != "dock"]:
+                self.hide_tip(self.windows[dock_id])
                 self.windows.pop(dock_id).close()
             for dock_id in wanted:
                 if dock_id not in self.windows:
@@ -1389,6 +1404,7 @@ class Host:
                 if window.leaving is not None and time.monotonic() < window.leaving:
                     continue
                 window.leaving = None
+                self.hide_tip(window)
                 win32.put_away(window.hwnd)
                 window.visible = False
         for dock_id in raises:
@@ -1423,6 +1439,9 @@ class Host:
         ask = self.ask_window
         if ask is not None and ask is not window and ask.visible:
             win32.to_front(ask.hwnd)
+        tip = self.tip_window
+        if tip is not None and tip.visible and tip.hwnd:
+            win32.to_front(tip.hwnd)  # A tooltip showing stays above the dock pressed.
 
     def _keep_above(self, window):
         try:
@@ -1441,7 +1460,7 @@ class Host:
     def fit(self, window, drawn, seen=()):
         """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
         monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
-        (the dock with its open menu or tooltip), so the dock stays put whatever opens. Docks placed beside this one
+        (the dock with its open menu; a tooltip has a window of its own), so the dock stays put whatever opens. Docks placed beside this one
         are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
         if not window.hwnd or window.dragging:
             return
@@ -1598,6 +1617,9 @@ class Host:
         kind = message.get("type")
         if not isinstance(kind, str):
             return
+        if getattr(window, "tip", False):
+            self._tip_message(window, message, kind)
+            return
         try:
             if kind == "ready":
                 with window.lock:
@@ -1633,6 +1655,8 @@ class Host:
                 window.page_focus()
             elif kind == "blur":
                 window.page_blur()
+            elif kind == "tip":
+                self.tip(window, message)
             elif window.ask:
                 if kind == "press":
                     self.answer(window, message, turn.late)
@@ -1681,6 +1705,89 @@ class Host:
                     self.done_cause()
         except Exception:  # noqa: BLE001 - logged; the page carries on.
             self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
+
+    # The tooltip window (TIP_DOCK).
+
+    def tip(self, window, message):
+        """A dock's page shows a key's tooltip (node, with the key's and the dock's boxes in the frame it drew in, page
+        px) or none (node null). It is drawn in the tooltip window from the dock's model, so the dock's own window never
+        moves, grows or is drawn again for it. A dock saying none takes away only its own tooltip: the pointer may
+        already rest on another dock's key."""
+        tip, node = self.tip_window, message.get("node")
+        if tip is None:
+            return
+        model = window.model or {}
+        boxes = all(isinstance(message.get(k), list) and len(message[k]) == 4 and all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) for v in message[k]) for k in ("key", "dock"))
+        if not (isinstance(node, str) and node in (model.get("nodes") or {}) and boxes and window.frame
+                and message.get("frame") == window.frame and window.visible):
+            self.hide_tip(window)
+            return
+        view = model.get("view") or {}
+        tip_view = {part: {node: view[part][node]} for part in ("states", "values", "force")
+                    if isinstance(view.get(part), dict) and node in view[part]}
+        tip_view.update(frame=window.frame, tip={"node": node, "key": message["key"], "dock": message["dock"]})
+        if view.get("still"):
+            tip_view["still"] = True
+        drawn_model = {"root": node, "nodes": {node: model["nodes"][node]}, "styles": model.get("styles") or {},
+                       "vars": model.get("vars") or {}, "theme": model.get("theme") or {}, "look": model.get("look") or {},
+                       "view": tip_view}
+        with self.lock:  # Asked and handed over in one order, so the newest ask is the model drawn last.
+            self.tip_on = (window, node, window.frame)
+            if window.hwnd:
+                tip.follow_scale(win32.scale(window.hwnd))
+            again = not tip.draw(drawn_model) and tip.drawn
+        if again:
+            self.show_tip(tip.drawn)  # Drawn already for this key where it is: shown again as it was.
+
+    def _tip_message(self, window, message, kind):
+        try:
+            if kind == "ready":
+                with window.lock:
+                    window.sent = window.paged = None
+                window.ready.set()
+            elif kind == "drawn" and all(isinstance(message.get(k), (int, float)) and not isinstance(message.get(k), bool)
+                                         for k in ("x", "y", "width", "height")):
+                window.drawn = message
+                self.show_tip(message)
+        except Exception:  # noqa: BLE001 - logged; the page carries on.
+            self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
+
+    def show_tip(self, drawn):
+        """The tooltip window's page drew: if it drew the newest tooltip asked for, and its dock still shows where the
+        page measured its key, the window goes where the page put the tooltip in that dock's frame (as place.from_page
+        puts a dock's box), above every window, without activation."""
+        tip = self.tip_window
+        with self.lock:
+            on = self.tip_on
+            if on is None or tip is None or not tip.hwnd or drawn.get("seq") != tip.seq or drawn.get("node") != on[1]:
+                return
+            owner, _node, frame = on
+            if not (owner.visible and owner.dock and owner.frame == frame == drawn.get("frame") and owner.hwnd):
+                return
+            scale = win32.scale(owner.hwnd)
+            dock = owner.dock
+            work = [dock[0] - round(frame["x"] * scale), dock[1] - round(frame["y"] * scale),
+                    round(frame["width"] * scale), round(frame["height"] * scale)]
+            rect = place.from_page(drawn, work, scale, dock)
+            win32.bring_back(tip.hwnd, rect)
+            if not getattr(tip, "shown_before", False):
+                win32.show(tip.hwnd)  # pywebview never shows a HUD window itself (patch.py): the first show is ours.
+                tip.shown_before = True
+            win32.to_front(tip.hwnd)
+            tip.visible = True
+
+    def hide_tip(self, owner=None):
+        """Put the tooltip window away (cloaked and off-screen, never hidden: win32.put_away); with owner, only if the
+        tooltip is that dock's."""
+        tip = self.tip_window
+        with self.lock:
+            if owner is not None and (self.tip_on is None or self.tip_on[0] is not owner):
+                return
+            self.tip_on = None
+            if tip is not None and tip.visible and tip.hwnd:
+                win32.put_away(tip.hwnd)
+                tip.visible = False
 
     def _own_node(self, window, node_id):
         """The node, if it is one the window drew (a page speaks only for what it shows)."""
@@ -2118,6 +2225,7 @@ class Host:
                 self.ask_drawn = {}  # agent's hide); shown again, the wait before a click answers starts afresh.
         if shown is None or away:
             if window.visible and window.hwnd:
+                self.hide_tip(window)
                 win32.put_away(window.hwnd)
                 window.visible = False
             window.want = False
@@ -2136,7 +2244,7 @@ class Host:
     def _ask_look(self, window):
         """What the owner sees of the ask: the model the page was last handed and where on the screen the ask itself is
         (page px: the window's place, less where the page's box starts, plus where the dock sits in the frame). A
-        tooltip opening grows the window around the ask without moving it, so it is no move."""
+        menu opening grows the window around the ask without moving it, so it is no move."""
         rect, drawn, frame = win32.rect(window.hwnd), window.drawn, window.frame
         if not (rect and drawn and frame):
             return window.seq, None

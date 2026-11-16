@@ -11,8 +11,9 @@ window code: rects are [x, y, width, height] in device pixels, sizes from the pa
 - Edit mode: a dock of buttons keeps its row where it was and its title bar goes above it (with_bar).
 - A move: the dock follows the cursor within the screen under it (monitor_at); let go, it is kept from the edge whose
   outer part of the work area holds its centre, else from the middle (dropped).
-- The page: told the work area and where the dock sits in it (frame), so it opens a menu or tooltip where there is
-  room; the window is then the box the page reports (from_page), inside the work area. The dock never moves for it.
+- The page: told the work area and where the dock sits in it (frame), so it opens a menu (or places a tooltip, which
+  the tooltip window shows) where there is room; the window is then the box the page reports (from_page), inside the
+  work area. The dock never moves for it.
 """
 from __future__ import annotations
 
@@ -188,7 +189,7 @@ def _exact(v):
 
 
 def from_page(drawn, work, scale, dock=None):
-    """The window: the box the page reports (dock with its menu or tooltip, page pixels in the work area), in device
+    """The window: the box the page reports (dock with its menu, or a tooltip; page pixels in the work area), in device
     pixels, kept inside the work area. Given the dock's rect (device px) and drawn for its frame, the box is put where
     it reaches from the dock, so the dock sits exactly at its rect (its frame is in whole page px)."""
     f = drawn.get("frame") if dock else None

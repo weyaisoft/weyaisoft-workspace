@@ -1,0 +1,10 @@
+pre 0.32 round 1: acted 1 (screen first change, release ms: 187.8 83.8) load 5.77
+pre 0.32 round 2: acted 1 (screen first change, release ms: 157.9 85.4) load 5.58
+pre 0.32 round 3: acted 1 (screen first change, release ms: 151.3 82.1) load 5.80
+pre 0.32 round 4: acted 1 (screen first change, release ms: 180.6 84.9) load 5.74
+pre 0.32 round 5: acted 1 (screen first change, release ms: 154.5 85.3) load 5.31
+pre 0.32 round 6: acted 1 (screen first change, release ms: 152.3 87.6) load 5.13
+pre 0.32 round 7: acted 1 (screen first change, release ms: 153.2 83.9) load 5.48
+pre 0.32 round 8: acted 1 (screen first change, release ms: 155.0 83.7) load 5.80
+pre 0.32 round 9: acted 1 (screen first change, release ms: 176.2 86.6) load 5.81
+pre 0.32 round 10: acted 1 (screen first change, release ms: 160.1 83.3) load 5.78

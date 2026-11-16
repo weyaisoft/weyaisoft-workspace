@@ -447,10 +447,10 @@ const el = () => ({style: {setProperty() {}, removeProperty() {}},
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
 hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
-globalThis.window = {addEventListener() {}};
+globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => { if (m.type === "tip") tips.push(m.node); }}}};
 globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
 globalThis.clearTimeout = (id) => timers.delete(id);
-globalThis.SynapseDraw = {draw: (c, m) => { tips.push(m.view.tooltip || null); return {root: el()}; }, motionMs: () => 0};
+globalThis.SynapseDraw = {draw: () => ({root: el()}), motionMs: () => 0};
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
 window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
@@ -466,8 +466,7 @@ console.log(JSON.stringify([still, tips]));
 """
         out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.assertEqual(out.stdout.strip(), '[[null,"hud.control.settings"],[null,"hud.control.settings",null]]',
-                         out.stderr)
+        self.assertEqual(out.stdout.strip(), '[["hud.control.settings"],["hud.control.settings",null]]', out.stderr)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,792 @@
+2026-11-16 09:20:54 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 09:20:54 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+2026-11-16 09:20:54 hud.ask: window 0x202a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 09:20:54 hud.tip: window 0x202c4 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 09:20:54 hud.notifications: window 0x202d8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 09:20:54 hud.control: window 0x302fa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 09:20:54 hud.programs: window 0x202d0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 09:20:55 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1022a
+2026-11-16 09:20:55 raw mouse input on
+2026-11-16 09:20:55 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1022a
+2026-11-16 09:20:55 hud.control: shown at [494, 18, 768, 66]; foreground 0x1022a
+2026-11-16 09:22:51 hud.control: pressed hud.control.edit: done
+2026-11-16 09:22:51 hud.notifications: drawn 281 ms after the owner's press on hud.control
+2026-11-16 09:22:51 hud.control: drawn 375 ms after the owner's press on hud.control
+2026-11-16 09:22:51 hud.programs: drawn 422 ms after the owner's press on hud.control
+2026-11-16 09:23:21 hud.control: pressed hud.control.edit: done
+2026-11-16 09:23:21 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:23:21 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:23:21 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:23:23 hud.control: pressed hud.control.docks: done
+2026-11-16 09:23:23 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:23:26 hud.control: pressed hud.control.docks: done
+2026-11-16 09:23:26 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:23:27 hud.control: pressed hud.control.settings: done
+2026-11-16 09:23:28 hud.settings: window 0x3031a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 09:23:28 hud.settings: drawn 266 ms after the owner's press on hud.control
+2026-11-16 09:23:28 hud.settings: drawn 6 times in 2 s (6 models from the host, 0 redraws of its own); last change: view.frame
+2026-11-16 09:23:28 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x1022a
+2026-11-16 09:23:31 hud.control: pressed hud.control.settings: done
+2026-11-16 09:24:38 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:24:38 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 09:25:09 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:09 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:10 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:10 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:25:13 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:13 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:13 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:13 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:25:17 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:17 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:17 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:25:17 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:25:20 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:20 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:20 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:20 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:25:25 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:25 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:25:25 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:25 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:25:28 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:29 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:29 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:29 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:25:33 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:33 hud.notifications: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:25:33 hud.control: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:25:33 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:25:36 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:36 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:36 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:36 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:25:41 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:41 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:25:41 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:25:41 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:25:44 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:44 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:44 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:25:44 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:25:49 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:49 hud.notifications: drawn 109 ms after the owner's press on hud.control
+2026-11-16 09:25:49 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:25:49 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:25:52 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:52 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:52 hud.programs: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:52 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:25:57 hud.control: pressed hud.control.edit: done
+2026-11-16 09:25:57 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:25:57 hud.control: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:25:57 hud.programs: drawn 265 ms after the owner's press on hud.control
+2026-11-16 09:26:00 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:00 hud.notifications: drawn 110 ms after the owner's press on hud.control
+2026-11-16 09:26:00 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:26:00 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:05 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:05 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:26:05 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:26:05 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:26:08 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:08 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:26:08 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:08 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:26:12 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:12 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:26:12 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:26:13 hud.programs: drawn 219 ms after the owner's press on hud.control
+2026-11-16 09:26:16 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:16 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:26:16 hud.control: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:26:16 hud.programs: drawn 218 ms after the owner's press on hud.control
+2026-11-16 09:26:20 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:20 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:26:20 hud.control: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:26:20 hud.programs: drawn 219 ms after the owner's press on hud.control
+2026-11-16 09:26:24 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:24 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:26:24 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:26:24 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:26:28 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:28 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:28 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:28 hud.programs: drawn 250 ms after the owner's press on hud.control
+2026-11-16 09:26:31 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:31 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:26:31 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:26:31 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:26:36 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:36 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:26:36 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:36 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:26:39 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:39 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:26:39 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:26:39 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:44 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:44 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:26:44 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:44 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:26:47 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:47 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:47 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:47 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:52 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:52 hud.control: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:26:52 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:26:52 hud.notifications: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:26:55 hud.control: pressed hud.control.edit: done
+2026-11-16 09:26:55 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:26:55 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:26:55 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:27:00 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:00 hud.notifications: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:27:00 hud.control: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:00 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:03 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:03 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:27:03 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:27:03 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:27:07 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:08 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:08 hud.control: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:27:08 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:11 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:11 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:11 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:11 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:15 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:15 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:27:15 hud.control: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:15 hud.programs: drawn 218 ms after the owner's press on hud.control
+2026-11-16 09:27:19 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:19 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:19 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:19 hud.programs: drawn 219 ms after the owner's press on hud.control
+2026-11-16 09:27:24 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:24 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:27:24 hud.control: drawn 219 ms after the owner's press on hud.control
+2026-11-16 09:27:24 hud.programs: drawn 250 ms after the owner's press on hud.control
+2026-11-16 09:27:27 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:27 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:27 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:27:27 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:32 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:32 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:27:32 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:32 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:27:35 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:35 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:27:35 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:27:35 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:27:40 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:40 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:27:40 hud.control: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:27:40 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:27:43 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:43 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:43 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:43 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:47 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:47 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:47 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:27:47 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:51 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:51 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:27:51 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:51 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:27:55 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:55 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:27:55 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:55 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:27:59 hud.control: pressed hud.control.edit: done
+2026-11-16 09:27:59 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:27:59 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:27:59 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:28:03 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:03 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:28:03 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:28:03 hud.programs: drawn 204 ms after the owner's press on hud.control
+2026-11-16 09:28:06 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:06 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:28:06 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:28:06 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:28:11 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:11 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:28:11 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:11 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:28:14 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:14 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:28:14 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:14 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:28:19 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:19 hud.notifications: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:28:19 hud.control: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:28:19 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:28:22 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:22 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:28:22 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:22 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:28:27 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:27 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:28:27 hud.control: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:28:27 hud.programs: drawn 218 ms after the owner's press on hud.control
+2026-11-16 09:28:30 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:30 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:28:30 hud.control: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:28:30 hud.programs: drawn 265 ms after the owner's press on hud.control
+2026-11-16 09:28:35 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:35 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:35 hud.control: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:28:35 hud.programs: drawn 312 ms after the owner's press on hud.control
+2026-11-16 09:28:38 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:38 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:38 hud.control: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:28:38 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:28:43 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:43 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:28:43 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:43 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:28:46 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:46 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:28:46 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:28:46 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:28:51 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:51 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:28:51 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:28:51 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:28:54 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:54 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:28:54 hud.control: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:28:54 hud.programs: drawn 219 ms after the owner's press on hud.control
+2026-11-16 09:28:59 hud.control: pressed hud.control.edit: done
+2026-11-16 09:28:59 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:28:59 hud.control: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:28:59 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:29:02 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:02 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:02 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:29:02 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:07 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:07 hud.notifications: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:29:07 hud.control: drawn 218 ms after the owner's press on hud.control
+2026-11-16 09:29:07 hud.programs: drawn 250 ms after the owner's press on hud.control
+2026-11-16 09:29:10 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:10 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:29:10 hud.control: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:29:10 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:29:15 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:15 hud.notifications: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:29:15 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:15 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:29:18 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:18 hud.notifications: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:29:18 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:18 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:29:22 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:22 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:22 hud.control: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:29:22 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:29:26 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:26 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:26 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:29:26 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:30 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:30 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:30 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:30 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:29:33 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:33 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:33 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:33 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:29:38 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:38 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:29:38 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:29:38 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:29:41 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:41 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:41 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:29:41 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:29:46 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:46 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:46 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:46 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:29:49 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:49 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:49 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:49 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:54 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:54 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:29:54 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:29:54 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:29:57 hud.control: pressed hud.control.edit: done
+2026-11-16 09:29:57 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:29:57 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:29:57 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:02 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:02 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:30:02 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:02 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:05 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:05 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:30:05 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:05 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:30:10 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:10 hud.notifications: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:30:10 hud.control: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:30:10 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:30:13 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:13 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:30:13 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:13 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:30:18 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:18 hud.notifications: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:18 hud.control: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:18 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:30:21 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:21 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:21 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:21 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:30:26 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:26 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:26 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:26 hud.control: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:29 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:29 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:29 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:29 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:30:34 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:34 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:30:34 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:34 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:37 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:37 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:30:37 hud.control: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:30:37 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:30:42 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:42 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:42 hud.control: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:30:42 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:30:45 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:45 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:30:45 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:30:45 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:50 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:50 hud.programs: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:30:50 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:50 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:53 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:53 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:30:53 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:53 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:30:58 hud.control: pressed hud.control.edit: done
+2026-11-16 09:30:58 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:30:58 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:30:58 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:31:01 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:01 hud.notifications: drawn 109 ms after the owner's press on hud.control
+2026-11-16 09:31:01 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:31:01 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 09:31:06 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:06 hud.notifications: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:31:06 hud.control: drawn 219 ms after the owner's press on hud.control
+2026-11-16 09:31:06 hud.programs: drawn 234 ms after the owner's press on hud.control
+2026-11-16 09:31:09 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:09 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:31:09 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:09 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:31:14 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:14 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:31:14 hud.control: drawn 171 ms after the owner's press on hud.control
+2026-11-16 09:31:14 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:31:17 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:17 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:31:17 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:17 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:31:22 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:22 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:31:22 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:22 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:31:25 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:25 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:31:25 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:25 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:31:30 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:30 hud.notifications: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:31:30 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:30 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:33 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:33 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:31:33 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:33 hud.programs: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:31:38 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:38 hud.notifications: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:31:38 hud.control: drawn 203 ms after the owner's press on hud.control
+2026-11-16 09:31:38 hud.programs: drawn 235 ms after the owner's press on hud.control
+2026-11-16 09:31:41 hud.control: pressed hud.control.edit: done
+2026-11-16 09:31:41 hud.control: drawn 157 ms after the owner's press on hud.control
+2026-11-16 09:31:41 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 09:31:41 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 09:31:46 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:31:50 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:31:50 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:31:54 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:31:58 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:31:58 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:02 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:05 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:05 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:09 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:13 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:13 hud.programs: drawn 46 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:16 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:20 hud.programs: drawn 31 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:20 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:24 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:27 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:28 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:31 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:35 hud.programs: drawn 32 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:35 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:39 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:42 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:42 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:46 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:49 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:32:49 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:53 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:32:57 hud.programs: drawn 31 ms after the program scan found hud.programs.paint open
+2026-11-16 09:32:57 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:00 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:04 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:04 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:08 hud.programs: drawn 62 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:11 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:11 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:15 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:19 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:19 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:22 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:26 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:26 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:29 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:33 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:33 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:37 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:41 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:41 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:44 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:48 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:48 hud.programs: drawn 46 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:52 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:33:55 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:33:55 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 09:33:59 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:34:02 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:34:02 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 09:34:06 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:34:10 hud.programs: pressed hud.programs.paint: running
+2026-11-16 09:34:10 hud.programs: drawn 46 ms after the program scan found hud.programs.paint open
+2026-11-16 09:34:13 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 09:34:19 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:19 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:34:19 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:34:22 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:22 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:34:22 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:34:22 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:34:27 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:27 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:34:27 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:34:30 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:30 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:34:30 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:34:30 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:34:35 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:35 hud.notifications: drawn 140 ms after the owner's press on hud.notifications
+2026-11-16 09:34:35 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:34:38 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:38 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:34:38 hud.notifications: drawn 156 ms after the owner's press on hud.notifications
+2026-11-16 09:34:38 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:34:42 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:42 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:34:42 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:34:46 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:46 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:34:46 hud.notifications: drawn 156 ms after the owner's press on hud.notifications
+2026-11-16 09:34:46 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:34:50 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:50 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:34:50 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:34:53 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:53 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:34:53 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:34:53 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:34:58 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:34:58 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:34:58 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:01 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:01 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:01 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:35:01 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:06 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:06 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:35:06 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:09 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:09 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:09 hud.notifications: drawn 157 ms after the owner's press on hud.notifications
+2026-11-16 09:35:09 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:13 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:13 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:13 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:17 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:17 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:17 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:35:17 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:21 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:21 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:21 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:24 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:24 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:24 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:35:24 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:29 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:29 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:29 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:32 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:32 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:32 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:35:32 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:37 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:37 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:37 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:40 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:40 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:40 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:35:40 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:45 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:45 hud.notifications: drawn 110 ms after the owner's press on hud.notifications
+2026-11-16 09:35:45 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:48 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:48 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:48 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:48 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:35:53 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:53 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:53 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:35:56 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:35:56 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:35:56 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:35:56 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:00 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:00 hud.notifications: drawn 140 ms after the owner's press on hud.notifications
+2026-11-16 09:36:00 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:03 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:03 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:03 hud.notifications: drawn 157 ms after the owner's press on hud.notifications
+2026-11-16 09:36:03 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:08 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:08 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:36:08 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:11 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:11 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:11 hud.notifications: drawn 157 ms after the owner's press on hud.notifications
+2026-11-16 09:36:11 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:16 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:16 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:16 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:19 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:19 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:19 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:19 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:24 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:24 hud.notifications: drawn 140 ms after the owner's press on hud.notifications
+2026-11-16 09:36:24 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:27 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:27 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:27 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:27 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:32 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:32 hud.notifications: drawn 125 ms after the owner's press on hud.notifications
+2026-11-16 09:36:32 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:35 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:35 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:35 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:35 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:39 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:39 hud.notifications: drawn 156 ms after the owner's press on hud.notifications
+2026-11-16 09:36:39 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:43 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:43 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:43 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:43 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:47 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:47 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:47 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-16 09:36:50 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 09:36:50 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 09:36:50 hud.notifications: drawn 141 ms after the owner's press on hud.notifications
+2026-11-16 09:36:50 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 09:36:57 hud.control: pressed hud.control.docks: done
+2026-11-16 09:36:57 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:00 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:00 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:05 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:05 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:08 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:08 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:13 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:13 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:16 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:16 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:21 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:21 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:37:24 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:24 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:37:28 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:28 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:37:31 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:31 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:37:36 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:36 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:39 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:39 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:37:44 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:44 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:37:47 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:47 hud.control: drawn 109 ms after the owner's press on hud.control
+2026-11-16 09:37:52 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:52 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:37:55 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:55 hud.control: drawn 109 ms after the owner's press on hud.control
+2026-11-16 09:37:59 hud.control: pressed hud.control.docks: done
+2026-11-16 09:37:59 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:38:03 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:03 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:38:07 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:07 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:38:10 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:10 hud.control: drawn 109 ms after the owner's press on hud.control
+2026-11-16 09:38:15 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:15 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:38:18 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:18 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:38:23 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:23 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:38:26 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:26 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:38:31 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:31 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:38:34 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:34 hud.control: drawn 110 ms after the owner's press on hud.control
+2026-11-16 09:38:39 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:39 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:38:42 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:42 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:38:46 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:46 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:38:50 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:50 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:38:54 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:54 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:38:57 hud.control: pressed hud.control.docks: done
+2026-11-16 09:38:57 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:39:02 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:02 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:39:05 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:05 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:39:10 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:10 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:39:13 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:13 hud.control: drawn 109 ms after the owner's press on hud.control
+2026-11-16 09:39:18 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:18 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:39:21 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:21 hud.control: drawn 94 ms after the owner's press on hud.control
+2026-11-16 09:39:26 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:26 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:39:29 hud.control: pressed hud.control.docks: done
+2026-11-16 09:39:29 hud.control: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:39:36 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:36 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:39:36 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:39:39 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:43 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:43 hud.settings: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:39:43 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:39:47 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:51 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:51 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:39:51 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:39:55 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:59 hud.control: pressed hud.control.settings: done
+2026-11-16 09:39:59 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:39:59 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:02 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:07 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:07 hud.settings: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:40:07 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:10 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:15 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:15 hud.settings: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:40:15 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:18 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:23 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:23 hud.settings: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:40:23 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:26 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:31 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:31 hud.settings: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:40:31 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:34 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:39 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:39 hud.settings: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:40:39 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:42 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:47 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:47 hud.settings: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:40:47 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:50 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:55 hud.control: pressed hud.control.settings: done
+2026-11-16 09:40:55 hud.settings: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:40:55 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:40:58 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:02 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:02 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:41:02 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:06 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:10 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:10 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:41:10 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:14 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:18 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:18 hud.settings: drawn 156 ms after the owner's press on hud.control
+2026-11-16 09:41:18 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:22 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:26 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:26 hud.settings: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:41:26 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:29 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:34 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:34 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:41:34 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:37 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:42 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:42 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:41:42 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:45 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:50 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:50 hud.settings: drawn 141 ms after the owner's press on hud.control
+2026-11-16 09:41:50 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:41:53 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:58 hud.control: pressed hud.control.settings: done
+2026-11-16 09:41:58 hud.settings: drawn 140 ms after the owner's press on hud.control
+2026-11-16 09:41:58 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:42:01 hud.control: pressed hud.control.settings: done
+2026-11-16 09:42:06 hud.control: pressed hud.control.settings: done
+2026-11-16 09:42:06 hud.settings: drawn 125 ms after the owner's press on hud.control
+2026-11-16 09:42:06 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-16 09:42:09 hud.control: pressed hud.control.settings: done
