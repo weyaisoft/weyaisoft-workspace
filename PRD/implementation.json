@@ -287,6 +287,40 @@
     "Tell it to undo its last change: that change disappears from the screen and History shows the undo.",
     "Every step showed on screen as the agent made it, with no restart and no capsule files written by hand."
    ]
+  },
+  {
+   "id": "TST-0003",
+   "revision": 1,
+   "kind": "user_check",
+   "title": "The agent's tools and skills, seen and changed",
+   "description": "The owner sees the agent's tools and skill as capsules, changes one, and sees the agent use the change.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0121",
+    "BRN-0151",
+    "BRN-0152"
+   ],
+   "links": [
+    {
+     "id": "REQ-0007",
+     "relation": "verifies",
+     "reviewed_revision": 1,
+     "review_note": "Proves the goal."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "16 Nov."
+    }
+   ],
+   "evidence": [],
+   "steps": [
+    "Start CAS and open the Agent capsule for claude: its Skills group holds the builder skill as text, and its Tools group holds one script per operation, each saying what it does and the inputs it takes.",
+    "Change one tool's description in CAS: the agent's tool list in Claude Code shows the new wording.",
+    "Ask the agent to add a line to its own skill: the skill capsule shows the new line, and History lists the change as made by the agent.",
+    "Undo that change from History: the line is gone."
+   ]
   }
  ]
 }
