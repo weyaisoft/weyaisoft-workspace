@@ -143,7 +143,8 @@ test.describe("Next.js: the session, on the custom server", () => {
     // No document load: the router fetched the page's payload, which the proxy answered with the handshake's 307.
     expect(traffic.documents).toEqual([]);
     expect(auth.handshakes).toHaveLength(1);
-    expect(auth.handshakes[0]?.url).toMatch(/^\/auth\/handshake\?redirect=%2Fprotected(?:%3F|$)/);
+    // Next.js puts its cache-busting _rsc parameter on the redirect it follows (measured in the spike).
+    expect(auth.handshakes[0]?.url).toMatch(/^\/auth\/handshake\?redirect=%2Fprotected(?:&_rsc=[^&]+)?$/);
     expect(auth.handshakes[0]?.status).toBe(307);
     expect(await refreshValue(context), "one rotation").not.toBe(before);
     // AuthRefresh strips the marker once the page has landed (S2), and a later refresh answers 200.
