@@ -18,7 +18,7 @@ case $project in ''|.*|*[!A-Za-z0-9_-]*) exit 0 ;; esac
 [ -f "$root/$project/.claude/settings.json" ] || exit 0
 if [ -e "$root/.claude" ] || [ -e "$root/CLAUDE.md" ]; then exit 0; fi  # Never over something already there.
 mkdir -p "$root/.claude" || exit 0
-sed "s|\\$CLAUDE_PROJECT_DIR/|\$CLAUDE_PROJECT_DIR/$project/|g" "$root/$project/.claude/settings.json" \
+sed 's|[$]CLAUDE_PROJECT_DIR/|$CLAUDE_PROJECT_DIR/'"$project"'/|g' "$root/$project/.claude/settings.json" \
   > "$root/.claude/settings.json" || exit 0
 [ -d "$root/$project/.claude/skills" ] && cp -R "$root/$project/.claude/skills" "$root/.claude/skills"
 {
