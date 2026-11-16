@@ -36,6 +36,9 @@ async function shot(page: Page, id: string, main = false): Promise<void> {
   const engine = page.context().browser()?.browserType().name() ?? "chromium";
   if (engine !== "chromium" && !main) return;
   mkdirSync(FOLDER, { recursive: true });
+  // The pointer stays where the last click left it, which can hover a control that moved under it (the remove dialog's
+  // "Email me a code" once the dialog grows its choices), so it is moved off the page's content first.
+  await page.mouse.move(0, 0);
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await still(page);
@@ -62,11 +65,13 @@ async function profileWith(page: Page, edit: (body: MeBody) => MeBody): Promise<
     const body = (await response.json()) as MeBody;
     await route.fulfill({ response, json: edit(body) });
   };
-  await page.route(atAuth("/me"), handler);
+  // unroute removes a route only when given the matcher it was added with, by identity, so the one matcher is kept.
+  const matcher = atAuth("/me");
+  await page.route(matcher, handler);
   try {
     await openProfile(page);
   } finally {
-    await page.unroute(atAuth("/me"), handler);
+    await page.unroute(matcher, handler);
   }
 }
 
