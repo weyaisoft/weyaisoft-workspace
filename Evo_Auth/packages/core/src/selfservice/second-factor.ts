@@ -28,12 +28,27 @@
 // session_ended, 403 reverification_required, 404 not_found (no second factor to change), 429 rate_limited, 503
 // unavailable for a fault, a secret that will not open under the key among them.
 
-import { formatBackupCode, generateBackupCodes, generateSecret, hashBackupCode, matchTotp, openSecret, otpauthUri, sealSecret, toBase32, encodeQr } from "../second-factor/index.js";
+import {
+  type SecondFactorKeys,
+  currentSealOf,
+  encodeQr,
+  formatBackupCode,
+  generateBackupCodes,
+  generateSecret,
+  matchTotp,
+  openRow,
+  otpauthUri,
+  sealBackupCode,
+  sealSecret,
+  toBase32,
+  wipeRow,
+} from "../second-factor/index.js";
+import { ROUNDS, type SecondFactorRouteKeys, changedTwice, keyUnusable, routeKeys, textsOfRow } from "./second-factor-keys.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { boundUserAgent } from "../oauth/callback.js";
 import { type PipelineContext, issueSession } from "../pipeline/index.js";
 import { otpauthLabel } from "../second-factor/pending.js";
-import type { PendingSignIn } from "../storage/operations.js";
+import type { PendingSignIn, SecondFactorRow } from "../storage/operations.js";
 import { openPending, secondStepBuckets } from "./second-step.js";
 import { siteNameOf } from "../email/message.js";
 import { EMAIL_PROVIDER } from "../storage/flows/email.js";
@@ -74,13 +89,12 @@ export const SECOND_FACTOR_ROUTES = Object.freeze(["secondFactorStart", "secondF
 
 export type SecondFactorRouteName = (typeof SECOND_FACTOR_ROUTES)[number];
 
-/** What a second-factor route takes besides the request: a self-service context and the two keys. */
-export interface SecondFactorRouteContext extends SelfServiceContext {
+/**
+ * What a second-factor route takes besides the request: a self-service context and the keys, the current one sealing
+ * everything new and opening, the previous one, while the key is rotated, only opening (ARC-0144).
+ */
+export interface SecondFactorRouteContext extends SelfServiceContext, SecondFactorRouteKeys {
   readonly storage: SecondFactorStorage;
-  /** deriveSecondFactorSecretKey: seals and opens authenticator secrets (ARC-0112). */
-  readonly secretKey: CryptoKey;
-  /** deriveBackupCodeKey: hashes backup codes (ARC-0114). */
-  readonly backupCodeKey: CryptoKey;
   /**
    * What set-up during sign-in needs (ARC-0117): the pending sign-in cookie's key, the cookie jar and the signing
    * pipeline. Without it start and confirm take a session only.
@@ -115,8 +129,7 @@ const MAX_CONFIRM_BODY_BYTES = 256;
 interface Run {
   readonly c: Context;
   readonly storage: SecondFactorStorage;
-  readonly secretKey: CryptoKey;
-  readonly backupCodeKey: CryptoKey;
+  readonly keys: SecondFactorKeys;
   readonly pending: SetUpDuringSignIn | null;
 }
 
@@ -148,16 +161,30 @@ function notifies(run: Run): boolean {
   return run.c.config.email.sender !== null;
 }
 
-/** Ten new backup codes as they are shown, and their keyed hashes as they are stored. */
+/** Ten new backup codes as they are shown, and as they are stored: each sealed separately under the current key. */
 async function newBackupCodes(run: Run): Promise<{ readonly shown: string[]; readonly hashes: string[] }> {
   const codes = generateBackupCodes();
   const hashes: string[] = [];
-  for (const code of codes) {
-    const hash = await hashBackupCode(run.backupCodeKey, code);
-    if (hash === null) throw new Error("a generated backup code did not hash");
-    hashes.push(hash);
-  }
+  for (const code of codes) hashes.push(await sealBackupCode(run.keys.current, code));
   return { shown: codes.map(formatBackupCode), hashes };
+}
+
+/**
+ * The secret waiting to be confirmed, opened under the current key and then the previous one, and the code matched
+ * against it (review 20 Q9): the step and the secret sealed under the current key (the stored text when it already is);
+ * `unusable` when it opens under neither key; a null step for a code that does not match.
+ */
+async function matchWaiting(run: Run, row: SecondFactorRow, waiting: "secret" | "pending", code: string, nowMs: number): Promise<{ readonly step: number | null; readonly currentSealed: string } | "unusable"> {
+  const opened = await openRow(run.keys, textsOfRow(row));
+  try {
+    const value = waiting === "pending" ? opened.pending : opened.secret;
+    const stored = waiting === "pending" ? (row.pendingSecretSealed as string) : row.secretSealed;
+    if (value === null) return "unusable";
+    const step = await matchTotp(value.value, code, Math.floor(nowMs / 1000));
+    return { step, currentSealed: step === null ? stored : await currentSealOf(run.keys, value, stored) };
+  } finally {
+    wipeRow(opened);
+  }
 }
 
 /**
@@ -184,7 +211,7 @@ async function start(run: Run, request: Request): Promise<Response> {
   try {
     // Everything the answer carries is made before the storage call, so a refused start uses up nothing.
     const body = secretBody(run, label, secret);
-    const sealed = await sealSecret(run.secretKey, secret);
+    const sealed = await sealSecret(run.keys.current, secret);
     const started = await run.storage.startSecondFactor(bySession(run, caller), sealed);
     switch (started?.outcome) {
       case "started":
@@ -251,7 +278,7 @@ async function startDuringSignIn(run: Run, challenge: SetUpChallenge): Promise<R
   const secret = generateSecret();
   try {
     const body = secretBody(run, label, secret);
-    const sealed = await sealSecret(run.secretKey, secret);
+    const sealed = await sealSecret(run.keys.current, secret);
     const started = await run.storage.startSecondFactor({ userId: pending.userId }, sealed);
     switch (started?.outcome) {
       case "started":
@@ -279,29 +306,36 @@ async function startDuringSignIn(run: Run, challenge: SetUpChallenge): Promise<R
  */
 async function confirmDuringSignIn(run: Run, request: Request, challenge: SetUpChallenge, code: string): Promise<Response> {
   const { pending, during } = challenge;
-  const row = await run.storage.readSecondFactor(pending.userId);
-  const now = run.c.clock();
-  if (row === null || row.confirmed || now - row.createdAt > SECOND_FACTOR_PENDING_MS) return refuseFor(run, "challenge_expired");
-  const secret = await openSecret(run.secretKey, row.secretSealed);
-  if (secret === null) throw new Error("a stored second-factor secret did not open");
-  let step: number | null;
-  try {
-    step = await matchTotp(secret, code, Math.floor(now / 1000));
-  } finally {
-    secret.fill(0);
-  }
-  if (step === null) return refuseFor(run, "wrong_code");
-  const codes = await newBackupCodes(run);
   const candidates = await during.cookies.verifiedCandidates(request.headers.get("cookie"), during.pipeline.macKey);
-  const result = await issueSession(during.pipeline, {
-    kind: "second_step",
-    challengeId: challenge.challengeId,
-    bindingHash: challenge.bindingHash,
-    proof: { method: "set_up", secretSealed: row.secretSealed, step, backupCodeHashes: codes.hashes, notify: notifies(run) },
-    failureBuckets: secondStepBuckets(run.c.config, pending.userId, run.c.addressHash),
-    userAgent: boundUserAgent(request.headers.get("user-agent")),
-    replaced: candidates.sessionId === null ? null : { sessionId: candidates.sessionId, candidates: candidates.candidates },
-  });
+  // Read, open, match and commit; on `changed` once more from the read (review 20 Q2), then 503 with nothing counted.
+  for (let round = 1; ; round += 1) {
+    const row = await run.storage.readSecondFactor(pending.userId);
+    const now = run.c.clock();
+    if (row === null || row.confirmed || now - row.createdAt > SECOND_FACTOR_PENDING_MS) return refuseFor(run, "challenge_expired");
+    const matched = await matchWaiting(run, row, "secret", code, now);
+    if (matched === "unusable") return keyUnusable(run.c);
+    if (matched.step === null) return refuseFor(run, "wrong_code");
+    const codes = await newBackupCodes(run);
+    const result = await issueSession(during.pipeline, {
+      kind: "second_step",
+      challengeId: challenge.challengeId,
+      bindingHash: challenge.bindingHash,
+      proof: { method: "set_up", matchedSealed: row.secretSealed, currentSealed: matched.currentSealed, step: matched.step, backupCodeHashes: codes.hashes, notify: notifies(run) },
+      failureBuckets: secondStepBuckets(run.c.config, pending.userId, run.c.addressHash),
+      userAgent: boundUserAgent(request.headers.get("user-agent")),
+      replaced: candidates.sessionId === null ? null : { sessionId: candidates.sessionId, candidates: candidates.candidates },
+    });
+    if (result.kind === "step_refused" && result.reason === "changed") {
+      if (round >= ROUNDS) return changedTwice(run.c);
+      continue;
+    }
+    return answerSetUpDuringSignIn(run, during, codes.shown, result);
+  }
+}
+
+/** The answer to set-up during sign-in's committed step. */
+function answerSetUpDuringSignIn(run: Run, during: SetUpDuringSignIn, shown: readonly string[], result: Awaited<ReturnType<typeof issueSession>>): Response {
+  const codes = { shown };
   switch (result.kind) {
     case "issued":
       run.c.logger("second_factor.signed_in");
@@ -349,34 +383,35 @@ async function confirm(run: Run, request: Request): Promise<Response> {
   if (caller instanceof Response) return caller;
   const code = await readCode(request);
   if (code === null) return refuse(run.c, "invalid_request");
-  const row = await run.storage.readSecondFactor(caller.userId);
-  const replacing = row !== null && row.confirmed;
-  const sealed = row === null ? undefined : replacing ? row.pendingSecretSealed : row.secretSealed;
-  const since = row === null ? undefined : replacing ? row.pendingCreatedAt : row.createdAt;
-  const now = run.c.clock();
-  if (sealed === undefined || since === undefined || now - since > SECOND_FACTOR_PENDING_MS) return refuseFor(run, "challenge_expired");
-  const secret = await openSecret(run.secretKey, sealed);
-  // A secret that will not open under the key is a fault of the deployment, never the request's.
-  if (secret === null) throw new Error("a stored second-factor secret did not open");
-  let step: number | null;
-  try {
-    step = await matchTotp(secret, code, Math.floor(now / 1000));
-  } finally {
-    secret.fill(0);
-  }
-  if (step === null) return refuseFor(run, "wrong_code");
-  const codes = replacing ? null : await newBackupCodes(run);
-  const confirmed = await run.storage.confirmSecondFactor(caller.userId, sealed, step, codes === null ? null : codes.hashes, notifies(run));
-  switch (confirmed?.outcome) {
-    case "enabled":
-      if (codes === null) throw new Error("confirmSecondFactor enabled a factor without backup codes");
-      return success({ enabled: true, backupCodes: codes.shown });
-    case "replaced":
-      return success({ replaced: true });
-    case "refused":
-      return refuseFor(run, "challenge_expired");
-    default:
-      throw new Error("confirmSecondFactor gave an outcome the storage interface does not name");
+  // Read, open, match and commit; on `changed` once more from the read (review 20 Q2), then 503 with nothing counted.
+  for (let round = 1; ; round += 1) {
+    const row = await run.storage.readSecondFactor(caller.userId);
+    const replacing = row !== null && row.confirmed;
+    const sealed = row === null ? undefined : replacing ? row.pendingSecretSealed : row.secretSealed;
+    const since = row === null ? undefined : replacing ? row.pendingCreatedAt : row.createdAt;
+    const now = run.c.clock();
+    if (row === null || sealed === undefined || since === undefined || now - since > SECOND_FACTOR_PENDING_MS) return refuseFor(run, "challenge_expired");
+    // The secret waiting, opened under either key; a first set-up or a replacement begun before the key changed is
+    // confirmed under the current key (Q9). One that opens under neither key is 503, counting nothing.
+    const matched = await matchWaiting(run, row, replacing ? "pending" : "secret", code, now);
+    if (matched === "unusable") return keyUnusable(run.c);
+    if (matched.step === null) return refuseFor(run, "wrong_code");
+    const codes = replacing ? null : await newBackupCodes(run);
+    const confirmed = await run.storage.confirmSecondFactor(caller.userId, sealed, matched.currentSealed, matched.step, codes === null ? null : codes.hashes, notifies(run));
+    switch (confirmed?.outcome) {
+      case "enabled":
+        if (codes === null) throw new Error("confirmSecondFactor enabled a factor without backup codes");
+        return success({ enabled: true, backupCodes: codes.shown });
+      case "replaced":
+        return success({ replaced: true });
+      case "refused":
+        return refuseFor(run, "challenge_expired");
+      case "changed":
+        if (round >= ROUNDS) return changedTwice(run.c);
+        continue;
+      default:
+        throw new Error("confirmSecondFactor gave an outcome the storage interface does not name");
+    }
   }
 }
 
@@ -433,15 +468,12 @@ async function remove(run: Run, request: Request): Promise<Response> {
 export async function handleSecondFactor(route: SecondFactorRouteName, request: Request, ctx: SecondFactorRouteContext): Promise<Response> {
   if (!SECOND_FACTOR_ROUTES.includes(route)) throw new TypeError("handleSecondFactor: route must be one of the second-factor route names");
   const c = readContext(request, ctx, "handleSecondFactor", SECOND_FACTOR_STORAGE_OPERATIONS);
-  const { secretKey, backupCodeKey } = ctx;
-  if (!(secretKey instanceof CryptoKey) || !(backupCodeKey instanceof CryptoKey)) {
-    throw new TypeError("handleSecondFactor: ctx.secretKey and ctx.backupCodeKey must be the derived keys");
-  }
+  const keys = routeKeys(ctx, "handleSecondFactor");
   const pending = ctx.pending ?? null;
   if (pending !== null && (!(pending.signInKey instanceof CryptoKey) || typeof pending.cookies?.clearSignin !== "function" || pending.pipeline === null || typeof pending.pipeline !== "object")) {
     throw new TypeError("handleSecondFactor: ctx.pending must hold the sign-in key, the cookie jar and the signing pipeline");
   }
-  const run: Run = { c, storage: c.storage as SecondFactorStorage, secretKey, backupCodeKey, pending };
+  const run: Run = { c, storage: c.storage as SecondFactorStorage, keys, pending };
   return guarded(c, () => {
     switch (route) {
       case "secondFactorStart":

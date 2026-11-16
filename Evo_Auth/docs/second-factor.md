@@ -34,11 +34,11 @@ Turning `enabled` off again stops the routes (they answer the generic 404) and s
 
 ## The key
 
-`EVO_AUTH_SECOND_FACTOR_KEY` seals every authenticator secret before it is stored and keys the hashes of the backup codes. It is base64url text that decodes to at least 32 bytes, the rule of `EVO_AUTH_SECRET`, and it must differ from `EVO_AUTH_SECRET` and from `EVO_AUTH_PASSWORD_PEPPER`. Set it on the Convex deployment, or in the standalone server's environment. The app server does not read it.
+`EVO_AUTH_SECOND_FACTOR_KEY` seals every authenticator secret and every backup code before it is stored. While the key is being replaced, `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` holds the old one, with the same rule, and what the new key does not open is opened with it. It is base64url text that decodes to at least 32 bytes, the rule of `EVO_AUTH_SECRET`, and it must differ from `EVO_AUTH_SECRET` and from `EVO_AUTH_PASSWORD_PEPPER`. Set it on the Convex deployment, or in the standalone server's environment. The app server does not read it.
 
 It is its own variable, and it is not derived from `EVO_AUTH_SECRET`, for the same reason as the password pepper: `EVO_AUTH_SECRET` can be replaced, and a replacement would then make every authenticator secret unreadable and lock everyone out of their second factor.
 
-**Replacing `EVO_AUTH_SECOND_FACTOR_KEY` means every user sets up their authenticator again.** Every stored secret becomes unreadable and every backup code stops matching. Until a user's factor is removed (by an admin, or with `evo-auth-server users second-factor remove`) their authenticator code is answered `503 unavailable` and their backup codes are refused as wrong; a passkey still works. Replace the key only if it leaked.
+**Replacing `EVO_AUTH_SECOND_FACTOR_KEY` asks nothing of your users.** You set the old value as `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` and a new key, and codes keep working under either key. Each person who passes a step moves to the new key, a reseal moves everyone else, and then you remove the previous key. The steps are in [Rotating secrets](rotating-secrets.md#replacing-evo_auth_second_factor_key). A stored value that opens under neither key answers `503 unavailable`.
 
 ## Which sign-ins lead to a second step
 
@@ -98,7 +98,7 @@ How a page learns that a step is pending:
 
 **Authenticator code.** RFC 6238: HMAC-SHA1, 6 digits, a 30-second step, the secret 20 random bytes. That is what every common authenticator app supports. A code is accepted for the current step and one either side. The last accepted step is stored, and a code for that step or an earlier one is refused, so a code works once. The check and the update are one storage operation, so two requests with the same code cannot both pass.
 
-**Backup codes.** Ten codes of 10 characters from Crockford's base32 (no `I`, `L`, `O` or `U`), shown as `xxxxx-xxxxx`: 50 bits each. A typed code is upper-cased, hyphens and spaces are removed, `O` is read as `0` and `I` and `L` as `1`. Each works once: its hash is removed in the operation that accepts it. Only keyed hashes are stored. **The codes are shown twice only:** in the answer that turns two-step sign-in on, and in the answer that makes new ones. Nothing shows them again, so the screen has to offer to copy or download them. `GET {basePath}/me` says how many are left.
+**Backup codes.** Ten codes of 10 characters from Crockford's base32 (no `I`, `L`, `O` or `U`), shown as `xxxxx-xxxxx`: 50 bits each. A typed code is upper-cased, hyphens and spaces are removed, `O` is read as `0` and `I` and `L` as `1`. Each works once: its sealed value is removed in the operation that accepts it. Only seals of each code's SHA-256 are stored, under the key's AES key, never the code or a keyed hash. **The codes are shown twice only:** in the answer that turns two-step sign-in on, and in the answer that makes new ones. Nothing shows them again, so the screen has to offer to copy or download them. `GET {basePath}/me` says how many are left.
 
 **A passkey.** Accepted only for the pending sign-in's own user (the options list that user's passkeys alone) and with user verification required, as at a passkey sign-in. A response that is refused answers `wrong_code` and counts as an attempt. Without `passkeys.enabled` there is no passkey method.
 
@@ -191,7 +191,7 @@ All exist only while `secondFactor.enabled` is on. Otherwise they answer the gen
 
 `GET {basePath}/me` carries `secondFactor: { authenticator, backupCodesRemaining }` for every user, whether or not the setting is on, and `enabledAt` once an authenticator exists. The admin user read carries the same.
 
-**Audit events:** `second_factor_enabled`, `second_factor_replaced`, `second_factor_removed` (with the admin as the actor when an admin removed it), `backup_codes_regenerated` and `backup_code_used`. **There is no webhook event for the factor**, because it is not part of the user payload. No log line or event carries a code, a secret or a hash.
+**Audit events:** `second_factor_enabled`, `second_factor_replaced`, `second_factor_removed` (with the admin as the actor when an admin removed it), `backup_codes_regenerated` and `backup_code_used`. **There is no webhook event for the factor**, because it is not part of the user payload. Two log lines belong to the key: `second_factor.key_unusable` when a value checked opens under neither key, and `second_factor.changed_twice` when a stored value changed twice while a step was checked; each answers `503 unavailable`. No log line or event carries a code, a secret, a sealed value or a hash.
 
 ## On Convex
 

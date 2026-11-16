@@ -200,6 +200,25 @@ describe("evo-auth check", () => {
     expectNoValue(result.all, withKey);
   });
 
+  it("warns while EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set, naming it and never a value, and keeps the exit code (TST-0226)", async () => {
+    const { env, active } = await completeEnv();
+    const config = configText(jwks.port, { importFrom: SOURCE_INDEX }).replace("cookies: { devMode: true },", "cookies: { devMode: true }, secondFactor: { enabled: true },");
+    jwks.serve([active.publicJwk]);
+    const key = newSecret();
+    const rotating = { ...env, EVO_AUTH_SECOND_FACTOR_KEY: newSecret(), EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: key };
+    const result = await run(project(rotating, { config }), ["check"]);
+    expect(result.out).toContain("WARNING: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set: the second-factor key is being replaced.");
+    expect(result.code).toBe(0);
+    expectNoValue(result.all, rotating);
+    const starting = { ...env, EVO_AUTH_SECOND_FACTOR_KEY: key, EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: key };
+    const first = await run(project(starting, { config }), ["check"]);
+    expect(first.out).toContain("WARNING: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set to the same value as EVO_AUTH_SECOND_FACTOR_KEY");
+    expect(first.code).toBe(0);
+    expectNoValue(first.all, starting);
+    const done = await run(project({ ...env, EVO_AUTH_SECOND_FACTOR_KEY: key }, { config }), ["check"]);
+    expect(done.out).not.toContain("EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS");
+  });
+
   it("reports a missing config setting by name", async () => {
     const { env, active } = await completeEnv();
     const config = `import { github, validateConfig } from ${JSON.stringify(SOURCE_INDEX)};\nexport default validateConfig({ providers: [github()] });\n`;

@@ -124,8 +124,11 @@ export interface DerivedKeys {
   readonly emailKey?: CryptoKey;
   /** deriveSecondFactorSecretKey: seals and opens authenticator secrets (ARC-0112); made only while secondFactor.enabled is on. */
   readonly secondFactorSecretKey?: CryptoKey;
-  /** deriveBackupCodeKey: hashes backup codes (ARC-0114); made only while secondFactor.enabled is on. */
-  readonly backupCodeKey?: CryptoKey;
+  /**
+   * deriveSecondFactorSecretKey over EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: opens what was sealed under the key being
+   * replaced (ARC-0144); made only while secondFactor.enabled is on and the variable is set.
+   */
+  readonly secondFactorPreviousKey?: CryptoKey;
   /** deriveSignInChallengeKey: seals the pending sign-in cookie (ARC-0116); made only while secondFactor.enabled is on. */
   readonly signInKey?: CryptoKey;
 }
@@ -457,13 +460,13 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "secondFactorConfirm":
       case "secondFactorRegenerate":
       case "secondFactorRemove": {
-        const { secondFactorSecretKey, backupCodeKey } = keys;
-        if (secondFactorSecretKey === undefined || backupCodeKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
+        const { secondFactorSecretKey } = keys;
+        if (secondFactorSecretKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
         return handleSecondFactor(route.name satisfies SecondFactorRouteName, request, {
           ...selfService(),
           storage: storage as Parameters<typeof handleSecondFactor>[2]["storage"],
           secretKey: secondFactorSecretKey,
-          backupCodeKey,
+          previousSecretKey: keys.secondFactorPreviousKey ?? null,
           // Set-up during sign-in under secondFactor.required takes the pending cookie in place of a session (ARC-0117).
           ...(keys.signInKey === undefined ? {} : { pending: { signInKey: keys.signInKey, cookies, pipeline, storage } }),
         });
@@ -471,8 +474,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "secondStepRead":
       case "secondStepVerify":
       case "secondStepCancel": {
-        const { secondFactorSecretKey, backupCodeKey, signInKey } = keys;
-        if (secondFactorSecretKey === undefined || backupCodeKey === undefined || signInKey === undefined) {
+        const { secondFactorSecretKey, signInKey } = keys;
+        if (secondFactorSecretKey === undefined || signInKey === undefined) {
           throw new Error("auth.handler: the second-factor keys were not derived");
         }
         return handleSecondStep(route.name satisfies SecondStepRouteName, request, {
@@ -481,21 +484,21 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
           cookies,
           signInKey,
           secretKey: secondFactorSecretKey,
-          backupCodeKey,
+          previousSecretKey: keys.secondFactorPreviousKey ?? null,
           flowKey,
           pipeline,
         });
       }
       case "secondFactorReverify": {
-        const { secondFactorSecretKey, backupCodeKey } = keys;
-        if (secondFactorSecretKey === undefined || backupCodeKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
+        const { secondFactorSecretKey } = keys;
+        if (secondFactorSecretKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
         return handleSecondFactorReverify(request, {
           ...selfService(),
           storage: storage as Parameters<typeof handleSecondFactorReverify>[1]["storage"],
           cookies,
           pipeline,
           secretKey: secondFactorSecretKey,
-          backupCodeKey,
+          previousSecretKey: keys.secondFactorPreviousKey ?? null,
         });
       }
       default:

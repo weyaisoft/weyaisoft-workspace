@@ -15,9 +15,12 @@
 // verify, in this order: the cookie and the challenge (a cookie that opens and matches but whose row is gone or past its
 // ten minutes is 400 invalid_request with reason challenge_expired); both second-factor buckets peeked before any work
 // (429 rate_limited with Retry-After, a right code included, so the limit protects something); the body; then the
-// proof, checked outside storage (an authenticator code matched against the opened secret, a backup code hashed, a
-// passkey assertion verified against its stored key), and the signing pipeline, whose one storage operation either
-// deletes the challenge and makes the session or counts the wrong attempt on the row and in both buckets. A wrong proof is
+// proof, checked outside storage (for a code, every value of the row opened under the current key and then the previous
+// one, then the code matched against the opened secret or against every opened backup code; a passkey assertion verified
+// against its stored key), and the signing pipeline, whose one storage operation either deletes the challenge and makes
+// the session or counts the wrong attempt on the row and in both buckets. A value checked against that opens under
+// neither key is 503 unavailable, logged as second_factor.key_unusable, with nothing counted; a `changed` answer (the
+// matched text was replaced in between) is read, opened, matched and committed once more, then 503 (review 20). A wrong proof is
 // 400 with reason wrong_code, the fifth 400 with reason too_many_attempts, and a refused passkey response counts as a
 // wrong code (review 16 section 15 point 2). A right one answers as a passkey sign-in does, with the session cookies, the
 // access token and the redirect the challenge kept, and clears the pending cookie.
@@ -29,10 +32,11 @@ import type { AuthCookieJar } from "../cookies/index.js";
 import { boundUserAgent } from "../oauth/callback.js";
 import { type PipelineContext, issueSession } from "../pipeline/index.js";
 import { bucketKey } from "../ratelimit/index.js";
-import { hashBackupCode, matchTotp, openSecret } from "../second-factor/index.js";
+import { type SecondFactorKeys, buildReseal, matchBackupCode, matchTotp, openRow, wipeRow } from "../second-factor/index.js";
 import { type SignInCookieContext, openSignInCookie, pendingAnswer, signInBindingHash } from "../second-factor/pending.js";
 import type { PasswordFailureBucket, PendingSignIn, SecondStepProof, Storage } from "../storage/operations.js";
 import { MAX_PASSKEY_BODY_BYTES, secondStepAssertion } from "./passkeys.js";
+import { ROUNDS, type SecondFactorRouteKeys, changedTwice, keyUnusable, routeKeys, textsOfRow } from "./second-factor-keys.js";
 import {
   type Context,
   type SelfServiceContext,
@@ -65,16 +69,12 @@ export const SECOND_STEP_ROUTES = Object.freeze(["secondStepRead", "secondStepVe
 export type SecondStepRouteName = (typeof SECOND_STEP_ROUTES)[number];
 
 /** What a second-step route takes besides the request. */
-export interface SecondStepRouteContext extends SelfServiceContext {
+export interface SecondStepRouteContext extends SelfServiceContext, SecondFactorRouteKeys {
   readonly storage: SecondStepStorage;
   /** createCookies(config): the pending cookie, the passkey cookie and the refresh candidates of the browser. */
   readonly cookies: AuthCookieJar;
   /** deriveSignInChallengeKey: opens the pending cookie. */
   readonly signInKey: CryptoKey;
-  /** deriveSecondFactorSecretKey: opens authenticator secrets. */
-  readonly secretKey: CryptoKey;
-  /** deriveBackupCodeKey: hashes backup codes. */
-  readonly backupCodeKey: CryptoKey;
   /** deriveOAuthFlowKey: opens the passkey ceremony's cookie. */
   readonly flowKey: CryptoKey;
   /** The signing pipeline's context for this request. */
@@ -89,8 +89,7 @@ interface Run {
   readonly storage: SecondStepStorage;
   readonly cookies: AuthCookieJar;
   readonly signInKey: CryptoKey;
-  readonly secretKey: CryptoKey;
-  readonly backupCodeKey: CryptoKey;
+  readonly keys: SecondFactorKeys;
   readonly flowKey: CryptoKey;
   readonly pipeline: PipelineContext;
 }
@@ -200,17 +199,29 @@ async function readVerifyBody(request: Request): Promise<{ readonly method: stri
   return null;
 }
 
-/** The authenticator proof: the confirmed secret opened and the code matched, the step or null; null for no authenticator. */
-async function authenticatorProof(run: Run, userId: string, code: string): Promise<SecondStepProof | null> {
+/**
+ * The proof of an authenticator code or a backup code (ARC-0144): the row read and every value of it opened under the
+ * current key and then the previous one before anything is compared (Q7); then the code matched against the working
+ * secret, or against every opened backup code, whichever matches; on a match the reseal when some values are under the
+ * previous key (Q8). `null` when there is no confirmed authenticator to check against; `unusable` when the value checked
+ * against opens under neither key, which is 503 and counts nothing.
+ */
+async function codeProof(run: Run, userId: string, method: "authenticator" | "backup_code", code: string): Promise<SecondStepProof | "unusable" | null> {
   const row = await run.storage.readSecondFactor(userId);
   if (row === null || !row.confirmed) return null;
-  const secret = await openSecret(run.secretKey, row.secretSealed);
-  // A secret that will not open under the key is a fault of the deployment, never the request's.
-  if (secret === null) throw new Error("a stored second-factor secret did not open");
+  const opened = await openRow(run.keys, textsOfRow(row));
   try {
-    return { method: "authenticator", secretSealed: row.secretSealed, step: await matchTotp(secret, code, Math.floor(run.c.clock() / 1000)) };
+    if (method === "authenticator") {
+      if (opened.secret === null) return "unusable";
+      const step = await matchTotp(opened.secret.value, code, Math.floor(run.c.clock() / 1000));
+      return { method, matchedSealed: row.secretSealed, step, reseal: step === null ? null : await buildReseal(run.keys, opened) };
+    }
+    if (opened.codes.some((each) => each === null)) return "unusable";
+    const index = await matchBackupCode(opened, code);
+    const matched = index < 0 ? null : (row.backupCodeHashes[index] as string);
+    return { method, matchedSealedCode: matched, notify: notifies(run), reseal: matched === null ? null : await buildReseal(run.keys, opened) };
   } finally {
-    secret.fill(0);
+    wipeRow(opened);
   }
 }
 
@@ -236,10 +247,19 @@ async function verify(run: Run, request: Request): Promise<Response> {
   if (body === null || pending.step !== "verify" || !(pending.methods as readonly string[]).includes(body.method)) return refuse(run.c, "invalid_request");
 
   const after: string[] = [];
-  let proof: SecondStepProof | null;
-  if (body.method === "authenticator") proof = await authenticatorProof(run, pending.userId, body.code as string);
-  else if (body.method === "backup_code") proof = { method: "backup_code", hash: await hashBackupCode(run.backupCodeKey, body.code as string), notify: notifies(run) };
-  else {
+  const candidates = await run.cookies.verifiedCandidates(request.headers.get("cookie"), run.pipeline.macKey);
+  const commit = (proof: SecondStepProof) =>
+    issueSession(run.pipeline, {
+      kind: "second_step",
+      challengeId: opened.challengeId,
+      bindingHash: opened.bindingHash,
+      proof,
+      failureBuckets: buckets,
+      userAgent: boundUserAgent(request.headers.get("user-agent")),
+      replaced: candidates.sessionId === null ? null : { sessionId: candidates.sessionId, candidates: candidates.candidates },
+    });
+  let result: Awaited<ReturnType<typeof commit>>;
+  if (body.method === "passkey") {
     after.push(run.cookies.clearPasskey());
     const assertion = await secondStepAssertion(
       { config: run.c.config, storage: run.storage, cookies: run.cookies, flowKey: run.flowKey, clock: run.c.clock, logger: run.c.logger },
@@ -247,21 +267,19 @@ async function verify(run: Run, request: Request): Promise<Response> {
       body.credential,
       opened.challengeId,
     );
-    proof = { method: "passkey", assertion };
+    result = await commit({ method: "passkey", assertion });
+  } else {
+    // A code: read, open, match and commit; on `changed` once more from the read (review 20 Q2), then 503.
+    for (let round = 1; ; round += 1) {
+      const proof = await codeProof(run, pending.userId, body.method as "authenticator" | "backup_code", body.code as string);
+      // The authenticator was removed after the challenge was read: nothing to check a code against.
+      if (proof === null) return refuseFor(run, "challenge_expired", [run.cookies.clearSignin()]);
+      if (proof === "unusable") return keyUnusable(run.c);
+      result = await commit(proof);
+      if (result.kind !== "step_refused" || result.reason !== "changed") break;
+      if (round >= ROUNDS) return changedTwice(run.c);
+    }
   }
-  // The authenticator was removed after the challenge was read: nothing to check a code against.
-  if (proof === null) return refuseFor(run, "challenge_expired", [run.cookies.clearSignin()]);
-
-  const candidates = await run.cookies.verifiedCandidates(request.headers.get("cookie"), run.pipeline.macKey);
-  const result = await issueSession(run.pipeline, {
-    kind: "second_step",
-    challengeId: opened.challengeId,
-    bindingHash: opened.bindingHash,
-    proof,
-    failureBuckets: buckets,
-    userAgent: boundUserAgent(request.headers.get("user-agent")),
-    replaced: candidates.sessionId === null ? null : { sessionId: candidates.sessionId, candidates: candidates.candidates },
-  });
   switch (result.kind) {
     case "issued":
       run.c.logger("second_step.signed_in");
@@ -308,13 +326,14 @@ async function cancel(run: Run, request: Request): Promise<Response> {
 export async function handleSecondStep(route: SecondStepRouteName, request: Request, ctx: SecondStepRouteContext): Promise<Response> {
   if (!SECOND_STEP_ROUTES.includes(route)) throw new TypeError("handleSecondStep: route must be one of the second step's route names");
   const c = readContext(request, ctx, "handleSecondStep", SECOND_STEP_STORAGE_OPERATIONS);
-  const { cookies, signInKey, secretKey, backupCodeKey, flowKey, pipeline } = ctx;
-  for (const [name, key] of Object.entries({ signInKey, secretKey, backupCodeKey, flowKey })) {
+  const { cookies, signInKey, flowKey, pipeline } = ctx;
+  for (const [name, key] of Object.entries({ signInKey, flowKey })) {
     if (!(key instanceof CryptoKey)) throw new TypeError(`handleSecondStep: ctx.${name} must be the derived key`);
   }
+  const keys = routeKeys(ctx, "handleSecondStep");
   if (cookies === null || typeof cookies !== "object" || typeof cookies.clearSignin !== "function") throw new TypeError("handleSecondStep: ctx.cookies must be the cookie jar");
   if (pipeline === null || typeof pipeline !== "object") throw new TypeError("handleSecondStep: ctx.pipeline must be the signing pipeline's context");
-  const run: Run = { c, storage: c.storage as SecondStepStorage, cookies, signInKey, secretKey, backupCodeKey, flowKey, pipeline };
+  const run: Run = { c, storage: c.storage as SecondStepStorage, cookies, signInKey, keys, flowKey, pipeline };
   return guarded(c, () => {
     switch (route) {
       case "secondStepRead":

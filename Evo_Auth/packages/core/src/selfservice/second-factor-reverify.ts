@@ -6,9 +6,12 @@
 // Order: the Origin check (the handler's), the Bearer token and checkSession, the body { method, code }, the refresh
 // cookie of the caller's own session (reverified.ts), then the second-step buckets (ARC-0118): both are peeked first and
 // a full one refuses with 429 and Retry-After, a right code included; a wrong code hits both. The handler, which alone
-// holds the keys, opens the authenticator's secret and matches the code, or hashes the backup code; one storage
-// operation, reverifyWithSecondFactor, accepts the step or uses the code up and stamps the session, so a code confirms
-// once, as at sign-in. The answer carries a new access token, whose vat is the stamp just written.
+// holds the keys, opens every value of the row under the current key and then the previous one, then matches the code
+// against the secret or against every backup code; one storage operation, reverifyWithSecondFactor, accepts the step or
+// uses the code up, writes the reseal when some values were under the previous key, and stamps the session, so a code
+// confirms once, as at sign-in. The answer carries a new access token, whose vat is the stamp just written. A value
+// checked against that opens under neither key is 503, logged as second_factor.key_unusable, with nothing counted; a
+// `changed` answer is read, opened, matched and committed once more, then 503 (review 20, ARC-0144).
 //
 // Nothing here logs a code, a secret or a hash, and no refusal quotes one. Refusals: 401 unauthenticated and
 // session_ended; 400 invalid_request for a body that is not exactly { method, code } with method authenticator or
@@ -19,9 +22,10 @@
 import type { AuthCookieJar } from "../cookies/index.js";
 import type { PipelineContext } from "../pipeline/index.js";
 import { bucketKey } from "../ratelimit/index.js";
-import { hashBackupCode, matchTotp, openSecret } from "../second-factor/index.js";
-import type { SecondFactorProof, Storage } from "../storage/index.js";
+import { type SecondFactorKeys, buildReseal, matchBackupCode, matchTotp, openRow, wipeRow } from "../second-factor/index.js";
+import type { SecondFactorProof, SecondFactorRow, Storage } from "../storage/index.js";
 import { answerReverified, callerRefresh, readReverifiedContext } from "./reverified.js";
+import { ROUNDS, type SecondFactorRouteKeys, changedTwice, keyUnusable, routeKeys, textsOfRow } from "./second-factor-keys.js";
 import {
   type Context,
   type SelfServiceContext,
@@ -41,16 +45,12 @@ import {
 export const SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS = Object.freeze(["readSecondFactor", "reverifyWithSecondFactor"] as const satisfies readonly (keyof Storage)[]);
 
 /** What the route takes besides the request: a self-service context, the cookie jar, the pipeline and the two keys. */
-export interface SecondFactorReverifyContext extends SelfServiceContext {
+export interface SecondFactorReverifyContext extends SelfServiceContext, SecondFactorRouteKeys {
   /** createCookies(config): the refresh candidates and signedOut. */
   readonly cookies: AuthCookieJar;
   /** The signing pipeline's context for this request; the new token is issued through it. */
   readonly pipeline: PipelineContext;
   readonly storage: SelfServiceStorage & Pick<Storage, (typeof SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS)[number]>;
-  /** deriveSecondFactorSecretKey: opens authenticator secrets (ARC-0112). */
-  readonly secretKey: CryptoKey;
-  /** deriveBackupCodeKey: hashes backup codes (ARC-0114). */
-  readonly backupCodeKey: CryptoKey;
 }
 
 /** The two ways this route takes (review 16 section 13 point 2). */
@@ -105,20 +105,24 @@ async function wrongCode(c: Context, userId: string): Promise<Response> {
   });
 }
 
-/** The proof the code makes for the user's row, or null when it does not match. */
-async function proofOf(ctx: SecondFactorReverifyContext, c: Context, method: Method, code: string, secretSealed: string): Promise<SecondFactorProof | null> {
-  if (method === "backup_code") {
-    const hash = await hashBackupCode(ctx.backupCodeKey, code);
-    return hash === null ? null : { method, hash };
-  }
-  const secret = await openSecret(ctx.secretKey, secretSealed);
-  // A secret that will not open under the key is a fault of the deployment, never the request's.
-  if (secret === null) throw new Error("a stored second-factor secret did not open");
+/**
+ * The proof the code makes for the user's row (ARC-0144): every value of the row opened under the current key and then
+ * the previous one first (Q7), then the code matched, with the reseal on a match (Q8). Null when it does not match;
+ * `unusable` when the value checked against (the working secret, or any backup code) opens under neither key.
+ */
+async function proofOf(keys: SecondFactorKeys, c: Context, method: Method, code: string, row: SecondFactorRow): Promise<SecondFactorProof | "unusable" | null> {
+  const opened = await openRow(keys, textsOfRow(row));
   try {
-    const step = await matchTotp(secret, code, Math.floor(c.clock() / 1000));
-    return step === null ? null : { method, secretSealed, step };
+    if (method === "backup_code") {
+      if (opened.codes.some((each) => each === null)) return "unusable";
+      const index = await matchBackupCode(opened, code);
+      return index < 0 ? null : { method, matchedSealedCode: row.backupCodeHashes[index] as string, reseal: await buildReseal(keys, opened) };
+    }
+    if (opened.secret === null) return "unusable";
+    const step = await matchTotp(opened.secret.value, code, Math.floor(c.clock() / 1000));
+    return step === null ? null : { method, matchedSealed: row.secretSealed, step, reseal: await buildReseal(keys, opened) };
   } finally {
-    secret.fill(0);
+    wipeRow(opened);
   }
 }
 
@@ -126,9 +130,7 @@ async function proofOf(ctx: SecondFactorReverifyContext, c: Context, method: Met
 export async function handleSecondFactorReverify(request: Request, ctx: SecondFactorReverifyContext): Promise<Response> {
   const c = readContext(request, ctx, ROUTE, SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS);
   const fresh = readReverifiedContext(ctx, ROUTE);
-  if (!(ctx.secretKey instanceof CryptoKey) || !(ctx.backupCodeKey instanceof CryptoKey)) {
-    throw new TypeError(`${ROUTE}: ctx.secretKey and ctx.backupCodeKey must be the derived keys`);
-  }
+  const keys = routeKeys(ctx, ROUTE);
   const storage = c.storage as SecondFactorReverifyContext["storage"];
   return guarded(c, async () => {
     const claims = await verifyBearer(request, c);
@@ -142,14 +144,23 @@ export async function handleSecondFactorReverify(request: Request, ctx: SecondFa
     const limited = await countBuckets(c, caller.userId, true);
     if (limited !== null) return limited;
 
-    const row = await storage.readSecondFactor(caller.userId);
-    if (row === null || !row.confirmed) return refuse(c, "not_found");
-    const proof = await proofOf(ctx, c, body.method, body.code, row.secretSealed);
-    if (proof === null) return wrongCode(c, caller.userId);
-    const notify = c.config.email.sender !== null;
-    const outcome = await storage.reverifyWithSecondFactor(caller.sessionId, proof, notify);
-    if (outcome?.outcome === "refused") return wrongCode(c, caller.userId);
-    if (outcome?.outcome !== "reverified") throw new Error("reverifyWithSecondFactor gave an outcome the storage interface does not name");
+    // Read, open, match and commit; on `changed` once more from the read (review 20 Q2), then 503 with nothing counted.
+    for (let round = 1; ; round += 1) {
+      const row = await storage.readSecondFactor(caller.userId);
+      if (row === null || !row.confirmed) return refuse(c, "not_found");
+      const proof = await proofOf(keys, c, body.method, body.code, row);
+      if (proof === "unusable") return keyUnusable(c);
+      if (proof === null) return wrongCode(c, caller.userId);
+      const notify = c.config.email.sender !== null;
+      const outcome = await storage.reverifyWithSecondFactor(caller.sessionId, proof, notify);
+      if (outcome?.outcome === "refused") return wrongCode(c, caller.userId);
+      if (outcome?.outcome === "changed") {
+        if (round >= ROUNDS) return changedTwice(c);
+        continue;
+      }
+      if (outcome?.outcome !== "reverified") throw new Error("reverifyWithSecondFactor gave an outcome the storage interface does not name");
+      break;
+    }
     c.logger("second_factor.reverified");
     return answerReverified(c, fresh, caller.sessionId, candidates);
   });
