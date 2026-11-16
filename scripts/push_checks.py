@@ -9,8 +9,8 @@ the path it checks:
 Usage: python -B scripts/push_checks.py [--root DIR] [--range BASE..TIP] [REMOTE ...]
 With --range it checks that range. Without it, it reads Git's pushed refs on stdin (what .githooks/pre-push gives
 it) and checks each branch from where it left the default branch. Checks run in the order above and stop at the first
-failure. Every child process starts hidden. A pushed commit that is not the checked-out one is not checked, because a
-check reads the working tree; the hook says so.
+failure. Every child process starts hidden. A check reads the working tree, so a pushed commit that is not the
+checked-out one is not checked (the hook says so), and a check whose path has uncommitted changes refuses the push.
 """
 import argparse
 import os
@@ -49,9 +49,16 @@ def program(root, name):
 def run(root, label, command, where):
     """Run one check hidden; it passes or raises RecordError with the command's own output."""
     command = list(command)
-    if command[0] == 'npx' and not Path(root, where, 'node_modules', '.bin').is_dir():
-        raise RecordError(f'{label} cannot run: {where}/node_modules is missing. Run npm ci --offline --cache '
-                          f'vendor/npm in {where}/ (README Setup), then push again.')
+    if command[0] == 'npx':
+        # npx --no-install still runs a cached copy of an unrelated package of the same name when the project's own
+        # is missing, so the project's own binary must be there.
+        tool, bin_folder = command[2], Path(root, where, 'node_modules', '.bin')
+        missing = (f'{where}/node_modules is missing' if not bin_folder.is_dir() else
+                   f'{where}/node_modules/.bin/{tool} is missing' if not any(
+                       (bin_folder / name).is_file() for name in (tool, f'{tool}.cmd')) else None)
+        if missing:
+            raise RecordError(f'{label} cannot run: {missing}. Run npm ci --offline --cache vendor/npm in {where}/ '
+                              f'(README Setup), then push again.')
     if command[0] in ('npx', 'node'):
         command[0] = program(root, command[0])
     result = subprocess.run(command, cwd=Path(root, where), capture_output=True, text=True, encoding='utf-8',
@@ -80,11 +87,23 @@ def pushed_changes(root, lines):
     return changed, skipped
 
 
+def uncommitted(root, prefix):
+    """Uncommitted changes under prefix, untracked files included: a check reads the working tree, so with any of
+    these it would check them rather than the pushed commit."""
+    return git(root, 'status', '--porcelain', '--untracked-files=all', '--', prefix).splitlines()
+
+
 def check_changes(root, changed):
     """Run the checks whose path the changes touch, stopping at the first failure; returns the labels that ran."""
     ran = []
     for prefix, label, command, where in CHECKS:
         if any(path.startswith(prefix) for path in changed):
+            edits = uncommitted(root, prefix)
+            if edits:
+                shown = '\n'.join(edits[:10]) + ('\n...' if len(edits) > 10 else '')
+                raise RecordError(f'{label} cannot run: {prefix} has uncommitted changes, and the check reads the '
+                                  f'working tree, so it would check them instead of the pushed commit. Commit or '
+                                  f'stash them, then push again.\n{shown}')
             run(root, label, command, where)
             ran.append(label)
     return ran

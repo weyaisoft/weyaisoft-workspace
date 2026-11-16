@@ -134,5 +134,37 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn('No test file reads', done.stderr)
 
 
+class SinceTests(unittest.TestCase):
+    """A temporary repository whose main moves on after the branch leaves it."""
+
+    def setUp(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from git_test_support import isolate_git_environment
+        isolate_git_environment(self)
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.git('init', '-q', '-b', 'main')
+        self.git('config', 'user.email', 'test@example.invalid')
+        self.git('config', 'user.name', 'test')
+        self.commit('start.txt')
+        self.git('switch', '-q', '-c', 'feature')
+        self.commit('branch.txt')
+        self.git('switch', '-q', 'main')
+        self.commit('main-only.txt')
+        self.git('switch', '-q', 'feature')
+        (self.root / 'untracked.txt').write_text('x', encoding='utf-8')
+
+    def git(self, *args):
+        subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True, creationflags=HIDDEN)
+
+    def commit(self, name):
+        (self.root / name).write_text(name, encoding='utf-8')
+        self.git('add', name)
+        self.git('commit', '-q', '-m', name)
+
+    def test_since_lists_only_what_the_branch_changes_from_where_it_left(self):
+        # Diffing against main itself listed main-only.txt too, once main had moved on (#820).
+        self.assertEqual(tests_reading.changed_since(self.root, 'main'), ['branch.txt', 'untracked.txt'])
+
+
 if __name__ == '__main__':
     unittest.main()

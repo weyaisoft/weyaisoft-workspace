@@ -3,8 +3,8 @@
 
 Usage: python -B scripts/tests_reading.py [--why] [--root DIR] PATH [PATH ...]
        python -B scripts/tests_reading.py [--why] --since REF
-PATH is a file path from the repo root. --since REF takes the files that differ from REF (a branch, tag or commit)
-in the working tree, untracked files included: `--since origin/main` is "what my branch changes". One test file is
+PATH is a file path from the repo root. --since REF takes the files the working tree changes from where the branch
+left REF (a branch, tag or commit), untracked files included: `--since origin/main` is "what my branch changes". One test file is
 printed per line; --why adds how each reads it. A path that is itself a test file lists itself.
 
 A test reads a file when it, or a local module it imports (followed through import, require, new URL and
@@ -252,7 +252,9 @@ def changed_since(root, ref):
         if done.returncode:
             raise SystemExit(f'git {" ".join(args)}: {done.stderr.strip()}')
         return done.stdout.splitlines()
-    return sorted(set(git('diff', '--name-only', '--no-renames', ref)
+    # From where the branch left ref, so files only ref changed since then are not listed.
+    base = git('merge-base', ref, 'HEAD')[0]
+    return sorted(set(git('diff', '--name-only', '--no-renames', base)
                       + git('ls-files', '--others', '--exclude-standard')))
 
 
