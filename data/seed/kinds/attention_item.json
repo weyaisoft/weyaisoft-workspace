@@ -399,9 +399,9 @@
           "Reject"
         ],
         "dismissed": "dismissed",
-        "line": "[Synapse HUD] the owner answered item {id} from agent {agent}: {choice}",
+        "line": "[Synapse] item {id}: {choice}",
         "comment": " - {comment}",
-        "expired_line": "[Synapse HUD] item {id} from agent {agent} expired unanswered",
+        "expired_line": "[Synapse] item {id}: expired",
         "reject_needs_comment": "Say why in the comment box to reject."
       }
     },

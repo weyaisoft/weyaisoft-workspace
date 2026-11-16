@@ -305,7 +305,7 @@ class Panel(Base):
         self.assertEqual(self.providers.step(), {})
         sends = [s for s in self.sent if s[0][:2] == ["thread", "send"]]
         self.assertEqual(sends, [(["thread", "send", "thread-1", "-"],
-                                  f"[Synapse HUD] the owner answered item {ask['id']} from agent in_t3: Yes")])
+                                  f"[Synapse] item {ask['id']}: Yes")])  # The overlay's line (answer_line).
         self.assertEqual(self.tools.call("agent:in_t3", "attention_get", {"id": ask["id"]})["delivery"]["state"],
                          "sent")
         # Posted without a thread, the agent reads it itself: nothing is sent.

@@ -24,8 +24,8 @@ hours) are the settings window's Attention group (store.settings).
 - seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen ones.
 
 Where it differs from the overlay (a HUD decision, not a copy): an ask that asks for a grant (grant_for) is the HUD's
-own permission ask on the trusted ask surface, so attention items carry no grant_for; the answer line names the
-asking agent, as the HUD's ask lines do.
+own permission ask on the trusted ask surface, so attention items carry no grant_for. The answer line is the
+overlay's ("[Synapse] item ID: CHOICE", attention_words).
 """
 from __future__ import annotations
 
