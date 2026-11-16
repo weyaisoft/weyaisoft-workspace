@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 14,
+  "revision": 15,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2189,6 +2189,34 @@
         {
           "revision": 1,
           "summary": "Captured from the owner's message on 16 Nov, after he asked whether Capsuleer has a 2D map of capsules."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0154",
+      "revision": 1,
+      "kind": "idea",
+      "title": "The 2D map as a planning tool: a project map the agent builds from",
+      "description": "owner, 16 Nov: ive just relised something profound. Once the 2d map is created it can be used as a planning tool and planned along with an AI. I create a capsule put an idea in it, create a second capsule and and a state linking to the first and so on and me and the agent build out the project in capsules creating a project Map. The agent/s then use this as the PRD/Spec to build out the actual app from the capsule graph we have created.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "BRN-0153",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Needs the 2D map to lay out and link the capsules."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's idea, in his words, raised while the 2D map read-back was open"
         }
       ],
       "evidence": []
