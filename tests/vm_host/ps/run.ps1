@@ -108,6 +108,7 @@ switch ($Step) {
     $r = Receive-Job -Wait $j; "service: $r"; "typed '$A'; $(fgline)"
   }
   'agent' { & $py C:/hud/agent.py $A $B $C $D 2>&1 }
+  'attn' { & $py C:/hud/attn.py $A $B $C $D 2>&1 }
   'agentwhiletyping' {
     $j = Start-Job -ScriptBlock { Start-Sleep -Milliseconds 300; & $using:py C:/hud/agent.py $using:B $using:C $using:D 2>&1 }
     typestr $A
