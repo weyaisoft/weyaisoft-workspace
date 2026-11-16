@@ -1,0 +1,219 @@
+# Evo Auth spec: review 18 (2026-11-16)
+
+The spec author's design for gap 6 of stage 1 of `.design/competitor-gap-list.md`, username sign-in, asked for by the lead while the second step of gap 4 (autofill, review 17) was at security review. Review 15 section 4 gave it one line: "a second identifier for the same password account". This is the full design, in the form review 17 took: the build order is in usable slices (each step delivers a back-end piece with the screen that uses it, in both examples); there is no mockup step (the screens are states in the approved look, so every state and string is given here word for word); and section 9 walks every change of state. The author checked it against the code at main `f891cc4d`. Nothing is built yet; it is put to a design attack before any build.
+
+## 1. What it is and where it sits
+
+- **What a username is:** a second name for an email account's password. A person can sign in with username plus password where today they use address plus password. It isn't a new secret and it isn't a new account.
+- **Where it lives:** a username belongs to a user who has an email account, because that's where a password hangs (`passwords.accountId`). A user without an email account can't have one.
+- **Code it touches:** core's password routes and a new self-service route; the sign-in card, the sign-up card and the profile; the admin page; the hub's id_token; the server API; the webhook payload.
+
+Confidence: 80%.
+
+## 2. Settings
+
+- **`usernames.enabled`:** a boolean, default false. `validateConfig` refuses it unless `emailAuth.password` is on, because without passwords a username signs nothing in.
+- **`usernames.reserved`:** an optional list of up to 200 names. Each must pass the username rule; anything else is refused. It's added to a built-in list:
+  - admin, administrator, root, system, support, help, security, staff, moderator, owner;
+  - api, auth, login, signin, signup, logout, settings, account, me;
+  - www, mail, null, undefined.
+- **Comparing against reserved names:** lower-cased, with dots, hyphens and underscores removed, so `ad.min` is reserved too.
+- **publicConfig:** gains `usernames: boolean`, always present. Older React ignores it.
+
+Confidence: 85%.
+
+## 3. The username rule
+
+- **Characters:** a–z, 0–9, `.`, `_` and `-`, ASCII only. Anything typed is lower-cased first, so `Ada` becomes `ada`.
+- **Length:** 3 to 30 characters.
+- **Shape:**
+  - it starts and ends with a letter or digit;
+  - no two of `._-` sit side by side;
+  - it isn't all digits, so it can't be confused with an id;
+  - it never contains `@`, which is what lets one field take either an address or a username.
+- **Look-alikes:** ASCII only means no letters from other alphabets standing in for Latin ones. Beyond that, nothing: `0` and `o` are different names.
+- **Case:** stored lower-case only, matched lower-case, and shown as stored.
+
+Confidence: 80%.
+
+## 4. Storage
+
+- **`users.username`:** optional, the stored form.
+- **Index:** `by_username`, unique.
+  - The storage operations enforce it by reading then writing inside one transaction, because Convex has no unique constraint of its own.
+  - SQLite moves to schema version 9 with an index column and a unique index.
+- **`emailChallenges.pendingUsername`:** optional, holding a sign-up's chosen name until its code is verified.
+- **Clearing:** deleting a user clears `username` along with the other cleared fields, and the anonymised check covers it.
+
+Confidence: 80%.
+
+## 5. Routes, answers and the order of checks
+
+All are POST except the reads. Each is mounted only while `usernames.enabled` is on, apart from the changes to existing routes.
+
+- **`/username/sign-in`, with `{ username, password }`:**
+  1. Check the body: 400 `invalid_request`.
+  2. Normalise the username. A name that fails the rule goes straight to step 6's dummy hash and the same refusal; the rule is public, so this tells an attacker nothing.
+  3. Peek `password_sign_in_address` for the client: 429.
+  4. Read `readUsernameSignIn(username)`: the user, their email account's address and their password row. This read happens for every name.
+  5. Peek `password_sign_in_account`, keyed by the account's address hash when the name was found, otherwise by the username's hash: 429. Keying by the address means the username and the address share one account bucket rather than doubling the tries.
+  6. Verify the password, against the dummy hash when there's no password: 400 `invalid_credentials` for an unknown name, a wrong password or a turned-off password alike. A failure goes through the existing single `recordPasswordFailure` operation, counting both buckets and `failedCount`.
+  7. On success, the same answer as `/email/sign-in/password`, second step included.
+
+  An unknown name and a wrong password look identical to an attacker: same answer, same storage calls, same hashing work.
+- **`/email/sign-up`:** gains an optional `username` member. The checks become:
+  1. the body;
+  2. the address;
+  3. the username's rule (reason `username_invalid`) and the reserved list (reason `username_reserved`). These rules are public, so they come early;
+  4. then the existing order: buckets, password rules, hash, challenge.
+
+  The challenge holds `pendingUsername`. **No answer says whether a name is taken.** At completion (`/email/verify` or the link), the name is set if it's free. If it's taken, the account is created without it, and the answer carries `usernameTaken: true`, which only someone who has just proved the mailbox can see.
+- **`/account/username`, with `{ username }` or `{ username: null }`:**
+  - **Who:** signed in, with the self-service origin and CSRF rules, and only for a user with an email account (otherwise 400 reason `no_email_account`).
+  - **Limit:** the `username_change` bucket, 10 per user per day, counting every attempt.
+  - **No reverification:** a username is a name for a password the person already has, not a new way in, and the password still guards sign-in.
+  - **Storage:** one operation checks the name is free and writes it, freeing the old one at once.
+  - **Answers:** 200 `{ username }`; 400 with reasons `username_invalid`, `username_reserved` or `username_taken`; 429.
+- **`/admin/user/username`, with `{ userId, username | null }`:** an admin sets or clears a name under the same rule, with the admin routes' existing confirmation rules, recorded with the admin as actor.
+- **Reads:**
+  - `GET /me` carries `username` or null;
+  - the admin user read and list carry it;
+  - the admin search gains `searchBy: "username"`, a prefix range on `by_username`.
+- **Server API:** `AuthApiUser` gains `username`; `setUsername(userId, username | null)` applies the same rule, with no bucket.
+
+**Known limit, stated plainly:** a signed-in person can learn whether a username is taken, at 10 tries a day per account. Usernames are public-facing identifiers in most products. What stays protected is the pair: sign-in never says whether a name exists, and sign-up says nothing before the mailbox is proved.
+
+Confidence: 75%. What holds it down is that last limit.
+
+## 6. Events and webhooks
+
+- **Auth events:** `username_changed`, recorded for set, change, removal and admin clear, with the actor when it's an admin. No names are stored in the event.
+- **Webhooks:** the user payload gains `username`, which fires `user.updated` through the webhook slot. `verifyWebhook` reads the field, and older receivers drop it.
+- **Hub id_token:** `preferred_username` is the username when set, otherwise the login as today. A client using `evoHub()` maps it to its account's login, so a name change shows there at the next sign-in.
+- **Access token:** no new claim.
+
+Confidence: 80%.
+
+## 7. Screens and every string
+
+Built into the existing components in the approved look. Where an existing string says the same thing, the existing one wins.
+
+**Sign-in card, while `usernames` is true**
+- The field's label is "Email or username". Its `autocomplete` is `"username webauthn"`.
+- A value without `@` goes to the password step. "Email me a code" is hidden there.
+- "Forgot password?" opens the reset with the field empty, under the line "Enter the email address for your account."
+- The refusal reads "That username, email address or password isn't right."
+
+**Sign-up card, password form**
+- New field "Username (optional)", with the hint: "3 to 30 letters, numbers, dots, dashes or underscores. You can sign in with it instead of your email address."
+- Refusals:
+  - invalid: "Use 3 to 30 letters, numbers, dots, dashes or underscores. Start and end with a letter or number."
+  - reserved: "That username isn't available. Choose another."
+
+**After sign-up, when the name was taken: state U1**, shown before the redirect.
+- Title: "Choose another username".
+- Body: "Your account is ready, but {username} was taken. Choose another, or skip and add one later from your account page."
+- Field "Username", button "Save", link "Skip".
+- Refusals use the same strings as the profile.
+
+**Profile, "Username" section** (shown while `usernames` is true)
+- **With no email account:** "Add an email address to choose a username."
+- **Empty:** "No username yet" with the button "Add a username" and the line "Sign in with your username and password instead of your email address."
+- **Set:** the name in plain text, with "Change" and "Remove". With no password set, a line underneath: "Set a password to sign in with your username."
+- **Edit form:** field "Username" with the sign-up hint, buttons "Save" and "Cancel".
+- **Refusals:**
+  - taken: "That username is taken. Choose another.";
+  - invalid and reserved: as on sign-up;
+  - rate-limited: the existing line.
+- **Remove dialog:**
+  - title "Remove your username?";
+  - body "You'll sign in with your email address instead. Someone else can then take this username.";
+  - buttons "Remove" and "Cancel".
+
+**Admin**
+- **List:** the username under the display name.
+- **Search:** a "Username" option.
+- **User page:** a "Username" row with "Clear".
+- **Clear dialog:**
+  - title "Clear {name}'s username?";
+  - body "They can choose a new one from their account page.";
+  - buttons "Clear" and "Cancel".
+
+Confidence: 75%.
+
+## 8. Limits
+
+- Sign-in by username shares the existing password buckets (point 5's keying).
+- `username_change`: 10 per user per day.
+- Sign-up keeps its existing buckets.
+- No other new bucket.
+
+Confidence: 85%.
+
+## 9. State-change walk
+
+What it stores: `users.username`, the unique index, `emailChallenges.pendingUsername`, and the sign-in card's choice between address and username.
+
+- **`usernames.enabled` off after on:** the routes unmount and username sign-in stops. Names stay stored and come back into force when it's turned on again. `GET /me` and the admin still show them. `evo-auth-server check` prints a `WARNING:` line with the count.
+- **`emailAuth.password` off:** the config refuses `usernames.enabled`.
+- **`emailAuth.signUp` off:** no sign-up, so only the profile sets names.
+- **Passkeys or second factor on:** a username sign-in is a password sign-in, so the second step applies exactly as for address plus password.
+- **Password reset or change:** the name is untouched. It's a name for whatever the password now is.
+- **Address change:** the password moves to the new account and the name stays on the user.
+- **Email account removed** (unlink, under the last-method rule): the name stays but signs nothing in. The profile shows the no-email-account line; adding an address brings it back.
+- **Passkey removed, account unlinked, second factor set up or removed:** nothing, because the username touches only the password way in.
+- **Ban:** the name is kept, so nobody can take a banned user's name, and username sign-in is refused as for any banned user.
+- **Delete:** the name is cleared and freed.
+- **Admin ends every session:** nothing to do.
+- **Two sign-ups at once for one name:** the first completion gets it, and the second gets `usernameTaken` and U1.
+- **A profile change racing a sign-up:** the one-operation write decides; the loser gets `username_taken` or U1.
+- **The same address twice:** the existing rules apply, and `pendingUsername` goes with whichever challenge completes.
+- **An expired challenge:** its pending name never existed anywhere else.
+- **A name that becomes reserved after it was set:** it's kept, because the reserved list applies only to new choices, and `check` lists it.
+- **The hub:** its own sign-in page offers the username like any app, and clients see it as `preferred_username`. The chooser page has no field and is unchanged.
+- **Passkey sign-up users:** they have an email account, so they can add a name, and sign in with it once they set a password.
+- **Provider-only users:** they see the no-email-account line until they add an address.
+
+## 10. What stays out
+
+- **Usernames required for everyone:** it needs a set-up step at every sign-in for existing users, the same shape as `secondFactor.required`. An app can require one in its own UI through the server API.
+- **Sign-in by username with an emailed code or link, or reset by username:** the code route can't look a name up without changing its equal-work rule, and the person can type their address.
+- **A hold on freed names:** nothing is sent to a username, so a taken-over old name receives nothing.
+- **Unicode usernames:** look-alike letters.
+- **A directory of users or public profile pages:** the app decides what it shows.
+- **An availability check before the mailbox is proved:** it would let anyone learn which names exist without proving anything.
+
+## 11. Build order
+
+1. **Profile and sign-in.**
+   - **Scope:** the storage field and index (SQLite v9, Convex index); `/account/username` and `/username/sign-in`; `GET /me`; the sign-in card's field; the profile section; both examples with it on; the docs.
+   - **Usable result:** add a username in the profile, sign out, sign in with it.
+   - **Review:** security.
+   - **Tests:**
+     - an unknown name, a wrong password and a turned-off password give the same answer and the same storage calls;
+     - the address and the username share one account bucket;
+     - the uniqueness race;
+     - the rule's cases, including `@` and all digits;
+     - the reserved list with punctuation removed;
+     - the second step after a username sign-in;
+     - a three-engine browser run in the VM;
+     - screenshots of the profile's states and the card, light and dark.
+2. **Sign-up with a username.**
+   - **Scope:** the sign-up field, `pendingUsername`, completion's taken case, the U1 state, both examples.
+   - **Review:** security, because sign-up is enumeration-sensitive.
+   - **Tests:**
+     - a taken name gives the same start answer as a free one;
+     - two completions racing for one name;
+     - U1's save and skip;
+     - screenshots.
+3. **Admin, hub, webhooks and server API.**
+   - **Scope:** the admin read, search, page row and clear; the hub's `preferred_username`; the webhook field and `verifyWebhook`; `setUsername`; the `check` warning lines.
+   - **Review:** normal.
+   - **Tests:**
+     - search by prefix;
+     - clear with an actor event;
+     - the id_token carrying the name;
+     - a webhook with the field verified, and an older reader dropping it;
+     - screenshots of the admin states.
+
+Complexity: Medium · Confidence: 77%. What holds it down: the accepted limit that a signed-in person can probe whether names are taken (section 5), and the alias model's reliance on an email account. The author's recommendation: point the design attack at section 5's known limit and at the shared account bucket, the two places where this design takes a position a reviewer may push back on.
