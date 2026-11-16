@@ -246,7 +246,7 @@ export const defaultAdminLocalization = Object.freeze({
   clearUsernameBody: "They can choose a new one from their account page.",
   clearUsernameConfirm: "Clear",
   clearingUsername: "Clearing…",
-  clearUsernameReturned: "You confirmed with {provider}. Confirm once more to clear {name}'s username.",
+  clearUsernameReturned: "You confirmed with {provider}. Confirm once more to clear the username {username}.",
   toastUsernameCleared: "Username cleared",
 
   adminOrganizationsSection: "Organisations",

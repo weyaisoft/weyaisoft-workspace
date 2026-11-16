@@ -9,8 +9,8 @@
 
 import { describe, expect, it } from "vitest";
 
-import { assign, click } from "../components/setup.js";
-import { $, $$, ADA, ADA_ENTRY, ADMIN_CONFIG, KJ, KJ_ENTRY, NOW, SID_1, adaDetail, adminContext, button, detail, installAdmin, meReply, mountPanel, ok, refused, routes, searchPage, sessions, usersPage } from "./fixtures.js";
+import { assign, click, locate } from "../components/setup.js";
+import { $, $$, ADA, ADA_ENTRY, ADMIN_CONFIG, KJ, KJ_ENTRY, ME, NOW, SID_1, adaDetail, adminContext, button, detail, installAdmin, meReply, mountPanel, ok, refused, routes, searchPage, sessions, usersPage } from "./fixtures.js";
 import { PENDING_KEY } from "../../src/admin/user.js";
 
 installAdmin();
@@ -19,6 +19,7 @@ const ON = { ...ADMIN_CONFIG, usernames: true };
 const OFF = { ...ADMIN_CONFIG, usernames: false };
 const text = (element: Element | null | undefined): string => element?.textContent ?? "";
 const dialog = (): HTMLElement | null => document.querySelector<HTMLElement>("dialog[open]");
+const NONCE = "Zq3xN0_aYb-7c8D9e1F2gH";
 
 /** A detail reply with the user's username set as given (null for none). */
 function named(reply: ReturnType<typeof adaDetail>, username: string | null): ReturnType<typeof adaDetail> {
@@ -150,6 +151,18 @@ describe("TST-0222: the user page's Username row", () => {
     const entry = JSON.parse(sessionStorage.getItem(PENDING_KEY) as string) as Record<string, unknown>;
     expect(entry).toMatchObject({ action: "username", userId: ADA });
     expect(String(assign.mock.calls[0]?.[0])).toMatch(/^\/api\/auth\/github\/start\?intent=reverify&redirect=/);
+  });
+
+  it("back from the provider, the note names the username, kept on one line (review 18 section 16, T1)", async () => {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ me: ME, action: "username", userId: ADA, nonce: NONCE, expiresAt: Date.now() + 600_000 }));
+    locate(`/admin?evo_reverified=admin-${NONCE}`);
+    routes.current.on("GET", "/me", meReply());
+    routes.current.on("GET", "/admin/user", named(adaDetail(), "ada-l.x"));
+    routes.current.on("GET", "/admin/user/sessions", sessions([SID_1]));
+    await mountPanel({}, adminContext({ publicConfig: ON }).value);
+    const banner = dialog()?.querySelector(".evo-admin-banner");
+    expect(text(banner)).toBe("You confirmed with GitHub. Confirm once more to clear the username ada-l.x.");
+    expect(text(banner?.querySelector("[data-evo-username]"))).toBe("ada-l.x");
   });
 
   it("takes every string from the admin localization", async () => {

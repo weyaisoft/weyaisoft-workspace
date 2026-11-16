@@ -94,7 +94,7 @@ test("the admin page's usernames: the list line, the search, the Username row an
     await shot(adminPage, "A-clear", true);
     await dialog.getByRole("button", { name: "Clear", exact: true }).click();
     await adminPage.waitForURL((url) => url.pathname === "/admin" && !url.search.includes("evo_reverified"), { timeout: 60_000 });
-    await expect(dialog).toContainText(`You confirmed with GitHub. Confirm once more to clear ${person}'s username.`, { timeout: 30_000 });
+    await expect(dialog).toContainText(`You confirmed with GitHub. Confirm once more to clear the username ${name}.`, { timeout: 30_000 });
     await settle(adminPage);
     await shot(adminPage, "A-clear-returned");
 

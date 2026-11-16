@@ -114,7 +114,7 @@ export function usernameAdminCases(test: AnyTest, label: string): void {
         await expect(dialog).toContainText("They can choose a new one from their account page.");
         await dialog.getByRole("button", { name: "Clear", exact: true }).click();
         await adminPage.waitForURL((url) => url.pathname === "/admin" && !url.search.includes("evo_reverified"), { timeout: 60_000 });
-        await expect(dialog).toContainText(`You confirmed with GitHub. Confirm once more to clear ${person}'s username.`, { timeout: 30_000 });
+        await expect(dialog).toContainText(`You confirmed with GitHub. Confirm once more to clear the username ${name}.`, { timeout: 30_000 });
         await dialog.getByRole("button", { name: "Clear", exact: true }).click();
         await expect(adminPage.locator(".evo-admin [data-evo-toast-region]")).toHaveText("Username cleared", { timeout: 30_000 });
         await expect(value).toHaveText("No username");

@@ -379,7 +379,11 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
       {returned && problem === null && !choosing ? (
         <div className={part("banner")} data-evo-tone="info" role="status">
           <AdminIcon name="shieldCheck" />
-          <div>{formatMessage(c.returnedText, { provider, name })}</div>
+          <div>
+            {action === "username" && typeof detail.username === "string"
+              ? withUsername(formatMessage(c.returnedText, { provider, name }), detail.username)
+              : formatMessage(c.returnedText, { provider, name })}
+          </div>
         </div>
       ) : null}
       {problem === "failed" || problem === "rate-limited" || problem === "unavailable" ? <ErrorLine reason={problem} /> : null}
