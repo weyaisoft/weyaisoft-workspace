@@ -73,6 +73,23 @@ class Layouts(unittest.TestCase):
             layouts.use(self.store, "layout.nope")
         self.assertEqual(str(e.exception), "Layout: layout.nope is not one of its options now")
 
+    def test_places_are_kept_per_layout_and_per_screen(self):
+        """style.py FrameStore keeps a moved part's frame per layout and per screen: a dock on a second monitor stays on
+        it whichever layout is used, its place there is kept apart from a dock's on the primary, and using the layout
+        again brings each back."""
+        second = {**MOVED, "monitor": "\\\\.\\DISPLAY2"}
+        self.move("hud.programs", second)
+        self.move("hud.control", MOVED)
+        layouts.use(self.store, "layout.gaming")
+        self.assertEqual(self.placement("hud.programs"), {"anchor": "bottom", "offset_x": 0, "offset_y": -24,
+                                                          "monitor": "\\\\.\\DISPLAY2"})
+        self.assertEqual(self.store.get("layout.desk")["fields"]["frames"],
+                         {"\\\\.\\display2": {"hud.programs": {"placement": MOVED}},
+                          "primary": {"hud.control": {"placement": MOVED, "sizing": {"mode": "fit", "span": 10}}}})
+        layouts.use(self.store, "layout.desk")
+        self.assertEqual(self.placement("hud.programs"), second)
+        self.assertEqual(self.placement("hud.control"), MOVED)
+
     def test_save_as_new_layout_records_every_place_and_the_docks_open_then_is_in_use(self):
         """program_layouts.save_new and layout.new_id: Layout 1, then Layout 2; every dock's place now, which of his
         docks are open; it is in use; using another and then it brings his places and open docks back."""

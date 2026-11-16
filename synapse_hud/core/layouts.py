@@ -3,17 +3,20 @@ menu (docs/reference/overlay-buttons/layout.md).
 
 A layout is a record of kind layout in store.layouts. Its fields hold, per dock id, the place the layout gives that dock
 (docks: its placement, sizing and frame opacity, lock, clicks pass through and auto-hide, as the overlay's layout file
-gives each part its region), the places the owner moved docks to while it was in use (frames, as the overlay keeps a frames
-file per layout), and for one of his own: which of his docks are open (docks_open), a theme to use with it (theme) and
-whether the lights follow that theme (lights). The shipped layouts (owner synapse: Desk, Gaming, Quiet, Wide) come from
-data/seed; Save as new layout makes one of his (owner owner). Shipped ones are never changed but for their frames.
+gives each part its region), the places the owner moved docks to while it was in use (frames, per screen and dock, as the
+overlay keeps a frames file per layout keyed by screen and part: style.py FrameStore), and for one of his own: which
+of his docks are open (docks_open), a theme to use with it (theme) and whether the lights follow that theme (lights).
+The shipped layouts (owner synapse: Desk, Gaming, Quiet, Wide) come from data/seed; Save as new layout makes one of his
+(owner owner). Shipped ones are never changed but for their frames.
 
 Which layout is in use is the one setting `layout` on store.layouts (the overlay's layout setting): every switch, by
 the owner's Use, by Save as new layout or by a program, sets it, and use() brings in that layout's places, open docks and
 theme in the same transaction. A dock's live place stays where it always was (its own settings), so drawing and edit
 mode's moves are unchanged: when a layout stops being in use, the owner's places are kept in its frames (capture), so
-coming back to it brings them back and nothing he set is lost. A dock no layout plans (one he made) keeps its place
-unless the layout has a frame for it.
+coming back to it brings them back and nothing he set is lost. A dock's screen is its own (the monitor its placement
+names, as the overlay's part keeps its monitor): a layout never moves a dock to another screen, and its places on one
+screen are kept apart from those on another, so a second monitor keeps its own. A dock no layout plans (one he made)
+keeps its place unless the layout has a frame for it on its screen.
 
 Auto-switch (layout_auto, REQ-0028): a program button's layout_for setting {when: start|front, layout} makes its
 program use that layout when it starts (the one before comes back when it ends, unless the owner chose another meanwhile)
@@ -43,6 +46,7 @@ PLACE_FRAME = ("opacity", "locked", "click_through", "auto_hide_s")  # And these
 SETTLE_S = 0.5  # How long a program must be in front before its layout is used (REQ-0028).
 OWN_ID = re.compile(r"^layout\.layout-(\d+)$")
 OWNER = "owner"
+PRIMARY = "primary"  # The screen of a dock whose placement names no monitor.
 
 
 class LayoutError(ValueError):
@@ -93,10 +97,19 @@ def docks(store):
     return [n for n in store.children(None) if n["kind"] == "dock"]
 
 
+def screen(settings):
+    """The screen a dock is on, which its frames are kept under (Synapse_Overlay's FrameStore.key, style.py:568-574):
+    the monitor its placement names (its device name, lower case), else the primary."""
+    name = ((settings or {}).get("placement") or {}).get("monitor")
+    return name.lower() if isinstance(name, str) and name else PRIMARY
+
+
 def place_of(settings):
-    """A dock's place from its own record's settings: placement and sizing whole, and its frame's opacity, lock,
-    clicks pass through and auto-hide; only what the record sets (the rest it inherits)."""
+    """A dock's place from its own record's settings: placement (but its monitor, the dock's own) and sizing whole, and
+    its frame's opacity, lock, clicks pass through and auto-hide; only what the record sets (the rest it inherits)."""
     out = {k: _copy(settings[k]) for k in PLACE_SETTINGS if k in settings}
+    if isinstance(out.get("placement"), dict):
+        out["placement"].pop("monitor", None)
     frame = {k: settings["frame"][k] for k in PLACE_FRAME if k in (settings.get("frame") or {})}
     if frame:
         out["frame"] = frame
@@ -104,13 +117,17 @@ def place_of(settings):
 
 
 def with_place(settings, place):
-    """settings with its place replaced by place (keys place lacks are removed, so they inherit)."""
+    """settings with its place replaced by place (keys place lacks are removed, so they inherit); the dock keeps its own
+    monitor."""
     out = _copy(settings)
+    monitor = (settings.get("placement") or {}).get("monitor")
     for k in PLACE_SETTINGS:
         if k in place:
             out[k] = _copy(place[k])
         else:
             out.pop(k, None)
+    if monitor is not None:
+        out["placement"] = {**(out.get("placement") or {}), "monitor": monitor}
     frame = dict(out.get("frame") or {})
     for k in PLACE_FRAME:
         if k in (place.get("frame") or {}):
@@ -129,22 +146,29 @@ def place_problems(store, place):
     return store.kinds.settings_errors({k: v for k, v in place.items() if k in PLACE_SETTINGS + ("frame",)})
 
 
-def target(layout, dock_id):
-    """Where a layout puts a dock: the owner's place in it (frames), else its plan (docks), else None (left as it is)."""
+def target(layout, dock_id, on=PRIMARY):
+    """Where a layout puts a dock on screen `on`: the owner's place in it on that screen (frames), else its plan (docks),
+    else None (left as it is)."""
     f = layout["fields"]
-    return (f.get("frames") or {}).get(dock_id) or (f.get("docks") or {}).get(dock_id)
+    return ((f.get("frames") or {}).get(on) or {}).get(dock_id) or (f.get("docks") or {}).get(dock_id)
 
 
 def capture(store, layout):
-    """The frames a layout keeps as the owner leaves it: each dock whose place now differs from what the layout plans
-    for it (or that it does not plan), as it is now. A dock gone since is dropped."""
+    """The frames a layout keeps as the owner leaves it: its frames on every screen, with each dock's on the screen it is
+    on now replaced by its place now where that differs from what the layout plans for it (or it plans none), else
+    dropped. A dock gone since is dropped on every screen."""
     plan = layout["fields"].get("docks") or {}
-    out = {}
-    for d in docks(store):
-        now = place_of(d["settings"])
+    found = docks(store)
+    alive = {d["id"] for d in found}
+    out = {on: {k: v for k, v in kept.items() if k in alive}
+           for on, kept in _copy(layout["fields"].get("frames") or {}).items()}
+    for d in found:
+        now, here = place_of(d["settings"]), out.setdefault(screen(d["settings"]), {})
         if d["id"] not in plan or now != plan[d["id"]]:
-            out[d["id"]] = now
-    return out
+            here[d["id"]] = now
+        else:
+            here.pop(d["id"], None)
+    return {on: kept for on, kept in out.items() if kept}
 
 
 def open_docks(store):
@@ -220,7 +244,7 @@ def use(store, layout_id, log=lambda line: None):
         if old is not None and old["id"] != new["id"]:
             _keep_frames(store, old)
         for d in docks(store):
-            place = target(new, d["id"])
+            place = target(new, d["id"], screen(d["settings"]))
             if place is None:
                 continue
             why = place_problems(store, place)
@@ -263,7 +287,7 @@ def save_new(store):
         fields = {k: _copy(v) for k, v in (current["fields"] if current else {}).items()
                   if k in ("docks", "theme", "lights")}
         fields.setdefault("docks", {})
-        frames = capture(store, {"fields": fields})
+        frames = capture(store, {"fields": {**fields, "frames": (current["fields"].get("frames") if current else None)}})
         if frames:
             fields["frames"] = frames
         opened = open_docks(store)

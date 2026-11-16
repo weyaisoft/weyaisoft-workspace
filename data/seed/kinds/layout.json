@@ -74,14 +74,22 @@
         },
         "frames": {
           "type": "object",
-          "maxProperties": 200,
+          "maxProperties": 32,
           "propertyNames": {
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            "minLength": 1,
+            "maxLength": 200
           },
           "additionalProperties": {
-            "$ref": "#/$defs/place"
+            "type": "object",
+            "maxProperties": 200,
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/place"
+            }
           },
-          "description": "Per dock id, where the owner had it while this layout was last in use (Synapse_Overlay's frames file for the layout): it wins over docks."
+          "description": "Per screen (the monitor a dock's placement names, lower case, or primary), then per dock id, where the owner had it on that screen while this layout was last in use (Synapse_Overlay's frames file for the layout, keyed by screen and part): it wins over docks."
         },
         "docks_open": {
           "type": "object",
