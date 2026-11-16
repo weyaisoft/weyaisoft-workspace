@@ -78,6 +78,24 @@ describe("TST-0100 on Convex: the hub's routes through registerRoutes", () => {
     await expectRefusal(await token(world, form), 400, "invalid_grant");
   });
 
+  it("TST-0221: puts the user's username in the id_token as preferred_username, read through the component when the code is redeemed", async () => {
+    const world = await hubWorld();
+    const { browser } = await signIn(world);
+    const [user] = await componentRows(world, "users");
+    const exchangeOnce = async () => {
+      const attempt = await authorizeQuery();
+      const authorized = await browser.send(`${world.config.basePath}/oidc/authorize?${attempt.query}`);
+      const code = new URL(authorized.headers.get("location") as string).searchParams.get("code") as string;
+      const exchanged = await token(world, { grant_type: "authorization_code", code, redirect_uri: REDIRECT, client_id: CLIENT, code_verifier: attempt.verifier });
+      expect(exchanged.status).toBe(200);
+      return decodeJwt(((await exchanged.json()) as { id_token: string }).id_token).payload as Record<string, unknown>;
+    };
+    const before = await exchangeOnce();
+    await world.t.runInComponent("evoauth", (ctx: { db: { patch: (id: string, value: object) => Promise<void> } }) => ctx.db.patch(user?._id as string, { username: "ada.l" }));
+    const after = await exchangeOnce();
+    expect([typeof before.preferred_username, before.preferred_username === "ada.l", after.preferred_username]).toEqual(["string", false, "ada.l"]);
+  });
+
   it("refuses an authorize request from a client off the list on the hub", async () => {
     const world = await hubWorld();
     const attempt = await authorizeQuery();

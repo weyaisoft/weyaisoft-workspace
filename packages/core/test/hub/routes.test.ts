@@ -503,6 +503,29 @@ describe("TST-0100: the token route", () => {
     });
     expect(profile).toEqual({ ok: true, profile: { providerUserId: userId, login: "ada", name: "Ada Lovelace" } });
   });
+
+  it("TST-0221: puts the user's username in the id_token as preferred_username, which evoHub() maps to the login; the access token carries no username", async () => {
+    const { world, browser, attempt, code, userId } = await issued();
+    // The code user is read when the code is redeemed, so a name held by then is the one the id_token carries.
+    await world.adapter.transact((tx) => tx.patch("users", userId, { username: "ada.l" }));
+    routeFetchToHub(world);
+    const provider = evoHub({ url: world.config.publicUrl });
+    const exchanged = await provider.exchangeCode({ code, codeVerifier: attempt.verifier, redirectUri: REDIRECT, credentials: { clientId: CLIENT, clientSecret: "" } });
+    expect(exchanged.ok).toBe(true);
+    if (!exchanged.ok) return;
+    expect(decodePayload(exchanged.tokens.idToken as string).preferred_username).toBe("ada.l");
+    const profile = await provider.fetchProfile(exchanged.tokens, {
+      clientId: CLIENT,
+      nonce: attempt.nonce,
+      nowSeconds: Math.floor(world.clock.now() / 1000),
+      clockSkewSeconds: 5,
+      reauthenticatedAfter: null,
+    });
+    expect(profile).toEqual({ ok: true, profile: { providerUserId: userId, login: "ada.l", name: "Ada Lovelace" } });
+    const access = decodePayload(browser.accessToken());
+    expect(Object.keys(access).filter((claim) => /user/i.test(claim))).toEqual([]);
+    expect(JSON.stringify(access)).not.toContain("ada.l");
+  });
 });
 
 describe("TST-0100: hub sign-out", () => {
