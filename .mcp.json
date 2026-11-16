@@ -6,6 +6,8 @@
       "args": [
         "--experimental-strip-types",
         "--no-warnings",
+        "--import",
+        "./scripts/agent-tool/hooks.ts",
         "scripts/agent-tool/server.ts"
       ],
       "env": {}

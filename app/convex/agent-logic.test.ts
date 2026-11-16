@@ -1,12 +1,16 @@
 // trace: REQ-0004 ARC-0003 IMP-0005 BRN-0124 BRN-0147
 // IMP-0005: the agent tool's logic operations (scripts/agent-tool/logic.ts) against a real store, as agent-tool.test.ts
 // runs the change operations: the store's Convex functions in convex-test's backend with the real store module, holding the
-// blank world. Every operation goes through callTool, as the MCP server calls it, and the compiler in the store judges each.
+// blank world, with packages/agent taken in as every world takes it. Every operation goes through callTool, as the MCP
+// server calls it: the tool's script, from the Agent's Tools group, runs in the runtime and the change handler carries out
+// its effect (REQ-0007, capsules.ts); the compiler in the store judges each change.
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { callTool, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { loadRuntime, type Runtime } from '../src/runtime'
+import { StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -14,12 +18,19 @@ const modules = import.meta.glob('./**/*.*s')
 const NOW = Date.UTC(2026, 10, 14, 9)
 const KEY = 'a'.repeat(64)
 const OPTIONS = { agent: 'claude', now: () => NOW }
+let runtime: Runtime
+beforeAll(async () => {
+  const { readFile } = await vi.importActual<{ readFile: (path: string) => Promise<Uint8Array> }>('node:fs/promises')
+  runtime = await loadRuntime(await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'))
+})
+// One tool call, as the MCP server makes it: the tool script runs in the runtime.
+const callTool = (store: Store, options: typeof OPTIONS, name: string, args: Record<string, unknown> = {}) => runTool(store, { ...options, runtime }, name, args)
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); vi.stubEnv('CAS_STORE_KEY', KEY) })
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
 const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsuleer-schemas/catalogue/**/*.json', '../../capsuleer-schemas/themes/*.json',
-  '../../packages/blank/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
+  '../../packages/{blank,agent}/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
   .map(([path, text]) => [path.replace(/^\.\.\/\.\.\//, ''), text]))
 // The blank world's documents in dev_store.world_documents' order: the baseline's catalogue files, its migrations by
 // number, its folders' files, then packages/blank, each folder's files sorted by name.
@@ -35,9 +46,20 @@ function blankWorld(): [string, string][] {
   return paths.map(p => [p, FILES[p]])
 }
 
+// packages/agent as dev_store.agent_seed puts it in: each capsule new, the Agent in the app root's contents host.
+function agentSeed() {
+  const docs = Object.keys(FILES).filter(p => /^packages\/agent\/[^/]+\.json$/.test(p)).sort().map(p => JSON.parse(FILES[p]))
+  const text: Record<string, Record<string, string>> = {}
+  for (const doc of docs.filter(d => d.schema === 'capsuleer/text@1')) Object.assign(text[doc.locale] ??= {}, doc.entries)
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/agent',
+    base_world_revision: 0, check_only: false, delete: [], text, put: docs.filter(d => d.schema === 'capsuleer/capsule@1')
+      .map(capsule => ({ capsule: 'home' in capsule ? capsule : { ...capsule, home: { capsule: 'blank.app', host: 'contents' } }, replaces_revision: null })) }
+}
+
 async function loaded() {
   const t = convexTest(schema, modules)
   await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: blankWorld() }), finish: true })
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/agent/seed', change_set: JSON.stringify(agentSeed()) })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   return t
 }
@@ -169,6 +191,11 @@ test('an agent keeps records: a variable a table shows, and a script whose rules
   await ok('create', { type: 'table', parent: 'blank.first', name: 'Notes', id: 'blank.list', intent: 'Show the saved notes.',
     description: 'A table of the journal.', settings: { 'content.table.columns': ['when', 'note'] } })
   await ok('set_setting', { capsule: 'blank.list', setting: 'content.props.key', value: 'id' })
+  await ok('bind', { capsule: 'blank.list', port: 'rows', variable: notes })
+  // variable null unbinds it: through the bind tool's script, with neither variable nor output (an optional reference
+  // carries no null), as the tool says. Then it is bound again.
+  expect((await ok('bind', { capsule: 'blank.list', port: 'rows', variable: null })).intent).toBe('Unbind rows of Notes')
+  expect((await world(t)).capsules.get('blank.list').bindings).toBeUndefined()
   await ok('bind', { capsule: 'blank.list', port: 'rows', variable: notes })
   await ok('create', { type: 'input', parent: 'blank.first', name: 'Add a note', id: 'blank.field', intent: 'Type a note to save.',
     description: 'Enter saves what is typed.' })

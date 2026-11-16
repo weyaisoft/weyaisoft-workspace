@@ -1,13 +1,18 @@
-// trace: REQ-0004 ARC-0003 IMP-0003 BRN-0147 BRN-0149
+// trace: REQ-0004 ARC-0003 IMP-0003 BRN-0147 BRN-0149 REQ-0007 ARC-0004
 // IMP-0003: the agent tool's change operations (scripts/agent-tool/tools.ts) against a real store: the store's Convex
 // functions in convex-test's backend with the real store module, holding the blank world as scripts/dev_store.py loads
-// it (the baseline crates/capsule-store/build.rs embeds, then packages/blank as its seed change set). Every operation goes through callTool, as
-// the MCP server calls it; only the transport differs (the server speaks Convex's HTTP API with the access key).
+// it (the baseline crates/capsule-store/build.rs embeds, then packages/blank as its seed change set, then packages/agent
+// as its own). Every operation goes through callTool, as the MCP server calls it: the tool's script, from the Agent's
+// Tools group, runs in the runtime and the change handler carries out its effect (REQ-0007, capsules.ts); only the
+// transport differs (the server speaks Convex's HTTP API with the access key).
 /// <reference types="vite/client" />
 import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { callTool, readWorld, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
+import { loadRuntime, type Runtime } from '../src/runtime'
+import { callOperation, readWorld, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
+import { mcpServer } from '../../scripts/agent-tool/mcp.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
 import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
@@ -16,13 +21,20 @@ import schema from './schema'
 const modules = import.meta.glob('./**/*.*s')
 const NOW = Date.UTC(2026, 10, 14, 9)
 const KEY = 'a'.repeat(64)
+let runtime: Runtime
+beforeAll(async () => {
+  const { readFile } = await vi.importActual<{ readFile: (path: string) => Promise<Uint8Array> }>('node:fs/promises')
+  runtime = await loadRuntime(await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'))
+})
 const OPTIONS = { agent: 'claude', now: () => NOW }
+// One tool call, as the MCP server makes it: the tool script runs in the runtime.
+const callTool = (store: Store, options: typeof OPTIONS, name: string, args: Record<string, unknown> = {}) => runTool(store, { ...options, runtime }, name, args)
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); vi.stubEnv('CAS_STORE_KEY', KEY) })
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
 const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsuleer-schemas/catalogue/**/*.json', '../../capsuleer-schemas/themes/*.json',
-  '../../packages/blank/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
+  '../../packages/{blank,agent}/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
   .map(([path, text]) => [path.replace(/^\.\.\/\.\.\//, ''), text]))
 // The blank world's documents in dev_store.world_documents' order: the baseline's catalogue files, its migrations by
 // number, then its folders' files, each folder's files sorted by name.
@@ -36,13 +48,15 @@ function blankWorld(): [string, string][] {
   expect(paths.every(p => p in FILES), `the baseline lists files this test didn't read: ${paths.filter(p => !(p in FILES))}`).toBe(true)
   return paths.map(p => [p, FILES[p]])
 }
-// packages/blank as dev_store.seed_change puts it in: each capsule new, each text entry added, by dev-store.
-function seedChange() {
-  const docs = Object.keys(FILES).filter(p => /^packages\/blank\/[^/]+\.json$/.test(p)).sort().map(p => JSON.parse(FILES[p]))
+// A package as dev_store.seed_change puts it in: each capsule new (one with no home in home's contents host, as agent_seed
+// puts packages/agent's Agent in the app root), each text entry added, by dev-store, on revision base.
+function seedChange(folder = 'packages/blank', base = 0, home?: string) {
+  const docs = Object.keys(FILES).filter(p => p.startsWith(`${folder}/`) && !p.slice(folder.length + 1).includes('/')).sort().map(p => JSON.parse(FILES[p]))
   const text: Record<string, Record<string, string>> = {}
   for (const doc of docs.filter(d => d.schema === 'capsuleer/text@1')) Object.assign(text[doc.locale] ??= {}, doc.entries)
-  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/blank',
-    base_world_revision: 0, check_only: false, put: docs.filter(d => d.schema === 'capsuleer/capsule@1').map(capsule => ({ capsule, replaces_revision: null })),
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: `Seed the world with ${folder}`,
+    base_world_revision: base, check_only: false, put: docs.filter(d => d.schema === 'capsuleer/capsule@1')
+      .map(capsule => ({ capsule: home !== undefined && !('home' in capsule) ? { ...capsule, home: { capsule: home, host: 'contents' } } : capsule, replaces_revision: null })),
     delete: [], text }
 }
 
@@ -50,6 +64,7 @@ async function loaded() {
   const t = convexTest(schema, modules)
   await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: blankWorld() }), finish: true })
   await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/blank/seed', change_set: JSON.stringify(seedChange()) })
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/agent/seed', change_set: JSON.stringify(seedChange('packages/agent', 1, 'blank.app')) })
   await t.finishAllScheduledFunctions(vi.runAllTimers)
   return t
 }
@@ -141,12 +156,13 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   held = await world(t)
   expect([held.capsules.has(app.capsule), held.capsules.has(main.capsule)]).toEqual([false, false])
 
-  // History: every change after the seed is the agent's, the undos among them.
+  // History: every change after the seeds is the agent's, the undos among them.
   const history = await t.query(api.store.history, { key: KEY, limit: 50, person: null }) as { name: string; made_by: { kind: string; id: string }; intent: string }[]
-  expect(history.at(-1)).toMatchObject({ made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/blank' })
-  expect(history.slice(0, -1).every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
+  expect(history.slice(-2).map(entry => [entry.made_by, entry.intent])).toEqual([[{ kind: 'agent', id: 'dev-store' }, 'Seed the world with packages/agent'],
+    [{ kind: 'agent', id: 'dev-store' }, 'Seed the world with packages/blank']])
+  expect(history.slice(0, -2).every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
-    'Undo revision 7', 'Undo revision 8'])
+    'Undo revision 8', 'Undo revision 9'])
 })
 
 test("an agent's first changes to the seed's first capsule undo back to the seed (issue 687)", async () => {
@@ -174,7 +190,8 @@ test("the store's reason reaches the agent without the access key, though Convex
   const reply = { status: 'error', errorMessage: `[Request ID: 7cd0d9d64738ae8e] Server Error\nArgumentValidationError: Object contains extra field \`maker\` that is not in the validator.\n\nObject: {key: "${KEY}", maker: "agent", profile: "claude", revision: 3.0}\nValidator: v.object({key: v.optional(v.string()), profile: v.string(), revision: v.float64()})\n` }
   const store = httpStore('http://127.0.0.1:3299', KEY, async () => new Response(JSON.stringify(reply)))
   const history = { query: async () => [{ revision: 3, name: 'agent.create', made_by: { kind: 'agent', id: 'claude' }, intent: 'Create panel "main" in Viewport' }] }
-  const result = await callTool({ ...store, ...history }, OPTIONS, 'undo')
+  // The undo operation itself, as the change handler runs it for the undo tool's effect.
+  const result = await callOperation({ ...store, ...history }, OPTIONS, 'undo')
   expect(result.isError).toBe(true)
   expect(result.content[0].text).toContain('extra field `maker`')
   expect(result.content[0].text).not.toContain(KEY)
@@ -249,4 +266,106 @@ test('an agent gives an app its own theme, a navigation of pages, text its conte
   expect(held.capsules.get('blank.nav.home')!.family).toEqual({ of: 'blank.nav', binding: { kind: 'record', key: 'blank.home' } })
   expect([held.text.get('blank.home.label.note'), held.capsules.get('blank.home')!.text.intent, held.capsules.get('blank.home')!.text.description])
     .toEqual(['Note', 'The page the app opens on.', 'Opened by the Home tab in the left bar.'])
+})
+
+// REQ-0007: the agent tool is described by the world's own Agent capsule. The MCP server (mcp.ts) over this store, as
+// server.ts runs it over stdio: its instructions are the Skills group's text, its tools the Tools group's scripts.
+function serverOn(t: T) {
+  const store = storeOf(t), sent: unknown[] = []
+  const server = mcpServer({ agent: 'claude', now: () => NOW, running: async () => ({ store, label: 'blank (test)' }), runtime: async () => runtime,
+    send: message => sent.push(message) })
+  const tools = async () => (await server.handle({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) as { tools: { name: string; description: string; inputSchema: any }[] }).tools
+  const call = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await server.handle({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } }) as { content: { text: string }[]; isError?: boolean }
+    return { error: result.isError === true, text: result.content[0].text, world: result.content.at(-1)!.text }
+  }
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.error, result.text).toBe(false)
+    return JSON.parse(result.text)
+  }
+  const changed = () => sent.filter(m => (m as { method?: string }).method === 'notifications/tools/list_changed').length
+  return { server, tools, call, ok, changed }
+}
+const AGENT_TEXT = JSON.parse(FILES['packages/agent/text.en-GB.json']).entries as Record<string, string>
+const OPERATIONS = ['add_output', 'add_rule', 'add_script', 'add_step', 'add_theme', 'add_trigger', 'add_variable', 'bind', 'change_logic',
+  'change_variable', 'create', 'delete', 'list_types', 'move', 'positions', 'remove_logic', 'rename', 'screenshot', 'set_setting', 'set_text',
+  'set_value', 'tree', 'undo', 'wire']
+
+test("the tool list and the instructions are the Agent's capsules, and the agent's change to its own tool reaches tools/list", async () => {
+  const t = await loaded()
+  const { server, tools, call, ok, changed } = serverOn(t)
+  const init = await server.handle({ jsonrpc: '2.0', id: 0, method: 'initialize', params: { protocolVersion: '2025-06-18' } }) as { capabilities: any; instructions: string }
+  expect(init.capabilities.tools).toEqual({ listChanged: true })
+  expect(init.instructions).toBe(AGENT_TEXT['agent.claude.skills.build.body'])
+
+  // One tool per script in agent.claude.tools, named by its title, described by its intent and description, taking its in
+  // ports: a JSON text argument (create's settings) takes any JSON value.
+  let list = await tools()
+  expect(list.map(tool => tool.name).sort()).toEqual(OPERATIONS)
+  const script = JSON.parse(FILES['packages/agent/agent.claude.tools.create.json'])
+  const create = list.find(tool => tool.name === 'create')!
+  expect(create.description).toBe(`${script.text.intent}\n\n${script.text.description}`)
+  expect(create.inputSchema.required).toEqual(['type', 'parent', 'name', 'intent', 'description'])
+  expect(create.inputSchema.properties.type).toEqual({ type: 'string', description: 'A type id.' })
+  expect(create.inputSchema.properties.settings).toEqual({ description: 'Any JSON value: the tool sends its JSON text to the operation.' })
+  expect(Object.keys(create.inputSchema.properties)).toEqual(['type', 'parent', 'name', 'intent', 'description', 'host', 'settings', 'stands_for', 'id'])
+  expect(changed()).toBe(0)
+
+  // The agent rewrites its rename tool's description, then renames the tool itself: each is a change to its own capsules,
+  // and the agent is told the list changed, which then gives the new words.
+  const words = 'Gives a capsule a new title, the name people see, in one checked change.'
+  expect((await call('set_setting', { capsule: 'agent.claude.tools.rename', setting: 'text.description', value: words })).world).toBe('World: blank (test)')
+  expect(changed()).toBe(1)
+  list = await tools()
+  expect(list.find(tool => tool.name === 'rename')!.description).toBe(`Change a capsule's title, the name people see.\n\n${words}`)
+  expect(await ok('set_text', { capsule: 'agent.claude.tools.rename', name: 'title', value: 'retitle' })).toMatchObject({ key: 'agent.claude.tools.rename.title' })
+  expect(changed()).toBe(2)
+  list = await tools()
+  expect(list.map(tool => tool.name)).toContain('retitle')
+  expect(list.map(tool => tool.name)).not.toContain('rename')
+  // The renamed tool runs as before; nothing changed in the tools, so no notice.
+  await ok('retitle', { capsule: 'blank.first', name: 'Viewport' })
+  expect(changed()).toBe(2)
+  await server.check()
+  expect(changed()).toBe(2)
+  // Undo takes back the rename of the capsule, then of the tool, then its description.
+  await ok('undo')
+  expect((await ok('undo')).intent).toMatch(/^Change text agent\.claude\.tools\.rename\.title/)
+  expect(changed()).toBe(3)
+  await ok('undo')
+  expect(changed()).toBe(4)
+  expect((await tools()).find(tool => tool.name === 'rename')!.description).toBe(`${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.intent}\n\n${JSON.parse(FILES['packages/agent/agent.claude.tools.rename.json']).text.description}`)
+})
+
+test("only scripts in the Agent's Tools group are tools, and a tool or operation that can't be offered is left out with its reason", async () => {
+  const t = await loaded()
+  const { tools, call, ok } = serverOn(t)
+  // The tree tool's script moved out of Tools, into the Agent itself, is no tool: tree is left out, and a call says why.
+  await ok('move', { capsule: 'agent.claude.tools.tree', into: 'agent.claude' })
+  expect((await tools()).map(tool => tool.name)).not.toContain('tree')
+  const tree = await call('tree')
+  expect(tree.error).toBe(true)
+  expect(tree.text).toMatch(/^There is no tool tree; the tools are /)
+  expect(tree.text).toContain('The tree operation has no tool script in agent.claude.tools, so it isn\'t offered.')
+  // A tool script whose effect step is taken away has no operation behind it.
+  await ok('remove_logic', { capsule: 'agent.claude.tools.delete.do' })
+  expect((await tools()).map(tool => tool.name)).not.toContain('delete')
+  expect((await call('delete', { capsule: 'blank.first' })).text).toContain('Tool script agent.claude.tools.delete is left out: no operation is behind it')
+  // A tool script whose name isn't a tool name is left out.
+  await ok('set_setting', { capsule: 'agent.claude.tools.move', setting: 'text.title', value: 'move it' })
+  const listed = await tools()
+  expect(listed.map(tool => tool.name)).not.toContain('move')
+  expect((await call('move', { capsule: 'blank.first', into: 'blank.app' })).text).toContain('Tool script agent.claude.tools.move is left out: its name "move it" isn\'t a tool name')
+  expect(listed).toHaveLength(OPERATIONS.length - 3)
+})
+
+test('tool calls run one at a time, so two at once both change the world, each at the revision the other left', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const before = await revision(t)
+  const [renamed, set] = await Promise.all([callTool(store, OPTIONS, 'rename', { capsule: 'blank.first', name: 'Viewport' }),
+    callTool(store, OPTIONS, 'set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })])
+  expect([renamed.isError, set.isError], `${renamed.content[0].text}\n${set.content[0].text}`).toEqual([undefined, undefined])
+  expect(await revision(t)).toBe(before + 2)
 })

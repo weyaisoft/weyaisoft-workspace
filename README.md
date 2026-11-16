@@ -129,10 +129,27 @@ again with `scripts/cas.py --world demo --export packages/demo`.
 ## Agent tool
 
 An agent in Claude Code changes the running CAS world through `scripts/agent-tool/`, a local MCP server
-(`server.ts`, run by Node from its TypeScript with `--experimental-strip-types`; no install step, but it needs an
+(`server.ts`, run by Node from its TypeScript with `--experimental-strip-types`, and `--import ./scripts/agent-tool/hooks.ts`
+so Node loads the app's own modules it uses, such as the runtime's wrapper; no install step, but it needs an
 official Node.js 22.18 or later, [setup](#setup): Ubuntu's own `nodejs` refuses it with `ERR_NO_TYPESCRIPT`). `.mcp.json`
 registers it for this project as `cas`, so a Claude Code session started in the repository offers its tools once you
-approve the server. Start a world first, for example `scripts/cas.py --blank`.
+approve the server. Start a world first, for example `scripts/cas.py --blank`, which also builds the runtime the tools
+run in (`target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm`).
+
+The tools and the server's instructions are the world's own capsules (REQ-0007, `capsules.ts` and `mcp.ts`): the tool
+list is the Agent's Tools group, one tool per script, named by the script's title, described by its intent and
+description and taking its input ports, each by its value type; the instructions are the text of its Skills group. A
+call reads the world's compiled image, runs that tool's script from its call trigger in the runtime with the call's
+arguments, and carries out the change effect it hands over with the operation below of the same name, answering a
+result event (`capsule.created`, `tree.read` and the other reads) so the script goes on to its return. The reply is
+the store's report of the change (its revision and intent, and what it made, deleted or undid) with the script's
+outputs. Only scripts in the Tools group run, one call at a time. A script with no call trigger, a name that isn't a
+tool name or no operation behind it, and an operation with no script, are left out; the server logs why and a call by
+that name says why. Every few seconds, and after each call, the server checks the world's tools and tells Claude Code
+when they changed (`notifications/tools/list_changed`), so a tool the agent rewrites or renames is listed afresh. The
+instructions are read when Claude Code connects: a changed skill reaches the agent at its next session.
+
+The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 
 - `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description;
   `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
@@ -197,11 +214,14 @@ and the demo) takes it in as a seed set of its own after its other contents, wit
 every page; a store made before it existed takes it in at its next start. It is never refreshed, so what the agent
 changes in its own skill and tools is kept and can be undone from History, and `--export` leaves it out. To see it in
 CAS, open Map, search for Agent: its row is marked Hidden; zoom in for Skills and Tools, or Restore it to draw it in
-place. The agent tool doesn't run these scripts yet.
+place. The agent tool runs these scripts and offers them as its tools (above).
 
-`app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools against the real
-store module on the blank world; `app/src/agent-sight.test.ts` runs the sight tools on a box map saved from the
-walkthrough and on the CAS image; `app/convex/agent-package.test.ts` loads `packages/agent/` into each world.
+`app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools, as tool scripts in
+the runtime, against the real store module on the blank world with `packages/agent/` taken in; `agent-tool.test.ts` also
+drives the MCP server's methods (`mcp.ts`): the tool list and instructions from the capsules, the notice when the agent
+changes its own tool, what is left out and why, and one call at a time. `app/src/agent-sight.test.ts` runs the sight
+operations on a box map saved from the walkthrough and on the CAS image; `app/convex/agent-package.test.ts` loads
+`packages/agent/` into each world.
 
 ## Checks
 

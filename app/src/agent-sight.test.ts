@@ -3,9 +3,11 @@
 // them. positions reads a box map shots.mjs saved from the walkthrough on the blank world (fixtures/walkthrough-boxes.json:
 // Viewport filling the screen, banner holding tabs/nav, main centring app 1 at 300x200 and app 2 side by side); the
 // camera, a browser, is the boundary handed in. tree reads the bundled CAS image as the store's app_image gives it.
+// Each is the operation the change handler runs for a tool script's effect (REQ-0007); running it from its script, in
+// the runtime against a store's image, is app/convex/agent-tool.test.ts's.
 import { expect, test } from 'vitest'
-// tools.ts first: it imports sight.ts for TOOLS, and the two import each other.
-import { callTool, type Store } from '../../scripts/agent-tool/tools.ts'
+// tools.ts first: it imports sight.ts for OPERATIONS, and the two import each other.
+import { callOperation as callTool, type Store } from '../../scripts/agent-tool/tools.ts'
 import { positions, type BoxMap, type Camera, type Image } from '../../scripts/agent-tool/sight.ts'
 import walkthrough from './fixtures/walkthrough-boxes.json'
 import cas from '../cas-image.json'
