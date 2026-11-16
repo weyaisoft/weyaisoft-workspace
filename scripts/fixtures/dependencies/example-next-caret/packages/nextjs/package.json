@@ -1,0 +1,16 @@
+{
+  "name": "@evo-auth/nextjs",
+  "version": "0.1.0",
+  "peerDependencies": {
+    "@evo-auth/core": "0.1.x",
+    "@evo-auth/react": "0.1.x",
+    "next": "^16.4.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*",
+    "@evo-auth/react": "workspace:*",
+    "next": "16.4.6",
+    "react": "19.3.1"
+  }
+}
