@@ -14,13 +14,20 @@ const frame = import.meta.glob<{ id?: unknown }>('../../packages/cas/frame/*.jso
 // The shell's code: every source file in app/src, as its text, without the tests and test fixtures.
 const sources = Object.entries(import.meta.glob<string>(['./**/*.{ts,tsx,js,mjs}', '!./**/*.test.*', '!./fixtures/**'],
   { eager: true, query: '?raw', import: 'default' })).map(([path, code]) => ({ file: path.slice(2), code }))
-// An id the code may hold only as data, never to decide what a capsule does, each with the reason. None is needed now.
-const ALLOWED: Record<string, string> = {}
+// An id the code may hold, each with the reason: the platform's own capsule, found by id only where the platform must
+// not be stood in for by an app's capsule, never to decide what a capsule does.
+const ALLOWED: Record<string, string> = {
+  'cas.file_save': 'src/dialog.tsx: a file save is approved only by the platform\'s own capsule, so an app\'s capsule with the file_save target never stands in for it',
+  'cas.redraw': 'src/redraw.tsx: the redraw banner\'s platform capsules (cas.redraw and cas.redraw.*) are added to an older image that lacks them',
+}
 
+// A capsule id has a namespace (cas.header, menus.default). A bare word (fields, header, cells, rooms) is only the id of a
+// schema example capsule that CAS seeds into its world, and is also a port or key name the code uses (a screen's
+// 'fields' port), so it can't tell a capsule named by id from a name that merely equals one.
 const ids = new Set<string>([
   ...core.capsules.map(c => c.id), ...Object.keys(cas.capsules), ...Object.keys(demo.capsules),
   ...Object.values(frame).map(doc => doc.id).filter((id): id is string => typeof id === 'string'),
-])
+].filter(id => id.includes('.')))
 // Each capsule id written as a whole string in single, double or backtick quotes, as file:line id. The ids are looked
 // for themselves, so an apostrophe earlier on the line can't hide one.
 const literal = new RegExp(`(['"\`])(${[...ids].map(id => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\1`, 'g')
@@ -37,6 +44,9 @@ test('the search knows the capsules and finds an id written in any quotes', () =
     .toEqual(['probe.ts:2 menus.default', 'probe.ts:3 cas.header', 'probe.ts:3 keymaps.default'])
   expect(idLiterals('probe.ts', "// the header's id is 'cas.header'")).toEqual(['probe.ts:1 cas.header'])
   expect(idLiterals('probe.ts', "text('cas.about.title'); `cas.header.${part}`")).toEqual([])
+  // A bare word that equals a schema example's id is a name, not a capsule id; a namespaced id is still caught.
+  expect(idLiterals('probe.ts', "port === 'fields'")).toEqual([])
+  expect(idLiterals('probe.ts', "id === 'cas.about'")).toEqual(['probe.ts:1 cas.about'])
 })
 
 test('no shell code names a capsule by its id', () => {
