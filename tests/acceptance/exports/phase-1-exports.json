@@ -304,6 +304,7 @@
         "UserDoc",
         "UserFields",
         "UserPage",
+        "UsernameChanger",
         "VerifiedCandidate",
         "VerifyPasskeySignUpOutcome",
         "flows",
