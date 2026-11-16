@@ -1,7 +1,9 @@
 // TST-0127: a fake of the browser's passkey API. PublicKeyCredential is a constructor whose JSON helpers record any
 // call, so a test can prove the package never uses them; navigator.credentials.create and get answer from queues the
 // test fills with a credential, a DOMException by name, or a promise it settles later. Every options object the
-// package passes is recorded, so a test can read the bytes it decoded.
+// package passes is recorded, so a test can read the bytes it decoded. For autofill (TST-0205), supportPasskeys can give
+// PublicKeyCredential an isConditionalMediationAvailable answer; each get records its mediation and signal, and a get
+// with a signal rejects with AbortError once that signal aborts, as a browser does.
 
 import { vi } from "vitest";
 
@@ -41,6 +43,8 @@ export const fake = {
   calls: [] as string[],
   createOptions: [] as PublicKeyCredentialCreationOptions[],
   getOptions: [] as PublicKeyCredentialRequestOptions[],
+  /** Each get's mediation and signal, in order. */
+  getRequests: [] as { readonly mediation: string | undefined; readonly signal: AbortSignal | undefined }[],
   creates: [] as Answer[],
   gets: [] as Answer[],
 };
@@ -71,14 +75,25 @@ export function resetWebAuthn(): void {
   fake.calls = [];
   fake.createOptions = [];
   fake.getOptions = [];
+  fake.getRequests = [];
   fake.creates = [];
   fake.gets = [];
 }
 
-export function supportPasskeys(): void {
+/**
+ * A browser with passkeys. `conditional` gives PublicKeyCredential.isConditionalMediationAvailable: true or false is
+ * its answer, "throws" makes it reject; left out, the function is absent, as in a browser without autofill.
+ */
+export function supportPasskeys(conditional?: boolean | "throws"): void {
   const PublicKeyCredential = function PublicKeyCredential(): void {} as unknown as Record<string, unknown>;
   PublicKeyCredential.parseCreationOptionsFromJSON = () => fake.calls.push("parseCreationOptionsFromJSON");
   PublicKeyCredential.parseRequestOptionsFromJSON = () => fake.calls.push("parseRequestOptionsFromJSON");
+  if (conditional !== undefined) {
+    PublicKeyCredential.isConditionalMediationAvailable = async () => {
+      if (conditional === "throws") throw new DOMException("refused", "NotSupportedError");
+      return conditional;
+    };
+  }
   vi.stubGlobal("PublicKeyCredential", PublicKeyCredential);
   Object.defineProperty(navigator, "credentials", {
     configurable: true,
@@ -89,7 +104,14 @@ export function supportPasskeys(): void {
       },
       get: async (options: CredentialRequestOptions) => {
         fake.getOptions.push(options.publicKey as PublicKeyCredentialRequestOptions);
-        return answer(fake.gets, "get");
+        const signal = options.signal ?? undefined;
+        fake.getRequests.push({ mediation: options.mediation, signal });
+        if (signal === undefined) return answer(fake.gets, "get");
+        if (signal.aborted) throw new DOMException("aborted", "AbortError");
+        const aborted = new Promise<never>((_resolve, reject) => {
+          signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true });
+        });
+        return Promise.race([answer(fake.gets, "get"), aborted]);
       },
     },
   });

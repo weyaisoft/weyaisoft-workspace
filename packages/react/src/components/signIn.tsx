@@ -33,6 +33,13 @@
 // While the request is out the provider buttons are held, as they are while a passkey prompt shows. On load SignIn
 // takes evo_email_link out of the address bar; with emailAuth.link on it shows the link's page, whose button is the
 // only thing that sends the token.
+//
+// Passkey autofill (ARC-0131, REQ-0195): the address field's autocomplete is "email webauthn", and while the card shows
+// that field with passkeys on, nothing else under way and a browser that can, usePasskeyAutofill keeps a conditional
+// passkey request open on it, so the browser offers the person's saved passkeys in the field's own list. Picking one
+// lands where the passkey button does; a refusal shows the passkey button's refusal line. The button, a provider, the
+// address's Continue and "Create an account" each stop the request before they do anything, and a step that replaces
+// the field (the second step among them) unmounts it. Autofill adds nothing visible: the browser draws the list.
 
 import { type FormEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -44,6 +51,7 @@ import { formatMessage, signInWithText, useLocalization } from "../localization/
 import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
 import { requestEmailSignIn } from "../email/api.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
+import { usePasskeyAutofill } from "../passkeys/autofill.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
 import { searchWithoutMarker } from "../provider/browser.js";
 import { useAuthContext } from "../provider/index.js";
@@ -267,6 +275,23 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   const refusal =
     state === "refused" ? text.passkeySignInFailed : emailRefusal !== null ? emailRefusal : returnedFailed && !triedPasskey && !cameBack ? text.signInFailed : null;
 
+  // Passkey autofill on the email field (ARC-0131): only while the field is shown and nothing else is under way. Every
+  // other way to sign in calls autofill.stop() before it sends anything, and holding the card turns it off.
+  const autofill = usePasskeyAutofill({
+    basePath: publicConfig.basePath,
+    enabled: offerPasskey && emailOn && step === null && !held,
+    field: emailInputRef,
+    onSignedIn: () => {
+      if (mounted.current) navigation.assign(back ?? currentRedirect() ?? "/");
+    },
+    onRefused: () => {
+      if (!mounted.current) return;
+      setTriedPasskey(true);
+      setEmailRefusal(null);
+      setState("refused");
+    },
+  });
+
   // Back from a step, the address field has the focus again, with the address kept for correcting.
   useEffect(() => {
     if (step === null && cameBack) emailInputRef.current?.focus();
@@ -274,6 +299,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
 
   const startPasskey = (): void => {
     if (held) return;
+    autofill.stop();
     setTriedPasskey(true);
     setEmailRefusal(null);
     setState("waiting");
@@ -295,11 +321,13 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   // A provider's sign-in is held while the browser shows the passkey prompt or the email request is out.
   const holdWhileWaiting = (event: MouseEvent<HTMLButtonElement>): void => {
     if (held) event.preventDefault();
+    else autofill.stop();
   };
 
   const sendEmail = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     if (held) return;
+    autofill.stop();
     const typed = address.trim();
     if (!looksLikeAddress(typed)) {
       setAddressError(true);
@@ -349,6 +377,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
 
   const toSignUp = (): void => {
     if (held) return;
+    autofill.stop();
     if (signUpUrl !== undefined) navigation.assign(signUpUrl);
     else setStep({ kind: "signup" });
   };
@@ -438,7 +467,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
                   className={part("input")}
                   type="email"
                   name="email"
-                  autoComplete="email"
+                  autoComplete="email webauthn"
                   inputMode="email"
                   spellCheck={false}
                   placeholder={text.emailPlaceholder}
