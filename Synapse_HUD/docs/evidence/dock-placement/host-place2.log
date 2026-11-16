@@ -1,0 +1,8 @@
+18:11:46 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x300e4
+18:11:46 hud.test: shown at [90, 270, 447, 72]; foreground 0x300e4
+18:11:46 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x300e4
+18:11:46 hud.programs: shown at [490, 638, 300, 66]; foreground 0x300e4
+18:11:46 hud.control: shown at [494, 18, 768, 66]; foreground 0x300e4
+18:12:04 display changed (monitors); drawn again at the window's scale: hud.notifications 1.5 -> 1.5, hud.control 1.5 -> 1.5, hud.programs 1.5 -> 1.5, hud.test 1.5 -> 1.5, hud.test.ct 1.5 -> 1.5, hud.ask 1.5 -> 1.5
+18:12:04 display changed; drawn again at the window's scale: hud.notifications 1.5 -> 1.25, hud.control 1.5 -> 1.25, hud.programs 1.5 -> 1.25, hud.test 1.5 -> 1.25, hud.test.ct 1.5 -> 1.25
+18:12:17 display changed (monitors); drawn again at the window's scale: hud.notifications 1.25 -> 1.0, hud.control 1.25 -> 1.0, hud.programs 1.25 -> 1.0, hud.test 1.25 -> 1.0, hud.test.ct 1.25 -> 1.0, hud.ask 1.5 -> 1.5

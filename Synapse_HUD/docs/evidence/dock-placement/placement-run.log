@@ -1,0 +1,72 @@
+== top_left (centre to 220, 210)
+edit on: programs [521, 590, 300, 114]
+hardware drag at (551,602) to (100, 165)
+let go (edit on): 70 153 300 114 
+edit off: 70 201 237 66 
+14:33:00 hud.programs: moved by -451,-437; anchor top_left, offsets now 47,134
+after restart: 70 201 237 66 
+edit on again: 70 153 300 114 
+== top (centre to 640, 210)
+edit on: programs [70, 153, 300, 114]
+hardware drag at (100,165) to (520, 165)
+let go (edit on): 489 153 300 114 
+edit off: 489 201 237 66 
+14:33:43 hud.programs: moved by 420,0; anchor top, offsets now -21,134
+after restart: 489 201 237 66 
+edit on again: 489 153 300 114 
+== top_right (centre to 1060, 210)
+edit on: programs [489, 153, 300, 114]
+hardware drag at (519,165) to (940, 165)
+let go (edit on): 846 153 300 114 
+edit off: 846 153 300 114 
+14:34:24 hud.programs: moved by 421,0; anchor top_right, offsets now -89,134
+after restart: 909 201 237 66 
+edit on again: 846 153 300 114 
+== right (centre to 1060, 420)
+edit on: programs [846, 153, 300, 114]
+hardware drag at (876,165) to (940, 375)
+let go (edit on): 910 363 300 114 
+edit off: 910 363 300 114 
+14:35:05 hud.programs: moved by 64,210; anchor right, offsets now -47,49
+after restart: 973 411 237 66 
+edit on again: 910 363 300 114 
+== centre (centre to 640, 420)
+edit on: programs [910, 363, 300, 114]
+hardware drag at (940,375) to (520, 375)
+let go (edit on): 553 363 300 114 
+edit off: 553 411 237 66 
+14:35:46 hud.programs: moved by -420,0; anchor centre, offsets now 21,49
+after restart: 553 411 237 66 
+edit on again: 553 363 300 114 
+== left (centre to 220, 420)
+edit on: programs [553, 363, 300, 114]
+hardware drag at (583,375) to (100, 375)
+let go (edit on): 70 363 300 114 
+edit off: 70 363 300 114 
+14:36:28 hud.programs: moved by -483,0; anchor left, offsets now 47,49
+after restart: 70 411 237 66 
+edit on again: 70 363 300 114 
+== bottom (centre to 700, 600)
+edit on: programs [70, 363, 300, 114]
+hardware drag at (100,375) to (580, 555)
+let go (edit on): 549 544 300 114 
+edit off: 549 592 237 66 
+14:37:10 hud.programs: moved by 480,180; anchor bottom, offsets now 19,-55
+after restart: 549 592 237 66 
+edit on again: 549 544 300 114 
+== bottom_right (centre to 1060, 600)
+edit on: programs [549, 544, 300, 114]
+hardware drag at (579,556) to (940, 555)
+let go (edit on): 846 544 300 114 
+edit off: 909 592 237 66 
+14:37:50 hud.programs: moved by 361,-1; anchor bottom_right, offsets now -89,-55
+after restart: 909 592 237 66 
+edit on again: 846 544 300 114 
+== bottom_left (centre to 220, 600)
+edit on: programs [846, 544, 300, 114]
+hardware drag at (876,556) to (100, 555)
+let go (edit on): 134 544 300 114 
+edit off: 134 544 300 114 
+14:38:32 hud.programs: moved by -776,-1; anchor bottom_left, offsets now 89,-55
+after restart: 134 592 237 66 
+edit on again: 134 544 300 114 

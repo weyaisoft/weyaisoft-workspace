@@ -94,6 +94,15 @@
         grp.appendChild(b);
       });
       tb.appendChild(grp); d.appendChild(tb);
+      // A dock of buttons: the bar sits above its row, which keeps its own size and side (Synapse_Overlay's toolbar).
+      if (!(s.sizing || {}).resizable) d.classList.add("tool");
+    }
+    // span grid cells wide (sizing.span; Synapse_Overlay's control dock is its region's width, layout.py region), its
+    // keys spread evenly across it (panel.html .bare .dock justify-content:space-between).
+    var span = (s.sizing || {}).span, g = s.grid;
+    if (span && g && !layer) {
+      d.style.setProperty("width", span * (g.cell + g.frame) + (span - 1) * g.gap + "px");
+      d.classList.add("spread");
     }
     var row = el("div", "row");
     kids.forEach(function (k) { row.appendChild(node(ctx, k.id)); });
@@ -467,6 +476,10 @@
     container.classList.add("hud-frame");
     container.classList.toggle("still", !!view.still);
     vars(container, model.vars);
+    // The layout grid's pitch (a cell, its frame and the gap; the root dock's grid setting), which a row's key gap
+    // reads (draw.css), so every dock's keys sit as far apart as the control dock's (Synapse_Overlay keysAsCog --kgap).
+    var grid = ((model.nodes[model.root] || {}).settings || {}).grid;
+    if (grid) container.style.setProperty("--g-pitch", grid.cell + grid.frame + grid.gap + "px");
     container.dataset.theme = model.theme.id;
     flags(container, model.theme.flags);
     var root = node(ctx, model.root);

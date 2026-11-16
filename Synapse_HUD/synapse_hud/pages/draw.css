@@ -19,6 +19,15 @@
   border: var(--t-edge) solid var(--k-edge, var(--t-line)); border-radius: var(--t-radius);
   backdrop-filter: blur(var(--t-blur)) saturate(var(--t-saturate)); box-shadow: var(--t-shadow); }
 .dock .row { display: flex; align-items: flex-start; gap: var(--d-gap); padding: var(--d-pad); }
+/* A row of keys is spaced as Synapse_Overlay's (keysAsCog --kgap): the layout grid's pitch (the grid setting's cell,
+   frame and gap) less the key, so every dock's keys sit as far apart as the control dock's spread over its cells. */
+.dock[data-orientation=row] > .row { gap: calc(var(--g-pitch) - var(--d-key)); }
+/* A dock span grid cells wide (sizing.span) spreads its keys over it, as the overlay's control dock (.bare .dock). */
+.dock.spread { box-sizing: border-box; }
+.dock.spread > .row { justify-content: space-between; gap: 0; }
+.dock.tool:not(.spread) > .row { align-self: flex-start; }  /* Its title bar above it never widens or moves the row. */
+.dock.tool.at-right:not(.spread) > .row { align-self: flex-end; }
+.dock.tool > .tbar { box-sizing: border-box; }
 .dock[data-orientation=column] > .row { flex-direction: column; align-items: stretch; }
 .dock .dock { box-shadow: none; }
 .dock.layer { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
