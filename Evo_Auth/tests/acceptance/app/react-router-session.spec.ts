@@ -46,6 +46,9 @@ async function pressSignOut(page: Page, name: string): Promise<void> {
 /** The header's link to a page. */
 const headerLink = (page: Page, name: string) => page.getByRole("navigation", { name: "Pages" }).getByRole("link", { name, exact: true });
 
+/** The headers a browser sends with a page load, which make a request a document request to core (isDocument). */
+const NAVIGATION = { "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", accept: "text/html" } as const;
+
 /** The page headers every page answer carries (PAGE_HEADERS), and the policy with a nonce; gives the nonce. */
 function expectPageHeaders(headers: Record<string, string>, what: string): string {
   expect(headers["cache-control"], `${what}: Cache-Control`).toContain("no-store");
@@ -210,7 +213,7 @@ test.describe("React Router: the session, on a production build", () => {
 
     // The middleware's 307, read straight from the server: the page headers, the policy, and an absolute Location built
     // from the config. Reading it changes nothing: the rotation happens at the handshake.
-    const hop = await context.request.get("/protected", { maxRedirects: 0 });
+    const hop = await context.request.get("/protected", { headers: NAVIGATION, maxRedirects: 0 });
     expect(hop.status()).toBe(307);
     expectPageHeaders(hop.headers(), "the 307");
     expect(hop.headers()["location"]).toBe(`${RR_APP_ORIGIN}/auth/handshake?redirect=%2Fprotected`);
@@ -429,7 +432,7 @@ test.describe("React Router: the session under a basename", () => {
     await page.goto(`${RR_BASENAME}/`);
     await settle(page);
     await expire(context);
-    const hop = await context.request.get(`${RR_BASENAME}/protected`, { maxRedirects: 0 });
+    const hop = await context.request.get(`${RR_BASENAME}/protected`, { headers: NAVIGATION, maxRedirects: 0 });
     expect(hop.status()).toBe(307);
     expect(hop.headers()["location"]).toBe(`${RR_APP_ORIGIN}${RR_BASENAME}/auth/handshake?redirect=%2Fapp%2Fprotected`);
     let auth = watchAuth(page);
