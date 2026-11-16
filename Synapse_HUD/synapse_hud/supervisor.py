@@ -163,7 +163,8 @@ def keep_watched(runtime, claim, watcher, port=None, windows=True, start=_start,
     asked (it was killed), start a new watcher, hidden, that adopts this HUD, then hold that one the same way. A pid
     that names a process started after this HUD is not its watcher (that one has ended and Windows gave its pid out
     again), so a new watcher is started at once. A new watcher is started only once no watcher holds the watch mutex
-    (the one that ended may take a moment to let it go)."""
+    (the one that ended may take a moment to let it go), and none again after one that ended before it took the watch
+    (it would fail the same way each time)."""
     log = log or _log_file(Path(runtime) / "service.log")
     held = lifecycle.Process(watcher)
     try:
@@ -185,6 +186,24 @@ def keep_watched(runtime, claim, watcher, port=None, windows=True, start=_start,
             log(f"watcher: a new watcher could not be started ({type(e).__name__}: {str(e)[:300]}); the HUD runs "
                 f"unwatched")
             return
+        if not _took_watch(held, runtime, claim):  # One that cannot start would fail the same way each time.
+            log(f"watcher: the new watcher (pid {held.pid}) ended before it took the watch; not starting another, the "
+                f"HUD runs unwatched")
+            return
+
+
+def _took_watch(proc, runtime, claim):
+    """Whether a new watcher (proc) took the watch mutex, or a stop was asked first; False when it ended without
+    taking it."""
+    while not lifecycle.watched(runtime):
+        if claim.stop_asked():
+            return True
+        try:
+            proc.wait(timeout=POLL_S)
+        except subprocess.TimeoutExpired:
+            continue
+        return lifecycle.watched(runtime)
+    return True
 
 
 def main(argv=None):

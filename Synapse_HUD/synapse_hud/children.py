@@ -5,6 +5,8 @@ tunnel on a new port). So each one is recorded in runtime/children.json as it st
 it is), and the next HUD to start on that runtime folder, before it starts any of its own, ends each recorded process
 still running (end_left) and the processes it started, through core/programs.end_tree, the walk every part of Synapse
 uses: each process bound to its start time, so a pid Windows has since given to another process is never ended.
+Each entry also names the HUD that started it (its pid and start time), and one whose HUD still runs is never ended:
+a HUD started on a copy of another's runtime folder (children.json copied with it) leaves that HUD's processes alone.
 Nothing is ended by name or pattern. A clean stop removes the record. Programs the owner starts from a dock
 (program.start) are his and are never recorded.
 """
@@ -32,7 +34,15 @@ def _read(runtime):
     except (OSError, ValueError):
         return []
     return [e for e in entries if isinstance(e, dict) and type(e.get("pid")) is int
-            and isinstance(e.get("created"), (int, float))] if isinstance(entries, list) else []
+            and isinstance(e.get("created"), (int, float)) and _hud(e) is not None] if isinstance(entries, list) else []
+
+
+def _hud(entry):
+    """{"pid", "created"} of the HUD that recorded entry, or None when the entry does not name one."""
+    hud = entry.get("hud")
+    if isinstance(hud, list) and len(hud) == 2 and type(hud[0]) is int and isinstance(hud[1], (int, float)):
+        return {"pid": hud[0], "created": hud[1]}
+    return None
 
 
 def _same(entry):
@@ -49,6 +59,8 @@ class Children:
 
     def __init__(self, runtime):
         self.runtime, self.lock = Path(runtime), threading.Lock()
+        me = psutil.Process()
+        self.hud = [me.pid, me.create_time()]  # This HUD: what it records is ended only once it no longer runs.
 
     def track(self, popen, what):
         def start(*args, **kwargs):
@@ -63,7 +75,8 @@ class Children:
                 created = psutil.Process(pid).create_time()
             except psutil.Error:
                 return  # It has ended already.
-            entries = [e for e in _read(self.runtime) if _same(e)] + [{"pid": pid, "created": created, "what": what}]
+            entry = {"pid": pid, "created": created, "what": what, "hud": self.hud}
+            entries = [e for e in _read(self.runtime) if _same(e)] + [entry]
             tmp = path(self.runtime).with_suffix(".tmp")
             tmp.write_text(json.dumps(entries), encoding="utf-8")
             os.replace(tmp, path(self.runtime))
@@ -84,8 +97,8 @@ def end_left(runtime, log, end=None):
     for entry in _read(runtime):
         held = lifecycle.Process(entry["pid"])
         try:
-            if not held.handle or not _same(entry):
-                continue
+            if not held.handle or not _same(entry) or _same(_hud(entry)):
+                continue  # Ended already, its pid given out again, or its HUD still runs (a copied runtime folder).
             code = end(entry["pid"], True, 0)
             ended.append(entry["pid"])
             log(f"children: ended {str(entry.get('what'))[:120]} (pid {entry['pid']}) and what it started, left "

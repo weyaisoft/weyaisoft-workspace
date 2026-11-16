@@ -125,8 +125,15 @@ class Control(unittest.TestCase):
         self.addCleanup(lambda: [p.kill() or p.wait(10) for p in (started, other)])
         self.assertTrue(hud_service._wait(lambda: psutil.Process(started.pid).children(), 10))
         tree = psutil.Process(started.pid).children(recursive=True)  # What it started (the venv's interpreter).
+        gone = subprocess.Popen(sleep, creationflags=flags)  # The HUD that recorded it, killed.
+        hud = [gone.pid, psutil.Process(gone.pid).create_time()]
+        gone.kill()
+        gone.wait(10)
         entries = json.loads(children.path(self.runtime).read_text(encoding="utf-8"))
-        entries.append({"pid": other.pid, "created": psutil.Process(other.pid).create_time() - 5, "what": "reused"})
+        for entry in entries:
+            entry["hud"] = hud
+        entries.append({"pid": other.pid, "created": psutil.Process(other.pid).create_time() - 5, "what": "reused",
+                        "hud": hud})
         children.path(self.runtime).write_text(json.dumps(entries), encoding="utf-8")  # A pid given out again.
         lines = []
         self.assertEqual(children.end_left(self.runtime, lines.append), [started.pid])
@@ -136,6 +143,39 @@ class Control(unittest.TestCase):
         self.assertIsNone(other.poll())
         self.assertFalse(children.path(self.runtime).exists())
         self.assertIn(f"ended a test service (pid {started.pid})", lines[0])
+
+    def test_what_a_running_hud_started_is_never_ended_from_a_copy_of_its_runtime_folder(self):
+        from synapse_hud import children
+        sleep, flags = [sys.executable, "-c", "import time; time.sleep(60)"], 0x08000000  # CREATE_NO_WINDOW
+        started = children.Children(self.runtime).track(subprocess.Popen, "a test service")(sleep, creationflags=flags)
+        self.addCleanup(lambda: started.kill() or started.wait(10))
+        copy = self.runtime / "copy"  # Another HUD's runtime folder, copied from this running one's.
+        copy.mkdir()
+        children.path(copy).write_bytes(children.path(self.runtime).read_bytes())
+        self.assertEqual(children.end_left(copy, [].append), [])
+        self.assertIsNone(started.poll())
+
+    def test_a_new_watcher_that_ends_before_it_takes_the_watch_is_not_started_again(self):
+        claim = lifecycle.Claim.take(self.runtime)
+        self.addCleanup(claim.release)
+        newer = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], creationflags=0x08000000)
+        self.addCleanup(lambda: newer.kill() or newer.wait(10))  # Started after this "HUD": not its watcher.
+
+        class Ends:  # A watcher that cannot start: it ends at once each time.
+            pid = 0
+
+            def wait(self, timeout=None):
+                return 1
+        started, lines = [], []
+
+        def start(command):
+            started.append(command)
+            if len(started) == 3:  # Ends the test without the fix; with it, there is no second.
+                lifecycle.request_stop(self.runtime)
+            return Ends()
+        supervisor.keep_watched(self.runtime, claim, newer.pid, port=0, windows=False, start=start, log=lines.append)
+        self.assertEqual(len(started), 1)
+        self.assertIn("ended before it took the watch; not starting another", lines[-1])
 
     def test_a_log_dates_each_line_and_rolls_over_keeping_three_old_files_as_the_overlays(self):
         from synapse_hud.__main__ import _log_file
