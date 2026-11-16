@@ -269,6 +269,8 @@ class Window:
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px), with its edit-mode title bar if it shows.
         self.seen = None  # The dock's own place at the last fit: its rect without that title bar (place.with_bar).
+        self.key_at = None  # (where, {key id: [x, y]}): each key's screen place (device px) when last placed whole.
+        self.kept = None  # The key a dock Hide everything shrank was last placed by, and where (Host._keep_key).
         self.frame = None  # Where the page was told the dock sits on its monitor's work area (page px).
         self.ratio_off = None  # The page's device pixel ratio last logged as not the window's scale.
         self.form = self.controller = None  # pywebview's form and its WebView2 controller (pin_scale).
@@ -1471,6 +1473,15 @@ class Host:
             natural = place.dock_rect(placement, where, size, scale, beside, grid, beside_anchor)
             own = dock = place.inside(natural, work)
             side = None
+        mark = json.dumps([placement, grid, work, scale, bool(bar), beside, beside_anchor], sort_keys=True, default=str)
+        omit = [] if getattr(window, "ask", False) else self.hidden_keys(window.node_id)  # As model_for leaves out.
+        kept = self._keep_key(window, drawn, dock, scale, mark, omit)
+        if kept:  # Shrunk by Hide everything: placed so its kept key stays on the pixels it had, not by its anchor.
+            to = place.inside([dock[0] + kept[1], dock[1] + kept[2], dock[2], dock[3]], work)
+            dx, dy = to[0] - dock[0], to[1] - dock[1]
+            dock, own = to, [own[0] + dx, own[1] + dy, own[2], own[3]]
+            if side is None:
+                natural = [natural[0] + dx, natural[1] + dy, natural[2], natural[3]]
         lims = place.limits(settings, bar)
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], side, lims[2:])
         if side is None:  # The room its placement leaves it before it is kept on screen (a panel scrolls past it).
@@ -1487,6 +1498,7 @@ class Host:
         rect = place.from_page(drawn, work, scale, dock)
         if not window.want:
             return
+        self._note_keys(window, drawn, dock, scale, mark, omit, kept)
         if not window.visible and window.shown_before:
             win32.bring_back(window.hwnd, rect)  # Put away, never hidden: see win32.put_away.
             self.log(f"{window.node_id}: shown again at {rect}")
@@ -1501,6 +1513,49 @@ class Host:
                 window.shown_before = True
                 self.raise_(window)  # A first show comes to the front (the ask surface every time); showing again
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
+
+    @staticmethod
+    def _key_places(drawn, dock, scale):
+        """{key id: [x, y]}: each key's screen place (device px) from the page's drawn message (its keys' offsets in the
+        dock, page px) and the dock's rect."""
+        keys = drawn.get("keys")
+        out = {}
+        for k, off in (keys.items() if isinstance(keys, dict) else ()):
+            if isinstance(off, list) and len(off) == 2 and all(
+                    isinstance(v, (int, float)) and not isinstance(v, bool) for v in off):
+                out[k] = [dock[0] + round(off[0] * scale), dock[1] + round(off[1] * scale)]
+        return out
+
+    def _keep_key(self, window, drawn, dock, scale, mark, omit):
+        """A dock Hide everything shrank (omit: the keys it left out) is placed so the first key it kept is on the
+        screen pixels that key had when the dock was last placed whole (Window.key_at), so a second click on the same
+        spot shows everything again, as Synapse_Overlay's key stays put (overlay-better item 3). Returns (key id, dx,
+        dy) to move the dock by, or None: nothing left out, or the dock's place changed since (mark: its placement,
+        the work area, scale, edit-mode bar and the dock it sits beside), so it is placed by its anchor."""
+        held = getattr(window, "key_at", None)
+        if not omit or not held or held[0] != mark:
+            return None
+        hidden = set(omit)
+        for k, (x, y) in self._key_places(drawn, dock, scale).items():
+            if k not in hidden and k in held[1]:
+                return k, held[1][k][0] - x, held[1][k][1] - y
+        return None
+
+    def _note_keys(self, window, drawn, dock, scale, mark, omit, kept):
+        """As the dock is placed: drawn whole (nothing left out, and the model last handed is the one drawn), each
+        key's screen place is kept for _keep_key; shrunk by Hide everything, where its kept key went is logged once."""
+        if not omit:
+            if drawn.get("seq") == getattr(window, "seq", drawn.get("seq")):
+                window.key_at = (mark, self._key_places(drawn, dock, scale))
+            window.kept = None
+            return
+        at = None
+        if kept:
+            at = (kept[0], *self._key_places(drawn, dock, scale).get(kept[0], ()))
+        if at != getattr(window, "kept", None):
+            window.kept = at
+            self.log(f"{window.node_id}: {at[0]} kept at {list(at[1:])}" if at else
+                     f"{window.node_id}: shrunk by Hide everything with no kept key known; placed by its anchor")
 
     def _beside(self, placement):
         """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing), and the

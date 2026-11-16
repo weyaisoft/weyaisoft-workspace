@@ -1788,6 +1788,53 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual((self.hud.view.edit, heard), (False, [True, False]))
         self.assertEqual(self.hud.run("agent:alpha", "hud.control.edit")["state"], "waiting")  # Agents ask.
 
+    def test_the_key_hide_everything_keeps_stays_on_its_pixels_and_every_key_comes_back_in_place(self):
+        """overlay-better item 3: Hide everything shrank Notifications to its one kept key towards the dock's right
+        anchor, so the Show key moved 155 px and a second click on the same spot did nothing. The shrunk dock is now
+        placed so the kept key sits where it sat; shown again the dock is back at its anchor, whole. Whichever key is
+        kept (data: the behaviour's keep), at 100% and 150%, from the owner's key or an agent's hide."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        keys = ["hud.notifications.hide", "hud.notifications.voice", "hud.notifications.bell"]
+        full = {"dock_width": 140, "dock_height": 44, "keys": {k: [4 + 44 * i, 4] for i, k in enumerate(keys)}}
+        for scale in (1.0, 1.5):
+            for kept in keys:
+                for by_agent in (False, True):
+                    host = self._host([100.0], [0, 0, 1, 1])
+                    window = SimpleNamespace(hwnd=1, dragging=False, node_id="hud.notifications", ask=False, seq=0,
+                                             ratio_off=None, frame=None, dock=None, seen=None, want=True, visible=True,
+                                             shown_before=True, follow_scale=lambda s: None)
+                    placed = []
+
+                    def fit(drawn):  # Drawn for the frame the host gives it, at that frame's place, as the page does.
+                        box = {"width": 1, "height": 1, "seq": 0, **drawn}
+                        host.fit(window, {"x": 0, "y": 0, "frame": None, **box})
+                        f = window.frame
+                        host.fit(window, {"x": f["x"], "y": f["y"], "frame": f, **box})
+                        return list(window.dock)
+
+                    with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                            mock.patch.object(host_module.win32, "scale", return_value=scale), \
+                            mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: placed.append(r)), \
+                            mock.patch.object(host, "present"), mock.patch.object(host, "model_for"), \
+                            mock.patch.object(host, "fit_beside"):
+                        whole = fit(full)
+                        at = host._key_places(full, whole, scale)[kept]
+                        self.hud.view.hide_everything("hide", [kept], by_agent=by_agent)
+                        hidden = host.hidden_keys("hud.notifications")
+                        self.assertEqual([k in hidden for k in keys], [k != kept for k in keys])
+                        alone = {"dock_width": 52, "dock_height": 44, "keys": {kept: [4, 4]}}
+                        shrunk = fit(alone)
+                        case = (scale, kept, by_agent)
+                        self.assertEqual(shrunk[2:], [round(52 * scale), round(44 * scale)], case)
+                        self.assertEqual(host._key_places(alone, shrunk, scale)[kept], at, case)  # Same pixels.
+                        self.hud.view.hide_everything("show")
+                        self.assertEqual(fit(full), whole, case)  # Back at its anchor, whole.
+                        self.assertEqual(host._key_places(full, whole, scale)[kept], at, case)
+                        self.assertEqual(placed[-1][:2], [whole[0], whole[1]], case)
+
     def test_hide_everything_leaves_notifications_reading_show_everything_and_stores_nothing(self):
         """fix/hide-and-fields item 1: Hide toggled only Control and Programs and its label never changed. As
         Synapse_Overlay's host._hide (toggle_all with bell_stays, from the bell dock's key): every dock hides but
