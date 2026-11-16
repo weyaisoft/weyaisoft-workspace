@@ -165,7 +165,7 @@
   // the dock sits elsewhere under a pointer that has not moved; the page then gets pointerover and pointerleave events
   // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
   // back over and over while the pointer rested on a key (the owner, 16 November 2026).
-  var pointerAt = null;
+  var pointerAt = null, keysDrawn = null;
   function stillPointer(e) {
     var same = pointerAt !== null && pointerAt.x === e.screenX && pointerAt.y === e.screenY;
     pointerAt = {x: e.screenX, y: e.screenY};
@@ -450,6 +450,14 @@
   window.synapseHud = {
     draw: function (m, n) {
       model = m; seq = n || 0;
+      // The keys drawn changed (Show everything brought the bell and Mute back): a still pointer now rests on another
+      // key, so the tooltip it showed goes until the pointer moves, as the overlay's Windows tooltip does. It read
+      // Hide everything over the bell (seen in the VM, 16 November 2026).
+      var omit = m.view.omit || [], keys = Object.keys(m.nodes || {}).filter(function (id) {
+        return m.nodes[id].kind === "button" && omit.indexOf(id) < 0;
+      }).join(",");
+      if (keysDrawn !== null && keys !== keysDrawn) local.tooltip = null;
+      keysDrawn = keys;
       // A menu a behaviour opened (Theme's picker): opened once per opening, then it is the page's like a right-click.
       // Pressed again while its menu shows, the key shuts it, as Synapse_Overlay's second press does (cog.py 569-580);
       // the menu kept opening again instead (comparison report, 16 November 2026; seen in a VM with Theme).
