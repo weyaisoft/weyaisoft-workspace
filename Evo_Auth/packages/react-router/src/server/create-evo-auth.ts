@@ -104,12 +104,20 @@ export interface EvoAuth {
   readonly clientAddressContext: RouterContext<string>;
 }
 
+/** Where the one clientAddressContext of the process is kept: a key every copy of this module finds. */
+const CLIENT_ADDRESS_KEY: unique symbol = Symbol.for("@evo-auth/react-router.clientAddressContext");
+
 /**
  * The context key the app's server fills with the client's socket address in getLoadContext, the same object as every
- * createEvoAuth's member. Made once, when this module loads, so the app's server and its build share the one key. It
- * has no default: a server that does not fill it gets proxy_refused from the auth route.
+ * createEvoAuth's member. It has no default: a server that does not fill it gets proxy_refused from the auth route.
+ *
+ * One object per process, even when this module is loaded twice. The app's server (server.ts) imports the package from
+ * node_modules, while the app's build can hold a copy of its own: React Router's build bundles a package it resolves
+ * outside node_modules, as a workspace link is, and Vite's development server loads it through its own module graph. A
+ * key made per copy would leave the key server.ts fills unread by the app, so every relay would send an empty address.
+ * The first copy to load keeps the key on globalThis under a registered symbol, and every later copy uses it.
  */
-export const clientAddressContext: RouterContext<string> = createContext<string>();
+export const clientAddressContext: RouterContext<string> = ((globalThis as { [CLIENT_ADDRESS_KEY]?: RouterContext<string> })[CLIENT_ADDRESS_KEY] ??= createContext<string>());
 
 /** The value a context holds for a key, or undefined when it holds none and the key has no default. */
 function contextValue<T>(context: EvoAuthContext | undefined, key: RouterContext<T>): T | undefined {

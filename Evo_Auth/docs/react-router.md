@@ -402,7 +402,8 @@ The middleware gives every response a fresh nonce and a Content-Security-Policy 
 
 ## Development notes
 
-- **Start Node with `--conditions=development`** for the development server, as `server.ts` above says. `ssr.noExternal` for the package is not a substitute: the app and `server.ts` would then hold two different `clientAddressContext` keys.
+- **Start Node with `--conditions=development`** for the development server, as `server.ts` above says. `ssr.noExternal` is not a substitute: it changes which copy of the package the app loads, not which copy of React Router `server.ts` loads.
+- **`clientAddressContext` is one key per process.** The app's build can hold a copy of the package beside the one `server.ts` imports (React Router's build bundles a package it resolves outside `node_modules`, as a workspace link is), and every copy uses the same key, so the address `server.ts` sets is the one the auth route reads.
 - **A hydration warning on `<Links>`** appears in the browser's console in development only (React Router issue 15603): the critical-CSS link is rendered with the nonce on the server and without it in the browser. The page hydrates and works; a production build prints nothing.
 
 ## Troubleshooting

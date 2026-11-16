@@ -125,6 +125,15 @@ describe("createEvoAuth", () => {
     expect(first.authContext).not.toBe(second.authContext);
   });
 
+  it("keeps one clientAddressContext when the module is loaded a second time, as a build that bundles its own copy does", async () => {
+    // A query makes Vite load the module again as a separate instance, as React Router's build does for a workspace link.
+    const copy = (await import("../../src/server/create-evo-auth.ts?second-copy")) as typeof import("../../src/server/create-evo-auth.js");
+    expect(copy.clientAddressContext).toBe(clientAddressContext);
+    const context = new RouterContextProvider();
+    context.set(clientAddressContext, "127.0.0.1");
+    expect(context.get(copy.clientAddressContext)).toBe("127.0.0.1");
+  });
+
   it("throws nothing when made without the keys, and throws a SecretsError naming the variable on first use", async () => {
     vi.stubEnv("EVO_AUTH_PUBLIC_KEYS", undefined);
     vi.stubEnv("EVO_AUTH_PROXY_SECRET", undefined);
