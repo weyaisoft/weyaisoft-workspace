@@ -17,6 +17,10 @@ Workflow
 - Done means the owner can see and use it.
 - Tracking: GitHub issues, branches and PRs.
 - Clean-up worktrees and branches after a merge.
+- Briefs to sub-agents must not contradict the current rules, skills, hooks or newer project memories. Rerunning an
+  old brief that bypasses any of them is forbidden: a brief being reused is checked against them first and discarded
+  if it breaks one. Where those systems clash and cause problems, feed it back to the Fleet thread and report it to
+  the owner (the owner, 16 November 2026).
 
 Project facts
 - Repo: Synapse_HUD; local default branch main (its own line, never master). On GitHub it is the Synapse_HUD/ folder of weyaisoft/weyaisoft-workspace (main); push, PRs, merges and pulls go through scripts/workspace_sync.py (workspace-sync skill), never plain git push.
