@@ -47,7 +47,11 @@ export interface Migration {
  * (ARC-0100), and the emailChallenges column and index by userId, which a file migrated from before version 4 already
  * has, since version 4's step creates the table as a new file holds it. Version 6 adds the secondFactors table and its
  * indexes (ARC-0115); the field it adds to emailChallenges, codesLeft, is optional, unindexed and in the JSON, so it needs
- * no step. Version 7 adds the signInChallenges table and its indexes (ARC-0116). Every other table belongs to version 1.
+ * no step. Version 7 adds the signInChallenges table and its indexes (ARC-0116).
+ * Version 8 is passkey sign-up (ARC-0126): the fields it adds, emailChallenges.verifiedAt, userHandle and noticedAt and
+ * users.passkeyUserHandle, are optional, unindexed and in the JSON, so its step changes no table; the version still moves,
+ * so a release from before it, which would compare a sign-up passkey's handle with the user's id and refuse every sign-in
+ * with it, refuses the file instead of running against it. Every other table belongs to version 1.
  */
 export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 2, step: newTableStep("passkeys") }),
@@ -59,6 +63,7 @@ export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 5, step: steps(newTableStep("passwords"), missingFieldStep("emailChallenges", "userId")) }),
   Object.freeze({ version: 6, step: newTableStep("secondFactors") }),
   Object.freeze({ version: 7, step: newTableStep("signInChallenges") }),
+  Object.freeze({ version: 8, step: steps() }),
 ]);
 
 /** One step that runs the given steps in order, in the migration's one transaction. */

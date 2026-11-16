@@ -313,6 +313,7 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
       avatarUrl: user.avatarUrl,
       createdAt: user.createdAt,
       publicMetadata: user.publicMetadata,
+      ...(user.passkeyUserHandle === undefined ? {} : { passkeyUserHandle: user.passkeyUserHandle }),
     },
     accounts: accounts.map((account, index) => {
       const password = passwords[index];

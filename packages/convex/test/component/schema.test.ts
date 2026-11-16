@@ -29,6 +29,8 @@ const REQ_0020: Record<string, readonly string[]> = {
     "privateMetadata",
     "email?",
     "lastActiveOrganizationId?",
+    // passkeyUserHandle? from review 17 (ARC-0126): a passkey sign-up's user handle.
+    "passkeyUserHandle?",
   ],
   // email?, emailVerified?, loginLower? and emailLower? from review 11 (ARC-0044, section D).
   accounts: ["userId", "provider", "providerUserId", "login", "linkedAt", "email?", "emailVerified?", "loginLower?", "emailLower?"],
@@ -95,6 +97,10 @@ const REQ_0020: Record<string, readonly string[]> = {
     "pendingPasswordHash?",
     "expiresAt",
     "codesLeft?",
+    // verifiedAt?, userHandle? and noticedAt? from review 17 (ARC-0126): passkey sign-up's row.
+    "verifiedAt?",
+    "userHandle?",
+    "noticedAt?",
   ],
   // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash only.
   passwords: ["userId", "accountId", "hash", "failedCount", "disabledAt?", "updatedAt"],
@@ -241,6 +247,8 @@ describe("component boundary", () => {
         "startEmailChallenge",
         "claimEmailChallenge",
         "completeEmailSignIn",
+        "verifyPasskeySignUp",
+        "completePasskeySignUp",
         "startAddEmail",
         "recordPasswordFailure",
         "checkResetCode",
@@ -251,6 +259,7 @@ describe("component boundary", () => {
         "startReverifyCode",
         "reverifyWithPassword",
         "reverifyWithCode",
+        "reverifyWithSecondFactor",
         "setDisplayName",
         "startSecondFactor",
         "confirmSecondFactor",
@@ -286,6 +295,7 @@ describe("component boundary", () => {
         "readPassword",
         "readSecondFactor",
         "readSignInChallenge",
+        "readPasskeySignUp",
       ].map(
         (name) => [name, "public query" as const],
       ),
@@ -444,8 +454,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(58);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(22);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(61);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(23);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

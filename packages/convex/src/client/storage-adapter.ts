@@ -30,7 +30,7 @@
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
 // component's admin queries.
 
-import type { EmailCodeProof, PendingSlot, ReplacedSession, RevokeReason, SecondStepProof, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+import type { EmailCodeProof, PasskeySignUpProof, PendingSlot, ReplacedSession, RevokeReason, SecondStepProof, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
@@ -43,6 +43,19 @@ function plain(candidates: readonly VerifiedCandidate[]): { generation: number; 
 /** A replaced session with its candidates as plain values, or null. */
 function plainReplaced(replaced: ReplacedSession | null): { sessionId: string; candidates: { generation: number; nonceHash: string }[] } | null {
   return replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) };
+}
+
+/** A passkey sign-up proof copied member by member. */
+function plainSignUpProof(proof: PasskeySignUpProof): PasskeySignUpProof {
+  switch (proof.kind) {
+    case "code":
+      return { kind: "code", challengeId: proof.challengeId, binding: proof.binding, codeHash: proof.codeHash };
+    case "link":
+      return { kind: "link", linkHash: proof.linkHash, challengeId: proof.challengeId, binding: proof.binding };
+    case "none":
+    case "ceremony_failed":
+      return { kind: proof.kind, challengeId: proof.challengeId, binding: proof.binding };
+  }
 }
 
 /** A code proof copied member by member. */
@@ -205,6 +218,30 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
           name: registration.name,
         },
         maxAgeSeconds,
+      }),
+    verifyPasskeySignUp: (proof, userHandle) =>
+      binding.mutate("verifyPasskeySignUp", mutations.verifyPasskeySignUp, { proof: plainSignUpProof(proof), userHandle }),
+    readPasskeySignUp: (challengeId, bindingValue) => binding.query(queries.readPasskeySignUp, { challengeId, binding: bindingValue }),
+    completePasskeySignUp: (challengeId, bindingValue, emailLower, registration, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("completePasskeySignUp", mutations.completePasskeySignUp, {
+        challengeId,
+        binding: bindingValue,
+        emailLower,
+        registration: {
+          credentialId: registration.credentialId,
+          credentialIdHash: registration.credentialIdHash,
+          publicKey: registration.publicKey,
+          algorithm: registration.algorithm,
+          signCount: registration.signCount,
+          transports: [...registration.transports],
+          backupEligible: registration.backupEligible,
+          backedUp: registration.backedUp,
+          name: registration.name,
+        },
+        userAgent,
+        replaced: plainReplaced(replaced),
+        newSessionId,
+        newNonceHash,
       }),
     passkeySignIn: (assertion, userAgent, replaced, newSessionId, newNonceHash) =>
       binding.mutate("passkeySignIn", mutations.passkeySignIn, {

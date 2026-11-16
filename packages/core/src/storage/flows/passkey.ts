@@ -125,8 +125,7 @@ function readTransports(value: unknown, caller: string): string[] {
 }
 
 /** A verified registration, each member read once, so the value checked is the value stored. */
-function readRegistration(registration: unknown): PasskeyRegistration {
-  const caller = "addPasskey";
+export function readRegistration(registration: unknown, caller = "addPasskey"): PasskeyRegistration {
   if (registration === null || typeof registration !== "object") throw fault(caller, "registration", "an object");
   const source = registration as Record<string, unknown>;
   const credentialId = source.credentialId;

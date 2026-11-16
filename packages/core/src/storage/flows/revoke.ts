@@ -163,7 +163,8 @@ function isAnonymised(user: UserDoc): boolean {
     user.displayName === "" &&
     user.avatarUrl === null &&
     Object.keys(user.publicMetadata).length === 0 &&
-    Object.keys(user.privateMetadata).length === 0
+    Object.keys(user.privateMetadata).length === 0 &&
+    user.passkeyUserHandle === undefined
   );
 }
 
@@ -184,7 +185,7 @@ function isAnonymised(user: UserDoc): boolean {
  * deletes it schedules the next run at once and returns `more`; it does not look further to see whether rows remain,
  * so the run after a run that ended exactly on the last row finds nothing and finishes. When every query came back
  * short of what it asked for, no row of the user is left: it anonymises the user row (displayName "", avatarUrl null,
- * both metadata objects empty, updatedAt now; the id, createdAt and deletedAt stay) and returns `done`. A run that
+ * both metadata objects empty, passkeyUserHandle cleared (ARC-0132), updatedAt now; the id, createdAt and deletedAt stay) and returns `done`. A run that
  * finds the row already anonymised writes nothing, so running again after `done` changes nothing. `deleted` counts
  * the rows this run deleted; the anonymising write is not a delete. `userId` must be a non-empty string; anything
  * else is a TypeError naming it, before any read.
@@ -248,7 +249,7 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
     return { outcome: "more", deleted };
   }
   if (!isAnonymised(user)) {
-    await tx.patch("users", user._id, { displayName: "", avatarUrl: null, publicMetadata: {}, privateMetadata: {}, updatedAt: tx.now() });
+    await tx.patch("users", user._id, { displayName: "", avatarUrl: null, publicMetadata: {}, privateMetadata: {}, passkeyUserHandle: undefined, updatedAt: tx.now() });
   }
   return { outcome: "done", deleted };
 }
