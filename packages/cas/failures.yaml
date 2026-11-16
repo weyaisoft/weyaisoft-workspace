@@ -892,4 +892,6 @@ failures:
     kind: platform_code
     what_failed: 'The Map page''s Canvas view ran each of the person''s operations (app/src/map-operations.ts runOperation) as soon as it was made, and none was made again when the world moved on. A drag''s save takes about a second to reach the store, so an Undo pressed in that time read History before the move was in it and undid the person''s earlier change; when it landed first the move was refused with R_WORLD_REVISION, and when the move landed first the Undo still undid the earlier change (live check of PR 891 on the Ubuntu PC, issue 895). A move was also refused whenever any other change reached the store between its read and its save.'
     concerns: {code: app/src/map-operations.ts}
-    status: open
+    status: closed
+    fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
+    test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
