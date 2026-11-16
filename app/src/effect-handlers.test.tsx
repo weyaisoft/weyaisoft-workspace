@@ -24,6 +24,7 @@ const words: Record<string, string> = {
   'cas.alert.quiet_list': 'Quiet alerts',
   'cas.effect.awaits_approval': "This needs an approval the app can't give yet, so it hasn't run:",
   'cas.effect.cannot_run': "The app can't run this action:",
+  'cas.effect.agent_only': "This reads or changes the world's own capsules, which only the agent tool does, so it hasn't run here:",
   'cas.effect.dismiss': 'Dismiss',
   'cas.effect.no_value': "This action was given nothing the app can use, so it hasn't run:",
 }
@@ -93,6 +94,18 @@ test('a request says it awaits an approval and runs nothing, and a handler the a
   expect(screen.getAllByRole('status').map(notice => notice.firstChild?.textContent)).toEqual([
     "This needs an approval the app can't give yet, so it hasn't run: vault.post_status",
     "The app can't run this action: app.beam",
+  ])
+  expect(choosePage).not.toHaveBeenCalled()
+})
+
+// Core 29 (BRN-0152): a change effect reads or changes the world's own declarations, which only the agent tool runs.
+test('a change effect says only the agent tool runs it and changes nothing here', () => {
+  const { hand, choosePage } = setUp()
+  hand(effect('change', 'rename', { capsule: known('app.page'), name: known('Plants') }))
+  hand(effect('change', 'tree', { root: known('app.thing') }))
+  expect(screen.getAllByRole('status').map(notice => notice.firstChild?.textContent)).toEqual([
+    "This reads or changes the world's own capsules, which only the agent tool does, so it hasn't run here: rename",
+    "This reads or changes the world's own capsules, which only the agent tool does, so it hasn't run here: tree",
   ])
   expect(choosePage).not.toHaveBeenCalled()
 })

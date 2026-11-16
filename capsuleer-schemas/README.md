@@ -339,6 +339,11 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [folders.json](examples/valid/folders.json) | A script that grants a folder to a group capsule, lists it, reads a file in it and saves into it, through the folder effects of core 22 (BRN-0141) |
 | [folders-not-group.json](examples/invalid/folders-not-group.json) | A folder effect's folder names a variable: a granted folder is a group capsule |
 | [folders-save-undeclared.json](examples/invalid/folders-save-undeclared.json) | A script takes save_to_folder without declaring files: ["write"] |
+| [agent-tools.json](examples/valid/agent-tools.json) | The agent's rename, create and tree tools as scripts: in ports for the inputs, a call trigger, one change effect, and for create and tree a wait on the result event wired to the return (core 29, BRN-0152) |
+| [agent-tool-input-unwired.json](examples/invalid/agent-tool-input-unwired.json) | A tool script leaves its rename effect's name input unwired |
+| [agent-tool-action-not-effect.json](examples/invalid/agent-tool-action-not-effect.json) | A tool script's effect step names focus, a command order of the person's layer, not an effect |
+| [agent-tool-result-type.json](examples/invalid/agent-tool-result-type.json) | A tool script returns capsule.created's capsule reference into a text output |
+| [effect-handler-unknown.json](examples/invalid/effect-handler-unknown.json) | A package effect names a handler the engine hasn't got |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
 ## Named layouts
@@ -514,7 +519,7 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   capsule. `emit` raises only a catalogued event that logic may raise; anything outside the app goes through an
   effect step. A package declares its own events, starting with its name and raised by logic.
 - **Effect actions.** The `effects` section gives each action a handler from the engine's fixed list (`notice`,
-  `navigate`, `request`, `signals`), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
+  `navigate`, `request`, `signals`, `files`, and `change` from core 29), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
   (`request_lifetime_ms`, one hour when absent). A request nobody answers in time fails closed. The `request`
   handler always needs approval, including for package-declared actions regardless of their flags. An action
   that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
@@ -532,8 +537,36 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
     pop-out it is about.
   - `retokenise` and `reset_signals` (signals): work a capsule's token out again, or take new baselines for the
     signals it has switched on (Signals).
+  - the agent tool's operations (change, core 29): below.
 - **Groups.** For hosts and for belonging to a program, script or state machine, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
+
+### The agent tool's operations as effects (BRN-0152, core 29)
+
+The agent harness builds each of its tools as a script (decision harness-tools-skills): its interface in ports are the
+tool's inputs, a call trigger starts it, one effect step does the operation, and it returns. Core 29 adds what those
+effect steps take, with no new capsule type. The `change` handler reads or changes the world's own declarations through
+the store's checked change-set path (`apply_change_set` and `undo_change_set`), never a person's layer, so its effects
+are not the command orders of core 24 (`rename`, `move` and the rest in `actions`), which write the person's own layer.
+The agent tool runs them; the app runs none, and shows each as not runnable here (`cas.effect.agent_only`), as it does
+a request.
+
+- **Write effects**, one per change operation of `scripts/agent-tool`, each one checked change set made by the agent
+  (a refused change writes nothing and fails the step): `create`, `rename`, `move`, `delete`, `set_setting`, `undo`,
+  `set_text`, `add_theme`, `add_script`, `add_trigger`, `add_step`, `set_value`, `change_logic`, `remove_logic`,
+  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire` and `add_output`. Their inputs are the operation's
+  arguments, by the same names: a capsule as a capsule reference, a type or theme as a reference to one, an argument
+  the operation may leave out as an `optional`, and a free-shaped one (a setting's value, a step, an op, a value type,
+  a theme's tokens) as JSON text, since no value type takes any value. `create` raises `capsule.created` with the new
+  capsule and its host, since the id it makes when none is given (from the parent and the name, not yet taken) can't
+  be worked out in logic.
+- **Read effects**: `list_types`, `tree`, `positions` and `screenshot` raise `types.listed`, `tree.read`,
+  `positions.read` and `screenshot.taken`. Each event carries the result as JSON content kept once by its hash, as
+  `file.opened` carries a file (`result`; up to 16 MiB, above the 11.5 MB CAS image a tree is drawn from), and
+  `positions.read` and `screenshot.taken` the PNG (`image`). A tool script waits on its event and wires the payload to
+  its return. The events are the engine's (`raised_by: engine`), so no capsule type raises them.
+
+[agent-tools.json](examples/valid/agent-tools.json) holds the rename, create and tree tool scripts.
 
 ## Variable lifetime, instance state and timer controls
 

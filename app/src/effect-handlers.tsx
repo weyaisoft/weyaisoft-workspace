@@ -10,7 +10,8 @@ import { said as catalogue } from './words'
 // Carries out what a live machine run asks the app to do, through its action's fixed handler (goal 13, decision
 // effect_handlers_in_cas). navigate shows the page the capsule is, or else focuses the capsule; notice shows its message's
 // text in the app's notice area, to whoever is using the app, since CAS runs for one person; request needs an approval
-// this app has no screen for yet, so it says so and runs nothing, as does a handler the app doesn't know.
+// this app has no screen for yet, so it says so and runs nothing, as does a handler the app doesn't know. change reads or
+// changes the world's own declarations, which only the agent tool runs (core 29, BRN-0152), so it says so and runs nothing.
 // signals takes reset_signals, after which the capsule's signals take new baselines at their next observation, and
 // retokenise, which works its token out again then (goal 15, decision capsule_signals).
 // A navigate, notice or signals effect given no usable value (a secret, or one the runtime doesn't know) says so rather
@@ -63,6 +64,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
       }
     } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
+    else if (effect.handler === 'change') notice(`${word('cas.effect.agent_only')} ${effect.action}`)
     else if (effect.handler === 'files') filesNow.current.take(effect)
     else if (effect.handler === 'signals' && (effect.action === 'reset_signals' || effect.action === 'retokenise') && now.current.signals) {
       if (target === undefined || !Object.hasOwn(now.current.image.capsules, target)) notice(`${word('cas.effect.no_value')} ${effect.action}`)

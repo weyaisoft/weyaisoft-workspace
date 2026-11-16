@@ -3937,7 +3937,7 @@ pub mod core_schema {
         Timer,
     }
 
-    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum EffectActionHandler {
         #[serde(rename = "notice")]
@@ -3950,6 +3950,8 @@ pub mod core_schema {
         Signals,
         #[serde(rename = "files")]
         Files,
+        #[serde(rename = "change")]
+        Change,
     }
 
     /// What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -4404,7 +4406,7 @@ pub mod core_schema {
         pub id: super::value_types::DottedId,
         #[serde(rename = "purpose")]
         pub purpose: String,
-        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
         #[serde(rename = "handler")]
         pub handler: EffectActionHandler,
         #[serde(rename = "ports")]

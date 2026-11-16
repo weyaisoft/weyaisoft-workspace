@@ -522,6 +522,7 @@
   "cas.state.empty": "Nothing here yet",
   "cas.effect.awaits_approval": "This needs an approval the app can't give yet, so it hasn't run:",
   "cas.effect.cannot_run": "The app can't run this action:",
+  "cas.effect.agent_only": "This reads or changes the world's own capsules, which only the agent tool does, so it hasn't run here:",
   "cas.effect.no_value": "This action was given nothing the app can use, so it hasn't run:",
   "cas.effect.dismiss": "Dismiss",
   "cas.alert.level.quiet": "Quiet",

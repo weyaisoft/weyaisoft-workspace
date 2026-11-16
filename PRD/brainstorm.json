@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 12,
+ "revision": 13,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -2124,10 +2124,10 @@
   },
   {
    "id": "BRN-0152",
-   "revision": 1,
+   "revision": 2,
    "kind": "decision",
    "title": "Harness tools and skills are built from existing capsule types",
-   "description": "The agent is a group capsule; each skill is a text capsule in its Skills group; each tool is a script whose own typed variables are its inputs and whose steps run the operation. Agent operations that are not catalogued actions yet are added to the catalogue, not as a type. The agent tool builds its tool list and instructions from these capsules, and the agent changes them through checked, undoable change sets. Routines, memory, the room, the log, the runner and the harness page come later. Agent-made choice (orchestrator, wwud, 16 Nov).",
+   "description": "The agent is a group capsule; each skill is a text capsule in its Skills group; each tool is a script whose interface in ports are its inputs, started by its call trigger, with one effect step that does the operation, then a return. The operations are catalogued effects on the engine's change handler (core 29), not a new capsule type and not the command-order actions, which write a person's own layer: change reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set). There is one write effect per change operation of the agent tool, with its arguments as inputs (free-shaped ones as JSON text), and list_types, tree, positions and screenshot as read effects that each raise a catalogued result event (types.listed, tree.read, positions.read, screenshot.taken) the script waits on and wires to its return; create raises capsule.created with the new id. The agent tool runs change effects; the app runs none and says so. The agent tool builds its tool list and instructions from these capsules, and the agent changes them through checked, undoable change sets. Routines, memory, the room, the log, the runner and the harness page come later. Agent-made choice (orchestrator, wwud, 16 Nov).",
    "status": "accepted",
    "origin_ids": [
     "BRN-0121",
@@ -2152,9 +2152,19 @@
     {
      "revision": 1,
      "summary": "Decided by the orchestrator when the owner said wwud on 16 Nov, after he asked to get the harness tools and skills sorted."
+    },
+    {
+     "revision": 2,
+     "summary": "How a tool does its operation settled by a proof run with the real compiler: catalogue effects on a new change handler (core 29), since an effect named rename came back R_UNKNOWN_NAME, the handler list was closed (S_ENUM) and effects return no value; result events carry what read effects and create give back. Built in IMP-0006."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "capsuleer-schemas/examples/valid/agent-tools.json",
+     "check": "cargo run --offline -p capsule-compiler --bin capc -- corpus (agent-tools.json holds a tool script for each of the 24 change effects and passes; agent-tool-input-unwired.json L_INPUT_REQUIRED, agent-tool-action-not-effect.json R_UNKNOWN_NAME, agent-tool-result-type.json L_WIRE_TYPE, effect-handler-unknown.json S_ENUM)",
+     "result": "pass"
+    }
+   ]
   }
  ]
 }

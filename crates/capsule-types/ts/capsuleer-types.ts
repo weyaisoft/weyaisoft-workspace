@@ -2541,9 +2541,9 @@ export namespace core_schema {
   export type TriggerKindName = "call" | "event" | "button" | "clock" | "change" | "timer";
 
   /**
-   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
    */
-  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals" | "files";
+  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals" | "files" | "change";
 
   /**
    * What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -2782,7 +2782,7 @@ export namespace core_schema {
     id: value_types.DottedId;
     purpose: string;
     /**
-     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
      */
     handler: EffectActionHandler;
     ports: Array<EffectParameter>;

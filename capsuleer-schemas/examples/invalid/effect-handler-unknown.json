@@ -1,0 +1,6284 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "reshape",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.rename",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.rename.title",
+    "intent": "The agent's rename tool, as a script.",
+    "description": "Takes the change handler's rename effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.rename.start",
+     "exit": "next",
+     "to": "reshape.rename.do"
+    },
+    {
+     "from": "reshape.rename.do",
+     "exit": "next",
+     "to": "reshape.rename.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.rename",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.rename.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.rename",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.rename.do",
+      "port": "name"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.rename.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.rename.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.rename",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.rename.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.rename.do.title",
+    "intent": "Does the rename operation through the change handler.",
+    "description": "Takes the rename effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "rename",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.rename",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.rename.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.rename.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.rename",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.create",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.create.title",
+    "intent": "The agent's create tool, as a script.",
+    "description": "Takes the change handler's create effect with the tool's inputs and returns what capsule.created carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "type",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "type"
+     },
+     "required": true
+    },
+    {
+     "name": "parent",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "host",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "settings",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "stands_for",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "id",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "capsule",
+     "direction": "out",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     }
+    },
+    {
+     "name": "placed_in",
+     "direction": "out",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.create.start",
+     "exit": "next",
+     "to": "reshape.create.do"
+    },
+    {
+     "from": "reshape.create.do",
+     "exit": "next",
+     "to": "reshape.create.result"
+    },
+    {
+     "from": "reshape.create.result",
+     "exit": "next",
+     "to": "reshape.create.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "type"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "parent"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "parent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "host"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "host"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "settings"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "settings"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "stands_for"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "stands_for"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create",
+      "port": "id"
+     },
+     "to": {
+      "capsule": "reshape.create.do",
+      "port": "id"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create.result",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.create.end",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.create.result",
+      "port": "host"
+     },
+     "to": {
+      "capsule": "reshape.create.end",
+      "port": "placed_in"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.create.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.create.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.create.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.create.do.title",
+    "intent": "Does the create operation through the change handler.",
+    "description": "Takes the create effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "create",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.create.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.create.result.title",
+    "intent": "Waits for capsule.created from the effect.",
+    "description": "The capsule.created event the create effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "capsule.created",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "reshape.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.create.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.create.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.create",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.move",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.move.title",
+    "intent": "The agent's move tool, as a script.",
+    "description": "Takes the change handler's move effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "into",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "host",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.move.start",
+     "exit": "next",
+     "to": "reshape.move.do"
+    },
+    {
+     "from": "reshape.move.do",
+     "exit": "next",
+     "to": "reshape.move.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.move",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.move.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.move",
+      "port": "into"
+     },
+     "to": {
+      "capsule": "reshape.move.do",
+      "port": "into"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.move",
+      "port": "host"
+     },
+     "to": {
+      "capsule": "reshape.move.do",
+      "port": "host"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.move.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.move.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.move",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.move.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.move.do.title",
+    "intent": "Does the move operation through the change handler.",
+    "description": "Takes the move effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "move",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.move",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.move.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.move.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.move",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.delete",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.delete.title",
+    "intent": "The agent's delete tool, as a script.",
+    "description": "Takes the change handler's delete effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.delete.start",
+     "exit": "next",
+     "to": "reshape.delete.do"
+    },
+    {
+     "from": "reshape.delete.do",
+     "exit": "next",
+     "to": "reshape.delete.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.delete",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.delete.do",
+      "port": "capsule"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.delete.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.delete.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.delete",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.delete.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.delete.do.title",
+    "intent": "Does the delete operation through the change handler.",
+    "description": "Takes the delete effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "delete",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.delete",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.delete.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.delete.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.delete",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_setting",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_setting.title",
+    "intent": "The agent's set_setting tool, as a script.",
+    "description": "Takes the change handler's set_setting effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "setting",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.set_setting.start",
+     "exit": "next",
+     "to": "reshape.set_setting.do"
+    },
+    {
+     "from": "reshape.set_setting.do",
+     "exit": "next",
+     "to": "reshape.set_setting.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.set_setting",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.set_setting.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_setting",
+      "port": "setting"
+     },
+     "to": {
+      "capsule": "reshape.set_setting.do",
+      "port": "setting"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_setting",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "reshape.set_setting.do",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_setting.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_setting.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_setting",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_setting.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_setting.do.title",
+    "intent": "Does the set_setting operation through the change handler.",
+    "description": "Takes the set_setting effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "set_setting",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_setting",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_setting.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_setting.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_setting",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.undo",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.undo.title",
+    "intent": "The agent's undo tool, as a script.",
+    "description": "Takes the change handler's undo effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [],
+   "flow": [
+    {
+     "from": "reshape.undo.start",
+     "exit": "next",
+     "to": "reshape.undo.do"
+    },
+    {
+     "from": "reshape.undo.do",
+     "exit": "next",
+     "to": "reshape.undo.end"
+    }
+   ],
+   "wires": []
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.undo.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.undo.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.undo",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.undo.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.undo.do.title",
+    "intent": "Does the undo operation through the change handler.",
+    "description": "Takes the undo effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "undo",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.undo",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.undo.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.undo.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.undo",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_text",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_text.title",
+    "intent": "The agent's set_text tool, as a script.",
+    "description": "Takes the change handler's set_text effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.set_text.start",
+     "exit": "next",
+     "to": "reshape.set_text.do"
+    },
+    {
+     "from": "reshape.set_text.do",
+     "exit": "next",
+     "to": "reshape.set_text.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.set_text",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.set_text.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_text",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.set_text.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_text",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "reshape.set_text.do",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_text.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_text.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_text",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_text.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_text.do.title",
+    "intent": "Does the set_text operation through the change handler.",
+    "description": "Takes the set_text effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "set_text",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_text",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_text.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_text.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_text",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_theme",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_theme.title",
+    "intent": "The agent's add_theme tool, as a script.",
+    "description": "Takes the change handler's add_theme effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "id",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "label",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "colour_scheme",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "light",
+        "dark"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "based_on",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "theme"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "tokens",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_theme.start",
+     "exit": "next",
+     "to": "reshape.add_theme.do"
+    },
+    {
+     "from": "reshape.add_theme.do",
+     "exit": "next",
+     "to": "reshape.add_theme.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_theme",
+      "port": "id"
+     },
+     "to": {
+      "capsule": "reshape.add_theme.do",
+      "port": "id"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_theme",
+      "port": "label"
+     },
+     "to": {
+      "capsule": "reshape.add_theme.do",
+      "port": "label"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_theme",
+      "port": "colour_scheme"
+     },
+     "to": {
+      "capsule": "reshape.add_theme.do",
+      "port": "colour_scheme"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_theme",
+      "port": "based_on"
+     },
+     "to": {
+      "capsule": "reshape.add_theme.do",
+      "port": "based_on"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_theme",
+      "port": "tokens"
+     },
+     "to": {
+      "capsule": "reshape.add_theme.do",
+      "port": "tokens"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_theme.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_theme.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_theme",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_theme.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_theme.do.title",
+    "intent": "Does the add_theme operation through the change handler.",
+    "description": "Takes the add_theme effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_theme",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_theme",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_theme.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_theme.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_theme",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_script",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_script.title",
+    "intent": "The agent's add_script tool, as a script.",
+    "description": "Takes the change handler's add_script effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "steps",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "when",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "from": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "event": {
+         "kind": "text",
+         "max_bytes": 128,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "from"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "attach_to",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_script.start",
+     "exit": "next",
+     "to": "reshape.add_script.do"
+    },
+    {
+     "from": "reshape.add_script.do",
+     "exit": "next",
+     "to": "reshape.add_script.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_script",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.add_script.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_script",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "reshape.add_script.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_script",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "reshape.add_script.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_script",
+      "port": "steps"
+     },
+     "to": {
+      "capsule": "reshape.add_script.do",
+      "port": "steps"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_script",
+      "port": "when"
+     },
+     "to": {
+      "capsule": "reshape.add_script.do",
+      "port": "when"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_script",
+      "port": "attach_to"
+     },
+     "to": {
+      "capsule": "reshape.add_script.do",
+      "port": "attach_to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_script.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_script.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_script",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_script.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_script.do.title",
+    "intent": "Does the add_script operation through the change handler.",
+    "description": "Takes the add_script effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_script",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_script",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_script.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_script.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_script",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_trigger",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_trigger.title",
+    "intent": "The agent's add_trigger tool, as a script.",
+    "description": "Takes the change handler's add_trigger effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "event",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_trigger.start",
+     "exit": "next",
+     "to": "reshape.add_trigger.do"
+    },
+    {
+     "from": "reshape.add_trigger.do",
+     "exit": "next",
+     "to": "reshape.add_trigger.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_trigger",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "reshape.add_trigger.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_trigger",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "reshape.add_trigger.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_trigger",
+      "port": "event"
+     },
+     "to": {
+      "capsule": "reshape.add_trigger.do",
+      "port": "event"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_trigger.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_trigger.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_trigger",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_trigger.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_trigger.do.title",
+    "intent": "Does the add_trigger operation through the change handler.",
+    "description": "Takes the add_trigger effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_trigger",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_trigger",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_trigger.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_trigger.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_trigger",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_step",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_step.title",
+    "intent": "The agent's add_step tool, as a script.",
+    "description": "Takes the change handler's add_step effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "step",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "before",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_step.start",
+     "exit": "next",
+     "to": "reshape.add_step.do"
+    },
+    {
+     "from": "reshape.add_step.do",
+     "exit": "next",
+     "to": "reshape.add_step.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_step",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "reshape.add_step.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_step",
+      "port": "step"
+     },
+     "to": {
+      "capsule": "reshape.add_step.do",
+      "port": "step"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_step",
+      "port": "before"
+     },
+     "to": {
+      "capsule": "reshape.add_step.do",
+      "port": "before"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_step.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_step.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_step",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_step.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_step.do.title",
+    "intent": "Does the add_step operation through the change handler.",
+    "description": "Takes the add_step effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_step",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_step",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_step.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_step.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_step",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_value",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_value.title",
+    "intent": "The agent's set_value tool, as a script.",
+    "description": "Takes the change handler's set_value effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "capsule": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "port": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "token"
+        }
+       },
+       "required": [
+        "capsule",
+        "port"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "part",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "value",
+        "shown"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "before",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.set_value.start",
+     "exit": "next",
+     "to": "reshape.set_value.do"
+    },
+    {
+     "from": "reshape.set_value.do",
+     "exit": "next",
+     "to": "reshape.set_value.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.set_value",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "reshape.set_value.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_value",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.set_value.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_value",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "reshape.set_value.do",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_value",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "reshape.set_value.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_value",
+      "port": "part"
+     },
+     "to": {
+      "capsule": "reshape.set_value.do",
+      "port": "part"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.set_value",
+      "port": "before"
+     },
+     "to": {
+      "capsule": "reshape.set_value.do",
+      "port": "before"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_value.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_value.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_value",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_value.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_value.do.title",
+    "intent": "Does the set_value operation through the change handler.",
+    "description": "Takes the set_value effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "set_value",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_value",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.set_value.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.set_value.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.set_value",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_logic",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_logic.title",
+    "intent": "The agent's change_logic tool, as a script.",
+    "description": "Takes the change handler's change_logic effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "step",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "event",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.change_logic.start",
+     "exit": "next",
+     "to": "reshape.change_logic.do"
+    },
+    {
+     "from": "reshape.change_logic.do",
+     "exit": "next",
+     "to": "reshape.change_logic.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.change_logic",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.change_logic.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.change_logic",
+      "port": "step"
+     },
+     "to": {
+      "capsule": "reshape.change_logic.do",
+      "port": "step"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.change_logic",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "reshape.change_logic.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.change_logic",
+      "port": "event"
+     },
+     "to": {
+      "capsule": "reshape.change_logic.do",
+      "port": "event"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_logic.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_logic.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.change_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_logic.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_logic.do.title",
+    "intent": "Does the change_logic operation through the change handler.",
+    "description": "Takes the change_logic effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "change_logic",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.change_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_logic.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_logic.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.change_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.remove_logic",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.remove_logic.title",
+    "intent": "The agent's remove_logic tool, as a script.",
+    "description": "Takes the change handler's remove_logic effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.remove_logic.start",
+     "exit": "next",
+     "to": "reshape.remove_logic.do"
+    },
+    {
+     "from": "reshape.remove_logic.do",
+     "exit": "next",
+     "to": "reshape.remove_logic.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.remove_logic",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.remove_logic.do",
+      "port": "capsule"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.remove_logic.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.remove_logic.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.remove_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.remove_logic.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.remove_logic.do.title",
+    "intent": "Does the remove_logic operation through the change handler.",
+    "description": "Takes the remove_logic effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "remove_logic",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.remove_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.remove_logic.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.remove_logic.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.remove_logic",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_variable",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_variable.title",
+    "intent": "The agent's add_variable tool, as a script.",
+    "description": "Takes the change handler's add_variable effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "attach_to",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value_type",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "lifetime",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "person",
+        "device",
+        "session"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "audience",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "shared",
+        "local"
+       ]
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "as_of",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "date": {
+         "kind": "date"
+        },
+        "zone": {
+         "kind": "zone"
+        }
+       },
+       "required": [
+        "date",
+        "zone"
+       ]
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_variable.start",
+     "exit": "next",
+     "to": "reshape.add_variable.do"
+    },
+    {
+     "from": "reshape.add_variable.do",
+     "exit": "next",
+     "to": "reshape.add_variable.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "attach_to"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "attach_to"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "value_type"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "value_type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "lifetime"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "lifetime"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "audience"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "audience"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_variable",
+      "port": "as_of"
+     },
+     "to": {
+      "capsule": "reshape.add_variable.do",
+      "port": "as_of"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_variable.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_variable.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_variable.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_variable.do.title",
+    "intent": "Does the add_variable operation through the change handler.",
+    "description": "Takes the add_variable effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_variable",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_variable.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_variable.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_variable",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_variable.title",
+    "intent": "The agent's change_variable tool, as a script.",
+    "description": "Takes the change handler's change_variable effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "variable",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "as_of",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.change_variable.start",
+     "exit": "next",
+     "to": "reshape.change_variable.do"
+    },
+    {
+     "from": "reshape.change_variable.do",
+     "exit": "next",
+     "to": "reshape.change_variable.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.change_variable",
+      "port": "variable"
+     },
+     "to": {
+      "capsule": "reshape.change_variable.do",
+      "port": "variable"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.change_variable",
+      "port": "value"
+     },
+     "to": {
+      "capsule": "reshape.change_variable.do",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.change_variable",
+      "port": "as_of"
+     },
+     "to": {
+      "capsule": "reshape.change_variable.do",
+      "port": "as_of"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_variable.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_variable.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.change_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_variable.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_variable.do.title",
+    "intent": "Does the change_variable operation through the change handler.",
+    "description": "Takes the change_variable effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "change_variable",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.change_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.change_variable.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.change_variable.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.change_variable",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.bind",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.bind.title",
+    "intent": "The agent's bind tool, as a script.",
+    "description": "Takes the change handler's bind effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "capsule",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "port",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "variable",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "output",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.bind.start",
+     "exit": "next",
+     "to": "reshape.bind.do"
+    },
+    {
+     "from": "reshape.bind.do",
+     "exit": "next",
+     "to": "reshape.bind.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.bind",
+      "port": "capsule"
+     },
+     "to": {
+      "capsule": "reshape.bind.do",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.bind",
+      "port": "port"
+     },
+     "to": {
+      "capsule": "reshape.bind.do",
+      "port": "port"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.bind",
+      "port": "variable"
+     },
+     "to": {
+      "capsule": "reshape.bind.do",
+      "port": "variable"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.bind",
+      "port": "output"
+     },
+     "to": {
+      "capsule": "reshape.bind.do",
+      "port": "output"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.bind.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.bind.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.bind",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.bind.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.bind.do.title",
+    "intent": "Does the bind operation through the change handler.",
+    "description": "Takes the bind effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "bind",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.bind",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.bind.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.bind.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.bind",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_rule",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_rule.title",
+    "intent": "The agent's add_rule tool, as a script.",
+    "description": "Takes the change handler's add_rule effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "intent",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "description",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "op",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "ports",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "bind",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "map",
+       "value": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "max_entries": 64
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "inputs",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "map",
+       "value": {
+        "kind": "object",
+        "fields": {
+         "capsule": {
+          "kind": "ref",
+          "to": "capsule"
+         },
+         "port": {
+          "kind": "text",
+          "max_bytes": 64,
+          "format": "token"
+         }
+        },
+        "required": [
+         "capsule",
+         "port"
+        ]
+       },
+       "max_entries": 64
+      }
+     },
+     "required": false
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_rule.start",
+     "exit": "next",
+     "to": "reshape.add_rule.do"
+    },
+    {
+     "from": "reshape.add_rule.do",
+     "exit": "next",
+     "to": "reshape.add_rule.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "intent"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "intent"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "description"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "description"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "op"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "op"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "ports"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "ports"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "bind"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "bind"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_rule",
+      "port": "inputs"
+     },
+     "to": {
+      "capsule": "reshape.add_rule.do",
+      "port": "inputs"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_rule.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_rule.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_rule",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_rule.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_rule.do.title",
+    "intent": "Does the add_rule operation through the change handler.",
+    "description": "Takes the add_rule effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_rule",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_rule",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_rule.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_rule.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_rule",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.wire",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.wire.title",
+    "intent": "The agent's wire tool, as a script.",
+    "description": "Takes the change handler's wire effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "required": true
+    },
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.wire.start",
+     "exit": "next",
+     "to": "reshape.wire.do"
+    },
+    {
+     "from": "reshape.wire.do",
+     "exit": "next",
+     "to": "reshape.wire.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.wire",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "reshape.wire.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.wire",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "reshape.wire.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.wire",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "reshape.wire.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.wire",
+      "port": "to"
+     },
+     "to": {
+      "capsule": "reshape.wire.do",
+      "port": "to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.wire.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.wire.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.wire",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.wire.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.wire.do.title",
+    "intent": "Does the wire operation through the change handler.",
+    "description": "Takes the wire effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "wire",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.wire",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.wire.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.wire.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.wire",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_output",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_output.title",
+    "intent": "The agent's add_output tool, as a script.",
+    "description": "Takes the change handler's add_output effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "value_type",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.add_output.start",
+     "exit": "next",
+     "to": "reshape.add_output.do"
+    },
+    {
+     "from": "reshape.add_output.do",
+     "exit": "next",
+     "to": "reshape.add_output.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.add_output",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "reshape.add_output.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_output",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.add_output.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_output",
+      "port": "value_type"
+     },
+     "to": {
+      "capsule": "reshape.add_output.do",
+      "port": "value_type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.add_output",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "reshape.add_output.do",
+      "port": "from"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_output.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_output.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_output",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_output.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_output.do.title",
+    "intent": "Does the add_output operation through the change handler.",
+    "description": "Takes the add_output effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_output",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_output",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.add_output.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.add_output.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.add_output",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.list_types",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.list_types.title",
+    "intent": "The agent's list_types tool, as a script.",
+    "description": "Takes the change handler's list_types effect with the tool's inputs and returns what types.listed carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "type",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "type"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.list_types.start",
+     "exit": "next",
+     "to": "reshape.list_types.do"
+    },
+    {
+     "from": "reshape.list_types.do",
+     "exit": "next",
+     "to": "reshape.list_types.result"
+    },
+    {
+     "from": "reshape.list_types.result",
+     "exit": "next",
+     "to": "reshape.list_types.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.list_types",
+      "port": "type"
+     },
+     "to": {
+      "capsule": "reshape.list_types.do",
+      "port": "type"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.list_types.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "reshape.list_types.end",
+      "port": "result"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.list_types.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.list_types.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.list_types.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.list_types.do.title",
+    "intent": "Does the list_types operation through the change handler.",
+    "description": "Takes the list_types effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "list_types",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.list_types.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.list_types.result.title",
+    "intent": "Waits for types.listed from the effect.",
+    "description": "The types.listed event the list_types effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "types.listed",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "reshape.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.list_types.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.list_types.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.list_types",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.tree",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.tree.title",
+    "intent": "The agent's tree tool, as a script.",
+    "description": "Takes the change handler's tree effect with the tool's inputs and returns what tree.read carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "root",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.tree.start",
+     "exit": "next",
+     "to": "reshape.tree.do"
+    },
+    {
+     "from": "reshape.tree.do",
+     "exit": "next",
+     "to": "reshape.tree.result"
+    },
+    {
+     "from": "reshape.tree.result",
+     "exit": "next",
+     "to": "reshape.tree.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.tree",
+      "port": "root"
+     },
+     "to": {
+      "capsule": "reshape.tree.do",
+      "port": "root"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.tree.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "reshape.tree.end",
+      "port": "result"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.tree.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.tree.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.tree.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.tree.do.title",
+    "intent": "Does the tree operation through the change handler.",
+    "description": "Takes the tree effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "tree",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.tree.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.tree.result.title",
+    "intent": "Waits for tree.read from the effect.",
+    "description": "The tree.read event the tree effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "tree.read",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "reshape.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.tree.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.tree.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.tree",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.positions",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.positions.title",
+    "intent": "The agent's positions tool, as a script.",
+    "description": "Takes the change handler's positions effect with the tool's inputs and returns what positions.read carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "size",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 9,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "capsules",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "max_items": 1000
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    },
+    {
+     "name": "image",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.positions.start",
+     "exit": "next",
+     "to": "reshape.positions.do"
+    },
+    {
+     "from": "reshape.positions.do",
+     "exit": "next",
+     "to": "reshape.positions.result"
+    },
+    {
+     "from": "reshape.positions.result",
+     "exit": "next",
+     "to": "reshape.positions.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.positions",
+      "port": "size"
+     },
+     "to": {
+      "capsule": "reshape.positions.do",
+      "port": "size"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.positions",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.positions.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.positions",
+      "port": "capsules"
+     },
+     "to": {
+      "capsule": "reshape.positions.do",
+      "port": "capsules"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.positions.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "reshape.positions.end",
+      "port": "result"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.positions.result",
+      "port": "image"
+     },
+     "to": {
+      "capsule": "reshape.positions.end",
+      "port": "image"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.positions.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.positions.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.positions.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.positions.do.title",
+    "intent": "Does the positions operation through the change handler.",
+    "description": "Takes the positions effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "positions",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.positions.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.positions.result.title",
+    "intent": "Waits for positions.read from the effect.",
+    "description": "The positions.read event the positions effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "positions.read",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "reshape.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.positions.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.positions.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.positions",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.screenshot",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.screenshot.title",
+    "intent": "The agent's screenshot tool, as a script.",
+    "description": "Takes the change handler's screenshot effect with the tool's inputs and returns what screenshot.taken carries."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "size",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 9,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "plain"
+      }
+     },
+     "required": false
+    },
+    {
+     "name": "result",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    },
+    {
+     "name": "image",
+     "direction": "out",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     }
+    }
+   ],
+   "flow": [
+    {
+     "from": "reshape.screenshot.start",
+     "exit": "next",
+     "to": "reshape.screenshot.do"
+    },
+    {
+     "from": "reshape.screenshot.do",
+     "exit": "next",
+     "to": "reshape.screenshot.result"
+    },
+    {
+     "from": "reshape.screenshot.result",
+     "exit": "next",
+     "to": "reshape.screenshot.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "reshape.screenshot",
+      "port": "size"
+     },
+     "to": {
+      "capsule": "reshape.screenshot.do",
+      "port": "size"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.screenshot",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "reshape.screenshot.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.screenshot.result",
+      "port": "result"
+     },
+     "to": {
+      "capsule": "reshape.screenshot.end",
+      "port": "result"
+     }
+    },
+    {
+     "from": {
+      "capsule": "reshape.screenshot.result",
+      "port": "image"
+     },
+     "to": {
+      "capsule": "reshape.screenshot.end",
+      "port": "image"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.screenshot.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.screenshot.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "reshape.screenshot",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.screenshot.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.screenshot.do.title",
+    "intent": "Does the screenshot operation through the change handler.",
+    "description": "Takes the screenshot effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "screenshot",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "reshape.screenshot",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.screenshot.result",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.screenshot.result.title",
+    "intent": "Waits for screenshot.taken from the effect.",
+    "description": "The screenshot.taken event the screenshot effect raises carries what the tool returns."
+   },
+   "logic": {
+    "op": {
+     "name": "wait",
+     "event": "screenshot.taken",
+     "timeout_ms": 60000
+    }
+   },
+   "home": {
+    "capsule": "reshape.screenshot",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "reshape.screenshot.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "reshape"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "reshape"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.reshape.screenshot.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "reshape.screenshot",
+    "host": "steps"
+   }
+  }
+ ],
+ "text": {
+  "capsule.reshape.rename.title": "rename",
+  "capsule.reshape.rename.start.title": "rename start",
+  "capsule.reshape.rename.do.title": "rename do",
+  "capsule.reshape.rename.end.title": "rename end",
+  "capsule.reshape.create.title": "create",
+  "capsule.reshape.create.start.title": "create start",
+  "capsule.reshape.create.do.title": "create do",
+  "capsule.reshape.create.result.title": "create result",
+  "capsule.reshape.create.end.title": "create end",
+  "capsule.reshape.move.title": "move",
+  "capsule.reshape.move.start.title": "move start",
+  "capsule.reshape.move.do.title": "move do",
+  "capsule.reshape.move.end.title": "move end",
+  "capsule.reshape.delete.title": "delete",
+  "capsule.reshape.delete.start.title": "delete start",
+  "capsule.reshape.delete.do.title": "delete do",
+  "capsule.reshape.delete.end.title": "delete end",
+  "capsule.reshape.set_setting.title": "set setting",
+  "capsule.reshape.set_setting.start.title": "set setting start",
+  "capsule.reshape.set_setting.do.title": "set setting do",
+  "capsule.reshape.set_setting.end.title": "set setting end",
+  "capsule.reshape.undo.title": "undo",
+  "capsule.reshape.undo.start.title": "undo start",
+  "capsule.reshape.undo.do.title": "undo do",
+  "capsule.reshape.undo.end.title": "undo end",
+  "capsule.reshape.set_text.title": "set text",
+  "capsule.reshape.set_text.start.title": "set text start",
+  "capsule.reshape.set_text.do.title": "set text do",
+  "capsule.reshape.set_text.end.title": "set text end",
+  "capsule.reshape.add_theme.title": "add theme",
+  "capsule.reshape.add_theme.start.title": "add theme start",
+  "capsule.reshape.add_theme.do.title": "add theme do",
+  "capsule.reshape.add_theme.end.title": "add theme end",
+  "capsule.reshape.add_script.title": "add script",
+  "capsule.reshape.add_script.start.title": "add script start",
+  "capsule.reshape.add_script.do.title": "add script do",
+  "capsule.reshape.add_script.end.title": "add script end",
+  "capsule.reshape.add_trigger.title": "add trigger",
+  "capsule.reshape.add_trigger.start.title": "add trigger start",
+  "capsule.reshape.add_trigger.do.title": "add trigger do",
+  "capsule.reshape.add_trigger.end.title": "add trigger end",
+  "capsule.reshape.add_step.title": "add step",
+  "capsule.reshape.add_step.start.title": "add step start",
+  "capsule.reshape.add_step.do.title": "add step do",
+  "capsule.reshape.add_step.end.title": "add step end",
+  "capsule.reshape.set_value.title": "set value",
+  "capsule.reshape.set_value.start.title": "set value start",
+  "capsule.reshape.set_value.do.title": "set value do",
+  "capsule.reshape.set_value.end.title": "set value end",
+  "capsule.reshape.change_logic.title": "change logic",
+  "capsule.reshape.change_logic.start.title": "change logic start",
+  "capsule.reshape.change_logic.do.title": "change logic do",
+  "capsule.reshape.change_logic.end.title": "change logic end",
+  "capsule.reshape.remove_logic.title": "remove logic",
+  "capsule.reshape.remove_logic.start.title": "remove logic start",
+  "capsule.reshape.remove_logic.do.title": "remove logic do",
+  "capsule.reshape.remove_logic.end.title": "remove logic end",
+  "capsule.reshape.add_variable.title": "add variable",
+  "capsule.reshape.add_variable.start.title": "add variable start",
+  "capsule.reshape.add_variable.do.title": "add variable do",
+  "capsule.reshape.add_variable.end.title": "add variable end",
+  "capsule.reshape.change_variable.title": "change variable",
+  "capsule.reshape.change_variable.start.title": "change variable start",
+  "capsule.reshape.change_variable.do.title": "change variable do",
+  "capsule.reshape.change_variable.end.title": "change variable end",
+  "capsule.reshape.bind.title": "bind",
+  "capsule.reshape.bind.start.title": "bind start",
+  "capsule.reshape.bind.do.title": "bind do",
+  "capsule.reshape.bind.end.title": "bind end",
+  "capsule.reshape.add_rule.title": "add rule",
+  "capsule.reshape.add_rule.start.title": "add rule start",
+  "capsule.reshape.add_rule.do.title": "add rule do",
+  "capsule.reshape.add_rule.end.title": "add rule end",
+  "capsule.reshape.wire.title": "wire",
+  "capsule.reshape.wire.start.title": "wire start",
+  "capsule.reshape.wire.do.title": "wire do",
+  "capsule.reshape.wire.end.title": "wire end",
+  "capsule.reshape.add_output.title": "add output",
+  "capsule.reshape.add_output.start.title": "add output start",
+  "capsule.reshape.add_output.do.title": "add output do",
+  "capsule.reshape.add_output.end.title": "add output end",
+  "capsule.reshape.list_types.title": "list types",
+  "capsule.reshape.list_types.start.title": "list types start",
+  "capsule.reshape.list_types.do.title": "list types do",
+  "capsule.reshape.list_types.result.title": "list types result",
+  "capsule.reshape.list_types.end.title": "list types end",
+  "capsule.reshape.tree.title": "tree",
+  "capsule.reshape.tree.start.title": "tree start",
+  "capsule.reshape.tree.do.title": "tree do",
+  "capsule.reshape.tree.result.title": "tree result",
+  "capsule.reshape.tree.end.title": "tree end",
+  "capsule.reshape.positions.title": "positions",
+  "capsule.reshape.positions.start.title": "positions start",
+  "capsule.reshape.positions.do.title": "positions do",
+  "capsule.reshape.positions.result.title": "positions result",
+  "capsule.reshape.positions.end.title": "positions end",
+  "capsule.reshape.screenshot.title": "screenshot",
+  "capsule.reshape.screenshot.start.title": "screenshot start",
+  "capsule.reshape.screenshot.do.title": "screenshot do",
+  "capsule.reshape.screenshot.result.title": "screenshot result",
+  "capsule.reshape.screenshot.end.title": "screenshot end"
+ },
+ "effects": [
+  {
+   "id": "reshape.reshape",
+   "purpose": "Reshapes the world on a handler that isn't the engine's.",
+   "handler": "world",
+   "ports": [],
+   "moves_money": false,
+   "needs_approval": false
+  }
+ ]
+}
