@@ -1,7 +1,7 @@
 # Fleet hook launcher for PowerShell hosts. Same search order as scripts/fleet_hook.sh:
 # $env:FLEET_PYTHON, the first line of .fleet/python (ignored, per seat; skipped when missing or naming an
 # interpreter that does not exist), the shared ~/.fleet/python, temp/fleet-venv, temp/traceability-venv, then python3 or python on PATH. No machine paths are stored.
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fleet_hook.ps1 session|tracking|completion|hard-lines|prose|pre-commit|python [arguments...]
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fleet_hook.ps1 session|tracking|completion|hard-lines|prose|pre-commit|worktree-setup|python [arguments...]
 param(
     [Parameter(Position = 0)][string]$Mode,
     [Parameter(Position = 1, ValueFromRemainingArguments = $true)][string[]]$Arguments
@@ -73,9 +73,9 @@ function Find-Python {
     return $null
 }
 
-$workers = @{ 'session' = @('scripts/session_brief.py'); 'tracking' = @('scripts/fleet_tracking.py'); 'completion' = @('scripts/fleet_completion.py'); 'hard-lines' = @('scripts/fleet_hard_lines.py'); 'prose' = @('scripts/fleet_prose.py'); 'pre-commit' = @('scripts/git_hooks.py', 'pre-commit'); 'python' = @() }
+$workers = @{ 'session' = @('scripts/session_brief.py'); 'tracking' = @('scripts/fleet_tracking.py'); 'completion' = @('scripts/fleet_completion.py'); 'hard-lines' = @('scripts/fleet_hard_lines.py'); 'prose' = @('scripts/fleet_prose.py'); 'pre-commit' = @('scripts/git_hooks.py', 'pre-commit'); 'worktree-setup' = @('scripts/fleet_worktree_setup.py'); 'python' = @() }
 if (-not $workers.ContainsKey([string]$Mode)) {
-    [Console]::Error.WriteLine('Usage: fleet_hook.ps1 session|tracking|completion|hard-lines|prose|pre-commit|python [arguments...]')
+    [Console]::Error.WriteLine('Usage: fleet_hook.ps1 session|tracking|completion|hard-lines|prose|pre-commit|worktree-setup|python [arguments...]')
     exit 2
 }
 function Write-Out([string]$Text) {
@@ -124,6 +124,7 @@ function Stop-Prose([string]$Code, [string]$Problem) {
 }
 
 $python = Find-Python
+if (-not $python -and $Mode -eq 'worktree-setup') { exit 0 }  # Setup and its gate fail open.
 if (-not $python -and $Mode -eq 'completion') { Stop-Completion 'found no usable Python (set FLEET_PYTHON or .fleet/python)' }
 if (-not $python -and $Mode -eq 'hard-lines') { Stop-HardLines 'no-python' 'found no usable Python' }
 if (-not $python -and $Mode -eq 'prose') { Stop-Prose 'no-python' 'found no usable Python' }
@@ -139,6 +140,11 @@ $result = Start-Hidden $python $list $inputText $true
 if ($Mode -eq 'hard-lines') {
     if ($result.Code -ne 0) { Stop-HardLines 'runtime-failed' 'found the runtime failing' }
     Write-Out $result.Output
+    exit 0
+}
+if ($Mode -eq 'worktree-setup') {
+    # Fails open: a broken runtime never stops the agent's call.
+    if ($result.Code -eq 0) { Write-Out $result.Output }
     exit 0
 }
 if ($Mode -eq 'prose') {

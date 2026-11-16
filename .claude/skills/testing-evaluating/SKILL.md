@@ -14,9 +14,11 @@ needed.
 
 1. **Decide what proves it** before running anything: the behaviour the owner will meet, and where (the running
    app, the device, real programs, a real browser, the game).
-2. **Pick tests by impact.** Follow what reads the changed code or data: callers, their tests, fixtures, data
-   files, schema examples, prebuilt modules. Run those, not only your new tests, and not the whole suite. A full
-   run only for wide impact (shared core, build, dependencies, schema, test infrastructure) or when asked.
+2. **Pick tests by the behaviour changed.** Run the named tests that assert it, not only your new tests, and not
+   the whole suite. For a changed fixture, data file or schema example, run the tests that assert the changed key or
+   value; a file every test loads does not put every test in scope. If the scoped set still comes to most of the
+   suite, say so and ask first. A full run only for wide impact (shared core, build, dependencies, schema, test
+   infrastructure) or when asked.
 3. **Fail fast.** Stop at the first failure, fix it, rerun only that test until it passes, then the scoped set.
    Never fix one failure per full-suite run.
 4. **Prove it on the live path.** Run the changed thing where the owner uses it and check the running copy is the
