@@ -349,7 +349,7 @@
    from the theme's tokens and the layout list style's values; taller than its window allows, it scrolls. */
 .dock.lp-dock { display: flex; flex-direction: column; overflow: hidden; }
 .dock.lp-dock > .row { flex: 1 1 auto; min-height: 0; padding: 0; display: flex; }
-.dock.lp-dock > .row > [data-kind=layout_list] { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+.dock.lp-dock > .row > [data-kind=layout_list] { flex: 1 1 auto; min-width: 0; min-height: 0; }
 .lp { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; padding: var(--l-sp2) var(--l-pad) var(--l-pad);
   font-size: var(--l-body); line-height: 1.45; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
 .lp-warn { margin: 0 0 var(--l-sp2); padding: var(--l-sp2) var(--l-sp3); border-radius: var(--l-radius);

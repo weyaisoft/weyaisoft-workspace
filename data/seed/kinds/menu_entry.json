@@ -248,7 +248,7 @@
         },
         "marks": {
           "$ref": "urn:synapse-hud:node#/$defs/name",
-          "description": "For a choice that runs a behaviour: the setting (dotted) whose value is the option marked as chosen (a program button's Layout)."
+          "description": "For a choice or picker that runs a behaviour with one of its options: the setting (dotted) whose value is the option it shows as chosen (a program button's Layout)."
         }
       },
       "required": [
@@ -344,7 +344,10 @@
             ],
             "properties": {
               "entry_type": {
-                "const": "choice"
+                "enum": [
+                  "choice",
+                  "picker"
+                ]
               }
             }
           }

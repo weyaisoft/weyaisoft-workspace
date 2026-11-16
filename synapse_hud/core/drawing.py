@@ -239,8 +239,11 @@ def menu(store, tree, node_id, view=None):
             v = item["value"]
             if f["entry_type"] == "slider" and isinstance(v, (int, float)) and not isinstance(v, bool):
                 item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
-        elif "marks" in f:  # A choice run by a behaviour: the option its setting holds is the one marked.
+        elif "marks" in f:  # Run by a behaviour with an option: the option its setting holds is the one shown.
             item["value"] = _at(values, f["marks"])
+            if f["entry_type"] == "picker":  # A picker's line says it in words (Layout  Off ›).
+                item["value"] = next((o["label"] for o in f.get("options") or [] if o["id"] == item["value"]),
+                                     item["value"])
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
         if "picks" in f:

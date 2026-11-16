@@ -30,7 +30,7 @@ class Drawing(unittest.TestCase):
 
     def test_shipped_scene_draws_from_records(self):
         self.assertEqual([d["id"] for d in drawing.shown_docks(self.store)],
-                         ["hud.notifications", "hud.control", "hud.programs", "hud.settings"])
+                         ["hud.notifications", "hud.control", "hud.programs", "hud.settings", "hud.layout"])
         control = drawing.model(self.store, "hud.control")
         self.assertEqual(self.labels(control, "hud.control"), CONTROL)
         self.assertEqual(self.labels(drawing.model(self.store, "hud.notifications"), "hud.notifications"),
@@ -53,7 +53,7 @@ class Drawing(unittest.TestCase):
         """the owner judged the HUD's program buttons far below Synapse_Overlay's: their menu showed every entry whatever
         the program's state. The overlay's slot menu (menus.json sections.slot; panel.html offered(); docks.py
         blocks()): Start while idle; Bring to front, Close and Restart while open (or starting); in edit mode Move left
-        and right (not at the row's ends), Remove from the dock and the start setting; a locked dock only Start and the
+        and right (not at the row's ends), Remove from the dock, the start setting and its Layout; a locked dock only Start and the
         open program's lines. Close carries the overlay's close warning."""
         tree = Tree(self.store)
         t3, p = "hud.programs.t3code", "hud.programs.t3code.menu."
@@ -64,14 +64,14 @@ class Drawing(unittest.TestCase):
         self.assertEqual(own("idle"), ["run"])
         self.assertEqual(own("open"), ["front", "close", "restart"])
         self.assertEqual(own(None), [])  # A state not yet known offers none of them.
-        self.assertEqual(own("idle", edit=True), ["run", "remove", "start"])  # Alone on its dock: no moves.
+        self.assertEqual(own("idle", edit=True), ["run", "remove", "start", "layout"])  # Alone on its dock: no moves.
         tree.create_from_template("template.program_button", "hud.programs.notepad", "hud.programs", "synapse",
                                   label="Notepad")
-        self.assertEqual(own("open", edit=True), ["front", "close", "restart", "right", "remove", "start"])
+        self.assertEqual(own("open", edit=True), ["front", "close", "restart", "right", "remove", "start", "layout"])
         n = drawing.menu(self.store, tree, "hud.programs.notepad", {"states": {"hud.programs.notepad": "idle"},
                                                                     "edit": True})
         self.assertEqual([e["label"] for s in n["sections"] if s["id"] == "program" for e in s["entries"]],
-                         ["Start", "Move left", "Remove from the dock", "Start in the background"])
+                         ["Start", "Move left", "Remove from the dock", "Start in the background", "Layout"])
         dock = self.store.get("hud.programs")
         self.store.update(dock["id"], {"settings": {**dock["settings"], "frame": {"locked": True}}}, dock["revision"])
         self.assertEqual(own("open", edit=True), ["front", "close", "restart"])

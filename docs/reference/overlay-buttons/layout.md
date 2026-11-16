@@ -122,6 +122,9 @@ runtime/frames/<layout id>.json   that layout's frames
 
 ## 4. What the HUD does not have yet
 
-- The Layout key's behaviour (`hud.control.layout.press` is `feature.not_built`).
-- Saved layouts with their own frames, docks_open, theme and lights flag.
-- Auto-switch by program (start / in front, 0.5 s settle, fallback layout).
+Built on feat/layout (`docs/evidence/layout/README.md` checks each step above). Not built:
+
+- Lights following a layout's theme: the flag is stored, but the HUD has no lights.
+- Gaming's and Quiet's 10 s auto-hide on panels: recorded on those layouts; the window host does not act on
+  `frame.auto_hide_s` yet.
+- Wide's monitor bars and launcher: the HUD has no such docks.

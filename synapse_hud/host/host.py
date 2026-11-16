@@ -874,10 +874,13 @@ class Host:
             dock = place.with_bar(own, size, high, work, anchor)
             side = "right" if anchor in ("top_right", "right", "bottom_right") else "left"
         else:
-            own = dock = place.inside(place.dock_rect(placement, where, size, scale, beside, grid, beside_anchor), work)
+            natural = place.dock_rect(placement, where, size, scale, beside, grid, beside_anchor)
+            own = dock = place.inside(natural, work)
             side = None
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, place.limits(settings, bar)[:2],
                             side)
+        if side is None:  # The room its placement leaves it before it is kept on screen (a panel scrolls past it).
+            frame["room"] = place.room(natural, work, scale, placement, beside_anchor if beside else None)
         moved, window.dock, window.seen = own != window.seen, dock, own
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))

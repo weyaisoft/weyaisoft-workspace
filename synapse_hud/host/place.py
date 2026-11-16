@@ -163,6 +163,21 @@ def frame(dock, work, scale, sizing, size, least=None, side=None):
     return out
 
 
+def room(rect, work, scale, placement, beside_anchor=None):
+    """How tall (page px) a dock may grow where its placement puts it (rect, before inside() keeps it on screen): down
+    to the work area's bottom from its top, or, when it grows upward (placed above a dock at the bottom of the screen,
+    or anchored at the bottom itself), up to the work area's top from its bottom. A panel taller than that scrolls
+    instead of being pushed over the dock it sits beside."""
+    placement = placement or {}
+    if placement.get("beside") and beside_anchor is not None:
+        up = (placement["beside"].get("direction") == "column" and str(beside_anchor).startswith("bottom")) or \
+            (placement["beside"].get("direction", "row") == "row" and str(placement.get("anchor", "")).startswith("bottom"))
+    else:
+        up = str(placement.get("anchor", "")).startswith("bottom")
+    px = (rect[1] + rect[3] - work[1]) if up else (work[1] + work[3] - rect[1])
+    return max(1, round(px / scale))
+
+
 def _exact(v):
     """A page-pixel value as an int when it is whole, else as it is."""
     return int(v) if float(v).is_integer() else v

@@ -717,12 +717,15 @@
   function layoutList(ctx, n) {
     var page = ctx.model.layouts || {groups: []}, o = style(ctx, "layout_list").options, win = o.window || {};
     var fr = ctx.view.frame, ic = o.icons || {};
-    var w = win.width || 420, h = null;
+    // As wide as panel-width (style options.window) and at most max_height tall, never taller than the room below
+    // where it sits on the screen's work area (as the settings window), so it scrolls rather than covering the dock.
+    var w = win.width || 420, h = null, most = win.max_height || 640, inset = win.inset || 0;
+    if (fr && fr.room) most = Math.min(most, Math.max(160, fr.room - inset));
     if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }  // The size the owner gave it by its corner, kept.
     if (ctx.dock) {
       ctx.dock.classList.add("lp-dock"); ctx.dock.style.setProperty("width", w + "px");
       if (h) ctx.dock.style.setProperty("height", h + "px");
-      else if (win.max_height) ctx.dock.style.setProperty("max-height", win.max_height + "px");
+      else ctx.dock.style.setProperty("max-height", most + "px");
     }
     var root = el("div", "lp"); root.setAttribute("role", "group"); root.setAttribute("aria-label", n.label);
     if (page.notice) { var nt = el("div", "lp-warn", page.notice); nt.setAttribute("role", "alert"); root.appendChild(nt); }
