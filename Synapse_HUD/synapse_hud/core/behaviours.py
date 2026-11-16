@@ -24,7 +24,11 @@ schema from its manual). run() makes every check again "when run", then asks the
 - The action is `capability:<name>`. It is resolved on the element and on every node the capability acts on (the node
   whose setting it changes, the dock it opens); the strictest answer stands, and that node's request decides: allow
   runs, deny fails, ask opens one ask for the owner (the run waits, with the ask id) unless the caller brings a matching
-  grant or is in bypass. A grant is bound to the caller, the action and the SHA-256 of the inputs as bound.
+  grant or is in bypass. A grant is bound to the caller, the action and the SHA-256 of the inputs as bound. An ask
+  carries the capability's own words when it has them (asks: a Disable says what Synapse will do).
+- A run of the owner's own that waits on an ask (a rule asks him first, as Disable and Restart on the Services panel do)
+  goes on when he approves it on the trusted surface (resume, with the grant, every check made again), and is
+  cancelled when he refuses it; an ask that runs out leaves it waiting, so nothing happens.
 
 Each run reports to the element's owner as events (Events). The first report says it started (running, from the
 capability with what it knows, such as a program's pid), finished at once (done) or failed with why; an ask for the owner
@@ -40,7 +44,7 @@ import threading
 import time
 
 from .capabilities import CapabilityError
-from .permissions import STRICTNESS
+from .permissions import OWNER, STRICTNESS
 from .store import NotFound, StoreError
 from .tree import Tree
 
@@ -51,6 +55,9 @@ UNREAD = {"$subject": "names the node a menu was opened for, and this run is fro
           "$choice": "names the node picked from a menu's list, and this run picked none"}
 SHIPPED = "synapse"  # The owner of the records Synapse ships (the seed).
 EVENTS_NODE = "store.principals"  # Events belong to owners, who are principals: their settings resolve here.
+
+
+_UNBOUND = object()  # A run with no ask behind it: nothing named to compare.
 
 
 def _copy(value):
@@ -275,6 +282,9 @@ class Behaviours:
         self.runs = runs or Runs(self.events, clock)
         self.spawn = spawn
         self.contexts = {}
+        self.lock = threading.Lock()
+        # ask id -> (run id, node id, subject, choice, given, what the ask named): the owner's runs waiting on his answer
+        self.waiting = {}
 
     # Finding what runs.
 
@@ -419,19 +429,51 @@ class Behaviours:
         element, behaviour = self.target(node_id)
         name = behaviour["fields"].get("capability")
         run_id = self.runs.new(caller, element, behaviour, name)
+        return self._go(run_id, caller, node_id, element, behaviour, grant, subject, choice, given)
+
+    def resume(self, ask_id, grant):
+        """the owner answered the ask his own run waits on (the trusted surface calls this, never an agent): with the
+        grant his Approve gave, the run goes on, every check made again on the records as they are now, and fails
+        when what the ask named beyond its inputs (Capability.binds) has changed since; with None (Refuse) it is
+        cancelled. Returns the run, or None when no run of his waits on that ask."""
+        with self.lock:
+            waiting = self.waiting.pop(ask_id, None)
+        if waiting is None:
+            return None
+        run_id, node_id, subject, choice, given, bound = waiting
+        if grant is None:
+            return self.runs.report(run_id, "cancelled")
+        try:
+            element, behaviour = self.target(node_id)
+        except Exception as e:  # noqa: BLE001 - gone since the ask: said as the run's failed state.
+            return self.runs.report(run_id, "failed", error=str(e)[:2000])
+        return self._go(run_id, OWNER, node_id, element, behaviour, grant, subject, choice, given, bound)
+
+    def _go(self, run_id, caller, node_id, element, behaviour, grant, subject, choice, given, bound=_UNBOUND):
         try:
             cap = self._capability(behaviour, element)
             inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"), subject, choice)
             inputs = {**inputs, **(given or {})}
             problems += [f"inputs.{k}: {UNREAD.get(b, 'cannot be read here')}" for k, b in sorted(unresolved.items())]
             problems += cap.problems(inputs)
+            if not problems and cap.before_ask is not None:  # Never ask the owner about what would be refused.
+                problems += list(cap.before_ask(inputs, element))
             if problems:
                 return self.runs.report(run_id, "failed", error="; ".join(problems))
+            binds = cap.binds(inputs, element) if cap.binds is not None else None
+            if bound is not _UNBOUND and binds != bound:  # Approve covers what the ask named, nothing since.
+                return self.runs.report(run_id, "failed", error="what the ask named changed before Approve; "
+                                                                "nothing was done")
             decision = self._permit(caller, cap, element, inputs, grant)
             if decision.answer == "deny":
                 return self.runs.report(run_id, "failed", error=f"{caller} may not run {cap.name} here "
                                                                 f"({decision.source or 'no rule allows it'})")
             if decision.answer == "ask":
+                if caller == OWNER:  # His own click: his Approve on the surface makes it go on (resume).
+                    pending = self.permissions.pending()
+                    with self.lock:  # Asks that ran out are let go here.
+                        self.waiting = {k: v for k, v in self.waiting.items() if k in pending}
+                        self.waiting[decision.ask_id] = (run_id, node_id, subject, choice, given, binds)
                 return self.runs.report(run_id, "waiting", ask_id=decision.ask_id)
             ctx = Context(self, run_id, caller, element, behaviour, cap, inputs)
             problems = list(cap.prepare(ctx))
@@ -507,7 +549,8 @@ class Behaviours:
             answer = self.permissions.resolve(caller, action, node_id).answer
             if STRICTNESS[answer] > worst:
                 strictest, worst = node_id, STRICTNESS[answer]
-        return self.permissions.request(caller, action, strictest, inputs, grant=grant)
+        words = cap.asks(inputs, element) if cap.asks is not None else None
+        return self.permissions.request(caller, action, strictest, inputs, grant=grant, words=words)
 
     def _events_kept(self):
         return self.tree.settings(EVENTS_NODE)["values"]["events_kept"]

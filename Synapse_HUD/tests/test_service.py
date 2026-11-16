@@ -261,6 +261,17 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.tool("create", service("service.mine", "mine", None), self.alpha)[0], 200)
         self.assertEqual(self.tool("delete", {"node": "service.mine"}, self.alpha)[0], 200)
 
+    def test_agent_cannot_say_how_synapse_runs_a_service(self):
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+        for extra in ({"run_exe": "C:\\Windows\\System32\\cmd.exe", "run_args": ["/c", "x"], "enabled": True},
+                      {"run_exe": "C:\\Windows\\System32\\cmd.exe"}, {"enabled": True}):
+            record = node("service.run", "service", "store.services",
+                          {"name": "run", "manual_url": "http://127.0.0.1:9/utcp", "token_variable": None,
+                           "token_secret": None, **extra})
+            record.pop("owner")
+            self.assertEqual(self.tool("create", {"record": record}, self.alpha)[0], 403, extra)
+            self.assertIsNone(self.store.get("service.run"))
+
     def test_errors_name_the_field_and_rule_never_the_value(self):
         mark = "MARK-7c1e"
         self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused before any write is made.
