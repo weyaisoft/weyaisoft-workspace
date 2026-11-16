@@ -1,5 +1,5 @@
-"use client";
 // SPDX-License-Identifier: MIT
+"use client";
 // The protected page's "Export my data": the server action called through useFreshSession, which refreshes the token
 // once when the action finds it expired, and through useReverification, which opens the confirm-identity dialog with the
 // app's own title and description when the last confirmation is older than 5 minutes and calls it once more after the

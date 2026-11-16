@@ -1,5 +1,5 @@
-"use client";
 // SPDX-License-Identifier: MIT
+"use client";
 // The users page's view (REQ-0122), the TanStack server example's page in the same components and styles: the app's own
 // copy of its users, filled by signed webhooks from the Evo Auth server. It shows only what a webhook delivers: each
 // user's picture or initials, name, email, a Banned badge and when the change was made, with the signed-in person marked

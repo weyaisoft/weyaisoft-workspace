@@ -1,5 +1,5 @@
-"use client";
 // SPDX-License-Identifier: MIT
+"use client";
 // The development mailbox page's view (REQ-0158, PRD/mockups/REQ-0163.html states E1 to E5): the messages the app's
 // sender was handed, newest first, in a list beside a reading pane. The reading pane shows the message as it is sent:
 // its HTML part in a sandboxed frame, which runs no script, opens its links in a new tab and is as tall as the message,

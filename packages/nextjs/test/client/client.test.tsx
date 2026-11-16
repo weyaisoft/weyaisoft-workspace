@@ -235,9 +235,10 @@ describe("useFreshSession", () => {
 describe("the client entry", () => {
   const source = readFileSync(fileURLToPath(new NodeURL("../../src/client.ts", import.meta.url)), "utf8");
 
-  it('starts with the "use client" directive', () => {
-    // Either line ending: a Windows checkout with core.autocrlf writes the file with CRLF.
-    expect(source).toMatch(/^"use client";\r?\n/);
+  it('starts with the licence header and then the "use client" directive, before any code', () => {
+    // The repository's header comes first (check:public); a comment before the directive leaves it a directive. Either
+    // line ending: a Windows checkout with core.autocrlf writes the file with CRLF.
+    expect(source).toMatch(/^\/\/ SPDX-License-Identifier: MIT\r?\n"use client";\r?\n/);
   });
 
   it("re-exports by name only, never with export *, and not React's two values", () => {

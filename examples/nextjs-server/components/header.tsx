@@ -1,5 +1,5 @@
-"use client";
 // SPDX-License-Identifier: MIT
+"use client";
 // The header every page shares: the app's name, links to the pages, and on the right the account control. Signed in,
 // that is UserButton, the avatar menu with the profile and sign out; signed out, a link to the sign-in page. UserButton
 // positions its menu below itself, so nothing around it may clip overflow. In development the links end with Mailbox, the

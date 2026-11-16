@@ -1,5 +1,5 @@
-"use client";
 // SPDX-License-Identifier: MIT
+"use client";
 // The entry point @evo-auth/nextjs/client (ARC-0147, ARC-0151): a client module, so a server component can render the
 // provider and the components directly. Named re-exports only, never export *: export * in a "use client" module of an
 // installed package fails under webpack (review 19 section 12 point 9). It holds @evo-auth/react's components, hooks and

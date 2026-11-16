@@ -1,5 +1,5 @@
-"use server";
 // SPDX-License-Identifier: MIT
+"use server";
 // The protected page's server action, "Export my data". It reads the session with requireAuthForAction, which answers
 // { ok: false, error: "unauthenticated" } rather than redirecting or throwing (Next.js masks a thrown error in
 // production), and the action returns that failure as it is: the client calls it through useFreshSession, which
