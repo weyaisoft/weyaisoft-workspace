@@ -21,6 +21,7 @@
     "check:lint": "node scripts/check-lint-boundary.mjs",
     "check:public": "node scripts/check-public-files.mjs",
     "check:docs": "node scripts/check-docs-drift.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "check:repo": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('scripts/run-gate.mjs')) { console.error('check:repo is not built yet: scripts/run-gate.mjs does not exist'); process.exit(1); } require('node:child_process').execFileSync(process.execPath, ['scripts/run-gate.mjs'], { stdio: 'inherit', windowsHide: true });\"",
     "docs:generate": "node scripts/generate-config-docs.mjs",
     "check:snippets": "node scripts/check-snippets.mjs",
