@@ -204,8 +204,9 @@ test.describe("Next.js: the session, on the custom server", () => {
       { times: 1 },
     );
     await expire(context);
-    // Past the token's life: the provider's timer fires and its POST /auth/token is held.
-    await page.clock.fastForward(310_000);
+    // The page's time runs on to the provider's refresh, 30 s before the token's 300 s deadline, and not to the deadline
+    // itself: its timer fires and its POST /auth/token is held. runFor fires the timers in time order.
+    await page.clock.runFor(285_000);
     await expect.poll(() => held, { message: "the provider started its refresh" }).toBe(1);
 
     const auth = watchAuth(page);
