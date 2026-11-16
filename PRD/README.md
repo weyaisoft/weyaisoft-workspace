@@ -1,5 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
-# Planning and traceability
+# Planning records
 
 Every substantive planning entry is an item with a permanent ID. Each item is
 defined once; other records link to it. The starter items describe the adopted planning method, plus one
@@ -47,11 +46,33 @@ derived behaviours without depending on them; adding reverse links would create
 cycles. Add dependencies where a change requires downstream review, rather than
 connecting every mention of a related topic.
 
+## Change records with the records command
+
+Change every record (planning items, `decisions`, `pitfalls`, `PRD/adoption`) with `scripts/records.py`, never
+by editing the file. It allocates IDs, bumps revisions with a history entry, keeps `origin_ids` and document
+revisions in step, and runs the same checks as `validate_records.py` before it writes. A change that would fail is
+refused with the reason and nothing is written, so no validator run is needed after it. In a Fleet project the
+hook hands back a hand edit of a record (Edit, Write, inline Python, `sed -i`, a redirect) and names the command
+for it. Which files are records comes from the schemas' `x-fleet-records` lists.
+
+```bash
+python scripts/records.py add REQ --kind requirement --title "Export CSV" --description "..." \
+  --link BRN-0002 derives_from "Follows the idea." --why "Owner asked for exports."
+python scripts/records.py set REQ-0002 --status accepted --why "Owner accepted the read-back."
+python scripts/records.py link IMP-0003 ARC-0002 implements --note "..." --why "..."
+python scripts/records.py review IMP-0003 --note "Upstream rename; no change needed."
+python scripts/records.py evidence TST-0004 --path evidence/run.txt --check "unit tests passed" --why "..."
+python scripts/records.py decision --text "..." --why "..." --file src/export.py
+python scripts/records.py put adoption status verified
+```
+
+`python scripts/records.py --help` lists every command; each takes `--help`.
+
 ## Create and link items
 
 Allocate the next unused number for the relevant prefix, with at least four
 digits. Check the shared branch before allocating; concurrent branches may still
-collide, and validation must resolve that before merge. Never rename or reuse an
+collide, so check the records again after merging. Never rename or reuse an
 existing ID. Start revisions at 1 with a matching history entry.
 
 Each link contains `id`, `relation`, `reviewed_revision`, and a meaningful
@@ -74,6 +95,7 @@ retiring the earlier item, replace active dependencies on it, preserve the
 record, and use `supersedes` for the historical relationship. Historical
 replacement links do not introduce active dependencies or supply origin links.
 
+
 ## Revisions and impact
 
 When an item's meaning, status, dependencies, origins, or evidence changes,
@@ -86,138 +108,68 @@ its parsed content changes.
 Retired items may retain stale historical reviews, but no record may claim a
 review of an upstream revision that does not exist.
 
-Run impact analysis before changing upstream behavior:
+To see which items depend on one you are about to change:
 
 ```bash
-python scripts/validate_traceability.py --impact BRN-0001
+python scripts/validate_planning.py --impact BRN-0001
 ```
 
-This reports affected item IDs and files, permits stale revision reviews, and
-lists files whose content hashes have not yet been refreshed.
-It is not a passing validation result. Resolve each stale review by inspecting
-the change, updating downstream work if needed, and recording the upstream
-revision reviewed. A review note may explain that no downstream change was
-needed. Do not automatically advance review versions or revise product behavior.
+This lists the affected item IDs and allows stale revision reviews. Resolve each
+by inspecting the change, updating downstream items if needed, and recording the
+upstream revision reviewed. A review note may explain that no downstream change
+was needed.
 
-Validation against a Git baseline detects unchanged revision numbers, rewritten
-history, removed IDs, and reuse of retired IDs. The initial migration from the
-empty starters has no previous IDs to preserve. Later PRs compare against their
-base commit; CI checks the proposed merge result so conflicting ID allocations
-on separate branches are caught before integration.
-
-## Files, code, and tests
-
-`traceability.json` maps every tracked or new nonignored file to reviewed item
-revisions. Use exact repository-relative paths; broad wildcard exemptions are not
-supported. Every file references its brainstorm origin and requirement. Files
-with role `implementation` also reference an `IMP`; test files reference a `TST`.
-An artifact referencing an `IMP` or `TST` must also reference every requirement
-that item directly implements or verifies. A shared brainstorm origin alone
-does not establish that a file satisfies a requirement.
-
-Comment-capable files use `mode: inline` and a `trace:` comment in their native
-comment syntax. The union of annotated IDs must equal the file mapping. Put a
-declaration near the top; annotate individual functions, classes, or significant
-blocks when a file serves different requirements. The current tool validates
-file coverage and annotation IDs; review must assess whether block placement is
-accurate and sufficiently detailed.
-
-JSON, binary assets, empty environment examples, and lockfiles can use
-`mode: manifest` with an explanation. Generated files use `mode: generated` and
-explicit `generated_from` paths; their source chain must be acyclic. Ignored
-scratch files and dependencies are outside inventory, but files already tracked
-remain in scope even when a later ignore rule matches them. Traceability does
-not make it acceptable to commit secrets.
-
-Third-party source that must stay byte-for-byte as published, such as Rust
-crates vendored for offline builds, uses one `mode: vendored` entry for its
-directory instead of an entry and a trace comment per file:
-
-```yaml
-- path: vendor/crates
-  role: support
-  mode: vendored
-  reason: Crates vendored for offline builds; editing them breaks their checksums.
-  provenance:
-    source: https://crates.io
-    lock_file: Cargo.lock
-  licence: vendor/crates/LICENSES.md
-  references: [...]
-  reviewed_sha256: null
-```
-
-The entry covers every tracked file under the directory; none of them may be
-mapped on its own or carry an annotation requirement. `provenance` names the
-`source` and a `version`, a `lock_file`, or both; `reason`, `provenance` and
-`licence` are required, and the licence and lock files must be tracked files.
-Vendored directories cannot be nested, and one with no tracked files is
-refused. Its digest covers the sorted paths and content hashes of every file
-under it, so an edit, addition, removal or rename anywhere needs review like
-any other file.
-
-Each mapping records a `reviewed_sha256` digest. File changes invalidate that
-review even if their ID comments stay unchanged. Text hashes normalize CRLF to
-LF so Windows checkouts and Linux CI agree. The artifact map alone uses a null
-digest to avoid hashing itself; its schema, links, and annotations are checked.
-
-After reviewing changed files and their links, explicitly record current hashes:
-
-```bash
-python scripts/update_trace_hashes.py
-```
-
-This updates hashes only. It does not add missing mappings, repair IDs, or
-advance reviewed revisions. Read its diff before publishing; a digest records
-which content was reviewed, not proof that a human or model reviewed it well.
+`--base REF` compares the records with a Git commit and refuses unchanged
+revision numbers, rewritten history, removed IDs and reuse of retired IDs.
 
 `draft` and `accepted` items do not need downstream implementation. An
-`implemented` requirement needs architecture, a completed implementation, and a
-mapped implementation artifact. A `verified` requirement additionally needs a
-verified test item with a mapped test artifact. Every verified item needs an
-evidence path and the passing check performed. Evidence files must be mapped,
-durable repository files, not ignored scratch output. An existing test source
-plus its exact successful invocation is suitable for reproducible checks;
-time-sensitive external observations should retain their actual evidence.
+`implemented` requirement needs architecture and a completed implementation. A
+`verified` requirement additionally needs a verified test item. Every verified
+item needs an evidence path and the passing check performed; evidence files are
+kept in Git, not ignored scratch output.
+
+## Requirement IDs in PRs and commits
+
+Put the requirement IDs a change serves in its PR title and commit messages,
+for example `Add invoice export (REQ-0012)`. Find the work for a requirement with
+`git log --grep REQ-0012`. Files carry no trace comments and no file-to-requirement
+map is kept.
+
+## Finding code
+
+`.fleet/codemap.md` lists every folder and file with its purpose,
+entry points and callers. `scripts/code_map.py` generates it from the files Git
+tracks; it is git-ignored and never edited by hand. The SessionStart brief
+rebuilds it when a file or the commit checked out has changed, and reuses it
+otherwise. Run `python scripts/code_map.py` to rebuild it after larger changes. A
+file's purpose comes from its module docstring or first comment, so keep those
+accurate.
 
 ## Run the checks
 
-Python 3.11 or newer is supported. Install pinned validation dependencies into
-a virtual environment under `temp/` and use that environment's Python:
+Python 3.11 or newer is supported. Run the checks with the PC's shared Fleet
+interpreter, `~/.fleet/python` (`Scripts/python.exe` on Windows, `bin/python`
+on Linux and macOS). Run `bootstrap/setup_pc.py` from the Fleet kit once per PC
+to create it with the pinned validation dependencies:
 
 ```bash
-python -m venv temp/traceability-venv
+~/.fleet/python/Scripts/python.exe scripts/validate_records.py
 ```
 
-```bash
-temp/traceability-venv/Scripts/python.exe -m pip install -r scripts/requirements.lock
-```
-
-Use the actual base commit or ref in place of BASE_REF below (never an assumed branch):
-
-```bash
-temp/traceability-venv/Scripts/python.exe scripts/validate_traceability.py --base BASE_REF
-```
-
-```bash
-temp/traceability-venv/Scripts/python.exe scripts/validate_records.py --ready
-```
-
-```bash
-temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f
-```
-
-On Linux/macOS, the environment executable is `temp/traceability-venv/bin/python`.
-Record the verified executable and repository bindings in `memory.json` → `project`.
-The starter adoption record remains in progress until consolidation and actual checks are complete.
+The hook launchers find it on their own when `.fleet/python` is missing or
+names an interpreter that no longer exists. To bind this seat to another
+interpreter, write its path to the ignored `.fleet/python`.
+A project Fleet sets up new has nothing to adopt, so its adoption record says `not_needed`.
+On a project reconciling earlier rules and records, the adoption record stays in progress until consolidation and
+actual checks are complete.
 
 ## Optional integrations
 
 Preserve existing Git and Claude hook chains. The Fleet source kit's `integrations/` guide
-explains the optional records brief, staged-secret scan, CI job and trace-map merge driver.
-Copying templates does not install or activate these integrations. A workflow file is not
-proof of branch protection; check live rules before calling any check required.
+explains the optional SessionStart brief and staged-secret scan. Copying templates does not
+install or activate these integrations.
 
-Tracking records and adoption use separate schemas. `validate_records.py` is read-only;
-`--ready` checks completed adoption, resolved conflicts and recorded passing checks.
-The traceability validator also validates these records when the tracking schemas are present.
-No evidence command stored in YAML is executed by either validator.
+Decisions, pitfalls, adoption and planning records use separate schemas. `validate_records.py`
+is read-only and checks all of them (planning records through `validate_planning.py`, with
+stale upstream reviews allowed); `--ready` also checks completed adoption, resolved conflicts
+and recorded passing checks. No evidence command stored in a record is executed.

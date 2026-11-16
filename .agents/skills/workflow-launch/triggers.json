@@ -1,6 +1,7 @@
 {
   "v": 1,
   "work": "starting a sub-agent",
+  "for": "lead",
   "files": [],
   "commands": [],
   "tools": [
