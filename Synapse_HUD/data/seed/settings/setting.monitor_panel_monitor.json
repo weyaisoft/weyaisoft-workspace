@@ -1,0 +1,21 @@
+{
+  "id": "setting.monitor_panel_monitor",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Display for the monitor panel",
+  "description": "The Display for the monitor panel setting.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.monitor",
+    "path": "placement.monitor",
+    "title": "Display for the monitor panel",
+    "options_live": "displays",
+    "labels": {
+      "primary": "Primary"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

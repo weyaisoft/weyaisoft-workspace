@@ -34,7 +34,8 @@ Permissions.approve or refuse with by='owner' and hands the outcome to Answers (
 once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
 monotonic number and is never shown as a clock time.
 
-A panel a button opens (a dock whose show.when is opened: the settings window, the Services panel) shows only while
+A panel a button opens (a dock whose show.when is opened: the settings window, the Services panel, the stack
+monitor) shows only while
 the view has it open: the button's open capability opens it and, with mode toggle, a second press shuts it, as does
 its title bar's x; that is live state, so a restart starts it shut. A dock whose frame.moves_any_time is set moves
 and resizes without edit mode, as Synapse_Overlay's settings and menu panels do. A service list (the Services panel) is drawn from the runner's lines (view values);
@@ -57,7 +58,8 @@ import threading
 import time
 import traceback
 
-from synapse_hud.core import drawing
+from synapse_hud.core import drawing, readers
+from synapse_hud.core.monitor import Sampler
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
 from synapse_hud.core.services_run import fill
@@ -409,10 +411,14 @@ class Host:
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
         self.program_states = {}  # button id -> its program's state, open or idle (scan_programs)
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
+        # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
+        self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner), on_change=self.dirty.set)
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
         if runner is not None:
             runner.listeners.append(self.dirty.set)
+            # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
+            runner.listeners.append(lambda: self.sampler.due("synapse.services"))
 
     def log(self, line):
         self.log_line(line)
@@ -436,6 +442,7 @@ class Host:
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
         self.ask_window = Window(self, ASK_DOCK, ask=True)
         self.ask_window.create(webview)
+        self.sampler.start()
         wait = self.scan_programs()  # The program buttons' states before the first draw.
         threading.Thread(target=self.watch_programs, args=(wait,), name="programs", daemon=True).start()
         for dock_id in self.wanted():
@@ -444,6 +451,7 @@ class Host:
 
     def quit(self):
         self.stopping.set()
+        self.sampler.stop()
         self.programs_now.set()
         self.clicks.stop()
         self.dirty.set()
@@ -672,6 +680,10 @@ class Host:
             view["close"] = self.closes[window.node_id]
         if window.node_id in self.notices:
             view["notice"] = self.notices[window.node_id]
+        if window.node_id in self._holding("monitor_view"):  # The stack monitor: its sources' last values.
+            view["monitor"] = self.sampler.snapshot()
+        if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
+            view["displays"] = self.displays()
         if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
             view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
             focus = self.view.focus_of(window.node_id)
@@ -751,10 +763,19 @@ class Host:
                 out[n["id"]] = b["fields"]["capability"]
         return out
 
+    def _holding(self, kind):
+        """The docks that hold a node of kind (the settings window, the stack monitor panel)."""
+        return {n["parent_id"] for n in self.store.nodes(kind)}
+
+    @staticmethod
+    def displays():
+        return [{"name": m["name"], "primary": m["primary"]} for m in win32.monitors()]
+
     def sync(self):
         """Windows for the docks wanted now; each drawn from its records and the view."""
         self.sync_opened()
         wanted = self.wanted()
+        self.sampler.set_active(bool(self._holding("monitor_view") & set(wanted)))  # Read only while it shows.
         with self.lock:
             for dock_id in [d for d in self.windows if self.store.get(d) is None
                             or self.store.get(d)["parent_id"] is not None or self.store.get(d)["kind"] != "dock"]:
@@ -1108,6 +1129,7 @@ class Host:
         if change.get("op") == "set" and "field" in change and change["field"] is None:
             change.pop("field")
         try:
+            self.registry.displays = self.displays()
             self.registry.apply(target, change)
         except SettingsError as e:
             self.refusals += 1  # Each refusal draws afresh, so a control moved to a refused value goes back.

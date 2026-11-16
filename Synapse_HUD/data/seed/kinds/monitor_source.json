@@ -1,0 +1,96 @@
+{
+  "id": "kind.monitor_source",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "monitor source",
+  "description": "Where stack monitor figures come from (REQ-0034): a code reader by name (synapse_hud/core/readers.py READERS) with its options, read every monitor_refresh seconds while the panel is open; a reader gives its fields or why not, never raises.",
+  "order": 46,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reader"
+      ],
+      "properties": {
+        "reader": {
+          "enum": [
+            "pc.cpu",
+            "pc.ram",
+            "pc.uptime",
+            "pc.disks",
+            "pc.gpus",
+            "synapse.agents",
+            "synapse.services"
+          ]
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "drop": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": "pc.gpus: words taken out of a card's name for its short name."
+            },
+            "types": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "agent",
+                  "provider",
+                  "screen"
+                ]
+              },
+              "description": "synapse.agents: the principal types listed."
+            },
+            "self": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "synapse.services: Synapse's own row, first, by this name."
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {
+      "monitor_refresh": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 60,
+        "multipleOf": 1,
+        "description": "Seconds between reads of a source while the panel is open (Synapse_Overlay's monitor-refresh: 2 to 60, default 5); set on store.monitor for every source, or on a source for its own."
+      }
+    },
+    "default_settings": {
+      "monitor_refresh": 5
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

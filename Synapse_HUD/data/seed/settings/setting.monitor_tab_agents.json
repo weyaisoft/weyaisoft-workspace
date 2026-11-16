@@ -1,0 +1,17 @@
+{
+  "id": "setting.monitor_tab_agents",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Tabs shown: Agents",
+  "description": "The Tabs shown setting's Agents tab.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.tab.agents",
+    "path": "tab_shown",
+    "title": "Tabs shown: Agents"
+  },
+  "settings": {},
+  "permissions": []
+}

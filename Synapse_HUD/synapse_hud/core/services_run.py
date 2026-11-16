@@ -113,6 +113,16 @@ class Runner:
                 return "elsewhere", None
             return self.last.get(rid, ("stopped", None))
 
+    def health(self, rid):
+        """{state, shown, reason, pid} of a service now: its own state, the one shown while an approved Disable or
+        Restart is under way (stopping, starting), the reason, and the pid of the process Synapse holds while it is
+        starting or running. The Services panel and the stack monitor both read it, so they never disagree."""
+        with self.lock:
+            state, reason = self.state(rid)
+            doing, held = self.doing.get(rid), self.held.get(rid)
+        pid = held["proc"].pid if held and state in ("starting", "running") else None
+        return {"state": state, "shown": doing or state, "reason": reason, "pid": pid}
+
     def offered(self, rec):
         """The acts the service's line offers now: Enable while not enabled; Disable and Restart while enabled and
         stoppable (not running elsewhere with no stop tool); nothing while a Disable or Restart is under way."""
@@ -138,16 +148,15 @@ class Runner:
                 out.append({"id": rec["id"], "label": r["name"], "state": "not_run", "status": f["not_run"],
                             "acts": []})
                 continue
-            with self.lock:
-                state, reason = self.state(rec["id"])
-                doing, held = self.doing.get(rec["id"]), self.held.get(rec["id"])
+            h = self.health(rec["id"])
+            state, reason = h["state"], h["reason"]
             enabled = r.get("enabled") is True
-            text = (w["enabled"] if enabled else w["disabled"]) + ", " + w[doing or state]
-            if held and state in ("starting", "running"):
-                text += fill(w["pid"], pid=held["proc"].pid)
+            text = (w["enabled"] if enabled else w["disabled"]) + ", " + w[h["shown"]]
+            if h["pid"] is not None:
+                text += fill(w["pid"], pid=h["pid"])
             if reason:
                 text += fill(w["reason"], reason=reason)
-            elif state == "elsewhere" and enabled and not r.get("stop_tool") and not doing:
+            elif state == "elsewhere" and enabled and not r.get("stop_tool") and h["shown"] == state:
                 text += w["no_stop_tool"]
             offered = self.offered(rec)
             out.append({"id": rec["id"], "label": r["name"], "state": state, "status": clip(text, f["status_max"]),

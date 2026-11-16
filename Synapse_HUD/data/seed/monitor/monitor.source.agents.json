@@ -1,0 +1,20 @@
+{
+  "id": "monitor.source.agents",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Agents",
+  "description": "Synapse's own agents: each with a token, and its asks waiting on the owner.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "synapse.agents",
+    "options": {
+      "types": [
+        "agent"
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
