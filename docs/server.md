@@ -21,7 +21,7 @@ The last line must print `v26.3.0` or later, and nothing from `v27`. A machine's
 
 Signing in by an emailed code or link, and by a password, is core's too and works here as it does on Convex: `email.sender` is a function in the config, and the server's job runner sends the messages after the request has been answered (see [Email](email.md) and [Email and password](email-password.md)).
 
-What this version does not have: MFA, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
+What this version does not have: a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
 
 ## 2. Install and set up
 
