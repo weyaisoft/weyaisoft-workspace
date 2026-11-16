@@ -1774,6 +1774,13 @@
   white-space: nowrap;
 }
 
+/* The username under the display name (ARC-0141), before the login and a step stronger than it. */
+:where(.evo-admin-person-login > [data-evo-username]) {
+  margin-inline-end: var(--evo-space-2);
+  color: var(--evo-color-text-muted);
+  font-weight: 500;
+}
+
 :where(.evo-admin-table tr[data-evo-loading] [data-evo-skeleton-lines]) {
   gap: var(--evo-space-2);
 }
@@ -2367,6 +2374,11 @@
 
 :where(.evo-admin-details > dt:last-of-type, .evo-admin-details > dd:last-of-type) {
   border-block-end: 0;
+}
+
+/* The Username row's Clear sits at the row's end, compact, as the other rows' controls do. */
+:where(.evo-admin-details > dd[data-evo-username-row] > .evo-admin-button) {
+  margin-inline-start: auto;
 }
 
 :where(.evo-admin-metadata) {

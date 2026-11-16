@@ -4,7 +4,9 @@
 // cursors here), the search with the field it matches chosen beside it (searchBy, always sent with a search), and the
 // banned filter, which combines with either by AND. The search runs as the admin types (review 14 section 15.2): login
 // and email match from the start, a user id in full, and a search pages with next and previous as the list does. Each row opens the user. The list shows what each entry
-// carries and nothing else; the email column shows an entry's email when the response has one.
+// carries and nothing else; the email column shows an entry's email when the response has one. While publicConfig's
+// usernames is on (ARC-0141), the search offers Username, a prefix of the name in any letter case; and whatever the
+// setting, an entry's username is shown under the display name, before the login.
 
 import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -34,9 +36,13 @@ const SCOPES: readonly { readonly by: SearchBy; readonly label: AdminLocalizatio
   { by: "id", label: "searchById", placeholder: "searchPlaceholderId", input: "searchLabelId", icon: "key", with: "searchResultWithId", empty: "searchEmptyBodyId" },
   { by: "login", label: "searchByLogin", placeholder: "searchPlaceholderLogin", input: "searchLabelLogin", icon: "user", with: "searchResultWithLogin", empty: "searchEmptyBodyLogin" },
   { by: "email", label: "searchByEmail", placeholder: "searchPlaceholderEmail", input: "searchLabelEmail", icon: "mail", with: "searchResultWithEmail", empty: "searchEmptyBodyEmail" },
+  { by: "username", label: "searchByUsername", placeholder: "searchPlaceholderUsername", input: "searchLabelUsername", icon: "hash", with: "searchResultWithUsername", empty: "searchEmptyBodyUsername" },
 ];
 
 const scopeOf = (by: SearchBy): (typeof SCOPES)[number] => SCOPES.find((scope) => scope.by === by) as (typeof SCOPES)[number];
+
+/** The fields the search offers: Username only while publicConfig's usernames is on. */
+const scopesFor = (usernames: boolean): readonly (typeof SCOPES)[number][] => (usernames ? SCOPES : SCOPES.filter((scope) => scope.by !== "username"));
 
 /** The section heading and the Users, Organisations and Events switch, shared by every view of the panel. */
 export function PanelHeader({ section, onSection }: { readonly section: PanelSection; readonly onSection: (section: PanelSection) => void }): ReactNode {
@@ -71,7 +77,7 @@ export function PanelHeader({ section, onSection }: { readonly section: PanelSec
 // ---- the toolbar: search with its field, and the filter --------------------------------------------------------------
 
 function ScopeMenu({ current, disabled, onPick }: { readonly current: SearchBy; readonly disabled: boolean; readonly onPick: (by: SearchBy) => void }): ReactNode {
-  const { part, text } = usePanel();
+  const { part, text, config } = usePanel();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
@@ -144,7 +150,7 @@ function ScopeMenu({ current, disabled, onPick }: { readonly current: SearchBy; 
           <li role="none" className={part("scopeMenuLabel")}>
             {text.searchScopeHeading}
           </li>
-          {SCOPES.map((item) => (
+          {scopesFor(config.usernames).map((item) => (
             <li key={item.by} role="none">
               <button
                 type="button"
@@ -288,7 +294,10 @@ function UserRow({ user }: { readonly user: ListUser }): ReactNode {
                 </Badge>
               ) : null}
             </div>
-            <div className={part("personLogin")}>{user.login !== null ? loginText(user.login) : <span data-evo-none="">{text.noLogin}</span>}</div>
+            <div className={part("personLogin")}>
+              {typeof user.username === "string" ? <span data-evo-username="">{user.username}</span> : null}
+              {user.login !== null ? loginText(user.login) : typeof user.username === "string" ? null : <span data-evo-none="">{text.noLogin}</span>}
+            </div>
           </div>
         </div>
       </td>
