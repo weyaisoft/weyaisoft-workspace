@@ -333,7 +333,8 @@
     var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
     if (e.target.closest(".grip")) { post(Object.assign({type: "drag", what: "resize"}, by)); return; }
-    if (e.target.closest(".tbar") && !e.target.closest("[data-control], input")) post(Object.assign({type: "drag", what: "move"}, by));
+    // The title bar moves the window, but not from its own controls (a camera window's Start or Stop among them).
+    if (e.target.closest(".tbar") && !e.target.closest("[data-control], [data-act], input")) post(Object.assign({type: "drag", what: "move"}, by));
   }, true);
   // Text fields: the host makes the window able to take focus only while the pointer is over one, and decides
   // whether a page focus is real (its window must be the foreground).
