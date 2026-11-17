@@ -110,8 +110,8 @@ the agent tools `cameras_list` and `camera_window`. Still missing, because what 
 - The modes' camera gate (`captures_on`): the HUD has no modes; only windows view cameras, and they run whatever the
   mode, as the overlay's do.
 - The Settings window's Cameras group rows (each camera's name and Connected/Disconnected words, `row_view`): built on
-  hud/camera-rename, section 5 below. The Cameras group's "Camera shown" row (camera-pick, read-only there), its note
-  "N more cameras found but not listed" and the launcher's Cameras heading are still not built.
+  hud/camera-rename, section 5 below. The Cameras group's note "N more cameras found but not listed" and the
+  launcher's Cameras heading are still not built.
 
 ## 5. Settings, Cameras: each camera's row and its rename (hud/camera-rename)
 
@@ -141,7 +141,8 @@ records.
 | Remove on a camera row | works; the next finding lists it again (`settings.py:2672-2680`) | — | same, through the list machinery |
 | Add on the Cameras list | drawn; refused by the schema (no id) | — | same |
 | Agents | no tool changes settings (`agent_tools.py:1-20`) | no tool on `camera_list` writes | unchanged |
-| "Camera shown" row, "N more found" note | yes (`settings.py:2404-2407`, `cameras.py:202-207`) | no | no (not in this item) |
+| "Camera shown" (camera-pick) in the group | readOnly, so never a row (`cog.py:224`; seen in the VM) | none | none |
+| "N more cameras found but not listed" note | yes, past 8 cameras (`cameras.py:202-207`) | no | no (not in this item) |
 
 Limits kept: the brief noted the overlay's `NAME_MOST` "cameras" 72 against the HUD's `NAME_MOST` 60. They are not the
 same limit. The overlay's 72 (`settings.py:2101`) is the longest *option id* the camera-pick choice draws in a dry run
@@ -153,7 +154,7 @@ as in the HUD's `camera_list` kind. So the HUD keeps 60 for names and 72 for ids
 ```
 group "Cameras" (schema groups :26): its one list setting "cameras" (x-order 1), help "Found automatically. A camera
   that is unplugged stays in the list, marked Disconnected. Open and Close, for its own window, are on the control
-  dock's Cameras menu." (schema :461); then "Camera shown" (camera-pick, readOnly choice, x-order 2)
+  dock's Cameras menu." (schema :461); "Camera shown" (camera-pick, x-order 2) is readOnly, so no row (cog.py:224)
 for each row r of the cameras setting (maxItems 8):
   label = shown_label(r.name)                     # cut to 80 with an ellipsis (settings.py:1362-1365)
   text  = "" (every field but name is readOnly, so none is said on the line: _list_fields leaves them out, cog.py:394)

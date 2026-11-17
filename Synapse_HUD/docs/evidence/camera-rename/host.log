@@ -1,0 +1,88 @@
+2026-11-17 01:06:58 at start: hud.programs.icons: done {'icons': 0}
+2026-11-17 01:06:58 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+2026-11-17 01:06:58 hud.ask: window 0x20094 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:06:58 hud.tip: window 0x1029e blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-17 01:06:58 hud.menu: window 0x102a6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:06:58 hud.notifications: window 0x102ae blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:06:58 hud.control: window 0x102b6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:06:58 hud.programs: window 0x102be blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:06:58 hud.test: window 0x102c6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:06:58 hud.test.ct: window 0x102ce blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-17 01:07:01 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x201ea
+2026-11-17 01:07:01 hud.test: shown at [90, 270, 447, 72]; foreground 0x201ea
+2026-11-17 01:07:01 raw mouse input on
+2026-11-17 01:07:01 hud.control: shown at [494, 18, 768, 66]; foreground 0x201ea
+2026-11-17 01:07:01 hud.test.ct: shown at [90, 570, 447, 102]; foreground 0x201ea
+2026-11-17 01:07:01 hud.programs: shown at [490, 638, 300, 66]; foreground 0x201ea
+2026-11-17 01:07:51 hud.control: pressed hud.control.settings: done
+2026-11-17 01:07:51 hud.settings: window 0x10340 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:07:52 hud.settings: drawn 250 ms after the owner's press on hud.control
+2026-11-17 01:07:52 hud.settings: drawn 6 times in 2 s (6 models from the host, 0 redraws of its own); last change: view.frame
+2026-11-17 01:07:52 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x201ea
+2026-11-17 01:08:20 hud.settings: page focus without the foreground (0x201ea); blurred
+2026-11-17 01:08:20 hud.settings: drawn 91 ms after its own press (the page's own drawing)
+2026-11-17 01:08:34 hud.settings: drawn 92 ms after its own press (the page's own drawing)
+2026-11-17 01:08:48 hud.settings: field focused with the foreground
+2026-11-17 01:08:57 hud.settings: setting.cameras edit: refused: Cameras: two rows are named vm second camera
+2026-11-17 01:08:57 hud.settings: drawn 91 ms after its own press (the page's own drawing)
+2026-11-17 01:08:57 hud.settings: drawn 203 ms after the owner's setting on hud.settings
+2026-11-17 01:08:57 hud.settings: field blurred; foreground given back True
+2026-11-17 01:09:11 hud.settings: drawn 88 ms after its own press (the page's own drawing)
+2026-11-17 01:09:24 hud.settings: field focused with the foreground
+2026-11-17 01:09:31 hud.settings: drawn 90 ms after its own press (the page's own drawing)
+2026-11-17 01:09:31 hud.settings: setting.cameras edit: saved
+2026-11-17 01:09:32 hud.settings: drawn 250 ms after the owner's setting on hud.settings
+2026-11-17 01:09:32 hud.settings: field blurred; foreground given back True
+2026-11-17 01:09:45 hud.settings: closed by its x
+2026-11-17 01:09:47 hud.control: pressed hud.control.cameras: done
+2026-11-17 01:09:47 hud.cameras: window 0x30120 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:09:47 hud.cameras: drawn 219 ms after the owner's press on hud.control
+2026-11-17 01:09:47 hud.cameras: shown at [377, 336, 645, 326]; foreground 0x201ea
+2026-11-17 01:10:01 hud.cameras: open Desk Cam: running
+2026-11-17 01:10:01 hud.camera.915631546279: window 0x1035a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:10:01 hud.cameras: drawn 250 ms after the owner's press on hud.cameras
+2026-11-17 01:10:01 hud.camera.915631546279: drawn 250 ms after the owner's press on hud.cameras
+2026-11-17 01:10:02 hud.camera.915631546279: shown at [936, 516, 344, 224]; foreground 0x201ea
+2026-11-17 01:10:20 hud.control: pressed hud.control.settings: done
+2026-11-17 01:10:20 hud.settings: drawn 156 ms after the owner's press on hud.control
+2026-11-17 01:10:20 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-17 01:10:35 hud.cameras: closed by its x
+2026-11-17 01:10:37 hud.settings: drawn 89 ms after its own press (the page's own drawing)
+2026-11-17 01:10:52 hud.settings: field focused with the foreground
+2026-11-17 01:10:57 hud.settings: drawn 93 ms after its own press (the page's own drawing)
+2026-11-17 01:10:57 hud.settings: setting.cameras edit: saved
+2026-11-17 01:10:57 hud.camera.915631546279: drawn 313 ms after the owner's setting on hud.settings
+2026-11-17 01:10:57 hud.settings: field blurred; foreground given back True
+2026-11-17 01:10:57 hud.settings: drawn 313 ms after the owner's setting on hud.settings
+2026-11-17 01:11:01 hud.settings: closed by its x
+2026-11-17 01:11:02 hud.control: pressed hud.control.cameras: done
+2026-11-17 01:11:02 hud.cameras: drawn 109 ms after the owner's press on hud.control
+2026-11-17 01:11:02 hud.cameras: shown again at [377, 336, 645, 326]
+2026-11-17 01:11:21 hud.cameras: closed by its x
+2026-11-17 01:11:29 at start: hud.programs.icons: done {'icons': 0}
+2026-11-17 01:11:29 hud.ask: window 0x300f4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:29 hud.tip: window 0x202d6 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-17 01:11:29 hud.menu: window 0x202e4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:29 hud.notifications: window 0x202dc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:29 hud.control: window 0x202e8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:29 hud.programs: window 0x302f0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:29 hud.test: window 0x20302 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:29 hud.test.ct: window 0x202fe blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-17 01:11:30 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x201ea
+2026-11-17 01:11:30 raw mouse input on
+2026-11-17 01:11:30 hud.test: shown at [90, 270, 447, 72]; foreground 0x201ea
+2026-11-17 01:11:30 hud.programs: shown at [490, 638, 300, 66]; foreground 0x201ea
+2026-11-17 01:11:30 hud.test.ct: shown at [90, 570, 447, 102]; foreground 0x201ea
+2026-11-17 01:11:30 hud.control: shown at [494, 18, 768, 66]; foreground 0x201ea
+2026-11-17 01:11:49 hud.control: pressed hud.control.cameras: done
+2026-11-17 01:11:49 hud.cameras: window 0x202ca blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:11:49 hud.cameras: drawn 188 ms after the owner's press on hud.control
+2026-11-17 01:11:49 hud.cameras: shown at [377, 336, 645, 326]; foreground 0x201ea
+2026-11-17 01:12:16 hud.cameras: closed by its x
+2026-11-17 01:12:18 hud.control: pressed hud.control.settings: done
+2026-11-17 01:12:18 hud.settings: window 0x402c2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 01:12:18 hud.settings: drawn 218 ms after the owner's press on hud.control
+2026-11-17 01:12:18 hud.settings: drawn 6 times in 2 s (6 models from the host, 0 redraws of its own); last change: view.frame
+2026-11-17 01:12:18 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x201ea
+2026-11-17 01:12:34 hud.settings: page focus without the foreground (0x201ea); blurred
+2026-11-17 01:12:34 hud.settings: drawn 91 ms after its own press (the page's own drawing)
