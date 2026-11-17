@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.tools.set_setting.title",
     "intent": "Set one setting of a capsule, such as its width, its order or its type.",
-    "description": "Sets one setting on a capsule as one checked change made by the agent: any catalogue setting (layout.width, layout.weight, layout.place_contents, placement.order, placement.shown, design.parts, appearance.theme and the rest; list_types with a type says what each does), text.title, text.help, text.purpose, text.intent, text.description, content.props.<name>, or type (a drawable type id, to make it, say, a panel that holds capsules). Inputs: capsule, the capsule to change; setting, the setting's id; value, the new value as JSON text, of the setting's value type, or null to go back to its default."
+    "description": "Sets one setting on a capsule as one checked change made by the agent: any catalogue setting (layout.width, layout.weight, layout.place_contents, placement.order, placement.shown, design.parts, appearance.theme and the rest; list_types with a type says what each does), text.title, text.help, text.purpose, text.intent, text.description, content.props.<name>, content.props (several props at once as an object, such as an input's kind and choices, which only pass together; null takes one away), or type (a drawable type id, to make it, say, a panel that holds capsules). Inputs: capsule, the capsule to change; setting, the setting's id; value, the new value as JSON text, of the setting's value type, or null to go back to its default."
   },
   "home": {
     "capsule": "agent.claude.tools",
