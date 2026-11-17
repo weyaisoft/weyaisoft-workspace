@@ -58,7 +58,7 @@
     "max_items": 90
    },
    "component": "blank.add-sessions",
-   "revision": 6,
+   "revision": 1,
    "result_type": {
     "kind": "int",
     "min": 0,

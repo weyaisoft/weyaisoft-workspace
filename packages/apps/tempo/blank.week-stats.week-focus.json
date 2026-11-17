@@ -58,7 +58,7 @@
     "max_items": 90
    },
    "component": "blank.add-focus",
-   "revision": 6,
+   "revision": 1,
    "result_type": {
     "kind": "duration",
     "min_ms": 0,
