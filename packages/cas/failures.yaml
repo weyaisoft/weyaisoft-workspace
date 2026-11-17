@@ -1073,3 +1073,11 @@ failures:
     status: closed
     fix: 'PR 909: those operations keep every line whose two steps are still the script''s and whose exit its step''s op still has (the exits read from the core catalogue''s ops, as the compiler reads them), and add or move only the lines the change needs: a step added before another takes the lines into it, one added last follows each step whose next exit leads nowhere, a new trigger leads where the others do, a removed step passes its lines on; max_effects is the compiler''s count (effectBound). add_script still lines its new steps up'
     test: {file: app/convex/agent-logic.test.ts, name: 'a script holding a branch and a line order drew keeps that line through add_step, change_logic, add_trigger and remove_logic'}
+  - id: FAIL-0135
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Each item''s run of a list op (map, filter, count, find_first, reduce, group) and each run of a use kept every value it produced until the evaluation ended (issue 962, found sizing Lifts'' log, PR 951): ByteBudget charged each node''s outputs in slots keyed by the item''s path and never released them when the run returned, so logic.memory_bytes counted values no longer live, and program_nodes copied every node''s ports into Session::previous, which outlasts the evaluation and is copied into each script run''s recording, though only a stateful destination reads it (crates/capsule-runtime/src/lib.rs). A fold appending 1,024 items needed 2,855,454 memory bytes for about 16 KB of live values, and its peak memory grew from 25 MB at 256 items to 86 MB at 1,024.'
+    concerns: {code: crates/capsule-runtime/src/lib.rs}
+    status: closed
+    fix: 'PR 977: a component run releases its nodes'' charges when it returns (its caller keeps what it gave back, an undo snapshot what it pinned, and emit payloads stay charged), and a program keeps for its next evaluation only the ports a stateful destination in it reads'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: 'a_list_ops_per_item_values_are_released_when_each_item_returns'}
