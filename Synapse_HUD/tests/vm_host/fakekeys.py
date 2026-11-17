@@ -1,6 +1,9 @@
 """Presses a key combination with SendInput, as a program in the guest would fake it (PR 249 review A: a hotkey a
 program makes up must do nothing). Runs only in the Windows VM, never on the owner's PC: it sends keys.
-Usage: fakekeys.py VK [VK ...]   virtual keys in hex, pressed in order and let go in reverse (11 12 08: Ctrl+Alt+Backspace)
+Usage: fakekeys.py VK [VK ...] [--hold VK ...]   virtual keys in hex, pressed in order and let go in reverse (11 12 08:
+Ctrl+Alt+Backspace); --hold names keys whose key-ups are held back, so they stay down (11 12 08 --hold 11 12: Ctrl and
+Alt left down after Backspace, the split attack of PR 249 review A's desktop switch fix)
+       fakekeys.py --up VK [VK ...]   only the key-ups (lets go of keys an earlier --hold left down)
 Prints how many of the inputs Windows took."""
 import ctypes
 import ctypes.wintypes as wt
@@ -26,8 +29,16 @@ class INPUT(ctypes.Structure):
     _fields_ = [("type", wt.DWORD), ("u", _U)]
 
 
-vks = [int(v, 16) for v in sys.argv[1:]]
-events = [(vk, 0) for vk in vks] + [(vk, KEYEVENTF_KEYUP) for vk in reversed(vks)]
+args = sys.argv[1:]
+held = set()
+if "--hold" in args:
+    i = args.index("--hold")
+    held, args = {int(v, 16) for v in args[i + 1:]}, args[:i]
+if args[:1] == ["--up"]:
+    events = [(int(v, 16), KEYEVENTF_KEYUP) for v in args[1:]]
+else:
+    vks = [int(v, 16) for v in args]
+    events = [(vk, 0) for vk in vks] + [(vk, KEYEVENTF_KEYUP) for vk in reversed(vks) if vk not in held]
 inputs = (INPUT * len(events))(*[INPUT(type=1, ki=KEYBDINPUT(wVk=vk, dwFlags=flags)) for vk, flags in events])
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.SendInput.argtypes = [wt.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
