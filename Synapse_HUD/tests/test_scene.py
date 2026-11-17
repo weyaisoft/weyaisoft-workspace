@@ -434,6 +434,32 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(e.exception.detail, self.scene.words("mode_unknown", reason=self.scene.words("no_modes")))
         self.assertEqual((self.grabs, self.win.calls), ([], []))
 
+    def test_a_capture_turned_off_during_the_lift_is_not_pictured(self):
+        """PR 299 review A: the mode was checked only before the lift, so Screen turned off while the windows were
+        let in (the settle, or a window slow to answer) was still pictured."""
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        self.scene.sleep = lambda s: self.modes.switch("mode.off")  # the owner switches to Off during the settle.
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "scene_capture", {})
+        self.assertEqual(e.exception.detail, self.scene.words("mode_off", mode="Off", captures="Screen or Region",
+                                                              on="none"))
+        self.assertEqual(self.grabs, [])
+        self.assertEqual(set(self.win.aff.values()), {OUT})  # Let in, then kept out again.
+
+    def test_owner_is_not_asked_for_a_picture_the_mode_refuses(self):
+        """PR 299 review A: the permission check ran first, so a dock that asks put an ask on the trusted surface
+        whose Approve was then refused by the mode, the grant spent for nothing."""
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        dock = self.store.get("hud.control")
+        self.store.update("hud.control", {"permissions": [{"who": "agent:gamma", "what": "tool:scene_capture",
+                                                           "answer": "ask"}]}, dock["revision"])
+        self.modes.switch("mode.off")
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:gamma", "scene_capture", {})
+        self.assertEqual((e.exception.status, e.exception.detail),
+                         (409, self.scene.words("mode_off", mode="Off", captures="Screen or Region", on="none")))
+        self.assertEqual(self.perms.pending(), {})  # No ask was opened.
+
     def test_scene_snapshot_still_runs_under_off(self):
         self.host({"hud.control": ([1000, 20, 200, 44], True)})
         self.modes.switch("mode.off")

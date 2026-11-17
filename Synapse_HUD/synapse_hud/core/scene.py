@@ -8,7 +8,8 @@ caller's permission on every dock first and pass only the docks the caller can s
 
 scene_capture is a screen capture under the capture modes (REQ-0046; issue 295 item 5): it runs only while the active
 mode has one of config.scene_capture's captures (screen, region) switched on, confirmed through Modes.active as a
-capturing service confirms it (mode_active), right before the windows are let in. When none is on it refuses, naming
+capturing service confirms it (mode_active), before any ask (tools.py), right before the windows are let in and again
+right before the grab, so one turned off during the lift is not pictured. When none is on it refuses, naming
 the mode and the captures it needs; when the mode cannot be confirmed (no modes here, the modes or their list missing
 or refused, an error) it refuses too. scene_snapshot reads no screen (each window's own WebView2 draws its page), so it
 is not a capture and runs in every mode. The override changes neither: REQ-0046 lets it keep captures, not run them.
@@ -126,6 +127,7 @@ class Scene:
             try:  # The lift inside: one that fails part way still ends in the windows kept out again.
                 failed = self.host.capturable(True, c["answer_wait_s"], c["lift_max_s"])
                 self.sleep(c["settle_s"])
+                self.mode_allows()  # Again before the grab: a capture turned off during the lift is not pictured.
                 try:
                     image = self.grab(box)
                 except Exception as e:  # noqa: BLE001 - said by type only: a grab's text may carry anything.

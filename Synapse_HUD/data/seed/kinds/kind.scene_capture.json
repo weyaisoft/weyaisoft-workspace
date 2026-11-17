@@ -171,7 +171,7 @@
             "captures_sep": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 20,
+              "maxLength": 300,
               "pattern": "^[^\u0000-\u001f]*$"
             }
           },

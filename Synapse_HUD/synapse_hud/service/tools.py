@@ -963,7 +963,13 @@ class Tools:
 
     def scene_capture(self, call):
         docks = self._scene_docks(call)
-        asked = self.permit(call, [d["key"] for d in docks], [call.permission])
+        keys = [d["key"] for d in docks]
+        try:  # The mode first, unless a dock denies the caller: the owner is never asked for a picture it then refuses.
+            if all(self.answer(call.caller, call.permission, k) != "deny" for k in keys):
+                self.scene.mode_allows()
+        except SceneError as e:
+            raise Refused(409, "refused", str(e)) from None
+        asked = self.permit(call, keys, [call.permission])
         if asked:
             return asked
         try:
