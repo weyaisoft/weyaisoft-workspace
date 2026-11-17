@@ -523,11 +523,15 @@ class Window:
     def set_click_through(self, on):
         if not self.hwnd or on == self.click_through:
             return
-        self.click_through = on
-        if on:
-            win32.set_ex(self.hwnd, add=win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT)
-        else:
-            win32.set_ex(self.hwnd, remove=win32.WS_EX_TRANSPARENT)  # Only TRANSPARENT: affinity stays.
+        with self.host.capture_switch:
+            if on and self.host.capture_on:  # Let into captures for a picture: layered now, Windows would refuse to
+                self.host.capture_deferred.add(self.node_id)  # keep it out again. Done at the sync after it ends.
+                return
+            self.click_through = on
+            if on:
+                win32.set_ex(self.hwnd, add=win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT)
+            else:
+                win32.set_ex(self.hwnd, remove=win32.WS_EX_TRANSPARENT)  # Only TRANSPARENT: affinity stays.
 
     def on_thread(self, fn):
         """Run fn on the window's own thread (its form's), without waiting."""
@@ -658,6 +662,7 @@ class Host:
         self.lock = threading.RLock()
         self.capture_switch = threading.RLock()  # scene_capture: one capture switch at a time (REQ-0048).
         self.capture_gen, self.capture_on = 0, False  # Counts switches; whether the windows are let into captures.
+        self.capture_deferred = set()  # Docks whose click-through waits for the picture to end (Window.set_click_through).
         self.snapshot_lock = threading.Lock()  # scene_snapshot: one at a time.
         self.dirty = Dirty()
         self.stopping = threading.Event()
@@ -1437,6 +1442,9 @@ class Host:
                 failed = self._capture_switch(wait_s)
                 if failed:
                     self.log(f"scene capture: still capturable: {', '.join(failed)}")
+            if not on and self.capture_deferred:  # Their click-through, held while they were let in, at the next sync.
+                self.dirty.set(list(self.capture_deferred))
+                self.capture_deferred.clear()
             return failed
 
     def _capture_switch(self, wait_s):

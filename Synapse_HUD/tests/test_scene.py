@@ -200,6 +200,29 @@ class SceneTests(unittest.TestCase):
         self.timers.made[-1].fn()
         self.assertEqual(set(self.win.aff.values()), {OUT})
 
+    def test_a_window_made_click_through_during_the_picture_is_still_kept_out_again(self):
+        """PR 284 review A: a dock made click-through while let in (edit mode turned off mid-picture) was layered at
+        once, and Windows refuses an affinity change on a layered window, so it stayed in screen captures for good."""
+        from synapse_hud.host.host import Window
+        host = self.host({})
+        w = Window(host, "hud.control")
+        w.hwnd, w.visible, w.dock, w.on_thread = 100, True, [1000, 20, 200, 44], lambda fn: fn()
+        self.win.rects[100], self.win.aff[100] = w.dock, OUT
+        host.windows["hud.control"] = w
+
+        def set_ex(hwnd, add=0, remove=0):
+            if add & win32.WS_EX_LAYERED:
+                self.win.layered.add(hwnd)
+        with mock.patch("synapse_hud.host.host.win32.set_ex", side_effect=set_ex):
+            host.capturable(True, 2, 3)
+            self.assertEqual(self.win.aff[100], NONE)
+            w.set_click_through(True)  # Edit mode off mid-picture: the dock asks to be click-through.
+            self.assertEqual(host.capturable(False, 2, 3), [])
+            self.assertEqual(self.win.aff[100], OUT)
+            w.set_click_through(True)  # The sync after the picture: made click-through as asked.
+            self.assertIn(100, self.win.layered)
+            self.assertTrue(w.click_through)
+
     def test_the_host_keeps_them_out_by_itself_after_lift_max_s_when_the_picture_hangs(self):
         host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
         hang, grabbing = threading.Event(), threading.Event()
