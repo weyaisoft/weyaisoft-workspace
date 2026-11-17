@@ -229,13 +229,12 @@ MAKER = {"kind": "system", "id": "dev-store"}
 # Each world's default ports: its store's and (scripts/cas.py) its app's. The demo has its own, so it opens beside CAS's
 # world, which README Setup starts, with no options.
 WORLD_PORTS = {"cas": (3299, 5173), "blank": (3299, 5173), "demo": (3499, 5373)}
-# REQ-0009, the owner's ten apps: each one an agent built through the agent tool from the blank world, exported with
+# REQ-0009, the owner's six apps: each one an agent built through the agent tool from the blank world, exported with
 # --export into APPS_DIR<name>/, and opened with scripts/cas.py --world <name> in a store of its own on the ports given
 # here, so any of them runs beside CAS's world and the demo. A name becomes a world once its folder holds an export.
 APPS_DIR = "packages/apps/"
 APPS = {"tempo": (3700, 5700), "housemates": (3720, 5720), "shelf": (3740, 5740), "streaks": (3760, 5760),
-        "mise": (3780, 5780), "lifts": (3800, 5800), "desk": (3820, 5820), "voyage": (3840, 5840),
-        "recall": (3860, 5860), "billable": (3880, 5880)}
+        "mise": (3780, 5780), "lifts": (3800, 5800)}
 for _app, _ports in APPS.items():
     if (Path(__file__).resolve().parents[1] / APPS_DIR / _app).is_dir():
         WORLDS[_app], APP_ROOTS[_app], WORLD_PORTS[_app] = ((), None, f"{APPS_DIR}{_app}/"), "blank.app", _ports
