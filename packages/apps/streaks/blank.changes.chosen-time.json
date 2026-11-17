@@ -1,0 +1,79 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.chosen-time",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900525329
+ },
+ "text": {
+  "title_key": "blank.changes.chosen-time.title",
+  "intent": "The part of the day chosen.",
+  "description": "The part of the day chosen. Worked out with select from is-morning into when, morning into then, not-morning into else."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board.active",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899220416
+ },
+ "text": {
+  "title_key": "blank.progress-board.active.title",
+  "intent": "Habits kept over the last 30 days.",
+  "description": "Habits kept over the last 30 days. Worked out with record_get from sums into record."
+ },
+ "home": {
+  "capsule": "blank.progress-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "perfect": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "done",
+     "active",
+     "perfect"
+    ]
+   },
+   "field": "active"
+  }
+ }
+}

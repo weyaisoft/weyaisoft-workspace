@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-row.since-monday",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794897603757
+ },
+ "text": {
+  "title_key": "blank.week-row.since-monday.title",
+  "intent": "The time from that Monday to today.",
+  "description": "The time from that Monday to today. Worked out with time_between from known-monday-start into from, today-start into to."
+ },
+ "home": {
+  "capsule": "blank.week-row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_between"
+  }
+ },
+ "ports": [
+  {
+   "name": "from",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "to",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 1000000000000
+   }
+  }
+ ]
+}

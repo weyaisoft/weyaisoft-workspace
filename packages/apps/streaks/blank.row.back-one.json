@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.back-one",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896421242
+ },
+ "text": {
+  "title_key": "blank.row.back-one.title",
+  "intent": "One day back from today.",
+  "description": "One day back from today. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   },
+   "value": -1
+  }
+ }
+}

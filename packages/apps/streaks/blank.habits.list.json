@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habits.list",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899694209
+ },
+ "text": {
+  "title_key": "blank.habits.list.title",
+  "intent": "Every habit with when it started, its days done and its best streak.",
+  "description": "One row per habit: its name, when in the day, the day it started, the days it was done and its best streak. Pressing a row chooses that habit, to remove it below."
+ },
+ "home": {
+  "capsule": "blank.habits.body",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.weight": 2,
+  "behaviour.foldable": false,
+  "layout.child_gap": 0,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffffff",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      18,
+      26,
+      16,
+      26
+     ]
+    }
+   }
+  },
+  "appearance.show_title": false
+ }
+}

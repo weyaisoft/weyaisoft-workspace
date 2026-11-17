@@ -1,0 +1,101 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board.sums",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899207689
+ },
+ "text": {
+  "title_key": "blank.progress-board.sums.title",
+  "intent": "The last 30 days’ totals.",
+  "description": "The last 30 days’ totals. Worked out with reduce from points into items, start into initial."
+ },
+ "home": {
+  "capsule": "blank.progress-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "reduce",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "rate": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "percent"
+      },
+      "done": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "none"
+      },
+      "active": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "rate",
+      "done",
+      "active"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 30
+   },
+   "component": "blank.month-sums",
+   "revision": 1,
+   "result_type": {
+    "kind": "object",
+    "fields": {
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "perfect": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "done",
+     "active",
+     "perfect"
+    ]
+   }
+  }
+ }
+}

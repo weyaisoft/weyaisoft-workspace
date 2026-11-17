@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.best.best",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896354579
+ },
+ "text": {
+  "title_key": "blank.best.best.title",
+  "intent": "The longest run so far.",
+  "description": "The longest run so far. Worked out with record_get from accumulator into record."
+ },
+ "home": {
+  "capsule": "blank.best",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "prev": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "prev",
+     "run",
+     "best"
+    ]
+   },
+   "field": "best"
+  }
+ }
+}

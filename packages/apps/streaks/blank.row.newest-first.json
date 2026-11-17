@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.newest-first",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896430528
+ },
+ "text": {
+  "title_key": "blank.row.newest-first.title",
+  "intent": "The days done, newest first.",
+  "description": "The days done, newest first. Worked out with sort from days into items."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "sort",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "date"
+    },
+    "min_items": 0,
+    "max_items": 400
+   },
+   "order": "desc"
+  }
+ }
+}

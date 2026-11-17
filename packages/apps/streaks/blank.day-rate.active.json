@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-rate.active",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898971051
+ },
+ "text": {
+  "title_key": "blank.day-rate.active.title",
+  "intent": "Habits kept that day.",
+  "description": "Habits kept that day. Worked out with record_get from tally into record."
+ },
+ "home": {
+  "capsule": "blank.day-rate",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "done",
+     "active"
+    ]
+   },
+   "field": "active"
+  }
+ }
+}

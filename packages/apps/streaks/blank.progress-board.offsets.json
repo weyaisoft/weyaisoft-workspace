@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board.offsets",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899180672
+ },
+ "text": {
+  "title_key": "blank.progress-board.offsets.title",
+  "intent": "The last 30 days, as days back from today, oldest first.",
+  "description": "The last 30 days, as days back from today, oldest first. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.progress-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "int",
+     "min": -400,
+     "max": 400,
+     "unit": "count"
+    },
+    "min_items": 0,
+    "max_items": 30
+   },
+   "value": [
+    -29,
+    -28,
+    -27,
+    -26,
+    -25,
+    -24,
+    -23,
+    -22,
+    -21,
+    -20,
+    -19,
+    -18,
+    -17,
+    -16,
+    -15,
+    -14,
+    -13,
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0
+   ]
+  }
+ }
+}

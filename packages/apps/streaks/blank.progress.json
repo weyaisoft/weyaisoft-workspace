@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896259748
+ },
+ "text": {
+  "title_key": "blank.progress.title",
+  "intent": "How often habits get done over the last 30 days, and the streaks.",
+  "description": "How often habits get done over the last 30 days, and the streaks. One of the four pages; its tab in the left bar shows it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 3,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

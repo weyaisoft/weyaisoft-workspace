@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.streak",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896448520
+ },
+ "text": {
+  "title_key": "blank.row.streak.title",
+  "intent": "The current streak: days in a row up to today or yesterday.",
+  "description": "The current streak: days in a row up to today or yesterday. Worked out with record_get from counted-back into record."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   },
+   "field": "run"
+  }
+ }
+}

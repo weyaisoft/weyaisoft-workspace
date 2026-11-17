@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-board.done",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898513165
+ },
+ "text": {
+  "title_key": "blank.week-board.done.title",
+  "intent": "Ticks so far this week, over every habit.",
+  "description": "Ticks so far this week, over every habit. Worked out with list from done-each into items."
+ },
+ "home": {
+  "capsule": "blank.week-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "sum",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "int",
+     "min": 0,
+     "max": 1024,
+     "unit": "count"
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ }
+}

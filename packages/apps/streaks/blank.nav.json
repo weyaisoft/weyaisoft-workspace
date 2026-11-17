@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896246567
+ },
+ "text": {
+  "title_key": "blank.nav.title",
+  "intent": "The left bar: the app’s name and one tab per page.",
+  "description": "A deep grape bar down the left edge with the app’s name and the four tabs that switch between Today, This week, Progress and Habits."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "layout.edge": "left",
+  "layout.thickness": 232,
+  "behaviour.foldable": false,
+  "layout.child_gap": 6,
+  "design.parts": {
+   "bar": {
+    "base": {
+     "background": "#1d1442",
+     "radius": 26,
+     "padding": [
+      30,
+      18,
+      30,
+      18
+     ]
+    }
+   },
+   "bar_name": {
+    "base": {
+     "font_size": 28,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": "#ffd43b",
+     "padding": [
+      0,
+      18,
+      26,
+      18
+     ]
+    }
+   }
+  }
+ }
+}

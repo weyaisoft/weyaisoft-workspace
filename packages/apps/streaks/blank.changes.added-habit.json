@@ -1,0 +1,85 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.added-habit",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901641116
+ },
+ "text": {
+  "title_key": "blank.changes.added-habit.title",
+  "intent": "The habit to add: the next number, the name sent, the time chosen, started today.",
+  "description": "The habit to add: the next number, the name sent, the time chosen, started today. Worked out with record_make from new-number into id, blank.changes.on-blank-habits-name#value into name, today.date into started, no-days into days, reading blank.new-habit-time."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "when",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.new-habit-time"
+   }
+  }
+ ]
+}

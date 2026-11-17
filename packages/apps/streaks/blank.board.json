@@ -1,0 +1,587 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896531508
+ },
+ "text": {
+  "title_key": "blank.board.title",
+  "intent": "Every habit’s figures and today’s summary, for the Today and Habits pages.",
+  "description": "Works out each habit’s figures from the Habits variable (done today, current and best streak, days done), how many are done today, the longest streak going and how many streaks still wait on today, again whenever a habit is ticked or the day changes. Its step budget of 150,000 covers 12 habits of 400 days each, which take 125,221."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.total",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.done",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.waiting",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.left",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.left",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.by-streak",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.first-place",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.leader",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.by-streak",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.leader",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.nobody",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.leading",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.leader",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.leading",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.leading",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.leader-name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.leading",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.leader-streak",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.words-args",
+    "port": "left"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.waiting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.words-args",
+    "port": "waiting"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.left-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.all-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.waiting-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.safe-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.all-done",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.all-done",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.waiting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.nothing-waiting",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.nothing-waiting",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.left-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.done-message",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.all-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.done-message",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.all-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.done-message",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.waiting-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.waiting-message",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.safe-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.waiting-message",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.nothing-waiting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.waiting-message",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.done-message",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "done_message"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.waiting-message",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "waiting_message"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.rows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "rows"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "total"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "left"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.waiting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "waiting"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.leader-name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "leader"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.leader-streak",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "leader_days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.board.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.board.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.board",
+    "port": "today"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "done_message",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "waiting_message",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "rows",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  },
+  {
+   "name": "total",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "done",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "left",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "waiting",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "leader",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "leader_days",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "today",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "values": {
+  "logic.step_budget": 150000
+ }
+}

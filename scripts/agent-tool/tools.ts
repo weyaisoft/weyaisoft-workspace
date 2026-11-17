@@ -317,10 +317,18 @@ async function setSetting(store: Store, options: Options, a: Json) {
 }
 
 // The settings by which a link (a text capsule drawn as a curve on the map) names the two capsules it joins.
-const LINK_ENDS = ['structure.link_from', 'structure.link_to']
+export const LINK_ENDS = ['structure.link_from', 'structure.link_to']
 async function remove(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const c = capsule(world, a.capsule)
+  // A script's step or rule, or a program's rule, is joined to the rest by its holder's wires and running order, which a
+  // delete of the capsule alone leaves naming it (refused, R_DELETE_USED): remove_logic takes it with those lines and the
+  // constants it owns, and passes the running order on.
+  const holder = world.capsules.get(c.home?.capsule)
+  if (['step', 'rule'].includes(c.type?.id) && (holder?.logic?.op?.name === 'script' || holder?.type?.id === 'program')) {
+    const { removed, ...done } = await OPERATIONS.remove_logic(store, options, { capsule: c.id }) as Json
+    return { ...done, deleted: removed }
+  }
   // The capsule and everything homed inside it, deepest first, since nothing may be left in a host that is gone.
   const walk = (id: string, into: Json[]) => {
     for (const child of world.capsules.values()) if (child.home?.capsule === id) walk(child.id, into)

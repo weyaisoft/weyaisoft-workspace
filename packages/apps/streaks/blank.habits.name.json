@@ -1,0 +1,86 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habits.name",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899802139
+ },
+ "text": {
+  "title_key": "blank.habits.name.title",
+  "intent": "The new habit’s name, kept when Enter is pressed.",
+  "description": "Type the new habit’s name and press Enter; Add habit then adds it. It empties once the habit is added."
+ },
+ "home": {
+  "capsule": "blank.habits.add",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#1d1442"
+    }
+   },
+   "value": {
+    "base": {
+     "background": "#ffffff",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 12,
+     "padding": [
+      9,
+      12,
+      9,
+      12
+     ],
+     "font_size": 15,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.new-habit-name"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "text",
+   "submit_key": "blank.habits.name.submit"
+  }
+ }
+}

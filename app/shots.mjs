@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll', 'dblclick']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -68,6 +68,8 @@ export async function options(argv, cwd = process.cwd()) {
         throw Error(`${visit.name}: button goes on a click step and is left, right or middle: ${JSON.stringify(step)}`)
       if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
       if (kind[0] === 'resize') step.resize = size(step.resize)
+      if (kind[0] === 'dblclick' && step.at !== undefined && !(Array.isArray(step.at) && step.at.length === 2 && step.at.every(Number.isFinite)))
+        throw Error(`${visit.name}: a dblclick step's at is the pixels across and down from the first match's top left: [700, 300]`)
       if (kind[0] === 'drag' && !(Array.isArray(step.by) && step.by.length === 2 && step.by.every(Number.isFinite)))
         throw Error(`${visit.name}: a drag step needs by, the pixels to move across and down: [0, 40]`)
     }
@@ -91,6 +93,8 @@ async function step(page, entry, out, timeout) {
   else if ('fill' in entry) await page.fill(entry.fill, entry.text)
   else if ('select' in entry) await page.selectOption(entry.select, entry.value)
   else if ('hover' in entry) await page.hover(entry.hover)
+  // A double-click on the first match, at its middle or at `at` pixels from its top left (the Map canvas's empty space).
+  else if ('dblclick' in entry) await page.locator(entry.dblclick).first().dblclick(entry.at ? { position: { x: entry.at[0], y: entry.at[1] } } : undefined)
   // Scrolls the window so the top of the first match is at the top of the window (or as near as the page allows).
   else if ('scroll' in entry) await page.locator(entry.scroll).first().evaluate(element => element.scrollIntoView({ block: 'start' }))
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
