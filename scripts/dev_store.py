@@ -221,7 +221,7 @@ APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # its own named AGENT + name (agent_addition), so its agent gets the new tool and keeps its own changes to the others; a
 # world that took the package in with the addition already in it has it. Either way the store then holds the addition's
 # text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
-AGENT_ADDITIONS = {"order": "agent.claude.tools.order"}
+AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input"}
 # Who the store logs dev-store's own change sets (refresh, themes, catalogue steps, seeds) as made by: the system, not an
 # agent, since a person may undo any agent's change set from History (BRN-0147) and nobody may undo the system's, so
 # Undo can't take the platform's frame or a world's seed out (issue 862).
