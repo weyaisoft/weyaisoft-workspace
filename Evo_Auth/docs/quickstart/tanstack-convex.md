@@ -35,7 +35,7 @@ pnpm add convex@1.49.0 @evo-auth/core@0.1.0 @evo-auth/react@0.1.0 @evo-auth/conv
 npx convex dev --once
 ```
 
-Convex asks whether to log in. Choose the option to develop locally without an account. It then makes a deployment on your machine, writes `VITE_CONVEX_URL` and `VITE_CONVEX_SITE_URL` into `.env.local`, and exits. `init` needs this deployment, because it sets the auth variables on it.
+Convex asks `Would you like to login to your account?`: choose `Start without an account (run Convex locally)`, then answer `Continue?` with Enter (yes). It then makes a deployment on your machine, writes `VITE_CONVEX_URL` and `VITE_CONVEX_SITE_URL` into `.env.local`, and exits. `init` needs this deployment, because it sets the auth variables on it.
 
 ### 4. Run init
 
