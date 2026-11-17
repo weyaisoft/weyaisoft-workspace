@@ -58,7 +58,8 @@ class RenderTests(unittest.TestCase):
         self.addCleanup(self.services.close)
         hud = Behaviours(self.store, perms, framework_registry(System(), self.services))
         self.capture = FakeCapture()
-        self.renders = Renders(self.store, hud, capture=self.capture)
+        self.text = [110]  # Windows' text size the renders read (110% as on the owner's PC).
+        self.renders = Renders(self.store, hud, capture=self.capture, text_scale=lambda: self.text[0])
         self.server = ToolServer(self.store, Tools(self.store, perms, hud, renders=self.renders), port=0).start()
         self.addCleanup(self.server.close)
         self.alpha = tokens.issue(self.store, "alpha", "agent")
@@ -83,7 +84,8 @@ class RenderTests(unittest.TestCase):
         normal, edit, hover = job["sheet"]["tiles"][:3]
         self.assertEqual([t["caption"]["state"] for t in (normal, edit, hover)], ["normal", "edit", "hover"])
         first = sorted(every, key=lambda t: t["label"].lower())[0]
-        live = drawing.model(self.store, "hud.control", normal["frames"][0]["model"]["view"], first["id"])
+        live = drawing.model(self.store, "hud.control", {**normal["frames"][0]["model"]["view"], "text_scale": 110},
+                             first["id"])
         self.assertEqual(normal["frames"][0]["model"], live)  # The live window's model, not a lookalike.
         self.assertTrue(edit["frames"][0]["model"]["view"]["edit"])
         buttons = self.store.children("hud.control")
@@ -99,6 +101,17 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(model["root"], "hud.notifications")
         self.assertEqual(model["nodes"]["hud.notifications"]["children"], ["hud.notifications.voice"])
         self.assertEqual(model["view"]["states"], {"hud.notifications.voice": "on"})
+
+    def test_a_render_draws_text_at_windows_text_size_as_the_live_docks_do(self):
+        """PR 292 review: the live docks' text follows Windows' text size (110% on the owner's PC) and renders drew it at
+        100%, so a render no longer showed what he sees. A render reads Windows' text size as the host does, for a
+        dock, an element, the scene and an icon tile."""
+        def sizes():
+            job, _ = self.renders.plan({"nodes": ["hud.control", "hud.notifications.voice", "icon.bell"], "scene": True})
+            return {f["model"]["vars"]["--m-text"] for t in job["sheet"]["tiles"] for f in t["frames"]}
+        self.assertEqual(sizes(), {"17.6px"})  # 16 px at 110%.
+        self.text[0] = 125
+        self.assertEqual(sizes(), {"20px"})
 
     def test_render_save_label_comment_and_compare_for_the_calling_agent(self):
         status, made = self.tool("render", {"nodes": ["hud.control"], "states": ["normal", "menu"],

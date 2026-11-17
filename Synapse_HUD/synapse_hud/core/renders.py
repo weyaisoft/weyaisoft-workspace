@@ -53,11 +53,17 @@ def _data_url(png):
 
 
 class Renders:
-    def __init__(self, store, behaviours=None, capture=None, clock=time.time):
+    def __init__(self, store, behaviours=None, capture=None, clock=time.time, text_scale=None):
         self.store, self.behaviours, self.clock = store, behaviours, clock
         if capture is None:
             from .capture import capture
         self.capture = capture
+        if text_scale is None:
+            from ..host import win32
+            text_scale = win32.text_scale
+        # Windows' text size now (a percentage), read at each render: the live docks' text follows it (the host's
+        # watch_display), so a render draws its text at it too, or it would not be what the owner sees.
+        self.text_scale = text_scale
         self.tree = Tree(store)
         self.made = {}  # Render id -> what render_save writes, until it is saved.
         self.kept = {}  # Caller -> [(render id or None, [image files])], oldest first, until saved or dropped.
@@ -174,11 +180,12 @@ class Renders:
         monitor = {**o["monitor"], **(args.get("monitor") or {})}
         tiles, nodes = [], []
         items = self._items(args)
+        extra = {**(args.get("view") or {}), "text_scale": self.text_scale()}
         for theme_id in themes:
             theme = self.store.get(theme_id)
             for item in items:
                 for state in states:
-                    tiles.append(self._tile(item, state, theme, args.get("view") or {}, layers, monitor, o))
+                    tiles.append(self._tile(item, state, theme, extra, layers, monitor, o))
             nodes += [i["subject"] for i in items if i["subject"] not in nodes]
         if not tiles:
             raise RenderError("there is nothing to draw: name docks, elements, a store or its icons, or the scene")
@@ -287,7 +294,7 @@ class Renders:
     def _icon_model(self, asset_id, state, theme, extra, o):
         """An icon drawn as the HUD draws it: on a key in the empty dock (style.render options.icon_dock)."""
         dock = o["icon_dock"]
-        model = drawing.model(self.store, dock, {"still": True}, theme["id"])
+        model = drawing.model(self.store, dock, {"still": True, "text_scale": extra.get("text_scale")}, theme["id"])
         node = self._get(asset_id)
         settings = model["nodes"][dock]["settings"]
         model["nodes"][asset_id] = {"id": asset_id, "kind": "button", "label": node["label"],

@@ -80,7 +80,8 @@ def base(store, root_id, view=None, theme=None):
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
     speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
     registry.speakers = lambda: speakers
-    # Windows' text size (win32.text_scale, a percentage): the host's look at it now; 100 where none is given (renders).
+    # Windows' text size (win32.text_scale, a percentage): the host's and the render tool's look at it now; 100
+    # where none is given.
     text_scale = view.pop("text_scale", None) or 100
     look = registry.look()
     styles = _styles(store, look, text_scale)
