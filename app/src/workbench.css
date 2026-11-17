@@ -14,6 +14,9 @@
 [data-renderer="app"]:has(> .frame:not(.frame-undocked)) { padding: 0; }
 [data-renderer="app"] > .frame { min-height: 100dvh; margin-top: 0; }
 .edge-left > .bar-slot, .edge-right > .bar-slot { position: sticky; z-index: 30; top: 0; align-self: start; height: 100dvh; }
+/* A sticky edge (style.css) is a stacking context of its own, so the side bars' menus and panels stay over the page
+   only when the edge itself is raised. */
+.edge-left, .edge-right { z-index: 30; }
 .frame-main { padding: calc(var(--theme-pad) * 2.25) calc(var(--theme-pad) * 3.25) calc(var(--theme-pad) * 3.25); gap: calc(var(--theme-pad) * 1.67); }
 
 /* A page lies on the app's surface; its title is the screen's heading and its lead line says what it is for. */

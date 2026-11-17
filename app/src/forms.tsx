@@ -94,6 +94,8 @@ const glyphs: Record<string, ReactNode> = {
   move: <path d="M8 1.5v13M1.5 8h13M6 3.5 8 1.5l2 2M6 12.5l2 2 2-2M3.5 6 1.5 8l2 2M12.5 6l2 2-2 2" />,
   clock: <><circle cx="8" cy="8" r="6.5" /><path d="M8 4.5V8l2.5 1.5" /></>,
   leaf: <path d="M3 13c0-6 4-10 10.5-10.5C13 9 9 13 3 13zM3 13l6-6" />,
+  // Fernhouse's Today tab (packages/demo).
+  sun: <><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></>,
 }
 export const iconNames = Object.keys(glyphs)
 // The glyph for a name in the set, or the capsule glyph for any other: for a launcher's tile, where one app's bad icon
