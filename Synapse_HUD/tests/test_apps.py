@@ -317,6 +317,19 @@ class DockMenuTests(unittest.TestCase):
         self.assertEqual(self.run_entry("remove")["state"], "done")
         self.assertEqual([n["id"] for n in self.store.nodes() if n["id"].startswith("hud.programs")], [])
 
+    def test_fill_adds_nothing_to_a_dock_locked_while_it_read_the_most_used_apps(self):
+        """PR 296 review A: Fill checked the lock only before reading Windows' record, so a dock the owner locked while
+        "Loading your most used apps…" showed was still added to. Synapse_Overlay's _add looks again and says so."""
+        ranked = self.windows.most_used
+
+        def locked_meanwhile(limit):
+            self.lock(True)  # the owner's padlock, while the record is read.
+            return ranked(limit)
+        self.windows.most_used = locked_meanwhile
+        run = self.run_entry("fill")
+        self.assertEqual((run["state"], run.get("error")), ("failed", apps.LOCKED_MEANWHILE), run)
+        self.assertEqual(self.buttons(), ["T3 Code"])
+
 
 class RestartTests(unittest.TestCase):
     def test_restart_closes_waits_then_starts_again_and_not_one_that_stays(self):
