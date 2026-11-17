@@ -1,0 +1,228 @@
+{
+  "id": "speech_rules.en-gb",
+  "parent_id": "store.speech_rules",
+  "kind": "speech_rules",
+  "label": "UK English",
+  "description": "How the voice says numbers, sums, dates, times and symbols the UK way, and what it never reads out (code, links, paths, tables, ids and emoji).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "dates": {
+      "order": "dmy",
+      "say": "the {day} of {month} {year}"
+    },
+    "numbers": {
+      "point": "point",
+      "minus": "minus",
+      "percent": "per cent",
+      "times": "times",
+      "to": "to",
+      "years": [
+        1100,
+        2099
+      ]
+    },
+    "money": {
+      "£": {
+        "one": "pound",
+        "many": "pounds",
+        "minor_one": "penny",
+        "minor_many": "pence"
+      },
+      "$": {
+        "one": "dollar",
+        "many": "dollars",
+        "minor_one": "cent",
+        "minor_many": "cents"
+      },
+      "€": {
+        "one": "euro",
+        "many": "euros",
+        "minor_one": "cent",
+        "minor_many": "cents"
+      }
+    },
+    "scales": {
+      "k": "thousand",
+      "m": "million",
+      "bn": "billion"
+    },
+    "units": {
+      "ms": [
+        "millisecond",
+        "milliseconds"
+      ],
+      "s": [
+        "second",
+        "seconds"
+      ],
+      "min": [
+        "minute",
+        "minutes"
+      ],
+      "KB": [
+        "kilobyte",
+        "kilobytes"
+      ],
+      "MB": [
+        "megabyte",
+        "megabytes"
+      ],
+      "GB": [
+        "gigabyte",
+        "gigabytes"
+      ],
+      "TB": [
+        "terabyte",
+        "terabytes"
+      ],
+      "km": [
+        "kilometre",
+        "kilometres"
+      ],
+      "kg": [
+        "kilogram",
+        "kilograms"
+      ],
+      "°C": [
+        "degree Celsius",
+        "degrees Celsius"
+      ],
+      "Hz": [
+        "hertz",
+        "hertz"
+      ],
+      "kHz": [
+        "kilohertz",
+        "kilohertz"
+      ]
+    },
+    "abbreviations": {
+      "e.g.": "for example",
+      "eg.": "for example",
+      "i.e.": "that is",
+      "ie.": "that is",
+      "etc.": "et cetera",
+      "vs": "versus",
+      "vs.": "versus",
+      "approx.": "approximately",
+      "Mr": "Mister",
+      "Mr.": "Mister",
+      "Mrs": "Missus",
+      "Mrs.": "Missus",
+      "Dr": "Doctor",
+      "Dr.": "Doctor",
+      "PC": "P C",
+      "PCs": "P Cs",
+      "UK": "U K",
+      "TV": "T V",
+      "TVs": "T Vs",
+      "OK": "okay",
+      "ok": "okay",
+      "w/": "with",
+      "w/o": "without",
+      "FYI": "for your information"
+    },
+    "symbols": {
+      "&": "and",
+      "+": "plus",
+      "=": "equals",
+      "@": "at",
+      "~": "about",
+      "→": "to",
+      "->": "to",
+      "×": "times",
+      "%": "per cent",
+      "#": "number",
+      "/": "or",
+      "-": "",
+      "–": "",
+      "—": ""
+    },
+    "skip": {
+      "code": [
+        {
+          "pattern": "```[\\s\\S]*?(?:```|$)",
+          "say": "There's code on screen."
+        },
+        {
+          "pattern": "`[^`\\n]+`"
+        }
+      ],
+      "links": [
+        {
+          "pattern": "\\]\\([^)\\s]+\\)"
+        },
+        {
+          "pattern": "\\b(?:https?|ftp)://\\S+"
+        },
+        {
+          "pattern": "\\bwww\\.[^\\s]+"
+        }
+      ],
+      "paths": [
+        {
+          "pattern": "\\b[A-Za-z]:\\\\\\S*"
+        },
+        {
+          "pattern": "(?<![\\w/])~?/(?:[\\w.-]+/)+[\\w.-]*"
+        },
+        {
+          "pattern": "\\b(?:[\\w.-]+/)+[\\w.-]+\\.[A-Za-z0-9]{1,5}\\b"
+        },
+        {
+          "pattern": "\\b[\\w-]+\\.(?:py|js|ts|json|md|html|css|txt|yaml|yml|toml|ini|log|exe|dll|wav|onnx|bin|ps1|sh|bat|cfg)\\b"
+        }
+      ],
+      "tables": [
+        {
+          "pattern": "(?m)^[ \\t]*\\|.*\\|[ \\t]*(?:\\n[ \\t]*\\|.*\\|[ \\t]*)*$",
+          "say": "There's a table on screen."
+        }
+      ],
+      "ids": [
+        {
+          "pattern": "\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b"
+        },
+        {
+          "pattern": "\\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])[0-9a-f]{7,64}\\b"
+        },
+        {
+          "pattern": "\\b[A-Z]{2,6}-\\d{2,6}\\b"
+        },
+        {
+          "pattern": "\\bv?\\d+\\.\\d+\\.\\d+[\\w.+-]*"
+        },
+        {
+          "pattern": "\\bv\\d+(?:\\.\\d+)+\\b"
+        }
+      ],
+      "emoji": [
+        {
+          "pattern": "[\\U0001F000-\\U0001FAFF\\u2600-\\u27BF\\uFE0F\\u200D]+"
+        }
+      ]
+    },
+    "edges": {
+      "strip": "*_[]`\"“”‘’<>",
+      "line_marks": "^(?:#{1,6}|[-*+•]|\\d{1,3}[.)]|>)$"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "hud.voice.stop",
+  "parent_id": "hud.voice",
+  "kind": "button",
+  "label": "Stop",
+  "description": "Stops all speech at once: here and on every screen, and everything waiting.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Stop",
+    "icon": "icon.stop",
+    "tooltip": "Stop speaking, here and everywhere",
+    "behaviour": "hud.voice.stop.press",
+    "does": "Stops all speech at once."
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -7,7 +7,8 @@
 // request touched when it came straight from a known address through handler(request, { remoteAddress }), so the
 // same rows mean the same address. The per-address limit is raised so that every probe is counted.
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { devConsoleSender } from "@evo-auth/core";
 import { createSqliteStorage, createServer, type AuthServer } from "../../src/index.js";
 import { jobRows } from "../jobs/support.js";
 import { freshPath, secondConnection } from "../storage/support.js";
@@ -208,6 +209,55 @@ describe("close()", () => {
     await first.server.listen();
     const second = serverOver(setup, { trustedProxies: ["127.0.0.1"] }, first.path);
     await expect(second.server.listen()).rejects.toThrow(/runner_lease/);
+  });
+});
+
+// TST-0254 T3 (review 21, "devConsoleSender's local rule, by host" W4): the server tells core the auth side is local
+// once listen() has bound a loopback address, so devConsoleSender prints a password sign-up's code; a server given only
+// start(), its handler mounted by the app, never says so, and the same sign-up's send is refused.
+describe("devConsoleSender on the server", () => {
+  const DEV_ORIGIN = "http://localhost:3000";
+  const SIGN_UP = JSON.stringify({ email: "ada@example.com", password: "a long enough passphrase" });
+
+  async function devServer(): Promise<{ server: AuthServer; printed: string[]; events: string[] }> {
+    const printed: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => void printed.push(args.join(" ")));
+    const events: string[] = [];
+    const setup = await makeSetup({
+      config: {
+        publicUrl: `${DEV_ORIGIN}/auth`,
+        cookies: { devMode: true },
+        email: { sender: devConsoleSender() },
+        emailAuth: { password: true, signUp: true, code: false, link: false },
+        password: { breachCheck: false },
+      },
+      env: { EVO_AUTH_PASSWORD_PEPPER: Buffer.alloc(32, 0x5a).toString("base64url") },
+    });
+    const { server } = serverOver(setup, { listen: { host: "127.0.0.1", port: 0 }, logger: (event) => void events.push(event) });
+    return { server, printed, events };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("prints a password sign-up's code once listen() has bound 127.0.0.1", async () => {
+    const { server, printed, events } = await devServer();
+    const { port } = await server.listen();
+    const answer = await send(port, "/auth/email/sign-up", { method: "POST", headers: { origin: DEV_ORIGIN, "content-type": "application/json" }, body: SIGN_UP });
+    expect(answer.status).toBe(200);
+    await vi.waitFor(() => expect(printed.join("\n")).toMatch(/code: [0-9]{6}/));
+    expect(printed.join("\n")).toContain("ada@example.com");
+    expect(events).not.toContain("email.send_failed");
+  });
+
+  it("refuses the send of a server given only start(), its handler called directly", async () => {
+    const { server, printed, events } = await devServer();
+    const request = new Request(`${DEV_ORIGIN}/auth/email/sign-up`, { method: "POST", headers: { origin: DEV_ORIGIN, "content-type": "application/json" }, body: SIGN_UP });
+    expect((await server.handler(request, { remoteAddress: "127.0.0.1" })).status).toBe(200);
+    await server.start();
+    await vi.waitFor(() => expect(events).toContain("email.send_failed"));
+    expect(printed).toEqual([]);
   });
 });
 

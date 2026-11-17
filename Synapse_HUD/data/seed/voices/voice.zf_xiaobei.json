@@ -1,0 +1,21 @@
+{
+  "id": "voice.zf_xiaobei",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Xiaobei (Mandarin, female, D)",
+  "description": "Kokoro's Xiaobei: Mandarin, female, grade D.",
+  "order": 33,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zf_xiaobei",
+    "name": "Xiaobei",
+    "gender": "female",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

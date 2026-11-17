@@ -197,7 +197,20 @@ class WorkerTests(Base):
         doc = self.state()
         self.assertEqual([(d["controller"], d["state"], d["text"], d["colour"]) for d in doc["devices"]],
                          [("synapse", "running", "On", plan.hex_colour(self.accent()))] * 2)
-        self.assertEqual(L.state_errors(doc), [])
+        self.assertEqual(L.state_errors(doc, L.devices_most(self.store)), [])
+
+    def test_the_state_file_takes_its_devices_limit_from_the_lighting_devices_setting(self):
+        """Issue 200: state.schema.json holds no devices limit; the setting's maxItems decides what the file may hold."""
+        L.set_values(self.store, {"lighting_follow": True})
+        self.step(3)
+        doc = self.state()
+        self.assertNotIn("maxItems", json.loads(L.STATE_SCHEMA.read_text(encoding="utf-8"))["properties"]["devices"])
+        self.store.kinds.by_name[L.KIND]["fields"]["declares_settings"]["lighting_devices"]["maxItems"] = 14
+        most = L.devices_most(self.store)
+        self.assertEqual(most, 14)
+        self.assertEqual(L.state_errors({**doc, "devices": doc["devices"][:1] * 13}, most), [])
+        self.assertEqual(L.state_errors({**doc, "devices": doc["devices"][:1] * 14}, most), [])
+        self.assertTrue(L.state_errors({**doc, "devices": doc["devices"][:1] * 15}, most))
 
     def test_brightness_scales_and_off_paints_black(self):
         L.set_values(self.store, {"lighting_follow": True})
@@ -394,7 +407,8 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(drivers.DriverError) as e:
             drivers.OpenRgb(str(exe), ["Debug Controllers"], tmp / "cfg", SHIPPED["lighting_openrgb_port"],
                             SHIPPED["lighting_argb_leds"], SHIPPED["lighting_zones"]["openrgb"],
-                            SHIPPED["lighting_zones"]["other"], {}).open()
+                            SHIPPED["lighting_zones"]["other"], {},
+                            lambda: SHIPPED["lighting_timing"]).open()
         self.assertIn("not OpenRGB 1.1", str(e.exception))
         path = drivers.write_config(tmp / "cfg", ["Debug Controllers"], known)
         on = [k for k, v in json.loads(path.read_text())["Detectors"]["detectors"].items() if v]

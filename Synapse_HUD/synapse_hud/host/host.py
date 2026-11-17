@@ -14,6 +14,15 @@ window of its own. The dock's page says which key's tooltip shows and where the 
 tooltip window draws it from that dock's model where the dock would have placed it. Showing or hiding a tooltip never
 moves, grows or redraws a dock's window (docs/evidence/click-under-tooltip).
 
+Menus. A dock's open menu is drawn in one window of its own (MENU_DOCK, menu.html), made once, never focused,
+capture-excluded, topmost and put away while no menu shows, as Synapse_Overlay's right-click menu is (its Popup). The
+dock's page keeps the menu's state and says which menu is open and where its element and dock are in its frame; the
+menu window draws it from that dock's model where the dock would have placed it. Opening or shutting a menu never
+moves, grows or redraws the dock's window: a menu that opened above its dock moved the window's origin in two steps,
+and a click pressed between them did nothing (docs/evidence/menu-window). The menu window takes clicks: an entry acts
+as the owner only on his real press and release in that window, where its page got the click (by_owner, as on a dock);
+what only changes the menu (a picker, a warning, a confirm line, shutting it) goes back to the dock's page.
+
 Focus. A window can take focus only while the pointer is over one of its text fields (WS_EX_NOACTIVATE comes off on
 hover and back on leaving); a field counts as focused only while its window is the foreground, because WebView2 moves
 page focus into a field when any part of a non-activating window is clicked: a page focus without the foreground is
@@ -109,12 +118,14 @@ from synapse_hud.core.services_run import fill
 from synapse_hud.core.settings import Registry, SettingsError
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
-from synapse_hud.pages import HUD_PAGE, TIP_PAGE
+from synapse_hud.pages import HUD_PAGE, MENU_PAGE, TIP_PAGE
 
 from . import place, win32
 
 ASK_DOCK = "hud.ask"
 TIP_DOCK = "hud.tip"  # The tooltip window's name (its title): no dock record, the host's own window.
+MENU_DOCK = "hud.menu"  # The menu window's name (its title): no dock record, the host's own window.
+MENU_STATES = ("pick", "confirm", "armed")  # What the menu window may ask the dock's page to show on its menu.
 ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
 APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
@@ -141,6 +152,9 @@ class Dirty(threading.Event):
         super().__init__()
         self._guard = threading.Lock()
         self._only = set()  # The docks to draw again; None: every dock.
+        self.idle = threading.Event()  # Set while no drawing is asked for, being made or still to be drawn by a page.
+        self.idle.set()
+        self._making = False  # The loop took a drawing and has not handed it out yet.
 
     def set(self, docks=None):
         with self._guard:
@@ -149,6 +163,22 @@ class Dirty(threading.Event):
             elif self._only is not None:
                 self._only |= set(docks)
             super().set()  # Inside the lock: a take() between storing the docks and raising the flag would drop them.
+            self.idle.clear()
+
+    def handed(self, pages_done):
+        """The loop has handed out the drawing it took: idle, unless another was asked for since or a page has not
+        drawn what it was handed yet (pages_done false: drawn() then says so)."""
+        with self._guard:
+            self._making = False
+            if pages_done and not super().is_set():
+                self.idle.set()
+
+    def drawn(self, pages_done):
+        """A page drew what it was handed: idle once every page has (pages_done), unless a drawing is asked for or
+        being made."""
+        with self._guard:
+            if pages_done and not self._making and not super().is_set():
+                self.idle.set()
 
     def clear(self):
         with self._guard:
@@ -159,6 +189,7 @@ class Dirty(threading.Event):
         """(whether it was set, the docks to draw again: None for every dock) since the last take; cleared."""
         with self._guard:
             was, only, self._only = self.is_set(), self._only, set()
+            self._making = was
             super().clear()
         return was, only
 
@@ -257,8 +288,8 @@ class Api:
 
 
 class Window:
-    def __init__(self, host, node_id, ask=False, tip=False):
-        self.host, self.node_id, self.ask, self.tip = host, node_id, ask, tip
+    def __init__(self, host, node_id, ask=False, tip=False, menu=False):
+        self.host, self.node_id, self.ask, self.tip, self.menu = host, node_id, ask, tip, menu
         self.title = f"Synapse HUD {node_id}"
         self.pw, self.hwnd = None, 0
         self.ready = threading.Event()
@@ -270,6 +301,8 @@ class Window:
         self.paged = None  # What the page holds: (seq, parts()) as last sent; None until it has a model.
         self.cause = None  # (cause, seq): the first model handed after the host's last cause (a press), until drawn.
         self.cause_done = None  # The last cause whose drawing was logged for this dock.
+        self.laid = {}  # Edit mode's bar shown or not -> (mark, layout key, drawn): the last layout placed (Host._lay).
+        self.laid_seq = None  # The seq of the last drawing kept in laid.
         self.model = None  # The model last handed to the page.
         self.changed = None  # What that model changed from the one before (note_drawn).
         self.draws, self.redraw_logged = [], -REDRAW_LOG_S  # The page's recent draws (monotonic s, seq) and last log.
@@ -336,7 +369,7 @@ class Window:
         now = parts(model)
         with self.lock:
             paged, self.paged = self.paged, (seq, now)
-        if paged is None or self.tip:  # The tooltip window holds one key's tooltip: sent whole, it is small.
+        if paged is None or self.tip or self.menu:  # The tooltip and menu windows hold one each: sent whole.
             return json.dumps({"full": model}, ensure_ascii=False, separators=(",", ":"))
         base, was = paged
         put = ",".join(f"[{json.dumps(list(k), ensure_ascii=False)},{t}]" for k, t in now.items() if was.get(k) != t)
@@ -399,7 +432,7 @@ class Window:
         work = place.work({}, win32.monitors())
         self.host.by_title[self.title] = self  # Before: once the loop runs, the window is made (and prepared) inside.
         self.pw = webview.create_window(
-            self.title, url=str(TIP_PAGE if self.tip else HUD_PAGE), js_api=Api(self), width=work[2], height=work[3], x=OFFSCREEN,
+            self.title, url=str(TIP_PAGE if self.tip else MENU_PAGE if self.menu else HUD_PAGE), js_api=Api(self), width=work[2], height=work[3], x=OFFSCREEN,
             y=OFFSCREEN, resizable=False, min_size=(1, 1), frameless=True, easy_drag=False, shadow=False, focus=False,
             on_top=False, transparent=True, background_color="#000000", text_select=False, zoomable=False,
             draggable=False)
@@ -538,7 +571,7 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None):
+                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None, voice=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
@@ -561,7 +594,7 @@ class Host:
         self.cause = None  # (n, when, what): the owner's last press, or a program scan's change; each dock drawn for it
         self.causes, self.cause_open = 0, False  # logs how long that took (Window.press_drawn).
         self.dock_ids = {}  # dock id -> (store generation, the ids of the nodes in it)
-        self.tree = Tree(store)
+        self.tree = Tree(store, memo="generation")  # Each dock's settings read once per committed write, not per use.
         self.registry = Registry(store)
         self.notices = {}  # dock id -> the settings window's last refused change, shown until the next change or open
         self.refusals = 0
@@ -570,6 +603,8 @@ class Host:
         self.ask_window = None
         self.tip_window = None  # The tooltip window (TIP_DOCK).
         self.tip_on = None  # (dock window, key id, frame): the tooltip that shows, or is being drawn, for that dock.
+        self.menu_window = None  # The menu window (MENU_DOCK).
+        self.menu_on = None  # (dock window, menu node, frame): the menu that shows, or is being drawn, for that dock.
         self.ask_shown = None  # The ask id on the surface.
         self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
         self.lock = threading.RLock()
@@ -612,6 +647,12 @@ class Host:
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
             runner.listeners.append(lambda: self.sampler.due("synapse.services"))
+        self.voice_panel = None  # The speaking panel (core/voice/panel.py): its texts are view values.
+        if voice is not None:  # Settings, Voice: its live rows and plays; the speaking panel opens while speech plays.
+            from synapse_hud.core.voice.panel import SpeakingPanel, VoicePage
+            VoicePage(store, self.registry, voice)
+            self.voice_panel = SpeakingPanel(store, self.view, voice.speech, redraw=self.dirty.set)
+            voice.speech.on_change.append(self.dirty.set)  # A try started or ended: its row says so.
 
     def log(self, line):
         self.log_line(line)
@@ -637,6 +678,8 @@ class Host:
         self.ask_window.create(webview)
         self.tip_window = Window(self, TIP_DOCK, tip=True)
         self.tip_window.create(webview)
+        self.menu_window = Window(self, MENU_DOCK, menu=True)
+        self.menu_window.create(webview)
         self.sampler.start()
         wait = self.scan_programs()  # The program buttons' states before the first draw.
         from .foreground import ForegroundWatch, own_pids
@@ -657,7 +700,7 @@ class Host:
             self.foreground.stop()
         self.clicks.stop()
         self.dirty.set()
-        for window in [*self.windows.values(), self.ask_window, self.tip_window]:
+        for window in [*self.windows.values(), self.ask_window, self.tip_window, self.menu_window]:
             if window is not None:
                 window.close()
 
@@ -677,6 +720,12 @@ class Host:
                 self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
+            finally:
+                self.dirty.handed(self.pages_done())
+
+    def pages_done(self):
+        """Whether every wanted dock's page has drawn the last model handed to it."""
+        return all((w.drawn or {}).get("seq") == w.seq for w in list(self.windows.values()) if w.want and w.seq)
 
     def watch_display(self):
         """The display changed while the HUD runs (a resolution or scaling change, a monitor plugged in or out, or a
@@ -709,6 +758,9 @@ class Host:
         while not self.stopping.is_set():
             self.programs_now.wait(wait)
             self.programs_now.clear()
+            # A drawing asked for (the press's own) is made and drawn by the pages first, so this look never holds it
+            # up: at most a loop tick, so a HUD that keeps drawing still looks.
+            self.dirty.idle.wait(TICK_S)
             if self.stopping.is_set():
                 return
             wait = self.scan_programs()
@@ -1134,7 +1186,8 @@ class Host:
         return window
 
     def hwnds(self):
-        return {w.hwnd for w in [*self.windows.values(), self.ask_window, self.tip_window] if w is not None and w.hwnd}
+        return {w.hwnd for w in [*self.windows.values(), self.ask_window, self.tip_window, self.menu_window]
+                if w is not None and w.hwnd}
 
     def settings(self, node_id):
         return self.tree.settings(node_id)["values"]
@@ -1142,6 +1195,8 @@ class Host:
     def wants_click_through(self, window):
         if getattr(window, "tip", False):
             return True  # A tooltip never takes a click meant for what is under it.
+        if getattr(window, "menu", False):
+            return False  # A menu's entries are clicked.
         if window.ask or self.view.edit:
             return False
         try:
@@ -1191,6 +1246,7 @@ class Host:
         if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
             view["displays"] = self.displays()
             view["row_extras"] = dict(self.registry.extras)  # Each Linked hosts row's status and Set up.
+            view["speakers"] = self.registry.speakers()  # The voice's speaker choices: Windows' outputs now.
         if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
             view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
             focus = self.view.focus_of(window.node_id)
@@ -1238,6 +1294,8 @@ class Host:
         if self.screens is not None:
             for n in self.store.nodes("screen_list"):
                 values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
+        if self.voice_panel is not None:
+            values.update(self.voice_panel.values())
         out = {"edit": self.view.edit, "states": states, "values": values}
         if self.attention is not None:
             bell = self.bell or self.update_bell()
@@ -1272,10 +1330,15 @@ class Host:
     def outside_press(self, hit):
         """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
         menu, as a click outside a menu does in any program: the dock never has the keyboard or that click itself.
-        Closing acts for no one, so any press counts. Called on the raw input thread."""
+        Closing acts for no one, so any press counts; a press on the menu window showing a dock's menu is on that menu.
+        Called on the raw input thread."""
         with self.lock:
+            menu = self.menu_window
+            on_menu = self.menu_on[0] if self.menu_on and menu is not None and menu.hwnd and \
+                win32.root(menu.hwnd) == hit else None
             for window in self.windows.values():
-                if getattr(window, "menu_open", False) and window.hwnd and win32.root(window.hwnd) != hit:
+                if getattr(window, "menu_open", False) and window.hwnd and win32.root(window.hwnd) != hit \
+                        and window is not on_menu:
                     window.menu_open = False
                     self.open_count += 1
                     self.closes[window.node_id] = self.open_count
@@ -1365,6 +1428,7 @@ class Host:
             for dock_id in [d for d in self.windows if self.store.get(d) is None
                             or self.store.get(d)["parent_id"] is not None or self.store.get(d)["kind"] != "dock"]:
                 self.hide_tip(self.windows[dock_id])
+                self.hide_menu(self.windows[dock_id])
                 self.windows.pop(dock_id).close()
             for dock_id in wanted:
                 if dock_id not in self.windows:
@@ -1405,6 +1469,7 @@ class Host:
                     continue
                 window.leaving = None
                 self.hide_tip(window)
+                self.hide_menu(window)
                 win32.put_away(window.hwnd)
                 window.visible = False
         for dock_id in raises:
@@ -1436,6 +1501,9 @@ class Host:
         for other in list(self.windows.values()):
             if other is not window and other.visible and other.hwnd and self._keep_above(other):
                 win32.to_front(other.hwnd)
+        menu = self.menu_window
+        if menu is not None and menu.visible and menu.hwnd:
+            win32.to_front(menu.hwnd)  # A menu showing stays above the dock pressed.
         ask = self.ask_window
         if ask is not None and ask is not window and ask.visible:
             win32.to_front(ask.hwnd)
@@ -1451,26 +1519,47 @@ class Host:
 
     # Fitting and showing.
 
-    def present(self, window, model):
+    def present(self, window, model, laid=True):
         """Hand the page its model; a window shown again with nothing new to draw is fitted and shown at once (no
-        drawn message would come)."""
+        drawn message would come). laid: in the frame a kept layout of the same model gives (laid_frame), so a change
+        of frame it brings (edit mode's title bar) is drawn once, not drawn and then drawn again in its frame."""
+        if laid:
+            model = self.laid_frame(window, model)
         if not window.draw(model) and window.want and not window.visible and window.drawn:
             self.fit(window, window.drawn)
 
-    def fit(self, window, drawn, seen=()):
-        """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
-        monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
-        (the dock with its open menu; a tooltip has a window of its own), so the dock stays put whatever opens. Docks placed beside this one
-        are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
-        if not window.hwnd or window.dragging:
-            return
+    @staticmethod
+    def _layout_key(model):
+        """What the page lays a model out from: all of it but where its dock sits (view.frame)."""
+        return json.dumps({**model, "view": {**(model.get("view") or {}), "frame": None}}, ensure_ascii=False,
+                          sort_keys=True, separators=(",", ":"), default=str)
+
+    def laid_frame(self, window, model):
+        """The model in the frame fit will place its dock in, when the page has laid out this same model (all of it
+        but its frame) before with the same placement, work area, scale, edit-mode bar and dock beside it, and that
+        drawing was placed (Window.laid, kept by fit): the frame fit works out from it. Else the model as it is: its
+        drawing tells fit the frame, and a new frame is drawn again (fit). Either way fit places only a drawing made
+        for the frame it works out, so a layout that came out otherwise is drawn again, as before."""
+        if getattr(window, "ask", False) or getattr(window, "tip", False) or not window.hwnd or window.dragging:
+            return model
+        try:
+            got = getattr(window, "laid", {}).get(bool(place.bar_shows(self.settings(window.node_id), self.view.edit)))
+            if got is None:
+                return model
+            lay = self._lay(window, got[2])
+        except (NotFound, StoreError, KeyError, TypeError):
+            return model
+        if lay["mark"] != got[0] or lay["frame"] == window.frame or self._layout_key(model) != got[1]:
+            return model
+        window.frame = lay["frame"]
+        return {**model, "view": {**model["view"], "frame": window.frame}}
+
+    def _lay(self, window, drawn):
+        """Where the dock goes for a drawn message, moving nothing: its frame, its rect with its edit-mode title bar
+        (dock) and without (own), the natural rect, side, work area, scale, mark (what its place is worked out from
+        besides the drawn size), the keys Hide everything left out and the key it keeps in place."""
         settings = self.settings(window.node_id)
         scale = win32.scale(window.hwnd)
-        window.follow_scale(scale)
-        ratio = drawn.get("ratio")
-        if isinstance(ratio, (int, float)) and abs(ratio - scale) > 0.01 and ratio != window.ratio_off:
-            window.ratio_off = ratio  # Said once per wrong ratio: the dock is drawn the wrong size for its window.
-            self.log(f"{window.node_id}: the page draws at {ratio} device px per page px, the window's scale is {scale}")
         monitors = win32.monitors()
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
@@ -1505,12 +1594,32 @@ class Host:
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], side, lims[2:])
         if side is None:  # The room its placement leaves it before it is kept on screen (a panel scrolls past it).
             frame["room"] = place.room(natural, work, scale, placement, beside_anchor if beside else None)
+        return {"scale": scale, "work": work, "dock": dock, "own": own, "frame": frame, "mark": mark, "omit": omit,
+                "kept": kept}
+
+    def fit(self, window, drawn, seen=()):
+        """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
+        monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
+        (the dock: its open menu and a tooltip have windows of their own), so the dock stays put whatever opens. Docks placed beside this one
+        are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
+        if not window.hwnd or window.dragging:
+            return
+        scale = win32.scale(window.hwnd)
+        window.follow_scale(scale)
+        ratio = drawn.get("ratio")
+        if isinstance(ratio, (int, float)) and abs(ratio - scale) > 0.01 and ratio != window.ratio_off:
+            window.ratio_off = ratio  # Said once per wrong ratio: the dock is drawn the wrong size for its window.
+            self.log(f"{window.node_id}: the page draws at {ratio} device px per page px, the window's scale is {scale}")
+        lay = self._lay(window, drawn)
+        work, dock, own, frame, mark, omit, kept = (lay[k] for k in ("work", "dock", "own", "frame", "mark", "omit",
+                                                                      "kept"))
+        scale = lay["scale"]
         moved, window.dock, window.seen = own != window.seen, dock, own
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))
         if frame != window.frame:
             window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
-            self.present(window, self.model_for(window))
+            self.present(window, self.model_for(window), laid=False)
             return
         if drawn.get("frame") != frame:
             return  # Drawn for an older frame: the draw for this one is on its way.
@@ -1518,6 +1627,7 @@ class Host:
         if not window.want:
             return
         self._note_keys(window, drawn, dock, scale, mark, omit, kept)
+        self._note_laid(window, drawn, mark)
         if not window.visible and window.shown_before:
             win32.bring_back(window.hwnd, rect)  # Put away, never hidden: see win32.put_away.
             self.log(f"{window.node_id}: shown again at {rect}")
@@ -1559,6 +1669,16 @@ class Host:
             if k not in hidden and k in held[1]:
                 return k, held[1][k][0] - x, held[1][k][1] - y
         return None
+
+    def _note_laid(self, window, drawn, mark):
+        """A drawing placed as it is (made for the frame fit works out) of the model last handed: kept with that model's
+        layout key as the layout of it at this place (laid_frame), one for edit mode's bar shown and one for not."""
+        model, seq = getattr(window, "model", None), drawn.get("seq")
+        if model is None or seq != getattr(window, "seq", None) or seq == getattr(window, "laid_seq", None):
+            return
+        window.laid_seq = seq
+        window.laid[bool(place.bar_shows(self.settings(window.node_id), (model.get("view") or {}).get("edit")))] = \
+            (mark, self._layout_key(model), drawn)
 
     def _note_keys(self, window, drawn, dock, scale, mark, omit, kept):
         """As the dock is placed: drawn whole (nothing left out, and the model last handed is the one drawn), each
@@ -1620,10 +1740,17 @@ class Host:
         if getattr(window, "tip", False):
             self._tip_message(window, message, kind)
             return
+        if getattr(window, "menu", False):
+            self._menu_message(window, message, kind, turn)
+            return
         try:
             if kind == "ready":
                 with window.lock:
                     window.sent = window.paged = None  # A page loaded afresh holds no model.
+                # Nor a tooltip or an open menu: a page reloaded (a WebView2 crash) never says the one it showed has
+                # gone, so the tooltip and menu windows put away what they showed for this dock.
+                self.hide_tip(window)
+                self.hide_menu(window)
                 window.ready.set()
                 self.dirty.set()
             elif kind == "drawn":
@@ -1633,6 +1760,7 @@ class Host:
                     window.note_drawn(message.get("seq"))
                     window.press_drawn(message, self.clock())
                     self.fit(window, message)
+                    self.dirty.drawn(self.pages_done())
                     if window.ask:
                         self.ask_seen(window, message)
                     else:
@@ -1657,6 +1785,11 @@ class Host:
                 window.page_blur()
             elif kind == "tip":
                 self.tip(window, message)
+            elif kind == "menu_view":
+                self.menu_view(window, message)
+            elif kind == "choose":  # A menu's entries are drawn and chosen in the menu window, never in a dock's.
+                window.press = None
+                self.log(f"{window.node_id}: choose ignored: a menu entry counts only in the menu window")
             elif window.ask:
                 if kind == "press":
                     self.answer(window, message, turn.late)
@@ -1789,6 +1922,123 @@ class Host:
                 win32.put_away(tip.hwnd)
                 tip.visible = False
 
+    # The menu window (MENU_DOCK).
+
+    def menu_view(self, window, message):
+        """A dock's page says which of its menus is open (node, with its state: pick, confirm, armed, motion; and its
+        element's and the dock's boxes and the title bar's bottom in the frame it drew in, page px) or none (node
+        null). It is drawn in the menu window from the dock's model, so the dock's own window never moves, grows or is
+        drawn again for it. A dock saying none takes away only its own menu."""
+        menu, node = self.menu_window, message.get("node")
+        if menu is None:
+            return
+        model = window.model or {}
+        boxes = all(isinstance(message.get(k), list) and len(message[k]) == 4 and all(
+            isinstance(v, (int, float)) and not isinstance(v, bool) for v in message[k]) for k in ("key", "dock"))
+        bar = message.get("bar")
+        states = {k: message.get(k) for k in MENU_STATES}
+        if not (isinstance(node, str) and node in (model.get("menus") or {}) and node in (model.get("nodes") or {})
+                and boxes and (bar is None or isinstance(bar, (int, float)) and not isinstance(bar, bool))
+                and all(v is None or isinstance(v, str) for v in states.values())
+                and message.get("motion") in (None, "enter", "leave")
+                and window.frame and message.get("frame") == window.frame and window.visible):
+            self.hide_menu(window)
+            return
+        view = dict(model.get("view") or {})
+        view.update(states, frame=window.frame, menu=node, menu_motion=message.get("motion"),
+                    menu_at={"key": message["key"], "dock": message["dock"], "bar": bar})
+        drawn_model = {**model, "view": view}
+        with self.lock:  # Asked and handed over in one order, so the newest ask is the model drawn last.
+            self.menu_on = (window, node, window.frame)
+            if window.hwnd:
+                menu.follow_scale(win32.scale(window.hwnd))
+            again = not menu.draw(drawn_model) and menu.drawn
+        if again:
+            self.show_menu(menu.drawn)  # Drawn already for this menu where it is: shown again as it was.
+
+    def _menu_message(self, window, message, kind, turn):
+        """The menu window's page: ready, drawn, down (the owner's press bound to its mouse-down, as on a dock), choose (an
+        entry: it acts as the owner only on his real click in this window, for the dock whose menu shows and only on that
+        menu) and menu_state (what only changes the menu: handed to that dock's page, the menu's owner)."""
+        try:
+            if kind == "ready":
+                with window.lock:
+                    window.sent = window.paged = None
+                window.ready.set()
+            elif kind == "drawn" and all(isinstance(message.get(k), (int, float)) and not isinstance(message.get(k), bool)
+                                         for k in ("x", "y", "width", "height")):
+                window.drawn = message
+                self.show_menu(message)
+            elif kind == "down":
+                self.bind_press(window, message, turn.late)
+                turn.done()
+            elif kind == "choose":
+                with self.lock:
+                    on = self.menu_on
+                pressed = window.press[2] if window.press else None  # When Raw Input saw the press.
+                real = not turn.late and self.by_owner(window, message)
+                turn.done()
+                if not real:
+                    self.log(f"{window.node_id}: choose ignored: not the owner's own mouse click on this menu")
+                elif on is None or message.get("node") != on[1] or not on[0].visible:
+                    self.log(f"{window.node_id}: choose ignored: {message.get('node')!r} is not the menu showing")
+                else:
+                    if pressed is not None:
+                        self.note_cause(pressed, f"the owner's choose on {on[0].node_id}'s menu")
+                    self.choose(on[0], message, window.model)  # As the menu window drew it.
+                    self.done_cause()
+            elif kind == "menu_state":
+                with self.lock:
+                    on = self.menu_on
+                said = {"close": True} if message.get("close") is True else \
+                    {k: message[k] for k in MENU_STATES if isinstance(message.get(k), str)}
+                if on is None or message.get("node") != on[1] or len(said) != 1:
+                    return
+                said["node"] = on[1]
+                on[0].jobs.put(("js", "window.synapseHud && window.synapseHud.menuState("
+                                f"{json.dumps(said, ensure_ascii=True)})"))
+        except Exception:  # noqa: BLE001 - logged; the page carries on.
+            self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
+
+    def show_menu(self, drawn):
+        """The menu window's page drew: if it drew the newest menu asked for, and its dock still shows where the page
+        measured its element, the window goes where the page put the menu in that dock's frame (as place.from_page
+        puts a dock's box), above the docks, without activation; the ask surface stays above it."""
+        menu = self.menu_window
+        with self.lock:
+            on = self.menu_on
+            if on is None or menu is None or not menu.hwnd or drawn.get("seq") != menu.seq or drawn.get("node") != on[1]:
+                return
+            owner, _node, frame = on
+            if not (owner.visible and owner.dock and owner.frame == frame == drawn.get("frame") and owner.hwnd):
+                return
+            scale = win32.scale(owner.hwnd)
+            dock = owner.dock
+            work = [dock[0] - round(frame["x"] * scale), dock[1] - round(frame["y"] * scale),
+                    round(frame["width"] * scale), round(frame["height"] * scale)]
+            rect = place.from_page(drawn, work, scale, dock)
+            win32.bring_back(menu.hwnd, rect)
+            if not getattr(menu, "shown_before", False):
+                win32.show(menu.hwnd)  # pywebview never shows a HUD window itself (patch.py): the first show is ours.
+                menu.shown_before = True
+            win32.to_front(menu.hwnd)
+            menu.visible = True
+            ask = self.ask_window
+            if ask is not None and ask.visible and ask.hwnd:
+                win32.to_front(ask.hwnd)  # The ask surface stays above every other window.
+
+    def hide_menu(self, owner=None):
+        """Put the menu window away (cloaked and off-screen, never hidden: win32.put_away); with owner, only if the
+        menu is that dock's."""
+        menu = self.menu_window
+        with self.lock:
+            if owner is not None and (self.menu_on is None or self.menu_on[0] is not owner):
+                return
+            self.menu_on = None
+            if menu is not None and menu.visible and menu.hwnd:
+                win32.put_away(menu.hwnd)
+                menu.visible = False
+
     def _own_node(self, window, node_id):
         """The node, if it is one the window drew (a page speaks only for what it shows)."""
         model = window.model
@@ -1796,9 +2046,14 @@ class Host:
             return None
         return self.store.get(node_id)
 
-    def choose(self, window, message):
-        node, entry_id = self._own_node(window, message.get("node")), message.get("entry")
-        menu = (window.model or {}).get("menus", {}).get(node["id"]) if node else None
+    def choose(self, window, message, drawn_model=None):
+        """An entry of a menu of window's dock, as drawn from drawn_model (the menu window's: what the owner saw), else
+        from the model last handed to the dock's page."""
+        model = window.model if drawn_model is None else drawn_model
+        node_id, entry_id = message.get("node"), message.get("entry")
+        node = self.store.get(node_id) if isinstance(node_id, str) and model and node_id in model["nodes"] \
+            and self._own_node(window, node_id) else None
+        menu = (model or {}).get("menus", {}).get(node["id"]) if node else None
         drawn = next((e for s in (menu or {}).get("sections", []) for e in s["entries"] if e["id"] == entry_id), None)
         if drawn is None:
             return
@@ -2343,7 +2598,10 @@ def _navigation_start(self, sender, args):
 def _script_notify(self, _sender, args):
     """The page's js_api calls only: pywebview's alert box, console printing and file drops never run. Each page
     message is numbered here, on the window's UI thread in the order the page sent it, so the host handles them in
-    that order (Turn) although pywebview runs each on a thread of its own."""
+    that order (Turn) although each runs on a thread of its own. One posted with no reply id (the HUD's own pages,
+    hud.js, tip.js and menu.js, post them so) is handed to the window's Api with no reply: pywebview's reply is a
+    script run in the page through this same UI thread, which every window shares, so each message held up the next
+    drawing."""
     import webview.platforms.edgechromium as ec
     try:
         name, param, value_id = json.loads(args.get_WebMessageAsJson())
@@ -2353,6 +2611,19 @@ def _script_notify(self, _sender, args):
         if name == "page_message" and isinstance(param, list) and param and isinstance(param[0], dict):
             self._hud_order = getattr(self, "_hud_order", 0) + 1
             param[0]["_order"] = self._hud_order  # Whatever the page put there is replaced.
+            api = getattr(self.pywebview_window, "_js_api", None)
+            if value_id is None and isinstance(api, Api):
+                threading.Thread(target=_page_message, args=(api, param[0]), daemon=True,
+                                 name="page-message").start()
+                return
         ec.js_bridge_call(self.pywebview_window, name, param, value_id)
     except Exception:  # noqa: BLE001 - anything else the page sends is dropped.
         return
+
+
+def _page_message(api, message):
+    """A page message with no reply, on a thread of its own (as pywebview runs a js_api call): a failure is logged."""
+    try:
+        api.page_message(message)
+    except Exception:  # noqa: BLE001 - logged; the page carries on.
+        api._window.host.log(f"{api._window.node_id}: page message: {traceback.format_exc(limit=3)}")

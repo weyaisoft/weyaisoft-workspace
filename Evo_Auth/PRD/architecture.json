@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 119,
+  "revision": 138,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -3773,10 +3773,10 @@
     },
     {
       "id": "ARC-0025",
-      "revision": 14,
+      "revision": 16,
       "kind": "component",
       "title": "Test infrastructure",
-      "description": "Layers, each run hidden. Core: Vitest on the in-memory adapter with a fake clock and an injectable signer, with no Convex import; it covers state and PKCE failures, the sealed sign-in cookie (tampering, expiry, a second tab), every token failure and the skew edges, rotation, reuse, the grace window (accepted inside, refused outside, dropped siblings counted as reuse), the race cases of ARC-0008, refresh after sign-out, bans, key rotation, rate limits, the redirect fallback event, reverification, the proxy secret and address header, the address modes, the Origin check, the refresh MAC and its parsing (a known MAC vector; the three HKDF labels giving three different keys; three or five fields, a gen of 01, -1 or 10 digits, a nonce or MAC of 42 or 44 characters, a non-base64url character and one changed character in any field each junk; a nonce spelled differently with the same bytes not matching), refresh values matched to uat by MAC and generation (a planted value ignored; requests with 0, 1 and 50 junk values making zero storage calls and writing no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costing one session read and rotating; after a thief's rotation the victim's old token in first, fifth and fiftieth place, presented outside the grace window or after two rotations (inside the window after one rotation it is the previous token and is grace, REQ-0066), detected by MAC and generation with no history lookup; a live and an old token together, two old tokens, a dropped sibling inside the window, a current-generation token with an unheld nonce and a newer generation, each with the outcome of ARC-0008; a revoked, expired or deleted session writing nothing; an old real token at sign-out and at sign-in counted as reuse; a forged pair of a known session id, generation 0, a random nonce and a random MAC revoking nothing at sign-out and at sign-in; issued tokens carrying the generation and session id the operation returned; replacing the master secret turning every refresh into junk with no storage read and no revocation), the cookie reader's rules including names that start with U+00A0, U+FEFF and U+2000, buckets left untouched by cookieless and Origin-refused requests, the handshake's prefetch refusal, lastVerifiedAt unset at sign-in, getAuth's Origin rule and its HEAD and prefetch handling, the broadcast adoption rule, exchanges racing on the in-memory adapter, config errors, and a signer or refresh MAC made to fail after commit returning signing_failed (503) with no Set-Cookie, with a retry inside the window getting a sibling. Component: convex-test 0.0.69 and Vitest with transactionLimits set; it does not block randomness in a mutation and allows 5,000 deletes in one mutation, so it proves behaviour, not limits; it also checks that two concurrent sweep triggers leave one scheduled chain (ARC-0036). Local backend: a small suite against a local Convex backend checks that ECDSA sign and generateKey are refused in a query and a mutation and work in an HTTP action, that a mutation stops at 16,000 writes and 4,096 reads with each delete counted, that no cleanup batch is refused for limits, that AES-GCM sealing, HKDF and the refresh HMAC work in an HTTP action, whether adding a key to EVO_AUTH_PUBLIC_KEYS with no push is enough for auth.config.ts to accept a token signed by that key or a push is also needed, a result that decides the documented rotation steps and the keys activate step (ARC-0007, review 10 ruling 1), and that without the proxy secret outside the development cookie mode the auth routes answer the unavailable refusal while the app still deploys and serves its other routes. Facts measured on a local backend (convex 1.49.0, backend precompiled-2026-10-22-1447815), replacing \"push analysis has no environment\" (review 10 section 16, second correction): in a Convex function process.env answers a direct property read and nothing else (Object.keys is empty, hasOwn and in are false); push analysis does see the environment; the backend keeps no module state between requests; a HEAD request reaches an HTTP action as HEAD, so the handshake answers 405; Convex's own pre-push check names a variable auth.config.ts uses when it is unset; the backend binds 0.0.0.0 unless told otherwise; a key added to EVO_AUTH_PUBLIC_KEYS is accepted by ctx.auth with no push (the cloud result is unverified); AbortSignal.timeout's error is named AbortError, not TimeoutError, and nothing reads the name; a mutation spends four reads of overhead (4,092 gets pass, 4,093 are refused); the deployment has a 4 MiB/s write-rate limit that can refuse before the per-mutation write limit; rows written by separate mutations fired together can share a _creationTime, rows inserted in one mutation do not (ARC-0015). The suite's fixture and tests may import core's internals by relative path from packages/core/dist, in packages/convex/test/local-backend/** only and never from src, because the suite exists to run core's shipped internals in the Convex runtime and exporting them would widen the public surface (lead ruling). The suite (lead ruling) starts the backend binary itself, hidden, on 127.0.0.1 with free ports and a fresh data folder, gets the admin key from keygen on standard output and drives the Convex command line as a self-hosted deployment through CONVEX_SELF_HOSTED_URL and CONVEX_SELF_HOSTED_ADMIN_KEY with its home and temp folders in scratch, so no launcher is needed; the binary comes from a separate fetch script with a pinned asset, precompiled-2026-10-22-1447815/convex-local-backend-x86_64-pc-windows-msvc.zip, SHA-256 59c37d21eeec79ac2b31d50ab1bb2a2219e7352220537f57941dbd96398673ca, and is never downloaded by a test; the binary takes its instance secret only as a command-line argument, so the suite makes it random per run and passes it there, the one documented exception to the rule that secrets reach a child through its environment or standard input, never printed, logged or put in an error, and the process record holds no command line; it stops the backend by its own record when it ends. Fake GitHub: a node:http server with no dependency serving authorize, which redirects back with a code, the token endpoint, which checks the client secret, the PKCE verifier against the challenge and that redirect_uri equals the authorize request's, refusing a mismatch, and /user; a test asserts that exchangeCode sends redirect_uri; no test calls real GitHub. The fake is stricter than GitHub in spending a code on any request that names it and laxer in not checking the PKCE verifier's format, and the fetch guard covers fetch only. React: Vitest with jsdom and no testing library. Browser: Playwright in Chromium, Firefox and WebKit against the example app in the development cookie mode, covering the acceptance checks, the three server-rendering states, the loop guard with a handshake forced to set no cookies, a transient handshake followed by the provider's single POST, the CSP nonce check, cross-tab sign-out, and a cookie probe that plants junk duplicates and lookalike names through the cookie API and document.cookie and records what each browser stores and sends, in the development cookie mode and again with the production cookie names over HTTPS on two sibling hosts under one registrable domain (ARC-0032, review 5 item b); release is gated on Chromium and Firefox in the production run and on WebKit on every platform but Windows, while the WebKit project on Windows, Playwright's curl-port build, is recorded, not gated, and labelled non-conforming-test-build, an exemption decided from the platform and never from the outcome (review 10 section 6). Repository checks: the oxlint rules, the packed-manifest check (ARC-0028), the generated-docs drift check for settings and error codes (ARC-0039), the type check of every documented mount snippet (review 10 section 17: the fixtures are Convex through registerRoutes, Next as a createAuthProxy mount with the app's own clientAddress declared, Hono passing { source: \"connection\", address: getConnInfo(c).remote.address ?? null } from @hono/node-server/conninfo, Bun, Deno and Node, and the TanStack Start snippet comes from the example's own route; the check runs the installed compiler hidden once per snippet in its own temporary folder, evo-snippets-<pid>-<random>, sweeps the folders of runs whose process has ended, removes them with one call that does not follow links, and proves that cleanup with self-tests under a scratch temporary root), the component schema comparison (ARC-0015), the public-files check (ARC-0038), the three checks of the component-reach conditions of ARC-0015 (review 8): a check that packages/convex/src/component has no http.ts; a test over the public exports of @evo-auth/convex showing that none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi, with an oxlint boundary rule under which only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations; and a scan of the built client bundles of the packages and of the example app showing that no admin key or deploy key, and no name of an environment variable that holds one, appears in them; a test that the example app's ban function is absent from its generated public api (ARC-0013) and evo-auth check on a fresh clone. Every run is hidden and fails fast; after a merge, impact picks the tests: the tests that cover what the merge changed run, and the full suite (pnpm check:repo, with the three-browser Playwright suite) runs only for wide impact: shared core, build or dependencies, schema or migrations, test infrastructure; what ran and why the rest did not is reported, and no nightly run is scheduled (DEC-0011, the owner's testing rule). Each full run that passes records the versions of Node, pnpm, Convex, React, Start and the browsers it ran on for the supported-version matrix (REQ-0086), so the record gains an entry only when a full run passes. Each test is named in the check of the requirement it proves (REQ-0035). The cookie probe as built: the production run plants session cookies too (nameless and lower-case); the records are cleared at global setup and stamped with the run time, commit and the Playwright and Node versions; Firefox's cookie API cuts names to one byte per character, so only the document.cookie leg tests the real lookalikes there; the Windows WebKit build double-encodes non-ASCII names set by Set-Cookie; a probe run takes about 27 s. The acceptance suite's global setup builds core only, and the leftover-process check matches command lines naming tests/acceptance, so the Convex backend is started through the helpers; the acceptance projects run with one worker and no retries. The setup waits for port 3000 to be free for at most 20 minutes (PORT_WAIT_LIMIT_MS, polling) instead of failing at once, and the setup's and the stack fixture's timeouts grow by that wait; the server that binds the port is the lock, so when another run takes the port between the wait and the bind, the attempt stops only what it started, its own port check not taking the other run's listener for a leftover, and the run waits again, at most five attempts (START_ATTEMPTS), any other failure ending it (tests/acceptance/app/stack.ts, checked by tests/acceptance/app/port-wait.spec.ts; merged as 9ac7729). The example's own tests start the app through examples/tanstack-convex/test/start/harness.ts, which starts again on a fresh port when the server exits saying its port is in use, at most three starts in all, any other early exit failing with the output (checked by harness-retry.test.ts beside it); packages/core/test/cli/cli.test.ts, whose cases run git and the command line as child processes, allows 30 s per test and hook, that file alone (merged as 25c6288). The browser guard (tests/acceptance/app/fixtures.ts, instrument): every browser context the acceptance suite makes fails its test on a page error, a Content-Security-Policy violation, or a console error that is not one the product causes on purpose. The expected console lines, attached to the report and not problems: the 401 of POST /auth/token once the session has ended, a 403 under /auth/ (reverification_required), the 404 the admin routes answer to anyone not listed as an admin, the 400 of the hub's authorize route /auth/oidc/authorize (its refused-site page; added by IMP-0070, and matched on any origin), requests a navigation aborts, and lines a test names itself because it causes them. As fixed after three full-suite failures that were each an engine reporting that a navigation cut a load short (merged as 0f3ed4e; BRN-0090, BRN-0092 ruling 4, BRN-0093), three more reports are expected, each only on its condition, where a URL counts only on one of the stack's loopback hosts, localhost or 127.0.0.1, over http, https, ws or wss: Firefox's page error \"TypeError: error loading dynamically imported module: <url>\" only when the request for that very URL ended cut short, before any answer (net::ERR_ABORTED, NS_BINDING_ABORTED or Load request cancelled), since a module that is missing, answers an error or has its connection reset gets the same words; the guard records, per browser context, the URLs whose latest request ended so, and a new request for a URL clears it. WebKit's page error \"Fetch API cannot load <url> due to access control checks.\", for a loopback URL, since a real cross-origin refusal also writes \"Origin <origin> is not allowed by Access-Control-Allow-Origin. …\" as a console error, which stays a problem. Firefox's console error \"The connection to <url> was interrupted while the page was loading.\" only for a ws: socket on a loopback host at the Convex sync path /api/<version>/sync, the lead's ruling (BRN-0093): neither end of that socket is this product's code, the Convex client reconnects by itself, and a backend that is really down fails the test through its own steps; the same line for any other socket, and WebKit's own line for a reset sync socket, stay problems. A WebKit page error that Playwright's driver split at a URL's colon (its name ending in the scheme, its message starting with /) is put back together before it is judged (pageErrorText). tests/acceptance/app/guard.spec.ts proves both directions in Chromium, Firefox and WebKit with a small server of its own on loopback and no stack, in 17 cases. Six make an engine report a load cut short and find nothing a problem: a dynamic import a navigation cuts short; a module that a dynamically imported module imports, cut short; a fetch a page starts after it began navigating away; a fetch a test starts in a page that is navigating; a navigation whose Convex sync socket close the server answers with a reset; and a server that resets an open Convex sync socket, where WebKit's own line stays a problem. Eleven are the real failures with the same words, each still a problem: a dynamic import of a module that is missing, that answers 500, whose connection is closed without an answer, and from a host outside loopback cut short; a WebSocket to a port that refuses connections, one the server resets while it is open, a navigation whose WebSocket close the server answers with a reset, and a socket at the Convex sync path on 127.0.0.2; a cross-origin fetch the server does not allow; a same-origin fetch whose connection is closed without an answer; and a fetch to a host outside loopback that a page starts after it began navigating away. Where an engine writes the same words as for a load cut short, the case requires that very line among the problems; where an engine reports nothing at all for a control, the case requires that it wrote nothing.",
+      "description": "Layers, each run hidden. Core: Vitest on the in-memory adapter with a fake clock and an injectable signer, with no Convex import; it covers state and PKCE failures, the sealed sign-in cookie (tampering, expiry, a second tab), every token failure and the skew edges, rotation, reuse, the grace window (accepted inside, refused outside, dropped siblings counted as reuse), the race cases of ARC-0008, refresh after sign-out, bans, key rotation, rate limits, the redirect fallback event, reverification, the proxy secret and address header, the address modes, the Origin check, the refresh MAC and its parsing (a known MAC vector; the three HKDF labels giving three different keys; three or five fields, a gen of 01, -1 or 10 digits, a nonce or MAC of 42 or 44 characters, a non-base64url character and one changed character in any field each junk; a nonce spelled differently with the same bytes not matching), refresh values matched to uat by MAC and generation (a planted value ignored; requests with 0, 1 and 50 junk values making zero storage calls and writing no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costing one session read and rotating; after a thief's rotation the victim's old token in first, fifth and fiftieth place, presented outside the grace window or after two rotations (inside the window after one rotation it is the previous token and is grace, REQ-0066), detected by MAC and generation with no history lookup; a live and an old token together, two old tokens, a dropped sibling inside the window, a current-generation token with an unheld nonce and a newer generation, each with the outcome of ARC-0008; a revoked, expired or deleted session writing nothing; an old real token at sign-out and at sign-in counted as reuse; a forged pair of a known session id, generation 0, a random nonce and a random MAC revoking nothing at sign-out and at sign-in; issued tokens carrying the generation and session id the operation returned; replacing the master secret turning every refresh into junk with no storage read and no revocation), the cookie reader's rules including names that start with U+00A0, U+FEFF and U+2000, buckets left untouched by cookieless and Origin-refused requests, the handshake's prefetch refusal, lastVerifiedAt unset at sign-in, getAuth's Origin rule and its HEAD and prefetch handling, the broadcast adoption rule, exchanges racing on the in-memory adapter, config errors, and a signer or refresh MAC made to fail after commit returning signing_failed (503) with no Set-Cookie, with a retry inside the window getting a sibling. Component: convex-test 0.0.69 and Vitest with transactionLimits set; it does not block randomness in a mutation and allows 5,000 deletes in one mutation, so it proves behaviour, not limits; it also checks that two concurrent sweep triggers leave one scheduled chain (ARC-0036). Local backend: a small suite against a local Convex backend checks that ECDSA sign and generateKey are refused in a query and a mutation and work in an HTTP action, that a mutation stops at 16,000 writes and 4,096 reads with each delete counted, that no cleanup batch is refused for limits, that AES-GCM sealing, HKDF and the refresh HMAC work in an HTTP action, whether adding a key to EVO_AUTH_PUBLIC_KEYS with no push is enough for auth.config.ts to accept a token signed by that key or a push is also needed, a result that decides the documented rotation steps and the keys activate step (ARC-0007, review 10 ruling 1), and that without the proxy secret outside the development cookie mode the auth routes answer the unavailable refusal while the app still deploys and serves its other routes. Facts measured on a local backend (convex 1.49.0, backend precompiled-2026-10-22-1447815), replacing \"push analysis has no environment\" (review 10 section 16, second correction): in a Convex function process.env answers a direct property read and nothing else (Object.keys is empty, hasOwn and in are false); push analysis does see the environment; the backend keeps no module state between requests; a HEAD request reaches an HTTP action as HEAD, so the handshake answers 405; Convex's own pre-push check names a variable auth.config.ts uses when it is unset; the backend binds 0.0.0.0 unless told otherwise; a key added to EVO_AUTH_PUBLIC_KEYS is accepted by ctx.auth with no push (the cloud result is unverified); AbortSignal.timeout's error is named AbortError, not TimeoutError, and nothing reads the name; a mutation spends four reads of overhead (4,092 gets pass, 4,093 are refused); the deployment has a 4 MiB/s write-rate limit that can refuse before the per-mutation write limit; rows written by separate mutations fired together can share a _creationTime, rows inserted in one mutation do not (ARC-0015). The suite's fixture and tests may import core's internals by relative path from packages/core/dist, in packages/convex/test/local-backend/** only and never from src, because the suite exists to run core's shipped internals in the Convex runtime and exporting them would widen the public surface (lead ruling). The suite (lead ruling) starts the backend binary itself, hidden, on 127.0.0.1 with free ports and a fresh data folder, gets the admin key from keygen on standard output and drives the Convex command line as a self-hosted deployment through CONVEX_SELF_HOSTED_URL and CONVEX_SELF_HOSTED_ADMIN_KEY with its home and temp folders in scratch, so no launcher is needed; the binary comes from a separate fetch script with a pinned asset, precompiled-2026-10-22-1447815/convex-local-backend-x86_64-pc-windows-msvc.zip, SHA-256 59c37d21eeec79ac2b31d50ab1bb2a2219e7352220537f57941dbd96398673ca, and is never downloaded by a test; the binary takes its instance secret only as a command-line argument, so the suite makes it random per run and passes it there, the one documented exception to the rule that secrets reach a child through its environment or standard input, never printed, logged or put in an error, and the process record holds no command line; it stops the backend by its own record when it ends. Fake GitHub: a node:http server with no dependency serving authorize, which redirects back with a code, the token endpoint, which checks the client secret, the PKCE verifier against the challenge and that redirect_uri equals the authorize request's, refusing a mismatch, and /user; a test asserts that exchangeCode sends redirect_uri; no test calls real GitHub. The fake is stricter than GitHub in spending a code on any request that names it and laxer in not checking the PKCE verifier's format, and the fetch guard covers fetch only. React: Vitest with jsdom and no testing library. Browser: Playwright in Chromium, Firefox and WebKit against the example app in the development cookie mode, covering the acceptance checks, the three server-rendering states, the loop guard with a handshake forced to set no cookies, a transient handshake followed by the provider's single POST, the CSP nonce check, cross-tab sign-out, and a cookie probe that plants junk duplicates and lookalike names through the cookie API and document.cookie and records what each browser stores and sends, in the development cookie mode and again with the production cookie names over HTTPS on two sibling hosts under one registrable domain (ARC-0032, review 5 item b); release is gated on Chromium and Firefox in the production run and on WebKit on every platform but Windows, while the WebKit project on Windows, Playwright's curl-port build, is recorded, not gated, and labelled non-conforming-test-build, an exemption decided from the platform and never from the outcome (review 10 section 6). Repository checks: the oxlint rules, the packed-manifest check (ARC-0028), the generated-docs drift check for settings and error codes (ARC-0039), the type check of every documented mount snippet (review 10 section 17: the fixtures are Convex through registerRoutes, Next as a createAuthProxy mount with the app's own clientAddress declared, Hono passing { source: \"connection\", address: getConnInfo(c).remote.address ?? null } from @hono/node-server/conninfo, Bun, Deno and Node, and the TanStack Start snippet comes from the example's own route; the check runs the installed compiler hidden once per snippet in its own temporary folder, evo-snippets-<pid>-<random>, sweeps the folders of runs whose process has ended, removes them with one call that does not follow links, and proves that cleanup with self-tests under a scratch temporary root), the component schema comparison (ARC-0015), the public-files check (ARC-0038), the three checks of the component-reach conditions of ARC-0015 (review 8): a check that packages/convex/src/component has no http.ts; a test over the public exports of @evo-auth/convex showing that none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi, with an oxlint boundary rule under which only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations; and a scan of the built client bundles of the packages and of the example app showing that no admin key or deploy key, and no name of an environment variable that holds one, appears in them; a test that the example app's ban function is absent from its generated public api (ARC-0013) and evo-auth check on a fresh clone. Every run is hidden and fails fast; after a merge, impact picks the tests: the tests that cover what the merge changed run, and no full suite exists (the repo gate, the root test and test:browser scripts and the release's recorded full-suite run were deleted on 16 November 2026 (decisions.json)): a wide impact reruns the tests of what it moves, named by folder; what ran and why the rest did not is reported, and no nightly run is scheduled (DEC-0011, the owner's testing rule). The supported-version matrix (REQ-0086) lists what docs/tested-versions.json records; no script writes that file now. Each test is named in the check of the requirement it proves (REQ-0035). The cookie probe as built: the production run plants session cookies too (nameless and lower-case); the records are cleared at global setup and stamped with the run time, commit and the Playwright and Node versions; Firefox's cookie API cuts names to one byte per character, so only the document.cookie leg tests the real lookalikes there; the Windows WebKit build double-encodes non-ASCII names set by Set-Cookie; a probe run takes about 27 s. The acceptance suite's global setup builds core only, and the leftover-process check matches command lines naming tests/acceptance, so the Convex backend is started through the helpers; the acceptance projects run with one worker and no retries. The setup waits for port 3000 to be free for at most 20 minutes (PORT_WAIT_LIMIT_MS, polling) instead of failing at once, and the setup's and the stack fixture's timeouts grow by that wait; the server that binds the port is the lock, so when another run takes the port between the wait and the bind, the attempt stops only what it started, its own port check not taking the other run's listener for a leftover, and the run waits again, at most five attempts (START_ATTEMPTS), any other failure ending it (tests/acceptance/app/stack.ts, checked by tests/acceptance/app/port-wait.spec.ts; merged as 9ac7729). The example's own tests start the app through examples/tanstack-convex/test/start/harness.ts, which starts again on a fresh port when the server exits saying its port is in use, at most three starts in all, any other early exit failing with the output (checked by harness-retry.test.ts beside it); packages/core/test/cli/cli.test.ts, whose cases run git and the command line as child processes, allows 30 s per test and hook, that file alone (merged as 25c6288). The browser guard (tests/acceptance/app/fixtures.ts, instrument): every browser context the acceptance suite makes fails its test on a page error, a Content-Security-Policy violation, or a console error that is not one the product causes on purpose. The expected console lines, attached to the report and not problems: the 401 of POST /auth/token once the session has ended, a 403 under /auth/ (reverification_required), the 404 the admin routes answer to anyone not listed as an admin, the 400 of the hub's authorize route /auth/oidc/authorize (its refused-site page; added by IMP-0070, and matched on any origin), requests a navigation aborts, and lines a test names itself because it causes them. As fixed after three full-suite failures that were each an engine reporting that a navigation cut a load short (merged as 0f3ed4e; BRN-0090, BRN-0092 ruling 4, BRN-0093), three more reports are expected, each only on its condition, where a URL counts only on one of the stack's loopback hosts, localhost or 127.0.0.1, over http, https, ws or wss: Firefox's page error \"TypeError: error loading dynamically imported module: <url>\" only when the request for that very URL ended cut short, before any answer (net::ERR_ABORTED, NS_BINDING_ABORTED or Load request cancelled), since a module that is missing, answers an error or has its connection reset gets the same words; the guard records, per browser context, the URLs whose latest request ended so, and a new request for a URL clears it. WebKit's page error \"Fetch API cannot load <url> due to access control checks.\", for a loopback URL, since a real cross-origin refusal also writes \"Origin <origin> is not allowed by Access-Control-Allow-Origin. …\" as a console error, which stays a problem. Firefox's console error \"The connection to <url> was interrupted while the page was loading.\" only for a ws: socket on a loopback host at the Convex sync path /api/<version>/sync, the lead's ruling (BRN-0093): neither end of that socket is this product's code, the Convex client reconnects by itself, and a backend that is really down fails the test through its own steps; the same line for any other socket, and WebKit's own line for a reset sync socket, stay problems. A WebKit page error that Playwright's driver split at a URL's colon (its name ending in the scheme, its message starting with /) is put back together before it is judged (pageErrorText). tests/acceptance/app/guard.spec.ts proves both directions in Chromium, Firefox and WebKit with a small server of its own on loopback and no stack, in 17 cases. Six make an engine report a load cut short and find nothing a problem: a dynamic import a navigation cuts short; a module that a dynamically imported module imports, cut short; a fetch a page starts after it began navigating away; a fetch a test starts in a page that is navigating; a navigation whose Convex sync socket close the server answers with a reset; and a server that resets an open Convex sync socket, where WebKit's own line stays a problem. Eleven are the real failures with the same words, each still a problem: a dynamic import of a module that is missing, that answers 500, whose connection is closed without an answer, and from a host outside loopback cut short; a WebSocket to a port that refuses connections, one the server resets while it is open, a navigation whose WebSocket close the server answers with a reset, and a socket at the Convex sync path on 127.0.0.2; a cross-origin fetch the server does not allow; a same-origin fetch whose connection is closed without an answer; and a fetch to a host outside loopback that a page starts after it began navigating away. Where an engine writes the same words as for a load cut short, the case requires that very line among the problems; where an engine reports nothing at all for a control, the case requires that it wrote nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3880,8 +3880,8 @@
         {
           "id": "REQ-0086",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Full-suite runs record the versions the matrix may list."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -3940,6 +3940,14 @@
         {
           "revision": 14,
           "summary": "Records pass 19: the acceptance suite's browser guard as built: its expected console lines with the hub authorize route's 400 (IMP-0070), and the fix for loads a navigation cuts short (0f3ed4e): the three reports now expected and the condition of each, the rebuilt WebKit page-error text, and guard.spec.ts's 17 cases in three engines; the Convex sync socket's line by the lead's ruling (BRN-0093). Put here because ARC-0025 is the accepted item that describes the suite; IMP-0024, which built the guard, is implemented."
+        },
+        {
+          "revision": 15,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 16,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -5549,10 +5557,10 @@
     },
     {
       "id": "ARC-0038",
-      "revision": 10,
+      "revision": 11,
       "kind": "constraint",
       "title": "Public-project files and portability check",
-      "description": "The repository carries README.md with a quick start an agent can follow alone (install from tarballs, init, keys generate, register the GitHub OAuth app, share the config, set the variables where each deployment reads them, mount the routes and the proxy, run, and evo-auth check last, because check compares the local keys with the JWKS the running app publishes and exits 1 until the app serves it; the order of IMP-0025, BRN-0065 L2), LICENSE (MIT), an SPDX-License-Identifier: MIT header in every source file except generated ones (Convex's _generated folders, routeTree.gen.ts and any file a tool rewrites, BRN-0065 L4), SECURITY.md with private reporting through GitHub security advisories once the owner's git remote exists, the versions that get fixes and the handling steps, with no promised response times (REQ-0087), docs/security-model.md with the limits of REQ-0082, CHANGELOG.md in Keep a Changelog form, CONTRIBUTING.md and semantic versioning from 0.1.0. docs/ also carries docs/upgrading.md with the upgrade and component schema policy (REQ-0085), which lists four compatible kinds of table change, a widened literal union being the fourth, with the same rollback note as a new optional field (review 10 section 17 ruling 2), docs/supported-versions.md listing only versions a recorded full-suite run passed on (REQ-0086, ARC-0025), docs/rotating-secrets.md for the master and proxy secrets (REQ-0084) and docs/github-oauth-app.md with the wildcard warning before the first step (REQ-0089). A repository check fails when a file is missing, a source file other than a generated one lacks the header, the version is below 0.1.0, or any source, default or example contains a machine path (a drive letter path, a home directory path) or names another repository, or when one of the named docs is missing, the security model lacks one of its twelve points or the GitHub guide's callback URL differs from the one evo-auth check prints. Review 14 section 15.1: the public files also include the trademark notice for the GitHub and Google marks (REQ-0062).",
+      "description": "The repository carries README.md with a quick start an agent can follow alone (install from tarballs, init, keys generate, register the GitHub OAuth app, share the config, set the variables where each deployment reads them, mount the routes and the proxy, run, and evo-auth check last, because check compares the local keys with the JWKS the running app publishes and exits 1 until the app serves it; the order of IMP-0025, BRN-0065 L2), LICENSE (MIT), an SPDX-License-Identifier: MIT header in every source file except generated ones (Convex's _generated folders, routeTree.gen.ts and any file a tool rewrites, BRN-0065 L4), SECURITY.md with private reporting through GitHub security advisories once the owner's git remote exists, the versions that get fixes and the handling steps, with no promised response times (REQ-0087), docs/security-model.md with the limits of REQ-0082, CHANGELOG.md in Keep a Changelog form, CONTRIBUTING.md and semantic versioning from 0.1.0. docs/ also carries docs/upgrading.md with the upgrade and component schema policy (REQ-0085), which lists four compatible kinds of table change, a widened literal union being the fourth, with the same rollback note as a new optional field (review 10 section 17 ruling 2), docs/supported-versions.md listing only versions docs/tested-versions.json records (REQ-0086, ARC-0025), docs/rotating-secrets.md for the master and proxy secrets (REQ-0084) and docs/github-oauth-app.md with the wildcard warning before the first step (REQ-0089). A repository check fails when a file is missing, a source file other than a generated one lacks the header, the version is below 0.1.0, or any source, default or example contains a machine path (a drive letter path, a home directory path) or names another repository, or when one of the named docs is missing, the security model lacks one of its twelve points or the GitHub guide's callback URL differs from the one evo-auth check prints. Review 14 section 15.1: the public files also include the trademark notice for the GitHub and Google marks (REQ-0062).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5638,8 +5646,8 @@
         {
           "id": "REQ-0086",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "docs/supported-versions.md, fed by full-suite runs."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0087",
@@ -5694,6 +5702,10 @@
         {
           "revision": 10,
           "summary": "Records pass 25 (review 14 section 15.1 and 15.4, DEC-0001): the public files include the trademark notice beside the licence."
+        },
+        {
+          "revision": 11,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -7046,8 +7058,8 @@
         {
           "id": "ARC-0025",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; nothing here depends on the guard, so no change here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0040",
@@ -8017,8 +8029,8 @@
         {
           "id": "ARC-0025",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; nothing here depends on the guard, so no change here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0024",
@@ -9384,8 +9396,8 @@
         {
           "id": "ARC-0025",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: ARC-0025 is the test infrastructure."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0065",
@@ -10863,8 +10875,8 @@
         {
           "id": "ARC-0025",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: ARC-0025 is the test infrastructure the cases join."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [],
@@ -16755,8 +16767,8 @@
         {
           "id": "ARC-0025",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the test infrastructure and the clock the tests control."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [],
@@ -19869,8 +19881,8 @@
         {
           "id": "REQ-0216",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: the package and its two entries."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0002",
@@ -19901,10 +19913,10 @@
     },
     {
       "id": "ARC-0148",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "createEvoAuth and the proxy: the six members it returns, the route handlers' mount, proxy()'s steps, the matcher literal, and secrets read on first use",
-      "description": "Review 19 sections 3 and 5 as section 12 (points 6, 7, 12, 13 and 14) correct them, for REQ-0216 and REQ-0217 (the author's confidence 75%, points 6 and 7 90%). createEvoAuth(config, { target, clientAddress, secrets? }) in the server entry. config is the object validateConfig returned. target and clientAddress are createAuthProxy's options (ARC-0016) and clientAddress has no default (ARC-0012, REQ-0220). secrets is optional; its shape is the builder's (a reading of the records), and when it is not given each role's secrets are fromEnv(process.env, \"render\") for getAuth and fromEnv(process.env, \"proxy\") for the route handlers, each made on first use and once only, never when createEvoAuth runs, because next build loads route modules to collect page data (point 14). It makes createGetAuth(config, renderSecrets) and createAuthProxy(config, { target, clientAddress }, proxySecrets) lazily and returns exactly: proxy, routeHandlers, getAuth, requireAuth, requireAuthForAction and nonce (ARC-0149 for the four that read the session). There is no proxyConfig (point 7). routeHandlers: GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS, each the same createAuthProxy function, called with the Request as its first argument and an empty context (Next's route handlers take the request first, so the proxy is used as it stands, docs/proxy-and-client-address.md). The app's app/auth/[...path]/route.ts re-exports them and declares export const runtime = \"nodejs\" and export const dynamic = \"force-dynamic\" (accepted on 16.4.6). proxy(request): takes a NextRequest and returns a NextResponse. Order: (1) if the request's pathname is basePath or starts with basePath + \"/\", return NextResponse.next() untouched, whatever the matcher says (point 7); (2) make the request headers from the request's: overwrite x-evo-url with the request URL's path and query and x-nonce with a fresh nonce (made as the TanStack example's csp.server.ts makes its nonce), and set Content-Security-Policy with that nonce on the request headers; (3) call core's getAuth on the request (the render-role function); on the handshake state answer a 307 with the state's location, PAGE_HEADERS and the policy header; (4) otherwise return NextResponse.next({ request: { headers } }) with PAGE_HEADERS and the same Content-Security-Policy on the response. It sets and reads no auth cookie of its own, and passes no auth state in a header (REQ-0217). The Content-Security-Policy value is the one the TanStack example builds (examples/tanstack-server/src/lib/csp.server.ts) with the nonce, and carries no 'unsafe-inline' or 'unsafe-eval' in production; its exact text is the builder's within the policy the TanStack example uses (a reading of the records), and a test asserts the nonce on the request equals the nonce in the policy. The matcher: exported by the app as a literal, not by the package (point 7); the guide prints it: matcher [{ source: \"/((?!auth(?:/|$)|_next/static|_next/image|favicon.ico).*)\", missing: [{ type: \"header\", key: \"next-router-prefetch\" }, { type: \"header\", key: \"purpose\", value: \"prefetch\" }] }], and says its auth segment must match basePath (point 6). server-only: the example's lib/auth.ts imports \"server-only\" and proxy.ts imports from it, and the import chain builds under next build and next build --webpack (point 13). Check: createEvoAuth made with no keys in the environment does not throw and throws a SecretsError naming the variable on first use; routeHandlers has the seven methods; proxy's four steps, with next() untouched for basePath and a basePath child and the proxy applied to /authors; x-evo-url and x-nonce overwritten whatever the request carries; the nonce in the request's policy equals x-nonce; the handshake 307 for a GET document request with an expired session and a live uat, and next() otherwise (TST-0229).",
+      "description": "Review 19 sections 3 and 5 as section 12 (points 6, 7, 12, 13 and 14) correct them, for REQ-0216 and REQ-0217 (the author's confidence 75%, points 6 and 7 90%). createEvoAuth(config, { target, clientAddress, secrets?, policy? }) in the server entry. policy is { connectSrc?: readonly string[] }. createEvoAuth reads it once, keeps a frozen copy, and throws a TypeError when it is not an object, has any other member, or core's pagePolicy refuses an entry. That check runs when createEvoAuth runs, so a bad source fails next build. The proxy passes connectSrc to pagePolicy beside its NODE_ENV switches (review 19 section 18 V2, V4). config is the object validateConfig returned. target and clientAddress are createAuthProxy's options (ARC-0016) and clientAddress has no default (ARC-0012, REQ-0220). secrets is optional; its shape is the builder's (a reading of the records), and when it is not given each role's secrets are fromEnv(process.env, \"render\") for getAuth and fromEnv(process.env, \"proxy\") for the route handlers, each made on first use and once only, never when createEvoAuth runs, because next build loads route modules to collect page data (point 14). It makes createGetAuth(config, renderSecrets) and createAuthProxy(config, { target, clientAddress }, proxySecrets) lazily and returns exactly: proxy, routeHandlers, getAuth, requireAuth, requireAuthForAction and nonce (ARC-0149 for the four that read the session). There is no proxyConfig (point 7). routeHandlers: GET, HEAD, POST, PUT, PATCH, DELETE and OPTIONS, each the same createAuthProxy function, called with the Request as its first argument and an empty context (Next's route handlers take the request first, so the proxy is used as it stands, docs/proxy-and-client-address.md). The app's app/auth/[...path]/route.ts re-exports them and declares export const runtime = \"nodejs\" and export const dynamic = \"force-dynamic\" (accepted on 16.4.6). proxy(request): takes a NextRequest and returns a NextResponse. Order: (1) if the request's pathname is basePath or starts with basePath + \"/\", return NextResponse.next() untouched, whatever the matcher says (point 7); (2) make the request headers from the request's: overwrite x-evo-url with the request URL's path and query and x-nonce with a fresh nonce (made as the TanStack example's csp.server.ts makes its nonce), and set Content-Security-Policy with that nonce on the request headers; (3) call core's getAuth on the request (the render-role function); on the handshake state answer a 307 with the state's location, PAGE_HEADERS and the policy header; (4) otherwise return NextResponse.next({ request: { headers } }) with PAGE_HEADERS and the same Content-Security-Policy on the response. It sets and reads no auth cookie of its own, and passes no auth state in a header (REQ-0217). The Content-Security-Policy value is the one the TanStack example builds (examples/tanstack-server/src/lib/csp.server.ts) with the nonce, and carries no 'unsafe-inline' or 'unsafe-eval' in production; its exact text is the builder's within the policy the TanStack example uses (a reading of the records), and a test asserts the nonce on the request equals the nonce in the policy. The matcher: exported by the app as a literal, not by the package (point 7); the guide prints it: matcher [{ source: \"/((?!auth(?:/|$)|_next/static|_next/image|favicon.ico).*)\", missing: [{ type: \"header\", key: \"next-router-prefetch\" }, { type: \"header\", key: \"purpose\", value: \"prefetch\" }] }], and says its auth segment must match basePath (point 6). server-only: the example's lib/auth.ts imports \"server-only\" and proxy.ts imports from it, and the import chain builds under next build and next build --webpack (point 13). Check: createEvoAuth made with no keys in the environment does not throw and throws a SecretsError naming the variable on first use; routeHandlers has the seven methods; proxy's four steps, with next() untouched for basePath and a basePath child and the proxy applied to /authors; x-evo-url and x-nonce overwritten whatever the request carries; the nonce in the request's policy equals x-nonce; the handshake 307 for a GET document request with an expired session and a live uat, and next() otherwise (TST-0229).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -19984,14 +19996,14 @@
         {
           "id": "REQ-0216",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: the members createEvoAuth returns."
+          "reviewed_revision": 2,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "REQ-0217",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0217 r1: what the proxy sets, overwrites and never does."
+          "reviewed_revision": 2,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0016",
@@ -20023,6 +20035,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md sections 3 and 5 as section 12 points 6, 7, 12, 13 and 14 correct them. The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ]
     },
@@ -20129,8 +20145,8 @@
         {
           "id": "ARC-0148",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0148 r1: createEvoAuth, which returns these members."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0150",
@@ -20224,8 +20240,8 @@
         {
           "id": "REQ-0216",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: core's two additive changes."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0218",
@@ -20351,8 +20367,8 @@
         {
           "id": "REQ-0216",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: the client entry's names."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0017",
@@ -20488,8 +20504,8 @@
         {
           "id": "ARC-0148",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0148 r1: the route handlers that call clientAddress."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         }
       ],
       "evidence": [],
@@ -20506,10 +20522,10 @@
     },
     {
       "id": "ARC-0153",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "The two Next.js examples, the guide, the supported-versions text and the browser spec files, and which task writes which",
-      "description": "Review 19 sections 4, 8 and 9 and section 13 S7, for REQ-0222 (the author's confidence 75%). The two examples, the guide and the suite. examples/nextjs-server: package.json private, with exact-pinned next, react, react-dom, the three @evo-auth packages (core, react, server and the new nextjs: workspace:*), server-only and the types; files: lib/auth.ts (import \"server-only\" first, createEvoAuth(authConfig, { target: process.env.EVO_AUTH_SERVER_ORIGIN, clientAddress }) as ARC-0152 gives it, exported as evo), proxy.ts (export const proxy = evo.proxy and the matcher literal of ARC-0148), app/auth/[...path]/route.ts (runtime nodejs, dynamic force-dynamic, the seven handlers), shared/auth-config.ts (the TanStack server example's config, the same providers file and development mailbox), app/layout.tsx (an async server layout: const auth = await evo.getAuth(); AuthProvider with initialState={auth} and publicConfig(authConfig), AuthRefresh inside it, children), and the pages of REQ-0222 (home, protected with requireAuth, profile with UserProfile, sign-in with SignIn, sign-up with SignUp, users with the admin panel, the development mailbox), the protected page holding a server action that calls requireAuthForAction and a client caller that calls it through useFreshSession, the custom server of ARC-0152, and its README like examples/tanstack-server/README.md. The auth server runs beside it as in examples/tanstack-server (evo-auth-server start). examples/nextjs-convex (task 2): the same layout with ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, its pages those of examples/tanstack-convex, and one Convex query reading the identity (the viewer's id). The guide docs/nextjs.md, with the sections REQ-0222 lists; its snippets are the example files, checked by pnpm check:snippets, and its numbers and names by pnpm check:docs. docs/supported-versions.md gains its text outside the table (REQ-0222). The suite: a worker-scoped stack fixture per example in the server stack's shape, tests/acceptance/app/nextjs-stack.ts for examples/nextjs-server, hidden and on 127.0.0.1, sharing ports 3010 and 3011 with the TanStack server stack (the run has one worker) and refusing with a message naming the port when that port is taken (review 19 section 15 A1: the repository has no Playwright webServer entry), with tests/acceptance/app/nextjs-fixtures.ts, and the three new spec files tests/acceptance/app/nextjs-signin.spec.ts, nextjs-session.spec.ts and nextjs-actions.spec.ts. Which task writes which (a reading of the records, since section 9 lists three files and section 11 puts server actions' first check in step 2): task 1 writes nextjs-signin.spec.ts and nextjs-session.spec.ts and runs them against examples/nextjs-server; task 2 writes nextjs-actions.spec.ts, its first check being a server action after expiry through useFreshSession, run first against examples/nextjs-server and then against examples/nextjs-convex, and runs the other two against examples/nextjs-convex too. The cases are REQ-0222's. Check: each example installs, builds and starts; the pages show; the specs pass in three engines in a VM; screenshots of each example's pages in light and dark are taken and shown to the owner (TST-0233 to TST-0238). Review 19 sections 14 and 15, added: each Next example takes the page list of its own TanStack counterpart (N3); examples/nextjs-server/shared/auth-config.ts sets usernames: { enabled: true } (section 15 D); the example's development mailbox list answers only for a loopback Host, no Forwarded header and a loopback X-Forwarded-For, the header being the custom server's socket address, so it can be trusted, and the Host check stopping DNS rebinding (C9); the example's scripts set NEXT_TELEMETRY_DISABLED=1 (N7); its .gitignore is examples/nextjs-server/.gitignore (A4); the protected page renders no RedirectToSignIn, since requireAuth() protects it (A5).",
+      "description": "Review 19 sections 4, 8 and 9 and section 13 S7, for REQ-0222 (the author's confidence 75%). The two examples, the guide and the suite. examples/nextjs-server: package.json private, with exact-pinned next, react, react-dom, the three @evo-auth packages (core, react, server and the new nextjs: workspace:*), server-only and the types; files: lib/auth.ts (import \"server-only\" first, createEvoAuth(authConfig, { target: process.env.EVO_AUTH_SERVER_ORIGIN, clientAddress }) as ARC-0152 gives it, exported as evo), proxy.ts (export const proxy = evo.proxy and the matcher literal of ARC-0148), app/auth/[...path]/route.ts (runtime nodejs, dynamic force-dynamic, the seven handlers), shared/auth-config.ts (the TanStack server example's config, the same providers file and development mailbox), app/layout.tsx (an async server layout: const auth = await evo.getAuth(); AuthProvider with initialState={auth} and publicConfig(authConfig), AuthRefresh inside it, children), and the pages of REQ-0222 (home, protected with requireAuth, profile with UserProfile, sign-in with SignIn, sign-up with SignUp, users with the admin panel, the development mailbox), the protected page holding a server action that calls requireAuthForAction and a client caller that calls it through useFreshSession, the custom server of ARC-0152, and its README like examples/tanstack-server/README.md. The auth server runs beside it as in examples/tanstack-server (evo-auth-server start). examples/nextjs-convex (task 2): the same layout with ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin and its policy { connectSrc: convexOrigins(process.env.NEXT_PUBLIC_CONVEX_URL) }, from lib/csp.ts, which gives the deployment's http(s) and ws(s) origins; proxy.ts is export const proxy = evo.proxy and the matcher literal, as in examples/nextjs-server, with no header rewrite (review 19 section 18 V5), its pages those of examples/tanstack-convex, and one Convex query reading the identity (the viewer's id). The guide docs/nextjs.md, with the sections REQ-0222 lists; its snippets are the example files, checked by pnpm check:snippets, and its numbers and names by pnpm check:docs. docs/supported-versions.md gains its text outside the table (REQ-0222). The suite: a worker-scoped stack fixture per example in the server stack's shape, tests/acceptance/app/nextjs-stack.ts for examples/nextjs-server, hidden and on 127.0.0.1, sharing ports 3010 and 3011 with the TanStack server stack (the run has one worker) and refusing with a message naming the port when that port is taken (review 19 section 15 A1: the repository has no Playwright webServer entry), with tests/acceptance/app/nextjs-fixtures.ts, and the three new spec files tests/acceptance/app/nextjs-signin.spec.ts, nextjs-session.spec.ts and nextjs-actions.spec.ts. Which task writes which (a reading of the records, since section 9 lists three files and section 11 puts server actions' first check in step 2): task 1 writes nextjs-signin.spec.ts and nextjs-session.spec.ts and runs them against examples/nextjs-server; task 2 writes nextjs-actions.spec.ts, its first check being a server action after expiry through useFreshSession, run first against examples/nextjs-server and then against examples/nextjs-convex, and runs the other two against examples/nextjs-convex too. The cases are REQ-0222's. Check: each example installs, builds and starts; the pages show; the specs pass in three engines in a VM; screenshots of each example's pages in light and dark are taken and shown to the owner (TST-0233 to TST-0238). Review 19 sections 14 and 15, added: each Next example takes the page list of its own TanStack counterpart (N3); examples/nextjs-server/shared/auth-config.ts sets usernames: { enabled: true } (section 15 D); the example's development mailbox list answers only for a loopback Host, no Forwarded header and a loopback X-Forwarded-For, the header being the custom server's socket address, so it can be trusted, and the Host check stopping DNS rebinding (C9); the example's scripts set NEXT_TELEMETRY_DISABLED=1 (N7); its .gitignore is examples/nextjs-server/.gitignore (A4); the protected page renders no RedirectToSignIn, since requireAuth() protects it (A5).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20592,14 +20608,14 @@
         {
           "id": "REQ-0222",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0216",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: the package the examples use."
+          "reviewed_revision": 2,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0024",
@@ -20616,8 +20632,8 @@
         {
           "id": "ARC-0148",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0148 r1: the files the examples copy."
+          "reviewed_revision": 2,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0151",
@@ -20641,15 +20657,19 @@
         {
           "revision": 2,
           "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
+        },
+        {
+          "revision": 3,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ]
     },
     {
       "id": "ARC-0154",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Proof of Next.js support: the unit tests, the browser cases in a VM, the headed run for a real hidden tab, and where each unmeasured thing goes",
-      "description": "Review 19 sections 9 and 11 and section 13 (S6, S7) for REQ-0221, REQ-0223 and REQ-0224 (the author's confidence 75%, S6 85%). How the integration is proved, and where each unproven thing goes. Unit and contract tests are in the packages (TST-0229 to TST-0232 and TST-0236's unit part): the proxy and createEvoAuth, the reads and core's change, the client pieces and React's signingOut, the client address. Browser cases run in a VM on the Ubuntu server through the fleet-vm skill, in Chromium, Firefox and WebKit, never on the Windows PC and never the whole browser suite (TST-0233, TST-0236, TST-0237). The really hidden tab (TST-0234) is a hand-run check (review 19 section 16 R2): headed in the VM's desktop, Playwright left visibilityState at \"visible\" in all three engines under every method tried, so the automated case skipped itself and proved nothing and is removed; through the fleet-vm skill a browser launched by hand on the VM's desktop makes a real second tab and sends the first to the background while the other signs out; recorded are an on-page log of visibilitychange events and document.visibilityState, AuthRefresh's console line and a screenshot of the hidden tab brought back; once per browser the VM has, and an engine the VM cannot run by hand is named as not proven. The headless case with visibilityState overridden stays (TST-0233). What the spike's setup gives the builder, as a source of what worked and not of names: the scratch app (temp/spike-nextjs in the main checkout, throwaway) and docs/spikes/nextjs.md; every name in the records comes from the review, and the spike's code is not a template. The versions the suite runs: Next.js 16.4.6, react 19.3.1, Node 26.3.0, Playwright 1.65.0 (Chromium 158, Firefox 159, WebKit 27.2). Where each thing goes (REQ-0223 S6): (a) the real hidden tab and the back-forward cache in Firefox and WebKit: TST-0234; (b) a click racing the provider's own refresh: a unit case in TST-0230 and a browser case in TST-0233, with the clock running; (c) the client-side handshake under next dev and on the custom server in Firefox and WebKit: TST-0233; (d) server actions and Next's error masking: TST-0236; (e) export * and TypeScript in the client entry: TST-0231, since the package is TypeScript and the build and the examples cover it. Check: every test above exists and is named in IMP-0123 or IMP-0124's done-when line, and no done-when line names a whole package without a folder or the whole browser suite. Review 19 section 14 N6: the builder has a VM of its own for next build, next start and one Chromium run of its two spec files, closed at hand-over; the three-engine run, the hand-run and the screenshots stay with the VM agent, under review 18 section 13's three conditions. Section 15 A2: expiry in the browser cases is made by dropping the session cookie.",
+      "description": "Review 19 sections 9 and 11 and section 13 (S6, S7) for REQ-0221, REQ-0223 and REQ-0224 (the author's confidence 75%, S6 85%). How the integration is proved, and where each unproven thing goes. Unit and contract tests are in the packages (TST-0229 to TST-0232, TST-0236's unit part and TST-0257, the connect-source test of review 19 section 18 V10): the proxy and createEvoAuth, the reads and core's change, the client pieces and React's signingOut, the client address. Browser cases run in a VM on the Ubuntu server through the fleet-vm skill, in Chromium, Firefox and WebKit, never on the Windows PC and never the whole browser suite (TST-0233, TST-0236, TST-0237). The really hidden tab (TST-0234) is a hand-run check (review 19 section 16 R2): headed in the VM's desktop, Playwright left visibilityState at \"visible\" in all three engines under every method tried, so the automated case skipped itself and proved nothing and is removed; through the fleet-vm skill a browser launched by hand on the VM's desktop makes a real second tab and sends the first to the background while the other signs out; recorded are an on-page log of visibilitychange events and document.visibilityState, AuthRefresh's console line and a screenshot of the hidden tab brought back; once per browser the VM has, and an engine the VM cannot run by hand is named as not proven. The headless case with visibilityState overridden stays (TST-0233). What the spike's setup gives the builder, as a source of what worked and not of names: the scratch app (temp/spike-nextjs in the main checkout, throwaway) and docs/spikes/nextjs.md; every name in the records comes from the review, and the spike's code is not a template. The versions the suite runs: Next.js 16.4.6, react 19.3.1, Node 26.3.0, Playwright 1.65.0 (Chromium 158, Firefox 159, WebKit 27.2). Where each thing goes (REQ-0223 S6): (a) the real hidden tab and the back-forward cache in Firefox and WebKit: TST-0234; (b) a click racing the provider's own refresh: a unit case in TST-0230 and a browser case in TST-0233, with the clock running; (c) the client-side handshake under next dev and on the custom server in Firefox and WebKit: TST-0233; (d) server actions and Next's error masking: TST-0236; (e) export * and TypeScript in the client entry: TST-0231, since the package is TypeScript and the build and the examples cover it. Check: every test above exists and is named in IMP-0123 or IMP-0124's done-when line, and no done-when line names a whole package without a folder or the whole browser suite. Review 19 section 14 N6: the builder has a VM of its own for next build, next start and one Chromium run of its two spec files, closed at hand-over; the three-engine run, the hand-run and the screenshots stay with the VM agent, under review 18 section 13's three conditions. Section 15 A2: expiry in the browser cases is made by dropping the session cookie.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20745,14 +20765,14 @@
         {
           "id": "REQ-0224",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0153",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0151",
@@ -20770,15 +20790,19 @@
         {
           "revision": 2,
           "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
+        },
+        {
+          "revision": 3,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ]
     },
     {
       "id": "ARC-0155",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Core's shared page pieces: pagePolicy with its switches, createNonce, signInLocation and the unauthenticated value, exported from @evo-auth/core",
-      "description": "Review 22 section 7 (F4, F9, \"Shared pieces for slice 1\") and section 8 (D5), for REQ-0227 (the author's confidence 75%, D5 85%). Where: beside PAGE_HEADERS, which packages/core/src/server/index.ts defines and packages/core/src/index.ts exports from the root; the four pieces are exported from the root too, so @evo-auth/nextjs and @evo-auth/react-router import them (the file that holds them is the builder's). (1) pagePolicy(nonce, { scriptEval, inlineStyles, connectSrc? }): the Content-Security-Policy text that packages/nextjs/src/server/csp.ts (contentSecurityPolicy, on t3/nextjs-step-1) and examples/tanstack-server/src/lib/csp.server.ts build today: default-src 'self'; script-src 'self' 'nonce-<nonce>', with 'unsafe-eval' only when scriptEval; style-src 'self', with 'unsafe-inline' only when inlineStyles; img-src 'self' https: data:; connect-src 'self', followed by each connectSrc source only when the caller passes them (D5); object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'. The switches are the caller's; pagePolicy reads no environment. (2) createNonce(): a fresh nonce for one response, as csp.ts's createNonce makes it (16 random bytes from Web Crypto, base64). (3) signInLocation(config, pathAndQuery): config.signInUrl with redirect= set to pathAndQuery with the loop-guard marker removed (the parameter publicConfig names as loopGuardParam), the value kept only when validateRedirect(value, { config, relativeOnly: true }) does not fall back, and an absolute signInUrl handled (F4); the parameter is added with the URL API so a fragment cannot take it. (4) The frozen { ok: false, error: \"unauthenticated\" } value with its type (F4). Core keeps no runtime dependency and Web-standard globals only (ARC-0003). Check: pagePolicy's production text and each switch alone and together, connectSrc absent and given; createNonce's length and alphabet; signInLocation's marker removal, a refused value giving no redirect=, a signInUrl with a query, an absolute signInUrl; the value is frozen; the export check lists the new names (TST-0239).",
+      "description": "Review 22 section 7 (F4, F9, \"Shared pieces for slice 1\") and section 8 (D5), for REQ-0227 (the author's confidence 75%, D5 85%). Where: beside PAGE_HEADERS, which packages/core/src/server/index.ts defines and packages/core/src/index.ts exports from the root; the four pieces are exported from the root too, so @evo-auth/nextjs and @evo-auth/react-router import them (the file that holds them is the builder's). (1) pagePolicy(nonce, { scriptEval, inlineStyles, connectSrc? }): the Content-Security-Policy text that packages/nextjs/src/server/csp.ts (contentSecurityPolicy, on t3/nextjs-step-1) and examples/tanstack-server/src/lib/csp.server.ts build today: default-src 'self'; script-src 'self' 'nonce-<nonce>', with 'unsafe-eval' only when scriptEval; style-src 'self', with 'unsafe-inline' only when inlineStyles; img-src 'self' https: data:; connect-src 'self', followed by each connectSrc source only when the caller passes them (D5). Each source must be a string with scheme https, wss, http or ws, equal to new URL(source).origin, with a host of letters, digits, dots and hyphens or a bracketed IPv6 address. Anything else (a keyword, a nonce or hash, *, a scheme-only source, a wildcard host, a path, or ; , or white space) throws a TypeError naming the entry's position and never its value, and no policy is returned (review 19 section 18 V3); object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'. The switches are the caller's; pagePolicy reads no environment. (2) createNonce(): a fresh nonce for one response, as csp.ts's createNonce makes it (16 random bytes from Web Crypto, base64). (3) signInLocation(config, pathAndQuery): config.signInUrl with redirect= set to pathAndQuery with the loop-guard marker removed (the parameter publicConfig names as loopGuardParam), the value kept only when validateRedirect(value, { config, relativeOnly: true }) does not fall back, and an absolute signInUrl handled (F4); the parameter is added with the URL API so a fragment cannot take it. (4) The frozen { ok: false, error: \"unauthenticated\" } value with its type (F4). Core keeps no runtime dependency and Web-standard globals only (ARC-0003). Check: pagePolicy's production text and each switch alone and together, connectSrc absent and given; V3's accepted and refused entries, including a source carrying '; script-src' refused; createNonce's length and alphabet; signInLocation's marker removal, a refused value giving no redirect=, a signInUrl with a query, an absolute signInUrl; the value is frozen; the export check lists the new names (TST-0239).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20852,8 +20876,8 @@
         {
           "id": "REQ-0227",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The core half of the shared pieces."
+          "reviewed_revision": 2,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0150",
@@ -20872,6 +20896,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ],
       "evidence": []
@@ -20962,8 +20990,8 @@
         {
           "id": "REQ-0227",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The React half of the shared pieces and the Next.js package's move onto them."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0228",
@@ -20986,8 +21014,8 @@
         {
           "id": "ARC-0155",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The unauthenticated value isUnauthenticated tests for."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         }
       ],
       "history": [
@@ -21104,10 +21132,10 @@
     },
     {
       "id": "ARC-0158",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "createEvoAuth for React Router: the middleware's steps, authContext, requireAuth, readAuth, requireAuthForAction, the auth relay with absolute Locations, documentSetup and clientAddressContext",
-      "description": "Review 22 sections 1 and 2 as section 7 (F1, F2, F3, F5, F7, F11, F13, F15) and section 8 (D1, D2, D3, D6, D7, D8) correct them, for REQ-0225 and REQ-0226 (the author's confidence 70%, section 8 80%). createEvoAuth(config, { target, secrets?, policy? }) in the server entry. config is the object validateConfig returned; target is createAuthProxy's (ARC-0016); secrets defaults to fromEnv for the render and proxy roles, each read on first use and once only (as ARC-0148 does for Next.js; a reading of the records, since review 22 gives secrets? without its default); policy is passed to pagePolicy (ARC-0155). Members, exactly: middleware, authContext, authLoader, authAction, requireAuth, readAuth, requireAuthForAction, documentSetup, clientAddressContext. authContext and clientAddressContext are React Router context keys (createContext); clientAddressContext has no default (F11). middleware(args, next): (1) decode url.pathname one segment at a time and, when the result is basePath or starts with basePath + \"/\", return next() untouched; a malformed path is not skipped (D8); (2) build a Request on args.url with the raw request's method and headers (F1) and call core's getAuth (createGetAuth) on it; (3) for a document request in the handshake state, throw a 307 Response to the state's location with PAGE_HEADERS and pagePolicy's header on it (F15); (4) otherwise make a nonce with createNonce, put the state and the nonce in the context, call next(), then set PAGE_HEADERS and the Content-Security-Policy header from pagePolicy(nonce, policy) on the response. requireAuth(args): read the state from authContext, or getAuth on args.request rebuilt on args.url when the context is empty; signed in: return it; signed out with handshakeLocation on a data request: throw redirectDocument to handshakeLocation made absolute on publicUrl's origin; otherwise signed out: throw redirect to signInLocation(config, the path and query of args.url) made absolute on publicUrl's origin (F5, ARC-0155); redirect= keeps the path as sent (D8). Its doc comment says it is for page loaders only (D2). readAuth(args): the same state, no redirect (F3). requireAuthForAction(args): { ok: true, auth } or { ok: false, response: data({ ok: false, error: \"unauthenticated\" }, { status: 401 }) } (F2). authLoader and authAction (D3): each calls the createAuthProxy mount with the request and with clientAddress reading clientAddressContext from the context; the loader serves GET, HEAD and OPTIONS and the action POST, PUT, PATCH and DELETE; another method gets 405 (F13); each turns a relative Location on a 303, 307 or 302 answer into an absolute address on publicUrl's origin and leaves an absolute one alone (D1). documentSetup(loadContext): { nonce, headers }: the context's nonce and empty headers, or createNonce() with PAGE_HEADERS and pagePolicy's header when the context has none (F7, D6: only a 404 skips the middleware, and D7 b's splat route leaves this as the backstop). The package adds no basename (F5). Check: TST-0241's cases.",
+      "description": "Review 22 sections 1 and 2 as section 7 (F1, F2, F3, F5, F7, F11, F13, F15) and section 8 (D1, D2, D3, D6, D7, D8) correct them, for REQ-0225 and REQ-0226 (the author's confidence 70%, section 8 80%). createEvoAuth(config, { target, secrets?, policy? }) in the server entry. config is the object validateConfig returned; target is createAuthProxy's (ARC-0016); secrets defaults to fromEnv for the render and proxy roles, each read on first use and once only (as ARC-0148 does for Next.js; a reading of the records, since review 22 gives secrets? without its default); policy is passed to pagePolicy (ARC-0155). createEvoAuth builds the policy once when it runs, so a refused connectSrc entry fails at start-up; the Convex slice passes the deployment's two origins in policy.connectSrc (review 19 section 18 V8). Members, exactly: middleware, authContext, authLoader, authAction, requireAuth, readAuth, requireAuthForAction, documentSetup, clientAddressContext. authContext and clientAddressContext are React Router context keys (createContext); clientAddressContext has no default (F11). middleware(args, next): (1) decode url.pathname one segment at a time and, when the result is basePath or starts with basePath + \"/\", return next() untouched; a malformed path is not skipped (D8); (2) build a Request on args.url with the raw request's method and headers (F1) and call core's getAuth (createGetAuth) on it; (3) for a document request in the handshake state, throw a 307 Response to the state's location with PAGE_HEADERS and pagePolicy's header on it (F15); (4) otherwise make a nonce with createNonce, put the state and the nonce in the context, call next(), then set PAGE_HEADERS and the Content-Security-Policy header from pagePolicy(nonce, policy) on the response. requireAuth(args): read the state from authContext, or getAuth on args.request rebuilt on args.url when the context is empty; signed in: return it; signed out with handshakeLocation on a data request: throw redirectDocument to handshakeLocation made absolute on publicUrl's origin; otherwise signed out: throw redirect to signInLocation(config, the path and query of args.url) made absolute on publicUrl's origin (F5, ARC-0155); redirect= keeps the path as sent (D8). Its doc comment says it is for page loaders only (D2). readAuth(args): the same state, no redirect (F3). requireAuthForAction(args): { ok: true, auth } or { ok: false, response: data({ ok: false, error: \"unauthenticated\" }, { status: 401 }) } (F2). authLoader and authAction (D3): each calls the createAuthProxy mount with the request and with clientAddress reading clientAddressContext from the context; the loader serves GET, HEAD and OPTIONS and the action POST, PUT, PATCH and DELETE; another method gets 405 (F13); each turns a relative Location on a 303, 307 or 302 answer into an absolute address on publicUrl's origin and leaves an absolute one alone (D1). documentSetup(loadContext): { nonce, headers }: the context's nonce and empty headers, or createNonce() with PAGE_HEADERS and pagePolicy's header when the context has none (F7, D6: only a 404 skips the middleware, and D7 b's splat route leaves this as the backstop). The package adds no basename (F5). Check: TST-0241's cases.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21200,8 +21228,8 @@
         {
           "id": "ARC-0155",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "pagePolicy, createNonce, signInLocation and the unauthenticated value."
+          "reviewed_revision": 2,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0150",
@@ -21232,6 +21260,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ],
       "evidence": []
@@ -21447,8 +21479,8 @@
         {
           "id": "ARC-0158",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The members the developer's files mount."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0159",
@@ -21579,8 +21611,8 @@
         {
           "id": "REQ-0233",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The order's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0160",
@@ -21599,10 +21631,10 @@
     },
     {
       "id": "ARC-0162",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
-      "title": "The docs site package site/ and check:links, as built: VitePress 1.6.4, the prepare script, the theme on the product's tokens, srcExclude for spikes, GitHub's slug rule, and the link check with its fixtures in the gate",
-      "description": "Review 21 A3 and Q9, Q15, for REQ-0234 (as built in step 1, merged at 64a5ce20). site/ is a private workspace package (pnpm-workspace.yaml lists it) with vitepress 1.6.4 as its one development dependency, exact; its scripts are build (node scripts/prepare.mjs && vitepress build) and preview (vitepress preview --host 127.0.0.1 --port 4173). site/.vitepress/config.mts reads docs/ as its source, sets srcExclude: [\"spikes/**\"] and markdown.anchor.slugify to GitHub's rule, and holds the sidebar of REQ-0234; site/.vitepress/theme (index.ts, Layout.vue, style.css) puts @evo-auth/react's tokens on VitePress's default layout; site/scripts/prepare.mjs writes the generated pages, the changelog copy with its links rewritten among them. scripts/check-links.mjs (pnpm check:links) checks every guide under docs/ and every #anchor against the target page's headings with the same slug rule, then runs every fixture under scripts/fixtures/links (good, into-spikes, missing-anchor, missing-file, outside-docs) and requires each to pass or fail as named; scripts/run-gate.mjs runs it beside check:docs, and its self-test fails when a check:* script is left out. scripts/check-dependencies.mjs knows site/ (vitepress allowed as its development dependency, a runtime dependency refused), with fixtures. The build output is plain files and nothing is hosted. Check: TST-0249 and TST-0250.",
+      "title": "The docs site package site/ and check:links, as built: VitePress 1.6.4, the prepare script, the theme on the product's tokens, srcExclude for spikes, GitHub's slug rule, and the link check with its fixtures",
+      "description": "Review 21 A3 and Q9, Q15, for REQ-0234 (as built in step 1, merged at 64a5ce20). site/ is a private workspace package (pnpm-workspace.yaml lists it) with vitepress 1.6.4 as its one development dependency, exact; its scripts are build (node scripts/prepare.mjs && vitepress build) and preview (vitepress preview --host 127.0.0.1 --port 4173). site/.vitepress/config.mts reads docs/ as its source, sets srcExclude: [\"spikes/**\"] and markdown.anchor.slugify to GitHub's rule, and holds the sidebar of REQ-0234; site/.vitepress/theme (index.ts, Layout.vue, style.css) puts @evo-auth/react's tokens on VitePress's default layout; site/scripts/prepare.mjs writes the generated pages, the changelog copy with its links rewritten among them. scripts/check-links.mjs (pnpm check:links) checks every guide under docs/ and every #anchor against the target page's headings with the same slug rule, then runs every fixture under scripts/fixtures/links (good, into-spikes, missing-anchor, missing-file, outside-docs) and requires each to pass or fail as named. scripts/check-dependencies.mjs knows site/ (vitepress allowed as its development dependency, a runtime dependency refused), with fixtures. The build output is plain files and nothing is hosted. Check: TST-0249 and TST-0250.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21666,16 +21698,20 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0163",
-      "revision": 2,
+      "revision": 3,
       "kind": "component",
       "title": "Release gates: check:api on check-exports.mjs with its snapshot, the wire and surface snapshots, the extended CHANGELOG rule, release.mjs's dry-run steps, VM leg and --verify-published, the workspace package list, and the read-only tag check",
-      "description": "Review 21 A1 (check:api), A2 and the rulings (Q5, Q7, Q10, Q11, Q18), for REQ-0235 (the author's confidence 75%). Where (a reading of the records: the review names the scripts and fixtures, not every path): tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot (A1 names scripts/fixtures/api/released.json); the wire and surface snapshots of Q18 sit beside it, each read from its one source (the generated configuration reference for settings and defaults, the localization keys, styles.css by pattern, EMAIL_MESSAGE_TYPES, ENV_VARIABLES, the webhook event names, a claims list kept apart from CLAIM_NAMES), with a small source table in core for cookies and routes if none exists; scripts/release.mjs's CHANGELOG rule (REQ-0085) takes check:api's breaks as it takes check:schema's; its dry run runs A2's steps 1 to 7 as REQ-0235 gives them, with step 4 reading docs/tested-versions.json and refusing when any file outside the release records differs between the recorded run's commit and the release commit, and scripts/run-gate.mjs recording a run only from a clean tree; --verify-published <version> reads https://registry.npmjs.org explicitly; --tag-and-upload is removed with its refusals; the package list is read from the workspace in place of the four names written out. --tag-check reads only: it takes the tagged commit and version from the notes, runs git fetch origin main, refuses unless the tagged commit is an ancestor of origin/main, and refuses if a tag evo-auth/v<v>, locally or on origin, names any other commit; otherwise it prints whichever of the owner's two commands is still to run (git tag -a evo-auth/v<v> <tagged commit> -m \"Evo Auth <v>\", git push origin refs/tags/evo-auth/v<v>), or reports that origin's tag names the tagged commit. Its decision is a pure function over those inputs, as publishRefusal is today. Nothing in release.mjs runs git tag or git push (the tag ruling of 2026-11-16 in review 21, replacing Q5's workspace_sync.py tag command). Check: TST-0251 and TST-0252.",
+      "description": "Review 21 A1 (check:api), A2 and the rulings (Q5, Q7, Q10, Q11, Q18), for REQ-0235 (the author's confidence 75%). Where (a reading of the records: the review names the scripts and fixtures, not every path): tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot (A1 names scripts/fixtures/api/released.json); the wire and surface snapshots of Q18 sit beside it, each read from its one source (the generated configuration reference for settings and defaults, the localization keys, styles.css by pattern, EMAIL_MESSAGE_TYPES, ENV_VARIABLES, the webhook event names, a claims list kept apart from CLAIM_NAMES), with a small source table in core for cookies and routes if none exists; scripts/release.mjs's CHANGELOG rule (REQ-0085) takes check:api's breaks as it takes check:schema's; its dry run runs the six steps REQ-0235 gives them (the recorded full-suite run and scripts/run-gate.mjs were deleted on 16 November 2026); --verify-published <version> reads https://registry.npmjs.org explicitly; --tag-and-upload is removed with its refusals; the package list is read from the workspace in place of the four names written out. --tag-check reads only: it takes the tagged commit and version from the notes, runs git fetch origin main, refuses unless the tagged commit is an ancestor of origin/main, and refuses if a tag evo-auth/v<v>, locally or on origin, names any other commit; otherwise it prints whichever of the owner's two commands is still to run (git tag -a evo-auth/v<v> <tagged commit> -m \"Evo Auth <v>\", git push origin refs/tags/evo-auth/v<v>), or reports that origin's tag names the tagged commit. Its decision is a pure function over those inputs, as publishRefusal is today. Nothing in release.mjs runs git tag or git push (the tag ruling of 2026-11-16 in review 21, replacing Q5's workspace_sync.py tag command). Check: TST-0251 and TST-0252.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21738,8 +21774,8 @@
         {
           "id": "REQ-0235",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Versioned releases and their gates."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0028",
@@ -21756,6 +21792,10 @@
         {
           "revision": 2,
           "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -22038,10 +22078,10 @@
     },
     {
       "id": "ARC-0167",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "Review 21's order and proof: the scoped checks of each step, the VM legs, nothing published by any task, and the owner's list as material the agent prepares and checks",
-      "description": "Review 21's build steps, the rulings' table and the owner's list, for REQ-0239 and REQ-0240 (BRN-0111; overall confidence 70%). Each step's checks are its own new check's fixtures (in the style of check:schema and check:packed), check:snippets on the new READMEs and pages, and the VM legs named: the site build and screenshots (step 1), --verify-published against the VM registry (step 2), the registry install with Verdaccio's log (step 3a), the timed runs (step 4), the dry run's VM leg (step 5); every VM leg runs in a VM on the Ubuntu server through the fleet-vm skill, never on the Windows PC. A step whose lockfile changes runs the full suite once in a VM before its merge (DEC-0011's wide impact; the rulings name it for step 1). No task publishes, tags, uploads, creates an account or sends a package name to npm; the owner's acts (REQ-0239) are prepared by the agent in temp/release/<v>/ and checked afterwards (--verify-published, check:links against the live address), never performed by an agent. Check: each task's done-when line names its checks and VM leg, and no task performs an act of REQ-0239.",
+      "description": "Review 21's build steps, the rulings' table and the owner's list, for REQ-0239 and REQ-0240 (BRN-0111; overall confidence 70%). Each step's checks are its own new check's fixtures (in the style of check:schema and check:packed), check:snippets on the new READMEs and pages, and the VM legs named: the site build and screenshots (step 1), --verify-published against the VM registry (step 2), the registry install with Verdaccio's log (step 3a), the timed runs (step 4), the dry run's VM leg (step 5); every VM leg runs in a VM on the Ubuntu server through the fleet-vm skill, never on the Windows PC. No task publishes, tags, uploads, creates an account or sends a package name to npm; the owner's acts (REQ-0239) are prepared by the agent in temp/release/<v>/ and checked afterwards (--verify-published, check:links against the live address), never performed by an agent. Check: each task's done-when line names its checks and VM leg, and no task performs an act of REQ-0239.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -22108,14 +22148,18 @@
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The order and each step's scoped checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []

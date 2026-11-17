@@ -3,11 +3,15 @@
   "pitfalls": [
     {
       "date": "2026-11-16",
-      "text": "scripts/release.mjs refuses its tag-and-upload step only when no git remote named origin exists, and this clone always has origin: the shared monorepo weyaisoft/weyaisoft-workspace. Only the --go-ahead flag stops the step, and it would push a bare v<version> tag to the monorepo, where other projects' tags live.",
-      "fix": "Never run the tag-and-upload step as it stands. IMP-0129 removes it and builds the read-only pnpm run release --tag-check in its place: the owner makes and pushes the tag evo-auth/v<v> himself with the commands it prints, and no agent tags (the tag ruling of 2026-11-16 in .design/evo-auth-spec-review-21.md). This entry is removed when IMP-0129 merges.",
+      "text": "A package's root exports are pinned by tests that sit outside the folder a change to them touches: packages/core/test/handler/create-auth.test.ts pins core's, and packages/react/test/components/index.test.ts and packages/react/test/hooks/index.test.ts pin react's. IMP-0125 added exports with a test line that named test/server and test/hooks only, so two of the three pins failed on main from its merge until the lead ran a wider set. The same day packages/core/test/cli-check/fresh-clone.test.ts was found failing since the move to the monorepo, because no run since the move had included it.",
+      "fix": "A task that adds, removes or renames a root export of core or react names all of that package's pinned-export tests in its test line, and the lead reruns them on the merge. A change to the repository's layout, build or dependencies reruns the tests of what it moves or what uses the changed dependency, named by folder; there is no whole-suite run.",
       "files": [
-        "scripts/release.mjs",
-        "PRD/implementation.json"
+        "packages/core/src/index.ts",
+        "packages/react/src/index.ts",
+        "packages/core/test/handler/create-auth.test.ts",
+        "packages/react/test/components/index.test.ts",
+        "packages/react/test/hooks/index.test.ts",
+        "packages/core/test/cli-check/fresh-clone.test.ts"
       ]
     },
     {
@@ -47,6 +51,26 @@
         "scripts/fleet_worktree_setup.py",
         "scripts/fleet_hook.sh",
         "scripts/test_worktree_setup.py"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "The export check (tests/acceptance/exports/surface.mjs) accepts a changed exported declaration only when CHANGELOG.md lists it under '### Breaking changes' with upgrade steps, or under '### Changed' marked 'not breaking'. A line under '### Added' does not count, so a ruling that adds an optional member to an exported type and gives only an Added bullet fails the check: IMP-0124's EvoAuthOptions and IMP-0131's localAuthSide both hit it. A declaration's snapshot also holds the text of the declarations it uses, so changing EmailSender showed MemorySender in @evo-auth/core/testing as changed too.",
+      "fix": "A change that adds a member to an exported type writes one '### Changed' line that names every declaration the check reports, the ones that only use it included, and says 'Not breaking'. Run node tests/acceptance/exports/check-exports.mjs after pnpm build before handing over.",
+      "files": [
+        "tests/acceptance/exports/surface.mjs",
+        "tests/acceptance/exports/check-exports.mjs",
+        "CHANGELOG.md"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "packages/core/test/cli has a test that the command line reads no environment variable. Text for generated files kept in packages/core/src/cli (such as an env file template that names process.env) trips it, though the command never reads that variable.",
+      "fix": "Keep generated-file text where the test allows it, or name the exact file and read in the test's allowance, as IMP-0131 did for bin.ts's npm_config_user_agent read and stack.ts's template text.",
+      "files": [
+        "packages/core/test/cli",
+        "packages/core/src/cli/stack.ts",
+        "packages/core/src/cli/bin.ts"
       ]
     }
   ]

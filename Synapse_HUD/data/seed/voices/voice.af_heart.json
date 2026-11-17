@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_heart",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Heart (American, female, A)",
+  "description": "Kokoro's Heart: American English, female, grade A.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_heart",
+    "name": "Heart",
+    "gender": "female",
+    "grade": "A",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,296 @@
+{
+  "id": "kind.speech_rules",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "speech_rules",
+  "description": "How the voice says what it reads (REQ-0044, Synapse_Overlay speech_rules.json): UK spoken forms for dates, sums, numbers, units, abbreviations and symbols, and the patterns for what is never read out (code, links, paths, tables, ids, emoji), each kind optionally saying it was left out. A pattern that does not compile makes the voice say why and read nothing.",
+  "order": 64,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "months",
+        "dates",
+        "numbers",
+        "money",
+        "units",
+        "abbreviations",
+        "symbols",
+        "skip",
+        "edges"
+      ],
+      "properties": {
+        "months": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "dates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "order",
+            "say"
+          ],
+          "properties": {
+            "order": {
+              "enum": [
+                "dmy",
+                "mdy"
+              ],
+              "description": "How a date written with slashes is read: 12/11/2026 is 12 November in dmy."
+            },
+            "say": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "The spoken date: {day} (an ordinal in words), {month} and {year} (in words)."
+            }
+          }
+        },
+        "numbers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "point",
+            "minus",
+            "percent",
+            "times",
+            "to",
+            "years"
+          ],
+          "properties": {
+            "point": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "minus": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "percent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "times": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "description": "3x is three of these."
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "description": "A range 3-5 is three of these five."
+            },
+            "years": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              },
+              "description": "A plain four-digit number in this range is read as a year (twenty twenty-six)."
+            }
+          }
+        },
+        "money": {
+          "type": "object",
+          "description": "Each currency symbol and its words: £4.50 is four pounds fifty, £0.50 fifty pence.",
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 3
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "one",
+              "many",
+              "minor_one",
+              "minor_many"
+            ],
+            "properties": {
+              "one": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "many": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "minor_one": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "minor_many": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              }
+            }
+          }
+        },
+        "scales": {
+          "type": "object",
+          "description": "A money or number suffix: £2m is two million pounds.",
+          "propertyNames": {
+            "pattern": "^[a-z]{1,3}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "units": {
+          "type": "object",
+          "description": "A unit after a number, joined to it or the next word: 326 MB, 0.5s.",
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "description": "Its words for one and for more than one."
+          }
+        },
+        "abbreviations": {
+          "type": "object",
+          "description": "A word written so (case kept) and what is said: e.g. is for example.",
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "symbols": {
+          "type": "object",
+          "description": "A word that is only this symbol and what is said: & is and.",
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 4
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "skip": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What is never read out, by kind (the voice-reading setting's skip names which kinds). Each pattern is a regular expression over the whole text (multi-line); a word inside a match is not spoken. say: what is said once in its place, when the say_skipped setting is on (empty: nothing).",
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/patterns"
+            },
+            "links": {
+              "$ref": "#/$defs/patterns"
+            },
+            "paths": {
+              "$ref": "#/$defs/patterns"
+            },
+            "tables": {
+              "$ref": "#/$defs/patterns"
+            },
+            "ids": {
+              "$ref": "#/$defs/patterns"
+            },
+            "emoji": {
+              "$ref": "#/$defs/patterns"
+            }
+          }
+        },
+        "edges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strip",
+            "line_marks"
+          ],
+          "properties": {
+            "strip": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Marks dropped from a word's ends before it is said (Markdown's * and _, brackets of a link)."
+            },
+            "line_marks": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "A regular expression for a line's opening mark that is not said (a heading's #, a list's - or 1.)."
+            }
+          }
+        }
+      },
+      "$defs": {
+        "patterns": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pattern"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "say": {
+                "type": "string",
+                "maxLength": 80
+              }
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

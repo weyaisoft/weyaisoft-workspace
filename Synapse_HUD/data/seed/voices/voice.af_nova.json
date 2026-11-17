@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_nova",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Nova (American, female, C)",
+  "description": "Kokoro's Nova: American English, female, grade C.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_nova",
+    "name": "Nova",
+    "gender": "female",
+    "grade": "C",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

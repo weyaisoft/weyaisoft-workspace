@@ -1,9 +1,9 @@
 /* The live dock window (IMP-0010 hosts it): the host hands the page a model from synapse_hud/core/drawing.py with
    window.synapseHud.draw(model, seq); the page draws it with SynapseDraw (the render tool draws with the same code) and
-   reports what the user does as messages: press, menu, choose (a slider's with its value), change, control (the
-   title bar's ⋯ is the page's own: it opens the dock's menu), and drawn with the box it needs
-   (the dock's size, and the box of the dock with its open menu), and tip (the key whose tooltip shows: the host draws
-   it in a window of its own). For the window host: down (a mouse-down anywhere, which brings
+   reports what the user does as messages: press, menu, change, control (the title bar's ⋯ is the page's own: it
+   opens the dock's menu), and drawn with the box it needs (the dock's), tip (the key whose tooltip shows) and
+   menu_view (the open menu, its state and where it goes): the host draws each of those two in a window of its own,
+   and a menu's entries are chosen there (menu.js). For the window host: down (a mouse-down anywhere, which brings
    the window to the front), drag (the title bar or the corner grip in edit mode, or any time where frame.moves_any_time), and field, focus and blur for text
    fields. Hover tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to
    decide (IMP-0003): the page says what happened and never reads document.activeElement. */
@@ -23,7 +23,13 @@
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
-  function api() { return window.pywebview && window.pywebview.api && window.pywebview.api.page_message ? window.pywebview.api : null; }
+  // In WebView2 a page message is posted straight to the host in the form pywebview's js_api posts it, with no reply
+  // id: the host answers nothing (host.py _script_notify), so a message costs the windows' one UI thread no reply.
+  function api() {
+    var w = window.chrome && window.chrome.webview;
+    if (w && w.postMessage) return {page_message: function (m) { w.postMessage(["page_message", JSON.stringify([m]), null]); }};
+    return window.pywebview && window.pywebview.api && window.pywebview.api.page_message ? window.pywebview.api : null;
+  }
   function post(msg) {
     var a = api();
     if (!a) { waiting.push(msg); return; }
@@ -35,9 +41,9 @@
     while (a && waiting.length) a.page_message(waiting.shift());
   });
   // Where the dock sits on its monitor's work area (the host's view.frame, page pixels): the page lays the dock out
-  // there, so an open menu or tooltip goes where the screen has room (SynapseDraw puts it over the dock when there is
-  // none below), then reports the box the dock and its menu or tooltip need and shows that box at the window's top
-  // left. The host cuts the window to that box, so the dock itself never moves when a menu opens.
+  // there, then reports the box the dock needs and shows that box at the window's top left. The host cuts the window
+  // to that box. An open menu or tooltip is placed in the same frame, where the screen has room, but drawn in a window
+  // of its own (menuSay, tipSay), so neither ever changes this box.
   var FRAME = ["width", "height", "padding-left", "padding-top", "box-sizing", "transform"];
   function frame(f) {
     var s = hud.style;
@@ -80,10 +86,9 @@
     watchRatio();
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
-    var view = Object.assign({}, model.view, {menu: local.menu || model.view.menu,
-                                              pick: local.pick, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
-                                              menu_motion: local.menuMotion,
-                                              motion: local.motion, confirm: local.confirm, armed: local.armed});
+    // The open menu is not drawn here: it has a window of its own (menuSay).
+    var view = Object.assign({}, model.view, {menu: null, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
+                                              motion: local.motion});
     var f = model.view.frame || null;
     frame(f);
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
@@ -152,6 +157,52 @@
     if (downAt !== null && !hostDrawing) { msg.local_ms = Math.round(performance.now() - downAt); downAt = null; }
     post(msg);
     tipSay();  // The key under the tooltip may have moved or gone.
+    menuSay();
+  }
+  // The open menu has a window of its own (host.py MENU_DOCK), as Synapse_Overlay's right-click menu has (its Popup):
+  // the page says which menu is open, its state (picker, warning, armed line, motion) and where its element, the dock
+  // and the dock's title bar are in the frame (page px), and the host draws it there from this dock's model. Opening
+  // or shutting it never changes the box this dock's window is cut to: when the menu was drawn here, one that opened
+  // above the dock (a Programs key's) moved the window's origin, the page shifted the dock at once and the host moved
+  // the window only after, so a click pressed in between did nothing (docs/evidence/menu-window). Said only when it
+  // changes: what shows, where, or what it reads (the menu's lines, its element's record and state, and the look it is
+  // drawn in: lookReads).
+  var menuSaid = JSON.stringify({type: "menu_view", node: null});
+  // The look the menu and tooltip windows draw in, from this dock's model (host.py tip, menu_view): a theme or look
+  // changed while one shows is said again, so it is drawn again in the new look, not kept in the old one until the
+  // pointer moves to another key.
+  function lookReads(m) {
+    return [m.styles, m.vars, m.theme, m.look, !!(m.view || {}).still];
+  }
+  function menuSay() {
+    var id = local.menu, f = model && model.view.frame, msg = {type: "menu_view", node: null}, reads = "";
+    var el = id && f && hud.querySelector ? hud.querySelector('[data-node="' + CSS.escape(id) + '"]') : null;
+    var root = hud.firstChild;
+    if (id && f && model.menus[id] && (el || root)) {
+      var anchor = el || root, dock = anchor.closest(".dock") || anchor, c = hud.getBoundingClientRect();
+      var box = function (r) { return [r.left - c.left, r.top - c.top, r.width, r.height]; };
+      var tb = anchor === root && root.querySelector ? root.querySelector(".tbar") : null;
+      msg = {type: "menu_view", node: id, pick: local.pick, confirm: local.confirm, armed: local.armed,
+             motion: local.menuMotion, key: box(anchor.getBoundingClientRect()), dock: box(dock.getBoundingClientRect()),
+             bar: tb ? tb.getBoundingClientRect().bottom - c.top : null, frame: f};
+      var v = model.view || {};
+      reads = JSON.stringify([model.menus[id], (model.nodes || {})[id], (v.states || {})[id], (v.values || {})[id],
+                              lookReads(model)]);
+    }
+    var said = JSON.stringify(msg) + reads;
+    if (said !== menuSaid) { menuSaid = said; post(msg); }
+  }
+  // What the menu window says the owner did on it that only changes the menu (the host hands it here, the menu's owner):
+  // open a picker, show a warning, arm a confirm line, or shut it. Only for the menu open now.
+  function menuState(s) {
+    if (!s || !local.menu || s.node !== local.menu) return false;
+    if (s.close) { local.confirm = null; closeMenu(); return true; }
+    if (typeof s.pick === "string" && pickerOf(local.menu, s.pick)) local.pick = s.pick;
+    else if (typeof s.confirm === "string" && warningOf(local.menu, s.confirm)) local.confirm = s.confirm;
+    else if (typeof s.armed === "string" && confirmLine(local.menu, s.armed)) local.armed = s.armed;
+    else return false;
+    menuSay();
+    return true;
   }
   // A key's tooltip has a window of its own (host.py TIP_DOCK): the page says which key's tooltip shows, with the key's
   // and its dock's boxes in the frame (page px), and the host draws it there from this dock's model. Showing or hiding
@@ -159,13 +210,15 @@
   // overhung the dock moved the dock in its window at once and the host moved the window only after, so a click
   // pressed in between landed on the next key and did nothing (docs/evidence/click-under-tooltip). Said only when it
   // changes: where it is, or what it reads (the key's record, state and value: Voice pressed under its tooltip reads
-  // Unmute, as the dock's own drawing of it did), so the host draws it again from the dock's newer model.
+  // Unmute, as the dock's own drawing of it did; and the look it is drawn in: lookReads), so the host draws it again
+  // from the dock's newer model.
   var tipSaid = JSON.stringify({type: "tip", node: null});
   function tipSay() {
     var msg = {type: "tip", node: local.tooltip || null}, f = model && model.view.frame, k = null, reads = "";
     if (msg.node && model) {
       var v = model.view || {};
-      reads = JSON.stringify([(model.nodes || {})[msg.node], (v.states || {})[msg.node], (v.values || {})[msg.node]]);
+      reads = JSON.stringify([(model.nodes || {})[msg.node], (v.states || {})[msg.node], (v.values || {})[msg.node],
+                              lookReads(model)]);
     }
     if (msg.node && f) {
       (hud.querySelectorAll ? hud.querySelectorAll(".key[data-node]") : []).forEach(function (e) {
@@ -232,7 +285,7 @@
   }
 
   // Where the pointer last was on the screen. A tooltip drawn in the dock's own window grew the window and redrew the
-  // dock (a menu still does), so for a moment the dock sat elsewhere under a pointer that had not moved; the page then
+  // dock (a menu did too), so for a moment the dock sat elsewhere under a pointer that had not moved; the page then
   // got pointerover and pointerleave events at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
   // back over and over while the pointer rested on a key (the owner, 16 November 2026).
   var pointerAt = null, keysDrawn = null;
@@ -262,12 +315,14 @@
     if (local.tooltip) { local.tooltip = null; tipSay(); }
   });
   // Menus open and close with the look's menu motion (Synapse_Overlay panel.html:997-1031): the enter plays once, and a
-  // closing menu plays its leave for 70% of the motion before it goes.
+  // closing menu plays its leave for 70% of the motion before it goes. The dock is not drawn again for its menu: the
+  // menu window is told (menuSay).
   function menuMs() { return model ? SynapseDraw.motionMs((model.look || {}).motion_menus, model.look) : 0; }
   function openMenu(id) {
     clearTimeout(menuTimer);
     var ms = menuMs();
-    local.menu = id; local.pick = null; local.confirm = null; local.armed = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
+    local.menu = id; local.pick = null; local.confirm = null; local.armed = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null;
+    tipSay(); menuSay();
     if (ms) menuTimer = setTimeout(function () { local.menuMotion = null; }, ms);  // Played: later draws do not replay it.
     post({type: "menu", node: id});
   }
@@ -275,9 +330,9 @@
     if (!local.menu) return;
     clearTimeout(menuTimer);
     var ms = menuMs();
-    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; redraw(); return; }
-    local.menuMotion = "leave"; redraw();
-    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
+    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); return; }
+    local.menuMotion = "leave"; menuSay();
+    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); }, Math.round(ms * 0.7));
   }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -291,23 +346,7 @@
   // A camera window's picture has come in (draw.js cameraView): drawn again at the stream's own shape, so the window fits it.
   hud.addEventListener("synapse-camera", function () { redraw(); });
   hud.addEventListener("click", function (e) {
-    if (e.target.closest("[data-cancel]")) { local.confirm = null; closeMenu(); return; }  // Runs nothing.
-    var entry = e.target.closest("[data-entry]");
-    if (entry && entry.dataset.type === "slider") return;  // Its range says what changed, on release (change).
-    if (entry && !entry.dataset.confirmed && warningOf(local.menu, entry.dataset.entry)) {
-      local.confirm = entry.dataset.entry; redraw(); return;  // Its warning first; the warning's first button runs it.
-    }
-    if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
-      local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
-    }
-    if (entry && local.armed !== entry.dataset.entry && confirmLine(local.menu, entry.dataset.entry)) {
-      local.armed = entry.dataset.entry; redraw(); return;  // Its confirm words first; a second click runs it.
-    }
-    if (entry) {
-      var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};
-      if (entry.dataset.option !== undefined) chose.option = entry.dataset.option;
-      post(how(e, chose)); local.confirm = null; closeMenu(); return;
-    }
+    // A menu's entries are drawn and clicked in the menu window (menu.js), never here.
     var control = e.target.closest("[data-control]");
     // The title bar's ⋯ opens the dock's menu, or shuts it, as a right-click does (Synapse_Overlay host.py's popup).
     if (control && control.dataset.control === "menu") {
@@ -364,7 +403,7 @@
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }
     if (sui.sure) { sui.sure = null; redraw(); }  // A click elsewhere: the question asked once is dropped.
-    if (local.menu && !e.target.closest(".menu")) closeMenu();
+    if (local.menu) closeMenu();  // A click on the dock off its keys shuts its menu (in the menu window).
   });
 
   // The settings window (draw.js settings): picking a group, folding a card, opening or shutting a list form and a
@@ -424,8 +463,9 @@
     Object.keys(sui.drafts).forEach(function (k) { if (k.indexOf(pre) === 0) delete sui.drafts[k]; });
     sui.form = null;
   }
-  // A menu's slider (a dock's Opacity): the value shows as it moves; on release the page says the value, with where
-  // the mouse button came up, so the host can match the owner's real press (bound to the mouse-down) and release.
+  // A settings or Lights slider: the value shows as it moves; on release the page says the value, with where the mouse
+  // button came up, so the host can match the owner's real press (bound to the mouse-down) and release. (A menu's slider
+  // is in the menu window: menu.js.)
   var up = null;
   document.addEventListener("pointerup", function (e) {
     up = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY, t: e.timeStamp};
@@ -434,21 +474,14 @@
     var u = up; up = null;
     return u && e.isTrusted && e.timeStamp - u.t < 1000 ? {pointer: u.pointer, x: u.x, y: u.y} : {pointer: false};
   }
-  function sliderOf(e) { return e.target.matches("input[type=range]") ? e.target.closest("[data-entry]") : null; }
   hud.addEventListener("input", function (e) {
     var r = e.target, d = r.dataset || {}, range = !!(r.matches && r.matches("input[type=range]"));
-    var out = range && (sliderOf(e) || d.sslider || d.lslider || d.fid) && r.parentNode.querySelector("output");
+    var out = range && (d.sslider || d.lslider || d.fid) && r.parentNode.querySelector("output");
     if (out) out.textContent = Math.round(Number(r.value) * Number(d.scale || 1) * 100) / 100 + (d.unit || "");
     if (d.find) { sui.q = r.value; sui.sure = null; redraw(); return; }  // Find narrows the rows as it is typed.
     if (d.fid && !d.sslider) sui.drafts[d.fid] = range ? Number(r.value) : r.value;
   });
   hud.addEventListener("change", function (e) {
-    var slider = sliderOf(e);
-    if (slider && local.menu) {
-      post(Object.assign({type: "choose", node: local.menu, entry: slider.dataset.entry, value: Number(e.target.value)},
-                         release(e)));
-      return;
-    }
     var d = e.target.dataset || {};
     if (d.sslider) {  // A settings slider, on release, with where the mouse button came up (as a menu's slider).
       var msg = {type: "setting", node: nodeOf(e), setting: d.setting, op: "set", value: Number(e.target.value)};
@@ -479,7 +512,7 @@
       }
       if (e.key === "Tab" || (e.key === "Enter" && e.target.tagName !== "TEXTAREA")) { e.preventDefault(); e.target.blur(); return; }
     }
-    if (e.key === "Escape" && local.menu) { if (local.pick) { local.pick = null; redraw(); } else closeMenu(); }
+    if (e.key === "Escape" && local.menu) { if (local.pick) { local.pick = null; menuSay(); } else closeMenu(); }
   });
 
   // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode, or
@@ -543,6 +576,8 @@
       hostDrawing = true;
       try { return drawModel(m); } finally { hostDrawing = false; }
     },
+    // What the owner did on this dock's menu in the menu window that only changes the menu (menuState).
+    menuState: menuState,
     // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
     leave: function (ms) {
       clearTimeout(motionTimer);

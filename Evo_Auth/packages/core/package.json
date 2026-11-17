@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Sign-in protocol, crypto and configuration with no runtime dependency.",
   "license": "MIT",
+  "keywords": [
+    "auth",
+    "authentication",
+    "sign-in",
+    "oauth",
+    "sessions",
+    "evo-auth"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -28,5 +36,8 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

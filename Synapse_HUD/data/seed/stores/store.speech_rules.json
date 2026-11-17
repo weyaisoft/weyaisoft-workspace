@@ -1,0 +1,19 @@
+{
+  "id": "store.speech_rules",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Speech rules",
+  "description": "How the voice reads text aloud the UK way, and what it never reads (REQ-0044).",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "speech_rules"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

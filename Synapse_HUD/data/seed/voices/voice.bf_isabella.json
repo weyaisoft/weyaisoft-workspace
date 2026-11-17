@@ -1,0 +1,21 @@
+{
+  "id": "voice.bf_isabella",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Isabella (British, female, C)",
+  "description": "Kokoro's Isabella: British English, female, grade C.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bf_isabella",
+    "name": "Isabella",
+    "gender": "female",
+    "grade": "C",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

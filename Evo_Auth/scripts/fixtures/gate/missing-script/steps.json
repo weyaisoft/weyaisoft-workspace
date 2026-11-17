@@ -1,1 +1,0 @@
-{ "steps": [ { "name": "first", "script": "pass.mjs" }, { "name": "absent", "script": "does-not-exist.mjs" }, { "name": "third", "script": "pass.mjs" } ] }

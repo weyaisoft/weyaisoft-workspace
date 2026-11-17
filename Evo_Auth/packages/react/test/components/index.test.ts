@@ -23,6 +23,10 @@ const BEFORE = [
   "usePasskeys",
   // The hook that reopens a refused action behind the confirm-identity dialog (ARC-0121, IMP-0113).
   "useReverification",
+  // The shared page pieces the framework packages wrap (ARC-0156, IMP-0125).
+  "isUnauthenticated",
+  "useAuthTransitions",
+  "useForceRefresh",
   "useSessions",
   "useUser",
   ...ORGANIZATION_EXPORTS,

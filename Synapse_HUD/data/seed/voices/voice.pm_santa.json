@@ -1,0 +1,21 @@
+{
+  "id": "voice.pm_santa",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Santa (Brazilian, male)",
+  "description": "Kokoro's Santa: Brazilian Portuguese, male, not graded.",
+  "order": 53,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "pm_santa",
+    "name": "Santa",
+    "gender": "male",
+    "grade": "",
+    "language": "Brazilian Portuguese",
+    "lang": "pt-br",
+    "accent": "Brazilian"
+  },
+  "settings": {},
+  "permissions": []
+}

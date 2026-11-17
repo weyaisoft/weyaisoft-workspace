@@ -1,0 +1,21 @@
+{
+  "id": "voice.am_adam",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Adam (American, male, F+)",
+  "description": "Kokoro's Adam: American English, male, grade F+.",
+  "order": 27,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "am_adam",
+    "name": "Adam",
+    "gender": "male",
+    "grade": "F+",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

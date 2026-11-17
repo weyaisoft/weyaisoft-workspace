@@ -6,6 +6,7 @@
 // running and builds core; the global teardown confirms that no process the run started remains.
 
 import { defineConfig, devices } from "@playwright/test";
+import type { NextExample } from "./tests/acceptance/app/nextjs-convex-stack.js";
 
 const BROWSERS = [
   { name: "chromium", device: devices["Desktop Chrome"] },
@@ -13,7 +14,19 @@ const BROWSERS = [
   { name: "webkit", device: devices["Desktop Safari"] },
 ] as const;
 
-export default defineConfig({
+/**
+ * The Next.js spec files the Convex example's projects run: the server actions, sign-in, session and admin cases, and
+ * the screenshots (which skip themselves unless EVO_NEXT_SHOTS names a folder).
+ */
+const NEXT_CONVEX_SPECS = [
+  "**/nextjs-actions.spec.ts",
+  "**/nextjs-signin.spec.ts",
+  "**/nextjs-session.spec.ts",
+  "**/nextjs-usernames-admin.spec.ts",
+  "**/nextjs-shots.spec.ts",
+];
+
+export default defineConfig<object, { nextExample: NextExample }>({
   testDir: "tests/acceptance",
   outputDir: "test-results",
   globalSetup: "./tests/acceptance/setup/global-setup.ts",
@@ -47,6 +60,17 @@ export default defineConfig({
       testIgnore: ["setup/**", "cookies/**", "**/*.setup.ts"],
       dependencies: ["acceptance-setup"],
       use: { ...device, browserName: name, headless: true },
+    })),
+    // The Next.js spec files that run against the Convex example too (IMP-0124): the same files, in a project of their own
+    // per browser whose stack is examples/nextjs-convex and its local Convex backend (nextjs-convex-stack.ts). The
+    // acceptance projects above run the same files against examples/nextjs-server. Select one example with its projects,
+    // never both in one run: the two stacks share the app's port.
+    ...BROWSERS.map(({ name, device }) => ({
+      name: `acceptance-nextjs-convex-${name}`,
+      testDir: "tests/acceptance",
+      testMatch: NEXT_CONVEX_SPECS,
+      dependencies: ["acceptance-setup"],
+      use: { ...device, browserName: name, headless: true, nextExample: "convex" as const },
     })),
   ],
 });

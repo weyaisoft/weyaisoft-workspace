@@ -31,7 +31,7 @@ Steps:
 1. Make the new value (above).
 2. Set `EVO_AUTH_SECRET` to it everywhere the auth endpoints read it. On Convex that is the deployment: `npx convex env set EVO_AUTH_SECRET`, with the value on standard input. If you keep a copy in `.env.local`, replace the value there too.
 3. If your auth endpoints run on a host that builds `createAuth` once, restart it. On Convex the next request uses the new value, with no push, because the environment is read on each auth request.
-4. Run `npx evo-auth check`.
+4. Run `pnpm exec evo-auth check`.
 
 Do not set it to the value of `EVO_AUTH_PROXY_SECRET`. `evo-auth check` reads the env file, not the running process, so keep the file in step with the deployments, or its report describes the old value.
 
@@ -44,7 +44,7 @@ Steps:
 1. Make the new value (above).
 2. Set it on the auth deployment: `npx convex env set EVO_AUTH_PROXY_SECRET`, value on standard input.
 3. Set it on the app server and restart the app server, which reads it when it starts.
-4. Run `npx evo-auth check`.
+4. Run `pnpm exec evo-auth check`.
 
 Do the two changes close together. Between them, every request through the proxy is refused, sign-ins, refreshes and the handshake included. The secret is not used to derive any session or token key, so replacing it changes no stored session.
 
@@ -59,7 +59,7 @@ Steps:
 1. Make the new value (above).
 2. Set `EVO_AUTH_PASSWORD_PEPPER` to it everywhere the auth endpoints read it. On Convex that is the deployment: `npx convex env set EVO_AUTH_PASSWORD_PEPPER`, with the value on standard input. Replace the copy in `.env.local` too.
 3. Restart a host that builds `createAuth` once. On Convex the next request uses the new value.
-4. Run `npx evo-auth check`.
+4. Run `pnpm exec evo-auth check`.
 5. Tell your users to use "Forgot password?". The reset email needs your `email.sender` to work.
 
 ## Replacing `EVO_AUTH_SECOND_FACTOR_KEY`

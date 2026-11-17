@@ -51,8 +51,8 @@ describe("evo-auth init --server", () => {
     }
     expect(result.out).toContain("Wrote evo-auth.server.mjs.");
     const install = result.out.split("\n").find((line) => line.trim().startsWith("npm install"))!;
-    expect(install).toMatch(/evo-auth-server-[\d.]+\.tgz/);
-    expect(install).not.toContain("evo-auth-convex-");
+    expect(install).toMatch(/@evo-auth\/server@[\d.]+/);
+    expect(install).not.toContain("@evo-auth/convex");
     const text = readFileSync(join(app, "evo-auth.server.mjs"), "utf8");
     expect(text).toContain('import config from "./evo-auth.config.ts";');
     expect(text).not.toMatch(/EVO_AUTH_SECRET=|whsec_/);
@@ -106,7 +106,7 @@ describe("evo-auth init --server", () => {
     const result = await init(app);
     expect(result.code).toBe(0);
     expect(() => readFileSync(join(app, "evo-auth.server.mjs"))).toThrow();
-    expect(result.out).toMatch(/evo-auth-convex-[\d.]+\.tgz/);
+    expect(result.out).toMatch(/@evo-auth\/convex@[\d.]+/);
     expect(USAGE).toContain("--server");
   });
 });

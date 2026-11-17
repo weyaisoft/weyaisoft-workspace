@@ -1,0 +1,21 @@
+{
+  "id": "voice.jf_gongitsune",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Gongitsune (Japanese, female, C)",
+  "description": "Kokoro's Gongitsune: Japanese, female, grade C.",
+  "order": 29,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "jf_gongitsune",
+    "name": "Gongitsune",
+    "gender": "female",
+    "grade": "C",
+    "language": "Japanese",
+    "lang": "ja",
+    "accent": "Japanese"
+  },
+  "settings": {},
+  "permissions": []
+}

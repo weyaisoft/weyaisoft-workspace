@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_sarah",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Sarah (American, female, C+)",
+  "description": "Kokoro's Sarah: American English, female, grade C+.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_sarah",
+    "name": "Sarah",
+    "gender": "female",
+    "grade": "C+",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

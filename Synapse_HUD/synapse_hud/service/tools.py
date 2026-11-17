@@ -10,6 +10,8 @@ the caller's own ask (with the grant, once, when he approved); the cameras' came
 stop and close act at once and open and start (each turns a camera on) ask the owner first. No tool sets the camera pick.
 The lights' lights_get and lights_set (core/lighting/lights.py, Synapse_Overlay's agent_tools.py): a read of the lights,
 and lighting_off, lighting_brightness and lighting_follow set at once (DEC-0009), with the Lights panel's checks.
+The voice's voice_set (core/voice/service.py, Synapse_Overlay's agent_tools.py): Speak and Volume set at once with the
+settings' own checks; Speak off stops what is being said.
 The attention tools (core/attention.py): attention_post, attention_get, attention_list and attention_withdraw,
 each reaching only the caller's own items, checked as the tool's permission on store.attention. A post keeps the
 thread or pane the caller's identity claims (the bridge's X-Synapse-Identity, providers.py) with the token it was
@@ -109,11 +111,12 @@ class Call:
 
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
-                 lights=None, attention=None, providers=None, linked=None, runner=None):
+                 lights=None, attention=None, providers=None, linked=None, runner=None, voice=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
         self.attention, self.providers = attention, providers
+        self.voice = voice  # The voice (core/voice/service.py): voice_set.
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -128,7 +131,8 @@ class Tools:
                              "attention.post": self.attention_post, "attention.get": self.attention_get,
                              "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw,
                              "linked.set": self.linked_host_set,
-                             "services.list": self.services_list, "services.request": self.service_request}
+                             "services.list": self.services_list, "services.request": self.service_request,
+                             "voice.set": self.voice_set}
 
     # Records.
 
@@ -702,6 +706,24 @@ class Tools:
         if self.lights is not None:
             self.lights.wake.set()
         return {"answer": "allow", "set": wanted, **lights_mod.describe(self.store, self.lights)}
+
+    def voice_set(self, call):
+        """Speak and Volume at once, through the same checks as Settings, Voice (Synapse_Overlay's voice_set: no ask);
+        Speak off also stops what is being said. Checked as the tool's permission and action:voice_set on the Voice
+        group, which the permission defaults allow for agents and providers."""
+        from synapse_hud.core.voice import service as voice_mod
+        node = self.store.get(voice_mod.GROUP)
+        if node is None or self.voice is None:
+            raise Refused(501, "no_capability", "the voice is not set up")
+        asked = self.permit(call, [node["id"]], [call.permission, "action:voice_set"])
+        if asked:
+            return asked
+        try:
+            done = self.voice.set({k: v for k, v in call.inputs.items() if k in voice_mod.VOICE_SET},
+                                  call.caller)
+        except (voice_mod.VoiceError, SettingsError) as e:
+            raise Refused(400, "refused", str(e)[:600]) from None
+        return {"answer": "allow", **done}
 
     def owner(self, caller):
         if caller == OWNER or caller.startswith(("agent:", "provider:")):

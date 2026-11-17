@@ -21,6 +21,27 @@ export const EMAIL_SEND_FAILED = "email.send_failed";
 export const EMAIL_SEND_TIMEOUT_MS = 30_000;
 
 /**
+ * The sender a host's call uses, given whether the host says the auth side is local (review 21, "devConsoleSender's
+ * local rule, by host", W3): each send passes `localAuthSide` in the sender's second argument. The job and the handler
+ * wrap the chosen sender once per call; undefined stays undefined, so deliverEmail still logs a missing sender.
+ */
+export function withLocalAuthSide(sender: EmailSender | undefined, localAuthSide: boolean): EmailSender | undefined {
+  if (sender === undefined) return undefined;
+  return (message, options) => sender(message, { ...options, localAuthSide });
+}
+
+/**
+ * Reads the `localAuthSide` member of a host's context: missing is false, and anything given that is not a boolean is a
+ * TypeError naming `context.localAuthSide`, as the entry names `context.sendEmail`.
+ */
+export function readLocalAuthSide(context: object, caller: string): boolean {
+  const given: unknown = (context as { readonly localAuthSide?: unknown }).localAuthSide;
+  if (given === undefined) return false;
+  if (typeof given !== "boolean") throw new TypeError(`${caller}: context.localAuthSide must be true or false`);
+  return given;
+}
+
+/**
  * Builds the message and hands it to the sender with an AbortSignal and the deadline; a failure of either, or no answer within
  * EMAIL_SEND_TIMEOUT_MS, is logged as email.send_failed and goes no further.
  */

@@ -1,0 +1,61 @@
+default
+Paint key at 678
+
+== 1 an injected (in-guest) click on Edit runs nothing
+shot nrmain-01-injected-edit
+2026-11-16 16:53:14 hud.control: press ignored: not the owner's own mouse click on this dock
+
+== 2 Edit on and off by hardware
+shot nrmain-02-edit-on
+shot nrmain-03-edit-off
+
+== 3 Theme opens its menu; a picked theme is put in use
+shot nrmain-04-theme-menu
+shot nrmain-05-theme-picked
+2026-11-16 16:53:26 hud.control: chose hud.control.theme.menu.aurora for hud.control.theme: done
+
+== 4 Paint's right-click menu while idle
+shot nrmain-06-menu-idle
+
+== 5 Paint started from its key shows open; its menu offers Bring to front, Close, Restart; Close warns
+shot nrmain-07-paint-open
+2026-11-16 16:53:36 hud.programs: pressed hud.programs.paint: running
+shot nrmain-08-menu-open
+shot nrmain-09-close-warning
+shot nrmain-10-warning-shut
+
+== 6 Hide everything, then Show everything
+shot nrmain-11-hidden
+shot nrmain-12-shown
+
+== 7 Settings opens; a change saves; scroll kept across a redraw
+shot nrmain-13-settings
+shot nrmain-14-setting-saved
+2026-11-16 16:54:00 hud.settings: setting.dock_shows set: saved
+shot nrmain-15-scrolled
+shot nrmain-16-scroll-after-redraw
+
+== 8 a pointer resting on a key: its tooltip shows once and stays
+shot nrmain-17-tip-a
+shot nrmain-17-tip-b
+shot nrmain-17-tip-c
+2026-11-16 16:53:56 hud.settings: drawn 6 times in 2 s (6 models from the host, 0 redraws of its own); last change: view.frame
+
+== 9 edit mode: a hardware drag of Programs by its title bar moves it and writes it back
+shot nrmain-18-dragged
+2026-11-16 16:54:26 hud.programs: moved by -200,-100; anchor bottom, offsets now -133,-91
+shot nrmain-19-edit-off-after-drag
+
+== 10 press to drawn lines
+2026-11-16 16:54:11 hud.settings: drawn 282 ms after the owner's press on hud.control
+2026-11-16 16:54:22 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-16 16:54:22 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 16:54:22 hud.programs: drawn 188 ms after the owner's press on hud.control
+2026-11-16 16:54:22 hud.test: drawn 203 ms after the owner's press on hud.control
+2026-11-16 16:54:22 hud.test.ct: drawn 203 ms after the owner's press on hud.control
+2026-11-16 16:54:26 hud.programs: drawn 1485 ms after the owner's drag on hud.programs
+2026-11-16 16:54:30 hud.notifications: drawn 140 ms after the owner's press on hud.control
+2026-11-16 16:54:30 hud.control: drawn 156 ms after the owner's press on hud.control
+2026-11-16 16:54:30 hud.programs: drawn 171 ms after the owner's press on hud.control
+2026-11-16 16:54:30 hud.test: drawn 203 ms after the owner's press on hud.control
+2026-11-16 16:54:30 hud.test.ct: drawn 218 ms after the owner's press on hud.control

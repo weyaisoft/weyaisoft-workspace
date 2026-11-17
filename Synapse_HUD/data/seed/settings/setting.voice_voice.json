@@ -1,0 +1,41 @@
+{
+  "id": "setting.voice_voice",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Voice",
+  "description": "The Voice setting (Settings, Voice; REQ-0044).",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_voice",
+    "title": "Voice",
+    "help": "One voice, or blend up to four.",
+    "row_label": "voice",
+    "fields": {
+      "voice": {
+        "title": "Voice",
+        "order": 1,
+        "options_from": {
+          "kind": "voice",
+          "under": "store.voices",
+          "match": {
+            "lang": [
+              "en-gb",
+              "en-us"
+            ]
+          }
+        },
+        "help": "Listed with accent, gender and quality grade."
+      },
+      "weight": {
+        "title": "Share",
+        "order": 2,
+        "unit": "%"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

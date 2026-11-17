@@ -56,8 +56,18 @@ def model(store, root_id, view=None, theme=None):
     """Everything the page needs to draw root_id (a dock) and what it holds, in the view given: states, values and
     forced looks per node, edit mode, the open menu and tooltip, still (no animation, for renders) and omit (node ids
     left out with what they hold). theme: a theme
-    record's id to draw in instead of the theme in use (the render tool's themes); nothing is written."""
-    tree = Tree(store, memo=True)  # One build reads each node's cascade once (its menus' pickers read many).
+    record's id to draw in instead of the theme in use (the render tool's themes); nothing is written. Built in two
+    parts: the base (base(): everything but the menus, which neither edit mode nor the buttons' states change) and the
+    menus laid over it (with_menus()), so a kept base (Models) needs only its menus built again for those."""
+    view = dict(view or {})
+    return with_menus(store, base(store, root_id, view, theme), view)
+
+
+def base(store, root_id, view=None, theme=None):
+    """The part of model() that edit mode and the buttons' states never change: the nodes drawn with their settings,
+    the styles, theme tokens, the icons they and the styles name, and the settings, layout, lights and monitor pages.
+    with_menus() makes the model from it."""
+    tree = Tree(store, memo=True)  # One build reads each node's cascade once.
     root = store.get(root_id)
     if root is None:
         raise NotFound(f"no node {root_id!r}")
@@ -66,6 +76,8 @@ def model(store, root_id, view=None, theme=None):
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
+    speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
+    registry.speakers = lambda: speakers
     look = registry.look()
     styles = _styles(store, look)
     if theme is None:
@@ -77,9 +89,8 @@ def model(store, root_id, view=None, theme=None):
         theme = found
     part = (styles.get(root["kind"], {}).get("options") or {}).get("skin_part")
     skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
-    problems = []
 
-    omit = set((view or {}).get("omit") or ())  # Not drawn, nor what they hold (keys Hide everything hides).
+    omit = set(view.get("omit") or ())  # Not drawn, nor what they hold (keys Hide everything hides).
     drawn, order = {}, [root]
     agents = root["kind"] == "dock" and root["owner"] not in OWN  # A dock an agent shows (REQ-0031 look settings).
     while order:
@@ -99,12 +110,6 @@ def model(store, root_id, view=None, theme=None):
             drawn[node["parent_id"]]["children"].append(node["id"])
         order += kids
 
-    full_view = {**json.loads(json.dumps(VIEW)), **(view or {})}
-    menus = {nid: m for nid, m in ((nid, menu(store, tree, nid, full_view)) for nid in drawn) if m}
-    out_styles = {}
-    for name in sorted({n["kind"] for n in drawn.values()} | ({"menu"} if menus else set())):
-        if name in styles:
-            out_styles[name] = {"looks": styles[name]["looks"], "options": styles[name]["options"]}
     frame = theme_vars(store, theme, skin, part)
     for name, style in sorted(styles.items()):
         for var, value in style["vars"].items():
@@ -116,86 +121,116 @@ def model(store, root_id, view=None, theme=None):
         icons.update((s or {}).get("icon") for s in (f.get("states") or {}).values())
         acts = f.get("acts")  # A service, camera or camera window list's controls; a layout list's is a map, no icons.
         icons.update(a.get("icon") for a in (acts if isinstance(acts, list) else []) if isinstance(a, dict))
-    for m in menus.values():
-        icons.update(e.get("icon") for s in m["sections"] for e in s["entries"])
-    for style in out_styles.values():
-        icons.update(_option_icons(style["options"]))
-    assets = {}
-    for asset_id in sorted(i for i in icons if i):
-        drawable = asset(store, asset_id)
-        if drawable is None:
-            problems.append(f"{asset_id}: missing or not drawable; its first letter is shown")
-        else:
-            assets[asset_id] = drawable
-    out = {"root": root_id, "nodes": drawn,
-           "kinds": {k: {"render": kinds[k]["fields"]["render"]} for k in sorted({n["kind"] for n in drawn.values()})},
-           "styles": out_styles, "vars": frame, "assets": assets, "menus": menus,
+    names = {n["kind"] for n in drawn.values()}
+    out = {"root": root_id, "drawn": drawn, "names": names, "icons": icons, "vars": frame,
+           "styles": {name: {"looks": styles[name]["looks"], "options": styles[name]["options"]}
+                      for name in names | {"menu"} if name in styles},
+           "kinds": {k: {"render": kinds[k]["fields"]["render"]} for k in sorted(names)},
            "look": {k: look[k] for k in LOOK_SENT if k in look},
-            "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
-                      "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
-            "view": full_view, "problems": problems}
+           "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
+                     "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
+           "late": [], "pages": {}, "drawables": {},  # late: the pages' icons, added after the rest in this order.
+           "tree": tree,  # Its cascades, read again by the menus (the store has not changed while the base is kept).
+           "menus": {}}  # (node id, edit mode, the node's state) -> its menu: all of the view a menu reads (menu()).
     views = [n for n in drawn.values() if n["kind"] == "settings_view"]
     if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.
-        page = registry.page(((view or {}).get("notice") or {}).get("text"))
-        for g in page["groups"]:
-            if g["icon"] not in out["assets"]:
-                drawable = asset(store, g["icon"])
-                if drawable is not None:
-                    out["assets"][g["icon"]] = drawable
+        page = registry.page((view.get("notice") or {}).get("text"))
+        out["late"] += [g["icon"] for g in page["groups"]]
         row_icons = {a.get("icon") for g in page["groups"] for r in g["rows"] if r["kind"] == "list"
                      for row in r["rows"] for a in row.get("acts") or []}
-        for icon_id in [*SETTINGS_ICONS, *sorted(i for i in row_icons if isinstance(i, str))]:
-            drawable = asset(store, icon_id) if icon_id not in out["assets"] else None
-            if drawable is not None:
-                out["assets"][icon_id] = drawable
-        out["settings"] = page
+        row_icons |= {a.get("icon") for g in page["groups"] for r in g["rows"] for a in r.get("acts") or []}
+        out["late"] += [*SETTINGS_ICONS, *sorted(i for i in row_icons if isinstance(i, str))]
+        out["pages"]["settings"] = page
     lists = [n for n in drawn.values() if n["kind"] == "layout_list"]
     if lists:  # The Layout panel: its groups from the layouts store, its line controls' icons with the rest.
         from . import layouts
         node = lists[0]
         data = layouts.shown(layouts.page(store, node["fields"]["words"]))
-        notice = ((view or {}).get("notice") or {}).get("text")
+        notice = (view.get("notice") or {}).get("text")
         if notice:
             data["notice"] = notice
-        out["layouts"] = data
-        for icon_id in (styles.get("layout_list", {}).get("options") or {}).get("icons", {}).values():
-            if icon_id not in out["assets"]:
-                drawable = asset(store, icon_id)
-                if drawable is not None:
-                    out["assets"][icon_id] = drawable
+        out["pages"]["layouts"] = data
+        out["late"] += list((styles.get("layout_list", {}).get("options") or {}).get("icons", {}).values())
     lights = [n for n in drawn.values() if n["kind"] == "light_list"]
     if lights:  # The Lights panel: its card from the lighting settings the list keeps (lighting/lights.py page).
         from .lighting import lights as lights_mod
         data = lights_mod.page(store, store.get(lights[0]["id"]))
-        notice = ((view or {}).get("notice") or {}).get("text")
+        notice = (view.get("notice") or {}).get("text")
         if notice:
             data["notice"] = notice
-        out["lights"] = data
+        out["pages"]["lights"] = data
     monitors = [n for n in drawn.values() if n["kind"] == "monitor_view"]
     if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
-        out["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
-        row_icons = {a.get("icon") for t in out["monitor"]["tabs"] for c in t["cards"] for b in c["blocks"]
+        out["pages"]["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
+        row_icons = {a.get("icon") for t in out["pages"]["monitor"]["tabs"] for c in t["cards"] for b in c["blocks"]
                      for r in b.get("rows", []) for a in r.get("acts", [])}  # Its rows' controls (Restart, Unload).
-        for icon_id in sorted(i for i in row_icons if isinstance(i, str) and i not in out["assets"]):
-            drawable = asset(store, icon_id)
-            if drawable is not None:
-                out["assets"][icon_id] = drawable
+        out["late"] += sorted(i for i in row_icons if isinstance(i, str))
     return out
 
 
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras")  # The view parts model() builds
+def with_menus(store, kept, view=None):
+    """The model: a base() with the menus of the nodes it draws in view (edit mode and the buttons' states decide which
+    entries a menu offers), the menu style and the icons those menus bring, and view. Each icon is read once per base
+    (kept["drawables"]), the cascades the base read are read from its tree (kept["tree"]), and a node's menu is built
+    once per edit mode and state of that node (kept["menus"]), so building the menus again reads only what was not
+    read before."""
+    full_view = {**json.loads(json.dumps(VIEW)), **(view or {})}
+    tree, kept_menus = kept["tree"], kept["menus"]
+    edit, states = bool(full_view.get("edit")), full_view.get("states") or {}
+    menus = {}
+    for nid in kept["drawn"]:
+        key = (nid, edit, json.dumps(states.get(nid), sort_keys=True))
+        if key not in kept_menus:
+            kept_menus[key] = menu(store, tree, nid, full_view)
+        if kept_menus[key]:
+            menus[nid] = kept_menus[key]
+    out_styles = {name: kept["styles"][name]
+                  for name in sorted(kept["names"] | ({"menu"} if menus else set())) if name in kept["styles"]}
+    icons = set(kept["icons"])
+    for m in menus.values():
+        icons.update(e.get("icon") for s in m["sections"] for e in s["entries"])
+    for style in out_styles.values():
+        icons.update(_option_icons(style["options"]))
+    drawables, problems, assets = kept["drawables"], [], {}
+
+    def read(asset_id):
+        if asset_id not in drawables:
+            drawables[asset_id] = asset(store, asset_id)
+        return drawables[asset_id]
+    for asset_id in sorted(i for i in icons if i):
+        drawable = read(asset_id)
+        if drawable is None:
+            problems.append(f"{asset_id}: missing or not drawable; its first letter is shown")
+        else:
+            assets[asset_id] = drawable
+    for icon_id in kept["late"]:
+        if isinstance(icon_id, str) and icon_id not in assets:
+            drawable = read(icon_id)
+            if drawable is not None:
+                assets[icon_id] = drawable
+    out = {"root": kept["root"], "nodes": kept["drawn"], "kinds": kept["kinds"], "styles": out_styles,
+           "vars": kept["vars"], "assets": assets, "menus": menus, "look": kept["look"], "theme": kept["theme"],
+           "view": full_view, "problems": problems}
+    out.update(kept["pages"])
+    return out
+
+
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers")  # The view parts model() builds
 # from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
-BUILT_ONLY = ("monitor", "displays", "row_extras")  # Read by the build, never handed to the page as they are.
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers")  # Read by the build, never handed to the page as they are.
+MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
 
 
 class Models:
     """Each dock's model kept while nothing it is built from changed (Synapse_Overlay draws a part again only when its
     content changed; docs/reference/overlay-buttons/update-path.md): the store (its generation counts every committed
     write), epoch (what the caller changed outside the store, such as a secret) and the view parts model() reads
-    (READS). The rest of the view is laid over the kept model as it is now. built counts the models built, by root."""
+    (READS). The rest of the view is laid over the kept model as it is now. built counts the models built, by root;
+    based counts the bases built (base()): a change to MENU_READS alone builds only the menus over the kept base."""
 
     def __init__(self, store):
         self.store, self.kept, self.built, self.registry = store, {}, {}, None
+        self.bases, self.based = {}, {}  # root -> (its key, base()); root -> how many bases were built
 
     def model(self, root_id, view, epoch=0):
         view = dict(view or {})
@@ -206,7 +241,16 @@ class Models:
         key = json.dumps([generation, epoch, parts], sort_keys=True, separators=(",", ":"), default=str)
         kept = self.kept.get(root_id)
         if kept is None or kept[0] != key:
-            kept = (key, model(self.store, root_id, {k: view[k] for k in READS if k in view}))
+            reads = {k: view[k] for k in READS if k in view}
+            # Edit mode and the buttons' states change only the menus (MENU_READS): the kept base is used again.
+            base_key = json.dumps([generation, epoch, {k: v for k, v in parts.items() if k not in MENU_READS}],
+                                  sort_keys=True, separators=(",", ":"), default=str)
+            held = self.bases.get(root_id)
+            if held is None or held[0] != base_key:
+                held = (base_key, base(self.store, root_id, reads))
+                self.bases[root_id] = held
+                self.based[root_id] = self.based.get(root_id, 0) + 1
+            kept = (key, with_menus(self.store, held[1], reads))
             self.kept[root_id] = kept
             self.built[root_id] = self.built.get(root_id, 0) + 1
         out = dict(kept[1])
@@ -221,8 +265,11 @@ class Models:
         out = {}
         for setting_id in sorted(extras):
             setting = self.store.get(setting_id)
-            rows = self.registry.value(setting) if setting and self.registry.problem(setting) is None else None
-            out[setting_id] = [extras[setting_id](r) for r in rows or []]
+            value = self.registry.value(setting) if setting and self.registry.problem(setting) is None else None
+            if isinstance(value, list):
+                out[setting_id] = [extras[setting_id](r) for r in value]
+            else:  # Any other setting's own status and controls (the Voice page's), said once.
+                out[setting_id] = [extras[setting_id](None)] if setting is not None else []
         return out
 
 

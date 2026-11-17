@@ -4,16 +4,21 @@
 // TST-0184 on Convex: the server API's removeSecondFactor, given the app's email job, queues the administrator's notice,
 // which the job sends through the app's sender action after the mutation.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { devConsoleSender } from "@evo-auth/core";
 import { createAuthApi } from "../../src/client/index.js";
 import { bindComponent, storageSettings } from "../../src/client/component.js";
 import { createStorageAdapter } from "../../src/client/storage-adapter.js";
 import { components, internal } from "./app/_generated/api.js";
 import { control } from "./control.js";
 import { createFakeGithub } from "./fake-github.js";
-import { HOOKS, componentRows, createWorld, makeConfig, pendingJobs, runDueJobs, signIn, useEnv, type Any } from "./support.js";
+import { Browser, HOOKS, componentRows, createWorld, makeConfig, pendingJobs, runDueJobs, signIn, useEnv, type Any } from "./support.js";
 
 const config = makeConfig(createFakeGithub(), "proxy");
+
+// The runtime's own environment, taken when this module loads, before support.ts lays its Convex-like view over
+// process.env for each case; that view reads names outside EVO_AUTH_* from this object, CONVEX_CLOUD_URL among them.
+const realProcessEnv = process.env;
 
 function recording(answer: unknown = null) {
   const sent: Record<string, unknown>[] = [];
@@ -84,5 +89,44 @@ describe("TST-0184: the second factor's notice on Convex", () => {
     expect(control.mail[0]?.text).toContain("by an administrator. You were signed out on every device.");
     expect(control.mail[0]?.code).toBeUndefined();
     expect(await componentRows(world, "emailChallenges")).toEqual([]);
+  });
+});
+
+// TST-0254 T4 (review 21, "devConsoleSender's local rule, by host" W5): the Convex adapter tells core the auth side is
+// local when the deployment's CONVEX_CLOUD_URL is on a loopback host. The email job prints a code on a local backend's
+// address and refuses on a cloud deployment's, which core logs as email.send_failed with no code.
+describe("TST-0254: devConsoleSender through the Convex email job", () => {
+  async function codeJob(cloudUrl: string): Promise<{ printed: string; warned: string }> {
+    const printed: string[] = [];
+    const warned: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => void printed.push(args.join(" ")));
+    vi.spyOn(console, "warn").mockImplementation((...args: unknown[]) => void warned.push(args.join(" ")));
+    const world = await createWorld({ mode: "dev", config: { email: { sender: devConsoleSender() }, emailAuth: { code: true, link: false, signUp: true } } });
+    const before = realProcessEnv["CONVEX_CLOUD_URL"];
+    realProcessEnv["CONVEX_CLOUD_URL"] = cloudUrl;
+    try {
+      const browser = new Browser(world);
+      const response = await browser.send(`${world.config.basePath}/email/sign-in/code`, { method: "POST", body: JSON.stringify({ email: "ada@example.com" }) });
+      expect(response.status).toBe(200);
+      await runDueJobs(world);
+    } finally {
+      if (before === undefined) delete realProcessEnv["CONVEX_CLOUD_URL"];
+      else realProcessEnv["CONVEX_CLOUD_URL"] = before;
+    }
+    return { printed: printed.join("\n"), warned: warned.join("\n") };
+  }
+
+  it("prints the code with CONVEX_CLOUD_URL http://127.0.0.1:3210", async () => {
+    const { printed, warned } = await codeJob("http://127.0.0.1:3210");
+    expect(printed).toMatch(/code: [0-9]{6}/);
+    expect(printed).toContain("ada@example.com");
+    expect(warned).not.toContain("email.send_failed");
+  });
+
+  it("refuses with CONVEX_CLOUD_URL https://happy-otter-123.convex.cloud, logging email.send_failed with no code", async () => {
+    const { printed, warned } = await codeJob("https://happy-otter-123.convex.cloud");
+    expect(printed).toBe("");
+    expect(warned).toContain("email.send_failed");
+    expect(warned).not.toMatch(/[0-9]{6}/);
   });
 });

@@ -1,0 +1,8 @@
+windows ['hud.ask', 'hud.control', 'hud.notifications', 'hud.programs', 'hud.tip']
+0.2 hud.control [494, 18, 768, 66]
+0.2 hud.programs [490, 638, 300, 66]
+0.2 hud.notifications [260, 18, 222, 66]
+0.2 hud.tip [-32000, -32000, 1280, 740]
+0.2 hud.ask [-32000, -32000, 1280, 740]
+2807.2 hud.control [494, 18, 768, 716]
+5840.2 hud.control [494, 18, 768, 66]

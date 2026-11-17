@@ -5,10 +5,12 @@
            runtime/service.json, which it does once the tool server's port answers; the window host (every dock its
            own window, never taking focus) starts with it. The watcher starts the HUD again when it stops unexpectedly
            (killed, a crash), as the config record's restart_* values say, and gives up after too many
-           (synapse_hud/supervisor.py; each restart is a line in runtime/service.log)
+           (synapse_hud/supervisor.py; each restart is a line in runtime/service.log). A start made while the
+           watcher waits to start the HUD again waits for that: restart_wait_s more than its own wait
   stop     set its stop event and wait for the HUD and its watcher to exit; it stays stopped
-  status   running or not, with its pid and port (read from runtime/service.json); while the watcher is waiting to
-           start the HUD again: not running, starting again
+  status   running or not, with its pid and port (read from runtime/service.json, which the HUD process writes
+           itself), and "not watched" when no watcher holds it; while the watcher is waiting to start the HUD again:
+           not running, starting again
 
 Exit 0 when the command did what it says (start and stop also when already so; status when running), 1 otherwise.
 --runtime DIR acts on a copy run on another runtime folder and --port N starts it on another port (0: any free one;
@@ -27,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from synapse_hud import lifecycle  # noqa: E402
+from synapse_hud import lifecycle, supervisor  # noqa: E402
 
 PYTHONW = lifecycle.ROOT / ".venv" / "Scripts" / "pythonw.exe"
 DETACHED_PROCESS, CREATE_NO_WINDOW = 0x00000008, 0x08000000
@@ -48,12 +50,17 @@ def _wait(until, wait_s):
     return until()
 
 
-def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print, port=None, windows=True):
+def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print, port=None, windows=True,
+          values=supervisor.restart_values):
     if lifecycle.running(runtime):
         state = lifecycle.read_state(runtime) or {}
         out(f"already running: pid {state.get('pid', 'unknown')}")
         return 0
     if lifecycle.watched(runtime):  # Its watcher is starting it again: wait for that, rather than start another.
+        try:  # The watcher may still be waiting restart_wait_s before it starts it, then it takes as long as a start.
+            wait_s += values(runtime)[0]
+        except Exception:  # noqa: BLE001 - unreadable: the watcher gives up on it too, and ends.
+            pass
         _wait(lambda: lifecycle.read_state(runtime) is not None or not lifecycle.watched(runtime), wait_s)
         return status(runtime, out)
     lifecycle.clear_state(runtime)  # A record left by a copy that died without clearing it.
@@ -88,7 +95,8 @@ def status(runtime=lifecycle.RUNTIME, out=print):
         out("not running, starting again after an unexpected stop" if lifecycle.watched(runtime) else "not running")
         return 1
     state = lifecycle.read_state(runtime) or {}
-    out(f"running: pid {state.get('pid', 'unknown')}, port {state.get('port')}")
+    watched = "" if lifecycle.watched(runtime) else "; not watched (nothing starts it again if it stops)"
+    out(f"running: pid {state.get('pid', 'unknown')}, port {state.get('port')}{watched}")
     return 0
 
 

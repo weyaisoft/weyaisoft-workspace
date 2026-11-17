@@ -326,6 +326,10 @@ class Lights:
         self.timing = self._timing()  # lighting_timing as last read (each step reads it again).
         store.listeners.append(self.wake.set)  # Any write (a setting changed, the theme switched): look again now.
 
+    def _timing_now(self):
+        """lighting_timing as the worker last read it, for the routes to read at each wait."""
+        return self.timing
+
     def _timing(self):
         """lighting_timing as the light list has it, else as its kind ships it (no light list: nothing is driven)."""
         node = holder(self.store)
@@ -343,14 +347,14 @@ class Lights:
 
     def _routes(self, v, stopping):
         zones = v["lighting_zones"]
-        routes = {"icue": KeptIcue(self.folder, zones["icue"], zones["other"])}
+        routes = {"icue": KeptIcue(self.folder, zones["icue"], zones["other"], self._timing_now)}
         exe = self.openrgb_exe(v)
         if exe:
             names = [r["name"] for r in v["lighting_openrgb_detectors"]]
             routes["openrgb"] = OpenRgb(exe, names, self.folder / "openrgb", v["lighting_openrgb_port"],
                                         v["lighting_argb_leds"], zones["openrgb"], zones["other"],
                                         {f["name"]: f["colour"] for f in v["lighting_fixed_colours"]},
-                                        stopping=stopping)
+                                        self._timing_now, stopping=stopping)
         return routes
 
     # Start and stop ---------------------------------------------------------------------------------------------------
@@ -650,7 +654,7 @@ class Lights:
             now = datetime.now().astimezone().isoformat(timespec="seconds")
             written = self.written if doc == self.recorded else now
             full = {**doc, "written": written, "checked": now, "pid": os.getpid()}
-            errors = state_errors(full)
+            errors = state_errors(full, devices_most(self.store))
             if errors:
                 raise ValueError(errors[0])
             self.state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -672,16 +676,18 @@ class Lights:
         self.check_due = self.clock() + self.timing["find_s"]
 
 
-_STATE_VALIDATOR = None
+_STATE_VALIDATORS = {}
 
 
-def state_errors(doc):
-    """'path: rule' for a lighting state document against state.schema.json."""
-    global _STATE_VALIDATOR
-    if _STATE_VALIDATOR is None:
-        _STATE_VALIDATOR = Draft202012Validator(json.loads(STATE_SCHEMA.read_text(encoding="utf-8")))
+def state_errors(doc, most):
+    """'path: rule' for a lighting state document against state.schema.json, with at most `most` devices (devices_most:
+    the schema holds no limit of its own)."""
+    if most not in _STATE_VALIDATORS:
+        schema = json.loads(STATE_SCHEMA.read_text(encoding="utf-8"))
+        schema["properties"]["devices"]["maxItems"] = most
+        _STATE_VALIDATORS[most] = Draft202012Validator(schema)
     return [f"{'/'.join(map(str, e.absolute_path)) or '(document)'}: {rule(e)}"
-            for e in sorted(_STATE_VALIDATOR.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))]
+            for e in sorted(_STATE_VALIDATORS[most].iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))]
 
 
 def describe(store, lights=None):

@@ -1,0 +1,41 @@
+{
+  "id": "setting.voice_reading",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "What gets read",
+  "description": "The What gets read setting (Settings, Voice; REQ-0044).",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_reading",
+    "title": "What gets read",
+    "fields": {
+      "fallback_sentences": {
+        "title": "With no summary or spoken text, read the first",
+        "unit": "sentences",
+        "order": 1,
+        "help": "A screen's Read aloud button reads the rest."
+      },
+      "skip": {
+        "title": "Never read out",
+        "order": 2,
+        "help": "Any of code, links, paths, tables, ids, emoji, separated by commas; empty for nothing.",
+        "placeholder": "code,links,paths,tables,ids,emoji"
+      },
+      "say_skipped": {
+        "title": "Say when code or a table is skipped",
+        "order": 3,
+        "help": "\"There's code on screen.\""
+      },
+      "normalise": {
+        "title": "Say numbers, dates and symbols naturally",
+        "order": 4,
+        "help": "For example, £4.50 is read as four pounds fifty and 12/11/2026 as the twelfth of November."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

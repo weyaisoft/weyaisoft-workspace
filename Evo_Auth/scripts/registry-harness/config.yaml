@@ -1,0 +1,25 @@
+# Verdaccio configuration of the VM registry (review 21 Q2, IMP-0130, ARC-0164). Used only inside a VM, by run-proof.sh.
+# '@evo-auth/*' is served here and has no proxy line, and it sits above the default '@*/*' rule (which proxies to npm), so
+# a request for one of this project's names can never leave for the public registry. Other names (the packages' peers,
+# convex and react) may still be fetched through the uplink: they are not this project's.
+storage: ./storage
+log:
+  type: file
+  path: ./verdaccio.log
+  level: http
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+packages:
+  '@evo-auth/*':
+    access: $all
+    publish: $anonymous
+  '@*/*':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+  '**':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+max_body_size: 100mb

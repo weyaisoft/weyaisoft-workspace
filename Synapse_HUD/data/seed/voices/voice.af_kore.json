@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_kore",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Kore (American, female, C+)",
+  "description": "Kokoro's Kore: American English, female, grade C+.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_kore",
+    "name": "Kore",
+    "gender": "female",
+    "grade": "C+",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

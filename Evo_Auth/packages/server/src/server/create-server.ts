@@ -242,6 +242,11 @@ export function createServer(options: ServerOptions): AuthServer {
   let httpServer: Server | undefined;
   let runner: JobRunner | undefined;
   const inProgress = new Set<Promise<unknown>>();
+  // Whether the auth side is local (review 21, "devConsoleSender's local rule, by host" W4): false until listen() has
+  // bound its address, then whether that host is loopback. Every handler call and email job passes it to core at the time
+  // of the call. An app that mounts the handler and calls only start() never sets it: the configured host is not where a
+  // mounted handler is served.
+  let localAuthSide = false;
 
   const handler: ServerHandler = (request, connection) => {
     const remoteAddress = readConnection(connection);
@@ -249,6 +254,7 @@ export function createServer(options: ServerOptions): AuthServer {
     const address = proxyMode ? undefined : connectionAddress(request.headers, remoteAddress, trusted);
     const answer = auth.handler(request, {
       storage,
+      localAuthSide,
       ...(address === undefined ? {} : { connectionAddress: address }),
       ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }),
     });
@@ -286,7 +292,7 @@ export function createServer(options: ServerOptions): AuthServer {
   async function runBackground(): Promise<void> {
     // A lost lease stops the delivery loop with the runner; taking the lease again is not attempted.
     // The email job (review 15 section 5) runs with core's auth and the server's storage, after the route has answered.
-    const emailJob = (challengeId: string) => auth.sendEmailChallenge(challengeId, { storage });
+    const emailJob = (challengeId: string) => auth.sendEmailChallenge(challengeId, { storage, localAuthSide });
     const jobs = createJobRunner({ storage: adapter, context, logger, onLeaseLost: () => void webhooks.loop.stop(), emailJob });
     await jobs.start();
     runner = jobs;
@@ -311,6 +317,7 @@ export function createServer(options: ServerOptions): AuthServer {
     const server = createHttpServer((incoming, outgoing) => void serveNode(incoming, outgoing));
     const bound = await bind(server, host, port);
     httpServer = server;
+    localAuthSide = isLoopback(host);
     return bound;
   }
 

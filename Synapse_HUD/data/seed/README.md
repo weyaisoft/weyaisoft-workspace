@@ -26,8 +26,11 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
   status is read. Adding a host is a new file here, plus adapter code only where the host needs one.
 - `surfaces/`: Synapse's own surfaces in the sealed `store.surfaces`, which agents can neither see nor change: the
   trusted ask window (`hud.ask`) the window host draws for each ask, with its wording and its Approve and Refuse buttons.
-- `settings/`: the settings registry's entries (Settings window rows), among them the bell's (Attention) and Speak
-  (Voice).
+- `settings/`: the settings registry's entries (Settings window rows), among them the bell's (Attention) and the
+  Voice group's (REQ-0044).
+- `voices/`: the voices store (`store.voices`: Kokoro's 54 voices, its two model files and its voices file, each file
+  pinned by size and SHA-256) and the speech rules (`store.speech_rules`); `config/config.voice` holds the Voice
+  page's and the speaking panel's (`scene/hud.voice*`) words and controls.
 
 Attention items (REQ-0017) are not shipped: agents post them with the attention tools into `store.attention`
 (`stores/attention.json`), which agents cannot change directly; the bell and its attention panel (`scene/`) show them.

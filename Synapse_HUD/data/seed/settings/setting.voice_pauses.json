@@ -1,0 +1,34 @@
+{
+  "id": "setting.voice_pauses",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Pauses",
+  "description": "The Pauses setting (Settings, Voice; REQ-0044).",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_pauses",
+    "title": "Pauses",
+    "fields": {
+      "sentence_s": {
+        "title": "After a sentence",
+        "unit": "s",
+        "order": 1
+      },
+      "clause_s": {
+        "title": "After a comma",
+        "unit": "s",
+        "order": 2
+      },
+      "between_entries_s": {
+        "title": "Between items",
+        "unit": "s",
+        "order": 3
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
