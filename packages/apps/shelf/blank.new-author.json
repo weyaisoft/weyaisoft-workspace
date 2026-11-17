@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.new-author",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886727756
+ },
+ "text": {
+  "title_key": "blank.new-author.title",
+  "intent": "The author typed for the book being added.",
+  "description": "What was typed in Add a book's Author field, kept until the book is added to the pile; its field shows it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   },
+   "value": "",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  }
+ ]
+}

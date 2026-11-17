@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-this-year.start",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887710541
+ },
+ "text": {
+  "title_key": "blank.month-this-year.start.title",
+  "intent": "The year's first moment.",
+  "description": "Midnight on 1 January this year, in London."
+ },
+ "home": {
+  "capsule": "blank.month-this-year",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_at"
+  }
+ },
+ "bindings": [
+  {
+   "port": "date",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.year-start"
+   }
+  }
+ ]
+}

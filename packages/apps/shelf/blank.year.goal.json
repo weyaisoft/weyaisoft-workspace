@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year.goal",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888152218
+ },
+ "text": {
+  "title_key": "blank.year.goal.title",
+  "intent": "Shows the books finished against the goal, and changes the goal.",
+  "description": "A card with the books finished this year out of the goal, and a number field with less and more buttons that changes the goal."
+ },
+ "home": {
+  "capsule": "blank.year.figures",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "layout.child_gap": 6,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      24,
+      20,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

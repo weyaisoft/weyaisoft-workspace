@@ -1,0 +1,124 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.now-removed",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886887862
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.now-removed.title",
+  "intent": "The reading shelf without the chosen book.",
+  "description": "Takes the chosen book off that shelf; unchanged when it isn't there."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_remove",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.reading"
+   }
+  },
+  {
+   "port": "key",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.chosen-being-read"
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.on-blank-pile-add-title",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886793366
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.on-blank-pile-add-title.title",
+  "intent": "Starts blank.shelf-changes on input.text from Title.",
+  "description": "The trigger step of blank.shelf-changes: input.text from Title starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.text",
+   "from": [
+    "blank.pile.add.title"
+   ]
+  }
+ }
+}
