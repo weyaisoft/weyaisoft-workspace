@@ -897,11 +897,11 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
-  - id: FAIL-0119
+  - id: FAIL-0120
     date: '2026-11-17'
     kind: platform_code
     what_failed: 'Housemates (IMP-0019) ticks a settle-up payment once the money has gone across, through a table with checks. The table headed its box column with the fixed word Chosen and read no label for it, so the column could not say Paid?; label_keys named the checks field and was ignored.'
     concerns: {code: app/src/table.tsx}
     status: closed
     fix: 'PR 923: a table with checks heads its box column by label_keys for the checks field, as any other column; without one it stays Chosen'
-    test: {file: app/src/content.test.tsx, name: 'FAIL-0119: a table with checks heads its box column by label_keys for the checks field'}
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0120: a table with checks heads its box column by label_keys for the checks field'}
