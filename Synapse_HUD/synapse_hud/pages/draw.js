@@ -111,6 +111,7 @@
     }
     var row = el("div", "row");
     kids.forEach(function (k) { row.appendChild(node(ctx, k.id)); });
+    if (!kids.length && ctx.model.empty_key && n.id === ctx.model.root) row.appendChild(emptyKey(ctx, o.empty_key || {}, !!frame.locked));
     if (layer) {  // A marks layer is as big as its marks reach (or the size the view gives).
       var size = ctx.view.size || extent(kids, style(ctx, kids[0].kind).options.extent || {});
       row.style.width = size.width + "px"; row.style.height = size.height + "px";
@@ -118,6 +119,21 @@
     d.appendChild(row);
     if (moves && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
     return d;
+  }
+  // An empty dock of the owner's is one key (Synapse_Overlay panel.html buildUserDock, style.dock options.empty_key): a +
+  // that opens Add an app, reading its open words while Add an app is open in edit mode (view.picking); locked, a
+  // blank key whose words say how to add apps. Its words show as the title bar controls' do.
+  function emptyKey(ctx, w, locked) {
+    var b = el(locked ? "div" : "button", "key"), picking = !!ctx.view.picking && !!ctx.view.edit;
+    var label = (locked ? w.locked_label : picking ? w.label_open : w.label) || "";
+    b.dataset.show = "icons"; b.dataset.empty = locked ? "locked" : "add";
+    b.title = label; b.setAttribute("aria-label", label);
+    look(ctx, b, "button", "normal");
+    if (locked) return b;
+    b.type = "button"; b.dataset.control = "add_app"; b.setAttribute("aria-expanded", picking ? "true" : "false");
+    var i = icon(ctx, w.icon);
+    if (i) { var sp = el("span", "ic"); sp.appendChild(i); b.appendChild(sp); }
+    return b;
   }
   function at(obj, dotted) {
     return dotted.split(".").reduce(function (h, p) { return h && typeof h === "object" ? h[p] : undefined; }, obj);
@@ -638,6 +654,7 @@
     look(ctx, mi, "menu", "normal");
     mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", x.label));
     var trail = el("span", "val");
+    if (x.text) trail.appendChild(el("span", "tx", x.text));  // What the line makes (Scripts run hidden).
     if (x.state) trail.appendChild(el("span", null, x.state));
     mi.appendChild(trail);
     return mi;

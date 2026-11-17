@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.docks.make",
+  "parent_id": "hud.control.docks",
+  "kind": "behaviour",
+  "label": "Make a dock",
+  "description": "Makes the dock the New dock line picked names (config.new_dock).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.new",
+    "inputs": {
+      "make": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

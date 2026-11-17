@@ -31,7 +31,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mark_label | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_spot | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | menu | - | - | open | describe, find, act, create, move, delete | - |
-| menu_entry | - | - | choose | describe, find, act, create, move, delete | dock.add_app, dock.fill_most_used, dock.rename, dock.reset, dock.set_shown, edit, event.send, layout.program, node.move, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| menu_entry | - | - | choose | describe, find, act, create, move, delete | dock.add_app, dock.add_script, dock.fill_most_used, dock.new, dock.rename, dock.reset, dock.set_shown, edit, event.send, layout.program, node.move, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | mode | - | - | - | describe, find | - |
 | mode_list | - | - | - | describe, find | mode.ask |
 | mode_state | - | - | - | describe, find | - |
@@ -40,6 +40,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | monitor_source | - | - | - | describe, find | - |
 | monitor_tab | - | - | - | describe, find | - |
 | monitor_view | - | - | - | describe, find | program.start, service.tool |
+| new_dock | - | - | - | describe, find | - |
 | number_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |
@@ -83,6 +84,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | create | tool:create | node.create | * | Creates an element under a parent (null: at the top), checked against its kind; you become its owner. |
 | delete | tool:delete | node.delete | * | Deletes an element and everything under it. |
 | describe | tool:describe | node.describe | * | Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot. |
+| dock_new | tool:act | docks.new | - | Asks the owner to make a new dock of his (Synapse_Overlay's dock_new): kind empty (an empty dock, its + key adds apps) or most_used (filled with the 10 apps Windows has seen him use most). It asks him first in config.new_dock's words: call again with the same inputs and the grant his Approve gives; then the dock is made as the Docks menu's Make makes it and its id is returned. No tool makes a scripts dock. |
 | find | tool:find | node.find | * | Finds elements you may see, by kind, by text in the id, label or description, and under a node. |
 | hide | tool:act | view.hide | - | Hides every dock but Notifications, or shows them again, as the owner's Hide everything key does, set to hidden rather than flipped (Synapse_Overlay's overlay_hide). While you have them hidden, docks kept above and the ask surface stay shown. Checked as a press of that key. Nothing is stored: a restart shows everything. |
 | lights_get | tool:describe | lights.get | - | The PC's lights (Synapse_Overlay's lights_get): follow (the theme's colours), off, brightness (5 to 100) and each device with its name, route (icue or openrgb), zone, on (the owner has it on), here (found now) and its status (state and text). Checked as describe on the Lights panel's list. |

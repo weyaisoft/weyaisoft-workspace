@@ -21,6 +21,8 @@ posted with, so the owner's answer line goes back there.
 The services' services_list and service_request (core/services_run.py, Synapse_Overlay's agent_tools.py): a read of
 each service's state and what may be asked for it, and a request, always an ask on the Services panel's list in its
 words, Enable included; with the grant it is checked again and done as the owner's own control does it.
+The docks' dock_new (core/docks.py, Synapse_Overlay's agent_tools.py): a new dock of the owner's, empty or of his most
+used apps (never a scripts dock), always an ask in config.new_dock's words; with the grant it is made as Make makes it.
 The scene's pictures (core/scene.py, REQ-0048, Synapse_Overlay's scene_capture and scene_snapshot): scene_capture, a
 real screen picture of the docks as the owner sees them, the HUD's windows let into screen captures for that picture only;
 scene_snapshot, every HUD window pictured by its own browser. Each is checked as its tool's permission on every dock it
@@ -67,6 +69,7 @@ from synapse_hud.core.attention import STORE as ATTENTION
 from synapse_hud.core.attention import AttentionError
 from synapse_hud.core.cameras.cameras import CameraError
 from synapse_hud.core.screens.screens import ScreenError
+from synapse_hud.core import docks as docks_mod
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.lighting import lights as lights_mod
@@ -165,7 +168,8 @@ class Tools:
                              "voice.set": self.voice_set,
                              "modes.active": self.mode_active, "modes.list": self.modes_list,
                              "modes.request": self.mode_request,
-                             "scene.capture": self.scene_capture, "scene.snapshot": self.scene_snapshot}
+                             "scene.capture": self.scene_capture, "scene.snapshot": self.scene_snapshot,
+                             "docks.new": self.dock_new}
 
     # Records.
 
@@ -809,6 +813,30 @@ class Tools:
         except CapabilityError as e:
             raise Refused(409, "refused", str(e)[:600]) from None
         return {"answer": "allow", "status": "done", **done}
+
+    def dock_new(self, call):
+        """Synapse_Overlay's dock_new (agent_tools.py:237-241): a new dock of the owner's, empty or of his most used apps,
+        never a scripts dock (config.new_dock says which lines agents may ask for). Always an ask, checked as
+        action:dock_new on config.new_dock (the permission defaults leave it an ask for agents), in that record's words;
+        with the grant the dock is made as the Docks menu's Make makes it (core/docks.py make)."""
+        kind = call.args.get("kind", "empty")
+        try:
+            settings = docks_mod.settings_of(self.store)
+            line = docks_mod.spec(self.store, kind)
+        except CapabilityError as e:
+            raise Refused(404, "not_found", str(e)[:600]) from None
+        if not line.get("agents"):
+            raise Refused(403, "refused", f"agents may not ask for a new {kind} dock")
+        say = {"what": settings["ask_title"], "where": line.get("ask") or settings["ask_title"]}
+        asked = self.permit(call, [docks_mod.CONFIG], [call.permission, "action:dock_new"],
+                            inputs={**call.inputs, "kind": kind}, words=say)
+        if asked:
+            return asked
+        try:
+            done = docks_mod.make(self.store, self.behaviours, kind, call.caller)
+        except CapabilityError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        return {"answer": "allow", "status": "done", **{k: done[k] for k in ("dock", "label", "number")}}
 
     def _light_list(self):
         """The light list node the lighting settings and their rules sit on; Refused when there is none."""

@@ -33,7 +33,8 @@ from ctypes import HRESULT, POINTER, WINFUNCTYPE, byref, c_void_p, c_wchar_p, wi
 from pathlib import Path
 
 from .capabilities import NODE_ID, Capability, CapabilityError, _unlocked
-from .programs import APP_ID
+from .programs import APP_ID, SCRIPTS, cmd_path_unsafe
+from .programs import problem as program_problem
 
 USERASSIST = r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist"
 APPS_FOLDER = "shell:AppsFolder\\"
@@ -485,6 +486,12 @@ ADD_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["tar
               "properties": {"target": NODE_ID, "template": NODE_ID,
                              "app": {"type": "string", "minLength": 1, "maxLength": PATH_MAX * 2},
                              "program": {"type": "string", "minLength": 1, "maxLength": PATH_MAX}}}
+SCRIPT_SCHEMA = {"type": "object", "additionalProperties": False,
+                 "required": ["target", "template", "refused", "refused_cmd"],
+                 "properties": {"target": NODE_ID, "template": NODE_ID,
+                                "program": {"type": "string", "minLength": 1, "maxLength": PATH_MAX},
+                                "refused": {"type": "string", "minLength": 1, "maxLength": 200},
+                                "refused_cmd": {"type": "string", "minLength": 1, "maxLength": 200}}}
 ALL_HELD = "Your most used apps are all on this dock already"
 CANNOT_ADD = "That app cannot be added to a dock"
 GONE = "That app is no longer in the Start menu"
@@ -620,6 +627,31 @@ class Fill:
             self._report(ctx, self._add(ctx, dock, [app], icons))
         ctx.spawn(work)
 
+    def add_script(self, ctx):
+        """dock.add_script (Synapse_Overlay docks.py _browse on a scripts dock): the script the owner browsed to (program:
+        a .ps1, .bat, .cmd or .py file on a drive of this machine), made a key from the template at the dock's end,
+        named by the file's name without its extension, run in its own folder. Its key runs it hidden (program.start).
+        A .bat or .cmd whose path cmd would not take as written (% or !: programs.cmd_path_unsafe) is refused with the
+        refused_cmd words, anything else with the refused words, after "Browse: ". Adding never runs it."""
+        dock = self.dock(ctx)
+        program = ctx.inputs.get("program")
+        if program is None:
+            raise CapabilityError("give the script browsed to (program)")
+        _unlocked(ctx.store, dock["id"], "add to it")
+        path = Path(program)
+        app = {"id": program, "name": _clean(path.stem, NAME_MAX) or path.name, "program": program,
+               "folder": str(path.parent)}
+        if path.suffix.lower() not in SCRIPTS or program_problem(identity(app)) is not None:
+            words = ctx.inputs["refused_cmd" if cmd_path_unsafe(program) else "refused"]
+            ctx.report("failed", error=f"Browse: {words}")  # Never the path (REQ-0052).
+            return
+
+        def work():
+            png = self._png(app)
+            icons = {app["id"]: ctx.store.add_file(png)} if png else {}
+            self._report(ctx, self._add(ctx, dock, [app], icons))
+        ctx.spawn(work)
+
     def _png(self, app):
         try:
             return self.windows.icon(app)
@@ -743,4 +775,9 @@ def capabilities(windows=None):
             Capability("dock.add_app", "Adds one app to the dock (target) as a button made from the template with its "
                        "own icon: app, the id of one of the Start menu's apps, or program, an .exe or a shortcut to "
                        "one; never starts it.", ADD_SCHEMA, fill.add, prepare=fill.prepare,
-                       targets=lambda inputs, element: [inputs["target"]])]
+                       targets=lambda inputs, element: [inputs["target"]]),
+            Capability("dock.add_script", "Adds one script to the dock (target) as a key made from the template, which "
+                       "runs it hidden: program, a .ps1, .bat, .cmd or .py file on a drive of this machine; a .bat or "
+                       ".cmd whose path holds % or ! is refused with the refused_cmd words, anything else with the "
+                       "refused words. Never runs it.", SCRIPT_SCHEMA, fill.add_script,
+                       prepare=fill.prepare, targets=lambda inputs, element: [inputs["target"]])]

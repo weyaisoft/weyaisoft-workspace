@@ -1,0 +1,19 @@
+{
+  "id": "template.scripts_dock",
+  "parent_id": "store.templates",
+  "kind": "dock",
+  "label": "Scripts dock",
+  "description": "The empty scripts dock every new scripts dock is a copy of (Synapse_Overlay docks.py kind scripts): a dock whose Browse adds a script, each run hidden.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Scripts dock",
+    "numbered": {
+      "family": "scripts",
+      "words": "Scripts {n}"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

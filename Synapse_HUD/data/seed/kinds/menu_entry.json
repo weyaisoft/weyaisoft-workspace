@@ -210,6 +210,18 @@
                 "type": "string",
                 "maxLength": 200,
                 "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Words beside the option's label (Synapse_Overlay's line text: Scripts run hidden)."
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The word at the end of the option's line, for what choosing it does (Make)."
               }
             },
             "required": [
@@ -539,7 +551,9 @@
     ],
     "capabilities": [
       "dock.add_app",
+      "dock.add_script",
       "dock.fill_most_used",
+      "dock.new",
       "dock.rename",
       "dock.reset",
       "dock.set_shown",

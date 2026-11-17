@@ -129,3 +129,16 @@ a frame that cannot be kept: logged by the service ("frame not kept"); the part 
   every step above: the toolbar growing up by its height, the held redraw during a drag, and the per-layout frames
   file.
 - Frames kept per saved layout (`runtime/frames/<layout id>.json` equivalent).
+
+Built on hud/new-dock: an empty dock's + turning edit mode on and then opening Add an app (line 22's "an empty dock's +
+also post edit", and line 47's open-the-picker-once-on). How, from `panel.html:1527-1531` and `panel.html:3687-3688`:
+
+```
++ pressed out of edit mode: the page remembers it (dockUi.pick = true) and posts edit; the host toggles edit mode
+  (edit is off, so on) for every part
+page edit(on): if on, the toolbar is drawn and a + was remembered -> forget it, open the dock's ⋯ menu and its picker
+  if off -> forget it
+```
+
+The HUD's + asks the host for edit mode on, never a toggle, so a press that lands as edit mode turns on by another way
+cannot turn it off.

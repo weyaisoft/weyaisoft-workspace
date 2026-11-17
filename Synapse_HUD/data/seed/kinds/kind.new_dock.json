@@ -1,0 +1,128 @@
+{
+  "id": "kind.new_dock",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "new_dock",
+  "description": "What the Docks menu's Make lines and the dock_new tool make (Synapse_Overlay docks.py new, control.py NEW_DOCKS, agent_tools.py dock_new): for each line, the dock template copied, the new dock's own menu entry run at once (Fill with most used), the words an agent's ask says and whether agents may ask for it; and where a new dock goes.",
+  "order": 73,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "makes",
+        "ask_title",
+        "id_prefix",
+        "placement"
+      ],
+      "properties": {
+        "makes": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "template"
+            ],
+            "properties": {
+              "template": {
+                "$ref": "urn:synapse-hud:node#/$defs/id",
+                "description": "The dock template copied (its numbered names and numbers the new dock)."
+              },
+              "runs": {
+                "$ref": "urn:synapse-hud:node#/$defs/name",
+                "description": "The new dock's own menu entry run at once, by its id after the dock's (menu.fill: Fill with most used)."
+              },
+              "agents": {
+                "type": "boolean",
+                "description": "Whether an agent may ask for it (dock_new); Synapse_Overlay offers empty and most_used only."
+              },
+              "ask": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "What an agent's ask says on the trusted surface."
+              }
+            }
+          },
+          "description": "Each Make line by its id (the option id on the Docks menu's New dock entry, and dock_new's kind)."
+        },
+        "ask_title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "id_prefix": {
+          "$ref": "urn:synapse-hud:node#/$defs/kind_name",
+          "description": "A new dock's id is this, a dot and 10 random hex digits (Synapse_Overlay: d- and 10)."
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "after",
+            "anchor",
+            "gap",
+            "direction"
+          ],
+          "properties": {
+            "after": {
+              "$ref": "urn:synapse-hud:node#/$defs/id",
+              "description": "The dock the first new dock sits beside; each later one sits beside the last one made that is still there."
+            },
+            "anchor": {
+              "enum": [
+                "left",
+                "right",
+                "top",
+                "bottom",
+                "top_left",
+                "top_right",
+                "bottom_left",
+                "bottom_right",
+                "centre"
+              ]
+            },
+            "gap": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "direction": {
+              "enum": [
+                "row",
+                "column"
+              ]
+            }
+          },
+          "description": "Where a new dock goes: placement.beside the dock before it, as Synapse_Overlay stacks the owner's docks one slot apart (docks.py parts)."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

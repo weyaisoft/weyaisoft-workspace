@@ -1,0 +1,36 @@
+{
+  "id": "template.scripts_dock.menu.browse",
+  "parent_id": "template.scripts_dock.menu",
+  "kind": "menu_entry",
+  "label": "Browse for an app",
+  "description": "A new scripts dock's Dock section: Browse for a script (Synapse_Overlay docks.py _browse on a scripts dock: a .ps1, .bat, .cmd or .py file, run hidden from its key).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "action",
+    "label": "Browse for a script",
+    "icon": "icon.script",
+    "tip": "Browse for a script",
+    "behaviour": "behaviour.browse_script",
+    "asks_file": {
+      "title": "Add a script to the dock",
+      "filters": [
+        {
+          "label": "Scripts",
+          "patterns": [
+            "*.ps1",
+            "*.bat",
+            "*.cmd",
+            "*.py"
+          ]
+        }
+      ],
+      "fills": "program"
+    },
+    "unlocked_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -7,8 +7,10 @@ Windows would reach out to just to check), or by a packaged app's AppUserModelID
 so a console program gets no window and a program's own windows are left as they are; a script runs through
 PowerShell (-NonInteractive -NoProfile -ExecutionPolicy Bypass -File), cmd /d /s /c or this Python, in a process group
 of its own. Windows' own programs are named by their full path in the system folder, never searched for. cmd reads its
-command line itself, so a .bat or .cmd script, or an argument for one, holding a character cmd acts on
-(" & | < > ^ % ! ( ) or a line break) is refused rather than quoted.
+command line itself, so an argument for a .bat or .cmd script holding a character cmd acts on (" & | < > ^ % ! ( ) or
+a line break) is refused rather than quoted. The script's own path is always quoted, where & ^ ( ) ; , = are only
+text (a script in Program Files (x86) runs, as Synapse_Overlay's do); one holding % or ! is refused, as cmd expands
+those inside quotes too.
 
 program.start: a program that is open (one of its processes, however started, has a window the owner sees) is brought
 to the front instead of started again; one this capability is still running for (starting, or a script) is not
@@ -62,6 +64,7 @@ INTERPRETERS = {".ps1": ("powershell", ("powershell.exe", "pwsh.exe")), ".bat": 
                 ".py": ("python", ("python", "pythonw", "py.exe", "pyw.exe"))}  # how each exe name (start) runs one
 PYTHON_VALUE_OPTIONS = ("-W", "-X", "--check-hash-based-pycs")
 CMD_SPECIAL = re.compile(r'["&|<>^%!()\r\n]')
+CMD_PATH_SPECIAL = re.compile(r'["<>|%!\r\n]')  # What cmd still acts on in a script path command() quotes.
 CMD_QUOTE = re.compile(r"[\s,;=]")
 LOCAL_DRIVE = re.compile(r"^[A-Za-z]:$")
 ARGS_MAX, ARG_CHARS, PATH_CHARS = 50, 1000, 1000
@@ -104,8 +107,10 @@ def problem(inputs):
         return f"inputs.program is not an .exe or a script ({', '.join(SCRIPTS)})"
     if any("\0" in a for a in args):
         return "an argument holds a NUL character"
-    if path.suffix.lower() in (".bat", ".cmd") and any(CMD_SPECIAL.search(a) for a in (program, *args)):
-        return ("a .bat or .cmd script or its arguments hold a character cmd would act on "
+    if cmd_path_unsafe(program):
+        return "a .bat or .cmd script's folder or name holds % or !, which cmd reads as part of a variable"
+    if path.suffix.lower() in (".bat", ".cmd") and any(CMD_SPECIAL.search(a) for a in args):
+        return ("a .bat or .cmd script's arguments hold a character cmd would act on "
                 "(\" & | < > ^ % ! ( ) or a line break)")
     if folder is not None and not _local(folder):
         return "inputs.folder is not a full path on a drive of this machine"
@@ -114,6 +119,12 @@ def problem(inputs):
     if folder is not None and not Path(folder).is_dir():
         return "inputs.folder is not a folder"
     return None
+
+
+def cmd_path_unsafe(program):
+    """Whether program is a .bat or .cmd script whose path cmd would not take as written, though command() quotes it:
+    % and ! are expanded inside quotes too (a folder named %PATH% is read as the PATH)."""
+    return Path(program).suffix.lower() in (".bat", ".cmd") and bool(CMD_PATH_SPECIAL.search(program))
 
 
 def is_script(inputs):
@@ -221,7 +232,7 @@ def end_tree(pid, force, wait_s):
 def command(inputs, python=sys.executable):
     """What Windows is given (never through a shell): an argument list, or for a .bat or .cmd script the whole command
     line as cmd reads it (/s: everything between its first and last quote, as written; problem() has refused every
-    character cmd would act on, so quoting is all that is left)."""
+    character cmd would act on in an argument, and % and ! in the script's path, which is always quoted here)."""
     program, args = inputs["program"], list(inputs.get("args", []))
     suffix = Path(program).suffix.lower()
     if suffix == ".ps1":
