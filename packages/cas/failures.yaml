@@ -897,3 +897,10 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0114
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs choice inputs (who paid a bill, its category). An input becomes a choice input with two content props, kind choice and its choices, and capc checks them together: a text input takes no choices, and a choice input needs at least one. The agent tool''s set_setting set one content prop per checked change (content.props.<name>), so either order was refused ("a text input takes no choices", "a choice input lists at least one choice") and no agent could make a choice input; create''s settings take catalogue settings only.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: open
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: an agent sets an input''s kind and choices together in one change, as neither alone passes'}
