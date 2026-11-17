@@ -554,17 +554,19 @@ class Modes:
 
     def grant_apply(self, act, mode_id, named):
         """After the owner's Approve of an agent's request (the grant matched what it named): made now, a switch only if
-        it still adds nothing beyond what the ask named."""
+        it still adds nothing beyond what the ask named. The lock is held from that check to the switch, so a capture
+        the owner turns off meanwhile is either seen by the check or turned off after the switch."""
         if act == "switch":
-            beyond, kept, _ = self.widens(mode_id)
-            extra = [c for c in beyond if c not in named["beyond"]]
-            extra_kept = [k for k in kept if k not in named["kept"]]
-            if extra or extra_kept:
-                what = " and ".join(([self.labels(extra)] if extra else []) + ([self.keeps(extra_kept)]
-                                                                                 if extra_kept else []))
-                raise ModeError(self.say("changed", what=self.say("changed_switch", what=what)))
-            self.switch(mode_id)
-            return {"result": "applied", **self.active()}
+            with self.lock:
+                beyond, kept, _ = self.widens(mode_id)
+                extra = [c for c in beyond if c not in named["beyond"]]
+                extra_kept = [k for k in kept if k not in named["kept"]]
+                if extra or extra_kept:
+                    what = " and ".join(([self.labels(extra)] if extra else []) + ([self.keeps(extra_kept)]
+                                                                                     if extra_kept else []))
+                    raise ModeError(self.say("changed", what=self.say("changed_switch", what=what)))
+                self.switch(mode_id)
+                return {"result": "applied", **self.active()}
         if act == "hide":
             self.hide(mode_id)
             return {"result": "applied", **self.active()}

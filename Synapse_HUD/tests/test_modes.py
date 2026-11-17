@@ -5,6 +5,7 @@ surface (capture, unlock, delete, the override), the agent tools and Settings' K
 proven in the Windows VM (docs/evidence/capture-modes/README.md)."""
 import shutil
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -313,6 +314,29 @@ class AgentTools(Base):
         again = self.tools.call(AGENT, "mode_request", {**args, "grant": grant})
         self.assertEqual(again["answer"], "ask")
         self.assertEqual(self.modes.active()["captures_on"], [])
+
+    def test_a_capture_owner_turns_off_while_an_approved_switch_applies_stays_off(self):
+        """Issue 295 item 7: the owner's click between the grant's check and the switch never comes undone."""
+        self.modes.switch("mode.note-taker")
+        self.modes.capture_set("mic", False)
+        args = {"act": "switch", "mode_id": "mode.note-taker"}
+        asked = self.tools.call(AGENT, "mode_request", args)  # Turns Mic back on; PC audio is on already.
+        grant = self.perms.approve(asked["ask_id"], by=OWNER)
+        real, calls, clicks = self.modes.widens, [], []
+
+        def widens(mode_id):
+            seen = real(mode_id)
+            calls.append(mode_id)
+            if len(calls) == 2:  # The grant's check (the first is the request's own): the owner turns PC audio off now.
+                clicks.append(threading.Thread(target=self.modes.capture_set, args=("pc_audio", False)))
+                clicks[0].start()
+                clicks[0].join(0.3)
+            return seen
+        self.modes.widens = widens
+        done = self.tools.call(AGENT, "mode_request", {**args, "grant": grant})
+        clicks[0].join()
+        self.assertEqual(done["status"], "applied")
+        self.assertEqual(self.modes.active()["captures_on"], ["mic"])
 
     def test_deleting_or_hiding_asks_and_a_shipped_mode_is_never_deleted(self):
         self.copy_screen()
