@@ -676,6 +676,13 @@ class LogsCard(Panel):
         readers.mask("token-" * 700)  # About 4 KiB of names and no value: this took seconds to minutes before.
         self.assertLess(time.perf_counter() - started, 1.0)
 
+    def test_a_crafted_64_kib_line_is_masked_quickly_by_the_url_jwt_and_long_run_masks(self):
+        # A URL scheme's, a JWT's and a long run's characters (a log's whole tail): about 5.7 s, 0.5 s and 8 s before.
+        for line in ("a." * 32768, "eyJ-" * 16384, "z" * 65536):
+            started = time.perf_counter()
+            self.assertEqual(readers.mask(line), line)
+            self.assertLess(time.perf_counter() - started, 0.25, line[:8])
+
     def test_an_agents_service_log_file_is_never_read_or_offered(self):
         runtime = Path(tempfile.mkdtemp(prefix="hud-logs-"))
         self.addCleanup(shutil.rmtree, runtime, ignore_errors=True)

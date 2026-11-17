@@ -758,18 +758,22 @@ SECRET_VALUE = r"(?:[^\s\"'\\,;&]|\\(?![\"'])){4,}+"  # Up to a space, a quote o
 MASKS = (  # (pattern, replacement): bearer and basic credentials, an Authorization header's other schemes, a URL's
     # password, --flag value and key=value secrets (quoted either way, or escaped), key-shaped strings, long runs.
     # A secret's name is taken whole and once (possessive), so a long run of names cannot backtrack (review A round 3).
+    # A URL's scheme, a JWT and a long run are each tried once per run of their characters, from its start: a run's
+    # later starts end where its first does, so trying each of them took time quadratic in the run (review B round 4).
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}"), r"\1 ***"),
     (re.compile(r"(?i)\b((?:proxy-)?authorization\\?[\"']?\s*[=:]\s*\\?[\"']?[a-z][a-z0-9-]*\s+)" + SECRET_VALUE),
      r"\1***"),
-    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/:@]+):[^\s/@]+@"), r"\1:***@"),
+    (re.compile(r"(?i)(?<![a-z0-9+.-])(?=[a-z0-9+.-]*?\b[a-z])([a-z0-9+.-]++://[^\s/:@]+):[^\s/@]+@"), r"\1:***@"),
     (re.compile(r"(?i)(?<![\w-])(--?" + SECRET_WORD + r"[a-z0-9_-]*+)(\s+(?!-)\\?[\"']?)" + SECRET_VALUE),
      r"\1\2***"),
     (re.compile(r"(?i)(?<![a-z0-9_-])(" + SECRET_WORD + r"[a-z0-9_-]++)(\\?[\"']?\s*[=:]\s*\\?[\"']?)" + SECRET_VALUE),
      r"\1\2***"),
     (re.compile(r"\b(?:sk|pk|rk|ghp|gho|ghs|ghu|github_pat|xox[abpr]|AKIA|AIza)[-_A-Za-z0-9]{12,}"), "***"),
-    (re.compile(r"\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}"), "***"),
+    (re.compile(r"(?<![A-Za-z0-9_-])(?>([A-Za-z0-9_-]*?)\beyJ)[A-Za-z0-9_-]{6,}+\.[A-Za-z0-9_-]{6,}+\.[A-Za-z0-9_-]{6,}+"),
+     r"\1***"),
     (re.compile(r"\b[0-9A-Fa-f]{32,}\b"), "***"),
-    (re.compile(r"(?=[A-Za-z0-9+/_-]*[0-9])(?=[A-Za-z0-9+/_-]*[A-Za-z])[A-Za-z0-9+/_-]{32,}={0,2}"), "***"),
+    (re.compile(r"(?<![A-Za-z0-9+/_-])(?=[A-Za-z0-9+/_-]*[0-9])(?=[A-Za-z0-9+/_-]*[A-Za-z])[A-Za-z0-9+/_-]{32,}={0,2}"),
+     "***"),
 )
 WORD_LEVELS = ((re.compile(r"(?i)\b(error|errors|failed|failure|exception|traceback|fatal|critical)\b"), "error"),
                (re.compile(r"(?i)\b(warn|warning|refused|denied|timed out)\b"), "warning"),
