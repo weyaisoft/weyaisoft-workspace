@@ -897,6 +897,7 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+<<<<<<< HEAD
   - id: FAIL-0114
     date: '2026-11-17'
     kind: platform_code
@@ -905,3 +906,13 @@ failures:
     status: closed
     fix: 'PR 918: create takes content.props.<name> entries in its settings as the capsule''s content props, as set_setting takes them, so a capsule starts with props that only hold together'
     test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices'}
+=======
+  - id: FAIL-0112
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs each housemate''s balance worked out from the list of bills, which takes the logic engine''s list ops (map, filter, count, find_first, group, reduce): each runs a program once per item, and capc checks that program''s own ports (item in, and accumulator for reduce, then out). The agent tool could give a program only outputs (add_output), and wire refused a wire from the program''s own port ("isn''t in <program>, so a wire there can''t reach it"), so no agent could build the program a list op runs, though the compiler and runtime run one (CAS''s spending merge does, by hand).'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 912: core 32 adds the add_input effect on the change handler (program, name, value_type), logic.ts its operation (a program gains an in port in one checked change set) and lets wire take a program''s own input as its from, packages/agent its add_input tool, and scripts/dev_store.py AGENT_ADDITIONS brings it into a store that took the package in before it'
+    test: {file: app/convex/agent-logic.test.ts, name: 'FAIL-0112: an agent gives a program an input, so a list op runs it per item: map and reduce over a list of records'}
+>>>>>>> origin/fix/program-inputs
