@@ -97,7 +97,9 @@ Hotkeys (REQ-0032). Synapse's own keys are the hotkeys setting, held on a thread
 rules of config.hotkeys: core/hotkeys.py): a change in Settings is held at once, no restart; a key another program
 holds leaves the action on its old key, said under Settings' Hotkeys group and tried again every retry_s. While
 Synapse_Overlay's service holds its mutex the HUD holds none, so the overlay's keys are never taken (ARC-0011,
-ARC-0015). A press runs what the record names for that action, as the owner: a behaviour of its own (Hide everything with
+ARC-0015). A press counts only when its key came from a keyboard device (Raw Input on the hotkey thread, as clicks
+are checked); one a program makes up with SendInput does nothing and is logged. A press runs what the record names for
+that action, as the owner: a behaviour of its own (Hide everything with
 the Notifications dock hidden too; the launcher, not built) or a key pressed as his click (Edit, Theme, everything
 shown first). While a Settings keycap waits on a key (the page's keys message, only from a window that drew one) every
 key is let go so the press reaches the page.
@@ -745,7 +747,8 @@ class Host:
         return {setting["parent_id"]: note} if note and setting else {}
 
     def on_hotkey(self, action):
-        """A hotkey pressed (on a thread of its own): what the hotkeys record says the action runs, as the owner. With
+        """A hotkey pressed (on a thread of its own): what the hotkeys record says the action runs, as the owner. Only a
+        press whose key came from a keyboard device gets here (win32.Hotkeys.press): one a program makes up never. With
         shows_first, everything hidden is shown first (Synapse_Overlay open_themes, host.py:1593-1604)."""
         spec = self.hotkey_rules.by_action.get(action) if self.hotkey_rules else None
         if spec is None:
