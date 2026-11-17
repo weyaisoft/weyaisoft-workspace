@@ -436,11 +436,9 @@ function nextFiles(base: string): readonly StackFile[] {
     {
       path: `${base}app/auth/[...path]/route.ts`,
       content: lines(
-        "// Mounts the first-party proxy on /auth/* for every method. Written by evo-auth init --stack.",
+        "// Mounts the first-party proxy on /auth/* for every method. It needs no segment config: a route handler runs on",
+        "// Node and for each request by default, and cacheComponents refuses runtime and dynamic. Written by evo-auth init --stack.",
         'import { evo } from "../../../lib/auth";',
-        "",
-        'export const runtime = "nodejs";',
-        'export const dynamic = "force-dynamic";',
         "",
         "export const { GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS } = evo.routeHandlers;",
       ),
@@ -534,6 +532,11 @@ function nextLayoutEdits(base: string): readonly StackEdit[] {
         `import authConfig from "${toRoot}evo-auth.config";`,
         'import { evo } from "../lib/auth";',
       ],
+    },
+    {
+      file,
+      what: "add this line below the imports: the layout reads the session for every request, so no page is prerendered",
+      lines: ["export const instant = false;"],
     },
     { file, what: "make RootLayout async and read the session first in its body", lines: ["const auth = await evo.getAuth();"] },
     { file, what: "wrap what the <body> renders", lines: ["<AuthProvider initialState={auth} publicConfig={publicConfig(authConfig)}>{children}</AuthProvider>"] },

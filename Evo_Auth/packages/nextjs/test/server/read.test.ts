@@ -1,7 +1,7 @@
 // @vitest-environment node
 // SPDX-License-Identifier: MIT
-// TST-0230: reading the session in Next.js (ARC-0149, REQ-0218). next/headers, next/navigation and React's cache are
-// faked: headers() answers the current fake request's headers, redirect() throws a value naming its location as Next.js's
+// TST-0230: reading the session in Next.js (ARC-0149, REQ-0218). next/headers, next/navigation, next/server's
+// connection() and React's cache are faked: headers() answers the current fake request's headers, redirect() throws a value naming its location as Next.js's
 // own control-flow error does, and cache() keeps one result per fake request, as React keys it to the request a render
 // serves. Everything else is real: the built core reads the session from real ES256 tokens.
 
@@ -11,7 +11,14 @@ import { APP, NAVIGATION, PAGE_FETCH, type World, cookieHeader, createWorld } fr
 
 // ---- the fakes ----
 
-const requestState = vi.hoisted(() => ({ headers: new Headers(), id: {} as object, headerCalls: 0 }));
+const requestState = vi.hoisted(() => ({ headers: new Headers(), id: {} as object, headerCalls: 0, connection: Promise.resolve() as Promise<void> }));
+
+// connection() resolves for a real request and never resolves while Next.js prerenders; the fake answers the current
+// fake request's promise, already resolved unless a case holds it.
+vi.mock("next/server", async (actual) => ({
+  ...(await actual<typeof import("next/server")>()),
+  connection: () => requestState.connection,
+}));
 
 vi.mock("next/headers", () => ({
   headers: async () => {
@@ -53,6 +60,7 @@ function serving(headers: Record<string, string>): void {
   requestState.headers = new Headers(headers);
   requestState.id = {};
   requestState.headerCalls = 0;
+  requestState.connection = Promise.resolve();
 }
 
 /** The location requireAuth redirected to, or a failure when it returned or threw anything else. */
@@ -114,6 +122,21 @@ describe("getAuth() with no request", () => {
     expect(requestState.headerCalls).toBe(1);
     serving({ ...NAVIGATION, "x-evo-url": "/page" });
     expect((await evo.getAuth()).state).toBe("signed-out");
+  });
+
+  it("reads nothing until connection() resolves, so a prerender, where it never does, reads no headers and no session", async () => {
+    const evo = evoFor();
+    serving({ ...NAVIGATION, cookie: await live(), "x-evo-url": "/page" });
+    let connect = (): void => undefined;
+    requestState.connection = new Promise<void>((resolve) => {
+      connect = resolve;
+    });
+    const read = evo.getAuth();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(requestState.headerCalls).toBe(0);
+    connect();
+    expect((await read).state).toBe("signed-in");
+    expect(requestState.headerCalls).toBe(1);
   });
 
   it("reads a request with an Origin header as a write: a cross-origin one reads signed out, an allowed one signed in", async () => {
