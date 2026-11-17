@@ -80,7 +80,7 @@ def build(runtime, port=None, emit=lambda line: None):
         providers.outcomes.append(lambda key, outcome, why: key.startswith("item-") and attention.delivered(
             key[len("item-"):], outcome, why))
         attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
-        scene = Scene(store, runtime)  # The scene's pictures; the window host sets scene.host when it runs.
+        scene = Scene(store, runtime, modes)  # The scene's pictures (capture only as the mode allows); host set later.
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,
                                          linked=linked, runner=runner, voice=voice, modes=modes, scene=scene),

@@ -22,6 +22,7 @@ from PIL import Image
 from synapse_hud.core.answers import Answers
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.modes import Modes
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import System
 from synapse_hud.core.scene import Scene
@@ -75,8 +76,10 @@ class SceneTests(unittest.TestCase):
         self.addCleanup(services.close)
         self.hud = Behaviours(self.store, self.perms, framework_registry(System(), services))
         self.grabs = []
-        self.scene = Scene(self.store, tmp / "runtime", grab=self.grab, sleep=lambda s: None)
-        self.tools = Tools(self.store, self.perms, self.hud, Answers(self.perms), scene=self.scene)
+        self.modes = Modes(self.store)
+        self.scene = Scene(self.store, tmp / "runtime", self.modes, grab=self.grab, sleep=lambda s: None)
+        self.tools = Tools(self.store, self.perms, self.hud, Answers(self.perms), modes=self.modes, scene=self.scene)
+        self.use_mode("Screen", ["screen"])  # scene_capture is a screen capture: a mode with Screen on (REQ-0046).
         self.win = FakeWindows()
         self.timers = Timers()  # No real timer outlives a test (it would switch made-up window handles).
         for target, value in (("win32.set_affinity", self.win.set_affinity),
@@ -119,6 +122,16 @@ class SceneTests(unittest.TestCase):
         out = io.BytesIO()
         Image.new("RGBA", tuple(rect[2:]), (0, 0, 0, 0)).save(out, "PNG")
         return out.getvalue()
+
+    def use_mode(self, name, captures):
+        """the owner's own mode with these captures, made and switched to (every capture it allows on)."""
+        mode_id = f"mode.test-{name.casefold()}"
+        if self.store.get(mode_id) is None:
+            self.store.create({"id": mode_id, "parent_id": "store.modes", "kind": "mode", "label": name,
+                               "description": "A test mode.", "order": 10, "owner": "owner", "lifetime": None,
+                               "fields": {"name": name, "captures": captures, "keep": [], "locked": False},
+                               "settings": {}, "permissions": []})
+        self.modes.switch(mode_id)
 
     def set_config(self, **fields):
         rec = self.store.get("config.scene_capture")
@@ -373,6 +386,87 @@ class SceneTests(unittest.TestCase):
         before = list(self.win.calls)
         self.tools.call("agent:alpha", "scene_snapshot", {})
         self.assertEqual(self.win.calls, before)  # A snapshot never lets a window into captures.
+
+    # The capture mode (REQ-0046; issue 295 item 5): scene_capture is a screen capture, scene_snapshot is not.
+
+    def test_scene_capture_refuses_under_off_and_note_taker_before_any_window_is_let_in(self):
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        for mode_id, name, on in (("mode.off", "Off", "none"), ("mode.note-taker", "Note-taker", "Mic, PC audio")):
+            self.modes.switch(mode_id)
+            with self.assertRaises(Refused) as e:
+                self.tools.call("agent:alpha", "scene_capture", {})
+            self.assertEqual((e.exception.status, e.exception.detail),
+                             (409, self.scene.words("mode_off", mode=name, captures="Screen or Region", on=on)))
+            self.assertIn(f"the active mode, {name}, has", e.exception.detail)
+            self.assertEqual((self.grabs, self.win.calls), ([], []))  # No window let in, no picture taken.
+            self.assertEqual(set(self.win.aff.values()), {OUT})
+        self.assertFalse((self.tmp / "runtime" / "captures").exists())
+
+    def test_scene_capture_runs_when_screen_or_region_is_allowed_and_on(self):
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        for name, captures in (("Screen", ["screen"]), ("Region", ["region"]), ("Both", ["mic", "screen", "region"])):
+            self.use_mode(name, captures)
+            self.assertEqual(self.tools.call("agent:alpha", "scene_capture", {})["answer"], "allow")
+        self.assertEqual(len(self.grabs), 3)
+        self.use_mode("Screen", ["screen"])
+        self.assertEqual(self.modes.capture_set("screen", False), "applied")  # Allowed but switched off: refused.
+        self.win.calls.clear()
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "scene_capture", {})
+        self.assertEqual(e.exception.detail, self.scene.words("mode_off", mode="Screen", captures="Screen or Region",
+                                                              on="none"))
+        self.assertEqual((len(self.grabs), self.win.calls), (3, []))
+
+    def test_scene_capture_refuses_when_the_mode_cannot_be_confirmed(self):
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        off = self.store.get("mode.off")
+        self.store.delete("mode.off", off["revision"])  # The fallback gone: mode_active refuses, and so does this.
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "mode_active", {})
+        reason = e.exception.detail
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "scene_capture", {})
+        self.assertEqual((e.exception.status, e.exception.detail),
+                         (409, self.scene.words("mode_unknown", reason=reason)))
+        self.scene.modes = None  # A service that keeps no modes.
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "scene_capture", {})
+        self.assertEqual(e.exception.detail, self.scene.words("mode_unknown", reason=self.scene.words("no_modes")))
+        self.assertEqual((self.grabs, self.win.calls), ([], []))
+
+    def test_a_capture_turned_off_during_the_lift_is_not_pictured(self):
+        """PR 299 review A: the mode was checked only before the lift, so Screen turned off while the windows were
+        let in (the settle, or a window slow to answer) was still pictured."""
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        self.scene.sleep = lambda s: self.modes.switch("mode.off")  # the owner switches to Off during the settle.
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "scene_capture", {})
+        self.assertEqual(e.exception.detail, self.scene.words("mode_off", mode="Off", captures="Screen or Region",
+                                                              on="none"))
+        self.assertEqual(self.grabs, [])
+        self.assertEqual(set(self.win.aff.values()), {OUT})  # Let in, then kept out again.
+
+    def test_owner_is_not_asked_for_a_picture_the_mode_refuses(self):
+        """PR 299 review A: the permission check ran first, so a dock that asks put an ask on the trusted surface
+        whose Approve was then refused by the mode, the grant spent for nothing."""
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        dock = self.store.get("hud.control")
+        self.store.update("hud.control", {"permissions": [{"who": "agent:gamma", "what": "tool:scene_capture",
+                                                           "answer": "ask"}]}, dock["revision"])
+        self.modes.switch("mode.off")
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:gamma", "scene_capture", {})
+        self.assertEqual((e.exception.status, e.exception.detail),
+                         (409, self.scene.words("mode_off", mode="Off", captures="Screen or Region", on="none")))
+        self.assertEqual(self.perms.pending(), {})  # No ask was opened.
+
+    def test_scene_snapshot_still_runs_under_off(self):
+        self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        self.modes.switch("mode.off")
+        reply = self.tools.call("agent:alpha", "scene_snapshot", {})
+        self.assertEqual(reply["answer"], "allow")
+        self.assertTrue(Path(next(w for w in reply["windows"] if w["key"] == "hud.control")["file"]).is_file())
+        self.assertEqual((self.grabs, self.win.calls), ([], []))  # No screen read, no window let into captures.
 
     # The permission check.
 

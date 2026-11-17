@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "scene_capture",
-  "description": "Scene capture and scene snapshot (REQ-0048, Synapse_Overlay scene.py capture and snapshot, host.py capturable and snapshot): the margin round the docks, how long the windows are let into screen captures, how many pictures and snapshot folders are kept, where they are saved, and the words of their refusals and of why a window is hidden.",
+  "description": "Scene capture and scene snapshot (REQ-0048, Synapse_Overlay scene.py capture and snapshot, host.py capturable and snapshot): the margin round the docks, how long the windows are let into screen captures, how many pictures and snapshot folders are kept, where they are saved, which capture mode captures scene_capture needs, and the words of their refusals and of why a window is hidden.",
   "order": 67,
   "owner": "synapse",
   "lifetime": null,
@@ -20,6 +20,7 @@
         "snapshot_keep",
         "snapshot_wait_s",
         "folder",
+        "captures",
         "words",
         "hidden_why"
       ],
@@ -73,6 +74,16 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
           "description": "The folder under the HUD's runtime folder the pictures and snapshot folders are saved in (Synapse_Overlay runtime/captures)."
         },
+        "captures": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]{0,31}$"
+          },
+          "description": "The captures of the capture modes (hud.modes captures, REQ-0046) that cover a picture of part of the screen: scene_capture runs only while the active mode has one of them on (screen, region). One not in the mode list is never on, so it allows nothing."
+        },
         "words": {
           "type": "object",
           "additionalProperties": false,
@@ -84,7 +95,11 @@
             "no_answer",
             "grab_failed",
             "no_snapshot_host",
-            "snapshot_no_answer"
+            "snapshot_no_answer",
+            "mode_off",
+            "mode_unknown",
+            "no_modes",
+            "captures_sep"
           ],
           "properties": {
             "no_host": {
@@ -134,9 +149,33 @@
               "minLength": 1,
               "maxLength": 300,
               "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "mode_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "mode_unknown": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "no_modes": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "captures_sep": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
             }
           },
-          "description": "Refusals: no_host (no window host in this service), nothing (no dock on screen), all_hidden, off_monitors, no_answer (a window's thread did not answer the switch), grab_failed ({reason}), no_snapshot_host, snapshot_no_answer."
+          "description": "Refusals: no_host (no window host in this service), nothing (no dock on screen), all_hidden, off_monitors, no_answer (a window's thread did not answer the switch), grab_failed ({reason}), no_snapshot_host, snapshot_no_answer; mode_off ({captures}, {mode}, {on}: scene_capture's captures none of which the active mode has on), mode_unknown ({reason}: the mode could not be confirmed), no_modes (the reason when this service keeps no modes), captures_sep (between the captures named)."
         },
         "hidden_why": {
           "type": "object",

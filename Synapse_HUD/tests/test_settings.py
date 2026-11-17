@@ -412,7 +412,8 @@ class SettingsGet(unittest.TestCase):
         self.store.update(node_id, {"permissions": [*node["permissions"], rule]}, node["revision"])
 
     def test_settings_get_answers_chosen_keys_or_every_setting_with_the_version(self):
-        """settings.py:2336-2356: {version, values} for keys, or every setting but the secrets in registry order."""
+        """settings.py:2336-2356: {version, values} for keys, or every setting but the secrets in registry order; the
+        live settings (the modes' state, which is mode_active's) are left out too (core/settings.py readable)."""
         got = self.get(keys=["voice_on", "text_size", "vm_routes"])
         self.assertEqual(got["answer"], "allow")
         self.assertEqual(list(got["values"]), ["voice_on", "text_size", "vm_routes"])
@@ -420,9 +421,10 @@ class SettingsGet(unittest.TestCase):
         every = self.get()
         self.assertEqual(every["version"], got["version"])
         expected = [s["id"].removeprefix("setting.") for g in self.reg.groups() for s in self.reg.entries(g["id"])
-                    if not s["fields"].get("secret")]
+                    if not s["fields"].get("secret") and "live" not in s["fields"]]
         self.assertEqual(list(every["values"]), expected)
         self.assertIn("services", every["values"])
+        self.assertNotIn("modes", every["values"])
         self.assertNotIn("vm_token", every["values"])
         self.reg.apply("setting.voice_on", {"op": "set", "value": not got["values"]["voice_on"]})
         changed = self.get(keys=["voice_on"])
