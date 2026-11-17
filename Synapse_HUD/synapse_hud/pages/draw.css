@@ -101,7 +101,7 @@
 .hud-frame kbd { margin-left: auto; padding: 0 var(--c-kbd-pad); border: var(--d-hair) solid var(--t-line); border-bottom-width: var(--c-kbd-depth);
   border-radius: calc(var(--t-radius) * var(--c-kbd-radius)); background: var(--t-code); color: var(--t-muted);
   font: var(--c-kbd-weight) var(--c-kbd-text)/var(--c-kbd-height) var(--t-font); white-space: nowrap; }
-.menu { position: absolute; z-index: 30; width: var(--m-width); padding: var(--m-pad); color: var(--t-ink);
+.menu { position: absolute; z-index: 30; width: max-content; padding: var(--m-pad); color: var(--t-ink);
   background: var(--m-fill); border: var(--t-edge) solid var(--t-line);
   border-radius: var(--t-radius); backdrop-filter: blur(var(--t-blur)); box-shadow: var(--t-shadow); font-size: var(--m-text); }
 .menu.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
@@ -384,9 +384,11 @@
 :is(.tbar .ttl, .c-heading, .menu .mt) { text-shadow: 0 0 calc(var(--t-glow-blur) * var(--t-text-glow))
   color-mix(in srgb, var(--t-accent) calc(var(--t-glow-strength) * var(--t-text-glow) * 1%), transparent); }
 
-/* Labelled keys and menus at least as wide as the look settings say (tile_min_width, menu_min_width). */
+/* Labelled keys and menus at least as wide as the look settings say (tile_min_width, menu_min_width). A menu is at
+   least its style's width too, and wider when its text needs it (Windows' text size, the Text size setting), as
+   Synapse_Overlay's menus fit their text (panel.html #menu: a min-width only), so no entry is cut off. */
 .key[data-show=labels], .key[data-show=both] { min-width: max(var(--d-key), var(--b-tile-min)); }
-.menu { min-width: var(--m-min); }
+.menu { min-width: max(var(--m-width), var(--m-min)); }
 
 /* Menu and window motion (the look settings motion_menus and motion_panels; Synapse_Overlay panel.html:150-170): a
    menu fades, moves or wipes in and leaves in 70% of the time; a window's contents move in from where it opens, its
