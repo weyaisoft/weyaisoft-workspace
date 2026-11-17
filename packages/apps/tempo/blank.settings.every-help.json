@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.every-help",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885647808
+ },
+ "text": {
+  "title_key": "blank.settings.every-help.title",
+  "intent": "Say what long break every does.",
+  "description": "A line under the long break every control saying what it sets."
+ },
+ "home": {
+  "capsule": "blank.settings.every-row",
+  "host": "members"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.settings.every-help.body"
+  }
+ }
+}

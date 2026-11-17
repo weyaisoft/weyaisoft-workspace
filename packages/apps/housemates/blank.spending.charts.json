@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.spending.charts",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887778005
+ },
+ "text": {
+  "title_key": "blank.spending.charts.title",
+  "intent": "Put the two charts side by side.",
+  "description": "Spending by category beside what each housemate paid against their share."
+ },
+ "home": {
+  "capsule": "blank.spending",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "layout.columns": 2,
+  "layout.child_gap": 16
+ }
+}

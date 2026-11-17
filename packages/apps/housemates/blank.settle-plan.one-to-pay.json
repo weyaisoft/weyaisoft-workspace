@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-plan.one-to-pay",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884978832
+ },
+ "text": {
+  "title_key": "blank.settle-plan.one-to-pay.title",
+  "intent": "One payment.",
+  "description": "The constant 1 this program uses: one payment."
+ },
+ "home": {
+  "capsule": "blank.settle-plan",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   },
+   "value": 1
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.step-of-the-open-recipe.recipe",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894352465
+ },
+ "text": {
+  "title_key": "blank.step-of-the-open-recipe.recipe.title",
+  "intent": "Read the recipe field it works with.",
+  "description": "The recipe field of the record this program is handed, read for the rules after it."
+ },
+ "home": {
+  "capsule": "blank.step-of-the-open-recipe",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "n": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "text": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "n",
+     "text"
+    ]
+   },
+   "field": "recipe"
+  }
+ }
+}

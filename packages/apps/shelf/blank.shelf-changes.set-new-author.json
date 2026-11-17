@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.set-new-author",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887315099
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.set-new-author.title",
+  "intent": "Sets blank.new-author to the value of blank.shelf-changes.on-blank-pile-add-author.",
+  "description": "A step of blank.shelf-changes. Sets blank.new-author to the value of blank.shelf-changes.on-blank-pile-add-author."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.new-author"
+  }
+ }
+}

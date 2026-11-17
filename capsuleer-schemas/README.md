@@ -556,7 +556,7 @@ a request.
 - **Write effects**, one per change operation of `scripts/agent-tool`, each one checked change set made by the agent
   (a refused change writes nothing and fails the step): `create`, `rename`, `move`, `delete`, `set_setting`, `undo`,
   `set_text`, `add_theme`, `add_script`, `add_trigger`, `add_step`, `set_value`, `change_logic`, `remove_logic`,
-  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire`, `add_output` and, from core 30, `order`. Their inputs are the operation's
+  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire`, `add_output`, from core 30 `order` and from core 32 `add_input`. Their inputs are the operation's
   arguments, by the same names: a capsule as a capsule reference, a type or theme as a reference to one, an argument
   the operation may leave out as an `optional`, and a free-shaped one (a setting's value, a step, an op, a value type,
   a theme's tokens) as JSON text, since no value type takes any value. `create` raises `capsule.created` with the new
@@ -576,6 +576,11 @@ same script), and it joins that exit to that step, replacing the line already le
 `max_effects` to what a run may then take (both ways out of a branch count). The compiler judges the
 script's flow as for any change: the step must have the exit, every step must still be reached and the order must not
 loop. [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) is refused for wiring a text into its `to`.
+
+Core 32 (REQ-0009, FAIL-0112) adds `add_input`: its inputs are `program`, `name` and `value_type` (JSON text), and it
+gives the program an input port of that type (giving a name it already has changes its type). The program's rules read
+it by wire, so a list op can run the program once per item, the compiler checking its ports against the op as for any
+component (`T_COMPONENT_INTERFACE`). [agent-tools.json](examples/valid/agent-tools.json) holds its tool script too.
 
 ## Variable lifetime, instance state and timer controls
 
@@ -1614,7 +1619,8 @@ The renderers:
   `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
   `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
   focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
-  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, named by the row's first and key columns
+  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, in a column headed by `label_keys` for that
+  field (Chosen without one), named by the row's first and key columns
   and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
   field that turns a row's box off. A table with checks has no pressed rows. `headings_row` true takes the first
   record as the headings (a file save's preview, `cas.file_save.rows`, whose columns are the file's own): each column is
@@ -1688,7 +1694,7 @@ The app image carries `content` as the capsule has it, so these contracts also g
   only a chip's) label the values it may show: it shows the label of the value it reads, else the value itself.
 
 The contract names the port in the content renderers' format: `ports.value`, shape `value` (one plain value: a bool,
-whole number, decimal, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
+whole number, decimal, duration, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
 content capsule's port: to a shared variable, or for a chip also to a program's output.
 
 A switch or value field sets its variable as a value the host keeps (the runtime's `keep` op), the way lasting values
@@ -1719,13 +1725,16 @@ An input may also declare and bind a `value` port (`ports.value`, shape `value`)
 value: a choice input marks the choice it reads and a date field shows its date, from the first draw. It only shows the
 value; a script on the input's event sets it. A field with no binding clears once its value is sent.
 
+A choice input's `menu` (on or off, off by default) draws its choices as a drop-down list one line high instead of a row
+of buttons, for more choices than fit across its capsule; picking one sends it at once, as a button does.
+
 A text or number input's `submit_key` (a text key) draws a button after the field, labelled with that text, which sends
 what is typed exactly as Enter does; a choice or date input sends at once and draws none. An input whose
 `layout.place_contents` is `fill` takes its capsule's whole width instead of the field's usual 24em.
 
 capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`, `T_INPUT_NUMBER`, `T_INPUT_VALUE`):
 
-- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number or a decimal;
+- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number, a decimal or a duration;
   the port's shape (`T_PORT_SHAPE`), its binding (`T_PORT_UNBOUND`) and the binding's type (`T_BINDING_TYPE`) are the
   content renderers' checks;
 - a switch's or value field's port is bound to a shared variable, which outlasts a run;

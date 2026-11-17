@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.card-line.words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894444584
+ },
+ "text": {
+  "title_key": "blank.card-line.words.title",
+  "intent": "Write the amount with its unit.",
+  "description": "The amount followed by its unit, such as 225 g or 2."
+ },
+ "home": {
+  "capsule": "blank.card-line",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "qty",
+     "unit"
+    ]
+   },
+   "text_key": "blank.card-line.amount"
+  }
+ }
+}

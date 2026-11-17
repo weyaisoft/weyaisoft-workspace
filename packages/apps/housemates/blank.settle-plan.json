@@ -1,0 +1,513 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-plan",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884812413
+ },
+ "text": {
+  "title_key": "blank.settle-plan.title",
+  "intent": "Work out the fewest payments that settle the house up.",
+  "description": "Takes every balance from the Ledger and plans payments one at a time, the biggest debt paying the biggest credit, until everyone is square; four housemates need at most three. Also says how many in words."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.settle-plan.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.priya-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.priya-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.priya-entry",
+    "port": "bal"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.priya-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.priya-entry",
+    "port": "who"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.priya-entry",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-priya",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.no-balances",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-priya",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.tom-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.tom-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.tom-entry",
+    "port": "bal"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.tom-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.tom-entry",
+    "port": "who"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.tom-entry",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-tom",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.with-priya",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-tom",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.sam-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.sam-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.sam-entry",
+    "port": "bal"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.sam-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.sam-entry",
+    "port": "who"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.sam-entry",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-sam",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.with-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-sam",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.jess-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.jess-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.jess-entry",
+    "port": "bal"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.jess-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.jess-entry",
+    "port": "who"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.jess-entry",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-jess",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.with-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.with-jess",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.no-payments",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.start",
+    "port": "payments"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.start",
+    "port": "people"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.plan",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.three-steps",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.plan",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.plan",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.payments",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.payments",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.how-many",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.how-many",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.count-args",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.count-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.none-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.count-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.one-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.count-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.many-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.how-many",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.is-none",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.none-to-pay",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.is-none",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.how-many",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.is-one",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.one-to-pay",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.is-one",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.many-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.one-or-many",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.one-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.one-or-many",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.is-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.one-or-many",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.one-or-many",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.summary",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.none-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.summary",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.is-none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan.summary",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.payments",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan",
+    "port": "payments"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-plan.summary",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-plan",
+    "port": "summary"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "payments",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "paid": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "from",
+      "to",
+      "amount",
+      "paid"
+     ]
+    },
+    "max_items": 8
+   }
+  },
+  {
+   "name": "summary",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

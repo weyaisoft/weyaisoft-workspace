@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.reset-pressed",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881439372
+ },
+ "text": {
+  "title_key": "blank.run-timer.reset-pressed.title",
+  "intent": "True when Reset started this run.",
+  "description": "True when the run came from the Reset button, whose trigger gives the pressed capsule."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "is_known"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "ref",
+    "to": "capsule"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

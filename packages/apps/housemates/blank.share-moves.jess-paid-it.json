@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves.jess-paid-it",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887163505
+ },
+ "text": {
+  "title_key": "blank.share-moves.jess-paid-it.title",
+  "intent": "Whether Jess paid the bill.",
+  "description": "True when a is eq b: whether Jess paid the bill."
+ },
+ "home": {
+  "capsule": "blank.share-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "eq"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shop.list",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893545657
+ },
+ "text": {
+  "title_key": "blank.shop.list.title",
+  "intent": "The shopping list: tick each item as it goes in the basket.",
+  "description": "Every ingredient the planned dinners need, added up by item, in aisle order. Ticking a line marks it in the basket; ticking again takes it out."
+ },
+ "home": {
+  "capsule": "blank.shop.body",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "name",
+   "amount",
+   "aisle"
+  ],
+  "content.table.page_size": 11,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      18,
+      20,
+      18,
+      20
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 19,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14,
+     "padding": [
+      7,
+      10,
+      7,
+      10
+     ]
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.shopping/lines"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "name": "blank.shop.list.label.name",
+    "amount": "blank.shop.list.label.amount",
+    "aisle": "blank.shop.list.label.aisle",
+    "got": "blank.shop.list.label.got"
+   },
+   "key": "key",
+   "checks": "got"
+  }
+ }
+}

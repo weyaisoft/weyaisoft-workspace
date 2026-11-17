@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.state",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880336551
+ },
+ "text": {
+  "title_key": "blank.state.title",
+  "intent": "Whether the timer is ready, running or paused.",
+  "description": "The timer's state: ready (set to the next session, not started), running (counting down to Ends at) or paused (holding Left). Only the timer script sets it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "ready",
+     "running",
+     "paused"
+    ]
+   },
+   "value": "ready",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "ready",
+     "running",
+     "paused"
+    ]
+   }
+  }
+ ]
+}

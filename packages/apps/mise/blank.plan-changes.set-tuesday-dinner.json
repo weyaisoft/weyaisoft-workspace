@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plan-changes.set-tuesday-dinner",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896809513
+ },
+ "text": {
+  "title_key": "blank.plan-changes.set-tuesday-dinner.title",
+  "intent": "Sets blank.tuesday-dinner to the value of blank.plan-changes.on-blank-week-tue-dish.",
+  "description": "A step of blank.plan-changes. Sets blank.tuesday-dinner to the value of blank.plan-changes.on-blank-week-tue-dish."
+ },
+ "home": {
+  "capsule": "blank.plan-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.tuesday-dinner"
+  }
+ }
+}

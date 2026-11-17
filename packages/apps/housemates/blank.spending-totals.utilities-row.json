@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.spending-totals.utilities-row",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887398731
+ },
+ "text": {
+  "title_key": "blank.spending-totals.utilities-row.title",
+  "intent": "The Utilities bar.",
+  "description": "Builds a record from its field inputs: the Utilities bar."
+ },
+ "home": {
+  "capsule": "blank.spending-totals",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "category": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "category",
+     "amount"
+    ]
+   }
+  }
+ }
+}

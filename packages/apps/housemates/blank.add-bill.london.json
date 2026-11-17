@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.london",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886374669
+ },
+ "text": {
+  "title_key": "blank.add-bill.london.title",
+  "intent": "The house's time zone.",
+  "description": "The constant \"Europe/London\" this script uses: the house's time zone."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "zone"
+   },
+   "value": "Europe/London"
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.last-week.window-start",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886253195
+ },
+ "text": {
+  "title_key": "blank.last-week.window-start.title",
+  "intent": "The first day of the window.",
+  "description": "Today less 6 days, the earliest day counted."
+ },
+ "home": {
+  "capsule": "blank.last-week",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "date_add"
+  }
+ },
+ "ports": [
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -100,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ]
+}

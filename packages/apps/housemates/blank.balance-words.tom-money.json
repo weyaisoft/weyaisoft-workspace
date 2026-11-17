@@ -1,0 +1,47 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.balance-words.tom-money",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884316193
+ },
+ "text": {
+  "title_key": "blank.balance-words.tom-money.title",
+  "intent": "Tom's balance as money.",
+  "description": "Gives Tom's balance as pounds and pence."
+ },
+ "home": {
+  "capsule": "blank.balance-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "amount"
+    ]
+   },
+   "text_key": "blank.balance-words.amount"
+  }
+ }
+}

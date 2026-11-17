@@ -1,0 +1,32 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.history",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794877416781
+ },
+ "text": {
+  "title_key": "blank.history.title",
+  "intent": "Show the changes made to Fernhouse, newest first, and who made each.",
+  "description": "The History page: the store's saved changes, newest first, with the time, the maker and what each change did, and Undo for the person's own."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 6
+ }
+}

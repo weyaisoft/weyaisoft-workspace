@@ -897,3 +897,131 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0112
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs each housemate''s balance worked out from the list of bills, which takes the logic engine''s list ops (map, filter, count, find_first, group, reduce): each runs a program once per item, and capc checks that program''s own ports (item in, and accumulator for reduce, then out). The agent tool could give a program only outputs (add_output), and wire refused a wire from the program''s own port ("isn''t in <program>, so a wire there can''t reach it"), so no agent could build the program a list op runs, though the compiler and runtime run one (CAS''s spending merge does, by hand).'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 912: core 32 adds the add_input effect on the change handler (program, name, value_type), logic.ts its operation (a program gains an in port in one checked change set) and lets wire take a program''s own input as its from, packages/agent its add_input tool, and scripts/dev_store.py AGENT_ADDITIONS brings it into a store that took the package in before it'
+    test: {file: app/convex/agent-logic.test.ts, name: 'FAIL-0112: an agent gives a program an input, so a list op runs it per item: map and reduce over a list of records'}
+  - id: FAIL-0113
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) shows money worked out by logic (each housemate''s balance, a bill''s share, the payments that settle up), and a decimal the runtime works out is written in its shortest form, so £12.50 showed as 12.5 and £2,400.00 as 2400, in texts, tables and charts alike. Rounding to 0.01 (the round op''s quantum) didn''t help: the runtime''s round gave the value without the quantum''s places (crates/capsule-runtime/src/ops.rs round, value.rs round_to), so no logic could show pence.'
+    concerns: {code: crates/capsule-runtime/src/ops.rs}
+    status: closed
+    fix: 'PR 917: round writes its result to its quantum''s decimal places (Decimal::written_to), so a sum rounded to 0.01 shows its pence; the value, its equality and order are unchanged'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: clamp_and_round}
+  - id: FAIL-0114
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'The agent tool could not make a choice input (found building Shelf, IMP-0020). Each set_setting is one checked change, and create put every setting it was given into the capsule''s values, refusing content.props.<name> as an unknown setting. A choice input needs its kind and its choices together: content.props.kind choice on a text input was refused (a choice input lists at least one choice) and content.props.choices before it was refused too (a text input takes no choices).'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 918: create takes content.props.<name> entries in its settings as the capsule''s content props, as set_setting takes them, so a capsule starts with props that only hold together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices'}
+  - id: FAIL-0115
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'A variable''s as_of (core 21, #742) could only move its dates by whole days, so seeded data in months could not stay current (found building Shelf, IMP-0020): a series of months written as first-of-month dates (pages read each month) moved by, say, 33 days stopped being month starts, so the chart no longer labelled months and the last entry was no longer this month; and no variable could hold "this month" or "this year" as the day it is read.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 920: as_of takes by, day (absent), month or year (core 33); with month or year Image::starting moves every date and timestamp by the whole calendar months or years from as_of''s month or year to the one it is read in, keeping its day of the month (the month''s last when it has fewer); change_variable takes it'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day}
+  - id: FAIL-0116
+    date: '2026-11-17'
+    kind: compiler_fault
+    what_failed: 'Tempo (IMP-0018) keeps its session log to its newest 499 sessions before adding one (list slice, then records_put), so a full log never refuses a session. capc refused the wire from the slice to records_put''s items with L_WIRE_TYPE ("joins different value types or units"): a slice, filter or distinct gives its list back with min_items 0 (types.rs derived, filtered_list), and same_type compared that with the same list declared without min_items as a different type, though no min_items already means none. So a slice or filter of a list could not be wired into anything typed by the list itself.'
+    concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
+    status: closed
+    fix: 'PR 921: normalise (crates/capsule-compiler/src/types.rs) drops a list''s min_items 0, its default, as it drops unique false, so same_type takes the two as one type; capsuleer-schemas/matrix/drives.json regenerated (capc matrix), where filter''s list output now joins the other ports of that list type'
+    test: {file: crates/capsule-compiler/src/types.rs, name: a_list_with_min_items_zero_is_the_same_type_as_one_with_none}
+  - id: FAIL-0118
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A capsule whose shown port is bound to a timed program''s output stayed as it was when the clock moved that output on. Building Tempo (IMP-0018), the clock card''s Start break button and its labels are shown by the face program''s outputs, which follow the clock: at zero the Today card''s texts moved on but the buttons and labels did not, so Start break never appeared until a script run changed a variable. The parent that draws a capsule decides which of its children are shown (app/src/frame.tsx arrange), but each capsule watched only the programs its own in-ports read (app/src/App.tsx Content), so no step of the program redrew the parent.'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: '44546a04a3c373e2e5539760e0a3c27442e13e25: Content also watches the programs bound to the shown ports of the children it hosts, so a step that changes a child''s shown redraws the capsule that arranges it'
+    test: {file: app/src/shown-follows-program.test.tsx, name: 'a capsule whose shown port follows a timed program shows and hides as the program steps, with no script run'}
+  - id: FAIL-0119
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'scripts/dev_store.py world_package (scripts/cas.py --export) writes every capsule it exports at revision 1, but left a list op''s pin to the program it runs per item at the revision that program reached while being built. Tempo (IMP-0018) exported its Week program with filters, reduces and a count pinning revisions 5, 6 and 9, and a world seeded from the export refused each one: R_COMPONENT_REVISION, "filter pins a future component revision" (app/convex/apps-world.test.ts).'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'f2448f75c762a3a2e1cb882dc637cdb677244548: world_package puts a list op''s revision back to 1 when the program it names is in the export too; a pin to a program the export leaves out (the Agent''s) is kept'
+    test: {file: scripts/tests/test_dev_store.py, name: test_an_exported_list_op_pins_the_revision_its_exported_program_is_written_at}
+  - id: FAIL-0120
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) ticks a settle-up payment once the money has gone across, through a table with checks. The table headed its box column with the fixed word Chosen and read no label for it, so the column could not say Paid?; label_keys named the checks field and was ignored.'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 923: a table with checks heads its box column by label_keys for the checks field, as any other column; without one it stays Chosen'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0120: a table with checks heads its box column by label_keys for the checks field'}
+  - id: FAIL-0121
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A table marked the row selected by its place in the bound list (app/src/table.tsx), so when the selected record left the rows another record took its place and its mark (found building Shelf, IMP-0020): finishing, starting or putting back the chosen book took it off its shelf, and the book that moved into its place was drawn selected while the card beside the table said to choose a book.'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 925: the table keeps the selected row''s key with its place, and a table with a key field marks the row whose key it is, so a record that leaves takes its mark with it and one that moves keeps it; a table without one marks by place as before'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0121: a selected row is marked by its key, so a row that takes its place when it leaves isn''t selected'}
+  - id: FAIL-0122
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs choice inputs (who paid a bill, its category). An input becomes a choice input with two content props, kind choice and its choices, and capc checks them together: a text input takes no choices, and a choice input needs at least one. The agent tool''s set_setting set one content prop per checked change (content.props.<name>), so either order was refused ("a text input takes no choices", "a choice input lists at least one choice") and no agent could make a choice input; create''s settings take catalogue settings only.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 919: set_setting with content.props takes an object of props by name, set in one checked change, each null taking one away, so an input''s kind and choices change together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0122: an agent sets an input''s kind and choices together in one change, as neither alone passes'}
+  - id: FAIL-0123
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Tempo (IMP-0018), a focus timer built through the agent tool, keeps its session lengths, daily goal and focus time by day as durations, which a text already shows as a timer face (25:00). A value control bound to a duration variable showed its milliseconds (1500000), its Less and More stepped them by one, and a typed 25 set 25 ms; a chart of a duration series labelled its y axis in milliseconds (0, 5m, 10m), so neither the Settings page''s lengths nor the Week page''s focus by day could be shown or set as times. capc refused both before they were drawn: a value control bound to a duration (T_PORT_SHAPE, T_CONTROL ''a value field''s value is a whole number or a decimal'') and a chart naming a duration field in y (T_FIELD_KIND, renderer-contracts.json chart y field_kinds int and decimal).'
+    concerns: {code: app/src/interact.tsx}
+    status: closed
+    fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it as the values are written, 30:00 or 1:00:00 (chart.tsx timeTicks, clockTime); capc takes a duration on a value port and a value field (types.rs PLAIN, T_CONTROL), and the chart contract''s y takes duration fields'
+    test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}
+  - id: FAIL-0124
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A chart drew each x label whole under its point (app/src/chart.tsx), so category labels wider than their slot ran into one another (found building Streaks, IMP-0021): the Progress page''s chart of each habit''s current and best streak, x by habit name, printed "Meditate for 10 minutes" over "Drink 2 litres of water" and its neighbours, unreadable.'
+    concerns: {code: app/src/chart.tsx}
+    status: closed
+    fix: 'PR 933: a category label is fitted to the room to the next labelled point, whole when it fits, else on two lines broken at spaces, cut short with an ellipsis when it still runs over and kept whole as its tooltip; widths are measured in the axis''s drawn font, and the plot makes room below only when a label takes two lines'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0124: a chart fits each category label to its slot, on two lines or cut short, so names never run together'}
+  - id: FAIL-0125
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A table row''s check box (the checks prop, app/src/table.tsx) had no style of its own in app/src/style.css, so it drew as the browser''s 13 px box in the browser''s blue whatever the app''s theme (found building Streaks, IMP-0021): the Today page''s one-press tick for each habit, the app''s main control, was the one thing on the page outside its theme.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 934: style.css gives a table row''s check box the theme''s accent (accent-color) and 18 px, so it is drawn in the app''s theme like the rest of the table'
+    test: {file: app/table-check-browser.test.mjs, name: 'FAIL-0125: a table row''s check box takes the theme''s accent and a size of its own'}
+  - id: FAIL-0126
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'Mise (IMP-0022) plans each day''s dinner with a choice input over every recipe in the book (eleven choices). A choice input draws its choices only as one row of buttons (app/src/interact.tsx, .input-choices inline-flex, nowrap), and the input contract had no other form, so in a day''s card the row ran far past the capsule and over the next days'' cards, every label overlapping.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 936: the input contract gains menu; a choice input with menu on draws its choices as a drop-down list as wide as its capsule, marking the bound value and sending a new choice at once'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one'}
+  - id: FAIL-0127
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) shows a recipe''s method as a plain table of numbered steps, each a sentence or two. The renderer draws every table cell on one line (app/src/style.css, .table-grid td white-space nowrap), so a step longer than its column ran past the frame''s edge and was cut off mid-word, with no way to read the rest; a plain table is one to read (content.props.plain), not to work in.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 932: a plain table''s cells wrap within their column (white-space normal, overflow-wrap anywhere, aligned to the top); a table to work in keeps one line a row'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row'}
+  - id: FAIL-0128
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) has a full-width beetroot top bar and its app''s padding set to 0, but an 8 px strip of the page''s background showed above the bar on every page. The app capsule hides its title (appearance.show_title false, as every app the agent built does), yet its contents host kept the 8 px top margin that spaces a host from its capsule''s title (app/src/style.css, .capsule-host margin-top), so nothing an app sets could bring a top bar to the window''s top edge.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 939: an app with its title hidden starts its contents at its top edge ([data-renderer="app"] > .capsule-heading[hidden] + .capsule-host, margin-top 0), so a full-width top bar reaches the window''s top; with the title shown, and in every other capsule, the host keeps its margin'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space'}

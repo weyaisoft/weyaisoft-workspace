@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle.hint",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885226414
+ },
+ "text": {
+  "title_key": "blank.settle.hint.title",
+  "intent": "Say how ticking a payment works.",
+  "description": "One line under the plan saying that a tick records the payment."
+ },
+ "home": {
+  "capsule": "blank.settle",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.settle.hint.body"
+  }
+ }
+}

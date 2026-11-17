@@ -1,0 +1,87 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.new-line",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893057103
+ },
+ "text": {
+  "title_key": "blank.add-to-list.new-line.title",
+  "intent": "A shopping line for this ingredient alone.",
+  "description": "A line with the item, its name, quantity, unit, aisle and whether it is in the basket."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "key": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "amount": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "qty",
+     "unit",
+     "amount",
+     "aisle",
+     "shelf",
+     "got"
+    ]
+   }
+  }
+ }
+}

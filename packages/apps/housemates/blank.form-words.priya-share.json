@@ -1,0 +1,76 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.form-words.priya-share",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885831106
+ },
+ "text": {
+  "title_key": "blank.form-words.priya-share.title",
+  "intent": "Count Priya if they share it.",
+  "description": "One when Priya is switched on, else none."
+ },
+ "home": {
+  "capsule": "blank.form-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "when",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.priya-shares"
+   }
+  }
+ ]
+}

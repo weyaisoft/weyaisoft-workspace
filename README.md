@@ -72,7 +72,7 @@ temp/traceability-venv/bin/python -B scripts/cas.py --world demo
 
 (on Windows, `temp/traceability-venv/Scripts/python.exe`). It starts a store of its own (`capsuleer-demo`, data in
 `temp/cas-demo/`) on ports of its own (3499, and 5373 for the app), so it runs beside CAS's world, and prints the address
-to open; `--world demo --stop` stops it. Its four pages sit behind one navigation, the left bar:
+to open; `--world demo --stop` stops it. Its six pages sit behind one navigation, the left bar:
 
 - **Today**: a greeting for the time of day and a line saying what the plants need, three cards (plants that need
   water, plants doing well, the last watering round), the watering list as a table, and soil moisture over the last
@@ -84,6 +84,11 @@ to open; `--world demo --stop` stops it. Its four pages sit behind one navigatio
   profile, so it is still there after a reload.
 - **Preferences**: **Holiday mode** shows a notice at the top of Today; **Days between rounds** is a number with less and
   more buttons, and moves the next round's date wherever it is shown.
+- **Map**: the app map of every capsule Fernhouse is made of, with its **Structure** and **Canvas** views; on the canvas
+  Fernhouse is a box, and opening it shows its pages and capsules as boxes with their ports and wires, which can be
+  dragged to a new place and put back with the toolbar's **Undo**.
+- **History**: the changes saved to the world, newest first, with who made each; the canvas toolbar's **History** link
+  opens it.
 
 The words that follow the state (the greeting, the line under it, the doing-well count, the next round's date in the
 done note and the holiday notice) come from one program, Today words, which the runtime works out again whenever the
@@ -108,6 +113,31 @@ profile; to start again from the package, stop it and run `scripts/dev_store.py 
 then `scripts/cas.py --world demo`. To change it, set `CAS_WORLD=demo` in `.mcp.json`'s `env` and ask an agent; export
 again with `scripts/cas.py --world demo --export packages/demo`.
 
+## Apps
+
+Six apps, each built live by an agent through the [agent tool](#agent-tool) from the blank world, entirely from
+capsules, then exported into `packages/apps/<name>/` (REQ-0009). Each opens in a store of its own on ports of its own,
+so any of them runs beside CAS's world and the demo:
+
+```sh
+temp/traceability-venv/bin/python -B scripts/cas.py --world <name>
+```
+
+`--world <name> --stop` stops it. Each app's page says what it is for, how to use it, and shows it at 1440 by 900.
+
+| App | What it is for | Open with |
+|---|---|---|
+| [Tempo](docs/apps/tempo.md) | A focus timer: work and break sessions, a log of each, and how much focus each day got | `--world tempo` |
+| [Housemates](docs/apps/housemates.md) | A shared house's bills: who paid what, who owes whom, settling up | `--world housemates` |
+| [Shelf](docs/apps/shelf.md) | A reading log: books to read, reading and read, ratings, and pages read each month | `--world shelf` |
+| [Streaks](docs/apps/streaks.md) | A habit tracker: daily check-offs, streaks and the week at a glance | `--world streaks` |
+| [Mise](docs/apps/mise.md) | Recipes and a week's meals: a recipe scales to the servings, and the week's shopping list adds itself up | `--world mise` |
+| [Lifts](docs/apps/lifts.md) | A workout log: sets, reps and weights, personal bests, progress over time and a rest timer | `--world lifts` |
+
+An app's world is listed once its folder holds an export (`scripts/dev_store.py`, `APPS`). To change one, start it,
+set `CAS_WORLD=<name>` in `.mcp.json`'s `env` and ask an agent; export again with
+`scripts/cas.py --world <name> --export packages/apps/<name>`.
+
 ## Where things are
 
 - `app/`: the React app that draws a compiled app image.
@@ -116,7 +146,7 @@ again with `scripts/cas.py --world demo --export packages/demo`.
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
 - `packages/agent/`: the agent's own capsules, which every world takes in ([Agent tool](#agent-tool)).
-- `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built.
+- `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built. `packages/apps/<name>/`: each of the [apps](#apps), exported the same way.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
   (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP
   server agents change the running world through ([Agent tool](#agent-tool)).
@@ -152,10 +182,12 @@ Claude Code in its next session, not the running one.
 
 The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 
-- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description;
+- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description, and the
+  settings it starts with (`content.props.<name>` among them, so a choice input starts with its kind and its choices);
   `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
   catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
-  and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
+  and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>`, `content.props` (several props at
+  once as an object, for props checked together such as an input's `kind` and `choices`) or its `type`; `undo` takes back the
   agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes,
   each with its label and help from the catalogue. Siblings are drawn in `placement.order`, then by id, and an app shows
   one page at a time (the first, until a script opens another), with the capsules beside its pages kept on screen.
@@ -172,7 +204,8 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   (lifetime `person`, the default, keeps what is set in the store for the person across reloads), and with `as_of`
   (`{"date", "zone"}`, the day the starting value was written for) its dates and timestamps move to today until something
   sets it, so seeded data stays as recent as when it was written; `change_variable` changes an existing variable's
-  starting value or `as_of`; `bind` binds a
+  starting value or `as_of`, whose `"by": "month"` (or `"year"`) moves the dates by whole calendar months (or years)
+  instead of days, each keeping its day of the month, so a series of months keeps its months (core 33); `bind` binds a
   capsule's port to one (a table's or chart's `rows`, a control's or input's `value`, `shown`, or a rule's input).
   `add_rule` puts a rule in a script, any op of the logic engine (`clock`, `math`, `select`, `not`, `record_make`,
   `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its
@@ -188,7 +221,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   its other rules); `add_output` gives it an output fed by one of its rules; and `bind` with `output`
   (`<program>/<port>`) shows that output in a drawn capsule, such as a text's `{placeholder}`. The runtime works it out
   again whenever a variable it reads changes, and every second while it reads the clock. `remove_logic` removes a
-  program's rule (with the wires into and out of it) or the whole program.
+  program's rule (with the wires into and out of it) or the whole program. `add_input` gives a program an input its rules
+  read by wire (`from` the program and that port), so a list op (`map`, `filter`, `count`, `find_first`, `group`,
+  `reduce`) in another program or a script can name it as its component, pinned to its revision, and run it once per
+  item: its input `item` takes the list's item type, and for `reduce` `accumulator` the result type.
 - Look and words (`tools.ts`): `add_theme` adds a theme of the agent's own (every token the light theme has, checked for
   contrast in every theme), which `appearance.theme` on the app then uses; `create` with `stands_for` makes a tab a
   navigation entry for a page, drawn as chosen while that page shows; `set_text` adds a text entry of a capsule's own for

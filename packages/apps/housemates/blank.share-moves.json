@@ -1,0 +1,1179 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886842281
+ },
+ "text": {
+  "title_key": "blank.share-moves.title",
+  "intent": "Add one bill to what each paid and each's share.",
+  "description": "Run by reduce once per bill: adds what the bill's payer paid, and each housemate's share of it, when it was paid in the last 30 days."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "date": {
+      "kind": "date"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "category": {
+      "kind": "choice",
+      "values": [
+       "rent",
+       "utilities",
+       "groceries",
+       "household",
+       "eating_out"
+      ]
+     },
+     "paid_by": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "split": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "id",
+     "date",
+     "what",
+     "category",
+     "paid_by",
+     "amount",
+     "split",
+     "share",
+     "d_priya",
+     "d_tom",
+     "d_sam",
+     "d_jess"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "paid_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "paid_priya",
+     "paid_tom",
+     "paid_sam",
+     "paid_jess",
+     "share_priya",
+     "share_tom",
+     "share_sam",
+     "share_jess"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "paid_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "paid_priya",
+     "paid_tom",
+     "paid_sam",
+     "paid_jess",
+     "share_priya",
+     "share_tom",
+     "share_sam",
+     "share_jess"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.share-moves.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.share-moves.since",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.thirty-back",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.since",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.since",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.bill-date",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.bill-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.bill-day-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.bill-day-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.bill-day-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.since",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.window-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.window-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.window-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.bill-day-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.window-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.amount",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.counted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.counted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.counted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.payer",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid-it",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid-it",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-paid-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-move-counted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-move-counted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-move-counted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-share",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-move-counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-share",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-paid-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-paid-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-share-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-share-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-share-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.priya-share-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid-it",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid-it",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-paid-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-move-counted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-move-counted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-move-counted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-share",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-move-counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-share",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-paid-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-paid-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-share-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-share-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-share-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.tom-share-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid-it",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid-it",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-paid-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-move-counted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-move-counted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-move-counted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-share",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-move-counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-share",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-paid-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-paid-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-share-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-share-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-share-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.sam-share-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid-it",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid-it",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-paid-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-move",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-move-counted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-move-counted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.in-the-last-30-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-move-counted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-share",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-move-counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-share",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-paid-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-paid-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-share-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-share-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-share-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.jess-share-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-paid-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "paid_jess"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-paid-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "paid_priya"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-paid-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "paid_sam"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-paid-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "paid_tom"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.jess-share-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "share_jess"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.priya-share-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "share_priya"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.sam-share-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "share_sam"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.tom-share-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves.totals",
+    "port": "share_tom"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.share-moves.totals",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.share-moves",
+    "port": "out"
+   }
+  }
+ ]
+}

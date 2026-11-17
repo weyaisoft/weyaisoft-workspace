@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills.preview",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885935669
+ },
+ "text": {
+  "title_key": "blank.bills.preview.title",
+  "intent": "Say how the bill will split before it is added.",
+  "description": "How many share the bill and what each pays, worked out as the form is filled in."
+ },
+ "home": {
+  "capsule": "blank.bills.form",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "line",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "line",
+   "source": {
+    "kind": "output",
+    "ref": "blank.form-words/line"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.bills.preview.body"
+  }
+ }
+}

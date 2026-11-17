@@ -1,0 +1,127 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.still-to-buy",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893139899
+ },
+ "text": {
+  "title_key": "blank.still-to-buy.title",
+  "intent": "Whether a shopping line is still to buy.",
+  "description": "Run once per shopping line: true when it is not yet in the basket."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "key": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "amount": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "qty",
+     "unit",
+     "amount",
+     "aisle",
+     "shelf",
+     "got"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.still-to-buy",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.still-to-buy.got",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.still-to-buy.got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.still-to-buy.not-yet",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.still-to-buy.not-yet",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.still-to-buy",
+    "port": "out"
+   }
+  }
+ ]
+}

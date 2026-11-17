@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.goal",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884881374
+ },
+ "text": {
+  "title_key": "blank.settings.goal.title",
+  "intent": "Set how much focus to aim for each day.",
+  "description": "The daily focus goal the Timer page measures today against."
+ },
+ "home": {
+  "capsule": "blank.settings.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "layout.child_gap": 18,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 24,
+     "padding": [
+      26,
+      30,
+      26,
+      30
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

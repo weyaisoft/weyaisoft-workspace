@@ -1,0 +1,37 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.goal-row",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885656841
+ },
+ "text": {
+  "title_key": "blank.settings.goal-row.title",
+  "intent": "Hold the daily focus goal setting with its help.",
+  "description": "The daily focus goal control and a line saying what it does."
+ },
+ "home": {
+  "capsule": "blank.settings.goal",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 5,
+  "layout.child_gap": 6
+ }
+}

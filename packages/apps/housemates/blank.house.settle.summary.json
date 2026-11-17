@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.settle.summary",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885120857
+ },
+ "text": {
+  "title_key": "blank.house.settle.summary.title",
+  "intent": "Say how many payments settle the house up.",
+  "description": "How many payments settle everyone up, from the Settle plan."
+ },
+ "home": {
+  "capsule": "blank.house.settle",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "summary",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "summary",
+   "source": {
+    "kind": "output",
+    "ref": "blank.settle-plan/summary"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.house.settle.summary.body"
+  }
+ }
+}

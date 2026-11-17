@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794883758034
+ },
+ "text": {
+  "title_key": "blank.nav.title",
+  "intent": "Move between the pages of the house from one place.",
+  "description": "The bar along the top with the app's name and a tab for each page: House, Bills, Settle up and Spending."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "layout.edge": "top",
+  "behaviour.foldable": false,
+  "layout.thickness": 64,
+  "design.parts": {
+   "bar": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      0,
+      28,
+      0,
+      28
+     ]
+    }
+   },
+   "bar_name": {
+    "base": {
+     "font_size": 19,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     },
+     "padding": [
+      0,
+      28,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

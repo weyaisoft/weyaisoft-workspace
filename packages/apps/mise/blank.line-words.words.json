@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.line-words.words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893113773
+ },
+ "text": {
+  "title_key": "blank.line-words.words.title",
+  "intent": "Write the amount as words.",
+  "description": "The quantity followed by its unit."
+ },
+ "home": {
+  "capsule": "blank.line-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "qty",
+     "unit"
+    ]
+   },
+   "text_key": "blank.line-words.amount"
+  }
+ }
+}

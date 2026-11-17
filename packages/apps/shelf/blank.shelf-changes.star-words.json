@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.star-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887218207
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.star-words.title",
+  "intent": "The fixed stars for each rating.",
+  "description": "A constant: stars for each rating, used by the shelf's changes."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "map",
+    "value": {
+     "kind": "text",
+     "max_bytes": 64,
+     "format": "plain"
+    },
+    "max_entries": 8
+   },
+   "value": {
+    "one": "★☆☆☆☆",
+    "two": "★★☆☆☆",
+    "three": "★★★☆☆",
+    "four": "★★★★☆",
+    "five": "★★★★★"
+   }
+  }
+ }
+}

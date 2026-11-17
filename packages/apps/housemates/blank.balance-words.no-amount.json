@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.balance-words.no-amount",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884245358
+ },
+ "text": {
+  "title_key": "blank.balance-words.no-amount.title",
+  "intent": "The words that need no amount.",
+  "description": "The constant {\"amount\": \"0\"} this program uses: the words that need no amount."
+ },
+ "home": {
+  "capsule": "blank.balance-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "amount"
+    ]
+   },
+   "value": {
+    "amount": "0"
+   }
+  }
+ }
+}

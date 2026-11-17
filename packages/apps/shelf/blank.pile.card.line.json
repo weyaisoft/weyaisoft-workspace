@@ -1,0 +1,84 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.card.line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886030375
+ },
+ "text": {
+  "title_key": "blank.pile.card.line.title",
+  "intent": "How long the book is and since when it has waited.",
+  "description": "The chosen book's pages and the day it was added to the pile."
+ },
+ "home": {
+  "capsule": "blank.pile.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 3,
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 16,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "pages",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "since",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "pages",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/pile_pages"
+   }
+  },
+  {
+   "port": "since",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/pile_since"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.pile.card.line.body"
+  }
+ }
+}
