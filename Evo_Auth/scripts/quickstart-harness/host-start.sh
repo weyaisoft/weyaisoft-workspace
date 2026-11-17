@@ -15,7 +15,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 evo=$(cd "$here/../.." && pwd)
 BASE=${QS_BASE_VM:-t3-9a590638-1}
 FLEET=${FLEET_VM:-$HOME/.claude/skills/fleet-vm}
-PY=${FLEET_PY:-python}
+# The PC's shared interpreter (AGENTS.md: never bare python); FLEET_PY overrides it.
+PY=${FLEET_PY:-$HOME/.fleet/python/Scripts/python.exe}
 fleet() { (cd "$FLEET" && "$PY" scripts/fleet_vm.py "$@"); }
 case "$stack" in
   tanstack-server | tanstack-convex | nextjs-server) ;;

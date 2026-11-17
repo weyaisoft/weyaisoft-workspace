@@ -10,7 +10,8 @@ stack=$1
 vm=$2
 out=$(mkdir -p "$3" && cd "$3" && pwd)
 FLEET=${FLEET_VM:-$HOME/.claude/skills/fleet-vm}
-PY=${FLEET_PY:-python}
+# The PC's shared interpreter (AGENTS.md: never bare python); FLEET_PY overrides it.
+PY=${FLEET_PY:-$HOME/.fleet/python/Scripts/python.exe}
 fleet() { (cd "$FLEET" && "$PY" scripts/fleet_vm.py "$@"); }
 fleet exec "$vm" --timeout 300 -- "bash ~/qs/bin/finish.sh $stack" | tee "$out/finish.txt"
 status=${PIPESTATUS[0]}
