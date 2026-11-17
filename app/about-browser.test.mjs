@@ -53,7 +53,8 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
   page.on('pageerror', error => errors.push(error.message))
   try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-    await page.goto(`${origin}/`)
+    await page.route(`${origin}/__cas__.json`, route => route.fulfill({ json: cas }))
+    await page.goto(`${origin}/?image=/__cas__.json`)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
     const heading = page.locator('[data-part="bar_head"][data-part-of="cas.header"]')
     await heading.waitFor()
@@ -146,7 +147,8 @@ test('D2 the close button closes About too', async () => {
   await page.bringToFront()
   try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-    await page.goto(`${origin}/`)
+    await page.route(`${origin}/__cas__.json`, route => route.fulfill({ json: cas }))
+    await page.goto(`${origin}/?image=/__cas__.json`)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
     const brand = page.locator('[data-part="bar_head"][data-part-of="cas.header"]').getByRole('button')
       .filter({ hasText: /^\s*Capsuleer\s*$/ })

@@ -67,7 +67,8 @@
 [data-edge="left"] [data-renderer="tab"][data-selected="true"] > .capsule-heading { background: color-mix(in srgb, var(--theme-accent) 22%, transparent); }
 [data-edge="left"] [data-renderer="tab"][data-selected="true"] > .capsule-heading { font-weight: 600; }
 [data-edge="left"] [data-renderer="tab"]:focus { outline-offset: -2px; outline-width: 2px; }
-.text-body .text-value { white-space: nowrap; }
+/* A value filled into a line stays whole; a paragraph that is one value (style.css's text-value-whole) is prose and wraps. */
+.text-body .text-value:not(.text-value-whole) { white-space: nowrap; }
 .capsule-glyph, .setting-glyph { flex: none; width: calc(var(--theme-title_size) * 1.13); height: calc(var(--theme-title_size) * 1.13); fill: none;
   stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
 [data-edge="left"] [data-renderer="tab"] .capsule-count-badge { margin-left: auto; padding: 0; border: 0; background: none;
