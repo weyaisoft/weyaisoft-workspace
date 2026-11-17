@@ -990,5 +990,6 @@ failures:
     kind: platform_code
     what_failed: 'Mise (IMP-0022) has a full-width beetroot top bar and its app''s padding set to 0, but an 8 px strip of the page''s background showed above the bar on every page. The app capsule hides its title (appearance.show_title false, as every app the agent built does), yet its contents host kept the 8 px top margin that spaces a host from its capsule''s title (app/src/style.css, .capsule-host margin-top), so nothing an app sets could bring a top bar to the window''s top edge.'
     concerns: {code: app/src/style.css}
-    status: open
+    status: closed
+    fix: 'PR 939: an app with its title hidden starts its contents at its top edge ([data-renderer="app"] > .capsule-heading[hidden] + .capsule-host, margin-top 0), so a full-width top bar reaches the window''s top; with the title shown, and in every other capsule, the host keeps its margin'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space'}
