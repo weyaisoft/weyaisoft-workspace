@@ -536,6 +536,7 @@ class Tools:
         def nodes():
             return _unique([SETTINGS, *(n for k in keys for n in [known[k]["id"], *values.nodes(known[k])])])
 
+        let_through = {n for n in nodes() if self.answer(call.caller, call.permission, n) == "ask"}  # By this permit.
         asked = self.permit(call, nodes(), [call.permission])
         if asked:
             return asked
@@ -543,11 +544,13 @@ class Tools:
                                 .get("default", 0))
         after = call.args.get("after_version")
         got = values.get(keys, after, timeout)
-        if after is not None:  # A deny set while it waited holds, on each node read now (a list's new records too).
-            for node_id in nodes():
-                if self.permissions.resolve(call.caller, call.permission, node_id).answer == "deny":
-                    raise Refused(403, "denied", f"{call.caller} may not {call.permission} on {node_id} "
-                                                 f"(refused while it waited)")
+        if after is not None:  # A rule tightened while it waited holds, on each node read now (a list's new records
+            # too): a deny refuses, and an ask this call was not let through opens one, so nothing is read unapproved.
+            tighter = [n for n in nodes() if (a := self.answer(call.caller, call.permission, n)) == "deny"
+                       or (a == "ask" and n not in let_through)]
+            asked = self.permit(call, tighter, [call.permission]) if tighter else None
+            if asked:
+                return asked
         return {"answer": "allow", **got}
 
     def _nodes_of(self, values, setting):
