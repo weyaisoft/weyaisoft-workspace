@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 32,
+ "version": 33,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -4426,7 +4426,7 @@
    "params": {
     "value_type": "The value type it holds.",
     "value": "Its starting value.",
-    "as_of": "Optional {date, zone}: the day its starting value was written for. Until it is set, each date and timestamp in the starting value moves by the whole days from that day to today in that zone.",
+    "as_of": "Optional {date, zone, by}: the day its starting value was written for. Until set, its dates move by the whole days, or by: month or year, from that day to today in that zone.",
     "audience": "local to its component, or shared with permitted components; person values stay with the active local profile.",
     "lifetime": "run: until run end; session: until app closes/restarts; device: on this device until cleared; person: with the local profile; world: in the store."
    },
@@ -8935,7 +8935,7 @@
        ]
       }
      },
-     "purpose": "The day the starting value was written for: until something sets the variable, its dates move by the days from that day to today."
+     "purpose": "The day the starting value was written for: until something sets the variable, its dates move by the days from that day to today; change_variable gives it a by of month or year."
     }
    ],
    "moves_money": false,
@@ -8976,7 +8976,7 @@
        "format": "plain"
       }
      },
-     "purpose": "Its new as_of as JSON text, {\"date\", \"zone\"}, or null to take it away; absent, unchanged."
+     "purpose": "Its new as_of as JSON text, {\"date\", \"zone\"} and optionally \"by\" (day, month or year), or null to take it away; absent, unchanged."
     }
    ],
    "moves_money": false,
