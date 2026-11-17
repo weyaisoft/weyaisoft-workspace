@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.open-sets-counted",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910798320
+ },
+ "text": {
+  "title_key": "blank.training.open-sets-counted.title",
+  "intent": "The open log length as a count that can reach every set ever logged.",
+  "description": "Gives the number of sets in the open log in the wider count range the past set count uses, so the two can be added."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "convert",
+   "unit": "count"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ]
+}

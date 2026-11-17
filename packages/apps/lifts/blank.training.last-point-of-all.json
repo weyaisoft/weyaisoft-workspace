@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.training.first-point",
+ "id": "blank.training.last-point-of-all",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794902373426
+  "created_ms": 1794911206636
  },
  "text": {
-  "title_key": "blank.training.first-point.title",
-  "intent": "The chosen lift's first day.",
-  "description": "The chosen lift's first day. Worked out by training."
+  "title_key": "blank.training.last-point-of-all.title",
+  "intent": "The picked lift newest point.",
+  "description": "The first point of the picked lift points newest first: its latest day, for the change since the first."
  },
  "home": {
   "capsule": "blank.training",
@@ -54,7 +54,7 @@
       "e1rm"
      ]
     },
-    "max_items": 512
+    "max_items": 1024
    },
    "fn": "at"
   }

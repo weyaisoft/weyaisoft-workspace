@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.training.session-count",
+ "id": "blank.training.past-sessions-in",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794902309059
+  "created_ms": 1794911009207
  },
  "text": {
-  "title_key": "blank.training.session-count.title",
-  "intent": "How many sessions are in the log.",
-  "description": "How many sessions are in the log. Worked out by training."
+  "title_key": "blank.training.past-sessions-in.title",
+  "intent": "Reads each earlier training day summed up.",
+  "description": "The past sessions, oldest first, which the open day is put onto to give every session the Log page lists."
  },
  "home": {
   "capsule": "blank.training",
@@ -28,7 +28,7 @@
  },
  "logic": {
   "op": {
-   "name": "list",
+   "name": "input",
    "value_type": {
     "kind": "list",
     "item": {
@@ -66,9 +66,17 @@
       "last_lift"
      ]
     },
-    "max_items": 512
-   },
-   "fn": "length"
+    "max_items": 1024
+   }
   }
- }
+ },
+ "bindings": [
+  {
+   "port": "out",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.past-sessions"
+   }
+  }
+ ]
 }

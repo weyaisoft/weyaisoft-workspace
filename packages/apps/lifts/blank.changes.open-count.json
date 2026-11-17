@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.changes.logged",
+ "id": "blank.changes.open-count",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794903869849
+  "created_ms": 1794911805710
  },
  "text": {
-  "title_key": "blank.changes.logged.title",
-  "intent": "The log with the new set at the end.",
-  "description": "The log with the new set at the end. Worked out by changes."
+  "title_key": "blank.changes.open-count.title",
+  "intent": "How many sets the open log holds.",
+  "description": "Counts the sets in the open log, to add to the past set count and to see whether there is a day to fold."
  },
  "home": {
   "capsule": "blank.changes",
@@ -71,7 +71,7 @@
     },
     "max_items": 1024
    },
-   "fn": "append"
+   "fn": "length"
   }
  },
  "bindings": [

@@ -1,0 +1,92 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.no-past-day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911407848
+ },
+ "text": {
+  "title_key": "blank.training.no-past-day.title",
+  "intent": "A day with no sets, for a picked day that is not a past training day.",
+  "description": "Stands in for the picked day when no past day matches it, so only the open log sets for that day are listed."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "sets": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "int",
+         "min": 1,
+         "max": 100000,
+         "unit": "count"
+        },
+        "day": {
+         "kind": "date"
+        },
+        "lift": {
+         "kind": "text",
+         "max_bytes": 256,
+         "format": "plain"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0",
+         "max": "500"
+        },
+        "reps": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "1",
+         "max": "100"
+        }
+       },
+       "required": [
+        "id",
+        "day",
+        "lift",
+        "weight",
+        "reps"
+       ]
+      },
+      "max_items": 1024
+     }
+    },
+    "required": [
+     "day",
+     "sets"
+    ]
+   },
+   "value": {
+    "day": "2000-01-01",
+    "sets": []
+   }
+  }
+ }
+}

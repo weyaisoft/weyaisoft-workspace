@@ -15,10 +15,10 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794904248509
+  "created_ms": 1794912578466
  },
  "text": {
-  "title_key": "blank.changes.set-last-change.title",
+  "title_key": "blank.changes.set-last-change.title-2",
   "intent": "Sets blank.last-change to the out of blank.changes.now.",
   "description": "A step of blank.changes. Sets blank.last-change to the out of blank.changes.now."
  },

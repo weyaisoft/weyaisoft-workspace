@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.training.sessions-by-day",
+ "id": "blank.training.sessions-newest-first",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794902319918
+  "created_ms": 1794911034010
  },
  "text": {
-  "title_key": "blank.training.sessions-by-day.title",
-  "intent": "Every session, oldest first, for the volume chart.",
-  "description": "Every session, oldest first, for the volume chart. Worked out by training."
+  "title_key": "blank.training.sessions-newest-first.title",
+  "intent": "Every session, the newest day first, as the Log page lists them.",
+  "description": "Sorts every session by its day, newest first, for the Sessions table on the Log page."
  },
  "home": {
   "capsule": "blank.training",
@@ -66,9 +66,9 @@
       "last_lift"
      ]
     },
-    "max_items": 512
+    "max_items": 1024
    },
-   "order": "asc",
+   "order": "desc",
    "by": "day"
   }
  }

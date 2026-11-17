@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.training.progress-days",
+ "id": "blank.training.every-point-count",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794902460214
+  "created_ms": 1794911238258
  },
  "text": {
-  "title_key": "blank.training.progress-days.title",
-  "intent": "How many days the chosen lift was trained.",
-  "description": "How many days the chosen lift was trained. Worked out by training."
+  "title_key": "blank.training.every-point-count.title",
+  "intent": "How many days trained the picked lift.",
+  "description": "Counts the picked lift points, one per day that trained it, for the sessions figure on Progress."
  },
  "home": {
   "capsule": "blank.training",
@@ -54,7 +54,7 @@
       "e1rm"
      ]
     },
-    "max_items": 512
+    "max_items": 1024
    },
    "fn": "length"
   }

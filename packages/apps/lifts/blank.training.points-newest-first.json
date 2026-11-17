@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.training.progress",
+ "id": "blank.training.points-newest-first",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794902362330
+  "created_ms": 1794911191379
  },
  "text": {
-  "title_key": "blank.training.progress.title",
-  "intent": "The chosen lift's days, oldest first, for the chart.",
-  "description": "The chosen lift's days, oldest first, for the chart. Worked out by training."
+  "title_key": "blank.training.points-newest-first.title",
+  "intent": "The picked lift points with the newest day first.",
+  "description": "Sorts the picked lift points by day, newest first, so the latest point is the first one."
  },
  "home": {
   "capsule": "blank.training",
@@ -54,9 +54,9 @@
       "e1rm"
      ]
     },
-    "max_items": 512
+    "max_items": 1024
    },
-   "order": "asc",
+   "order": "desc",
    "by": "day"
   }
  }

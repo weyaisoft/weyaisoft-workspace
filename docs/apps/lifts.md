@@ -142,21 +142,29 @@ session** charts the kilograms lifted in every session.
 
 Everything you see is a capsule drawn by CAS's renderer, and every change is a checked change set (BRN-0124):
 
-- The log is one variable: every set, with its day, lift, weight and reps. The next set's lift, weight and reps, the
-  rest length and the time the rest ends, and the lift and day picked on Progress and Log are variables too, all kept
-  for your profile.
-- The program **Training** works the rest out from the log each time it changes. A small program run once per set
-  gives it its estimated one-rep max (weight × (1 + reps ÷ 30), rounded to the kilogram), its volume and its label.
-  Training folds the sets into each lift's last and best sets, today's total, each session's sets and volume, the
-  picked lift's progress and the picked day's sets, and decides whether today's newest set beat that lift's earlier
-  best. **Rest** counts down from the rest's end to now. **Plates** takes the 20 kg bar off the weight, halves it and
-  fills each side from 25, 20, 15, 10, 5, 2.5 and 1.25 kg plates, largest first.
+- The log is kept by day. The open log is one variable holding the sets of the day being trained, each with its day,
+  lift, weight and reps. Every earlier day is kept already worked out: the past days with their sets, each day summed
+  up as a session, each lift's last and best sets over those days, each lift's top weight and best estimated one-rep
+  max per day, and how many sets they hold. The next set's lift, weight and reps, the rest length and the time the
+  rest ends, and the lift and day picked on Progress and Log are variables too, all kept for your profile.
+- The program **Training** works the rest out each time something it reads changes. A small program run once per open
+  set gives it its estimated one-rep max (weight × (1 + reps ÷ 30), rounded to the kilogram), its volume and its
+  label. Training folds the open sets onto what the earlier days left: each lift's last and best sets, today's total,
+  every session's sets and volume, the picked lift's progress and the picked day's sets, and decides whether today's
+  newest set beat that lift's earlier best. Its work grows with the open day, not with the whole log. **Rest** counts
+  down from the rest's end to now. **Plates** takes the 20 kg bar off the weight, halves it and fills each side from
+  25, 20, 15, 10, 5, 2.5 and 1.25 kg plates, largest first.
 - One script, **Changes**, makes every change: Log set, Remove last set, +30 s, Skip rest, the weight buttons, picking
   a lift on Train or Progress, and picking a day on Log. Log set also loads that lift's weight and reps for next time
-  and starts the rest clock. The reps and rest-length steppers set their variables directly.
+  and starts the rest clock. The first Log set of a new day first keeps the open day among the earlier days, so the
+  open log starts again with that set. The reps and rest-length steppers set their variables directly.
 
-The log holds up to 1,024 sets, about 28 weeks at the example log's pace of some 36 sets a week. That is the most a
-program's per-item step can run over, and Training runs one per set.
+The log keeps up to 1,024 training days or 12,000 sets, whichever comes first: about six years at the example
+log's pace of three sessions and some 36 sets a week. A list holds at most 1,024 items, which bounds the earlier days,
+the sessions and each lift's points; and a value is saved and worked on whole, up to 1 MiB (the store's row and the
+runtime's `logic.value_bytes`). The earlier days take some 74 bytes a set (697 KB for 9,397 sets), so they reach
+1 MiB at about 14,000 sets, or 13,400 with the longest weights and lift names; 12,000 leaves room. Once the log is full, Train says so in a dark banner: sets on the day already started are
+still logged, but Log set on a new day logs nothing.
 
 The screenshots are 1440 by 900, taken with `app/shots.mjs` from a freshly seeded `--world lifts`, following the steps
 above.

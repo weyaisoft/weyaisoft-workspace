@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.training.board-start",
+ "id": "blank.changes.blank-board",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,16 +15,16 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794901305498
+  "created_ms": 1794911757331
  },
  "text": {
-  "title_key": "blank.training.board-start.title",
-  "intent": "Each lift with nothing logged yet.",
-  "description": "Each lift with nothing logged yet. Worked out by training."
+  "title_key": "blank.changes.blank-board.title",
+  "intent": "Each lift with no sets, where one day board starts.",
+  "description": "Every lift line empty, so the finished day alone can be folded into it for that day points."
  },
  "home": {
-  "capsule": "blank.training",
-  "host": "nodes"
+  "capsule": "blank.changes",
+  "host": "steps"
  },
  "logic": {
   "op": {

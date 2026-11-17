@@ -1,0 +1,433 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.past-points",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910685811
+ },
+ "text": {
+  "title_key": "blank.past-points.title",
+  "intent": "Each lift top weight and best estimated one-rep max per earlier day.",
+  "description": "For each lift, one point per earlier training day that trained it: the day, the top set weight and the best estimated one-rep max, oldest first. Progress draws these with the open day added."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "points": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "day": {
+          "kind": "date"
+         },
+         "top": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "0",
+          "max": "500"
+         },
+         "e1rm": {
+          "kind": "decimal",
+          "unit": "none"
+         }
+        },
+        "required": [
+         "day",
+         "top",
+         "e1rm"
+        ]
+       },
+       "max_items": 1024
+      }
+     },
+     "required": [
+      "lift",
+      "points"
+     ]
+    },
+    "max_items": 8
+   },
+   "value": [
+    {
+     "lift": "squat",
+     "points": [
+      {
+       "day": "2026-10-06",
+       "e1rm": "123",
+       "top": "105"
+      },
+      {
+       "day": "2026-10-11",
+       "e1rm": "125",
+       "top": "107.5"
+      },
+      {
+       "day": "2026-10-16",
+       "e1rm": "125",
+       "top": "107.5"
+      },
+      {
+       "day": "2026-10-20",
+       "e1rm": "128",
+       "top": "110"
+      },
+      {
+       "day": "2026-10-25",
+       "e1rm": "131",
+       "top": "112.5"
+      },
+      {
+       "day": "2026-10-30",
+       "e1rm": "128",
+       "top": "110"
+      },
+      {
+       "day": "2026-11-03",
+       "e1rm": "131",
+       "top": "112.5"
+      },
+      {
+       "day": "2026-11-08",
+       "e1rm": "134",
+       "top": "115"
+      },
+      {
+       "day": "2026-11-13",
+       "e1rm": "149",
+       "top": "117.5"
+      }
+     ]
+    },
+    {
+     "lift": "bench",
+     "points": [
+      {
+       "day": "2026-10-06",
+       "e1rm": "88",
+       "top": "75"
+      },
+      {
+       "day": "2026-10-11",
+       "e1rm": "88",
+       "top": "75"
+      },
+      {
+       "day": "2026-10-16",
+       "e1rm": "90",
+       "top": "77.5"
+      },
+      {
+       "day": "2026-10-20",
+       "e1rm": "88",
+       "top": "75"
+      },
+      {
+       "day": "2026-10-25",
+       "e1rm": "90",
+       "top": "77.5"
+      },
+      {
+       "day": "2026-10-30",
+       "e1rm": "93",
+       "top": "80"
+      },
+      {
+       "day": "2026-11-03",
+       "e1rm": "90",
+       "top": "77.5"
+      },
+      {
+       "day": "2026-11-08",
+       "e1rm": "93",
+       "top": "80"
+      },
+      {
+       "day": "2026-11-13",
+       "e1rm": "99",
+       "top": "80"
+      }
+     ]
+    },
+    {
+     "lift": "deadlift",
+     "points": [
+      {
+       "day": "2026-10-09",
+       "e1rm": "158",
+       "top": "135"
+      },
+      {
+       "day": "2026-10-13",
+       "e1rm": "163",
+       "top": "140"
+      },
+      {
+       "day": "2026-10-18",
+       "e1rm": "169",
+       "top": "145"
+      },
+      {
+       "day": "2026-10-23",
+       "e1rm": "163",
+       "top": "140"
+      },
+      {
+       "day": "2026-10-27",
+       "e1rm": "169",
+       "top": "145"
+      },
+      {
+       "day": "2026-11-01",
+       "e1rm": "175",
+       "top": "150"
+      },
+      {
+       "day": "2026-11-06",
+       "e1rm": "172",
+       "top": "147.5"
+      },
+      {
+       "day": "2026-11-10",
+       "e1rm": "180",
+       "top": "150"
+      },
+      {
+       "day": "2026-11-15",
+       "e1rm": "178",
+       "top": "152.5"
+      }
+     ]
+    },
+    {
+     "lift": "press",
+     "points": [
+      {
+       "day": "2026-10-09",
+       "e1rm": "58",
+       "top": "50"
+      },
+      {
+       "day": "2026-10-13",
+       "e1rm": "58",
+       "top": "50"
+      },
+      {
+       "day": "2026-10-18",
+       "e1rm": "61",
+       "top": "52.5"
+      },
+      {
+       "day": "2026-10-23",
+       "e1rm": "58",
+       "top": "50"
+      },
+      {
+       "day": "2026-10-27",
+       "e1rm": "61",
+       "top": "52.5"
+      },
+      {
+       "day": "2026-11-01",
+       "e1rm": "63",
+       "top": "52.5"
+      },
+      {
+       "day": "2026-11-06",
+       "e1rm": "64",
+       "top": "55"
+      },
+      {
+       "day": "2026-11-10",
+       "e1rm": "64",
+       "top": "55"
+      },
+      {
+       "day": "2026-11-15",
+       "e1rm": "68",
+       "top": "55"
+      }
+     ]
+    },
+    {
+     "lift": "row",
+     "points": [
+      {
+       "day": "2026-10-06",
+       "e1rm": "90",
+       "top": "67.5"
+      },
+      {
+       "day": "2026-10-09",
+       "e1rm": "89",
+       "top": "70"
+      },
+      {
+       "day": "2026-10-11",
+       "e1rm": "93",
+       "top": "70"
+      },
+      {
+       "day": "2026-10-13",
+       "e1rm": "93",
+       "top": "70"
+      },
+      {
+       "day": "2026-10-16",
+       "e1rm": "92",
+       "top": "72.5"
+      },
+      {
+       "day": "2026-10-18",
+       "e1rm": "97",
+       "top": "72.5"
+      },
+      {
+       "day": "2026-10-20",
+       "e1rm": "95",
+       "top": "75"
+      },
+      {
+       "day": "2026-10-23",
+       "e1rm": "95",
+       "top": "75"
+      },
+      {
+       "day": "2026-10-25",
+       "e1rm": "100",
+       "top": "75"
+      },
+      {
+       "day": "2026-10-27",
+       "e1rm": "98",
+       "top": "77.5"
+      },
+      {
+       "day": "2026-10-30",
+       "e1rm": "103",
+       "top": "77.5"
+      },
+      {
+       "day": "2026-11-01",
+       "e1rm": "103",
+       "top": "77.5"
+      },
+      {
+       "day": "2026-11-03",
+       "e1rm": "101",
+       "top": "80"
+      },
+      {
+       "day": "2026-11-06",
+       "e1rm": "101",
+       "top": "80"
+      },
+      {
+       "day": "2026-11-08",
+       "e1rm": "104",
+       "top": "80"
+      },
+      {
+       "day": "2026-11-10",
+       "e1rm": "107",
+       "top": "80"
+      },
+      {
+       "day": "2026-11-13",
+       "e1rm": "105",
+       "top": "82.5"
+      },
+      {
+       "day": "2026-11-15",
+       "e1rm": "105",
+       "top": "82.5"
+      }
+     ]
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "points": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "day": {
+          "kind": "date"
+         },
+         "top": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "0",
+          "max": "500"
+         },
+         "e1rm": {
+          "kind": "decimal",
+          "unit": "none"
+         }
+        },
+        "required": [
+         "day",
+         "top",
+         "e1rm"
+        ]
+       },
+       "max_items": 1024
+      }
+     },
+     "required": [
+      "lift",
+      "points"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ]
+}

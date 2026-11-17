@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.past-count",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910770970
+ },
+ "text": {
+  "title_key": "blank.training.past-count.title",
+  "intent": "Reads how many sets the earlier training days hold.",
+  "description": "The number of sets in the past days, added to the open log length for the sets logged figure."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "input",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "out",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.past-set-count"
+   }
+  }
+ ]
+}

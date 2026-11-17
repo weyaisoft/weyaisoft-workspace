@@ -34,34 +34,9 @@
  },
  "flow": [
   {
-   "from": "blank.changes.on-blank-train-go",
+   "from": "blank.changes.on-blank-train-lifts",
    "exit": "next",
-   "to": "blank.changes.set-sets"
-  },
-  {
-   "from": "blank.changes.set-sets",
-   "exit": "next",
-   "to": "blank.changes.set-next-set-id"
-  },
-  {
-   "from": "blank.changes.set-next-set-id",
-   "exit": "next",
-   "to": "blank.changes.set-next-weights"
-  },
-  {
-   "from": "blank.changes.set-next-weights",
-   "exit": "next",
-   "to": "blank.changes.set-rest-ends-at"
-  },
-  {
-   "from": "blank.changes.set-sets-2",
-   "exit": "next",
-   "to": "blank.changes.set-next-set-id-2"
-  },
-  {
-   "from": "blank.changes.set-next-set-id-2",
-   "exit": "next",
-   "to": "blank.changes.set-rest-ends-at-2"
+   "to": "blank.changes.set-chosen-lift"
   },
   {
    "from": "blank.changes.set-chosen-lift",
@@ -74,9 +49,34 @@
    "to": "blank.changes.set-reps"
   },
   {
-   "from": "blank.changes.set-log-day",
+   "from": "blank.changes.set-next-set-id",
    "exit": "next",
-   "to": "blank.changes.set-last-change"
+   "to": "blank.changes.set-next-weights"
+  },
+  {
+   "from": "blank.changes.set-past-days",
+   "exit": "next",
+   "to": "blank.changes.set-past-sessions"
+  },
+  {
+   "from": "blank.changes.set-past-sessions",
+   "exit": "next",
+   "to": "blank.changes.set-board-before-today"
+  },
+  {
+   "from": "blank.changes.set-board-before-today",
+   "exit": "next",
+   "to": "blank.changes.set-past-points"
+  },
+  {
+   "from": "blank.changes.set-past-points",
+   "exit": "next",
+   "to": "blank.changes.set-past-set-count"
+  },
+  {
+   "from": "blank.changes.on-blank-train-go",
+   "exit": "next",
+   "to": "blank.changes.set-past-days"
   },
   {
    "from": "blank.changes.on-blank-train-undo",
@@ -92,11 +92,6 @@
    "from": "blank.changes.on-blank-train-more-rest",
    "exit": "next",
    "to": "blank.changes.set-rest-ends-at-3"
-  },
-  {
-   "from": "blank.changes.on-blank-train-lifts",
-   "exit": "next",
-   "to": "blank.changes.set-chosen-lift"
   },
   {
    "from": "blank.changes.on-blank-train-lighter",
@@ -139,11 +134,6 @@
    "to": "blank.changes.set-last-change"
   },
   {
-   "from": "blank.changes.set-rest-ends-at-3",
-   "exit": "next",
-   "to": "blank.changes.set-last-change"
-  },
-  {
    "from": "blank.changes.set-reps",
    "exit": "next",
    "to": "blank.changes.set-last-change"
@@ -172,6 +162,41 @@
    "from": "blank.changes.set-progress-lift",
    "exit": "next",
    "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-sets",
+   "exit": "next",
+   "to": "blank.changes.set-next-set-id"
+  },
+  {
+   "from": "blank.changes.set-next-weights",
+   "exit": "next",
+   "to": "blank.changes.set-rest-ends-at"
+  },
+  {
+   "from": "blank.changes.set-sets-2",
+   "exit": "next",
+   "to": "blank.changes.set-next-set-id-2"
+  },
+  {
+   "from": "blank.changes.set-next-set-id-2",
+   "exit": "next",
+   "to": "blank.changes.set-rest-ends-at-2"
+  },
+  {
+   "from": "blank.changes.set-log-day",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-rest-ends-at-3",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-past-set-count",
+   "exit": "next",
+   "to": "blank.changes.set-sets"
   }
  ],
  "wires": [
@@ -203,16 +228,6 @@
    "to": {
     "capsule": "blank.changes.new-set",
     "port": "day"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.changes.new-set",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.changes.logged",
-    "port": "item"
    }
   },
   {
@@ -607,16 +622,6 @@
   },
   {
    "from": {
-    "capsule": "blank.changes.logged",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.changes.set-sets",
-    "port": "value"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.changes.next-id",
     "port": "out"
    },
@@ -777,12 +782,522 @@
   },
   {
    "from": {
+    "capsule": "blank.changes.no-open-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.open-session",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-figures",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.open-session",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.sessions-after-the-day",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-figures",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.board-after-the-day",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.blank-board",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.day-board",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-figures",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.day-board",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.day-board",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.points-after-the-day",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.latest-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.finished-day",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.finished-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.days-after-the-day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.open-count-counted",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-count-counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.count-after-the-day",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.has-open-sets",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-open-sets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.has-open-sets",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.latest-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.open-day-is-over",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.has-open-sets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-day-to-fold",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-day-is-over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-day-to-fold",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.has-open-sets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-day-to-fold",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days-after-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-days-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.sessions-after-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-sessions-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.board-after-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.board-before-today-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.points-after-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-points-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.count-after-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-set-count-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-sets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.open-log-base",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.new-set",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.logged-on-base",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.open-log-base",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.logged-on-base",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.past-days-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-past-days",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.past-sessions-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-past-sessions",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.board-before-today-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-board-before-today",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.past-points-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-past-points",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.past-set-count-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-past-set-count",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
     "capsule": "blank.changes.now",
     "port": "out"
    },
    "to": {
     "capsule": "blank.changes.set-last-change",
     "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.kept-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.days-full",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.most-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.days-full",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.most-sets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.sets-full",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.sets-full",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.log-full",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days-full",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.log-full",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days-full",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.log-full",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.new-day-to-fold",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.not-folding",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.log-full",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.not-folding",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.held-off",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.log-full",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.held-off",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.new-day-to-fold",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.held-off",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.logged-on-base",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.log-after-log-set",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.held-off",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.log-after-log-set",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.log-after-log-set",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-sets",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-days-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-sessions-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.board-before-today-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-points-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.past-set-count-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.fold-the-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.open-log-base",
+    "port": "when"
    }
   }
  ]
