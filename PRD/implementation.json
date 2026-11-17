@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 153,
+  "revision": 155,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -959,11 +959,11 @@
     },
     {
       "id": "IMP-0015",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Links between capsules on the canvas: the plan of ideas",
       "description": "Link (the toolbar, or dragging from a box's edge to another box) makes a link text capsule in the viewed capsule with structure.link_from, structure.link_to and structure.link_relation (create), drawn as a curve labelled with its relation. Selecting it shows its side card with From, To and Relation; Relation changes through set_setting, and Delete removes it. A link the agent makes shows the same way.\nDone when: on a CAS run on the server host, three idea text capsules in a group linked with depends on and part of show as labelled curves, a changed relation changes its label, and History lists each change; the agent's tree on that group gives the same ideas, positions and links; and a link the agent makes appears on the canvas.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -1004,9 +1004,23 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0015's done check run live on the Ubuntu PC (evidence/IMP-0015)"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0015's done check"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0015/README.md",
+          "check": "Live on CAS's world on the Ubuntu PC through fleet-server, app/shots.mjs at 1440x900, names typed one key per press: three ideas in a Plans group linked with depends on and part of drawn as labelled curves (toolbar Link and edge drag); a changed relation changes its label; History lists each change; the agent's tree on the group gives the same ideas, positions and links; a link the agent made appears on the canvas; the Shown switch keeps Plans off Tea's page",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0004",
