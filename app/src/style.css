@@ -709,6 +709,11 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-choices { display: inline-flex; width: fit-content; padding: 2px; gap: 2px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); }
 .input-choice-option { position: relative; display: inline-flex; }
+/* A choice input with menu on (FAIL-0124): a drop-down list as wide as its capsule, drawn like the text field. */
+.input-menu { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.input-menu > select { width: 100%; min-width: 0; padding: 6px 10px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
+  background: var(--theme-surface); color: var(--theme-text); font: inherit; text-overflow: ellipsis; cursor: pointer; }
+.input-menu > select:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .input-choice-option > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .input-choice-option > span { padding: 4px 12px; border-radius: calc(var(--theme-radius) - 2px); color: var(--theme-text_2); white-space: nowrap; }
 .input-choice-option > input:checked + span { background: var(--theme-accent); color: var(--theme-surface); font-weight: 600; }
