@@ -168,6 +168,32 @@ test('FAIL-0128: an app with its title hidden starts its contents at its top edg
   }
 })
 
+// FAIL-0132: Lifts' Log set and plate buttons sit in columns of a fixed width, but each was drawn only as wide as its
+// words. A button whose capsule's layout.place_contents is fill now takes its capsule's width, as a filled input does;
+// any other button keeps its own.
+test('FAIL-0132: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width', async () => {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const sheet = document.createElement('style')
+  sheet.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(sheet)
+  try {
+    // jsdom doesn't lay out, so the rules of the sheet that match the button and set its width decide.
+    const width = (place?: string) => {
+      const button = render(<section data-place-contents={place}><renderers.control {...view('cas.file_save.choose', {})} /></section>)
+        .container.querySelector('button.control-button')!
+      const rules = [...sheet.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && button.matches(r.selectorText))
+      const set = rules.map(r => r.style.getPropertyValue('width')).filter(Boolean).at(-1)
+      cleanup()
+      return set
+    }
+    expect(width('fill')).toBe('100%')
+    expect(width()).toBeUndefined()
+    expect(width('centre')).toBeUndefined()
+  } finally {
+    sheet.remove()
+  }
+})
+
 // Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
 // columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
 // itself is not pressed.

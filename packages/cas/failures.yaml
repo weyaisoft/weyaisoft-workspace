@@ -1049,3 +1049,11 @@ failures:
     status: closed
     fix: 'PR 902: a press inside the focus stop that has focus leaves the focus there; any other press still gives the keyboard to the pressed capsule'
     test: {file: app/src/map-canvas.test.tsx, name: 'a press inside the side card''s field while typing leaves the field focused and saves nothing (issue 905)'}
+  - id: FAIL-0132
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Lifts (IMP-0023) puts its Log set button and its plate buttons (-5, -2.5, +2.5, +5) in columns of a fixed width, but each button was drawn only as wide as its words, leaving the rest of its capsule empty: the control capsule took its column''s width (392 px for Log set, measured with the agent tool''s positions) while the button inside it kept its text''s width (app/src/style.css, .control-button). Neither layout.width nor layout.place_contents fill on the control changed the button, though a filled input already takes its capsule''s width.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 948: a button whose capsule''s layout.place_contents is fill draws as wide as its capsule ([data-place-contents="fill"] > .control-face .control-button, width 100%), as a filled input does; any other button keeps its text''s width'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0132: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width'}
