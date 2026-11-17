@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 448,
+  "revision": 449,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -53062,11 +53062,11 @@
     },
     {
       "id": "IMP-0127",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 22 slice 3: React Router with Convex: examples/react-router-convex and the guide's Convex section",
-      "description": "Review 22 section 5 slice 3, for REQ-0231 and REQ-0233 (BRN-0110; the author's confidence 80%). Builds the Convex half of ARC-0160. No mockup and no mockup step: the example's pages are built with the existing components in the approved look and shown to the owner as screenshots (TST-0248, AGENTS.md). Built so: (1) examples/react-router-convex: the same developer's files as examples/react-router-server with ConvexProviderWithEvoAuth, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, the pages of examples/tanstack-convex (a reading of the records), and one Convex query reading the identity. It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/react-router.md. (3) The browser stack for this example beside IMP-0126's, and tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts run against it. Depends on: IMP-0126, which builds the package, the server example, the guide and the spec files. Paths it may change: examples/react-router-convex/**, docs/react-router.md, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files IMP-0126 adds under tests/acceptance/app/, package.json, pnpm-lock.yaml, and scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row. Done when, each with --bail 1: in examples/react-router-convex, pnpm test (the Convex query's test, TST-0247); pnpm check:deps. tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts against examples/react-router-convex pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those two files, selecting this example's stack), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0248, tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (an example repeating the first one against a backend the repository already has; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0247 and TST-0248.",
-      "status": "accepted",
+      "description": "Review 22 section 5 slice 3, for REQ-0231 and REQ-0233 (BRN-0110; the author's confidence 80%). Builds the Convex half of ARC-0160. No mockup and no mockup step: the example's pages are built with the existing components in the approved look and shown to the owner as screenshots (TST-0248, AGENTS.md). Built so: (1) examples/react-router-convex: the same developer's files as examples/react-router-server with ConvexProviderWithEvoAuth, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, the pages of examples/tanstack-convex (a reading of the records), and one Convex query reading the identity. It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/react-router.md. (3) The browser stack for this example beside IMP-0126's, and tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts run against it. Depends on: IMP-0126, which builds the package, the server example, the guide and the spec files. Paths it may change: examples/react-router-convex/**, docs/react-router.md, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files IMP-0126 adds under tests/acceptance/app/, tests/acceptance/app/react-router-convex-stack.ts and tests/acceptance/app/react-router-convex.spec.ts (the Convex identity case of TST-0247) and playwright.config.ts (the Convex projects), added by the lead after the build as Next on Convex had them, package.json, pnpm-lock.yaml, and scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row. Done when, each with --bail 1: in examples/react-router-convex, pnpm test (the Convex query's test, TST-0247); pnpm check:deps. tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts against examples/react-router-convex pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those two files, selecting this example's stack), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0248, tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (an example repeating the first one against a backend the repository already has; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0247 and TST-0248.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -53190,9 +53190,19 @@
         {
           "revision": 3,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 4,
+          "summary": "Marked implemented: merged as 760c4656 (pull request 267) after reviews A and B and the three-engine run; the path list names the files the build added."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "examples/react-router-convex/app/routes/protected.tsx",
+          "check": "The builder's scoped checks on e587c999: the example's pnpm test (7 passed), typecheck, check:deps, lint, check:docs, check:snippets (18 snippets in react-router.md), check:links and check-exports passing, and one Chromium VM run of the two shared spec files (20 passed). Reviewer A added react-router-convex.spec.ts (23dc9ca7), which asserts Convex's user id equals the app server's after sign-in and after an expired token on a document load and on a client-side navigation; A ran it in Chromium in a VM (4 passed) and saw it fail with the whoami query skipped. Reviewer B joined main (6223f141) and reran the scoped checks there, all passing, and came back Clean. Edge cases: issue 269. In a VM forked from t3-9a590638-1 on the Ubuntu server, on branch head 6223f141 (merged as 760c4656 (pull request 267)), a test delegate ran headless, --max-failures=1, react-router-signin, react-router-session and react-router-convex against acceptance-react-router-convex-<engine>: Chromium 23 passed; Firefox 20 passed, 3 skipped; WebKit 20 passed, 3 skipped (the Chromium-only development-server cases).",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0239",
@@ -54226,11 +54236,11 @@
     },
     {
       "id": "TST-0247",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "React Router with Convex: the sign-in and session browser cases against examples/react-router-convex, and the Convex query that reads the identity",
       "description": "Review 22 section 5 slice 3 (REQ-0231, REQ-0233, ARC-0160). In examples/react-router-convex, a unit test of the Convex query that reads the identity on the local Convex test harness: signed in, it returns the viewer's id; signed out, nothing. In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against the local Convex backend on 127.0.0.1 (no Convex login or cloud deployment): the cases of tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts that apply to this example, including an expired token on a document load and on a client-side navigation, with the Convex client reading the identity through ConvexProviderWithEvoAuth after each. Written by IMP-0127 in examples/react-router-convex/test and by selecting this example's stack for the two spec files of IMP-0126, run as pnpm test in the example and pnpm exec playwright test with those two files, never the whole browser suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54326,8 +54336,8 @@
         {
           "id": "IMP-0127",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0127 marked implemented (merged as 760c4656 (pull request 267)); its path list now names the Convex spec and stack files; nothing here changes."
         }
       ],
       "history": [
@@ -54338,17 +54348,27 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Passing in three engines: merged as 760c4656 (pull request 267)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/react-router-convex.spec.ts",
+          "check": "In a VM forked from t3-9a590638-1 on the Ubuntu server, on branch head 6223f141 (merged as 760c4656 (pull request 267)), a test delegate ran headless, --max-failures=1, react-router-signin, react-router-session and react-router-convex against acceptance-react-router-convex-<engine>: Chromium 23 passed; Firefox 20 passed, 3 skipped; WebKit 20 passed, 3 skipped (the Chromium-only development-server cases). The Convex query's test: the example's pnpm test, 7 passed, run by reviewer B on the joined head 6223f141.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0248",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Screenshots of the built examples/react-router-convex pages, in the approved look, are shown to the owner",
       "description": "Review 22 section 5 slice 3 (REQ-0231) and AGENTS.md: the example's pages are built with the existing components in the approved look, so they are built straight into the example and shown to the owner as screenshots of the built pages, with no mockup step before them. Taken from the example in the three engines, in a VM on the Ubuntu server, and looked at; not part of the automated suite. Written by IMP-0127 as tests/acceptance/app/react-router-shots.spec.ts, extended for this example.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54438,8 +54458,8 @@
         {
           "id": "IMP-0127",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0127 marked implemented (merged as 760c4656 (pull request 267)); its path list now names the Convex spec and stack files; nothing here changes."
         }
       ],
       "history": [
@@ -54450,9 +54470,19 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Screenshots shown to the owner: merged as 760c4656 (pull request 267)."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/react-router-shots.spec.ts",
+          "check": "react-router-shots.spec.ts with EVO_RR_SHOTS set against the Convex example, in the same VM run on 6223f141: 2 passed in each engine, 72 PNGs (12 pages in light and dark in Chromium, Firefox and WebKit). The delegate looked at all 72; the lead looked at the Chromium set and showed the owner four (protected, organisation dark, settings, sign-in in WebKit) on 17 November 2026. WebKit shows no passkey controls because the VM's WebKit has no PublicKeyCredential (packages/react/src/passkeys/webauthn.ts hides them then).",
+          "result": "pass"
+        }
+      ],
       "steps": [
         "Run examples/react-router-convex against the local Convex backend and open the home page signed out; see the sign-in and sign-up cards.",
         "Sign in and open the protected page, the profile, the organisation page, the settings page and the admin page; see each with the existing components.",
