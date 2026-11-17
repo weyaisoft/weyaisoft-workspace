@@ -27,8 +27,11 @@ is answered for that caller and goes through the permission engine (core/permiss
 
 - The tool's permission is checked on every node the call touches, together with the write the capability itself
   makes (tool:create, tool:move, tool:delete, action:<name>), so a tool record cannot lend a weaker permission to a
-  stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens one ask for the owner and
-  answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave.
+  stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens an ask for the owner and
+  answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave. Each
+  node that asks gets its own ask, in turn (and each action on it, unless the ask's own words say what the call
+  does), so a call touching two asking nodes answers ask again with the first grant, and goes ahead with the grant
+  from the last (issue 280).
 - A tool must be one the node's kind lists in its tools (for delete, every node in the subtree it removes).
 - Agents never answer an ask, set an approval mode or loosen a permission: no tool calls approve, refuse or
   set_approval_mode, and a write by anyone but the owner is refused when it touches the permission defaults
@@ -184,19 +187,16 @@ class Tools:
             return "allow"
         return answer
 
-    def permit(self, call, nodes, actions, inputs=None, words=None):
+    def permit(self, call, nodes, actions, inputs=None, words=None, passed=None):
         """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
         bound to, when more than the call's own inputs; words: what an ask says on the trusted surface ({what,
-        where})."""
-        pairs = [(a, n) for a in _unique(actions) for n in _unique(nodes)]
-        worst, chosen = -1, pairs[0]
-        for action, node_id in pairs:
-            rank = STRICTNESS[self.permissions.resolve(call.caller, action, node_id).answer]
-            if rank > worst:
-                worst, chosen = rank, (action, node_id)
-        action, node_id = chosen
-        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant,
-                                            words=words)
+        where}). Each node that asks gets its own ask, in turn (Permissions.request_all). passed: a set given the
+        nodes whose ask this let through, so a later check in the same call knows what the owner approved."""
+        decision = self.permissions.request_all(call.caller, actions, nodes, inputs or call.inputs, grant=call.grant,
+                                                words=words)
+        if passed is not None:
+            passed.update(decision.passed)
+        action, node_id = decision.action, decision.node_id
         if decision.answer == "deny":
             raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
                                          f"({'refused at ' + decision.source if decision.source else 'no rule allows it'})")
@@ -536,8 +536,10 @@ class Tools:
         def nodes():
             return _unique([SETTINGS, *(n for k in keys for n in [known[k]["id"], *values.nodes(known[k])])])
 
-        let_through = {n for n in nodes() if self.answer(call.caller, call.permission, n) == "ask"}  # By this permit.
-        asked = self.permit(call, nodes(), [call.permission])
+        # Each node that asks gets its own ask, in turn; let_through is what the owner's Approves covered for this call,
+        # as the permit itself let it through (issue 280), never the rules read again apart from it.
+        let_through = set()
+        asked = self.permit(call, nodes(), [call.permission], passed=let_through)
         if asked:
             return asked
         timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]

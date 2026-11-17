@@ -53,7 +53,7 @@ class RenderTests(unittest.TestCase):
         self.store = Store(tmp / "hud.db", assets=tmp / "assets")
         self.addCleanup(self.store.close)
         self.store.load_seed()
-        perms = Permissions(self.store)
+        self.perms = perms = Permissions(self.store)
         self.services = Services(self.store)
         self.addCleanup(self.services.close)
         hud = Behaviours(self.store, perms, framework_registry(System(), self.services))
@@ -173,6 +173,53 @@ class RenderTests(unittest.TestCase):
                                                     "pin": {"node": "hud.control.theme"}}, self.beta)
         self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
         self.assertEqual([c for c in self.store.children(made["render"]) if c["kind"] == "comment"], [])
+
+    def ask_on(self, node_id, tool):
+        rec = self.store.get(node_id)
+        self.store.update(node_id, {"permissions": [{"who": "agent:alpha", "what": tool, "answer": "ask"}]},
+                          rec["revision"])
+
+    def asks_in_turn(self, name, args, nodes):
+        """Issue 280: each asking node its own ask, in turn; returns the reply to the call with the last grant."""
+        grant, seen = None, []
+        for _ in nodes:
+            status, asked = self.tool(name, {**args, **({"grant": grant} if grant else {})}, self.alpha)
+            self.assertEqual((status, asked["answer"]), (202, "ask"), asked)
+            seen.append(self.perms.pending()[asked["ask_id"]]["node_id"])  # What the trusted surface shows.
+            grant = self.perms.approve(asked["ask_id"], by="owner")
+        self.assertEqual(sorted(seen), sorted(nodes))
+        return self.tool(name, {**args, "grant": grant}, self.alpha)
+
+    def test_a_render_grant_covers_only_the_node_owner_was_asked_about(self):
+        keys = [k["id"] for k in self.store.children("hud.control") if k["kind"] == "button"][:2]
+        for key in keys:
+            self.ask_on(key, "tool:render")
+        status, asked = self.tool("render", {"nodes": ["hud.control"]}, self.alpha)
+        first = self.perms.pending()[asked["ask_id"]]["node_id"]
+        grant = self.perms.approve(asked["ask_id"], by="owner")  # Asked about one key only.
+        status, reply = self.tool("render", {"nodes": ["hud.control"], "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["answer"]), (202, "ask"), reply)
+        self.assertEqual(self.perms.pending().get(reply.get("ask_id"), {}).get("node_id"), (set(keys) - {first}).pop())
+        self.assertEqual(len(self.capture.jobs), 0)
+        status, made = self.asks_in_turn("render", {"nodes": ["hud.control"]}, keys)
+        self.assertEqual(status, 200, made)
+        self.assertEqual(len(self.capture.jobs), 1)
+
+    def test_a_render_comment_grant_covers_only_the_node_owner_was_asked_about(self):
+        status, made = self.tool("render", {"nodes": ["hud.control"]}, self.alpha)
+        self.assertEqual(self.tool("render_save", {"render": made["render"]}, self.alpha)[0], 200)
+        for node_id in (made["render"], "hud.control.theme"):
+            self.ask_on(node_id, "tool:render_comment")
+        args = {"render": made["render"], "text": "x", "pin": {"node": "hud.control.theme"}}
+        status, asked = self.tool("render_comment", args, self.alpha)
+        self.assertEqual(self.perms.pending()[asked["ask_id"]]["node_id"], made["render"])
+        grant = self.perms.approve(asked["ask_id"], by="owner")  # Asked about the saved render only.
+        status, reply = self.tool("render_comment", {**args, "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["answer"], self.perms.pending().get(reply.get("ask_id"), {}).get("node_id")),
+                         (202, "ask", "hud.control.theme"))
+        self.assertEqual([c for c in self.store.children(made["render"]) if c["kind"] == "comment"], [])
+        status, body = self.asks_in_turn("render_comment", args, [made["render"], "hud.control.theme"])
+        self.assertEqual(status, 200, body)
 
     def test_an_open_menu_and_a_saved_render_are_checked_for_the_caller_too(self):
         # Review B (IMP-0011): an open menu draws entries held by the default menu record, not by the dock, and a saved
