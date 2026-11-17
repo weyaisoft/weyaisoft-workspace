@@ -277,6 +277,12 @@ p:not(.evo-root p) {
   margin: 0;
 }
 
+/* The page paragraph after a list of facts (the protected page's line before Convex's answer) keeps the paragraphs'
+   own gap from the list above it. */
+.facts + p:not(.evo-root p) {
+  margin-top: 0.75rem;
+}
+
 /* ---- the protected page's export: an action of the app's own that asks for a recent confirmation ------------- */
 
 .export {
