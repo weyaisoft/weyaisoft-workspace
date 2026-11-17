@@ -1,0 +1,839 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886523046
+ },
+ "text": {
+  "title_key": "blank.category-moves.title",
+  "intent": "Add one bill to its category's total.",
+  "description": "Run by reduce once per bill: adds the bill's amount to its category's total when it was paid in the last 30 days."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "date": {
+      "kind": "date"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "category": {
+      "kind": "choice",
+      "values": [
+       "rent",
+       "utilities",
+       "groceries",
+       "household",
+       "eating_out"
+      ]
+     },
+     "paid_by": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "split": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "id",
+     "date",
+     "what",
+     "category",
+     "paid_by",
+     "amount",
+     "split",
+     "share",
+     "d_priya",
+     "d_tom",
+     "d_sam",
+     "d_jess"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "rent": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "utilities": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "groceries": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "household": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "eating_out": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "rent": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "utilities": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "groceries": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "household": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "eating_out": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.category-moves.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.category-moves.since",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.thirty-back",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.since",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.since",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.category-moves.bill-date",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.bill-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.bill-day-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.bill-day-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.bill-day-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.since",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.window-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.window-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.window-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.bill-day-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.in-the-last-30-days",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.window-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.in-the-last-30-days",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.category-moves.amount",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.counted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.counted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.in-the-last-30-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.counted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.category-moves.category",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.category",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-rent",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.rent-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-rent",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.rent-adds",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.rent-adds",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.is-rent",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.rent-adds",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.category-moves.rent-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.rent-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.rent-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.rent-adds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.rent-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.category",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-utilities",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.utilities-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-utilities",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.utilities-adds",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.utilities-adds",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.is-utilities",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.utilities-adds",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.category-moves.utilities-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.utilities-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.utilities-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.utilities-adds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.utilities-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.category",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-groceries",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.groceries-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-groceries",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.groceries-adds",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.groceries-adds",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.is-groceries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.groceries-adds",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.category-moves.groceries-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.groceries-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.groceries-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.groceries-adds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.groceries-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.category",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-household",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.household-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-household",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.household-adds",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.household-adds",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.is-household",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.household-adds",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.category-moves.household-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.household-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.household-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.household-adds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.household-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.category",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-eating-out",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.eating-out-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.is-eating-out",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.eating-out-adds",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.counted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.eating-out-adds",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.is-eating-out",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.eating-out-adds",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.category-moves.eating-out-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.eating-out-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.eating-out-now",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.eating-out-adds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.eating-out-now",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.eating-out-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.totals",
+    "port": "eating_out"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.groceries-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.totals",
+    "port": "groceries"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.household-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.totals",
+    "port": "household"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.rent-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.totals",
+    "port": "rent"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.utilities-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves.totals",
+    "port": "utilities"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.category-moves.totals",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.category-moves",
+    "port": "out"
+   }
+  }
+ ]
+}

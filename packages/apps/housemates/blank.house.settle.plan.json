@@ -1,0 +1,161 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.settle.plan",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885139330
+ },
+ "text": {
+  "title_key": "blank.house.settle.plan.title",
+  "intent": "List who pays whom to settle up.",
+  "description": "Each payment of the plan: who pays, who is paid, and how much. Read only here; tick them on the Settle up page."
+ },
+ "home": {
+  "capsule": "blank.house.settle",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "from",
+   "to",
+   "amount"
+  ],
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   }
+  },
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "paid": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "from",
+      "to",
+      "amount",
+      "paid"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.settle-plan/payments"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "from": "blank.house.settle.plan.label.from",
+    "to": "blank.house.settle.plan.label.to",
+    "amount": "blank.house.settle.plan.label.amount"
+   },
+   "tones": {
+    "priya": "loss",
+    "tom": "accent",
+    "sam": "gain",
+    "jess": "warning"
+   },
+   "plain": true
+  }
+ }
+}

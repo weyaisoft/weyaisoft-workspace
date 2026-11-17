@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves.is-rent",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886673315
+ },
+ "text": {
+  "title_key": "blank.category-moves.is-rent.title",
+  "intent": "Whether the bill is Rent.",
+  "description": "True when a is eq b: whether the bill is Rent."
+ },
+ "home": {
+  "capsule": "blank.category-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "eq"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

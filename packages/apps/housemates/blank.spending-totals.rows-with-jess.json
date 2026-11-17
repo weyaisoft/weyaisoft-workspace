@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.spending-totals.rows-with-jess",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887671345
+ },
+ "text": {
+  "title_key": "blank.spending-totals.rows-with-jess.title",
+  "intent": "Add Jess's bars.",
+  "description": "The chart's rows with this housemate added."
+ },
+ "home": {
+  "capsule": "blank.spending-totals",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "append",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "who": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "paid": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "share": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "who",
+      "paid",
+      "share"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ }
+}

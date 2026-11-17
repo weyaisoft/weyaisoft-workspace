@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.record-payment.on-blank-settle-plan",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885274044
+ },
+ "text": {
+  "title_key": "blank.record-payment.on-blank-settle-plan.title",
+  "intent": "Starts blank.record-payment on table.row_selected from Payments that settle everyone up.",
+  "description": "The trigger step of blank.record-payment: table.row_selected from Payments that settle everyone up starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.record-payment",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "table.row_selected",
+   "from": [
+    "blank.settle.plan"
+   ]
+  }
+ }
+}

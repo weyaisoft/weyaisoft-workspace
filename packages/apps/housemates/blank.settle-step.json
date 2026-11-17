@@ -1,0 +1,715 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884662693
+ },
+ "text": {
+  "title_key": "blank.settle-step.title",
+  "intent": "Plan one payment: the biggest debt pays the biggest credit.",
+  "description": "Run by reduce once per step: the housemate who owes most pays the one owed most the smaller of the two amounts, which clears at least one of them; once all are square it plans nothing."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "people": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "who": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "bal": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "who",
+        "bal"
+       ]
+      },
+      "max_items": 8
+     },
+     "payments": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "int",
+         "min": 1,
+         "max": 100000,
+         "unit": "count"
+        },
+        "from": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "to": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "paid": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "id",
+        "from",
+        "to",
+        "amount",
+        "paid"
+       ]
+      },
+      "max_items": 8
+     }
+    },
+    "required": [
+     "people",
+     "payments"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "people": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "who": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "bal": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "who",
+        "bal"
+       ]
+      },
+      "max_items": 8
+     },
+     "payments": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "int",
+         "min": 1,
+         "max": 100000,
+         "unit": "count"
+        },
+        "from": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "to": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "paid": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "id",
+        "from",
+        "to",
+        "amount",
+        "paid"
+       ]
+      },
+      "max_items": 8
+     }
+    },
+    "required": [
+     "people",
+     "payments"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.settle-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.settle-step.people",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.settle-step.planned",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.people",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.owes-most-first",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.people",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.owed-most-first",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-at-top",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.owes-most-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-at-top",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.nobody",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor-at-top",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-at-top",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.owed-most-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-at-top",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.nobody",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor-at-top",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debt",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.credit",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debt",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debt-size",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debt-size",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.pay",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.credit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.pay",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.pay",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.pay-to-the-penny",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.pay-to-the-penny",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.anything-to-pay",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.anything-to-pay",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debt",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-after",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.pay-to-the-penny",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-after",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.credit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-after",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.pay-to-the-penny",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-after",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor-after",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-paid",
+    "port": "bal"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.debtor-paid",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor-after",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-paid",
+    "port": "bal"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.creditor-paid",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.people",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-less-debt",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-less-debt",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.balances-less-debt",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-less-both",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-less-both",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.pay-to-the-penny",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.payment",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.debtor-name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.payment",
+    "port": "from"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.settle-step.payment",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.not-yet-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.payment",
+    "port": "paid"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.creditor-name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.payment",
+    "port": "to"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.payment",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.planned-with-this",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.planned-with-this",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.people",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-next",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.balances-less-both",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.anything-to-pay",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.balances-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.plan-next",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.planned-with-this",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.plan-next",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.anything-to-pay",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.plan-next",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.plan-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.next",
+    "port": "payments"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.balances-next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step.next",
+    "port": "people"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.settle-step.next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.settle-step",
+    "port": "out"
+   }
+  }
+ ]
+}

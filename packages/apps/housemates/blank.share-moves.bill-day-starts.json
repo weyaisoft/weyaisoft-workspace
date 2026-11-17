@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves.bill-day-starts",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886909555
+ },
+ "text": {
+  "title_key": "blank.share-moves.bill-day-starts.title",
+  "intent": "The moment the bill day began.",
+  "description": "The start of the day it was paid, in London."
+ },
+ "home": {
+  "capsule": "blank.share-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_at"
+  }
+ }
+}

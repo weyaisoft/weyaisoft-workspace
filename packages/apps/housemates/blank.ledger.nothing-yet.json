@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.ledger.nothing-yet",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884126941
+ },
+ "text": {
+  "title_key": "blank.ledger.nothing-yet.title",
+  "intent": "Every balance before the first bill.",
+  "description": "The constant {\"priya\": \"0\", \"tom\": \"0\", \"sam\": \"0\", \"jess\": \"0\"} this program uses: every balance before the first bill."
+ },
+ "home": {
+  "capsule": "blank.ledger",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   },
+   "value": {
+    "priya": "0",
+    "tom": "0",
+    "sam": "0",
+    "jess": "0"
+   }
+  }
+ }
+}

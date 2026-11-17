@@ -1,0 +1,392 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.form-words",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885802116
+ },
+ "text": {
+  "title_key": "blank.form-words.title",
+  "intent": "Say how the bill being added will split.",
+  "description": "Reads the Add a bill form and says how many share the bill and what each pays, or asks who shares it when nobody is switched on."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.form-words.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.priya-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.priya-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.tom-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.tom-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.priya-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.ways-with-tom",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.tom-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.ways-with-tom",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.sam-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.sam-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.ways-with-sam",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.sam-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.ways-with-sam",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.jess-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.jess-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.jess-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.at-least-one",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.at-least-one",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.divided",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.at-least-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.divided",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.divided",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.each",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.words-args",
+    "port": "each"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.words-args",
+    "port": "ways"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.split-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.alone-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.words-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.nobody-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.is-nobody",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.is-nobody",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.is-one",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.is-one",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.split-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.alone-or-split",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.alone-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.alone-or-split",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.is-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.alone-or-split",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.alone-or-split",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.line",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.nobody-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.line",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.is-nobody",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.line",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words",
+    "port": "line"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "line",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves.groceries-is",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886729420
+ },
+ "text": {
+  "title_key": "blank.category-moves.groceries-is.title",
+  "intent": "The Groceries category.",
+  "description": "The constant \"groceries\" this program uses: the Groceries category."
+ },
+ "home": {
+  "capsule": "blank.category-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   },
+   "value": "groceries"
+  }
+ }
+}

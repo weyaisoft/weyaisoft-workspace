@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves.since",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886888332
+ },
+ "text": {
+  "title_key": "blank.share-moves.since.title",
+  "intent": "The first day of the last 30.",
+  "description": "Today less thirty days, in London."
+ },
+ "home": {
+  "capsule": "blank.share-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "date_add"
+  }
+ },
+ "ports": [
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -366,
+    "max": 366,
+    "unit": "count"
+   }
+  }
+ ]
+}
