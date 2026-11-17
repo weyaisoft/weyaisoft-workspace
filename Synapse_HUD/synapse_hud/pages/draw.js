@@ -919,7 +919,9 @@
         var key = it.key !== undefined ? String(it.key) : String(i);  // Its own identity (a kept item's id), else its place.
         var data = {sact: a.id, srow: String(i), slabel: it.label, stext: it.text || ""};
         if (it.key !== undefined) data.skey = key;
-        if (a.sure) data.sure = "items:" + r.setting + ":" + (r.field || "") + ":" + key + ":" + a.id;  // Armed on that line, wherever it moves.
+        if (it.seen !== undefined) data.sseen = String(it.seen);  // The ids its Delete covers (a kept session or All).
+        // Armed on that line, wherever it moves, and on those ids: a reload that changes them drops the arm.
+        if (a.sure) data.sure = "items:" + r.setting + ":" + (r.field || "") + ":" + key + ":" + (it.seen !== undefined ? String(it.seen) : "") + ":" + a.id;
         var b = ib(ctx, a.icon, a.label + " " + it.label, data);
         op(b, r, "run"); line.appendChild(b);
       });

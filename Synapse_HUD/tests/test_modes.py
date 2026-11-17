@@ -473,43 +473,21 @@ class KeptItems(unittest.TestCase):
 
     def click(self, line, act):
         item = self.row()["items"][line]
-        return self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": line, "label": item["label"],
-                                              "text": item["text"], "key": item["key"], "act": act})
+        message = {"op": "run", "field": "notes", "row": line, "label": item["label"], "text": item["text"],
+                   "key": item["key"], "act": act}
+        if "seen" in item:  # As the page sends it (hud.js): the ids a session or All Delete covers.
+            message["seen"] = item["seen"]
+        return self.kept.apply(self.setting, message)
 
-    def test_each_keeping_service_lists_its_items_by_session_and_a_delete_says_what_its_check_found(self):
-        self.assertEqual([i["label"] for i in self.row()["items"]],
-                         ["All kept items", "Session s1", "transcript", "transcript"])
-        self.assertEqual(self.calls[0], ("notes", "kept_list", {}, OWNER))
-        self.click(1, "delete")
-        self.assertEqual(self.calls[1], ("notes", "kept_delete", {"scope": "session", "ids": ["s1"]}, OWNER))
-        self.assertEqual(self.row()["items"][0]["status"],
-                         {"state": "done", "text": "09:30: deleted 2 (session s1); checked: none left"})
-
-    def test_a_reply_that_does_not_fit_kept_v1_is_shown_and_never_acted_on(self):
-        self.items = [{"id": "k1", "session": "s1"}]
-        head = self.row()["items"][0]
-        self.assertEqual(head["status"]["state"], "failed")
-        self.assertIn("does not fit kept.v1", head["status"]["text"])
-        self.assertEqual(len(self.row()["items"]), 1)  # No list it could not give.
-
-    def test_an_armed_delete_stays_on_the_item_owner_armed_when_a_refresh_moves_the_lines(self):
-        """Issue 295 item 9: the ask-once key was the line's place, so after a Refresh the armed Delete sat on whatever
-        item was now there and one click deleted it. The page arms the item itself (draw.js itemsRow, drawn here with
-        its helpers stubbed), and a click naming another item than the line now there is refused."""
+    def hot(self, before, after, row):
+        """The buttons draw.js itemsRow (its helpers stubbed) draws armed for the after row, once the owner armed the
+        Delete at line row of the before row."""
         import json
         import re
         import subprocess
         node = shutil.which("node")
         if not node:
             self.skipTest("Node is not installed")
-        before = self.row()
-        armed = before["items"][3]  # The second transcript (k2), at line 3.
-        self.items = [{"id": "k3", "session": "s2", "mode": "mode.note-taker", "time": "2026-11-16T10:00:00+00:00",
-                       "kind": "transcript"}] + self.items  # A Refresh finds a newer session: k2 moves down two lines.
-        self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": 0, "label": before["items"][0]["label"],
-                                       "text": before["items"][0]["text"], "key": "all", "act": "refresh"})
-        after = self.row()
-        self.assertNotEqual(after["items"][3]["key"], armed["key"])  # Another line now sits at line 3.
         js = (Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "draw.js").read_text(encoding="utf-8")
 
         def fn(name):  # One function of draw.js, whole, by its braces.
@@ -532,19 +510,49 @@ const icon = () => null, icSpan = () => el("span", "ic"), look = () => null, lis
 const style = () => ({options: {icons: {}}}), words = (n, k) => k;
 const op = (b, r, name) => { b.dataset.sop = name; b.dataset.setting = r.setting; if (r.field) b.dataset.field = r.field; };
 """ + fn("ib") + fn("itemsRow") + """
-const [first, second] = JSON.parse(process.argv[1]);
+const [first, second, row] = JSON.parse(process.argv[1]);
 const n = {fields: {words: {}}}, ui = {};
 const ctx = {view: {settings_ui: ui}, settingsNode: n};
 const buttons = (r) => itemsRow(ctx, n, r, el("div", "sr")).children.flatMap((c) => c.children || [])
   .filter((b) => b.tag === "button");
-ui.sure = buttons(first).filter((b) => b.dataset.srow === "3" && b.dataset.sact === "delete")[0].dataset.sure;
+ui.sure = buttons(first).filter((b) => b.dataset.srow === String(row) && b.dataset.sact === "delete")[0].dataset.sure;
 const hot = buttons(second).filter((b) => b.className.indexOf("sure") >= 0);
 console.log(JSON.stringify(hot.map((b) => b.dataset)));
 """
-        out = subprocess.run([node, "-e", script, json.dumps([before, after])], capture_output=True, text=True,
+        out = subprocess.run([node, "-e", script, json.dumps([before, after, row])], capture_output=True, text=True,
                              timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.assertEqual(out.returncode, 0, out.stderr)
-        hot = json.loads(out.stdout)
+        return json.loads(out.stdout)
+
+    def test_each_keeping_service_lists_its_items_by_session_and_a_delete_says_what_its_check_found(self):
+        self.assertEqual([i["label"] for i in self.row()["items"]],
+                         ["All kept items", "Session s1", "transcript", "transcript"])
+        self.assertEqual(self.calls[0], ("notes", "kept_list", {}, OWNER))
+        self.click(1, "delete")
+        self.assertEqual(self.calls[1], ("notes", "kept_delete", {"scope": "session", "ids": ["s1"]}, OWNER))
+        self.assertEqual(self.row()["items"][0]["status"],
+                         {"state": "done", "text": "09:30: deleted 2 (session s1); checked: none left"})
+
+    def test_a_reply_that_does_not_fit_kept_v1_is_shown_and_never_acted_on(self):
+        self.items = [{"id": "k1", "session": "s1"}]
+        head = self.row()["items"][0]
+        self.assertEqual(head["status"]["state"], "failed")
+        self.assertIn("does not fit kept.v1", head["status"]["text"])
+        self.assertEqual(len(self.row()["items"]), 1)  # No list it could not give.
+
+    def test_an_armed_delete_stays_on_the_item_owner_armed_when_a_refresh_moves_the_lines(self):
+        """Issue 295 item 9: the ask-once key was the line's place, so after a Refresh the armed Delete sat on whatever
+        item was now there and one click deleted it. The page arms the item itself (draw.js itemsRow, drawn here with
+        its helpers stubbed), and a click naming another item than the line now there is refused."""
+        before = self.row()
+        armed = before["items"][3]  # The second transcript (k2), at line 3.
+        self.items = [{"id": "k3", "session": "s2", "mode": "mode.note-taker", "time": "2026-11-16T10:00:00+00:00",
+                       "kind": "transcript"}] + self.items  # A Refresh finds a newer session: k2 moves down two lines.
+        self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": 0, "label": before["items"][0]["label"],
+                                       "text": before["items"][0]["text"], "key": "all", "act": "refresh"})
+        after = self.row()
+        self.assertNotEqual(after["items"][3]["key"], armed["key"])  # Another line now sits at line 3.
+        hot = self.hot(before, after, 3)
         self.assertEqual([(d["slabel"], d["stext"], d.get("skey")) for d in hot],
                          [(armed["label"], armed["text"], armed["key"])])  # Still armed on k2, wherever it now is.
         deletes = [c for c in self.calls if c[1] == "kept_delete"]
@@ -558,6 +566,35 @@ console.log(JSON.stringify(hot.map((b) => b.dataset)));
         reg.apply(self.setting["id"], {"op": "run", "field": "notes", "row": int(d["srow"]), "label": d["slabel"],
                                        "text": d["stext"], "key": d["skey"], "act": "delete"})
         self.assertEqual(self.calls[-2][1:3], ("kept_delete", {"scope": "item", "ids": ["k2"]}))
+
+    def test_a_reload_that_changes_what_a_session_or_all_delete_covers_drops_its_arm(self):
+        """Issue 295 item 11: Delete session and Delete all stayed armed on their key through a reload the owner did not
+        click, so the second click deleted items that came after the first. The page arms on the ids the line covers
+        (draw.js itemsRow), and a confirm whose ids are not the line's now is refused (kept.apply)."""
+        before = self.row()
+        self.items = self.items + [{"id": "k5", "session": "s1", "mode": "mode.note-taker",
+                                    "time": "2026-11-16T09:10:00+00:00", "kind": "transcript"}]
+        self.kept._fetch("notes")  # A reload the owner did not click finds a newer item in s1.
+        after = self.row()
+        self.assertEqual((after["items"][0]["key"], after["items"][1]["key"]), ("all", "session:s1"))
+        self.assertEqual(self.hot(before, after, 1), [])  # Delete session: no longer armed.
+        self.assertEqual(self.hot(before, after, 0), [])  # Delete all: no longer armed.
+        # The host on its own: a page that has not redrawn yet, after a reload that swaps k2 for k4 and leaves every
+        # word on the lines the same.
+        self.items = self.items[:2]
+        self.kept._fetch("notes")
+        shown = self.row()
+        self.items = [self.items[0], dict(self.items[1], id="k4")]
+        self.kept._fetch("notes")
+        self.assertEqual([(i["label"], i["text"], i["key"]) for i in self.row()["items"][:2]],
+                         [(i["label"], i["text"], i["key"]) for i in shown["items"][:2]])
+        for line in (1, 0):
+            armed = shown["items"][line]
+            with self.assertRaises(KeptError):
+                self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": line, "label": armed["label"],
+                                               "text": armed["text"], "key": armed["key"], "seen": armed["seen"],
+                                               "act": "delete"})
+        self.assertEqual([c for c in self.calls if c[1] == "kept_delete"], [])  # Nothing deleted.
 
     def test_a_service_that_says_none_left_while_its_list_still_has_them_is_not_done(self):
         self.forget = False

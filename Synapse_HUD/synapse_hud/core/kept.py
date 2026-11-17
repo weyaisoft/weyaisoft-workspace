@@ -9,7 +9,10 @@ and shows a reply that does not fit with the rule it broke, never acting on it. 
 Delete; every delete asks once on itself. After kept_delete the after-check's line says what is still there, and the
 list is read again; a list that still has what it said it deleted is said as not done. Each line has a key, its own
 identity (all, session:<id>, item:<id>): the page arms a Delete on that key, not on the line's place, and a click names
-its line by its place, label, text and key as drawn, so a list that changed since cannot act on another line.
+its line by its place, label, text and key as drawn, so a list that changed since cannot act on another line. The All
+and session lines also carry seen, a digest of the item ids they would delete: the page arms on it too, so a reload
+that changes those ids drops the arm, and a Delete whose seen is not the line's now is refused, so a second click never
+deletes an item that came after the first.
 Deleting a mode never touches kept items. Every word is the setting record's (live_words).
 """
 from __future__ import annotations
@@ -77,6 +80,12 @@ def sessions(items):
     return sorted(by.items(), key=lambda s: -_stamp(s[1][-1]))
 
 
+def seen(items):
+    """A digest of the item ids a session or All Delete covers, so a confirm acts only on the ids the owner armed."""
+    ids = json.dumps(sorted(it["id"] for it in items), ensure_ascii=False)
+    return hashlib.sha256(ids.encode("utf-8")).hexdigest()[:16]
+
+
 def _matches(scope, ids, item):
     return scope == "all" or item["session" if scope == "session" else "id"] in ids
 
@@ -133,6 +142,7 @@ class Kept:
         head = {"label": words["all"], "text": said, "key": "all",
                 "acts": [{"id": "refresh", "label": words["refresh"], "icon": words["icon_refresh"]}]}
         if items:
+            head["seen"] = seen(items)
             head["acts"].append({"id": "delete", "label": words["delete_all"], "icon": words["icon_delete"],
                                  "sure": True})
         if state["status"]:
@@ -146,7 +156,7 @@ class Kept:
                 label = label[:LABEL_MAX - len(tail)] + tail
             text = fill(words["session_text"], items=len(its), id=sid, modes=modes, start=_when(its[0]["time"]),
                         end=_when(its[-1]["time"]))
-            out.append(({"label": label, "text": _cut(text, 300), "key": "session:" + sid,
+            out.append(({"label": label, "text": _cut(text, 300), "key": "session:" + sid, "seen": seen(its),
                          "acts": [{"id": "delete", "label": words["delete_session"], "icon": words["icon_delete"],
                                    "sure": True}]}, ("session", sid)))
             for it in its:
@@ -184,6 +194,8 @@ class Kept:
             return "running"
         if act != "delete":
             raise KeptError(fill(words["not_offered"], act=str(act)[:40]))
+        if lines[row][0].get("seen") != message.get("seen"):  # Its ids changed since he armed it: issue 295 item 11.
+            raise KeptError(words["list_changed"])
         what = fill(words[f"what_{scope}"], id=ref or "")
         self._start(name, self._delete, name, scope, [] if scope == "all" else [ref], what)
         return "running"

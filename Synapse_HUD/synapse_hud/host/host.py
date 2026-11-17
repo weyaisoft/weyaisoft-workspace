@@ -2708,7 +2708,7 @@ class Host:
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
 
-    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act", "text", "key")
+    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act", "text", "key", "seen")
 
     def setting(self, window, message):
         """the owner's change in the settings window (only after by_owner found his real click): the setting must be one
