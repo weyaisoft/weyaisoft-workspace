@@ -43,6 +43,32 @@ class Engine(unittest.TestCase):
         self.tree.create(button("button.t3", "dock.programs", settings={"item_style": "labels"},
                                 permissions=[{"who": "agent:*", "what": "tool:move", "answer": "allow"}]))
 
+    def test_a_generation_memo_reads_once_per_committed_write_and_never_gives_an_old_value(self):
+        """The window host read the same docks' settings again and again for each drawing (about 10 ms of every Edit
+        press in a VM, before any dock was built). Its tree keeps them while the store is unchanged, and never gives
+        what a committed write changed, nor keeps what an open write has not committed."""
+        from unittest import mock
+        tree = Tree(self.store, memo="generation")
+
+        def at():
+            return tree.settings("hud.programs")["values"]["placement"].get("offset_x")
+        was = at()
+        with mock.patch.object(tree, "_cascade", side_effect=AssertionError("read again")):
+            self.assertEqual(at(), was)  # Unchanged store: kept.
+
+        def move(by):
+            node = self.store.get("hud.programs")
+            placement = {**node["settings"]["placement"], "offset_x": (was or 0) + by}
+            self.store.update(node["id"], {"settings": {**node["settings"], "placement": placement}}, node["revision"])
+        move(5)
+        self.assertEqual(at(), (was or 0) + 5)  # A committed write: read again.
+        with self.assertRaises(RuntimeError):
+            with self.store.tx():
+                move(9)
+                self.assertEqual(at(), (was or 0) + 9)  # Read through while the write is open...
+                raise RuntimeError("rolled back")
+        self.assertEqual(at(), (was or 0) + 5)  # ...and not kept once it is undone.
+
     def test_moved_node_keeps_its_own_settings_and_inherits_the_rest(self):
         before = self.tree.settings("button.t3")
         self.assertEqual(before["values"]["orientation"], "column")

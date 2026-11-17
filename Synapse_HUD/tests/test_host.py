@@ -318,6 +318,53 @@ class Patch(unittest.TestCase):
         self.assertTrue(patch.check(patch.VERSION, {**texts, "winforms.py": texts["winforms.py"].replace(
             "self.browser.webview.Focus()", "pass")}))
 
+    def test_a_hud_page_message_goes_straight_to_its_window_with_no_reply(self):
+        """Edit trailed Synapse_Overlay: every page message (each dock's drawn among them) was answered by pywebview
+        with a script run in the page through the UI thread every window shares, which held up the next dock's
+        drawing. The HUD's pages post their messages in pywebview's form with no reply id, and the host hands each to
+        that window's Api, numbered in order, with no reply; one with an id still goes through pywebview."""
+        import json
+        import shutil
+        import subprocess
+        import threading
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        pages = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages"
+        script = """
+const posted = [];
+const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, querySelectorAll: () => []};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, chrome: {webview: {postMessage: (m) => posted.push(m)}},
+  pywebview: {api: {page_message: () => { throw new Error("pywebview's api used"); }}}};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+console.log(JSON.stringify(posted));
+"""
+        for name in ("hud.js", "tip.js", "menu.js"):  # The docks', the tooltip's and the menu window's pages.
+            out = subprocess.run([node, "-e", script, str(pages / name)], capture_output=True, text=True, timeout=60,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            self.assertEqual(out.returncode, 0, (name, out.stderr))
+            posted = json.loads(out.stdout)
+            self.assertEqual([(p[0], json.loads(p[1])[0]["type"], p[2]) for p in posted],
+                             [("page_message", "ready", None)], name)
+
+        got, done = [], threading.Event()
+        window = SimpleNamespace(node_id="hud.control", host=SimpleNamespace(
+            on_message=lambda w, m: (got.append((w.node_id, m)), done.set())))
+        edge = SimpleNamespace(pywebview_window=SimpleNamespace(_js_api=host_module.Api(window)))
+        bridged = []
+        with mock.patch("webview.platforms.edgechromium.js_bridge_call", side_effect=lambda *a: bridged.append(a)):
+            host_module._script_notify(edge, None, SimpleNamespace(get_WebMessageAsJson=lambda: json.dumps(posted[0])))
+            self.assertTrue(done.wait(5))
+            host_module._script_notify(edge, None, SimpleNamespace(get_WebMessageAsJson=lambda: json.dumps(
+                ["page_message", json.dumps([{"type": "down"}]), "7"])))
+        self.assertEqual(got, [("hud.control", {"type": "ready", "_order": 1})])
+        self.assertEqual([(b[1], b[2][0], b[3]) for b in bridged], [("page_message", {"type": "down", "_order": 2}, "7")])
+
 
 class FieldFocus(unittest.TestCase):
     def test_a_field_still_under_the_pointer_after_tab_or_enter_takes_the_next_click(self):
@@ -910,6 +957,52 @@ console.log(draws);
                 host.fit(window, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, **drawn})
             self.assertEqual((window.seen, window.dock, window.frame["side"]), (row, box, side), node_id)
             self.assertEqual(rings, [(node_id,)])  # Docks beside it placed again, the ring stopping at this one.
+
+    def test_a_new_frame_is_drawn_once_when_the_page_laid_out_the_same_model_before(self):
+        """Edit trailed Synapse_Overlay (181.5 ms against 76.5): each dock was drawn, then drawn again in the frame
+        its edit-mode title bar needs before its window moved, another round trip through the page (about 40 ms in a
+        VM). A model the page has laid out and the host placed before, at the same place, is handed in the frame
+        that layout gives, so it is drawn once; the first time, or a layout that comes out otherwise, it is drawn
+        again as before."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        window = SimpleNamespace(hwnd=1, dragging=False, node_id="hud.programs", ask=False, ratio_off=None, frame=None,
+                                 dock=None, seen=None, want=True, visible=True, shown_before=True, laid={},
+                                 laid_seq=None, seq=0, model=None, follow_scale=lambda s: None)
+        sizes = {False: {"dock_width": 300, "dock_height": 44},
+                 True: {"dock_width": 300, "dock_height": 74, "bar": 30, "row_width": 200}}
+        sent, placed = [], []
+
+        def draw(model):
+            window.seq, window.model = window.seq + 1, model
+            sent.append(model)
+            return True
+        window.draw = draw
+
+        def press(edit, size=None):  # Edit pressed: the page draws each model it is handed, for the frame it holds.
+            self.hud.view.set_edit("on" if edit else "off")
+            before, was = len(sent), len(placed)
+            host.present(window, host.model_for(window))
+            for _ in range(5):  # Until the window is placed.
+                if len(placed) > was:
+                    break
+                f = sent[-1]["view"].get("frame")
+                host.fit(window, {"x": f["x"] if f else 0, "y": f["y"] if f else 0, "width": 1, "height": 1,
+                                  "frame": f, "seq": window.seq, **(size or sizes[edit])})
+            return len(sent) - before, window.frame
+
+        with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: placed.append(r)), \
+                mock.patch.object(host, "fit_beside"):
+            first_off, first_on = press(False), press(True)
+            again_off, again_on = press(False), press(True)
+            other = press(False, {"dock_width": 340, "dock_height": 44})  # Laid out otherwise: drawn again.
+        self.assertEqual((first_off[0], first_on[0], again_off[0], again_on[0], other[0]), (2, 2, 1, 1, 2))
+        self.assertEqual((again_off[1], again_on[1]), (first_off[1], first_on[1]))
+        self.assertNotEqual(first_on[1], first_off[1])
 
     def test_a_dock_dragged_from_under_its_title_bar_is_kept_by_its_own_place_and_the_drag(self):
         """Control 12 px from the top has no room for its title bar above it, so in edit mode its row is drawn under the
@@ -2310,6 +2403,28 @@ class DirtyFlag(unittest.TestCase):
         loops[0].join(5)
         taken.append(dirty.take())
         self.assertIn((True, {"hud.programs"}), taken)
+
+    def test_idle_only_once_the_drawing_asked_for_is_drawn_by_the_pages(self):
+        """An Edit press started a look at every process (psutil) as its docks were drawn, on the same interpreter, so
+        it slowed that drawing; the look now waits on idle (watch_programs), which a drawing asked for clears and
+        which is set again only once the loop has handed it out and the pages have drawn it, unless another was asked
+        for meanwhile."""
+        from synapse_hud.host.host import Dirty
+        dirty = Dirty()
+        self.assertTrue(dirty.idle.is_set())
+        dirty.set()
+        self.assertFalse(dirty.idle.is_set())
+        dirty.take()
+        dirty.drawn(True)  # A page drew an older model while the loop makes this one.
+        self.assertFalse(dirty.idle.is_set())
+        dirty.set(["hud.programs"])  # Asked again while the loop makes the first.
+        dirty.handed(True)
+        self.assertFalse(dirty.idle.is_set())
+        dirty.take()
+        dirty.handed(False)  # Handed out; the pages have not drawn it yet.
+        self.assertFalse(dirty.idle.is_set())
+        dirty.drawn(True)
+        self.assertTrue(dirty.idle.is_set())
 
 
 if __name__ == "__main__":
