@@ -9,8 +9,8 @@ add up: one place to note the page you stopped at, to move a book along when you
 while it is fresh.
 
 Shelf was built live by an agent through the [agent tool](../../README.md#agent-tool), from the blank world and
-entirely from capsules, then exported into `packages/apps/shelf/` (REQ-0009). Its look is its own theme, Shelf: ink
-blue pages, parchment text, a lamplight amber for what matters, and a serif throughout.
+entirely from capsules, then exported into `packages/apps/shelf/` (REQ-0009). Its look is its own theme, Shelf: white
+pages on a lilac-grey endpaper, aubergine ink, a claret like a cloth binding for what matters, and a serif throughout.
 
 ## Start it
 
@@ -32,7 +32,7 @@ year's figures count from 1 January of the current year.
 ## The pages
 
 The bar along the top holds the four pages: **Reading now**, **To read**, **Read** and **Year in pages**. The page you
-are on is underlined in amber.
+are on is underlined in claret.
 
 **Reading now** has three figures across the top (pages read this month, books finished this year against the goal,
 books waiting on the pile). Below them are the books on the go, each with how far through you are, and the chosen

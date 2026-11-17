@@ -1,49 +1,49 @@
 {
  "schema": "capsuleer/theme@1",
  "id": "shelf",
- "version": 1,
+ "version": 3,
  "label_key": "theme.shelf",
- "colour_scheme": "dark",
+ "colour_scheme": "light",
  "tokens": {
   "surface": {
    "kind": "colour",
-   "value": "#121a21"
+   "value": "#ddd5e3"
   },
   "surface_2": {
    "kind": "colour",
-   "value": "#1a2530"
+   "value": "#fcfbfd"
   },
   "text": {
    "kind": "colour",
-   "value": "#f1e8d8"
+   "value": "#24182b"
   },
   "text_2": {
    "kind": "colour",
-   "value": "#a99f8b"
+   "value": "#5e5266"
   },
   "line_2": {
    "kind": "colour",
-   "value": "#2d3c49"
+   "value": "#cdc3d5"
   },
   "accent": {
    "kind": "colour",
-   "value": "#e7b15c"
+   "value": "#8c1d40"
   },
   "warning": {
    "kind": "colour",
-   "value": "#d9984a"
+   "value": "#8b4d12"
   },
   "gain": {
    "kind": "colour",
-   "value": "#8fc2a2"
+   "value": "#2c6b57"
   },
   "loss": {
    "kind": "colour",
-   "value": "#e58c7e"
+   "value": "#9e2f22"
   },
   "radius": {
    "kind": "px",
-   "value": 6
+   "value": 3
   },
   "pad": {
    "kind": "px",
@@ -55,15 +55,23 @@
   },
   "title_size": {
    "kind": "font_size",
-   "value": 15
+   "value": 17
   },
   "panel_shadow": {
    "kind": "shadow",
-   "value": "none"
+   "value": "standard"
   },
   "attention": {
    "kind": "animation",
    "value": "fade_in"
+  },
+  "wallpaper": {
+   "kind": "wallpaper",
+   "value": "none"
+  },
+  "density": {
+   "kind": "density",
+   "value": "comfortable"
   }
  }
 }
