@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log.daybox",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903754402
+ },
+ "text": {
+  "title_key": "blank.log.daybox.title",
+  "intent": "The sets of the day chosen.",
+  "description": "A date field to choose a day, and the sets lifted that day."
+ },
+ "home": {
+  "capsule": "blank.log.cols",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "appearance.show_title": false,
+  "layout.child_gap": 14,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ }
+}

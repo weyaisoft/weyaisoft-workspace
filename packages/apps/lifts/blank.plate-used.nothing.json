@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plate-used.nothing",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906260665
+ },
+ "text": {
+  "title_key": "blank.plate-used.nothing.title",
+  "intent": "No plates of a size.",
+  "description": "No plates of a size. Worked out by plate used."
+ },
+ "home": {
+  "capsule": "blank.plate-used",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   },
+   "value": "0"
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plate-used.used",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906268329
+ },
+ "text": {
+  "title_key": "blank.plate-used.used.title",
+  "intent": "Whether any of the plate go on.",
+  "description": "Whether any of the plate go on. Worked out by plate used."
+ },
+ "home": {
+  "capsule": "blank.plate-used",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "gt"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

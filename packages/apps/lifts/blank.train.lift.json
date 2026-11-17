@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.lift",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902852321
+ },
+ "text": {
+  "title_key": "blank.train.lift.title",
+  "intent": "The name of the lift the next set is for.",
+  "description": "The picked lift's name, large."
+ },
+ "home": {
+  "capsule": "blank.train.next",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 30,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "name",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "name",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/chosen_name"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.lift.body"
+  }
+ }
+}

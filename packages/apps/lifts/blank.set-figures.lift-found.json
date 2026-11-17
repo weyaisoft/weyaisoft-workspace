@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.lift-found",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901035801
+ },
+ "text": {
+  "title_key": "blank.set-figures.lift-found.title",
+  "intent": "The set's lift on the list.",
+  "description": "The set's lift on the list. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "lift",
+      "name"
+     ]
+    },
+    "max_items": 8
+   },
+   "key": "lift"
+  }
+ }
+}

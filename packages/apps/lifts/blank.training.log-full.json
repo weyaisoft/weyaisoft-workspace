@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.log-full",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794912060372
+ },
+ "text": {
+  "title_key": "blank.training.log-full.title",
+  "intent": "Whether the log keeps as many earlier days as it can.",
+  "description": "True once the past days reach 1,024, after which a set on a new day cannot be logged."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "ge"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

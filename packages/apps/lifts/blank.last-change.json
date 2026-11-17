@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.last-change",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902528597
+ },
+ "text": {
+  "title_key": "blank.last-change.title",
+  "intent": "When the training log last changed.",
+  "description": "The moment of the last change made through the Changes script, which every change ends by stamping."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "timestamp"
+   },
+   "value": 1767225600000,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.is-past-log-day",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911346241
+ },
+ "text": {
+  "title_key": "blank.is-past-log-day.title",
+  "intent": "Whether a past training day is the day picked on the Log page.",
+  "description": "Run once per past day by Training to find the day picked under Show the sets of, so its sets can be listed."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "sets": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "int",
+         "min": 1,
+         "max": 100000,
+         "unit": "count"
+        },
+        "day": {
+         "kind": "date"
+        },
+        "lift": {
+         "kind": "text",
+         "max_bytes": 256,
+         "format": "plain"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0",
+         "max": "500"
+        },
+        "reps": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "1",
+         "max": "100"
+        }
+       },
+       "required": [
+        "id",
+        "day",
+        "lift",
+        "weight",
+        "reps"
+       ]
+      },
+      "max_items": 1024
+     }
+    },
+    "required": [
+     "day",
+     "sets"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.is-past-log-day",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.is-past-log-day.its-day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.is-past-log-day.its-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.is-past-log-day.picked",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.is-past-log-day.picked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.is-past-log-day",
+    "port": "out"
+   }
+  }
+ ]
+}

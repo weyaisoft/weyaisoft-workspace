@@ -1,0 +1,152 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.put-point",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910958434
+ },
+ "text": {
+  "title_key": "blank.put-point.title",
+  "intent": "Puts one day top weight and estimated one-rep max into a lift points.",
+  "description": "Run once per point by Training: the point goes into the lift points in place of one on the same day, or at the end, so the open day joins the past points."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "top": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "top",
+     "e1rm"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "top": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "top",
+      "e1rm"
+     ]
+    },
+    "max_items": 1024
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "top": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "top",
+      "e1rm"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.put-point",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.put-point.point-put",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.put-point",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.put-point.point-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.put-point.point-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.put-point",
+    "port": "out"
+   }
+  }
+ ]
+}

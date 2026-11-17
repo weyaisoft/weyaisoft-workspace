@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902639563
+ },
+ "text": {
+  "title_key": "blank.train.head.title",
+  "intent": "The heading of the Train page, with today so far.",
+  "description": "The page heading, Train, and a line saying how many sets and how much weight have been lifted today."
+ },
+ "home": {
+  "capsule": "blank.train",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 15,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "sets",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "volume",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "sets",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/today_sets"
+   }
+  },
+  {
+   "port": "volume",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/today_volume"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.head.body"
+  }
+ }
+}

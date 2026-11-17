@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.session-step.joined",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901570796
+ },
+ "text": {
+  "title_key": "blank.session-step.joined.title",
+  "intent": "The lifts so far with this one added.",
+  "description": "The lifts so far with this one added. Worked out by session step."
+ },
+ "home": {
+  "capsule": "blank.session-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "lifts": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "lifts",
+     "name"
+    ]
+   },
+   "text_key": "blank.session-step.joined"
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903661592
+ },
+ "text": {
+  "title_key": "blank.log.head.title",
+  "intent": "The heading of the Log page, with the log's size.",
+  "description": "The page heading, Log, and a line saying how many sessions and sets the log holds."
+ },
+ "home": {
+  "capsule": "blank.log",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 15,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "sessions",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "sets",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "sessions",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/session_count"
+   }
+  },
+  {
+   "port": "sets",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/sets_logged"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.log.head.body"
+  }
+ }
+}

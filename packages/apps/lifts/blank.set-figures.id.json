@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.id",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901018688
+ },
+ "text": {
+  "title_key": "blank.set-figures.id.title-2",
+  "intent": "The set's id.",
+  "description": "The set's id. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "weight",
+     "reps"
+    ]
+   },
+   "field": "id"
+  }
+ }
+}

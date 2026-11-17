@@ -1,0 +1,132 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.not-newest",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902534501
+ },
+ "text": {
+  "title_key": "blank.not-newest.title",
+  "intent": "True for every set but the newest.",
+  "description": "Run once per set by the Changes script: true unless the set's id is the last one given out, so the log can drop its newest set."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "weight",
+     "reps"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.not-newest",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.not-newest.id",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-newest.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-newest.newest-id",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-newest.id",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-newest.older",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-newest.newest-id",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-newest.older",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-newest.older",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-newest",
+    "port": "out"
+   }
+  }
+ ]
+}

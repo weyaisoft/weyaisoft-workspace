@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-lift",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900990647
+ },
+ "text": {
+  "title_key": "blank.chosen-lift.title-2",
+  "intent": "The lift the next set is logged for.",
+  "description": "The token of the lift chosen in the Lifts table on Train: squat, bench, deadlift, press or row. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   },
+   "value": "squat",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   }
+  }
+ ]
+}

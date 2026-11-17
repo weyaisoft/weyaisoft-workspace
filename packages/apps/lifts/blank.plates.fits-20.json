@@ -1,0 +1,65 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.fits-20",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905913221
+ },
+ "text": {
+  "title_key": "blank.plates.fits-20.title",
+  "intent": "How many 20 kg plates fit, with a fraction.",
+  "description": "How many 20 kg plates fit, with a fraction. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "div"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  }
+ ]
+}

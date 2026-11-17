@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.rest",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903032839
+ },
+ "text": {
+  "title_key": "blank.train.rest.title",
+  "intent": "Counts down the rest between sets.",
+  "description": "A black clock face: the rest left, counting down every second after a set is logged, with buttons for 30 seconds more and to skip, and the rest length."
+ },
+ "home": {
+  "capsule": "blank.train.right",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "layout.child_gap": 14,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#000000",
+     "radius": 0,
+     "padding": [
+      20,
+      22,
+      22,
+      22
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#b9b9b3"
+    }
+   }
+  }
+ }
+}

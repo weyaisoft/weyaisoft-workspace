@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.on-blank-log-day",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903837951
+ },
+ "text": {
+  "title_key": "blank.changes.on-blank-log-day.title",
+  "intent": "Starts blank.changes on input.date from Show the sets of.",
+  "description": "The trigger step of blank.changes: input.date from Show the sets of starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.date",
+   "from": [
+    "blank.log.day"
+   ]
+  }
+ }
+}

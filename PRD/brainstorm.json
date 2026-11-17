@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 26,
+  "revision": 27,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2433,6 +2433,25 @@
           "checked": "2026-11-17"
         }
       ]
+    },
+    {
+      "id": "BRN-0161",
+      "revision": 1,
+      "kind": "idea",
+      "title": "A master settings schema or capsule for the platform's limits",
+      "description": "The owner, 17 Nov, after learning the 1,024 list cap came unproven from the v1 schemas: \"we should be looking at what settings should be in a master settings schema or capsule\". Limits and budgets now sit in three kinds of place: maxima in the schemas (list max_items and map max_entries up to 1024), run budgets as logic settings with catalogue defaults and ranges (memory_bytes 16 MiB, step_budget 10,000, value_bytes 1 MiB and others), and constants in code (runtime live events 1024, causal chain runs 1024, file bytes 1 MiB, machine depth 8, the store's 2,000-character text entry).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0161"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's idea, recorded as he gave it (BRN-0002 schema driven; limits need evidence)."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

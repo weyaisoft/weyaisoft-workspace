@@ -1,0 +1,80 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.reps",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903001261
+ },
+ "text": {
+  "title_key": "blank.train.reps.title",
+  "intent": "How many reps the next set records.",
+  "description": "A number with less and more buttons, bound to the reps of the next set."
+ },
+ "home": {
+  "capsule": "blank.train.next",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 5,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "value": {
+    "base": {
+     "font_size": 20,
+     "font_weight": 700,
+     "background": {
+      "token": "surface"
+     },
+     "radius": 0
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "1",
+    "max": "100"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.reps"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

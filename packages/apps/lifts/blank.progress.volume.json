@@ -1,0 +1,128 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.volume",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903633013
+ },
+ "text": {
+  "title_key": "blank.progress.volume.title",
+  "intent": "How much weight each session moved.",
+  "description": "A bar for each session's volume, every set's weight times reps added up, oldest on the left."
+ },
+ "home": {
+  "capsule": "blank.progress",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "content.chart.height": 220,
+  "content.chart.range": "all",
+  "content.chart.legend": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      18,
+      20,
+      14,
+      20
+     ],
+     "border_width": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 800,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "bar",
+   "x": "day",
+   "y": [
+    "volume"
+   ],
+   "label_keys": {
+    "volume": "blank.progress.volume.label.volume"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/sessions_by_day"
+   }
+  }
+ ]
+}

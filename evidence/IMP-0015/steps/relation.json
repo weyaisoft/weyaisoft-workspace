@@ -1,0 +1,81 @@
+[
+ {
+  "name": "relation",
+  "page": "http://127.0.0.1:5811/?store=http://127.0.0.1:3811&db=capsuleer-dev&profile=owner",
+  "steps": [
+   {
+    "click": "[data-capsule-id=\"cas.navigation.map\"]"
+   },
+   {
+    "waitFor": "[data-map-mode=\"canvas\"]"
+   },
+   {
+    "click": "[data-map-mode=\"canvas\"]"
+   },
+   {
+    "waitFor": "[data-map-canvas]"
+   },
+   {
+    "scroll": "[data-map-canvas]"
+   },
+   {
+    "waitFor": "[data-map-canvas-box=\"tea.app\"]:not([data-pending])"
+   },
+   {
+    "click": "[data-map-canvas-box=\"tea.app\"]"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "press": "Enter"
+   },
+   {
+    "waitFor": "[data-map-crumb=\"tea.app\"][aria-current=\"location\"]"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "waitFor": "[data-map-canvas-box=\"tea.plans\"]:not([data-pending])"
+   },
+   {
+    "click": "[data-map-canvas-box=\"tea.plans\"]"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "press": "Enter"
+   },
+   {
+    "waitFor": "[data-map-crumb=\"tea.plans\"][aria-current=\"location\"]"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": "[data-map-canvas-chip=\"tea.order-form-depends-on-slot-calendar\"]"
+   },
+   {
+    "shot": "12-link-selected"
+   },
+   {
+    "select": ".map-canvas-side select",
+    "value": "part_of"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "shot": "13-relation-changed-at-once"
+   },
+   {
+    "wait": 15000
+   },
+   {
+    "shot": "14-relation-after-image"
+   }
+  ]
+ }
+]

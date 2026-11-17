@@ -1,0 +1,188 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.put-session",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910922534
+ },
+ "text": {
+  "title_key": "blank.put-session.title",
+  "intent": "Puts one day summed up into the list of sessions, by its day.",
+  "description": "Run once per session by Training: the session goes into the list in place of one on the same day, or at the end, so the open day joins the past sessions."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "sets": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "lifts": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "last_lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "day",
+     "sets",
+     "volume",
+     "lifts",
+     "last_lift"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.put-session",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.put-session.session-put",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.put-session",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.put-session.session-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.put-session.session-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.put-session",
+    "port": "out"
+   }
+  }
+ ]
+}

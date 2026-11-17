@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bests.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903219649
+ },
+ "text": {
+  "title_key": "blank.bests.head.title",
+  "intent": "The heading of the Bests page.",
+  "description": "The page heading, Personal bests, and a line saying how the bests are worked out."
+ },
+ "home": {
+  "capsule": "blank.bests",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 15,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.bests.head.body"
+  }
+ }
+}

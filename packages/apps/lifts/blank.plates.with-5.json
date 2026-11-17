@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.with-5",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906112714
+ },
+ "text": {
+  "title_key": "blank.plates.with-5.title",
+  "intent": "The plates so far with the 5 kg ones.",
+  "description": "The plates so far with the 5 kg ones. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plate": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "count": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      }
+     },
+     "required": [
+      "plate",
+      "count"
+     ]
+    },
+    "max_items": 8
+   },
+   "fn": "append"
+  }
+ }
+}

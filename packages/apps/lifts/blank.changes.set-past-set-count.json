@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-past-set-count",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794912010715
+ },
+ "text": {
+  "title_key": "blank.changes.set-past-set-count.title",
+  "intent": "Sets blank.past-set-count to the out of blank.changes.past-set-count-next.",
+  "description": "A step of blank.changes. Sets blank.past-set-count to the out of blank.changes.past-set-count-next."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.past-set-count"
+  }
+ }
+}

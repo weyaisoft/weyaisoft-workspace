@@ -1,0 +1,238 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.past-days-next",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911879378
+ },
+ "text": {
+  "title_key": "blank.changes.past-days-next.title",
+  "intent": "The past days after Log set.",
+  "description": "The past days with the open day put on when a new day starts, else as they are."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "id": {
+          "kind": "int",
+          "min": 1,
+          "max": 100000,
+          "unit": "count"
+         },
+         "day": {
+          "kind": "date"
+         },
+         "lift": {
+          "kind": "text",
+          "max_bytes": 256,
+          "format": "plain"
+         },
+         "weight": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "0",
+          "max": "500"
+         },
+         "reps": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "1",
+          "max": "100"
+         }
+        },
+        "required": [
+         "id",
+         "day",
+         "lift",
+         "weight",
+         "reps"
+        ]
+       },
+       "max_items": 1024
+      }
+     },
+     "required": [
+      "day",
+      "sets"
+     ]
+    },
+    "max_items": 1024
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "id": {
+          "kind": "int",
+          "min": 1,
+          "max": 100000,
+          "unit": "count"
+         },
+         "day": {
+          "kind": "date"
+         },
+         "lift": {
+          "kind": "text",
+          "max_bytes": 256,
+          "format": "plain"
+         },
+         "weight": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "0",
+          "max": "500"
+         },
+         "reps": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "1",
+          "max": "100"
+         }
+        },
+        "required": [
+         "id",
+         "day",
+         "lift",
+         "weight",
+         "reps"
+        ]
+       },
+       "max_items": 1024
+      }
+     },
+     "required": [
+      "day",
+      "sets"
+     ]
+    },
+    "max_items": 1024
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "list",
+       "item": {
+        "kind": "object",
+        "fields": {
+         "id": {
+          "kind": "int",
+          "min": 1,
+          "max": 100000,
+          "unit": "count"
+         },
+         "day": {
+          "kind": "date"
+         },
+         "lift": {
+          "kind": "text",
+          "max_bytes": 256,
+          "format": "plain"
+         },
+         "weight": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "0",
+          "max": "500"
+         },
+         "reps": {
+          "kind": "decimal",
+          "unit": "none",
+          "min": "1",
+          "max": "100"
+         }
+        },
+        "required": [
+         "id",
+         "day",
+         "lift",
+         "weight",
+         "reps"
+        ]
+       },
+       "max_items": 1024
+      }
+     },
+     "required": [
+      "day",
+      "sets"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.past-days"
+   }
+  }
+ ]
+}

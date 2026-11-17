@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.more-rest",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903117524
+ },
+ "text": {
+  "title_key": "blank.train.more-rest.title",
+  "intent": "Adds 30 seconds of rest.",
+  "description": "Makes the rest 30 seconds longer, or starts 30 seconds of rest once it is over."
+ },
+ "home": {
+  "capsule": "blank.train.rest-buttons",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": "#262626",
+     "text_colour": "#ffffff",
+     "font_size": 14,
+     "font_weight": 700,
+     "radius": 0,
+     "padding": [
+      9,
+      0,
+      9,
+      0
+     ]
+    },
+    "hover": {
+     "background": "#3a3a3a"
+    }
+   }
+  },
+  "layout.place_contents": "fill"
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

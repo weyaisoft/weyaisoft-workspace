@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.none",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905841925
+ },
+ "text": {
+  "title_key": "blank.plates.none.title",
+  "intent": "No plates yet.",
+  "description": "No plates yet. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plate": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "count": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      }
+     },
+     "required": [
+      "plate",
+      "count"
+     ]
+    },
+    "max_items": 8
+   },
+   "value": []
+  }
+ }
+}

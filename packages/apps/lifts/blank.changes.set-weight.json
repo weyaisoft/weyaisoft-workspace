@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-weight",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904193590
+ },
+ "text": {
+  "title_key": "blank.changes.set-weight.title",
+  "intent": "Sets blank.weight to the out of blank.changes.picked-weight.",
+  "description": "A step of blank.changes. Sets blank.weight to the out of blank.changes.picked-weight."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.weight"
+  }
+ }
+}

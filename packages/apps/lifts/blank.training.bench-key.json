@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.bench-key",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902211313
+ },
+ "text": {
+  "title_key": "blank.training.bench-key.title",
+  "intent": "The bench token, to find its line.",
+  "description": "The bench token, to find its line. Worked out by training."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   },
+   "value": "bench"
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.fold-day-point.no-estimate",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911620970
+ },
+ "text": {
+  "title_key": "blank.fold-day-point.no-estimate.title",
+  "intent": "Zero, the estimate of a lift not trained that day.",
+  "description": "A line for a lift the finished day did not train has an estimated one-rep max of zero."
+ },
+ "home": {
+  "capsule": "blank.fold-day-point",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "0"
+  }
+ }
+}

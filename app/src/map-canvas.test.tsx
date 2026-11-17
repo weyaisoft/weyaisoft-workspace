@@ -851,3 +851,224 @@ test('New capsule\'s type names and choices show whole: the types wrap to their 
     expect(last(choice, 'white-space')).toBe('nowrap')
   })
 })
+
+// IMP-0015: links on the canvas, the plan of ideas. Three ideas (text capsules) at known places on Tea's canvas; jsdom
+// puts the sheet at 0, 0, so a press at a point on the sheet is a press there in the page.
+const IDEAS = { form: { x: 100, y: 100 }, slots: { x: 500, y: 100 }, pay: { x: 100, y: 400 } }
+const ideaId = (name: keyof typeof IDEAS) => `tea.plan_${name}`
+const ideaTitle = (name: keyof typeof IDEAS) => `Idea ${name}`
+function plan(links: [string, keyof typeof IDEAS, keyof typeof IDEAS, string][] = []) {
+  const drawn = image()
+  for (const name of Object.keys(IDEAS) as (keyof typeof IDEAS)[]) addCapsule(drawn, ideaId(name), 'text', ideaTitle(name), IDEAS[name])
+  for (const [id, from, to, relation] of links) {
+    addCapsule(drawn, id, 'text', `${ideaTitle(from)} ${relation} ${ideaTitle(to)}`)
+    own(drawn, id, 'structure.link_from', ideaId(from))
+    own(drawn, id, 'structure.link_to', ideaId(to))
+    own(drawn, id, 'structure.link_relation', relation)
+  }
+  return drawn
+}
+const pressAt = (id: string, pointerId: number, at: { x: number; y: number }) => fireEvent(box(id), pointer('pointerdown', pointerId, at.x, at.y))
+const chip = (id: string) => tree().querySelector<HTMLElement>(`[data-map-canvas-chip="${CSS.escape(id)}"]`)
+const linkSide = (title: string) => within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title }) })
+const linkArgs = (from: keyof typeof IDEAS, to: keyof typeof IDEAS, relation: string) => {
+  const names = { from: ideaTitle(from), to: ideaTitle(to), relation: say(`cas.map.canvas.relation.${relation}`), parent: crumb(TEA) }
+  return { type: 'text', parent: TEA, name: say('cas.map.canvas.link.name', names), intent: say('cas.map.canvas.link.intent', names),
+    description: say('cas.map.canvas.link.description', names),
+    settings: { 'structure.link_from': ideaId(from), 'structure.link_to': ideaId(to), 'structure.link_relation': relation } }
+}
+
+test('Link in the toolbar: a press on one box then another asks how they relate and makes a link text capsule, drawn at once and held until its image', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Create', capsule: 'tea.link', host: 'contents' }))
+  const view = canvas(plan(), true)
+  open(TEA)
+  const tool = within(tree()).getByRole('button', { name: say('cas.map.canvas.link.tool') })
+  expect(within(tree()).getByRole('note', { name: say('cas.map.canvas.link.legend') })).toHaveTextContent(say('cas.map.canvas.link.edge'))
+  fireEvent.click(tool)
+  expect(tool).toHaveAttribute('aria-pressed', 'true')
+  expect(within(tree()).getByRole('note')).toHaveTextContent(say('cas.map.canvas.link.pick_from'))
+  // A press with Link on picks where the link starts: the box is tagged From and is not moved or selected.
+  pressAt(ideaId('form'), 1, { x: 200, y: 120 })
+  await follow('pointerup', 1, 200, 120)
+  expect(box(ideaId('form'))).toHaveAttribute('data-link-end', 'from')
+  expect(box(ideaId('form'))).not.toHaveAttribute('data-selected')
+  expect(within(tree()).getByRole('note')).toHaveTextContent(say('cas.map.canvas.link.pick_to', { title: ideaTitle('form') }))
+  pressAt(ideaId('slots'), 2, { x: 600, y: 120 })
+  await follow('pointerup', 2, 600, 120)
+  const card = within(tree()).getByRole('dialog', { name: say('cas.map.canvas.link.title', { from: ideaTitle('form'), to: ideaTitle('slots') }) })
+  expect(within(card).getAllByRole('button').map(each => each.textContent)).toEqual([say('cas.map.canvas.relation.depends_on'), say('cas.map.canvas.relation.part_of')])
+  expect(run).not.toHaveBeenCalled()
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.relation.depends_on') }))
+  expect(run).toHaveBeenCalledWith(store.address, 'create', linkArgs('form', 'slots', 'depends_on'), expect.anything(), 'en-GB')
+  // Drawn at once as a labelled curve, selected, its side card naming its ends.
+  expect(tree().querySelector('[data-map-canvas-link][data-selected]')).toHaveClass('map-canvas-depends_on')
+  await waitFor(() => expect(chip('tea.link')).toHaveTextContent(say('cas.map.canvas.relation.depends_on')))
+  const side = linkSide(linkArgs('form', 'slots', 'depends_on').name)
+  expect(within(side).getByRole('combobox', { name: say('cas.map.canvas.link.relation') })).toHaveValue('depends_on')
+  expect(side.querySelector('[data-map-canvas-link-from]')).toHaveTextContent(ideaTitle('form'))
+  expect(side.querySelector('[data-map-canvas-link-to]')).toHaveTextContent(ideaTitle('slots'))
+  // Held until the image of its revision, then drawn as the world holds it.
+  view.rerender(<ImageView image={plan()} pageId={MAP} store={{ ...store, revision: 15, image: 14 }} />)
+  expect(chip('tea.link')).not.toBeNull()
+  view.rerender(<ImageView image={plan([['tea.link', 'form', 'slots', 'depends_on']])} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(chip('tea.link')).not.toHaveAttribute('data-pending')
+  view.rerender(<ImageView image={plan()} pageId={MAP} store={{ ...store, revision: 16, image: 16 }} />)
+  expect(chip('tea.link')).toBeNull()
+})
+
+test('a drag from a box\'s edge to another box makes a link; a drag by its body still moves it, and one let go on no box makes none', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Create', capsule: 'tea.link', host: 'contents' }))
+  canvas(plan(), true)
+  open(TEA)
+  // From the bottom edge of Idea form to Idea pay: a dashed line follows the pointer, Idea pay is tagged To.
+  pressAt(ideaId('form'), 1, { x: 200, y: 138 })
+  await follow('pointermove', 1, 200, 420)
+  expect(tree().querySelector('[data-map-canvas-drawing="link"]')).not.toBeNull()
+  expect(box(ideaId('pay'))).toHaveAttribute('data-link-end', 'to')
+  await follow('pointerup', 1, 200, 420)
+  expect(box(ideaId('form'))).toHaveStyle({ left: '100px', top: '100px' })
+  fireEvent.click(within(within(tree()).getByRole('dialog')).getByRole('button', { name: say('cas.map.canvas.relation.part_of') }))
+  expect(run).toHaveBeenCalledWith(store.address, 'create', linkArgs('form', 'pay', 'part_of'), expect.anything(), 'en-GB')
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  // From an edge to empty canvas: no link, and the canvas says where to let go. While it is drawn, From and To mark the
+  // boxes of the link being drawn, not those of the link still selected (found live).
+  run.mockClear()
+  pressAt(ideaId('slots'), 2, { x: 501, y: 120 })
+  await follow('pointermove', 2, 200, 420)
+  expect([ideaId('slots'), ideaId('pay'), ideaId('form')].map(id => box(id).getAttribute('data-link-end'))).toEqual(['from', 'to', null])
+  await follow('pointermove', 2, 900, 700)
+  await follow('pointerup', 2, 900, 700)
+  expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.link.nowhere', { title: ideaTitle('slots') }))
+  expect(within(tree()).queryByRole('dialog')).toBeNull()
+  // A drag by the body moves the box, as before.
+  pressAt(ideaId('slots'), 3, { x: 600, y: 120 })
+  await follow('pointermove', 3, 650, 170)
+  await follow('pointerup', 3, 650, 170)
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: ideaId('slots'), setting: 'placement.map_position', value: { x: 550, y: 150 } },
+    expect.anything(), 'en-GB')
+})
+
+test('a selected link\'s Relation changes its label at once (set_setting), Undo puts it back, and Delete removes it at once until Undo', async () => {
+  const LINK = 'tea.link'
+  run.mockImplementation(async (_address: unknown, action: string, args: { capsule?: string }) => reply(action === 'set_setting'
+    ? { revision: 15, intent: 'Set', capsule: args.capsule } : action === 'delete' ? { revision: 17, intent: 'Delete', deleted: [LINK] }
+    : { undid: run.mock.calls.filter(call => call[1] === 'undo').length === 1 ? 15 : 17, intent: 'Undo' }))
+  const view = canvas(plan([[LINK, 'form', 'slots', 'depends_on']]), true)
+  open(TEA)
+  fireEvent.click(chip(LINK)!)
+  const title = `${ideaTitle('form')} depends_on ${ideaTitle('slots')}`
+  expect(box(ideaId('form'))).toHaveAttribute('data-link-end', 'from')
+  expect(box(ideaId('slots'))).toHaveAttribute('data-link-end', 'to')
+  fireEvent.change(within(linkSide(title)).getByRole('combobox', { name: say('cas.map.canvas.link.relation') }), { target: { value: 'part_of' } })
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: LINK, setting: 'structure.link_relation', value: 'part_of' }, expect.anything(), 'en-GB')
+  expect(chip(LINK)).toHaveTextContent(say('cas.map.canvas.relation.part_of'))
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  // An image from before the change keeps the new label; Undo puts the old one back at once.
+  view.rerender(<ImageView image={plan([[LINK, 'form', 'slots', 'depends_on']])} pageId={MAP} store={{ ...store, revision: 15, image: 14 }} />)
+  expect(chip(LINK)).toHaveTextContent(say('cas.map.canvas.relation.part_of'))
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(chip(LINK)).toHaveTextContent(say('cas.map.canvas.relation.depends_on')))
+  // Delete goes at once and stays gone while the image lags; Undo brings it back at once.
+  fireEvent.click(chip(LINK)!)
+  fireEvent.click(within(linkSide(title)).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  expect(chip(LINK)).toBeNull()
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'delete', { capsule: LINK }, expect.anything(), 'en-GB'))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  expect(chip(LINK)).toBeNull()
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(chip(LINK)).toHaveTextContent(say('cas.map.canvas.relation.depends_on')))
+})
+
+test('a deleted idea takes its link at once, and Undo brings both back at once', async () => {
+  const LINK = 'tea.link'
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'delete'
+    ? { revision: 15, intent: 'Delete', deleted: [ideaId('form'), LINK] } : { undid: 15, intent: 'Undo' }))
+  const view = canvas(plan([[LINK, 'form', 'slots', 'part_of']]), true)
+  open(TEA)
+  pressAt(ideaId('form'), 1, { x: 200, y: 120 })
+  await follow('pointerup', 1, 200, 120)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  const without = plan()
+  delete without.capsules[ideaId('form')]
+  view.rerender(<ImageView image={without} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect([box(ideaId('form')), chip(LINK)]).toEqual([null, null])
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(chip(LINK)).toHaveTextContent(say('cas.map.canvas.relation.part_of')))
+  expect(box(ideaId('form'))).toHaveStyle({ left: '100px', top: '100px' })
+})
+
+test('a refused link adds no curve and says why; Escape turns Link off', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: NO }], isError: true })
+  canvas(plan(), true)
+  open(TEA)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.link.tool') }))
+  pressAt(ideaId('form'), 1, { x: 200, y: 120 })
+  await follow('pointerup', 1, 200, 120)
+  pressAt(ideaId('slots'), 2, { x: 600, y: 120 })
+  await follow('pointerup', 2, 600, 120)
+  fireEvent.click(within(within(tree()).getByRole('dialog')).getByRole('button', { name: say('cas.map.canvas.relation.depends_on') }))
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.link.failed',
+    { from: ideaTitle('form'), to: ideaTitle('slots'), reason: NO })))
+  expect(tree().querySelector('[data-map-canvas-chip]')).toBeNull()
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(within(tree()).getByRole('button', { name: say('cas.map.canvas.link.tool') })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('a box\'s side card has a Shown switch that keeps it off the app\'s pages (set_setting placement.shown) while the canvas still draws it', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: 'tea.plans' }))
+  const drawn = plan()
+  addCapsule(drawn, 'tea.plans', 'group', 'Plans', { x: 500, y: 400 })
+  // addCapsule clones a page, whose type makes lifecycle.removable false; a group's is the catalogue's true.
+  own(drawn, 'tea.plans', 'lifecycle.removable', true)
+  const view = canvas(drawn, true)
+  open(TEA)
+  pressAt('tea.plans', 1, { x: 600, y: 420 })
+  await follow('pointerup', 1, 600, 420)
+  const shown = within(within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: 'Plans' }) }))
+    .getByRole('switch', { name: say('cas.map.canvas.side.shown') })
+  expect(shown).toHaveAttribute('aria-checked', 'true')
+  fireEvent.click(shown)
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: 'tea.plans', setting: 'placement.shown', value: false }, expect.anything(), 'en-GB')
+  expect(shown).toHaveAttribute('aria-checked', 'false')
+  expect(shown.parentElement).toHaveTextContent(say('cas.map.canvas.side.shown.off'))
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  const hidden = structuredClone(drawn)
+  hidden.capsules['tea.plans'].settings['placement.shown'] = { policy: 'on', layers: { own: { value: false } } } as never
+  view.rerender(<ImageView image={hidden} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(box('tea.plans')).toBeInTheDocument()
+  expect(within(tree()).getByRole('switch', { name: say('cas.map.canvas.side.shown') })).toHaveAttribute('aria-checked', 'false')
+  // A script, drawn on no page, has no switch.
+  pressAt(SCRIPT, 2, { x: 0, y: 0 })
+  await follow('pointerup', 2, 0, 0)
+  expect(within(tree()).queryByRole('switch', { name: say('cas.map.canvas.side.shown') })).toBeNull()
+})
+
+test('the Shown switch never switches off a capsule Hide refuses, such as a protected one like the Map tab', async () => {
+  const drawn = plan()
+  addCapsule(drawn, 'tea.plans', 'group', 'Plans', { x: 500, y: 400 })
+  own(drawn, 'tea.plans', 'lifecycle.protected', true)
+  canvas(drawn, true)
+  open(TEA)
+  pressAt('tea.plans', 1, { x: 600, y: 420 })
+  await follow('pointerup', 1, 600, 420)
+  const shown = within(tree()).getByRole('switch', { name: say('cas.map.canvas.side.shown') })
+  expect(shown).toHaveAttribute('aria-checked', 'true')
+  expect(shown).toBeDisabled()
+  fireEvent.click(shown)
+  expect(run).not.toHaveBeenCalledWith(store.address, 'set_setting', expect.objectContaining({ setting: 'placement.shown' }), expect.anything(), 'en-GB')
+})
+
+test('the Shown switch never switches off a capsule whose lifecycle.removable is false, which Hide refuses', async () => {
+  const drawn = plan()
+  addCapsule(drawn, 'tea.plans', 'group', 'Plans', { x: 500, y: 400 })
+  own(drawn, 'tea.plans', 'lifecycle.removable', false)
+  canvas(drawn, true)
+  open(TEA)
+  pressAt('tea.plans', 1, { x: 600, y: 420 })
+  await follow('pointerup', 1, 600, 420)
+  const shown = within(tree()).getByRole('switch', { name: say('cas.map.canvas.side.shown') })
+  expect(shown).toBeDisabled()
+  fireEvent.click(shown)
+  expect(run).not.toHaveBeenCalledWith(store.address, 'set_setting', expect.objectContaining({ setting: 'placement.shown' }), expect.anything(), 'en-GB')
+})

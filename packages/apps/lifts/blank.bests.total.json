@@ -1,0 +1,88 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bests.total",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903243939
+ },
+ "text": {
+  "title_key": "blank.bests.total.title",
+  "intent": "The squat, bench and deadlift bests added up.",
+  "description": "The sum of the best estimated one-rep max on squat, bench press and deadlift, the number a powerlifter is judged by."
+ },
+ "home": {
+  "capsule": "blank.bests.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": false,
+  "behaviour.foldable": false,
+  "layout.padding": -1,
+  "placement.order": 1,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#000000",
+     "padding": [
+      18,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#b9b9b3"
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 40,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": "#ffffff"
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "total",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "total",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/total"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.bests.total.body"
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-progress-lift",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904234630
+ },
+ "text": {
+  "title_key": "blank.changes.set-progress-lift.title",
+  "intent": "Sets blank.progress-lift to the key of blank.changes.on-blank-progress-lifts.",
+  "description": "A step of blank.changes. Sets blank.progress-lift to the key of blank.changes.on-blank-progress-lifts."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.progress-lift"
+  }
+ }
+}

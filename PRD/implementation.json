@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 153,
+  "revision": 155,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -959,11 +959,11 @@
     },
     {
       "id": "IMP-0015",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Links between capsules on the canvas: the plan of ideas",
       "description": "Link (the toolbar, or dragging from a box's edge to another box) makes a link text capsule in the viewed capsule with structure.link_from, structure.link_to and structure.link_relation (create), drawn as a curve labelled with its relation. Selecting it shows its side card with From, To and Relation; Relation changes through set_setting, and Delete removes it. A link the agent makes shows the same way.\nDone when: on a CAS run on the server host, three idea text capsules in a group linked with depends on and part of show as labelled curves, a changed relation changes its label, and History lists each change; the agent's tree on that group gives the same ideas, positions and links; and a link the agent makes appears on the canvas.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -1004,9 +1004,23 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0015's done check run live on the Ubuntu PC (evidence/IMP-0015)"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0015's done check"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0015/README.md",
+          "check": "Live on CAS's world on the Ubuntu PC through fleet-server, app/shots.mjs at 1440x900, names typed one key per press: three ideas in a Plans group linked with depends on and part of drawn as labelled curves (toolbar Link and edge drag); a changed relation changes its label; History lists each change; the agent's tree on the group gives the same ideas, positions and links; a link the agent made appears on the canvas; the Shown switch keeps Plans off Tea's page",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0004",
@@ -1512,11 +1526,11 @@
     },
     {
       "id": "IMP-0023",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Lifts, an app built by an agent: a workout log",
       "description": "Build Lifts, a workout log: sets, reps and weights, personal bests, progress over time, and a rest timer between sets, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/lifts/ and write docs/apps/lifts.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world lifts). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world lifts opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0121",
@@ -1549,9 +1563,23 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Lifts is built and merged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/apps/lifts.md",
+          "check": "PR 951 merged 17 Nov (f2b4e03a). The builder followed the page's how-to live on a freshly seeded --world lifts (log a set, a new best, rest clock, plates, remove the last set, Bests, Progress, Log by day, a reload keeping all); after the 1,024-set refusal was fixed (history kept by day, full at 1,024 days or 12,000 sets with a banner) it logged to 9,402 sets live with right figures on every page. apps-world.test.ts passed for Lifts on head 36679648, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0024",

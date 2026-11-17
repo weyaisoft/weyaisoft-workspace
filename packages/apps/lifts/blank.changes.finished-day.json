@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.finished-day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911789308
+ },
+ "text": {
+  "title_key": "blank.changes.finished-day.title",
+  "intent": "The open day with its sets, to keep among the past days.",
+  "description": "Makes the past day entry for the open log: its day and every set in it."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "sets": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "int",
+         "min": 1,
+         "max": 100000,
+         "unit": "count"
+        },
+        "day": {
+         "kind": "date"
+        },
+        "lift": {
+         "kind": "text",
+         "max_bytes": 256,
+         "format": "plain"
+        },
+        "weight": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "0",
+         "max": "500"
+        },
+        "reps": {
+         "kind": "decimal",
+         "unit": "none",
+         "min": "1",
+         "max": "100"
+        }
+       },
+       "required": [
+        "id",
+        "day",
+        "lift",
+        "weight",
+        "reps"
+       ]
+      },
+      "max_items": 1024
+     }
+    },
+    "required": [
+     "day",
+     "sets"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "sets",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.sets"
+   }
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.used",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906286166
+ },
+ "text": {
+  "title_key": "blank.plates.used.title",
+  "intent": "The plates that go on each side, largest first.",
+  "description": "The plates that go on each side, largest first. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "filter",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plate": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "count": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      }
+     },
+     "required": [
+      "plate",
+      "count"
+     ]
+    },
+    "max_items": 8
+   },
+   "component": "blank.plate-used",
+   "revision": 1
+  }
+ }
+}
