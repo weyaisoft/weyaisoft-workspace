@@ -338,6 +338,18 @@ class AgentTools(Base):
         self.assertEqual(done["status"], "applied")
         self.assertEqual(self.modes.active()["captures_on"], ["mic"])
 
+    def test_no_agent_deletes_or_changes_the_mode_asks_behaviour(self):
+        """Issue 295 item 8: an agent's delete of behaviour.mode_ask asked the owner with the generic words, and on his
+        Approve every Modes and captures ask failed. It is denied outright, as the override's warning is."""
+        for tool, args in (("delete", {"node": "behaviour.mode_ask"}),
+                           ("move", {"node": "behaviour.mode_ask", "parent_id": "store.modes"})):
+            with self.assertRaises(Refused) as e:
+                self.tools.call(AGENT, tool, args)
+            self.assertEqual(e.exception.code, "denied")
+        self.assertEqual(self.perms.pending(), {})  # Nothing put to the owner.
+        self.assertEqual(self.store.get("behaviour.mode_ask")["parent_id"], "hud.modes")
+        self.assertEqual(self.copy_screen()["name"], "Note-taker + Screen")  # the owner's asks still work.
+
     def test_deleting_or_hiding_asks_and_a_shipped_mode_is_never_deleted(self):
         self.copy_screen()
         args = {"act": "delete", "mode_id": "mode.note-taker-screen"}

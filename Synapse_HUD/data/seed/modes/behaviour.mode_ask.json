@@ -3,7 +3,7 @@
   "parent_id": "hud.modes",
   "kind": "behaviour",
   "label": "Ask the owner about a mode change",
-  "description": "Run by the Modes and captures group for a change that needs the owner's yes; the group sets what it is.",
+  "description": "Run by the Modes and captures group for a change that needs the owner's yes; the group sets what it is. Agents, providers and screens can neither see nor change it, so the asks it makes always work.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -14,5 +14,21 @@
     }
   },
   "settings": {},
-  "permissions": []
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
 }
