@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.already-listed",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893074894
+ },
+ "text": {
+  "title_key": "blank.add-to-list.already-listed.title",
+  "intent": "How much the list already has of this item.",
+  "description": "The earlier line's quantity when there is one, otherwise nothing."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

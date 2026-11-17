@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.on-blank-shop-list",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893924274
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.on-blank-shop-list.title",
+  "intent": "Starts blank.shopping-changes on table.row_selected from From this week's recipes.",
+  "description": "The trigger step of blank.shopping-changes: table.row_selected from From this week's recipes starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "table.row_selected",
+   "from": [
+    "blank.shop.list"
+   ]
+  }
+ }
+}

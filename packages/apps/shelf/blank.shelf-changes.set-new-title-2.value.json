@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.set-new-title-2.value",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887331161
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.set-new-title-2.value.title",
+  "intent": "The fixed value the set New title step takes.",
+  "description": "A constant wired into blank.shelf-changes.set-new-title-2's value port: \"\"."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   },
+   "value": ""
+  }
+ },
+ "ports": [
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  }
+ ]
+}

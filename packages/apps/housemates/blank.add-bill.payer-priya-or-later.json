@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.payer-priya-or-later",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886047427
+ },
+ "text": {
+  "title_key": "blank.add-bill.payer-priya-or-later.title",
+  "intent": "The payer as the bill keeps it.",
+  "description": "Gives then when its condition holds, else otherwise: the payer as the bill keeps it."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  }
+ ]
+}

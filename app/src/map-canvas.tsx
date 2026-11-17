@@ -73,7 +73,7 @@ const end = (image: AppImage, id: string, name: string) => {
 // The exits a step's op leaves by, as the compiler reads them (crates/capsule-compiler/src/logic.rs exits): a branch's
 // then and else, or its default and its cases' or ranges' exits; any other op's from the core catalogue. A box shows each
 // but catch and finally, which it shows once a line leaves by them, so each exit a person may join is there to drag from.
-type CoreOp = { name: string; exits?: string[]; exits_from?: string }
+type CoreOp = { name: string; exits?: string[]; exits_from?: string; ports?: { direction: string; required?: boolean }[] }
 const OPS = new Map((core as unknown as { ops: CoreOp[] }).ops.map(op => [op.name, op]))
 const QUIET_EXITS = new Set(['catch', 'finally'])
 export function stepExits(capsule: Capsule | undefined): string[] {
@@ -288,6 +288,9 @@ export function makeable(image: AppImage, zoom: string | undefined): Making[] {
 }
 // The ops a rule a person makes may work out: those that need nothing but their name (capsule.schema.json).
 export const RULE_OPS = ['clock', 'not', 'all', 'any', 'is_known', 'latch', 'sample', 'peak', 'clamp'] as const
+// Of those, the ones New capsule offers: an op with an input the core catalogue marks required is refused while nothing
+// feeds it (the compiler's L_INPUT_REQUIRED), and the card makes a rule with nothing wired or bound into it.
+export const MADE_RULE_OPS = RULE_OPS.filter(op => !OPS.get(op)?.ports?.some(port => port.direction === 'in' && port.required))
 // What a step a person makes does, and what a variable they make holds, with the value type and starting value it gets.
 export const STEP_DOES = ['open', 'show', 'hide'] as const
 export const VARIABLE_KINDS = { bool: { type: { kind: 'bool' }, value: false }, int: { type: { kind: 'int', min: 0, max: 1000000 }, value: 0 },
@@ -397,6 +400,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   // A wire or running-order line the person is drawing from a port or exit, to the pointer (IMP-0014).
   const [wiring, setWiring] = useState<Wiring>()
   const framesRef = useRef(new Map<string, Frame>())
+  const root = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
   const pointerAt = useRef<Point>()
@@ -437,6 +441,11 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   // A level the person zooms to starts with nothing selected, no card open and no message from the one before.
   useEffect(() => { setSelected(undefined); setAlert(undefined); setMaking(undefined); setMoving(undefined) }, [zoom])
   useEffect(() => { setMoving(undefined) }, [selected])
+  // A selected box where the side card's column now takes the area's right edge is scrolled back into view: a box made
+  // here at once, and a pressed one once it is let go (not while it may be dragged).
+  const reveal = (id: string) => requestAnimationFrame(() => area.current?.querySelector(`[data-map-canvas-box="${CSS.escape(id)}"]`)
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }))
+  useEffect(() => { if (selected !== undefined && !drag.current) reveal(selected) }, [selected])
   // The person's last change, read again whenever the world's revision moves.
   useEffect(() => {
     if (!address) return setLast(undefined)
@@ -507,6 +516,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       stop()
       setDragging(undefined)
       if (held.moved && up.type === 'pointerup') void save(box, { x: clamp(from.x + up.clientX - start.x), y: clamp(from.y + up.clientY - start.y) }, from)
+      else if (up.type === 'pointerup') reveal(box.id)
     }
     // Followed on the window, as a capsule's grip is (src/stacking.tsx), so a live redraw of the box doesn't end the drag.
     const stop = () => {
@@ -603,7 +613,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     setMoving(undefined)
     // Group first where it can be made (the owner's check makes one), else a script's step or a rule, else the first.
     const type = ['group', 'step', 'rule'].find(each => makes.some(make => make.type === each)) ?? makes[0].type
-    setMaking({ at, type, does: 'open', op: RULE_OPS[0], kind: 'bool' })
+    setMaking({ at, type, does: 'open', op: MADE_RULE_OPS[0], kind: 'bool' })
   }
   // A step acts on a capsule in its script's app (one drawn, not logic), chosen from them by title.
   const targets = useMemo(() => {
@@ -621,7 +631,8 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     if (op === 'add_step' ? !target : !name) return setMaking({ ...making, problem: say(op === 'add_step' ? 'cas.map.canvas.new.no_target' : 'cas.map.canvas.new.empty') })
     const at = making.at, settings = { [MAP_POSITION]: at }, typeName = typeWord(image, locale, type)
     const title = op === 'add_step' ? say(`cas.operation.made.step.${making.does}.title`, { capsule: titleOf(image, locale, target) }) : name
-    const why = { name, type: typeName, parent: titleOf(image, locale, zoom) }
+    // A step has no name field: what it is called (its title) names it in the intent it is held with.
+    const why = { name: title, type: typeName, parent: titleOf(image, locale, zoom) }
     const intent = say('cas.map.canvas.made.intent', why).slice(0, 160), description = say('cas.map.canvas.made.description', why).slice(0, 1000)
     const kind = VARIABLE_KINDS[making.kind]
     const args = op === 'add_step' ? { script: zoom, step: { do: making.does, capsule: target }, settings }
@@ -846,13 +857,25 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     area.current?.querySelector<HTMLElement>(`[data-map-canvas-box="${CSS.escape(next.id)}"]`)?.focus()
   }
   // N opens New capsule where the pointer is, or clear of the boxes, unless the person is typing.
-  const canvasKeys = (event: KeyboardEvent<HTMLElement>) => {
+  const canvasKeys = (event: globalThis.KeyboardEvent) => {
     if (event.key.toLowerCase() !== 'n' || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
     if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
     if (!canMake) return
     event.preventDefault()
     startMaking()
   }
+  // N reaches the canvas from inside it and from the capsule that draws it: a press on empty canvas gives the keyboard to
+  // that capsule (src/keys.ts), outside the canvas's own elements.
+  const keysNow = useRef(canvasKeys)
+  keysNow.current = canvasKeys
+  useEffect(() => {
+    const canvas = root.current
+    if (!canvas) return
+    const host = canvas.parentElement?.closest<HTMLElement>('[data-capsule-id]'), on = host ?? canvas
+    const listen = (event: globalThis.KeyboardEvent) => { if (event.target === host || canvas.contains(event.target as Node)) keysNow.current(event) }
+    on.addEventListener('keydown', listen)
+    return () => on.removeEventListener('keydown', listen)
+  }, [])
   const onEmpty = (target: EventTarget) => !(target as HTMLElement).closest('.map-canvas-box, .map-canvas-pop, .map-canvas-actions, .map-canvas-chip')
 
   // Each box's place and height, for its wires and links.
@@ -950,7 +973,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
             autoComplete="off" maxLength={200} autoFocus />
           {op === 'add_rule' && <select name="op" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.works_out')} value={making.op}
             onChange={event => setMaking({ ...making, op: event.target.value })}>
-            {RULE_OPS.map(each => <option key={each} value={each}>{say(`cas.map.canvas.new.op.${each}`)}</option>)}</select>}
+            {MADE_RULE_OPS.map(each => <option key={each} value={each}>{say(`cas.map.canvas.new.op.${each}`)}</option>)}</select>}
           {op === 'add_variable' && segmented(say('cas.map.canvas.new.holds'), Object.keys(VARIABLE_KINDS) as Kind[], making.kind,
             each => say(`cas.map.canvas.new.kind.${each}`), kind => setMaking({ ...making, kind }))}
         </>}
@@ -986,11 +1009,9 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       const kept = `${box.id}:${name}:${value}`
       return <><dt>{label}</dt><dd><textarea key={kept} {...props} rows={name === 'intent' ? 2 : 4} maxLength={name === 'intent' ? 160 : 1000} /></dd></>
     }
-    // The card sits at the canvas's top right, or its top left when the box (with its bar and Move list) is in the right
-    // half of what shows, so it never covers them.
-    const shown = area.current, middle = shown ? shown.scrollLeft + shown.clientWidth / 2 : Infinity
+    // The card is a column of its own at the canvas's right, beside the area the boxes scroll in, so it covers no box and
+    // no other card.
     return <aside className="map-canvas-side" aria-label={say('cas.map.canvas.side', { title: box.title })} data-map-canvas-side={box.id}
-      data-side={at.x + SIZE.width / 2 > middle ? 'left' : 'right'}
       onPointerDown={event => event.stopPropagation()}>
       <div className="map-canvas-side-head">{typeChip(box.type)}<b>{box.title}</b><small>{box.typeName}</small></div>
       <dl>
@@ -1005,7 +1026,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     </aside>
   }
 
-  return <div className="map-canvas" data-map-canvas="" onKeyDown={canvasKeys}>
+  return <div ref={root} className="map-canvas" data-map-canvas="">
     <div className="map-canvas-bar" role="toolbar" aria-label={say('cas.map.canvas.toolbar')}>
       <nav className="map-canvas-path" aria-label={say('cas.map.path')}><ol>
         <li><button type="button" data-focus-stop="" aria-current={level.id === undefined ? 'location' : undefined}

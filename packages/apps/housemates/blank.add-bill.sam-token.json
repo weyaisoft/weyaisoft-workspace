@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.sam-token",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886003355
+ },
+ "text": {
+  "title_key": "blank.add-bill.sam-token.title",
+  "intent": "The form's token for Sam.",
+  "description": "The constant \"sam\" this script uses: the form's token for Sam."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   },
+   "value": "sam"
+  }
+ }
+}

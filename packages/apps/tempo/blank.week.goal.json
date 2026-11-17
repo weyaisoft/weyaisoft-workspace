@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.goal",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886789501
+ },
+ "text": {
+  "title_key": "blank.week.goal.title",
+  "intent": "Show days at goal at a glance.",
+  "description": "A card with days at goal: the figure large, with a line under it."
+ },
+ "home": {
+  "capsule": "blank.week.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "layout.child_gap": 4,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 22,
+     "padding": [
+      22,
+      26,
+      22,
+      26
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ }
+}

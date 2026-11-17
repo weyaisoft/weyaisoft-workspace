@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-being-read",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885970396
+ },
+ "text": {
+  "title_key": "blank.chosen-being-read.title",
+  "intent": "The id of the book whose card the read page shows.",
+  "description": "The key of the book last chosen in that shelf's table, as text; the card beside it shows that book."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   },
+   "value": "21",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   }
+  }
+ ]
+}

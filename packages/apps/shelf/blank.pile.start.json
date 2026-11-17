@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.start",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886045381
+ },
+ "text": {
+  "title_key": "blank.pile.start.title",
+  "intent": "Moves the chosen book onto the Reading shelf.",
+  "description": "Takes the chosen book off the pile and puts it on the Reading shelf, started today at page 0."
+ },
+ "home": {
+  "capsule": "blank.pile.card.actions",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "placement.display": "inline",
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "accent"
+     },
+     "text_colour": {
+      "token": "surface"
+     },
+     "font_weight": 600,
+     "font_size": 14,
+     "radius": 4,
+     "padding": [
+      7,
+      14,
+      7,
+      14
+     ]
+    },
+    "hover": {
+     "shadow": "standard"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.need-of.up-to-5",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892984399
+ },
+ "text": {
+  "title_key": "blank.need-of.up-to-5.title",
+  "intent": "Round a weighed amount up to the next 5 g or 5 ml.",
+  "description": "Weighed and poured amounts go up to the next multiple of 5, so the list never runs short."
+ },
+ "home": {
+  "capsule": "blank.need-of",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "round",
+   "quantum": "5",
+   "mode": "ceil"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

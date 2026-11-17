@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-stats.no-week-time",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899389212
+ },
+ "text": {
+  "title_key": "blank.week-stats.no-week-time.title",
+  "intent": "No focus time yet this week.",
+  "description": "Nothing, the week's total before its first day is added; a week's total can run to 7 times 24 hours."
+ },
+ "home": {
+  "capsule": "blank.week-stats",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 604800000
+   },
+   "value": 0
+  }
+ }
+}

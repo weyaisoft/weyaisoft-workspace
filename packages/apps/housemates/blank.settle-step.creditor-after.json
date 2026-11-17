@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step.creditor-after",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884756607
+ },
+ "text": {
+  "title_key": "blank.settle-step.creditor-after.title",
+  "intent": "The creditor's balance once they are paid.",
+  "description": "Works out sub of its inputs: the creditor's balance once they are paid."
+ },
+ "home": {
+  "capsule": "blank.settle-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "sub"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

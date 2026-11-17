@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.no-words-yet",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893053179
+ },
+ "text": {
+  "title_key": "blank.add-to-list.no-words-yet.title",
+  "intent": "No amount words yet; they are written once the list is complete.",
+  "description": "A fixed value: no amount words yet; they are written once the list is complete."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   },
+   "value": ""
+  }
+ }
+}

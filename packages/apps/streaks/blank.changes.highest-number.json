@@ -1,0 +1,98 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.highest-number",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901081854
+ },
+ "text": {
+  "title_key": "blank.changes.highest-number.title",
+  "intent": "The highest habit number so far.",
+  "description": "The highest habit number so far. Worked out with reduce from no-number into initial, reading blank.habit-list."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "reduce",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   },
+   "component": "blank.max-id",
+   "revision": 1,
+   "result_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 999,
+    "unit": "count"
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.habit-list"
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes.set-book-changed",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794895014170
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.set-book-changed.title",
+  "intent": "Sets blank.book-changed to the out of blank.recipe-changes.now.",
+  "description": "A step of blank.recipe-changes. Sets blank.book-changed to the out of blank.recipe-changes.now."
+ },
+ "home": {
+  "capsule": "blank.recipe-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.book-changed"
+  }
+ }
+}

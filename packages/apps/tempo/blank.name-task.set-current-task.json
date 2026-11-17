@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.name-task.set-current-task",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881775311
+ },
+ "text": {
+  "title_key": "blank.name-task.set-current-task.title",
+  "intent": "Sets blank.current-task to the value of blank.name-task.on-blank-timer-task-field.",
+  "description": "A step of blank.name-task. Sets blank.current-task to the value of blank.name-task.on-blank-timer-task-field."
+ },
+ "home": {
+  "capsule": "blank.name-task",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.current-task"
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-words.wednesday-planned",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896112248
+ },
+ "text": {
+  "title_key": "blank.week-words.wednesday-planned.title",
+  "intent": "Whether Wednesday has a dinner planned.",
+  "description": "True when Wednesday's recipe is anything but nothing planned."
+ },
+ "home": {
+  "capsule": "blank.week-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "ne"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "a",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.wednesday-dinner"
+   }
+  }
+ ]
+}

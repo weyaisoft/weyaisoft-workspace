@@ -1,0 +1,89 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.ticks.count",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898614050
+ },
+ "text": {
+  "title_key": "blank.week.ticks.count.title",
+  "intent": "Ticks so far this week out of those possible.",
+  "description": "Ticks so far this week out of those possible. It shows: {done} of {possible}"
+ },
+ "home": {
+  "capsule": "blank.week.ticks",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 46,
+     "font_weight": 800,
+     "text_colour": "#1d1442",
+     "letter_spacing": -2
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "done",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "possible",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "done",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-board/done"
+   }
+  },
+  {
+   "port": "possible",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-board/possible"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.ticks.count.body"
+  }
+ }
+}

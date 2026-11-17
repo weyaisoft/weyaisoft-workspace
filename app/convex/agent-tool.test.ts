@@ -15,7 +15,7 @@ import { callOperation, readWorld, StoreError, titleOf, type Options, type Store
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { mcpServer } from '../../scripts/agent-tool/mcp.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
-import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
+import { chooseStore, opens, WORLD_DIRS } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -208,8 +208,12 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   // A store recorded before worlds were named holds CAS's world.
   expect(() => chooseStore('blank', [{ ...blank, record: { backend: blank.record.backend } }])).toThrow("isn't running")
   expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
-  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo.')
+  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo, tempo,')
   expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
+  // REQ-0009: an app exported into packages/apps opens as a world of its own, and CAS_WORLD names it (PR 907 review).
+  const tempo = { dir: 'temp/cas-tempo', key: KEY, record: { backend: { port: 3700, db: 'capsuleer-tempo' }, databases: { 'capsuleer-tempo': { world: 'tempo' } } } }
+  expect(chooseStore('tempo', [cas, blank, tempo])).toEqual({ server: 'http://127.0.0.1:3700', db: 'capsuleer-tempo', world: 'tempo', key: KEY, dir: 'temp/cas-tempo' })
+  expect(WORLD_DIRS.tempo).toEqual(['temp/cas-tempo', 'temp/dev-store-tempo'])
 })
 
 test("a blank world's record left behind doesn't count when CAS's store answers on its port", async () => {
@@ -269,6 +273,57 @@ test('an agent gives an app its own theme, a navigation of pages, text its conte
     .toEqual(['Note', 'The page the app opens on.', 'Opened by the Home tab in the left bar.'])
 })
 
+test('FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  for (const [v, label] of [['one', 'One star'], ['five', 'Five stars']]) await ok('set_text', { capsule: 'blank.first', name: `rate.${v}`, value: label })
+  const choices = [{ value: 'one', label_key: 'blank.first.rate.one' }, { value: 'five', label_key: 'blank.first.rate.five' }]
+  await ok('create', { type: 'input', parent: 'blank.app', id: 'blank.rate', name: 'Rating', intent: 'Rates the chosen book.',
+    description: 'A choice of stars; choosing one rates the book.', settings: { 'placement.order': 2, 'content.props.kind': 'choice', 'content.props.choices': choices } })
+  const held = (await readWorld(store)).capsules.get('blank.rate')!
+  expect([held.values, held.content]).toEqual([{ 'placement.order': 2 }, { props: { kind: 'choice', choices } }])
+  // One setting at a time can't get there: a choice input needs its choices, and a text input takes none.
+  await ok('create', { type: 'input', parent: 'blank.app', id: 'blank.rate-2', name: 'Rating 2', intent: 'Rates the chosen book.',
+    description: 'The same input made one setting at a time.' })
+  expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.kind', value: 'choice' })).content[0].text).toMatch(/lists at least one choice/)
+  expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.choices', value: choices })).content[0].text).toMatch(/text input takes no choices/)
+})
+
+test('FAIL-0122: an agent sets an input\'s kind and choices together in one change, as neither alone passes', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await ok('create', { type: 'input', parent: 'blank.app', name: 'Paid by', id: 'blank.paid-by', intent: 'Choose who paid the bill.',
+    description: 'A choice of the housemates; the bill form reads it.' })
+  for (const who of ['priya', 'tom']) await ok('set_text', { capsule: 'blank.paid-by', name: who, value: who === 'tom' ? 'Tom' : 'Priya' })
+  const choices = ['priya', 'tom'].map(value => ({ value, label_key: `blank.paid-by.${value}` }))
+  // One prop at a time is refused either way round: a text input takes no choices, and a choice input needs some.
+  const at = await revision(t)
+  expect((await call('set_setting', { capsule: 'blank.paid-by', setting: 'content.props.choices', value: choices })).content[0].text).toContain('a text input takes no choices')
+  expect((await call('set_setting', { capsule: 'blank.paid-by', setting: 'content.props.kind', value: 'choice' })).content[0].text).toContain('a choice input lists at least one choice')
+  expect(await revision(t)).toBe(at)
+  // Together, as one object, they pass in one change; a null takes a prop away in the same way.
+  await ok('set_setting', { capsule: 'blank.paid-by', setting: 'content.props', value: { kind: 'choice', choices } })
+  expect(await revision(t)).toBe(at + 1)
+  expect((await readWorld(store)).capsules.get('blank.paid-by')!.content.props).toEqual({ kind: 'choice', choices })
+  await ok('set_setting', { capsule: 'blank.paid-by', setting: 'content.props', value: { kind: 'text', choices: null } })
+  expect((await readWorld(store)).capsules.get('blank.paid-by')!.content.props).toEqual({ kind: 'text' })
+  // Anything but an object of props is refused before the store.
+  expect((await call('set_setting', { capsule: 'blank.paid-by', setting: 'content.props', value: ['kind'] })).content[0].text)
+    .toBe('content.props takes an object of props by name, such as {"kind": "choice", "choices": [...]}; null takes one away.')
+})
+
 // REQ-0007: the agent tool is described by the world's own Agent capsule. The MCP server (mcp.ts) over this store, as
 // server.ts runs it over stdio: its instructions are the Skills group's text, its tools the Tools group's scripts.
 function serverOn(t: T) {
@@ -293,7 +348,7 @@ const AGENT_TEXT = JSON.parse(FILES['packages/agent/text.en-GB.json']).entries a
 const PACKAGED_SKILLS = `${AGENT_TEXT['agent.claude.skills.build.body']}
 
 ${AGENT_TEXT['agent.claude.skills.own.body']}`
-const OPERATIONS = ['add_output', 'add_rule', 'add_script', 'add_step', 'add_theme', 'add_trigger', 'add_variable', 'bind', 'change_logic',
+const OPERATIONS = ['add_input', 'add_output', 'add_rule', 'add_script', 'add_step', 'add_theme', 'add_trigger', 'add_variable', 'bind', 'change_logic',
   'change_variable', 'create', 'delete', 'list_types', 'move', 'order', 'positions', 'remove_logic', 'rename', 'screenshot', 'set_setting', 'set_text',
   'set_value', 'tree', 'undo', 'wire']
 
@@ -466,6 +521,45 @@ test('a delete takes every link naming what it deletes in the same revision, and
   const whole = await asPerson(store, 'delete', { capsule: plan })
   expect(whole.intent).toBe('Delete Plan and the 6 capsules inside it, and the 1 link to them')
   expect([...whole.deleted].sort()).toEqual([a, b, c, ab, ca, bc, plan, outer].sort())
+})
+
+// FAIL-0130: a step deleted on the Map page's canvas was refused (R_DELETE_USED), its script's wire and running order
+// still naming it, whether or not its image had arrived. A delete of a script's step takes the constant it owns and those
+// lines, passing the running order on, in the person's words.
+test("FAIL-0130: a person's delete of a step just added to a script takes its value, its wire and its place in the running order", async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const run = async (name: string, args: Record<string, unknown>) => {
+    const result = await callOperation(store, WORDS, name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await run('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  const page = (await run('create', { type: 'page', parent: 'blank.first', name: 'Garden', intent: 'The garden page of the walkthrough.',
+    description: 'A page standing for the garden in the walkthrough.' })).capsule
+  const added = await run('add_script', { name: 'Water', intent: 'Opens the garden page.', description: 'Called to open the garden page, then the tips panel.',
+    attach_to: page, steps: [{ do: 'open', capsule: page }] })
+  const tips = (await run('create', { type: 'panel', parent: 'blank.first', name: 'Tips', intent: 'The tips panel of the walkthrough.',
+    description: 'A panel standing for the tips in the walkthrough.' })).capsule
+  const [first] = added.steps
+  const step = (await run('add_step', { script: added.script, step: { do: 'open', capsule: tips } })).step
+  const last = (await run('add_step', { script: added.script, step: { do: 'open', capsule: page } })).step
+  const before = await readWorld(store), title = titleOf(before, before.capsules.get(step)!)
+  const deleted = await run('delete', { capsule: step })
+  expect(deleted.deleted).toEqual([step, `${step}.value`])
+  expect(deleted.intent).toBe(said('cas.operation.intent.remove_logic', { capsule: title, holder: 'Water' }))
+  const { capsules } = await world(t)
+  expect([capsules.has(step), capsules.has(`${step}.value`)]).toEqual([false, false])
+  const script = capsules.get(added.script)
+  expect(script.flow).toEqual([{ from: added.trigger, exit: 'next', to: first }, { from: first, exit: 'next', to: last }])
+  expect(JSON.stringify(script.wires)).not.toContain(step)
+  // A link naming a step goes with it, as a delete of any other capsule takes the links to it (PR 902 review).
+  const linked = (await run('create', { type: 'text', parent: page, name: 'Garden needs the last step', intent: 'A link: the garden needs the last step.',
+    description: 'Joins the garden page to a step of its script, drawn as a labelled curve.',
+    settings: { 'structure.link_from': page, 'structure.link_to': last, 'structure.link_relation': 'depends_on' } })).capsule
+  const unlinked = await run('delete', { capsule: last })
+  expect(unlinked.deleted).toEqual([last, `${last}.value`, linked])
+  expect((await world(t)).capsules.has(linked)).toBe(false)
 })
 
 // IMP-0016: what a person reads from the operations, a change's History line and an operation's own refusal, is in

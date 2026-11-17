@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.done.card.stars",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886165441
+ },
+ "text": {
+  "title_key": "blank.done.card.stars.title",
+  "intent": "The rating given, in stars.",
+  "description": "The chosen book's rating as five stars, filled for each point."
+ },
+ "home": {
+  "capsule": "blank.done.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 3,
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 26,
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "stars",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "stars",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/done_stars"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.done.card.stars.body"
+  }
+ }
+}

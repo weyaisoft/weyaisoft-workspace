@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping.summary-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893373439
+ },
+ "text": {
+  "title_key": "blank.shopping.summary-words.title",
+  "intent": "Say how much is left to buy.",
+  "description": "A line such as 31 of 38 things still to buy."
+ },
+ "home": {
+  "capsule": "blank.shopping",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "left": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "all": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "left",
+     "all"
+    ]
+   },
+   "text_key": "blank.shopping.summary"
+  }
+ }
+}

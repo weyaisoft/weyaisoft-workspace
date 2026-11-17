@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-stats.chart-days",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886545319
+ },
+ "text": {
+  "title_key": "blank.week-stats.chart-days.title",
+  "intent": "The last 14 days in date order, for the chart.",
+  "description": "The days of the last 14 with focus logged, earliest first, one bar each."
+ },
+ "home": {
+  "capsule": "blank.week-stats",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "sort",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "focus": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "sessions": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "day",
+      "focus",
+      "sessions"
+     ]
+    },
+    "max_items": 90
+   },
+   "order": "asc",
+   "by": "day"
+  }
+ }
+}

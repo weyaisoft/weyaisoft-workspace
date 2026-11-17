@@ -1,0 +1,355 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-card",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894458827
+ },
+ "text": {
+  "title_key": "blank.recipe-card.title",
+  "intent": "Everything the Recipes page shows about the open recipe.",
+  "description": "Finds the recipe chosen on the Recipes page and gives its name, a line about it, its ingredients scaled to Cooking for, and its method."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.recipe-card.no-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.open-recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.serves",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.minutes",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.times",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.last",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.tag",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.last",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.about-parts",
+    "port": "last"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.minutes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.about-parts",
+    "port": "minutes"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.serves",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.about-parts",
+    "port": "serves"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.tag",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.about-parts",
+    "port": "tag"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.times",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.about-parts",
+    "port": "times"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.about-parts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.about",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.serves",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.scaled-parts",
+    "port": "serves"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.scaled-parts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.scaled-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.its-ingredients",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card.card-lines",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card",
+    "port": "title"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.about",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card",
+    "port": "about"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.scaled-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card",
+    "port": "scaled"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.card-lines",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card",
+    "port": "ingredients"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.recipe-card.its-method",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.recipe-card",
+    "port": "method"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "title",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 256,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "about",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "scaled",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "ingredients",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "amount",
+      "name"
+     ]
+    },
+    "max_items": 400
+   }
+  },
+  {
+   "name": "method",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "n": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "text": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "n",
+      "text"
+     ]
+    },
+    "max_items": 300
+   }
+  }
+ ]
+}

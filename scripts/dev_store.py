@@ -221,7 +221,7 @@ APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # its own named AGENT + name (agent_addition), so its agent gets the new tool and keeps its own changes to the others; a
 # world that took the package in with the addition already in it has it. Either way the store then holds the addition's
 # text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
-AGENT_ADDITIONS = {"order": "agent.claude.tools.order"}
+AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input"}
 # Who the store logs dev-store's own change sets (refresh, themes, catalogue steps, seeds) as made by: the system, not an
 # agent, since a person may undo any agent's change set from History (BRN-0147) and nobody may undo the system's, so
 # Undo can't take the platform's frame or a world's seed out (issue 862).
@@ -229,6 +229,15 @@ MAKER = {"kind": "system", "id": "dev-store"}
 # Each world's default ports: its store's and (scripts/cas.py) its app's. The demo has its own, so it opens beside CAS's
 # world, which README Setup starts, with no options.
 WORLD_PORTS = {"cas": (3299, 5173), "blank": (3299, 5173), "demo": (3499, 5373)}
+# REQ-0009, the owner's six apps: each one an agent built through the agent tool from the blank world, exported with
+# --export into APPS_DIR<name>/, and opened with scripts/cas.py --world <name> in a store of its own on the ports given
+# here, so any of them runs beside CAS's world and the demo. A name becomes a world once its folder holds an export.
+APPS_DIR = "packages/apps/"
+APPS = {"tempo": (3700, 5700), "housemates": (3720, 5720), "shelf": (3740, 5740), "streaks": (3760, 5760),
+        "mise": (3780, 5780), "lifts": (3800, 5800)}
+for _app, _ports in APPS.items():
+    if (Path(__file__).resolve().parents[1] / APPS_DIR / _app).is_dir():
+        WORLDS[_app], APP_ROOTS[_app], WORLD_PORTS[_app] = ((), None, f"{APPS_DIR}{_app}/"), "blank.app", _ports
 BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
@@ -831,6 +840,13 @@ def world_package(rows, loaded):
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
         if own(row) and not agents(row["id"]):
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
+    # A list op (filter, reduce, count and the rest) pins the revision of the program it runs per item. That program is
+    # written at revision 1 too, so the pin is put back to 1: the revision it reached while being built is one a seeded
+    # store never holds (R_COMPONENT_REVISION, FAIL-0119). A pin to a program the export leaves out stays as it is.
+    for doc in files.values():
+        op = (doc.get("logic") or {}).get("op")
+        if isinstance(op, dict) and "revision" in op and f"{op.get('component')}.json" in files:
+            op["revision"] = 1
     # A theme CAS ships comes with every world, and a refresh brings in a newer one; a seed can't put it (R_THEME_SHIPPED).
     shipped = {json.loads(path.read_text(encoding="utf-8"))["id"] for path in (ROOT / THEMES).glob("*.json")}
     themes = {}
@@ -957,7 +973,8 @@ def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
                         help=f"a blank world (packages/blank/: one capsule) in a store of its own, {BLANK_DB} in "
                              "<data-dir>-blank unless --db or --data-dir say otherwise; the same as --world blank")
     parser.add_argument("--world", choices=sorted(WORLDS),
-                        help="the world to start (default cas): blank, or demo (packages/demo/, an app an agent built); "
+                        help="the world to start (default cas): blank, demo (packages/demo/, an app an agent built), or one of "
+                             "the apps built into packages/apps/; "
                              "any but cas has a store of its own, capsuleer-<world> in <data-dir>-<world>")
     parser.add_argument("--db", type=_pattern(DATABASE, "store name"),
                         help=f"the store's name (default capsuleer-dev, or capsuleer-<world> for another world, such as "

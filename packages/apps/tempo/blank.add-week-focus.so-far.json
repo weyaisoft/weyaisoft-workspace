@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-week-focus.so-far",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899356261
+ },
+ "text": {
+  "title_key": "blank.add-week-focus.so-far.title",
+  "intent": "The total so far, as a moment.",
+  "description": "The fixed start plus the running total so far."
+ },
+ "home": {
+  "capsule": "blank.add-week-focus",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_add",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "at",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "duration",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 604800000
+   }
+  },
+  {
+   "name": "zone",
+   "direction": "in",
+   "value_type": {
+    "kind": "zone"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  }
+ ]
+}

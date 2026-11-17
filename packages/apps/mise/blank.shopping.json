@@ -1,0 +1,365 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893157900
+ },
+ "text": {
+  "title_key": "blank.shopping.title",
+  "intent": "Work out the week's shopping list from the plan.",
+  "description": "Scales every ingredient to the servings planned this week, keeps those needed, adds up lines for the same item, writes each amount, and sorts the list by aisle; also counts what is still to buy."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.shopping.needs",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.needed",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.empty-list",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.lines",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.needed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.lines",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.lines",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.worded",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.worded",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.by-aisle",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.by-aisle",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping",
+    "port": "lines"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.by-aisle",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.to-buy",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.to-buy",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping",
+    "port": "to_buy"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.to-buy",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.count-to-buy",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.by-aisle",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.count-all",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.count-all",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.summary-parts",
+    "port": "all"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.count-to-buy",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.summary-parts",
+    "port": "left"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.summary-parts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping.summary-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shopping.summary-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shopping",
+    "port": "summary"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "lines",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   }
+  },
+  {
+   "name": "to_buy",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   }
+  },
+  {
+   "name": "summary",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "next_up",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}

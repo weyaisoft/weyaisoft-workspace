@@ -301,3 +301,35 @@ fn a_starting_value_written_as_of_a_day_moves_its_dates_to_the_day_it_is_read() 
     assert_eq!(run.failure, None);
     assert_eq!(run.outputs["out"], Runtime::Known(image.starting("qa.seeded", Some(1_795_168_800_000)).unwrap()));
 }
+
+/// FAIL-0115: a variable written as of a day that moves by whole calendar months or years, not days.
+fn seeded_by(by: &str, value: Json) -> Image {
+    let mut docs = compiler_support::base();
+    let vt = json!({"kind":"list","item":{"kind":"object","fields":{"day":{"kind":"date"},"at":{"kind":"timestamp"}},"required":["day","at"]},"max_items":4});
+    let mut v = probe(&docs, "variable", "qa.monthly", json!({"name":"variable","value_type":vt,"value":value,"lifetime":"person","audience":"shared",
+        "as_of":{"date":"2026-11-17","zone":"Europe/London","by":by}}), None);
+    v["ports"] = json!([{"name":"value","direction":"out","value_type":vt}]);
+    docs.push((v["id"].as_str().unwrap().to_string(), v));
+    compiled(&docs)
+}
+
+#[test]
+fn fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day() {
+    // 31 Oct and 1 Nov 2026, 09:00 in London (GMT), written on 17 Nov 2026 to move by months.
+    let written = json!([{"day":"2026-10-31","at":1_793_437_200_000_i64},{"day":"2026-11-01","at":1_793_437_200_000_i64 + 86_400_000}]);
+    let image = seeded_by("month", written.clone());
+    let read = |ms: i64| image.starting("qa.monthly", Some(ms)).unwrap().to_json();
+    // Later the same month, as written; the next day in London (1 Dec 00:30 GMT), a month on.
+    assert_eq!(read(1_796_079_600_000), written, "30 Nov is still November");
+    assert_eq!(read(1_796_085_000_000), json!([{"day":"2026-11-30","at":1_796_029_200_000_i64},{"day":"2026-12-01","at":1_796_029_200_000_i64 + 86_400_000}]),
+        "31 Oct has no 31 Nov, so it takes November's last day; 1 Nov becomes 1 Dec");
+    // 3 Feb 2027: three months on, so 31 Jan and 1 Feb at 09:00 GMT.
+    assert_eq!(read(1_801_648_800_000), json!([{"day":"2027-01-31","at":1_801_386_000_000_i64},{"day":"2027-02-01","at":1_801_386_000_000_i64 + 86_400_000}]));
+    // 15 Jun 2027: seven months on, into summer time: 31 May and 1 Jun at 09:00 BST (08:00 UTC).
+    assert_eq!(read(1_813_057_200_000), json!([{"day":"2027-05-31","at":1_811_750_400_000_i64},{"day":"2027-06-01","at":1_811_836_800_000_i64}]));
+    // By year: 5 Mar 2027 is a year on, whatever the month.
+    let yearly = seeded_by("year", json!([{"day":"2026-01-01","at":1_793_437_200_000_i64}]));
+    assert_eq!(yearly.starting("qa.monthly", Some(1_804_240_800_000)).unwrap().to_json(),
+        json!([{"day":"2027-01-01","at":1_793_437_200_000_i64 + 365 * 86_400_000}]));
+    assert_eq!(yearly.starting("qa.monthly", Some(1_796_079_600_000)).unwrap().to_json(), json!([{"day":"2026-01-01","at":1_793_437_200_000_i64}]));
+}

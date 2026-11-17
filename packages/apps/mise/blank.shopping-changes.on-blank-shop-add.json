@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.on-blank-shop-add",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893934268
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.on-blank-shop-add.title",
+  "intent": "Starts blank.shopping-changes on input.text from Add something.",
+  "description": "The trigger step of blank.shopping-changes: input.text from Add something starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.text",
+   "from": [
+    "blank.shop.add"
+   ]
+  }
+ }
+}

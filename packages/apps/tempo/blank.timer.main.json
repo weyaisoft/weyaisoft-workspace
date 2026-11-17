@@ -1,0 +1,37 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.main",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888478444
+ },
+ "text": {
+  "title_key": "blank.timer.main.title",
+  "intent": "Hold the clock card as the Timer page's left column.",
+  "description": "The left column of the Timer page: the clock card, stretched to the column's height."
+ },
+ "home": {
+  "capsule": "blank.timer.board",
+  "host": "members"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "layout.place_contents": "fill",
+  "placement.order": 1
+ }
+}

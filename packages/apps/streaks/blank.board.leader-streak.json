@@ -1,0 +1,93 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board.leader-streak",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896587992
+ },
+ "text": {
+  "title_key": "blank.board.leader-streak.title",
+  "intent": "The longest streak going, in days.",
+  "description": "The longest streak going, in days. Worked out with record_get from leading.out into record."
+ },
+ "home": {
+  "capsule": "blank.board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "done": {
+      "kind": "bool"
+     },
+     "streak": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "total": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "started": {
+      "kind": "date"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "done",
+     "streak",
+     "best",
+     "total",
+     "started"
+    ]
+   },
+   "field": "streak"
+  }
+ }
+}

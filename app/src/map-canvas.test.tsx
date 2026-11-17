@@ -756,3 +756,93 @@ test('Undo of a wire whose image has arrived takes it away at once and brings ba
   await waitFor(() => expect(wire(TRUE_RULE, RESTED)).toBeNull())
   expect(wire(FALSE_RULE, RESTED)).not.toBeNull()
 })
+
+// PR 902's live check, each fault as a person met it with real typing (evidence/IMP-0013/README.md).
+// The rules of app/src/style.css that match an element, in sheet order: jsdom doesn't lay out or cascade, so the last
+// matching rule that sets a property decides it.
+async function withSheet(check: (last: (element: Element, property: string) => string | undefined) => void) {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const style = document.createElement('style')
+  style.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(style)
+  try {
+    check((element, property) => [...style.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && element.matches(r.selectorText))
+      .map(r => r.style.getPropertyValue(property)).filter(Boolean).at(-1))
+  } finally { style.remove() }
+}
+
+test('a step made on a script\'s canvas is held with an intent that names it, before its image arrives', async () => {
+  run.mockImplementation(() => new Promise(() => {}))
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.change(within(card).getByRole('combobox', { name: say('cas.map.canvas.new.target') }), { target: { value: GUIDE } })
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  const shipped = cas as unknown as AppImage, guide = shipped.text['en-GB'][shipped.capsules[GUIDE].text.title_key].text
+  const title = say('cas.operation.made.step.open.title', { capsule: guide })
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title }) })
+  expect(within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') }))
+    .toHaveValue(say('cas.map.canvas.made.intent', { name: title, type: say('type.step'), parent: crumb(SCRIPT) }))
+})
+
+test('a rule New capsule makes offers only what it works out with nothing fed into it, as the card wires nothing', () => {
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.click(within(card).getByRole('radio', { name: say('type.rule') }))
+  const ops = within(card).getByRole('combobox', { name: say('cas.map.canvas.new.works_out') })
+  expect([...ops.querySelectorAll('option')].map(each => each.getAttribute('value'))).toEqual(['clock'])
+})
+
+test('the side card is a column beside the canvas\'s area, not drawn over its boxes or cards', async () => {
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  expect(side.previousElementSibling).toHaveClass('map-canvas-area')
+  await withSheet(last => {
+    expect(last(side.parentElement!, 'display')).toBe('flex')
+    expect(last(side, 'position')).toBeUndefined()
+  })
+})
+
+test('a press inside the side card\'s field while typing leaves the field focused and saves nothing (issue 905)', () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: GUIDE }))
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  const intent = within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })
+  intent.focus()
+  fireEvent.change(intent, { target: { value: 'Say how long' } })
+  fireEvent(intent, pointer('pointerdown', 2, 0, 0))
+  expect(document.activeElement).toBe(intent)
+  expect(run).not.toHaveBeenCalled()
+})
+
+test('N opens New capsule after a press on empty canvas, which gives the keyboard to the capsule drawing it', () => {
+  canvas(image(), true)
+  open(TEA)
+  fireEvent(sheet(), pointer('pointerdown', 1, 700, 320))
+  expect(document.activeElement).not.toBe(document.body)
+  fireEvent.keyDown(document.activeElement!, { key: 'n' })
+  expect(within(tree()).getByRole('dialog', { name: say('cas.map.canvas.new.title', { title: crumb(TEA) }) })).toBeInTheDocument()
+})
+
+test('New capsule\'s type names and choices show whole: the types wrap to their width and a choice keeps one line', async () => {
+  canvas(image(), true)
+  open(TEA)
+  fireEvent.doubleClick(sheet(), { clientX: 700, clientY: 320 })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.more') }))
+  fireEvent.click(within(card).getByRole('radio', { name: say('type.variable') }))
+  const types = card.querySelector('.map-canvas-types')!, choice = within(card).getByRole('radio', { name: say('cas.map.canvas.new.kind.int') })
+  await withSheet(last => {
+    expect([last(types, 'display'), last(types, 'flex-wrap')]).toEqual(['flex', 'wrap'])
+    expect(last(choice, 'white-space')).toBe('nowrap')
+  })
+})

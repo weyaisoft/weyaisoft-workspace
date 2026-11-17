@@ -11,7 +11,7 @@
 //           or (part shown) the variable that says whether a capsule is shown;
 //   show / hide - set with part shown, true or false.
 // A step's fixed input (the capsule to open, the value to set) is a const rule capsule wired into it.
-import { capsule, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type Values, type World } from './tools.ts'
+import { capsule, LINK_ENDS, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type Values, type World } from './tools.ts'
 
 const PRESS = 'gesture.press'
 const opOf = (c: Json | undefined): Json => c?.logic?.op ?? {}
@@ -428,6 +428,17 @@ async function removeLogic(store: Store, options: Options, a: Json) {
   const draft = new Draft(world, options)
   const { c, s } = logicPart(world, a.capsule)
   const removed = c === s ? [...draft.homedIn(s.id).map(x => x.id), s.id] : [c.id, ...ownConsts(draft, s.id, c.id)]
+  // A link naming a capsule that goes (structure.link_from or structure.link_to) goes with it, with what it holds, and
+  // so does a link naming such a link, since a link to nothing is refused (ARC-0005 point 2), as delete does.
+  const held = (id: string): string[] => [...draft.homedIn(id).flatMap(x => held(x.id)), id]
+  for (let more = true; more;) {
+    more = false
+    for (const link of world.capsules.values()) {
+      if (removed.includes(link.id) || !LINK_ENDS.some(end => removed.includes(link.values?.[end]))) continue
+      removed.push(...held(link.id))
+      more = true
+    }
+  }
   for (const gone of removed) draft.drop(gone)
   // A program's wires to a rule go with it; a script's flow passes the lines into a removed step on (keepFlow).
   if (c !== s && isProgram(s)) draft.edit(s.id, next => {
@@ -435,7 +446,8 @@ async function removeLogic(store: Store, options: Options, a: Json) {
     if (!next.wires.length) delete next.wires
   })
   else if (c !== s) keepFlow(draft, s.id, { removed })
-  const done = await send(store, world, options, 'remove_logic', c === s ? `Remove ${isProgram(s) ? 'program' : 'script'} ${titleOf(world, s)}` : `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`, draft.change())
+  const done = await send(store, world, options, 'remove_logic', c === s ? `Remove ${isProgram(s) ? 'program' : 'script'} ${titleOf(world, s)}`
+    : say(options, 'cas.operation.intent.remove_logic', { capsule: titleOf(world, c), holder: titleOf(world, s) }, `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`), draft.change())
   return { ...done, removed }
 }
 
@@ -468,11 +480,14 @@ async function addVariable(store: Store, options: Options, a: Json) {
 
 // A variable's as_of (#742): the day its starting value was written for, in a zone, so the runtime moves its dates to
 // today until something sets it. The compiler checks the date and the zone.
+// Its by (core 33, FAIL-0115), day when absent, says whether its dates move by whole days or by whole calendar months or
+// years, as a series of months needs.
 const asOf = (v: unknown) => {
   const o = v as Json
-  if (!o || typeof o !== 'object' || typeof o.date !== 'string' || typeof o.zone !== 'string' || Object.keys(o).some(k => k !== 'date' && k !== 'zone'))
-    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}: the day the starting value was written for, in that zone.', 'cas.operation.refused.as_of')
-  return { date: o.date, zone: o.zone }
+  if (!o || typeof o !== 'object' || typeof o.date !== 'string' || typeof o.zone !== 'string' || Object.keys(o).some(k => !['date', 'zone', 'by'].includes(k))
+    || (o.by !== undefined && !['day', 'month', 'year'].includes(o.by)))
+    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}, with "by": "month" or "year" to move its dates by whole calendar months or years: the day the starting value was written for, in that zone.', 'cas.operation.refused.as_of')
+  return { date: o.date, zone: o.zone, ...(o.by !== undefined ? { by: o.by } : {}) }
 }
 
 // An existing variable's starting value, its as_of, or both (#742): value replaces the starting value, of the same value
@@ -546,10 +561,15 @@ async function bind(store: Store, options: Options, a: Json) {
 }
 
 // A wire inside a script or program, from a port of a rule or trigger to a port of a rule or step, all of them its own;
-// in a program, a wire into the program itself feeds one of its outputs.
+// in a program, a wire into the program itself feeds one of its outputs, and a wire from one of its inputs (add_input)
+// gives its rules the value a list op hands it.
 function wired(draft: Draft, holderId: string, from: End, to: End) {
+  const program = isProgram(draft.get(holderId)) ? draft.get(holderId)! : undefined
+  const own = (end: End, direction: string) => !!program && end.capsule === holderId
+    && (program.ports ?? []).some((p: Json) => p.name === end.port && p.direction === direction)
   for (const end of [from, to]) {
-    if (end === to && end.capsule === holderId && isProgram(draft.get(holderId))) continue
+    if (end === to && end.capsule === holderId && program) continue
+    if (end === from && own(end, 'in')) continue
     if (draft.get(end.capsule)?.home?.capsule !== holderId) throw new Refused(`${end.capsule} isn't in ${holderId}, so a wire there can't reach it.`,
       'cas.operation.refused.outside', { capsule: end.capsule, holder: titleOf(draft.world, draft.get(holderId)!) })
   }
@@ -676,6 +696,27 @@ async function addOutput(store: Store, options: Options, a: Json) {
   return { ...done, program: program.id, output: `${program.id}/${name}` }
 }
 
+// An input of a program (core 32, FAIL-0112): a port of the program, of a value type, that its rules read by wire. A list
+// op (map, filter, count, find_first, group, reduce) names the program as its component and runs it once per item, giving
+// it the item on item, and reduce its running result on accumulator; the compiler checks the program's ports against the
+// op. Giving a name it already has changes that port's value type.
+async function addInput(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const program = capsule(world, a.program)
+  if (!isProgram(program)) throw new Refused(`${program.id} isn't a program; create one with type program in an app's logic host.`)
+  const name = text(a.name, 'name')
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Refused('name is a port name: lower-case letters, digits and _, such as item.')
+  const type = valueType(a.value_type, 'value_type')
+  const had = (program.ports ?? []).find((p: Json) => p.name === name)
+  if (had && had.direction !== 'in') throw new Refused(`${program.id} already has an output named ${name}; an input needs a name of its own.`)
+  draft.edit(program.id, next => {
+    next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== name), { name, direction: 'in', value_type: type }]
+  })
+  const done = await send(store, world, options, 'add_input', `${had ? 'Change' : 'Add'} input ${name} of ${titleOf(world, program)}`, draft.change())
+  return { ...done, program: program.id, input: `${program.id}/${name}` }
+}
+
 /** The logic operations, joined to OPERATIONS in tools.ts by the change handler's effect actions. */
 export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, args: Json) => Promise<unknown>> = {
   add_script: addScript,
@@ -692,4 +733,5 @@ export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, a
   wire,
   order,
   add_output: addOutput,
+  add_input: addInput,
 }

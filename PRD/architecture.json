@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 9,
+  "revision": 12,
   "document": "architecture",
   "status": "draft",
   "title": "Architecture",
@@ -164,6 +164,47 @@
         {
           "revision": 5,
           "summary": "IMP-0013 built the canvas's held changes for issue 897's measured image delay"
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "ARC-0006",
+      "revision": 3,
+      "kind": "component",
+      "title": "Apps as seed worlds an agent builds through the agent tool",
+      "description": "How REQ-0009's apps are made and opened, from what Fernhouse (packages/demo, PR 714) already does. 1. Building: an agent starts the blank world (scripts/cas.py --blank) on the server host and builds the app through the agent tool's operations (scripts/agent-tool), so every change is a checked change set it made, and looks at what it built with the tool's screenshot, positions and tree. 2. Keeping: scripts/cas.py --blank --export packages/apps/<name> writes what was built as a seed folder (capsules, text, theme) with ids under blank. 3. Opening: scripts/dev_store.py APPS lists each app's name and its own store and app ports (3700 to 3800 and 5700 to 5800, twenty apart); a name whose folder holds an export is a world (WORLDS, APP_ROOTS blank.app, WORLD_PORTS), so scripts/cas.py --world <name> seeds it into a store of its own (capsuleer-<name>, temp/cas-<name>) as one logged change set, as the demo is. 4. Proving: app/convex/apps-world.test.ts loads every folder in packages/apps as dev_store does (app/seed-world.ts, shared with the demo's test) and checks the store accepts it with pages, one navigation standing for them and a theme the seed brings. 5. Explaining: docs/apps/<name>.md holds what the app is for, how to use it and its screenshots (docs/apps/img/), and README.md's Apps section links each. 6. A gap the platform can't fill is fixed in the platform with a failure log entry (packages/cas/failures.yaml), on its own branch, before the app relies on it.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "REQ-0009",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0009 now covers six apps (BRN-0160); this item's contract is unchanged, or it is one of the four retired apps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The shared way the ten apps are built, kept, opened and checked, so ten builders can work at once without touching the same files."
+        },
+        {
+          "revision": 2,
+          "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Six apps (BRN-0160)."
         }
       ],
       "evidence": []

@@ -1,6 +1,6 @@
 // trace: REQ-0004 ARC-0003 IMP-0003
 // Which running store the agent tool changes (issue 681). The world is named, never guessed from what started last:
-// CAS_WORLD is blank (the default), demo or cas, so an agent changes CAS's own world only when it is told to. A store counts
+// CAS_WORLD is blank (the default), demo, cas or one of the apps, so an agent changes CAS's own world only when it is told to. A store counts
 // only when its record (dev-store.json) says it holds that world; with none running, or two, the tool refuses and
 // says why. No Node code here, so app/convex/agent-tool.test.ts runs it as the server does.
 import type { Store } from './tools.ts'
@@ -8,6 +8,10 @@ import type { Store } from './tools.ts'
 /** Where scripts/cas.py and scripts/dev_store.py keep each world's store, from the repository root. */
 export const WORLD_DIRS: Record<string, string[]> = { blank: ['temp/cas-blank', 'temp/dev-store-blank'], cas: ['temp/cas', 'temp/dev-store'],
   demo: ['temp/cas-demo', 'temp/dev-store-demo'] }
+// REQ-0009: the ten apps scripts/dev_store.py APPS names, each opened with scripts/cas.py --world <name> once exported into
+// packages/apps/<name>, so CAS_WORLD=<name> changes that app's store as README's Apps section says.
+for (const app of ['tempo', 'housemates', 'shelf', 'streaks', 'mise', 'lifts', 'desk', 'voyage', 'recall', 'billable'])
+  WORLD_DIRS[app] = [`temp/cas-${app}`, `temp/dev-store-${app}`]
 /** The option scripts/cas.py starts a world with. */
 export const worldFlag = (world: string) => world === 'cas' ? '' : world === 'blank' ? ' --blank' : ` --world ${world}`
 

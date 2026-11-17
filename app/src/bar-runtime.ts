@@ -124,6 +124,17 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // without a new image (a reset, a refused save, another page's write), the session on screen takes them, as it does
   // when a save reads the store first (src/lasting.ts taken).
   useEffect(() => { lasting.current!.adopt(store) }, [store])
+  // Issue #935: while a change is not yet settled in the store, the browser asks before the page is left (in its own
+  // words), since closing the browser itself would lose it on every other browser and device.
+  useEffect(() => {
+    const leaving = (event: BeforeUnloadEvent) => {
+      if (!lasting.current?.unsettled) return
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', leaving)
+    return () => window.removeEventListener('beforeunload', leaving)
+  }, [])
   const { machines, error } = loaded
   useEffect(() => {
     const read = () => installed.current?.states() ?? {}

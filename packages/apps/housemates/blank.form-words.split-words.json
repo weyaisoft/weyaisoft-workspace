@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.form-words.split-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885892471
+ },
+ "text": {
+  "title_key": "blank.form-words.split-words.title",
+  "intent": "The split line.",
+  "description": "The split line from the text table."
+ },
+ "home": {
+  "capsule": "blank.form-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "ways": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "each": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "ways",
+     "each"
+    ]
+   },
+   "text_key": "blank.form-words.split"
+  }
+ }
+}

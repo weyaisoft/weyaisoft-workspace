@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.countdown",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880515816
+ },
+ "text": {
+  "title_key": "blank.timer.countdown.title",
+  "intent": "The time left in the session, large enough to read across a room.",
+  "description": "The countdown in minutes and seconds; it counts down every second while the session runs and holds still while it is paused."
+ },
+ "home": {
+  "capsule": "blank.timer.clock",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 10,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 72,
+     "font_weight": 300,
+     "letter_spacing": -3,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "left",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "left",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/left"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.timer.countdown.body"
+  }
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.payment-moves.priya-move",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884064221
+ },
+ "text": {
+  "title_key": "blank.payment-moves.priya-move.title",
+  "intent": "What this payment moves on Priya's balance.",
+  "description": "Reads d_priya from the record it is given."
+ },
+ "home": {
+  "capsule": "blank.payment-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "date": {
+      "kind": "date"
+     },
+     "from": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "to": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "d_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "id",
+     "date",
+     "from",
+     "to",
+     "amount",
+     "d_priya",
+     "d_tom",
+     "d_sam",
+     "d_jess"
+    ]
+   },
+   "field": "d_priya"
+  }
+ }
+}

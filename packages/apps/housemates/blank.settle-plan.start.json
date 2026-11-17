@@ -1,0 +1,116 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-plan.start",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884936670
+ },
+ "text": {
+  "title_key": "blank.settle-plan.start.title",
+  "intent": "Every balance, and no payments yet.",
+  "description": "Builds a record from its field inputs: every balance, and no payments yet."
+ },
+ "home": {
+  "capsule": "blank.settle-plan",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "people": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "who": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "bal": {
+         "kind": "decimal",
+         "unit": "none"
+        }
+       },
+       "required": [
+        "who",
+        "bal"
+       ]
+      },
+      "max_items": 8
+     },
+     "payments": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "id": {
+         "kind": "int",
+         "min": 1,
+         "max": 100000,
+         "unit": "count"
+        },
+        "from": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "to": {
+         "kind": "choice",
+         "values": [
+          "priya",
+          "tom",
+          "sam",
+          "jess"
+         ]
+        },
+        "amount": {
+         "kind": "decimal",
+         "unit": "none"
+        },
+        "paid": {
+         "kind": "bool"
+        }
+       },
+       "required": [
+        "id",
+        "from",
+        "to",
+        "amount",
+        "paid"
+       ]
+      },
+      "max_items": 8
+     }
+    },
+    "required": [
+     "people",
+     "payments"
+    ]
+   }
+  }
+ }
+}

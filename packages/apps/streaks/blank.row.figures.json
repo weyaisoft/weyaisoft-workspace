@@ -1,0 +1,92 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.figures",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896472767
+ },
+ "text": {
+  "title_key": "blank.row.figures.title",
+  "intent": "The habit’s row of figures.",
+  "description": "The habit’s row of figures. Worked out with record_make from number into id, name into name, when into when, done into done, streak into streak, best into best, total into total, started into started."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "done": {
+      "kind": "bool"
+     },
+     "streak": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "total": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "started": {
+      "kind": "date"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "done",
+     "streak",
+     "best",
+     "total",
+     "started"
+    ]
+   }
+  }
+ }
+}

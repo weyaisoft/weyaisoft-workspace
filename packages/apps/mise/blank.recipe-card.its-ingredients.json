@@ -1,0 +1,114 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-card.its-ingredients",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894537814
+ },
+ "text": {
+  "title_key": "blank.recipe-card.its-ingredients.title",
+  "intent": "The open recipe's ingredients.",
+  "description": "Only the ingredients of the recipe chosen."
+ },
+ "home": {
+  "capsule": "blank.recipe-card",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "filter",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "item": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "per": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "fine": {
+       "kind": "bool"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "item",
+      "name",
+      "qty",
+      "unit",
+      "per",
+      "fine",
+      "shelf",
+      "aisle"
+     ]
+    },
+    "max_items": 400
+   },
+   "component": "blank.of-the-open-recipe",
+   "revision": 1
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.ingredients"
+   }
+  }
+ ]
+}

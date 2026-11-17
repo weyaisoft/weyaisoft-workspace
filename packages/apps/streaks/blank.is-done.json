@@ -1,0 +1,122 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.is-done",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896479511
+ },
+ "text": {
+  "title_key": "blank.is-done.title",
+  "intent": "Whether one habit is done today.",
+  "description": "Run once per habit’s figures by the Board’s count: true when the habit is ticked for today."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "done": {
+      "kind": "bool"
+     },
+     "streak": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "total": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "started": {
+      "kind": "date"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "done",
+     "streak",
+     "best",
+     "total",
+     "started"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.is-done",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.is-done.done",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.is-done.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.is-done",
+    "port": "out"
+   }
+  }
+ ]
+}

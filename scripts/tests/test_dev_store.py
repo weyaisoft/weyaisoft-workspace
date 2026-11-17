@@ -385,6 +385,21 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(change["text"], {"en-GB": text})
         self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "system", "id": "dev-store"}))
 
+    def test_an_app_is_a_world_of_its_own_once_its_folder_holds_an_export(self):
+        """REQ-0009: an app in packages/apps/<name>/ starts with --world <name> as a seed world from the blank world's
+        app root, in a store of its own on its own ports, which no other world or app shares."""
+        ports = [port for pair in dev_store.APPS.values() for port in pair]
+        self.assertEqual(len(ports), len(set(ports)))
+        self.assertFalse(set(ports) & {port for world in ("cas", "demo") for pair in [dev_store.WORLD_PORTS[world]] for port in
+                                       (pair[0], pair[0] + 1, pair[1])})
+        self.assertTrue(all(store + 1 not in ports for store, _ in dev_store.APPS.values()))
+        for name, pair in dev_store.APPS.items():
+            built = (ROOT / dev_store.APPS_DIR / name).is_dir()
+            self.assertEqual(name in dev_store.WORLDS, built, name)
+            if built:
+                self.assertEqual((dev_store.WORLDS[name], dev_store.APP_ROOTS[name], dev_store.WORLD_PORTS[name]),
+                                 (((), None, f"packages/apps/{name}/"), "blank.app", pair))
+
     def test_every_world_takes_the_agent_package_in_as_a_seed_set_of_its_own_with_the_agent_in_its_app_root(self):
         """REQ-0007: packages/agent comes into each world after its own contents, the Agent group in the contents host of
         that world's app root and every other capsule where the package homes it, with the package's text."""
@@ -402,6 +417,28 @@ class DevStoreTests(unittest.TestCase):
                              (base, {"en-GB": text["entries"]}, {"kind": "system", "id": "dev-store"}), world)
         # The package's own files are left as they are: only the set gives the Agent its home.
         self.assertNotIn("home", json.loads((ROOT / dev_store.AGENT / "agent.claude.json").read_text(encoding="utf-8")))
+
+    def test_an_exported_list_op_pins_the_revision_its_exported_program_is_written_at(self):
+        """FAIL-0119: a list op pins the revision of the program it runs per item. The export writes every capsule at
+        revision 1, so a pin to an exported program is put back to 1, or a seeded store refuses it as a future revision
+        (R_COMPONENT_REVISION); a pin to a program the export leaves out (the Agent's) is kept."""
+        def capsule(id, revision, home="blank.app", op=None):
+            body = {"schema": "capsuleer/capsule@1", "id": id, "type": {"id": "program", "version": 1}, "revision": revision,
+                    "home": {"capsule": home, "host": "logic"}}
+            return dict(body, logic={"op": op}) if op else body
+        filter_op = lambda component, revision: {"name": "filter", "component": component, "revision": revision}
+        bodies = [capsule("blank.app", 3), capsule("blank.last-week", 9), capsule("blank.stats", 4),
+                  capsule("blank.stats.week", 2, home="blank.stats", op=filter_op("blank.last-week", 9)),
+                  capsule("blank.stats.mine", 2, home="blank.stats", op=filter_op("agent.claude.keep", 5)),
+                  capsule("agent.claude", 1), capsule("agent.claude.keep", 5, home="agent.claude")]
+        rows = {"document": [{"ordinal": 1, "name": "agent.create@2.put[0].capsule", "template": "{}", "active": True},
+                             {"ordinal": 2, "name": "packages/agent/seed@1.put[0].capsule", "template": "{}", "active": True}],
+                "capsule": [{"id": b["id"], "document": 2 if b["id"] == "agent.claude" else 1, "body": json.dumps(b)} for b in bodies],
+                "text_entry": [], "world": [{"revision": 9}], "setting_value": []}
+        files = dev_store.world_package(rows, [])
+        self.assertEqual(files["blank.stats.week.json"]["logic"]["op"], filter_op("blank.last-week", 1))
+        self.assertEqual(files["blank.stats.mine.json"]["logic"]["op"], filter_op("agent.claude.keep", 5))
+        self.assertNotIn("agent.claude.keep.json", files)
 
     def test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back(self):
         """What an agent built in a running world (its capsules, text and themes, not what the world loads) is written as

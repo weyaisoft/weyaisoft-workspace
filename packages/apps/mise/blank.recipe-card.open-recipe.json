@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-card.open-recipe",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894473810
+ },
+ "text": {
+  "title_key": "blank.recipe-card.open-recipe.title",
+  "intent": "Find the recipe chosen.",
+  "description": "The recipe whose key is the one chosen on the Recipes page."
+ },
+ "home": {
+  "capsule": "blank.recipe-card",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "find_first",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   },
+   "component": "blank.is-the-open-recipe",
+   "revision": 1
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.recipes"
+   }
+  }
+ ]
+}

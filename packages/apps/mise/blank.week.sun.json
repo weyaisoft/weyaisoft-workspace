@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.sun",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896621388
+ },
+ "text": {
+  "title_key": "blank.week.sun.title",
+  "intent": "Sunday's dinner and how many it is for.",
+  "description": "Choose Sunday's recipe and set its servings; the shopping list adds up what it needs."
+ },
+ "home": {
+  "capsule": "blank.week.days",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 7,
+  "behaviour.foldable": false,
+  "layout.child_gap": 12,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      14,
+      18,
+      14,
+      18
+     ],
+     "border_width": [
+      4,
+      0,
+      0,
+      0
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "accent"
+     }
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.grid",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898709347
+ },
+ "text": {
+  "title_key": "blank.week.grid.title",
+  "intent": "Each habit’s Monday to Sunday at a glance.",
+  "description": "One row per habit with a mark for each day of this week: done, missed, today or later, and the days done so far."
+ },
+ "home": {
+  "capsule": "blank.week",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "layout.gap_before": 18,
+  "layout.child_gap": 8,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffffff",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      22,
+      26,
+      16,
+      26
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 20,
+     "font_weight": 800,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ }
+}

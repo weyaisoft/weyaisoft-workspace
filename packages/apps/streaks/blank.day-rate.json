@@ -1,0 +1,299 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-rate",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898911321
+ },
+ "text": {
+  "title_key": "blank.day-rate.title",
+  "intent": "One day’s share of habits done, for the last 30 days’ chart.",
+  "description": "Run once per day of the last 30 by the Progress board: counts the habits kept and done on that day and works out the share done, in percent."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "rate": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "percent"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "rate",
+     "done",
+     "active"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.day-rate.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.day-rate.day",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.day-rate.day",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.day",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.start",
+    "port": "active"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.start",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.start",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.tally",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.tally",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.done",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.tally",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.active",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.out-of",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.out-of",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.done-hundreds",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.hundred",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.done-hundreds",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.done-hundreds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.rate",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.out-of",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.rate",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.point",
+    "port": "active"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.point",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.point",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.rate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate.point",
+    "port": "rate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.day-rate.point",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.day-rate",
+    "port": "out"
+   }
+  }
+ ]
+}

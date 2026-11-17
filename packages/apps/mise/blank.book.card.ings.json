@@ -1,0 +1,116 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.card.ings",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894803268
+ },
+ "text": {
+  "title_key": "blank.book.card.ings.title",
+  "intent": "The open recipe's ingredients, scaled.",
+  "description": "Each ingredient of the open recipe with its amount for the servings chosen, rounded up to whole items or to 5 g."
+ },
+ "home": {
+  "capsule": "blank.book.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 5,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "amount",
+   "name"
+  ],
+  "content.table.page_size": 12,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "design.parts": {
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14,
+     "padding": [
+      7,
+      10,
+      7,
+      10
+     ]
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "amount",
+      "name"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.recipe-card/ingredients"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "amount": "blank.book.card.ings.label.amount",
+    "name": "blank.book.card.ings.label.name"
+   },
+   "plain": true
+  }
+ }
+}

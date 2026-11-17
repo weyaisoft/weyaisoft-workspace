@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.lengths",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884876193
+ },
+ "text": {
+  "title_key": "blank.settings.lengths.title",
+  "intent": "Set how long focus sessions and breaks run.",
+  "description": "The lengths of a focus session, a short break and a long break, and how many focus sessions come before a long break."
+ },
+ "home": {
+  "capsule": "blank.settings.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "layout.child_gap": 18,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 24,
+     "padding": [
+      26,
+      30,
+      26,
+      30
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

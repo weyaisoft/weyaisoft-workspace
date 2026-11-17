@@ -205,7 +205,14 @@ async function create(store: Store, options: Options, a: Json) {
     text: { title_key: titleKey, intent: text(a.intent, 'intent', 10), description: text(a.description, 'description', 20) },
     home: { capsule: parent.id, host },
   }
-  if (a.settings && Object.keys(a.settings).length) body.values = a.settings
+  // Catalogue settings go in its values; content.props.<name> entries are its renderer's inputs, as set_setting takes
+  // them, so props that only make sense together (a choice input's kind and its choices) start in one change (FAIL-0114).
+  const values: Json = {}, props: Json = {}
+  for (const [setting, value] of Object.entries((a.settings ?? {}) as Json)) {
+    if (setting.startsWith('content.props.')) props[setting.slice('content.props.'.length)] = value; else values[setting] = value
+  }
+  if (Object.keys(values).length) body.values = values
+  if (Object.keys(props).length) body.content = { props }
   // A member of the parent's family standing for a page: a tab so made is a navigation entry, choosing that page when
   // pressed and drawn as chosen while it shows (src/frame.tsx pageTab), as CAS's own navigation is made.
   if (a.stands_for !== undefined) {
@@ -276,18 +283,25 @@ async function setSetting(store: Store, options: Options, a: Json) {
         return host ? reput(child, next => { next.home = { capsule: c.id, host: host.name } }) : undefined
       }).filter(Boolean) as Json[]
     change = { put: [reput(c, next => { next.type = { id: type!.id, version: type!.version } }), ...moved] }
-  } else if (setting.startsWith('content.props.')) {
-    const prop = setting.slice('content.props.'.length)
+  } else if (setting === 'content.props' || setting.startsWith('content.props.')) {
+    // One prop by name, or (FAIL-0122) several at once as an object, each null taking that prop away: props the renderer
+    // checks together, such as an input's kind and its choices, change in one checked change, as neither alone passes.
+    const given: Record<string, unknown> = setting === 'content.props' ? (() => {
+      if (!a.value || typeof a.value !== 'object' || Array.isArray(a.value) || !Object.keys(a.value).length)
+        throw new Refused('content.props takes an object of props by name, such as {"kind": "choice", "choices": [...]}; null takes one away.',
+          'cas.operation.refused.props_object')
+      return a.value as Record<string, unknown>
+    })() : { [setting.slice('content.props.'.length)]: a.value }
     change = { put: [reput(c, next => {
       const props = { ...(next.content?.props ?? {}) }
-      if (a.value === null) delete props[prop]; else props[prop] = a.value
+      for (const [prop, value] of Object.entries(given)) if (value === null) delete props[prop]; else props[prop] = value
       next.content = { ...(next.content ?? {}), props }
       if (!Object.keys(props).length) delete next.content.props
       if (!Object.keys(next.content).length) delete next.content
     })] }
   } else {
     if (!world.settings.has(setting)) {
-      throw new Refused(`${setting} isn't a setting in this world's catalogue, nor text.title, text.help, text.purpose, text.intent, text.description or content.props.<name>; list_types with a type names its settings.`,
+      throw new Refused(`${setting} isn't a setting in this world's catalogue, nor text.title, text.help, text.purpose, text.intent, text.description, content.props.<name> or content.props; list_types with a type names its settings.`,
         'cas.operation.refused.no_setting', { setting })
     }
     if (!('value' in a)) throw new Refused('value is required: the setting\'s new value, or null to go back to its default.',
@@ -306,10 +320,18 @@ async function setSetting(store: Store, options: Options, a: Json) {
 }
 
 // The settings by which a link (a text capsule drawn as a curve on the map) names the two capsules it joins.
-const LINK_ENDS = ['structure.link_from', 'structure.link_to']
+export const LINK_ENDS = ['structure.link_from', 'structure.link_to']
 async function remove(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const c = capsule(world, a.capsule)
+  // A script's step or rule, or a program's rule, is joined to the rest by its holder's wires and running order, which a
+  // delete of the capsule alone leaves naming it (refused, R_DELETE_USED): remove_logic takes it with those lines and the
+  // constants it owns, and passes the running order on.
+  const holder = world.capsules.get(c.home?.capsule)
+  if (['step', 'rule'].includes(c.type?.id) && (holder?.logic?.op?.name === 'script' || holder?.type?.id === 'program')) {
+    const { removed, ...done } = await OPERATIONS.remove_logic(store, options, { capsule: c.id }) as Json
+    return { ...done, deleted: removed }
+  }
   // The capsule and everything homed inside it, deepest first, since nothing may be left in a host that is gone.
   const walk = (id: string, into: Json[]) => {
     for (const child of world.capsules.values()) if (child.home?.capsule === id) walk(child.id, into)
@@ -410,7 +432,7 @@ async function listTypes(store: Store, _options: Options, a: Json) {
     // Each setting in the catalogue's own words (the label and help people see in Settings), so it can be chosen by meaning.
     settings: settings.map(({ s, p }) => ({ id: s.id, label: world.text.get(s.label_key), help: world.text.get(s.help_key),
       value_type: s.value_type, default: s.default, ...(p === 'locked' ? { locked: true } : {}) })),
-    text: ['text.title', 'text.help', 'text.purpose', 'text.intent', 'text.description'], content: 'content.props.<name>: an input for the type\'s renderer',
+    text: ['text.title', 'text.help', 'text.purpose', 'text.intent', 'text.description'], content: 'content.props.<name>: an input for the type\'s renderer; content.props: several at once, as an object',
   }
 }
 

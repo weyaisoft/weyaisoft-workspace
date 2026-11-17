@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 9,
+  "revision": 13,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -254,14 +254,14 @@
         {
           "id": "BRN-0153",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The 2D map where capsules sit at arranged positions and are built by creating and connecting them."
+          "reviewed_revision": 2,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
         },
         {
           "id": "BRN-0154",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "The same map used as a planning tool: idea capsules joined by link capsules (BRN-0112) that agents build from."
+          "reviewed_revision": 4,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
         }
       ],
       "history": [
@@ -287,6 +287,65 @@
           "note": "owner: thats fine except on the mocks the little anchor points that are shown are fucking annoying. The move handles on the tabs, navigation and Map panel, and the selected box's corner handles, were removed before this approval was recorded."
         }
       }
+    },
+    {
+      "id": "REQ-0009",
+      "revision": 3,
+      "kind": "requirement",
+      "title": "Six real apps, each built by an agent from capsules and opened as a world of its own",
+      "description": "Ten apps, each a real, useful app that looks finished and differs from the others in look and in what it does (BRN-0155). Each is built live by an agent through the agent tool from the blank world, entirely from capsules, as Fernhouse was, and exported into packages/apps/<name>/, so scripts/cas.py --world <name> opens it in a store of its own. Each has its own theme, pages a person moves between, data that stays when the page is reloaded, and logic that does the app's own work (scripts on presses, programs that work things out, timers or files where the app needs them); none is a thin shell over sample text. Each has a page, docs/apps/<name>.md, saying what it is for and how to use it, with screenshots at 1440 by 900 taken from a freshly seeded world. Where the platform cannot do what an app needs, the gap is fixed in the platform with a failure log entry (REQ-0006), not worked round in the app. Desktop only. The six, an agent-made choice of the orchestrator (17 Nov) made to cover different uses and features, cut from ten by the owner the same day (BRN-0160): Tempo (a focus timer with a session log), Housemates (a shared house's bills and who owes whom), Shelf (a reading log), Streaks (a habit tracker), Mise (recipes and a week's meals with a shopping list), Lifts (a workout log with personal bests and a rest timer).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "BRN-0155",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The owner's request for ten real, different apps with screenshots and instructions."
+        },
+        {
+          "id": "BRN-0156",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Built now, before the agent harness."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "A gap an app meets is fixed in the platform."
+        },
+        {
+          "id": "BRN-0160",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Six apps, not ten."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Turns the owner's request (BRN-0155) into a requirement the builds and his check can trace to."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner cut the apps to six (BRN-0160)."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner's cut."
+        }
+      ],
+      "evidence": []
     }
   ]
 }

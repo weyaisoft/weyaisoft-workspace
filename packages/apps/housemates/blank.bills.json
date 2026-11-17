@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794883766602
+ },
+ "text": {
+  "title_key": "blank.bills.title",
+  "intent": "Add a bill and see every bill the house has shared.",
+  "description": "The Add a bill form (amount, category, who paid, who shares it) beside the table of every bill, newest first."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}
