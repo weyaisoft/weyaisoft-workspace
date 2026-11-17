@@ -217,6 +217,16 @@ class FillTests(unittest.TestCase):
         self.assertEqual(again["result"], {"icons": 0})  # Sharp now: nothing taken again.
         self.assertIsNotNone(self.store.get("hud.programs.icons"))  # It stays for every start.
 
+    def test_a_program_buttons_own_icon_never_takes_a_removed_shipped_id(self):
+        # PR 306 review B: _own_icons made icon.app.<button's tail> checking only that the id was free, so a removed
+        # shipped record's id could be taken (decision shipped-ids-reserved).
+        with self.store.tx() as db:  # As if a shipped icon.app.t3code had been removed.
+            db.execute("INSERT INTO seed_removed (id) VALUES ('icon.app.t3code')")
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertEqual(runs["hud.programs.icons"]["state"], "done", runs)
+        self.assertIsNone(self.store.get("icon.app.t3code"))
+        self.assertEqual(self.store.get("hud.programs.t3code")["fields"]["icon"], "icon.app.t3code-2")
+
     def test_no_record_leaves_the_fill_for_the_next_start(self):
         self.windows.ranked = []
         runs = self.behaviours.run_at_start(OWNER)

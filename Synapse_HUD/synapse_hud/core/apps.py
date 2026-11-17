@@ -668,7 +668,7 @@ class Fill:
                 else:
                     tail = b["id"].rsplit(".", 1)[-1]
                     icon_id, n = f"icon.app.{tail}", 2
-                    while store.get(icon_id) is not None:
+                    while store.get(icon_id) is not None or store.shipped_removed(icon_id):  # Reserved, as _add.
                         icon_id, n = f"icon.app.{tail}-{n}", n + 1
                     store.create({"id": icon_id, "parent_id": "store.assets", "kind": "asset", "label": b["label"],
                                   "description": f"{b['label']}'s own icon, as Windows shows it.",
