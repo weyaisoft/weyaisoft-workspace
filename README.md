@@ -161,7 +161,8 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   settings it starts with (`content.props.<name>` among them, so a choice input starts with its kind and its choices);
   `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
   catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
-  and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
+  and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>`, `content.props` (several props at
+  once as an object, for props checked together such as an input's `kind` and `choices`) or its `type`; `undo` takes back the
   agent's last change not yet undone; `list_types` names the drawable types and, for one type, the settings it takes,
   each with its label and help from the catalogue. Siblings are drawn in `placement.order`, then by id, and an app shows
   one page at a time (the first, until a script opens another), with the capsules beside its pages kept on screen.

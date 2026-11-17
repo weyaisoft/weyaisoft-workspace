@@ -291,6 +291,35 @@ test('FAIL-0114: create takes content props in its settings, so a choice input s
   expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.choices', value: choices })).content[0].text).toMatch(/text input takes no choices/)
 })
 
+test('FAIL-0122: an agent sets an input\'s kind and choices together in one change, as neither alone passes', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await ok('create', { type: 'input', parent: 'blank.app', name: 'Paid by', id: 'blank.paid-by', intent: 'Choose who paid the bill.',
+    description: 'A choice of the housemates; the bill form reads it.' })
+  for (const who of ['priya', 'tom']) await ok('set_text', { capsule: 'blank.paid-by', name: who, value: who === 'tom' ? 'Tom' : 'Priya' })
+  const choices = ['priya', 'tom'].map(value => ({ value, label_key: `blank.paid-by.${value}` }))
+  // One prop at a time is refused either way round: a text input takes no choices, and a choice input needs some.
+  const at = await revision(t)
+  expect((await call('set_setting', { capsule: 'blank.paid-by', setting: 'content.props.choices', value: choices })).content[0].text).toContain('a text input takes no choices')
+  expect((await call('set_setting', { capsule: 'blank.paid-by', setting: 'content.props.kind', value: 'choice' })).content[0].text).toContain('a choice input lists at least one choice')
+  expect(await revision(t)).toBe(at)
+  // Together, as one object, they pass in one change; a null takes a prop away in the same way.
+  await ok('set_setting', { capsule: 'blank.paid-by', setting: 'content.props', value: { kind: 'choice', choices } })
+  expect(await revision(t)).toBe(at + 1)
+  expect((await readWorld(store)).capsules.get('blank.paid-by')!.content.props).toEqual({ kind: 'choice', choices })
+  await ok('set_setting', { capsule: 'blank.paid-by', setting: 'content.props', value: { kind: 'text', choices: null } })
+  expect((await readWorld(store)).capsules.get('blank.paid-by')!.content.props).toEqual({ kind: 'text' })
+  // Anything but an object of props is refused before the store.
+  expect((await call('set_setting', { capsule: 'blank.paid-by', setting: 'content.props', value: ['kind'] })).content[0].text)
+    .toBe('content.props takes an object of props by name, such as {"kind": "choice", "choices": [...]}; null takes one away.')
+})
+
 // REQ-0007: the agent tool is described by the world's own Agent capsule. The MCP server (mcp.ts) over this store, as
 // server.ts runs it over stdio: its instructions are the Skills group's text, its tools the Tools group's scripts.
 function serverOn(t: T) {

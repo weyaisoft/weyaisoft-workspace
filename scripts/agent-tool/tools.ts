@@ -280,18 +280,25 @@ async function setSetting(store: Store, options: Options, a: Json) {
         return host ? reput(child, next => { next.home = { capsule: c.id, host: host.name } }) : undefined
       }).filter(Boolean) as Json[]
     change = { put: [reput(c, next => { next.type = { id: type!.id, version: type!.version } }), ...moved] }
-  } else if (setting.startsWith('content.props.')) {
-    const prop = setting.slice('content.props.'.length)
+  } else if (setting === 'content.props' || setting.startsWith('content.props.')) {
+    // One prop by name, or (FAIL-0122) several at once as an object, each null taking that prop away: props the renderer
+    // checks together, such as an input's kind and its choices, change in one checked change, as neither alone passes.
+    const given: Record<string, unknown> = setting === 'content.props' ? (() => {
+      if (!a.value || typeof a.value !== 'object' || Array.isArray(a.value) || !Object.keys(a.value).length)
+        throw new Refused('content.props takes an object of props by name, such as {"kind": "choice", "choices": [...]}; null takes one away.',
+          'cas.operation.refused.props_object')
+      return a.value as Record<string, unknown>
+    })() : { [setting.slice('content.props.'.length)]: a.value }
     change = { put: [reput(c, next => {
       const props = { ...(next.content?.props ?? {}) }
-      if (a.value === null) delete props[prop]; else props[prop] = a.value
+      for (const [prop, value] of Object.entries(given)) if (value === null) delete props[prop]; else props[prop] = value
       next.content = { ...(next.content ?? {}), props }
       if (!Object.keys(props).length) delete next.content.props
       if (!Object.keys(next.content).length) delete next.content
     })] }
   } else {
     if (!world.settings.has(setting)) {
-      throw new Refused(`${setting} isn't a setting in this world's catalogue, nor text.title, text.help, text.purpose, text.intent, text.description or content.props.<name>; list_types with a type names its settings.`,
+      throw new Refused(`${setting} isn't a setting in this world's catalogue, nor text.title, text.help, text.purpose, text.intent, text.description, content.props.<name> or content.props; list_types with a type names its settings.`,
         'cas.operation.refused.no_setting', { setting })
     }
     if (!('value' in a)) throw new Refused('value is required: the setting\'s new value, or null to go back to its default.',
@@ -414,7 +421,7 @@ async function listTypes(store: Store, _options: Options, a: Json) {
     // Each setting in the catalogue's own words (the label and help people see in Settings), so it can be chosen by meaning.
     settings: settings.map(({ s, p }) => ({ id: s.id, label: world.text.get(s.label_key), help: world.text.get(s.help_key),
       value_type: s.value_type, default: s.default, ...(p === 'locked' ? { locked: true } : {}) })),
-    text: ['text.title', 'text.help', 'text.purpose', 'text.intent', 'text.description'], content: 'content.props.<name>: an input for the type\'s renderer',
+    text: ['text.title', 'text.help', 'text.purpose', 'text.intent', 'text.description'], content: 'content.props.<name>: an input for the type\'s renderer; content.props: several at once, as an object',
   }
 }
 
