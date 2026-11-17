@@ -362,9 +362,14 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     // Focus taken for a click says where keys go, not that the keyboard is in use, yet browsers count a script's focus
     // as keyboard focus; data-pointer-focus keeps the focus ring (style.css) off until a key is pressed or focus leaves.
     keyboardInUse()
-    pointerFocused = elements.get(id)!
-    pointerFocused.dataset.pointerFocus = ''
-    pointerFocused.focus({ preventScroll: true })
+    // A press inside the focus stop that has focus (a field being typed in) leaves it there: taking focus to the capsule
+    // would end the typing, saving what was typed so far as a change of its own (issue 905).
+    const typing = doc.activeElement
+    if (!(focusStop(typing) && typing !== elements.get(id) && (typing as HTMLElement).contains(event.target as Node))) {
+      pointerFocused = elements.get(id)!
+      pointerFocused.dataset.pointerFocus = ''
+      pointerFocused.focus({ preventScroll: true })
+    }
     const uses = active().filter(use => use.binding.trigger.kind === 'long_press')
     if (uses.length > 1) { clash(uses); return }
     const use = uses[0]

@@ -523,6 +523,38 @@ test('a delete takes every link naming what it deletes in the same revision, and
   expect([...whole.deleted].sort()).toEqual([a, b, c, ab, ca, bc, plan, outer].sort())
 })
 
+// FAIL-0129: a step deleted on the Map page's canvas was refused (R_DELETE_USED), its script's wire and running order
+// still naming it, whether or not its image had arrived. A delete of a script's step takes the constant it owns and those
+// lines, passing the running order on, in the person's words.
+test("FAIL-0129: a person's delete of a step just added to a script takes its value, its wire and its place in the running order", async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const run = async (name: string, args: Record<string, unknown>) => {
+    const result = await callOperation(store, WORDS, name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await run('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  const page = (await run('create', { type: 'page', parent: 'blank.first', name: 'Garden', intent: 'The garden page of the walkthrough.',
+    description: 'A page standing for the garden in the walkthrough.' })).capsule
+  const added = await run('add_script', { name: 'Water', intent: 'Opens the garden page.', description: 'Called to open the garden page, then the tips panel.',
+    attach_to: page, steps: [{ do: 'open', capsule: page }] })
+  const tips = (await run('create', { type: 'panel', parent: 'blank.first', name: 'Tips', intent: 'The tips panel of the walkthrough.',
+    description: 'A panel standing for the tips in the walkthrough.' })).capsule
+  const [first] = added.steps
+  const step = (await run('add_step', { script: added.script, step: { do: 'open', capsule: tips } })).step
+  const last = (await run('add_step', { script: added.script, step: { do: 'open', capsule: page } })).step
+  const before = await readWorld(store), title = titleOf(before, before.capsules.get(step)!)
+  const deleted = await run('delete', { capsule: step })
+  expect(deleted.deleted).toEqual([step, `${step}.value`])
+  expect(deleted.intent).toBe(said('cas.operation.intent.remove_logic', { capsule: title, holder: 'Water' }))
+  const { capsules } = await world(t)
+  expect([capsules.has(step), capsules.has(`${step}.value`)]).toEqual([false, false])
+  const script = capsules.get(added.script)
+  expect(script.flow).toEqual([{ from: added.trigger, exit: 'next', to: first }, { from: first, exit: 'next', to: last }])
+  expect(JSON.stringify(script.wires)).not.toContain(step)
+})
+
 // IMP-0016: what a person reads from the operations, a change's History line and an operation's own refusal, is in
 // their words: the app passes the text catalogue's (src/map-operations.ts, words.ts word), so no English held in code
 // reaches them (BRN-0124). The agent, passing none, reads the operations' own words, as the tests above show.

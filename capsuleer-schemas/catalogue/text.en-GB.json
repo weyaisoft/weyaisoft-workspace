@@ -1522,6 +1522,7 @@
   "cas.operation.intent.delete.links.many": " and the {count} links to it",
   "cas.operation.intent.delete.links.one.them": ", and the link to them",
   "cas.operation.intent.delete.links.many.them": ", and the {count} links to them",
+  "cas.operation.intent.remove_logic": "Delete {capsule} from {holder}",
   "cas.operation.intent.wire": "Wire {from_port} of {from} into {to_port} of {to}",
   "cas.operation.intent.order": "In {script}, {from} leads to {to} by its {exit} exit",
   "cas.operation.intent.bind": "Connect {port} of {capsule} to {variable}",

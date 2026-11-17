@@ -380,7 +380,8 @@ async function removeLogic(store: Store, options: Options, a: Json) {
     if (!next.wires.length) delete next.wires
   })
   else if (c !== s) rejoin(draft, s.id)
-  const done = await send(store, world, options, 'remove_logic', c === s ? `Remove ${isProgram(s) ? 'program' : 'script'} ${titleOf(world, s)}` : `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`, draft.change())
+  const done = await send(store, world, options, 'remove_logic', c === s ? `Remove ${isProgram(s) ? 'program' : 'script'} ${titleOf(world, s)}`
+    : say(options, 'cas.operation.intent.remove_logic', { capsule: titleOf(world, c), holder: titleOf(world, s) }, `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`), draft.change())
   return { ...done, removed }
 }
 

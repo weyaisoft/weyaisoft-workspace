@@ -1025,3 +1025,19 @@ failures:
     status: closed
     fix: 'PR 939: an app with its title hidden starts its contents at its top edge ([data-renderer="app"] > .capsule-heading[hidden] + .capsule-host, margin-top 0), so a full-width top bar reaches the window''s top; with the title shown, and in every other capsule, the host keeps its margin'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space'}
+  - id: FAIL-0129
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A step deleted on the Map page''s canvas (IMP-0013''s live check) was refused, "R_DELETE_USED: capsule ... is still used by ... at wires[1].to.capsule ... flow[1].to", whether its image had arrived or not (a step of Tea''s own script too): the delete operation (scripts/agent-tool/tools.ts, remove) deleted a script''s step and left its script''s wire from the step''s constant and the running-order lines into and out of it naming it.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 902: delete hands a script''s step or rule, or a program''s rule, to remove_logic, which takes the constants it owns and its holder''s lines with it and passes the running order on; a person''s History line for it is the text catalogue''s (cas.operation.intent.remove_logic)'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0129: a person''s delete of a step just added to a script takes its value, its wire and its place in the running order'}
+  - id: FAIL-0130
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A press inside a field a person was typing in (the Map canvas side card''s intent, issue 905) took the keyboard to the capsule holding it (app/src/keys.ts, pointerdown), so the field was left: its edit was saved half typed as a change of its own, and the field drawn again, so what was typed after the press was lost.'
+    concerns: {code: app/src/keys.ts}
+    status: closed
+    fix: 'PR 902: a press inside the focus stop that has focus leaves the focus there; any other press still gives the keyboard to the pressed capsule'
+    test: {file: app/src/map-canvas.test.tsx, name: 'a press inside the side card''s field while typing leaves the field focused and saves nothing (issue 905)'}
