@@ -1,0 +1,80 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.record-payment.payment",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885293363
+ },
+ "text": {
+  "title_key": "blank.record-payment.payment.title",
+  "intent": "The ticked payment.",
+  "description": "The payment found, or nothing paid."
+ },
+ "home": {
+  "capsule": "blank.record-payment",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "paid": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "from",
+      "to",
+      "amount",
+      "paid"
+     ]
+    }
+   }
+  }
+ }
+}

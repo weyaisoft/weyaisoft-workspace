@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.on-blank-timer-start-break",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881328953
+ },
+ "text": {
+  "title_key": "blank.run-timer.on-blank-timer-start-break.title",
+  "intent": "Starts blank.run-timer on a press on Start break.",
+  "description": "The trigger step of blank.run-timer: a press on Start break starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "button",
+   "ref": "blank.timer.start-break"
+  }
+ }
+}

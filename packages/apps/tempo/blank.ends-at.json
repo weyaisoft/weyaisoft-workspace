@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.ends-at",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880341767
+ },
+ "text": {
+  "title_key": "blank.ends-at.title",
+  "intent": "When the running session ends.",
+  "description": "The moment the running session reaches zero; set when a session starts or resumes, and read by the countdown."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "timestamp"
+   },
+   "value": 1794906000000,
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  }
+ ]
+}

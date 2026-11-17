@@ -1,0 +1,37 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.side",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884641370
+ },
+ "text": {
+  "title_key": "blank.timer.side.title",
+  "intent": "Stack today's progress over the latest sessions beside the clock.",
+  "description": "The right column of the Timer page: the Today card above the Recent sessions table."
+ },
+ "home": {
+  "capsule": "blank.timer.board",
+  "host": "members"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "layout.child_gap": 20,
+  "placement.order": 2
+ }
+}

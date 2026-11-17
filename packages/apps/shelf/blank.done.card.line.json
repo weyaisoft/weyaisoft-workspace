@@ -1,0 +1,84 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.done.card.line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886173358
+ },
+ "text": {
+  "title_key": "blank.done.card.line.title",
+  "intent": "When the book was finished and how long it was.",
+  "description": "The day the chosen book was finished and its pages."
+ },
+ "home": {
+  "capsule": "blank.done.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 4,
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 16,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "since",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "pages",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "since",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/done_since"
+   }
+  },
+  {
+   "port": "pages",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/done_pages"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.done.card.line.body"
+  }
+ }
+}

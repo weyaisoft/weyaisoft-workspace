@@ -1,0 +1,525 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year-figures",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887791606
+ },
+ "text": {
+  "title_key": "blank.year-figures.title",
+  "intent": "Works out the reading year's figures.",
+  "description": "Books finished this year, five-star reads, pages read this year and this month, books still to go for the goal, and how many are on each shelf, for the figures on Reading now and Year in pages."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.year-figures.finished",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.books",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.finished",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.five-stars",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.five-stars",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.five-count",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.year-months",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.year-pages-list",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.year-pages-list",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.year-pages",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.latest-at",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.latest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.latest-at",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.no-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.latest",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.latest-at",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.latest",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.latest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.latest-month",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.latest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.latest-pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.latest-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.is-this-month",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.month-pages",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.latest-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.month-pages",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.is-this-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.month-pages",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.books",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.short",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.short",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.to-go",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures.to-go",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.books",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "books_year"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.five-count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "five_year"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.year-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "pages_year"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.month-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "pages_month"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.to-go",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "to_go"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.on-the-go",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "on_the_go"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.waiting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "waiting"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.finished",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "finished_list"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.year-figures.five-stars",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.year-figures",
+    "port": "five_list"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "books_year",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "five_year",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "pages_year",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "pages_month",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "to_go",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "on_the_go",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "waiting",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "finished_list",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400,
+    "min_items": 0
+   }
+  },
+  {
+   "name": "five_list",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "title": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "author": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "page": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "progress": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "since": {
+       "kind": "date"
+      },
+      "rating": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "stars": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "score": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "author",
+      "pages",
+      "page",
+      "progress",
+      "since",
+      "rating",
+      "stars",
+      "score",
+      "note"
+     ]
+    },
+    "max_items": 400,
+    "min_items": 0
+   }
+  }
+ ]
+}

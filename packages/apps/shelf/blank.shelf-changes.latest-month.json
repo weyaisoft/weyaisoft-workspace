@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.latest-month",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887104127
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.latest-month.title",
+  "intent": "The latest month's first day.",
+  "description": "Reads the month of the latest entry."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "month": {
+      "kind": "date"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "month",
+     "pages"
+    ]
+   },
+   "field": "month"
+  }
+ }
+}

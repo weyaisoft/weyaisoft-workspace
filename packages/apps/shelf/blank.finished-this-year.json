@@ -1,0 +1,203 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.finished-this-year",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887572587
+ },
+ "text": {
+  "title_key": "blank.finished-this-year.title",
+  "intent": "True for finished book in the current year.",
+  "description": "Run once per finished book: true when its since falls on or after 1 January this year."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "title": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "author": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "page": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "progress": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "since": {
+      "kind": "date"
+     },
+     "rating": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "stars": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "score": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "note": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "author",
+     "pages",
+     "page",
+     "progress",
+     "since",
+     "rating",
+     "stars",
+     "score",
+     "note"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.finished-this-year",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.at",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.at",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.at",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.at",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.in-year",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year.in-year",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.finished-this-year.in-year",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.finished-this-year",
+    "port": "out"
+   }
+  }
+ ]
+}

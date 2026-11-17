@@ -1,0 +1,79 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.new-session-length",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899275017
+ },
+ "text": {
+  "title_key": "blank.run-timer.new-session-length.title",
+  "intent": "The length the session runs with.",
+  "description": "When a session starts afresh, the length it starts with; else the length the current session already has."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.session-length"
+   }
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.short-row",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885590024
+ },
+ "text": {
+  "title_key": "blank.settings.short-row.title",
+  "intent": "Hold the short break setting with its help.",
+  "description": "The short break control and a line saying what it does."
+ },
+ "home": {
+  "capsule": "blank.settings.lengths",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "layout.child_gap": 6
+ }
+}

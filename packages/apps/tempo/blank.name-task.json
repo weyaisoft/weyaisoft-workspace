@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.name-task",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881771200
+ },
+ "text": {
+  "title_key": "blank.name-task.title",
+  "intent": "Keep the task the person types as what the sessions are for.",
+  "description": "Starts when the person sends text from the Task field on the Timer page (Enter or Set) and keeps it as the current task, which the clock card shows and each logged session records."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.name-task.on-blank-timer-task-field",
+   "exit": "next",
+   "to": "blank.name-task.set-current-task"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.name-task.on-blank-timer-task-field",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.name-task.set-current-task",
+    "port": "value"
+   }
+  }
+ ]
+}

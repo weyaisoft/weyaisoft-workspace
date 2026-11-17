@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills.split",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885722123
+ },
+ "text": {
+  "title_key": "blank.bills.split.title",
+  "intent": "Choose who shares the bill.",
+  "description": "A switch for each housemate: the bill is split equally between those switched on."
+ },
+ "home": {
+  "capsule": "blank.bills.fields.right",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "layout.child_gap": 4,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "layout.columns": 4
+ }
+}

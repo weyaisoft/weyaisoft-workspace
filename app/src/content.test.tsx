@@ -191,6 +191,35 @@ test('a chart draws a line for each series up to its line count, named in its le
   } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
 })
 
+// FAIL-0124 (Streaks, IMP-0021): a bar chart of habits by name drew each name whole under its bar, so names wider than
+// their bar's slot ran into each other. A name now fits its slot: whole, on two lines, or cut short with … and kept
+// whole as its tooltip.
+test('FAIL-0124: a chart fits each category label to its slot, on two lines or cut short, so names never run together', () => {
+  const names = ['Morning run', 'Meditate for 10 minutes', 'Drink 2 litres of water', 'Stretch', 'Supercalifragilistic']
+  const rows = names.map((name, n) => ({ name, days: n + 3 }))
+  const base = view('cas.pages.wholesale.channels', { rows })
+  const v: RendererView = { ...base, inputs: { kind: 'bar', x: 'name', y: ['days'], label_keys: {} },
+    ports: [{ name: 'rows', direction: 'in', value_type: { kind: 'list', max_items: 12, item: { kind: 'object',
+      fields: { name: { kind: 'text', max_bytes: 1024, format: 'plain' }, days: { kind: 'int', min: 0, max: 1024, unit: 'count' } },
+      required: ['name', 'days'] } } }] as RendererView['ports'] }
+  // 500 px wide: a plot of 432 px, five slots of 86 px, 78 px of room each, about 11 characters at the axis's 11 px.
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 500 })
+  try {
+    const { container } = render(<renderers.chart {...v} />)
+    const labels = [...container.querySelectorAll('.chart-axis text')].filter(t => !/^\d+$/.test(t.textContent!))
+    const lines = labels.map(t => [...t.querySelectorAll('tspan')].map(s => s.textContent))
+    // Names that fit are drawn whole, as before; the others on two lines, cut short where they still run over.
+    expect(labels.map(t => t.textContent)).toEqual(['Morning run', 'Meditate for 10 minutes' + 'Meditatefor 10 min…',
+      'Drink 2 litres of water' + 'Drink 2litres of…', 'Stretch', 'Supercalifragilistic' + 'Supercalif…'])
+    expect(lines).toEqual([[], ['Meditate', 'for 10 min…'], ['Drink 2', 'litres of…'], [], ['Supercalif…']])
+    // A name cut short keeps its whole self as the label's tooltip.
+    expect(labels.map(t => t.querySelector('title')?.textContent ?? null))
+      .toEqual([null, 'Meditate for 10 minutes', 'Drink 2 litres of water', null, 'Supercalifragilistic'])
+    // No label is wider than its room.
+    for (const text of lines.flat()) expect(text!.length * 6.6).toBeLessThanOrEqual(78)
+  } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
+})
+
 test('a text fills each placeholder of its body from its input ports, formatted by their value types', () => {
   const values = { cafes: 13, bags: 1574, revenue: '13994.00', growth: '7.9', awaiting: 3, roasting: 3, selected: 'AR-1139' }
   const { container } = render(<renderers.text {...view('cas.pages.wholesale.summary', values)} />)

@@ -1,0 +1,85 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.up-next-focus",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881152563
+ },
+ "text": {
+  "title_key": "blank.timer.up-next-focus.title",
+  "intent": "Say a focus session comes after this break.",
+  "description": "Shown while the clock is set to a break, so focus follows."
+ },
+ "home": {
+  "capsule": "blank.timer.today",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "placement.order": 7
+ },
+ "ports": [
+  {
+   "name": "length",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "length",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.focus-length"
+   }
+  },
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/next_focus"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.timer.up-next-focus.body"
+  }
+ }
+}

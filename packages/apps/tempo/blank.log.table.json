@@ -1,0 +1,164 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log.table",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884790773
+ },
+ "text": {
+  "title_key": "blank.log.table.title",
+  "intent": "List every session that has been run.",
+  "description": "The session log: when each session started, its kind, its task, how long it ran and whether it ran to the end."
+ },
+ "home": {
+  "capsule": "blank.log",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 3,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.gap_before": 12,
+  "content.table.columns": [
+   "started",
+   "kind",
+   "task",
+   "length",
+   "outcome"
+  ],
+  "content.table.page_size": 12,
+  "content.table.sort": [
+   {
+    "column": "id",
+    "desc": true
+   }
+  ],
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 24,
+     "padding": [
+      22,
+      28,
+      18,
+      28
+     ]
+    }
+   },
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.sessions"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "id": "blank.log.table.label.id",
+    "started": "blank.log.table.label.started",
+    "kind": "blank.log.table.label.kind",
+    "task": "blank.log.table.label.task",
+    "length": "blank.log.table.label.length",
+    "outcome": "blank.log.table.label.outcome"
+   },
+   "key": "id",
+   "tones": {
+    "focus": "accent",
+    "short_break": "gain",
+    "long_break": "gain",
+    "cut_short": "loss"
+   }
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step.debtor-at-top",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884700638
+ },
+ "text": {
+  "title_key": "blank.settle-step.debtor-at-top.title",
+  "intent": "The housemate who owes most.",
+  "description": "The first entry of the sorted list."
+ },
+ "home": {
+  "capsule": "blank.settle-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "at",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "who": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "bal": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "who",
+      "bal"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ }
+}

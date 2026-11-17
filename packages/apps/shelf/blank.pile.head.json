@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885979205
+ },
+ "text": {
+  "title_key": "blank.pile.head.title",
+  "intent": "The heading of the To read page.",
+  "description": "The page's heading, To read, with a line under it saying what the page is for."
+ },
+ "home": {
+  "capsule": "blank.pile",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 0,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 38,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 17,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.pile.head.body"
+  }
+ }
+}
