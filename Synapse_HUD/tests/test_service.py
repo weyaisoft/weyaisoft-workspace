@@ -121,6 +121,14 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(reply["node"]["fields"]["title"], "Control")  # so a call through a service keeps it.
         self.assertEqual(reply["holds"][0]["id"], "button.ping")
 
+    def test_nan_or_infinity_in_a_body_is_malformed_json(self):
+        """Not JSON, and NaN passes a schema's minimum and maximum: settings_get waiting with a NaN timeout_s spun for
+        ever (review A of PR 263)."""
+        for constant in (float("nan"), float("inf")):
+            status, body = self.tool("settings_get", {"keys": ["voice_on"], "after_version": 4611686018427387904,
+                                                      "timeout_s": constant}, self.alpha)
+            self.assertEqual((status, body["error"].split(":")[0]), (400, "malformed_json"))
+
     def test_forged_or_missing_token_and_a_web_page_are_refused(self):
         for path, method in (("/utcp", "GET"), ("/tools/describe", "POST")):
             body = {"node": "dock.control"} if method == "POST" else None
