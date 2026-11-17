@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills.split.priya",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885727405
+ },
+ "text": {
+  "title_key": "blank.bills.split.priya.title",
+  "intent": "Say whether Priya shares the bill.",
+  "description": "On when Priya pays a share of this bill."
+ },
+ "home": {
+  "capsule": "blank.bills.split",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.priya-shares"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "switch"
+  }
+ }
+}

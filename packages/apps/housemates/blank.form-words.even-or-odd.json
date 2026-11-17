@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.form-words.even-or-odd",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898485931
+ },
+ "text": {
+  "title_key": "blank.form-words.even-or-odd.title",
+  "intent": "The split line for two or more.",
+  "description": "The leftover line when the even shares miss a penny, else the even split line."
+ },
+ "home": {
+  "capsule": "blank.form-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

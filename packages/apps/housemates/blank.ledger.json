@@ -1,0 +1,135 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.ledger",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884123610
+ },
+ "text": {
+  "title_key": "blank.ledger.title",
+  "intent": "Work out what each housemate is owed or owes.",
+  "description": "Folds every bill and then every payment into one balance per housemate: above zero they are owed, below zero they owe. Other programs use it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.ledger.nothing-yet",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.ledger.after-bills",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.ledger.after-bills",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.ledger.after-payments",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.ledger.after-payments",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.ledger",
+    "port": "balances"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.ledger.after-bills",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.ledger",
+    "port": "bills_only"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "balances",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "bills_only",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  }
+ ]
+}

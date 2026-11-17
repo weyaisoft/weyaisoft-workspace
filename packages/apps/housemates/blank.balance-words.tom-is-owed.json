@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.balance-words.tom-is-owed",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884319668
+ },
+ "text": {
+  "title_key": "blank.balance-words.tom-is-owed.title",
+  "intent": "Whether Tom is owed money.",
+  "description": "True when a is gt b: whether Tom is owed money."
+ },
+ "home": {
+  "capsule": "blank.balance-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "gt"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

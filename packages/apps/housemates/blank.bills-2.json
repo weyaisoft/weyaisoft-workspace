@@ -1,0 +1,426 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills-2",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794883976230
+ },
+ "text": {
+  "title_key": "blank.bills-2.title",
+  "intent": "Every bill the house has shared.",
+  "description": "Each bill: when, what for, its category, who paid, the amount, how many share it, the share each pays, and what it moves on each housemate's balance (d_priya and so on: what they paid less their share)."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "category": {
+       "kind": "choice",
+       "values": [
+        "rent",
+        "utilities",
+        "groceries",
+        "household",
+        "eating_out"
+       ]
+      },
+      "paid_by": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "split": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "share": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "what",
+      "category",
+      "paid_by",
+      "amount",
+      "split",
+      "share",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   },
+   "value": [
+    {
+     "id": 1,
+     "date": "2026-10-01",
+     "what": "October rent",
+     "category": "rent",
+     "paid_by": "priya",
+     "amount": "2400.00",
+     "split": "4",
+     "share": "600.00",
+     "d_priya": "1800.00",
+     "d_tom": "-600.00",
+     "d_sam": "-600.00",
+     "d_jess": "-600.00"
+    },
+    {
+     "id": 2,
+     "date": "2026-10-06",
+     "what": "Big shop at the market",
+     "category": "groceries",
+     "paid_by": "tom",
+     "amount": "86.40",
+     "split": "4",
+     "share": "21.60",
+     "d_priya": "-21.60",
+     "d_tom": "64.80",
+     "d_sam": "-21.60",
+     "d_jess": "-21.60"
+    },
+    {
+     "id": 3,
+     "date": "2026-10-11",
+     "what": "Electricity and gas, September",
+     "category": "utilities",
+     "paid_by": "sam",
+     "amount": "142.80",
+     "split": "4",
+     "share": "35.70",
+     "d_priya": "-35.70",
+     "d_tom": "-35.70",
+     "d_sam": "107.10",
+     "d_jess": "-35.70"
+    },
+    {
+     "id": 4,
+     "date": "2026-10-14",
+     "what": "Thai takeaway",
+     "category": "eating_out",
+     "paid_by": "jess",
+     "amount": "54.00",
+     "split": "3",
+     "share": "18.00",
+     "d_priya": "-18.00",
+     "d_tom": "0.00",
+     "d_sam": "-18.00",
+     "d_jess": "36.00"
+    },
+    {
+     "id": 5,
+     "date": "2026-10-19",
+     "what": "Weekly shop",
+     "category": "groceries",
+     "paid_by": "priya",
+     "amount": "92.15",
+     "split": "4",
+     "share": "23.04",
+     "d_priya": "69.12",
+     "d_tom": "-23.04",
+     "d_sam": "-23.04",
+     "d_jess": "-23.04"
+    },
+    {
+     "id": 6,
+     "date": "2026-10-24",
+     "what": "Washing-up liquid and bin bags",
+     "category": "household",
+     "paid_by": "tom",
+     "amount": "18.60",
+     "split": "4",
+     "share": "4.65",
+     "d_priya": "-4.65",
+     "d_tom": "13.95",
+     "d_sam": "-4.65",
+     "d_jess": "-4.65"
+    },
+    {
+     "id": 7,
+     "date": "2026-10-28",
+     "what": "Broadband",
+     "category": "utilities",
+     "paid_by": "jess",
+     "amount": "32.00",
+     "split": "4",
+     "share": "8.00",
+     "d_priya": "-8.00",
+     "d_tom": "-8.00",
+     "d_sam": "-8.00",
+     "d_jess": "24.00"
+    },
+    {
+     "id": 8,
+     "date": "2026-11-01",
+     "what": "November rent",
+     "category": "rent",
+     "paid_by": "priya",
+     "amount": "2400.00",
+     "split": "4",
+     "share": "600.00",
+     "d_priya": "1800.00",
+     "d_tom": "-600.00",
+     "d_sam": "-600.00",
+     "d_jess": "-600.00"
+    },
+    {
+     "id": 9,
+     "date": "2026-11-03",
+     "what": "Weekly shop",
+     "category": "groceries",
+     "paid_by": "sam",
+     "amount": "78.90",
+     "split": "4",
+     "share": "19.72",
+     "d_priya": "-19.72",
+     "d_tom": "-19.72",
+     "d_sam": "59.16",
+     "d_jess": "-19.72"
+    },
+    {
+     "id": 10,
+     "date": "2026-11-07",
+     "what": "Water",
+     "category": "utilities",
+     "paid_by": "tom",
+     "amount": "48.20",
+     "split": "4",
+     "share": "12.05",
+     "d_priya": "-12.05",
+     "d_tom": "36.15",
+     "d_sam": "-12.05",
+     "d_jess": "-12.05"
+    },
+    {
+     "id": 11,
+     "date": "2026-11-09",
+     "what": "Pizza night",
+     "category": "eating_out",
+     "paid_by": "sam",
+     "amount": "46.50",
+     "split": "4",
+     "share": "11.62",
+     "d_priya": "-11.62",
+     "d_tom": "-11.62",
+     "d_sam": "34.86",
+     "d_jess": "-11.62"
+    },
+    {
+     "id": 12,
+     "date": "2026-11-11",
+     "what": "Weekly shop",
+     "category": "groceries",
+     "paid_by": "jess",
+     "amount": "101.35",
+     "split": "4",
+     "share": "25.34",
+     "d_priya": "-25.34",
+     "d_tom": "-25.34",
+     "d_sam": "-25.34",
+     "d_jess": "76.02"
+    },
+    {
+     "id": 13,
+     "date": "2026-11-13",
+     "what": "Toilet roll and cleaning spray",
+     "category": "household",
+     "paid_by": "priya",
+     "amount": "23.80",
+     "split": "4",
+     "share": "5.95",
+     "d_priya": "17.85",
+     "d_tom": "-5.95",
+     "d_sam": "-5.95",
+     "d_jess": "-5.95"
+    },
+    {
+     "id": 14,
+     "date": "2026-11-15",
+     "what": "Electricity and gas, October",
+     "category": "utilities",
+     "paid_by": "sam",
+     "amount": "156.30",
+     "split": "4",
+     "share": "39.08",
+     "d_priya": "-39.08",
+     "d_tom": "-39.08",
+     "d_sam": "117.24",
+     "d_jess": "-39.08"
+    },
+    {
+     "id": 15,
+     "date": "2026-11-16",
+     "what": "Curry night",
+     "category": "eating_out",
+     "paid_by": "tom",
+     "amount": "63.00",
+     "split": "3",
+     "share": "21.00",
+     "d_priya": "0.00",
+     "d_tom": "42.00",
+     "d_sam": "-21.00",
+     "d_jess": "-21.00"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "category": {
+       "kind": "choice",
+       "values": [
+        "rent",
+        "utilities",
+        "groceries",
+        "household",
+        "eating_out"
+       ]
+      },
+      "paid_by": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "split": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "share": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "what",
+      "category",
+      "paid_by",
+      "amount",
+      "split",
+      "share",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ]
+}

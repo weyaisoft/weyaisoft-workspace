@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.choose-payer",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886429206
+ },
+ "text": {
+  "title_key": "blank.choose-payer.title",
+  "intent": "Keep the form's payer choice.",
+  "description": "When a payer is chosen in the Add a bill form, keeps it for the bill being added."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.choose-payer.on-blank-bills-payer",
+   "exit": "next",
+   "to": "blank.choose-payer.set-bill-payer"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.choose-payer.on-blank-bills-payer",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.choose-payer.set-bill-payer",
+    "port": "value"
+   }
+  }
+ ]
+}

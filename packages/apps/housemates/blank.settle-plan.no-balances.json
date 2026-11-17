@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-plan.no-balances",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884839357
+ },
+ "text": {
+  "title_key": "blank.settle-plan.no-balances.title",
+  "intent": "An empty list to put the balances in.",
+  "description": "The constant [] this program uses: an empty list to put the balances in."
+ },
+ "home": {
+  "capsule": "blank.settle-plan",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "who": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "bal": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "who",
+      "bal"
+     ]
+    },
+    "max_items": 8
+   },
+   "value": []
+  }
+ }
+}

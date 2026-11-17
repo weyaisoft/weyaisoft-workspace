@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step.payment",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884781174
+ },
+ "text": {
+  "title_key": "blank.settle-step.payment.title",
+  "intent": "This step's payment: who pays whom how much.",
+  "description": "Builds a record from its field inputs: this step's payment: who pays whom how much."
+ },
+ "home": {
+  "capsule": "blank.settle-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "from": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "to": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "id",
+     "from",
+     "to",
+     "amount",
+     "paid"
+    ]
+   }
+  }
+ }
+}

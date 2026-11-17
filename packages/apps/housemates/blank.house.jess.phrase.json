@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.jess.phrase",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884563731
+ },
+ "text": {
+  "title_key": "blank.house.jess.phrase.title",
+  "intent": "Show Jess's balance in words.",
+  "description": "Whether that is to get back, to pay in, or all square, worked out by Balance words from the Ledger."
+ },
+ "home": {
+  "capsule": "blank.house.jess",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "font_family": "inter",
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "line",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "line",
+   "source": {
+    "kind": "output",
+    "ref": "blank.balance-words/jess_line"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.house.jess.phrase.body"
+  }
+ }
+}

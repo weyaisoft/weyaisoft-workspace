@@ -1,0 +1,679 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.record-payment",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885274044
+ },
+ "text": {
+  "title_key": "blank.record-payment.title",
+  "intent": "Record a payment when its box is ticked.",
+  "description": "When a payment of the plan is ticked, finds it in the Settle plan, numbers it, dates it today and puts it in Payments with what it moves on each balance."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.record-payment.on-blank-settle-plan",
+   "exit": "next",
+   "to": "blank.record-payment.set-payments"
+  },
+  {
+   "from": "blank.record-payment.set-payments",
+   "exit": "next",
+   "to": "blank.record-payment.set-payments-made"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.record-payment.plan",
+    "port": "payments"
+   },
+   "to": {
+    "capsule": "blank.record-payment.ticked",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.on-blank-settle-plan",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.record-payment.ticked",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.no-payment",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.payment",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.ticked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.payment",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payment",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.payer",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payment",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.payee",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payment",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.amount",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.paid-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.priya-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payee",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-was-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.priya-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-was-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-got",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.paid-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-got",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.priya-was-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-got",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.priya-got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.priya-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.priya-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.tom-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payee",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-was-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.tom-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-was-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-got",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.paid-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-got",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.tom-was-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-got",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.tom-got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.tom-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.tom-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.sam-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payee",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-was-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.sam-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-was-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-got",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.paid-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-got",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.sam-was-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-got",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.sam-got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.sam-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.sam-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.jess-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payee",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-was-paid",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.jess-is",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-was-paid",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-got",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.paid-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-got",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.jess-was-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-got",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.jess-got",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.jess-paid",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.jess-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.number",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.jess-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "d_jess"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.priya-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "d_priya"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.sam-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "d_sam"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.tom-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "d_tom"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "from"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payee",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.record",
+    "port": "to"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.record",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.payments-now",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.payments-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.set-payments",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.record-payment.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.record-payment.set-payments-made",
+    "port": "value"
+   }
+  }
+ ]
+}
