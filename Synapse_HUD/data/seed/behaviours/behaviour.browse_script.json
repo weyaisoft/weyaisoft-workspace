@@ -14,7 +14,8 @@
         "$subject": "id"
       },
       "template": "template.program_button",
-      "refused": "pick a .ps1, .bat, .cmd or .py script"
+      "refused": "pick a .ps1, .bat, .cmd or .py script",
+      "refused_cmd": "a .bat or .cmd script cannot run from a folder or name holding % or !, which cmd reads as part of a variable: rename it or move it"
     }
   },
   "settings": {},

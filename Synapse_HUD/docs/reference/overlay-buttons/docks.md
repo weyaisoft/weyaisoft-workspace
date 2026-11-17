@@ -228,3 +228,22 @@ a scripts dock's menu is a programs dock's (Add an app still lists the Start men
   "Browse: pick a .ps1, .bat, .cmd or .py script"; a script slot is {name: the file's stem, script: path}
   (docks.py:959-976)
 ```
+
+Found in review A of PR 304 (placement after a removal, and Browse's words), with the overlay's lines:
+
+```
+a dock removed or closed (docks.py parts 328-345, _closed 492-494): each dock's place is worked out afresh on every
+  draw from its turn n in the docks file (dy = n * slot), so removing one moves every dock after it up one slot; a
+  closed dock stays in the file (closed: true) and keeps its turn, so the docks after it stay where they were
+HUD: a dock beside a removed dock takes its place in the stack (Tree.delete: placed beside the dock the removed one
+  sat beside, with that one's gap and direction, or at the removed dock's own place when it sat beside none), so it
+  is kept across restarts; a dock in a column beside one not placed this run (closed before the HUD started) is
+  placed as if that dock were there, one asking dock tall (Host._beside), as the closed dock keeps its slot
+a script slot runs (docks.py script_action 187-197): .bat and .cmd as [cmd.exe, /d, /c, path] through subprocess,
+  so the path is quoted only when it holds a space; seen on this PC with that line: a script under
+  "Program Files (x86)", "100%", "Hi!" or "a)b" runs, one under "A&B", "A & B", "a(b", "x^y", "semi;colon",
+  "com,ma", "eq=ual" or "%PATH%" does not
+HUD: the path is always quoted (programs.command: cmd /d /s /c ""path""), where & ( ) ^ ; , = are text: every one of
+  those ran, "%PATH%" did not (cmd expands % and ! inside quotes too); so a script path holding % or ! is refused,
+  with its own words from the record (behaviour.browse_script refused_cmd), and every other script path is taken
+```
