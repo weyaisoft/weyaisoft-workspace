@@ -7,9 +7,10 @@ the owner, through core/services.py) on threads of their own, checks each messag
 and shows a reply that does not fit with the rule it broke, never acting on it. A service's row: its All line
 (Refresh, Delete all, the last check's line), then each session newest first with Delete session, then its items with
 Delete; every delete asks once on itself. After kept_delete the after-check's line says what is still there, and the
-list is read again; a list that still has what it said it deleted is said as not done. A click names its line by its
-place, label and text as drawn, so a list that changed since cannot act on another line. Deleting a mode never
-touches kept items. Every word is the setting record's (live_words).
+list is read again; a list that still has what it said it deleted is said as not done. Each line has a key, its own
+identity (all, session:<id>, item:<id>): the page arms a Delete on that key, not on the line's place, and a click names
+its line by its place, label, text and key as drawn, so a list that changed since cannot act on another line.
+Deleting a mode never touches kept items. Every word is the setting record's (live_words).
 """
 from __future__ import annotations
 
@@ -129,7 +130,7 @@ class Kept:
         groups = sessions(items or [])
         said = (words["loading"] if state["busy"] else words["not_loaded"] if items is None else
                 fill(words["count"], items=len(items), sessions=len(groups)))
-        head = {"label": words["all"], "text": said,
+        head = {"label": words["all"], "text": said, "key": "all",
                 "acts": [{"id": "refresh", "label": words["refresh"], "icon": words["icon_refresh"]}]}
         if items:
             head["acts"].append({"id": "delete", "label": words["delete_all"], "icon": words["icon_delete"],
@@ -145,14 +146,14 @@ class Kept:
                 label = label[:LABEL_MAX - len(tail)] + tail
             text = fill(words["session_text"], items=len(its), id=sid, modes=modes, start=_when(its[0]["time"]),
                         end=_when(its[-1]["time"]))
-            out.append(({"label": label, "text": _cut(text, 300),
+            out.append(({"label": label, "text": _cut(text, 300), "key": "session:" + sid,
                          "acts": [{"id": "delete", "label": words["delete_session"], "icon": words["icon_delete"],
                                    "sure": True}]}, ("session", sid)))
             for it in its:
                 label = it.get("label") or it.get("kind") or it["id"]
                 text = fill(words["item_text"], kind=it.get("kind", "item"), mode=it["mode"], time=_when(it["time"]),
                             id=it["id"])
-                out.append(({"label": _cut(label, LABEL_MAX), "text": _cut(text, 300),
+                out.append(({"label": _cut(label, LABEL_MAX), "text": _cut(text, 300), "key": "item:" + it["id"],
                              "acts": [{"id": "delete", "label": words["delete"], "icon": words["icon_delete"],
                                        "sure": True}]}, ("item", it["id"])))
         return out
@@ -171,7 +172,7 @@ class Kept:
         lines = self.lines(name, words)
         row, label, text = message.get("row"), message.get("label"), message.get("text")
         if type(row) is not int or not 0 <= row < len(lines) or lines[row][0]["label"] != label \
-                or lines[row][0].get("text", "") != text:
+                or lines[row][0].get("text", "") != text or lines[row][0]["key"] != message.get("key"):
             raise KeptError(words["list_changed"])
         with self.lock:
             if self.state[name]["busy"]:

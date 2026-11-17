@@ -415,7 +415,7 @@ class KeptItems(unittest.TestCase):
     def click(self, line, act):
         item = self.row()["items"][line]
         return self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": line, "label": item["label"],
-                                              "text": item["text"], "act": act})
+                                              "text": item["text"], "key": item["key"], "act": act})
 
     def test_each_keeping_service_lists_its_items_by_session_and_a_delete_says_what_its_check_found(self):
         self.assertEqual([i["label"] for i in self.row()["items"]],
@@ -432,6 +432,73 @@ class KeptItems(unittest.TestCase):
         self.assertEqual(head["status"]["state"], "failed")
         self.assertIn("does not fit kept.v1", head["status"]["text"])
         self.assertEqual(len(self.row()["items"]), 1)  # No list it could not give.
+
+    def test_an_armed_delete_stays_on_the_item_owner_armed_when_a_refresh_moves_the_lines(self):
+        """Issue 295 item 9: the ask-once key was the line's place, so after a Refresh the armed Delete sat on whatever
+        item was now there and one click deleted it. The page arms the item itself (draw.js itemsRow, drawn here with
+        its helpers stubbed), and a click naming another item than the line now there is refused."""
+        import json
+        import re
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        before = self.row()
+        armed = before["items"][3]  # The second transcript (k2), at line 3.
+        self.items = [{"id": "k3", "session": "s2", "mode": "mode.note-taker", "time": "2026-11-16T10:00:00+00:00",
+                       "kind": "transcript"}] + self.items  # A Refresh finds a newer session: k2 moves down two lines.
+        self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": 0, "label": before["items"][0]["label"],
+                                       "text": before["items"][0]["text"], "key": "all", "act": "refresh"})
+        after = self.row()
+        self.assertNotEqual(after["items"][3]["key"], armed["key"])  # Another line now sits at line 3.
+        js = (Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "draw.js").read_text(encoding="utf-8")
+
+        def fn(name):  # One function of draw.js, whole, by its braces.
+            start = re.search(r"\n  function " + name + r"\(", js).start()
+            depth, i = 0, js.index("{", start)
+            while True:
+                depth += {"{": 1, "}": -1}.get(js[i], 0)
+                i += 1
+                if depth == 0:
+                    return js[start:i]
+        script = """
+function el(tag, cls, text) {
+  const e = {tag, className: cls || "", textContent: text, dataset: {}, children: [], setAttribute() {},
+             appendChild(c) { e.children.push(c); return c; }};
+  e.classList = {add: (c) => { e.className += " " + c; }};
+  return e;
+}
+const document = {createTextNode: (t) => ({text: t})};
+const icon = () => null, icSpan = () => el("span", "ic"), look = () => null, listForm = () => null;
+const style = () => ({options: {icons: {}}}), words = (n, k) => k;
+const op = (b, r, name) => { b.dataset.sop = name; b.dataset.setting = r.setting; if (r.field) b.dataset.field = r.field; };
+""" + fn("ib") + fn("itemsRow") + """
+const [first, second] = JSON.parse(process.argv[1]);
+const n = {fields: {words: {}}}, ui = {};
+const ctx = {view: {settings_ui: ui}, settingsNode: n};
+const buttons = (r) => itemsRow(ctx, n, r, el("div", "sr")).children.flatMap((c) => c.children || [])
+  .filter((b) => b.tag === "button");
+ui.sure = buttons(first).filter((b) => b.dataset.srow === "3" && b.dataset.sact === "delete")[0].dataset.sure;
+const hot = buttons(second).filter((b) => b.className.indexOf("sure") >= 0);
+console.log(JSON.stringify(hot.map((b) => b.dataset)));
+"""
+        out = subprocess.run([node, "-e", script, json.dumps([before, after])], capture_output=True, text=True,
+                             timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        hot = json.loads(out.stdout)
+        self.assertEqual([(d["slabel"], d["stext"], d.get("skey")) for d in hot],
+                         [(armed["label"], armed["text"], armed["key"])])  # Still armed on k2, wherever it now is.
+        deletes = [c for c in self.calls if c[1] == "kept_delete"]
+        moved = after["items"][3]  # A click from a page still showing the old list: line 3's words, k2's key.
+        with self.assertRaises(KeptError):
+            self.kept.apply(self.setting, {"op": "run", "field": "notes", "row": 3, "label": moved["label"],
+                                           "text": moved["text"], "key": armed["key"], "act": "delete"})
+        self.assertEqual([c for c in self.calls if c[1] == "kept_delete"], deletes)  # Nothing deleted.
+        d, reg = hot[0], Registry(self.store)
+        reg.live["kept"] = self.kept  # The armed button's click, as the window sends it through the registry.
+        reg.apply(self.setting["id"], {"op": "run", "field": "notes", "row": int(d["srow"]), "label": d["slabel"],
+                                       "text": d["stext"], "key": d["skey"], "act": "delete"})
+        self.assertEqual(self.calls[-2][1:3], ("kept_delete", {"scope": "item", "ids": ["k2"]}))
 
     def test_a_service_that_says_none_left_while_its_list_still_has_them_is_not_done(self):
         self.forget = False

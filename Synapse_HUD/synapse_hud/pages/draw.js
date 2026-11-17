@@ -916,8 +916,10 @@
       if (it.icon) { var li = icSpan(ctx, it.icon); li.classList.add("li-ic"); li.title = words(n, "locked"); line.appendChild(li); }
       line.appendChild(el("span", "val", it.text || ""));
       (it.acts || []).forEach(function (a) {
+        var key = it.key !== undefined ? String(it.key) : String(i);  // Its own identity (a kept item's id), else its place.
         var data = {sact: a.id, srow: String(i), slabel: it.label, stext: it.text || ""};
-        if (a.sure) data.sure = "items:" + r.setting + ":" + (r.field || "") + ":" + i + ":" + a.id;
+        if (it.key !== undefined) data.skey = key;
+        if (a.sure) data.sure = "items:" + r.setting + ":" + (r.field || "") + ":" + key + ":" + a.id;  // Armed on that line, wherever it moves.
         var b = ib(ctx, a.icon, a.label + " " + it.label, data);
         op(b, r, "run"); line.appendChild(b);
       });

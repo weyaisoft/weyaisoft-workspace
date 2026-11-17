@@ -432,6 +432,7 @@
     if (d.slabel !== undefined) msg.label = d.slabel;
     if (d.sact !== undefined) msg.act = d.sact;
     if (d.stext !== undefined) msg.text = d.stext;  // A live list's line names itself by its words too (kept items).
+    if (d.skey !== undefined) msg.key = d.skey;  // And by its own identity (a kept item's id).
     if (d.sread !== undefined) {  // A text or secret row: what its field holds now.
       var f = hud.querySelector('[data-fid="' + CSS.escape(d.sread) + '"]');
       msg.value = f ? f.value : "";

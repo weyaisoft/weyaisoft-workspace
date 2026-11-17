@@ -54,7 +54,8 @@ LABEL_MAX = 80  # A list row's label as the window shows it (Synapse_Overlay pro
 SECRET_MAX = 2000  # Synapse_Overlay protocol.VALUE_MAX.
 OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": {"row", "label", "field"},
        "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"},
-       "run": {"row", "label", "act", "field", "text"}}  # cog.py:55-59; a live row's run may name its field and text
+       "run": {"row", "label", "act", "field", "text", "key"}}  # cog.py:55-59; a live row's run may name its field,
+# text and key (a kept line's own identity)
 GROUP_STATUS_MAX = 40
 SETTING_PREFIX = "setting."  # A setting record's id; settings_get's key is what follows.
 VERSION_KEY = "settings_version"  # The meta table's {version, digest} for settings_get.
