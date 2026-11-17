@@ -318,6 +318,64 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual((status, reply["answer"]), (202, "ask"))
         self.assertIsNotNone(self.store.get("button.ping"))
 
+    def asks_in_turn(self, name, args, token, nodes):
+        """Issue 280: each node that asks gets its own ask, in turn; an Approve lets through only the nodes the owner was
+        asked about so far, so the call goes ahead only after the last. Returns the final reply."""
+        grant = None
+        for want in nodes:
+            status, asked = self.tool(name, {**args, **({"grant": grant} if grant else {})}, token)
+            self.assertEqual((status, asked["answer"]), (202, "ask"), (want, asked))
+            ask = self.perms.pending()[asked["ask_id"]]
+            self.assertEqual(ask["node_id"], want)  # What the trusted surface shows the owner.
+            grant = self.perms.approve(asked["ask_id"], by="owner")
+        return self.tool(name, {**args, "grant": grant}, token)
+
+    def test_a_move_grant_covers_only_the_node_owner_was_asked_about(self):
+        self.store.create(node("dock.other", "dock", None, {"title": "Other"}))
+        args = {"node": "button.ping", "parent_id": "dock.other"}
+        status, asked = self.tool("move", args, self.alpha)
+        grant = self.perms.approve(asked["ask_id"], by="owner")  # Asked about button.ping only.
+        status, reply = self.tool("move", {**args, "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["answer"], self.perms.pending().get(reply.get("ask_id"), {}).get("node_id")),
+                         (202, "ask", "dock.other"))  # dock.other asks too: its own ask.
+        self.assertEqual(self.store.get("button.ping")["parent_id"], "dock.control")
+        status, reply = self.asks_in_turn("move", args, self.alpha, ["button.ping", "dock.other"])
+        self.assertEqual((status, reply["moved"]), (200, "button.ping"))
+        self.assertEqual(self.store.get("button.ping")["parent_id"], "dock.other")
+
+    def test_a_delete_grant_covers_only_the_node_owner_was_asked_about(self):
+        self.store.create(node("dock.full", "dock", None, {"title": "Full"}))
+        self.store.create(node("button.inner", "button", "dock.full", {"label": "Inner", "does": "Inner."}))
+        status, asked = self.tool("delete", {"node": "dock.full"}, self.alpha)
+        grant = self.perms.approve(asked["ask_id"], by="owner")  # Asked about dock.full only.
+        status, reply = self.tool("delete", {"node": "dock.full", "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["answer"], self.perms.pending().get(reply.get("ask_id"), {}).get("node_id")),
+                         (202, "ask", "button.inner"))
+        self.assertIsNotNone(self.store.get("button.inner"))
+        status, reply = self.asks_in_turn("delete", {"node": "dock.full"}, self.alpha, ["dock.full", "button.inner"])
+        self.assertEqual((status, reply["deleted"]), (200, ["dock.full", "button.inner"]))
+
+    def test_an_act_grant_covers_only_the_node_owner_was_asked_about(self):
+        # The run's own check (Behaviours: the element and every node its capability touches), reached through act.
+        # the owner's token: his rules may tighten to ask on the two docks, and the tool's own check lets him press.
+        ask = [{"who": "owner", "what": "capability:show", "answer": "ask"}]
+        for dock in ("dock.a", "dock.b"):
+            self.store.create(node(dock, "dock", None, {"title": dock}, permissions=ask))
+        self.store.create(node("button.hide", "button", "dock.control",
+                               {"label": "Hide", "behaviour": "button.hide.run", "does": "Hides two docks."}))
+        self.store.create(node("button.hide.run", "behaviour", "button.hide",
+                               {"capability": "show", "inputs": {"targets": ["dock.a", "dock.b"], "mode": "hide"}}))
+        args = {"node": "button.hide", "action": "press"}
+        status, asked = self.tool("act", args, self.owner)
+        grant = self.perms.approve(asked["ask_id"], by="owner")  # Asked about dock.a only.
+        status, reply = self.tool("act", {**args, "grant": grant}, self.owner)
+        self.assertEqual((status, reply["answer"], self.perms.pending().get(reply.get("ask_id"), {}).get("node_id")),
+                         (202, "ask", "dock.b"))
+        self.assertTrue(self.hud.view.shown("dock.a") and self.hud.view.shown("dock.b"))
+        status, reply = self.asks_in_turn("act", args, self.owner, ["dock.a", "dock.b"])
+        self.assertEqual((status, reply["run"]["state"]), (200, "done"), reply)
+        self.assertFalse(self.hud.view.shown("dock.a") or self.hud.view.shown("dock.b"))
+
     def test_the_store_is_never_read_while_the_permission_lock_is_held(self):
         # delete holds the store's lock and then takes the permissions lock, so the reverse order anywhere (an ask
         # or an Approve reading its timeout from the store) deadlocks two concurrent calls.

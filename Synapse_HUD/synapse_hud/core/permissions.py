@@ -18,6 +18,13 @@ default, on a monotonic clock so a change to the PC's time cannot stretch it) an
 call that does not match (another caller, action, node or inputs) is refused and does not spend it. Asks end
 unanswered after ask_timeout_s. Both times are settings read from BASE only, so no subtree can stretch them.
 
+A call that touches several nodes (request_all: a move's node and its new parent, a deleted subtree, what a render
+draws) gets one ask per node that answers ask, in turn, never one ask standing for them all (issue 280): each ask
+names its own node on the trusted surface and covers that node's asking actions plus what the grant it was opened
+with already covered. A grant lets the call through only when what it covers is exactly what asks now; when it covers
+part of it, it is spent into the next node's ask, so the owner's last Approve covers every node he was asked about and
+none he was not.
+
 Approval modes, per caller: ask (the default) or bypass, in which an ask answer is allowed without asking (deny still
 denies). Only the owner sets bypass; while it is on, standing_warnings() lists it, and closing the warning
 (warning_closed) puts it back to ask. Asks, grants and modes live in memory: a restart ends pending asks, lapses every
@@ -54,6 +61,8 @@ class Decision(NamedTuple):
     rule: dict | None
     via: str | None = None  # "grant" or "bypass" when an ask answer was let through
     ask_id: str | None = None  # the ask opened for the owner, when answer is ask
+    action: str | None = None  # request_all: the action and node this answer is for (an ask: the one it names)
+    node_id: str | None = None
 
 
 def inputs_sha256(inputs):
@@ -91,8 +100,10 @@ class Permissions:
     def __init__(self, store, clock=time.monotonic, token=lambda: secrets.token_urlsafe(32)):
         self.store, self.tree, self.clock, self.token = store, Tree(store), clock, token
         self.lock = threading.Lock()
-        self.asks = {}  # ask_id -> {caller, action, node_id, node_sha256, inputs_sha256, expires}
-        self.grants = {}  # SHA-256 of the token -> {caller, action, node_id, node_sha256, inputs_sha256, expires}
+        # ask_id -> {caller, action, node_id, node_sha256, inputs_sha256, covers, expires}; covers: the
+        # (action, node_id, node_sha256) its Approve lets through, the ask's own node's among them.
+        self.asks = {}
+        self.grants = {}  # SHA-256 of the token -> {caller, inputs_sha256, covers, expires}
         self.modes = {}  # caller -> "bypass" (absent: ask)
 
     # Answers.
@@ -117,23 +128,52 @@ class Permissions:
         grant (spending it) or by the caller's bypass mode; otherwise it opens an ask for the owner (Decision.ask_id).
         words: what the ask says on the trusted surface in place of its own lines ({"what", "where"}: a Disable says
         what Synapse will do), kept with the ask."""
-        decision = self.resolve(caller, action, node_id)
+        return self.request_all(caller, [action], [node_id], inputs, grant=grant, words=words)
+
+    def request_all(self, caller, actions, nodes, inputs, grant=None, words=None):
+        """request() for a call that does each of actions on each of nodes: the strictest answer stands (the first
+        such pair names it). When that is ask, every node that asks needs the owner's Approve: a grant lets the call
+        through only if it covers exactly the asking (action, node) pairs as they are now; otherwise the first node
+        it does not cover gets its own ask (the grant, if it covered part of them, spent into it)."""
+        pairs = [(a, n) for a in dict.fromkeys(actions) for n in dict.fromkeys(nodes)]
+        resolved = [(a, n, self.resolve(caller, a, n)) for a, n in pairs]
+        worst = max(STRICTNESS[d.answer] for _, _, d in resolved)
+        action, node_id, decision = next(r for r in resolved if STRICTNESS[r[2].answer] == worst)
         if decision.answer != "ask":
-            return decision
-        digest, node_digest = inputs_sha256(inputs), content_hash(self.store.get(node_id))
-        if grant is not None and self._redeem(grant, caller, action, node_id, node_digest, digest):
-            return decision._replace(answer="allow", via="grant")
-        if self.approval_mode(caller) == "bypass":
-            return decision._replace(answer="allow", via="bypass")
-        ask_id = "ask-" + secrets.token_hex(8)
+            return decision._replace(action=action, node_id=node_id)
+        asking = {}  # node id -> its asking actions, the nodes in the call's order
+        for a, n, d in resolved:
+            if d.answer == "ask":
+                asking.setdefault(n, []).append(a)
         # Read before the lock: the store is never read under it, as a delete holds the store's lock, then takes this.
-        timeout = self._setting("ask_timeout_s")
+        hashes = {n: content_hash(self.store.get(n)) for n in asking}
+        wanted = frozenset((a, n, hashes[n]) for n, acts in asking.items() for a in acts)
+        digest, timeout = inputs_sha256(inputs), self._setting("ask_timeout_s")
         with self.lock:
             self._expire()
-            self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "node_sha256": node_digest,
-                                 "inputs_sha256": digest, "expires": self.clock() + timeout,
-                                 **({"words": dict(words)} if words else {})}
-        return decision._replace(ask_id=ask_id)
+            key = _sha(grant) if isinstance(grant, str) else None
+            held = self.grants.get(key) if key else None
+            if held is not None and not (held["caller"] == caller and held["inputs_sha256"] == digest
+                                         and held["covers"] <= wanted):
+                held = None  # A mismatched call does not spend it.
+            if held is not None and held["covers"] == wanted:
+                del self.grants[key]
+                return decision._replace(answer="allow", via="grant", action=action, node_id=node_id)
+            if self.modes.get(caller) == "bypass":
+                return decision._replace(answer="allow", via="bypass", action=action, node_id=node_id)
+            carried = frozenset()
+            if held is not None:
+                del self.grants[key]  # Spent into the next node's ask: that ask's Approve covers both.
+                carried = held["covers"]
+            node_id = next(n for n, acts in asking.items() if any((a, n, hashes[n]) not in carried for a in acts))
+            action = asking[node_id][0]
+            ask_id = "ask-" + secrets.token_hex(8)
+            self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id,
+                                 "node_sha256": hashes[node_id], "inputs_sha256": digest,
+                                 "covers": carried | {(a, node_id, hashes[node_id]) for a in asking[node_id]},
+                                 "expires": self.clock() + timeout, **({"words": dict(words)} if words else {})}
+        decision = next(d for a, n, d in resolved if (a, n) == (action, node_id))
+        return decision._replace(ask_id=ask_id, action=action, node_id=node_id)
 
     def pending(self):
         """The asks waiting for the owner, for the trusted surface: {ask_id: {caller, action, node_id, ...}}."""
@@ -154,9 +194,8 @@ class Permissions:
             if ask is None:
                 raise NotFound(f"no pending ask {ask_id!r}")
             token = self.token()
-            self.grants[_sha(token)] = {"caller": ask["caller"], "action": ask["action"], "node_id": ask["node_id"],
-                                        "node_sha256": ask["node_sha256"], "inputs_sha256": ask["inputs_sha256"],
-                                        "expires": self.clock() + lapse}
+            self.grants[_sha(token)] = {"caller": ask["caller"], "inputs_sha256": ask["inputs_sha256"],
+                                        "covers": ask["covers"], "expires": self.clock() + lapse}
         return token
 
     def refuse(self, ask_id, by):
@@ -197,20 +236,6 @@ class Permissions:
             self.modes.pop(caller, None)
 
     # Inside.
-
-    def _redeem(self, token, caller, action, node_id, node_digest, digest):
-        if not isinstance(token, str):
-            return False
-        key = _sha(token)
-        with self.lock:
-            self._expire()
-            grant = self.grants.get(key)
-            bound = (tuple(grant[k] for k in ("caller", "action", "node_id", "node_sha256", "inputs_sha256"))
-                     if grant else None)
-            if bound != (caller, action, node_id, node_digest, digest):
-                return False  # A mismatched call does not spend it.
-            del self.grants[key]
-            return True
 
     def _expire(self):
         now = self.clock()

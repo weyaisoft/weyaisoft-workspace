@@ -44,7 +44,7 @@ import threading
 import time
 
 from .capabilities import CapabilityError
-from .permissions import OWNER, STRICTNESS
+from .permissions import OWNER
 from .store import NotFound, StoreError
 from .tree import Tree
 
@@ -566,13 +566,9 @@ class Behaviours:
     def _permit(self, caller, cap, element, inputs, grant):
         action = f"capability:{cap.name}"
         nodes = [element["id"], *[n for n in cap.targets(inputs, element) if n != element["id"]]]
-        strictest, worst = nodes[0], -1
-        for node_id in nodes:
-            answer = self.permissions.resolve(caller, action, node_id).answer
-            if STRICTNESS[answer] > worst:
-                strictest, worst = node_id, STRICTNESS[answer]
         words = cap.asks(inputs, element) if cap.asks is not None else None
-        return self.permissions.request(caller, action, strictest, inputs, grant=grant, words=words)
+        # Each node that asks gets its own ask, in turn: an Approve covers only the nodes the owner was asked about.
+        return self.permissions.request_all(caller, [action], nodes, inputs, grant=grant, words=words)
 
     def _events_kept(self):
         return self.tree.settings(EVENTS_NODE)["values"]["events_kept"]

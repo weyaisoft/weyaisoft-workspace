@@ -25,8 +25,10 @@ is answered for that caller and goes through the permission engine (core/permiss
 
 - The tool's permission is checked on every node the call touches, together with the write the capability itself
   makes (tool:create, tool:move, tool:delete, action:<name>), so a tool record cannot lend a weaker permission to a
-  stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens one ask for the owner and
-  answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave.
+  stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens an ask for the owner and
+  answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave. Each
+  node that asks gets its own ask, in turn, so a call touching two asking nodes answers ask again with the first
+  grant, and goes ahead with the grant from the last (issue 280).
 - A tool must be one the node's kind lists in its tools (for delete, every node in the subtree it removes).
 - Agents never answer an ask, set an approval mode or loosen a permission: no tool calls approve, refuse or
   set_approval_mode, and a write by anyone but the owner is refused when it touches the permission defaults
@@ -181,16 +183,10 @@ class Tools:
     def permit(self, call, nodes, actions, inputs=None, words=None):
         """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
         bound to, when more than the call's own inputs; words: what an ask says on the trusted surface ({what,
-        where})."""
-        pairs = [(a, n) for a in _unique(actions) for n in _unique(nodes)]
-        worst, chosen = -1, pairs[0]
-        for action, node_id in pairs:
-            rank = STRICTNESS[self.permissions.resolve(call.caller, action, node_id).answer]
-            if rank > worst:
-                worst, chosen = rank, (action, node_id)
-        action, node_id = chosen
-        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant,
-                                            words=words)
+        where}). Each node that asks gets its own ask, in turn (Permissions.request_all)."""
+        decision = self.permissions.request_all(call.caller, actions, nodes, inputs or call.inputs, grant=call.grant,
+                                                words=words)
+        action, node_id = decision.action, decision.node_id
         if decision.answer == "deny":
             raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
                                          f"({'refused at ' + decision.source if decision.source else 'no rule allows it'})")
