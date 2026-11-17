@@ -100,11 +100,10 @@ The proxy answers an expired session on a page load with the handshake: one 307 
 ```ts mount=next-app file=app/auth/[...path]/route.ts
 import { evo } from "../../../lib/auth";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 export const { GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS } = evo.routeHandlers;
 ```
+
+It exports no `runtime` or `dynamic`. A route handler already runs on Node and for each request, and with `cacheComponents` on, Next.js refuses both exports.
 
 ### The root layout
 
@@ -135,6 +134,14 @@ export default async function RootLayout({ children }: { readonly children: Reac
   );
 }
 ```
+
+**With `cacheComponents`.** `create-next-app` turns `cacheComponents` on in `next.config.ts`, and Next.js then wants each page to have a static shell it can prerender, with request data read inside `<Suspense>`. Three things change:
+
+- Add `export const instant = false;` to this layout. It reads the session for every request, so every page is rendered for its request, and the line tells Next.js that is intended. Don't move the read behind `<Suspense>` to get a static shell instead: the proxy gives each page a fresh nonce in its Content-Security-Policy, and a shell prerendered at build time has none, so the browser would block its scripts. Leave the line out without `cacheComponents`: Next.js then refuses it.
+- Add the same line to a page that calls `requireAuth()` at its top level, such as the protected page below, so its redirect stays a real 307.
+- Read a page's `searchParams` in a child component inside `<Suspense>`, as the sign-in and sign-up pages `evo-auth init --stack` writes do.
+
+`getAuth()` waits for Next.js's `connection()` before it reads, so the session is read only for a real request, never into a prerendered or prefetched page.
 
 ### A protected page
 

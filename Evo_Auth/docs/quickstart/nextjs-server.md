@@ -73,7 +73,7 @@ In the same file, add this line below the imports:
 export const instant = false;
 ```
 
-The layout reads the session for every request, so no page is prerendered, and this line tells Next.js that is intended. The app's `next.config.ts` turns on `cacheComponents`, which needs it.
+The layout reads the session for every request, so no page is prerendered, and this line tells Next.js that is intended. Step 1's `next.config.ts` turns on `cacheComponents`, which needs it; in an app without `cacheComponents`, leave it out.
 
 Then make `RootLayout` an `async` function and add this line first in its body:
 
