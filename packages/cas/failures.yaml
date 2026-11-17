@@ -897,3 +897,10 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0113
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) shows money worked out by logic (each housemate''s balance, a bill''s share, the payments that settle up), and a decimal the runtime works out is written in its shortest form, so £12.50 showed as 12.5 and £2,400.00 as 2400, in texts, tables and charts alike. Rounding to 0.01 (the round op''s quantum) didn''t help: the runtime''s round gave the value without the quantum''s places (crates/capsule-runtime/src/ops.rs round, value.rs round_to), so no logic could show pence.'
+    concerns: {code: crates/capsule-runtime/src/ops.rs}
+    status: open
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: clamp_and_round}
