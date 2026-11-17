@@ -1073,3 +1073,11 @@ failures:
     status: closed
     fix: 'PR 909: those operations keep every line whose two steps are still the script''s and whose exit its step''s op still has (the exits read from the core catalogue''s ops, as the compiler reads them), and add or move only the lines the change needs: a step added before another takes the lines into it, one added last follows each step whose next exit leads nowhere, a new trigger leads where the others do, a removed step passes its lines on; max_effects is the compiler''s count (effectBound). add_script still lines its new steps up'
     test: {file: app/convex/agent-logic.test.ts, name: 'a script holding a branch and a line order drew keeps that line through add_step, change_logic, add_trigger and remove_logic'}
+  - id: FAIL-0135
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Tab stayed on a capsule for good when the next Tab stop in it was a disabled button marked data-focus-stop: the app''s Tab handler (app/src/keys.ts, focusStop) counted a disabled control as a stop and moved focus to it, which a disabled control does not take, so focus never left. Found on PR 673: with the layout unlocked and no store, the Editing the layout bar''s Undo is disabled and Tab could not pass the bar; the Map canvas''s Open, the script text''s Save and Reset and the command line''s request links mark disabled buttons the same way.'
+    concerns: {code: app/src/keys.ts}
+    status: closed
+    fix: 'PR 673: a disabled control marked data-focus-stop is no Tab stop, so Tab passes over it to the next one'
+    test: {file: app/src/keys.test.tsx, name: 'Tab passes over a disabled focus stop instead of staying where it was'}

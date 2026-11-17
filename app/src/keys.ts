@@ -43,7 +43,9 @@ const chordKey = (chord: Chord) => [...(chord.modifiers ?? []).slice().sort(), c
 export const controls = 'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [contenteditable="true"], [tabindex]'
 const floatControl = (e: EventTarget | null) => e instanceof HTMLElement && !e.hasAttribute('data-capsule-id') &&
   !!e.closest('[data-floating="true"]') && e.matches(controls) && !e.matches(':disabled') && e.tabIndex >= 0
-export const focusStop = (e: EventTarget | null) => e instanceof HTMLElement && (e.hasAttribute('data-focus-stop') || floatControl(e))
+// A disabled control takes no focus, so it is no stop: Tab moving to one would leave focus where it was, every time.
+export const focusStop = (e: EventTarget | null) => e instanceof HTMLElement &&
+  ((e.hasAttribute('data-focus-stop') && !e.matches(':disabled')) || floatControl(e))
 
 // Bindings are checked against keymap.schema.json itself, read as data. Only the keywords its definitions use are
 // understood; any other keyword throws, so a schema change is refused rather than half-checked. store.ts checks stored
