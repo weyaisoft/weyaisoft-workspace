@@ -56,6 +56,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | theme | - | - | - | describe, find, act, create, move, delete | - |
 | toggle | value | changed | toggle | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | tool | - | - | - | describe, find | - |
+| video_hide | - | - | - | describe, find | - |
 | voice | - | - | - | describe, find | - |
 | voice_model | - | - | - | describe, find | - |
 | voice_pack | - | - | - | describe, find | - |

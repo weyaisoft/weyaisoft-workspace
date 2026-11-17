@@ -1,0 +1,98 @@
+{
+  "id": "kind.video_hide",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "video_hide",
+  "description": "Hiding for full-screen video (REQ-0024, Synapse_Overlay autohide.py): how often the window in front and Windows' media sessions are looked at, how long a video gone a moment still counts as the same video, the window classes that are never video (the desktop and the taskbars), and the host log's words for it. The video_hide setting turns it on or off.",
+  "order": 66,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick_s",
+        "grace_s",
+        "desktop_classes",
+        "reason_max",
+        "words"
+      ],
+      "properties": {
+        "tick_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60,
+          "description": "How often, in seconds, the window in front and the media sessions are looked at (Synapse_Overlay's hub tick: 1)."
+        },
+        "grace_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600,
+          "description": "A video gone for less than this many seconds is the same video, so the docks stay hidden and a notification since it still counts (Synapse_Overlay GAP_S: 10)."
+        },
+        "desktop_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^[^\u0000-\u001f]*$"
+          },
+          "description": "Window classes in front that are never video, however big (Synapse_Overlay DESKTOP). 256 is the longest class name Windows registers."
+        },
+        "reason_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "description": "How much of a failed check's reason the host log keeps, in characters (Synapse_Overlay: 300)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "failed",
+            "state"
+          ],
+          "properties": {
+            "failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\u0000-\u001f]*$"
+            }
+          },
+          "description": "The host log's lines: failed (once per distinct failure; {reason}), state (when what is hidden changes; {monitors}, {bell_back})."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}
