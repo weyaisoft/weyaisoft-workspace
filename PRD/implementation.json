@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 89,
+  "revision": 90,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -922,7 +922,7 @@
     },
     {
       "id": "TST-0004",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "The 2D map: arranging an app, wiring a script, and a plan the agent reads",
       "description": "The owner, on the running CAS, arranges an app's capsules on the canvas, wires inside a script, and builds a plan of linked ideas that the agent reads back and adds to, covering the approved mockup's three screens.",
@@ -949,13 +949,17 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "Issue 901: the demo world now holds Map and History pages in Fernhouse's left bar; steps 1 to 3 say how to reach them there, and step 3's group is made inside a page, since one made beside the pages is drawn on every page."
         }
       ],
       "evidence": [],
       "steps": [
-        "Start CAS with the demo world and open the Map page. Choose Canvas: the store's apps show as boxes. Open Fernhouse: its capsules show as boxes with their ports, value wires thin, and the breadcrumb reads Map, then Fernhouse.",
-        "Drag one box to a new place and reload the page: it is still where you dropped it. History lists the move as yours. Press Undo in the canvas toolbar: the box goes back.",
-        "Double-click empty space in Fernhouse's canvas, choose Group and give it a name: a new box appears where you clicked. Select it: its Open, Move, Delete bar and side card show, with no move or corner handles. Move it into another capsule, then delete it: each shows on the canvas and in History.",
+        "Start CAS with the demo world (scripts/cas.py --world demo) and open Map from Fernhouse's left bar. Choose Canvas: the store's apps show as boxes. Open Fernhouse: its capsules show as boxes with their ports, value wires thin, and the breadcrumb reads Map, then Fernhouse.",
+        "Drag one box to a new place and reload the page: it is still where you dropped it. Press Undo in the canvas toolbar: the box goes back. Press History in the canvas toolbar (or open History from Fernhouse's left bar): it lists the move and the undo as yours.",
+        "Back on the canvas, open one of Fernhouse's pages, such as Today, and double-click empty space in it (a group made beside the pages would show on every page), choose Group and give it a name: a new box appears where you clicked. Select it: its Open, Move, Delete bar and side card show, with no move or corner handles. Move it into another capsule, then delete it: each shows on the canvas and in History.",
         "Open a script in Fernhouse. Drag from a rule's out port to a step's in port of the same value type: a thin wire joins them. Drag from a step's exit to another step: a thick running-order line joins them. Try a wire between ports of different value types: it is refused with the reason, and nothing changes.",
         "Make a group for a plan and open it. Make three text capsules in it as ideas. Drag from one idea's edge to another and choose depends on, then link a third with part of: labelled curves join them. Select a link: its side card shows From, To and Relation. Change its Relation: the label changes.",
         "Ask the agent in Claude Code to read the plan: it names each idea, where its box is, and each link's From, To and Relation as the canvas shows them. Ask it to add an idea linked to one of them: the new box and its labelled curve appear on the canvas, and History lists the change as the agent's.",
