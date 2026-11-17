@@ -49,6 +49,12 @@ Features behind more than one button:
 | Scene capture | [scene-capture.md](scene-capture.md) | scene_capture and scene_snapshot (agent tools), and what the scene and describe never return |
 | The voice | [voice.md](voice.md) | Kokoro, the pinned model files, the speech rules, the one speech queue, speakers, Stop, word timing, the Voice page |
 
+Agent tools with no button of their own:
+
+| Tool | File | What it does |
+|---|---|---|
+| settings_get | [settings-get.md](settings-get.md) | the owner's settings with a version, never a secret; waits for a newer version |
+
 ## How a click travels in the overlay (shared by every file)
 
 1. The part's page (`synapse_overlay/host/panel.html`) posts `{ta: "click", control_id, values}` to the host process.

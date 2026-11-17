@@ -1,0 +1,61 @@
+diff --git a/Synapse_HUD/synapse_hud/host/host.py b/Synapse_HUD/synapse_hud/host/host.py
+index 1f11d815..e7be5ab4 100644
+--- a/Synapse_HUD/synapse_hud/host/host.py
++++ b/Synapse_HUD/synapse_hud/host/host.py
+@@ -296,7 +296,7 @@ class Window:
+         self.lock = threading.RLock()
+         self.visible = self.shown_before = self.closed = self.dragging = False
+         self.want = False
+-        self.sent = None  # The model JSON last handed to the page.
++        self.sent = None  # The model last handed to the page, as its parts in order (the same model iff the same).
+         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
+         self.paged = None  # What the page holds: (seq, parts()) as last sent; None until it has a model.
+         self.cause = None  # (cause, seq): the first model handed after the host's last cause (a press), until drawn.
+@@ -352,8 +352,8 @@ class Window:
+                 if self.closed or not self.ready.wait(60):
+                     continue
+                 if job[0] == "draw":
+-                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({self.payload(job[1], job[2])}, "
+-                                   f"{job[2]})")
++                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw("
++                                   f"{self.payload(job[1], job[2], job[3])}, {job[2]})")
+                 elif job[0] == "js":
+                     self.pw.run_js(job[1])
+             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
+@@ -361,12 +361,12 @@ class Window:
+                     self.paged = None  # Not known to have reached the page: the next model goes whole.
+                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
+ 
+-    def payload(self, model, seq):
++    def payload(self, model, seq, now=None):
+         """What the page is sent for model, as Synapse_Overlay sends a part only what changed (a key's state, the part
+         it opens): the model whole while the page holds none, else only the parts that differ from what it holds
+         (parts()) and the parts gone, with the seq of the model they change. The page draws it and changes only the
+-        elements that differ (draw.js morph)."""
+-        now = parts(model)
++        elements that differ (draw.js morph). now: the model's parts, made as it was handed (draw)."""
++        now = parts(model) if now is None else now
+         with self.lock:
+             paged, self.paged = self.paged, (seq, now)
+         if paged is None or self.tip or self.menu:  # The tooltip and menu windows hold one each: sent whole.
+@@ -391,7 +391,10 @@ class Window:
+                       f"{len(self.draws) - models} redraws of its own); last change: {self.changed or 'none'}")
+ 
+     def draw(self, model):
+-        text = json.dumps(model, ensure_ascii=False, separators=(",", ":"))
++        """Hand the page model, unless it is the one last handed. Its parts (the JSON the page is sent) are made here,
++        on the thread that built the model, so the window's thread only picks the parts that changed (payload)."""
++        now = parts(model)
++        text = tuple(now.items())
+         with self.lock:
+             if text == self.sent:
+                 return False
+@@ -406,7 +409,7 @@ class Window:
+             cause = getattr(self.host, "cause", None)
+             if cause is not None and cause != self.cause_done and (self.cause is None or self.cause[0] != cause):
+                 self.cause = (cause, seq)  # The first model that cause brought (press_drawn logs it).
+-        self.jobs.put(("draw", model, seq))
++        self.jobs.put(("draw", model, seq, now))
+         return True
+ 
+     def press_drawn(self, drawn, now):

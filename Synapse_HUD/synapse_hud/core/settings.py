@@ -10,6 +10,7 @@ What a value's row is (toggle, slider, choice, value, object, list, secret) is r
 overlay's kind_of reads its registry (settings.py:1380-1402).
 
 Only the owner's real clicks call apply() (the window host checks them, synapse_hud/host/host.py); no tool does.
+Agents read the values with settings_get (Values): never a secret, with a version kept in the database.
 Secrets are sealed with Windows DPAPI for this user (Synapse_Overlay settings.py:1286-1351) and only said to be set or
 not set. A list's row may have secret fields (its record's field words say secret): never in the row, sealed under
 <setting id>/<row label>/<field> as Synapse_Overlay's linked hosts' tokens (settings.py:2518-2694). Code may give a
@@ -28,10 +29,13 @@ record the owner or the HUD owns (decision service-secrets).
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 from . import hotkeys
@@ -47,6 +51,8 @@ OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": 
        "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"},
        "run": {"row", "label", "act"}}  # cog.py:55-59
 GROUP_STATUS_MAX = 40
+SETTING_PREFIX = "setting."  # A setting record's id; settings_get's key is what follows.
+VERSION_KEY = "settings_version"  # The meta table's {version, digest} for settings_get.
 
 
 class SettingsError(ValueError):
@@ -812,6 +818,91 @@ class Registry:
             except RecordInvalid as e:
                 raise SettingsError(f"{title}: {_reason(e.errors, dotted)}") from None
         raise SettingsError(f"{title}: it kept changing; nothing changed")
+
+
+class Values:
+    """What settings_get reads (REQ-0030, Synapse_Overlay settings.py Values.get, docs/reference/overlay-buttons/
+    settings-get.md): each setting's value as the window shows it, keyed by its record's id after "setting.", never a
+    secret, with a version kept in the database's meta table. The version is raised when those values differ from
+    the last ones read, checked on each read and, while a call waits for a newer one, after each store commit."""
+
+    def __init__(self, store, registry=None):
+        self.store = store
+        self.registry = registry or Registry(store)
+        self.changed = threading.Condition()
+        store.listeners.append(self._wake)
+
+    def _wake(self):
+        with self.changed:
+            self.changed.notify_all()
+
+    def settings(self):
+        """{key: setting record} for every setting in the registry, in its order (groups, then their settings)."""
+        out = {}
+        for g in self.registry.groups():
+            for s in self.registry.entries(g["id"]):
+                if s["id"].startswith(SETTING_PREFIX):
+                    out.setdefault(s["id"][len(SETTING_PREFIX):], s)
+        return out
+
+    def readable(self, setting):
+        """Whether settings_get answers this setting: not a secret, and one Synapse can draw."""
+        return not setting["fields"].get("secret") and self.registry.problem(setting) is None
+
+    def nodes(self, setting):
+        """The nodes its value is read from: its target, or a records list's holder and each of its records."""
+        f = setting["fields"]
+        if "records" in f:
+            return [f["records"]["under"], *(r["id"] for r in self.registry._records(f))]
+        return [f["target"]]
+
+    def value(self, setting):
+        """Its value as the window shows it; from a list's rows, fields its words call secret or hidden and fields its
+        records' kind marks writeOnly are left out."""
+        f = setting["fields"]
+        value = _copy(self.registry.value(setting))
+        words = f.get("fields") or {}
+        drop = {n for n, w in words.items() if w.get("secret") or w.get("hidden")}
+        if "records" in f:
+            kind = self.store.kinds.by_name.get(f["records"]["kind"]) or {}
+            props = ((kind.get("fields") or {}).get("schema") or {}).get("properties") or {}
+            drop |= {n for n, p in props.items() if isinstance(p, dict) and p.get("writeOnly")}
+        if drop and isinstance(value, list):
+            value = [{k: v for k, v in r.items() if k not in drop} if isinstance(r, dict) else r for r in value]
+        return value
+
+    def read(self):
+        """(version, {key: value} for every readable setting, {key: the node ids its value was read from}), the
+        version raised when the values changed."""
+        with self.store.lock:
+            readable = {k: s for k, s in self.settings().items() if self.readable(s)}
+            values = {k: self.value(s) for k, s in readable.items()}
+            sources = {k: self.nodes(s) for k, s in readable.items()}
+            digest = hashlib.sha256(json.dumps(values, sort_keys=True, ensure_ascii=False,
+                                               separators=(",", ":")).encode("utf-8")).hexdigest()
+            try:
+                kept = json.loads(self.store.meta(VERSION_KEY) or "null")
+                version = int(kept["version"]) if kept["digest"] == digest else int(kept["version"]) + 1
+            except (TypeError, KeyError, ValueError):
+                kept, version = None, 0
+            if kept is None or kept.get("digest") != digest:
+                self.store.set_meta(VERSION_KEY, json.dumps({"version": version, "digest": digest}))
+            return version, values, sources
+
+    def get(self, keys, after_version=None, timeout_s=0):
+        """{version, values, nodes} for keys (nodes: the node ids each value was read from, for the caller's check);
+        with after_version, waits up to timeout_s for the version to pass it, then answers with what is there."""
+        deadline = time.monotonic() + (timeout_s if after_version is not None else 0)
+        while True:
+            seen = self.store.generation
+            version, values, sources = self.read()
+            left = deadline - time.monotonic()
+            if after_version is None or version > after_version or left <= 0:
+                return {"version": version, "values": {k: values[k] for k in keys if k in values},
+                        "nodes": {k: sources[k] for k in keys if k in values}}
+            with self.changed:
+                if self.store.generation == seen:  # Else a commit came while reading: look again now.
+                    self.changed.wait(min(left, 1.0))
 
 
 def _ordered(schema, f):

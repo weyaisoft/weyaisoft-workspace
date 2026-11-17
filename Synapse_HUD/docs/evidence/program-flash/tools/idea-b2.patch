@@ -1,0 +1,198 @@
+diff --git a/Synapse_HUD/synapse_hud/host/host.py b/Synapse_HUD/synapse_hud/host/host.py
+index 1f11d815..abc1d863 100644
+--- a/Synapse_HUD/synapse_hud/host/host.py
++++ b/Synapse_HUD/synapse_hud/host/host.py
+@@ -251,6 +251,53 @@ def parts(model):
+     return out
+ 
+ 
++class Batch:
++    """One sync's page scripts, handed to the UI thread every HUD window shares in one call at the end of the sync
++    (begin, flush, on the sync's thread), rather than each window's thread marshalling its own with an Invoke of its
++    own. Nothing waits for them: each window counts its scripts in flight, and its own thread waits for them before
++    its next script, so a page draws its models in order."""
++
++    def __init__(self, hand=None):
++        self.hand = hand or _hand_all
++        self.local = threading.local()
++
++    def begin(self):
++        self.local.items = []
++
++    def mine(self):
++        return getattr(self.local, "items", None) is not None
++
++    def add(self, window, script):
++        self.local.items.append((window, script))
++
++    def flush(self):
++        items, self.local.items = getattr(self.local, "items", None), None
++        if items:
++            self.hand(items)
++
++
++def _hand_all(items):
++    """On the UI thread, in one BeginInvoke: each script started as pywebview's EdgeChrome.evaluate_js starts one
++    (ExecuteScriptAsync, its end on the window's own task scheduler)."""
++    from System import Action, String
++    from System.Threading.Tasks import Task
++
++    def go():
++        for window, script in items:
++            try:
++                browser = window.form.browser
++                browser.webview.ExecuteScriptAsync(script).ContinueWith(
++                    Action[Task[String]](lambda task, w=window: w.landed_script(task)), browser.syncContextTaskScheduler)
++            except Exception as error:  # noqa: BLE001 - that window's next model goes whole
++                window.landed_script(None, error)
++
++    try:
++        items[0][0].form.BeginInvoke(Action(go))
++    except Exception as error:  # noqa: BLE001 - not handed over: every window's next model goes whole
++        for window, _script in items:
++            window.landed_script(None, error)
++
++
+ class Turn:
+     """A window's page messages handled in the order the page sent them (pywebview runs each on a thread of its own,
+     so a later one can overtake): order is the number the host gave the message on the window's UI thread as it came
+@@ -326,6 +373,9 @@ class Window:
+         self.press = None  # The real press bound to the page's last mouse-down (bind_press), until a click uses it.
+         self.mark = None  # The input tick a press must come after to be bound to the next mouse-down.
+         self.jobs = queue.Queue()
++        self.queued = 0  # Jobs put for the worker and not yet done by it (put).
++        self.flying = 0  # Scripts handed to the page in a sync's one hand-off (Batch) that have not yet run.
++        self.landed = threading.Condition(self.lock)
+         threading.Thread(target=self._work, daemon=True, name=f"window-{node_id}").start()
+ 
+     # The page, through a worker: pywebview's run_js waits for the page, so never on the window or bridge threads.
+@@ -347,10 +397,12 @@ class Window:
+                     self.jobs.put(nxt)
+                     break
+                 draws.append(nxt)
+-            job = draws[-1] if draws else job
++            job, taken = (draws[-1], len(draws)) if draws else (job, 1)
+             try:
+                 if self.closed or not self.ready.wait(60):
+                     continue
++                with self.landed:  # A sync's hand-off for this page goes first: the page draws models in order.
++                    self.landed.wait_for(lambda: self.flying == 0, 5)
+                 if job[0] == "draw":
+                     self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({self.payload(job[1], job[2])}, "
+                                    f"{job[2]})")
+@@ -360,6 +412,29 @@ class Window:
+                 with self.lock:
+                     self.paged = None  # Not known to have reached the page: the next model goes whole.
+                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
++            finally:
++                with self.lock:
++                    self.queued -= taken
++
++    def put(self, job):
++        with self.lock:
++            self.queued += 1
++            self.jobs.put(job)
++
++    def landed_script(self, task, error=None):
++        """A script of a sync's hand-off has run (task: its .NET task), or could not be started (error)."""
++        if task is not None:
++            try:
++                task.Result  # noqa: B018 - raises if the script could not be run
++            except Exception as e:  # noqa: BLE001 - logged below
++                error = e
++        with self.landed:
++            self.flying -= 1
++            if error is not None:
++                self.paged = None  # Not known to have reached the page: the next model goes whole.
++            self.landed.notify_all()
++        if error is not None:
++            self.host.log(f"{self.node_id}: script not run: {error}")
+ 
+     def payload(self, model, seq):
+         """What the page is sent for model, as Synapse_Overlay sends a part only what changed (a key's state, the part
+@@ -406,7 +481,12 @@ class Window:
+             cause = getattr(self.host, "cause", None)
+             if cause is not None and cause != self.cause_done and (self.cause is None or self.cause[0] != cause):
+                 self.cause = (cause, seq)  # The first model that cause brought (press_drawn logs it).
+-        self.jobs.put(("draw", model, seq))
++            batch = getattr(self.host, "batch", None)
++            if batch is not None and batch.mine() and self.form is not None and self.ready.is_set() and not self.queued:
++                self.flying += 1  # Handed with every other dock's at the end of the sync (Batch).
++                batch.add(self, f"window.synapseHud && window.synapseHud.draw({self.payload(model, seq)}, {seq})")
++                return True
++        self.put(("draw", model, seq))
+         return True
+ 
+     def press_drawn(self, drawn, now):
+@@ -543,7 +623,7 @@ class Window:
+             self.host.log(f"{self.node_id}: field focused with the foreground")
+             return
+         self.host.log(f"{self.node_id}: page focus without the foreground (0x{front:x}); blurred")
+-        self.jobs.put(("js", "document.activeElement && document.activeElement.blur()"))
++        self.put(("js", "document.activeElement && document.activeElement.blur()"))
+ 
+     def page_blur(self):
+         """A field lost focus. While the window activates WebView2 blurs the field and focuses it again at once, so the
+@@ -585,6 +665,7 @@ class Host:
+         self.swept = 0.0
+         self.notices = {}  # service list id -> its refusal line, until the owner's next click in it
+         self.clock = clock
++        self.batch = Batch()  # A sync's page scripts, handed to the UI thread in one call (Window.draw).
+         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
+         self.clicks_on = None
+         self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
+@@ -1443,6 +1524,21 @@ class Host:
+                 pass
+             self.notices.pop(list_id, None)  # Its panel shut (or the list went): it starts with no refusal line.
+         now = self.current_view()  # Once for every dock; each takes its own nodes' parts (model_for).
++        self.batch.begin()
++        try:
++            self._sync_windows(windows, wanted, only, now)
++        finally:
++            self.batch.flush()
++        for dock_id in raises:
++            window = self.windows.get(dock_id)
++            if window is not None and window.visible:
++                self.raise_(window)  # An agent's raise (a show or open of the dock).
++        if closing is not None:
++            with self.lock:
++                if self.cause is closing:
++                    self.cause = None
++
++    def _sync_windows(self, windows, wanted, only, now):
+         for dock_id, window in windows:
+             was, window.want = window.want, dock_id in wanted
+             window.set_click_through(self.wants_click_through(window))
+@@ -1462,7 +1558,7 @@ class Host:
+                     ms = self.leave_ms()
+                     if ms > 0:  # Its closing motion first, then put away (Synapse_Overlay host.py _leave).
+                         window.leaving = time.monotonic() + ms / 1000
+-                        window.jobs.put(("js", f"window.synapseHud && window.synapseHud.leave({ms})"))
++                        window.put(("js", f"window.synapseHud && window.synapseHud.leave({ms})"))
+                         threading.Timer(ms / 1000 + 0.02, self.dirty.set).start()
+                         continue
+                 if window.leaving is not None and time.monotonic() < window.leaving:
+@@ -1472,14 +1568,6 @@ class Host:
+                 self.hide_menu(window)
+                 win32.put_away(window.hwnd)
+                 window.visible = False
+-        for dock_id in raises:
+-            window = self.windows.get(dock_id)
+-            if window is not None and window.visible:
+-                self.raise_(window)  # An agent's raise (a show or open of the dock).
+-        if closing is not None:
+-            with self.lock:
+-                if self.cause is closing:
+-                    self.cause = None
+ 
+     def _opened_dock(self, dock_id):
+         try:
+@@ -1995,7 +2083,7 @@ class Host:
+                 if on is None or message.get("node") != on[1] or len(said) != 1:
+                     return
+                 said["node"] = on[1]
+-                on[0].jobs.put(("js", "window.synapseHud && window.synapseHud.menuState("
++                on[0].put(("js", "window.synapseHud && window.synapseHud.menuState("
+                                 f"{json.dumps(said, ensure_ascii=True)})"))
+         except Exception:  # noqa: BLE001 - logged; the page carries on.
+             self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 449,
+  "revision": 450,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -55042,11 +55042,11 @@
     },
     {
       "id": "IMP-0132",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 21 step 4: the quickstart pages for the TanStack server and Convex stacks (and Next.js once its step 1 has merged), the VM registry harness, and three timed runs per stack",
       "description": "Review 21 build step 4 as the rulings give it (Q8, Q16 and A), for REQ-0238 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0166. Built so: (1) docs/quickstart/tanstack-server.md and docs/quickstart/tanstack-convex.md with the prerequisites and the nine and ten steps of REQ-0238, and docs/quickstart/nextjs-server.md once review 19 step 1 has merged; the site's sidebar lists them. (2) The harness in a clean VM: the VM registry of IMP-0130 holding the packed tarballs, a pseudo-terminal per run and a log of every prompt. (3) Three timed runs per stack, each by a sub-agent given only the page's text, recording the commands' wall time to the signed-in page's screenshot, the step count and every guess, against the target of REQ-0238. If a run misses the target, the page or init changes and the runs are repeated; a miss that the page cannot fix is reported with the record. What holds the author's confidence down, for the builder: the frameworks' create commands change their generated files between versions, and the timing threshold is the author's estimate. Depends on: IMP-0128 (the site) and IMP-0131 (init --stack). Paths it may change: docs/quickstart/**, site/.vitepress/config.mts (the sidebar), and the harness's scripts under scripts/ (the builder names them). Done when: pnpm check:snippets, pnpm check:docs and pnpm check:links pass on the pages; the timed runs' records meet the target for each stack built, run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the site builds with the pages. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0255.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55176,9 +55176,24 @@
         {
           "revision": 2,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: the three pages' timed runs meet the target and the docs checks and site build pass on a3bd7059."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/quickstart/tanstack-server.md",
+          "check": "Merged as pull request 244 (f0234be2, the pages and harness), then the fixes the runs called for: 260 (2ec1edef, prepare.sh checks tmux), 261 (9061d1aa, the .gitignore line), 262 (ccfac4fd, Convex's prompts named), 264 (edf08c04, quoting through qs), 266 (b1ce09e3, the shared Python), 278 (cf2081d5, the Create account button named) and 281 (a3bd7059, a well-known phrase is refused); the Next.js page also needed issue 265's fix, pull request 270. On main at a3bd7059, after pnpm build: pnpm check:docs, pnpm check:snippets and pnpm check:links pass, and pnpm --filter site build completes with quickstart/tanstack-server, tanstack-convex and nextjs-server in the sidebar and the output.",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/quickstart-harness/summarize.mjs",
+          "check": "Timed runs on 17 November 2026, each a fresh Sonnet 5.5 agent given only the page's text, in a fork of t3-9a590638-1 on the Ubuntu server through fleet-vm, with the five packed tarballs in the VM's Verdaccio and the repository deleted from the VM. Counted runs and command seconds: TanStack with Convex runs 1, 2, 3: 91, 88, 84.2 (median 88), 10 steps each; TanStack with the server runs 4, 5, 6: 36.7, 28.1, 26.1 (median 28.1), 9 steps each; Next.js with the server runs 2, 3, 5: 26, 23.2, 28.5 (median 26), 9 steps each. Every counted run: no guess, no server left unready, a screenshot of the signed-in page (the lead looked at each stack's), and Verdaccio's log has no line naming the public registry and an @evo-auth name. summarize.mjs verdict gives meets: true for each stack. Runs not counted: earlier runs before a page or harness fix, and Next.js run 4 (27.1 s), whose agent ran head -12 app/layout.tsx, a command not on the page, after which step 9 gained the breach sentence (281). Edge cases: issue 245 (three of five settled by the runs) and issue 282 (the page notes).",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0133",
@@ -55335,8 +55350,8 @@
         {
           "id": "IMP-0132",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0132 marked implemented (timed runs met for all three stacks on a3bd7059); this task's dry run can start."
         }
       ],
       "history": [
@@ -56034,11 +56049,11 @@
     },
     {
       "id": "TST-0255",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The quickstart's timed runs: three per stack by a sub-agent given only the page, in a clean VM from the VM registry, against the target",
       "description": "Review 21 A4 as the rulings replace its measure (Q16) (REQ-0238, ARC-0166). In a clean VM on the Ubuntu server with Node, pnpm and git, the VM registry holding the packed tarballs, a sub-agent given only one page's text follows it three times per stack in a pseudo-terminal that logs every prompt. Each run records the commands' wall time from the first command to the screenshot of the signed-in page, the steps taken and every guess (a command not on the page). The target, all of: a median command time of 3 minutes or less, downloads included; 9 steps for the server stack and 10 for Convex; each paste a single block; no guesses. Verdaccio's log shows no uplink request for @evo-auth/*. Written by IMP-0132 as the harness and the runs' record.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -56132,17 +56147,27 @@
         {
           "id": "IMP-0132",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0132 marked implemented: the runs below are its record; nothing in this test's measure changes."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "Passing for all three stacks: the counted runs meet the target."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/quickstart-harness/summarize.mjs",
+          "check": "Timed runs on 17 November 2026, each a fresh Sonnet 5.5 agent given only the page's text, in a fork of t3-9a590638-1 on the Ubuntu server through fleet-vm, with the five packed tarballs in the VM's Verdaccio and the repository deleted from the VM. Counted runs and command seconds: TanStack with Convex runs 1, 2, 3: 91, 88, 84.2 (median 88), 10 steps each; TanStack with the server runs 4, 5, 6: 36.7, 28.1, 26.1 (median 28.1), 9 steps each; Next.js with the server runs 2, 3, 5: 26, 23.2, 28.5 (median 26), 9 steps each. Every counted run: no guess, no server left unready, a screenshot of the signed-in page (the lead looked at each stack's), and Verdaccio's log has no line naming the public registry and an @evo-auth name. summarize.mjs verdict gives meets: true for each stack. Runs not counted: earlier runs before a page or harness fix, and Next.js run 4 (27.1 s), whose agent ran head -12 app/layout.tsx, a command not on the page, after which step 9 gained the breach sentence (281).",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0256",
