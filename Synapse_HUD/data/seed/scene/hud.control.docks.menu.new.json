@@ -1,0 +1,39 @@
+{
+  "id": "hud.control.docks.menu.new",
+  "parent_id": "hud.control.docks.menu",
+  "kind": "menu_entry",
+  "label": "New dock",
+  "description": "One line per kind of dock Make makes (Synapse_Overlay control.py NEW_DOCKS); choosing a line makes that dock.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "new",
+    "entry_type": "picker",
+    "label": "New dock",
+    "icon": "icon.add",
+    "behaviour": "hud.control.docks.make",
+    "inline": true,
+    "keeps_open": true,
+    "options": [
+      {
+        "id": "empty",
+        "label": "Empty dock",
+        "state": "Make"
+      },
+      {
+        "id": "most_used",
+        "label": "Dock of most used apps",
+        "state": "Make"
+      },
+      {
+        "id": "scripts",
+        "label": "Scripts dock",
+        "text": "Scripts run hidden",
+        "state": "Make"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

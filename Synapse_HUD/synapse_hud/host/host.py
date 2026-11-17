@@ -1424,10 +1424,11 @@ class Host:
                 if self.view.hidden_by_everything(n["id"], keep_above, self._ids)]
 
     def _draws_something(self, dock_id):
-        """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
+        """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding),
+        unless it is one of the owner's docks, which shows its one empty-dock key (Synapse_Overlay's +)."""
         kinds = self.store.kinds.by_name
         return any(c["kind"] != "menu" and (kinds.get(c["kind"]) or {}).get("fields", {}).get("render")
-                   for c in self.store.children(dock_id))
+                   for c in self.store.children(dock_id)) or drawing.empty_key(self.store, self.tree, dock_id)
 
     def _open(self, dock_id):
         window = Window(self, dock_id)
@@ -2548,6 +2549,13 @@ class Host:
             run = self.behaviours.run(OWNER, entry_id, subject=node["id"], choice=choice, given=given)
             self.programs_now.set()
             self.menu_ran(node["id"], f, run)
+            result = (run.get("result") or {}) if run.get("state") == "done" else {}
+            runs, entry = result.get("runs"), None
+            if isinstance(runs, dict) and runs.get("run_id"):
+                entry = self.store.get(runs["entry"])
+            if entry is not None:  # A new dock filling itself (Make's most used): its own menu's note says so.
+                ran = self.behaviours.runs.get(runs["run_id"]) or {"run_id": runs["run_id"], "state": runs["state"]}
+                self.menu_ran(result["dock"], entry["fields"], ran)
             picked = f" ({choice})" if choice else ""
             self.log(f"{window.node_id}: chose {entry_id}{picked} for {node['id']}: {run.get('state')} "
                      f"{run.get('error') or ''}".rstrip())
@@ -2863,6 +2871,14 @@ class Host:
                 self.log(f"{window.node_id}: closed by its x; Docks opens it again")
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
+        elif control == "add_app":  # An empty dock's + out of edit mode (Synapse_Overlay panel.html:1527-1531).
+            if not drawing.empty_key(self.store, self.tree, window.node_id):
+                self.log(f"{window.node_id}: + refused: the dock is not one of the owner's empty docks")
+            elif self.tree.locked(window.node_id):
+                self.log(f"{window.node_id}: + refused: the dock is locked")
+            elif not self.view.edit:
+                self.view.set_edit("on")  # On, never a toggle: the page opens Add an app once it draws edit mode.
+                self.log(f"{window.node_id}: + turned edit mode on")
 
     SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act", "text", "key", "seen")
 

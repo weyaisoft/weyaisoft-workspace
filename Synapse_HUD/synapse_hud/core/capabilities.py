@@ -349,8 +349,8 @@ def _set_shown(ctx):
 def _rename_dock(ctx):
     """Synapse_Overlay's Rename (docks.edit op rename): the text the owner saved, its control characters removed, trimmed
     and cut to max_length, names the dock on its title bar, in its menus and in the Docks list (its label and title).
-    Empty text gives the dock back its shipped name (the HUD has no "Programs n" naming). A locked dock is renamed too,
-    as there."""
+    Empty text gives the dock back its own name: a dock Make made is "Programs n" or "Scripts n" again (its numbered
+    words, Synapse_Overlay's dock_name), a shipped dock its shipped name. A locked dock is renamed too, as there."""
     store, target, label = ctx.store, ctx.inputs["target"], ctx.inputs.get("label")
     if not isinstance(label, str):
         raise CapabilityError("label: the dock's new name is missing")
@@ -359,7 +359,9 @@ def _rename_dock(ctx):
         dock = store.get(target)
         if dock is None or dock["kind"] != "dock" or dock["parent_id"] is not None:
             raise CapabilityError(f"{target} is not one of the docks")
-        name = label or (store.shipped(target) or {}).get("label") or ""
+        numbered = dock["fields"].get("numbered")
+        own = numbered["words"].replace("{n}", str(numbered.get("number", 1))) if isinstance(numbered, dict) else None
+        name = label or own or (store.shipped(target) or {}).get("label") or ""
         if not name:
             raise CapabilityError("give the dock a name")
         if name == dock["label"] and dock["fields"].get("title") == name:
@@ -483,13 +485,15 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
                        voice=None, modes=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
-    services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
+    services.Services), filling a dock with the apps used most and adding an app or a script to one (apps.py, with
+    the given apps.Windows), making a new dock (docks.py) and enabling,
     disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner), the
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
     (screens/screens.py, with the given screens.Screens), the PC's lights settings (lighting/lights.py, waking the
     given lights.Lights), saying and stopping speech (voice/service.py, with the given voice.service.Voice) and the
     capture mode changes the owner is asked about first (modes.py, with the given modes.Modes)."""
     from . import apps as apps_mod
+    from . import docks as docks_mod
     from . import layouts as layouts_mod
     from . import modes as modes_mod
     from . import programs as programs_mod
@@ -500,7 +504,7 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     from .screens import screens as screens_mod
     from .voice import service as voice_mod
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
-                     *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
+                     *apps_mod.capabilities(apps), *docks_mod.capabilities(), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
                      *lights_mod.capabilities(lights), *voice_mod.capabilities(voice),
                      *modes_mod.capabilities(modes)])

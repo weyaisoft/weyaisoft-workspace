@@ -1,0 +1,22 @@
+{
+  "id": "template.scripts_dock.menu",
+  "parent_id": "template.scripts_dock",
+  "kind": "menu",
+  "label": "Scripts dock menu",
+  "description": "Every new scripts dock's own Dock section, as a programs dock's with Browse for a script (Synapse_Overlay's scripts dock: its menu is a programs dock's, only Browse differs).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "dock",
+        "label": "Dock"
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

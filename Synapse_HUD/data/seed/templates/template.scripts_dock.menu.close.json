@@ -1,0 +1,19 @@
+{
+  "id": "template.scripts_dock.menu.close",
+  "parent_id": "template.scripts_dock.menu",
+  "kind": "menu_entry",
+  "label": "Close this dock",
+  "description": "A new scripts dock's Dock section: Close this dock (Synapse_Overlay menus.json close).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "action",
+    "label": "Close this dock",
+    "icon": "icon.close",
+    "behaviour": "behaviour.close_dock"
+  },
+  "settings": {},
+  "permissions": []
+}

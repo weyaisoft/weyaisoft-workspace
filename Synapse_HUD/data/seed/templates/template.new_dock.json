@@ -8,7 +8,11 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "title": "New dock"
+    "title": "New dock",
+    "numbered": {
+      "family": "programs",
+      "words": "Programs {n}"
+    }
   },
   "settings": {},
   "permissions": []
