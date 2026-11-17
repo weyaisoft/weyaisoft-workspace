@@ -13,6 +13,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
@@ -178,6 +179,30 @@ class ServiceTests(unittest.TestCase):
         self.store.update(settings["id"], {"settings": {"io_routes": [], "io_grants": []}}, settings["revision"])
         self.assertEqual(self.tool("input_post", question, self.alpha)[0], 403)
         self.assertEqual([p["entries"] for p in feed.screen("Fire HD 10", "tablet")["panes"]], [[], []])
+
+    def test_quiz_feed_counts_selected_labels_after_the_linked_question_is_evicted(self):
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {
+            "io_grants": [{"principal": "agent:alpha", "input_post": True, "output_post": True}],
+            "io_routes": [{"name": "Quiz answers", "stream": "output", "target": "tablet"}],
+        }}, settings["revision"])
+
+        with patch("synapse_hud.core.feed.BYTE_LIMIT", 1000):
+            receipts = []
+            for label in ("x" * 650, "y" * 650):
+                code, question = self.tool("input_post", {"kind": "question", "text": "Question", "conversation": "quiz",
+                    "options": [{"id": "A", "text": label}]}, self.alpha)
+                self.assertEqual(code, 200)
+                code, answer = self.tool("output_post", {"kind": "answer", "text": "Answer", "conversation": "quiz",
+                    "in_reply_to": question["id"], "selected_options": ["A"]}, self.alpha)
+                self.assertEqual(code, 200)
+                receipts.append(answer["id"])
+            too_large = {"kind": "answer", "text": "Z" * 350, "conversation": "quiz",
+                         "in_reply_to": question["id"], "selected_options": ["A"]}
+            self.assertEqual(self.tool("output_post", too_large, self.alpha)[0], 413)
+        entries = self.server.tools.feed.screen("Fire HD 10", "tablet")["panes"][1]["entries"]
+        self.assertEqual([entry["id"] for entry in entries], receipts[1:])
+        self.assertEqual(entries[0]["selected"], [{"id": "A", "text": "y" * 650}])
 
     def test_nan_or_infinity_in_a_body_is_malformed_json(self):
         """Not JSON, and NaN passes a schema's minimum and maximum: settings_get waiting with a NaN timeout_s spun for

@@ -99,8 +99,6 @@ class Feed:
                 encoded = json.dumps(args, sort_keys=True, ensure_ascii=False).encode("utf-8")
             except UnicodeEncodeError:
                 raise FeedError(400, "bad_text", "Feed entries must use valid Unicode") from None
-            if len(encoded) > BYTE_LIMIT:
-                raise FeedError(413, "entry_too_large", "the entry exceeds the stream's memory budget")
             fingerprint_of = sha256(encoded).hexdigest()
             key = (caller, stream, args["client_id"]) if "client_id" in args else None
             if key in self.keys:
@@ -108,19 +106,26 @@ class Feed:
                 if entry["fingerprint"] != fingerprint_of:
                     raise FeedError(409, "client_id_conflict", "client_id is already bound to different inputs")
                 return dict(entry["receipt"])
-            question = None
+            selected = None
+            size = len(encoded)
             if stream == "output":
                 question = self.entries["input"].get(args["in_reply_to"])
                 if (question is None or question["from"] != caller or
                         question["conversation"] != args["conversation"]):
                     raise FeedError(409, "question_unavailable", "use a held question of yours in the same conversation")
                 options = {opt["id"]: opt for opt in question.get("options", [])}
-                if not set(args.get("selected_options", [])) <= options.keys():
+                selected_ids = args.get("selected_options", [])
+                if not set(selected_ids) <= options.keys():
                     raise FeedError(400, "bad_options", "selected_options must name options on the linked question")
+                selected = [options[option] for option in selected_ids]
+                # An answer keeps these labels even after the question leaves the input stream.
+                size += len(json.dumps({"selected": selected}, ensure_ascii=False).encode("utf-8"))
             else:
                 options = [opt["id"] for opt in args.get("options", [])]
                 if len(set(options)) != len(options):
                     raise FeedError(400, "bad_options", "question option IDs must be unique")
+            if size > BYTE_LIMIT:
+                raise FeedError(413, "entry_too_large", "the entry exceeds the stream's memory budget")
             expires = float("inf")
             if "expires_at" in args:
                 try:
@@ -136,10 +141,10 @@ class Feed:
             entry_id = "io-" + token_hex(8)
             receipt = {"id": entry_id, "seq": self.seq[stream], "stream": stream}
             entry = {**args, **receipt, "receipt": receipt, "from": caller, "at": now, "expires": expires,
-                     "key": key, "fingerprint": fingerprint_of, "size": len(encoded),
+                     "key": key, "fingerprint": fingerprint_of, "size": size,
                      "urgency": args.get("urgency", "needs_you")}
-            if question is not None:
-                entry["selected"] = [options[option] for option in args.get("selected_options", [])]
+            if selected is not None:
+                entry["selected"] = selected
             entry["routes_version"] = fingerprint(values["io_routes"])
             entry["targets"], voice = dispatch(values["io_routes"], entry)
             self.entries[stream][entry_id] = entry
