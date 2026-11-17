@@ -1,0 +1,6 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"imp-0015-live-check","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"tree","arguments":{"root":"tea.plans"}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"create","arguments":{"type":"text","parent":"tea.plans","name":"Pick-up slots by the hour","intent":"An idea in the plan: pick-up slots by the hour.","description":"One idea of the cake-order plan, added by the agent beside Slot calendar.","settings":{"placement.map_position":{"x":560,"y":640}}}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"create","arguments":{"type":"text","parent":"tea.plans","name":"Pick-up slots part of Slot calendar","intent":"A link: pick-up slots by the hour are part of the slot calendar.","description":"Joins two ideas of the cake-order plan, drawn on the canvas as a labelled curve.","settings":{"structure.link_from":"tea.pick-up-slots-by-the-hour","structure.link_to":"tea.slot-calendar","structure.link_relation":"part_of"}}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"tree","arguments":{"root":"tea.plans"}}}

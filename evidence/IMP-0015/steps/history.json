@@ -1,0 +1,17 @@
+[
+ {
+  "name": "history",
+  "page": "http://127.0.0.1:5811/?store=http://127.0.0.1:3811&db=capsuleer-dev&profile=owner",
+  "steps": [
+   {
+    "click": "[data-capsule-id=\"cas.navigation.history\"]"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "shot": "22-history"
+   }
+  ]
+ }
+]
