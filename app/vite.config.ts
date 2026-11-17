@@ -44,8 +44,10 @@ export default defineConfig({
       // Multi-window edits also need longer whole-test patience. Use one timeout, retaining the longest existing
       // screen harness allowance; the browser-only setup shares Playwright patience with screen subprocesses.
       // Product deadlines inside tests and screen-check.mjs keep their limits.
-      { extends: true, test: { name: 'browser', include: browsers, testTimeout: 250000,
-        setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'],
+      // A browser file may draw an app the store compiles from its package (lifts-progress-browser.test.mjs), so it
+      // loads the store's module as the convex project does.
+      { extends: true, plugins: [wasmModule], test: { name: 'browser', include: browsers, testTimeout: 250000,
+        setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'], server: { deps: { inline: ['convex-test'] } },
         hookTimeout: 60000, expect: { poll: { timeout: 60000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
       // The store module takes about a second a call on the CAS world. This project does not extend the root config,

@@ -1081,3 +1081,11 @@ failures:
     status: closed
     fix: 'PR 673: a disabled control marked data-focus-stop is no Tab stop, so Tab passes over it to the next one'
     test: {file: app/src/keys.test.tsx, name: 'Tab passes over a disabled focus stop instead of staying where it was'}
+  - id: FAIL-0136
+    date: '2026-11-17'
+    kind: wrong_capsule
+    what_failed: 'Lifts'' Progress page put its Lifts table and the chosen lift''s panel in one row of fixed widths (blank.progress.cols, layout.place_contents centre, layout.width 300 and 1034, gap 20: 1,354 px), which fits only a page column exactly that wide, main''s at 1440 px. Under the Workbench look''s wider page margin (issue #974, PR 673) the column is 1,304 px, so the row ran 25 px past it on each side while the title and the Volume chart sat inside it; by the same arithmetic it overhangs on main in any window narrower than 1440 px (not checked live).'
+    concerns: {capsule: blank.progress.cols}
+    status: closed
+    fix: 'PR 673: through the agent tool''s set_setting and an export, the row shares the page column by weight (layout.place_contents start; the table and the panel layout.width auto, layout.weight 2 and 7, about the old 300 to 1034)'
+    test: {file: app/lifts-progress-browser.test.mjs, name: 'at 1440 px, Lifts'' Progress row lies inside the page column its title and Volume chart line up to'}

@@ -34,6 +34,6 @@
   "placement.order": 1,
   "layout.columns": 2,
   "layout.child_gap": 20,
-  "layout.place_contents": "centre"
+  "layout.place_contents": "start"
  }
 }

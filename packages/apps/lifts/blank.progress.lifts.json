@@ -84,7 +84,8 @@
    "name",
    "e1rm"
   ],
-  "layout.width": 300
+  "layout.width": -1,
+  "layout.weight": 2
  },
  "ports": [
   {
