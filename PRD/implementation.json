@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 153,
+  "revision": 155,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1512,11 +1512,11 @@
     },
     {
       "id": "IMP-0023",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Lifts, an app built by an agent: a workout log",
       "description": "Build Lifts, a workout log: sets, reps and weights, personal bests, progress over time, and a rest timer between sets, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/lifts/ and write docs/apps/lifts.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world lifts). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world lifts opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0121",
@@ -1549,9 +1549,23 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Lifts is built and merged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/apps/lifts.md",
+          "check": "PR 951 merged 17 Nov (f2b4e03a). The builder followed the page's how-to live on a freshly seeded --world lifts (log a set, a new best, rest clock, plates, remove the last set, Bests, Progress, Log by day, a reload keeping all); after the 1,024-set refusal was fixed (history kept by day, full at 1,024 days or 12,000 sets with a banner) it logged to 9,402 sets live with right figures on every page. apps-world.test.ts passed for Lifts on head 36679648, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0024",
