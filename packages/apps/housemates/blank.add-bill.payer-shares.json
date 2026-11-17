@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.payer-shares",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898333815
+ },
+ "text": {
+  "title_key": "blank.add-bill.payer-shares.title",
+  "intent": "Whether whoever paid shares the bill.",
+  "description": "True when whoever paid is switched on under Shared by."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "then",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.priya-shares"
+   }
+  }
+ ]
+}

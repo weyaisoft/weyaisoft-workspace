@@ -53,8 +53,12 @@ The bar along the top has four pages: House, Bills, Settle up and Spending.
    Household and Eating out.
 5. Under **Shared by**, every housemate is switched on. Switch off anyone the bill isn't for: here Priya was out, so
    switch **Priya** off.
-6. The line at the bottom of the form shows the split as you go: **Split 3 ways: £14.17 each. Whoever paid gets the
-   rest back from the others.**
+6. The line at the bottom of the form shows the split as you go: **Split 3 ways: £14.17 each, but one share is £14.16
+   so they add up to £42.50. Whoever paid takes that share, or the first one switched on if they don't share it.**
+   £42.50 doesn't split into three whole-penny shares, so one share takes the penny left over and the shares always
+   add up to the bill exactly. Tom paid and shares it, so his share is £14.16 and Sam and Jess owe him £14.17 each.
+   Had Tom not shared it, the first person switched on under Shared by (here Sam) would take that share instead.
+   When the amount splits evenly the line just says each share and that whoever paid gets the rest back.
 7. Click **What was it for?**, type `Fish and chips`, and press **Add bill** (or Enter).
 
    ![The form filled in: £42.50 paid by Tom for eating out, shared by Tom, Sam and Jess](img/housemates-add-bill.png)
@@ -108,4 +112,6 @@ Everything in Housemates is capsules in its world, built by an agent through the
 payments made are two lists kept in the store. Programs work out each balance from those lists, the plan of payments
 (the person who owes most pays the person owed most, and again until everyone is square), the split preview and the
 spending totals. Two scripts change the lists: one adds a bill when Add bill is pressed, and one records a payment
-when its box is ticked. The look is its own theme, `housemates`, which the app brings with it.
+when its box is ticked. Adding a bill splits the amount evenly to the penny; when that leaves a penny or two over or
+under, one share takes it (whoever paid, if they share the bill, else the first housemate sharing it, in the order
+Priya, Tom, Sam, Jess), so the shares add up to the bill and whoever paid is credited exactly what the others owe. The look is its own theme, `housemates`, which the app brings with it.

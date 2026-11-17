@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.carried-share",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898291043
+ },
+ "text": {
+  "title_key": "blank.add-bill.carried-share.title",
+  "intent": "The share that takes the leftover.",
+  "description": "An even share with the leftover added, the one share that makes the shares add up to the amount exactly."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

@@ -309,16 +309,6 @@
   },
   {
    "from": {
-    "capsule": "blank.form-words.split-words",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.form-words.alone-or-split",
-    "port": "else"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.form-words.alone-words",
     "port": "out"
    },
@@ -375,6 +365,176 @@
    "to": {
     "capsule": "blank.form-words",
     "port": "line"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.whole",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.whole",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.leftover",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.whole",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.leftover",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.carried",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.leftover",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.carried",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.leftover",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.has-leftover",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.has-leftover",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.odd-args",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.carried",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.odd-args",
+    "port": "carried"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.odd-args",
+    "port": "each"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.odd-args",
+    "port": "ways"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.odd-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.odd-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.split-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.even-or-odd",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.odd-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.even-or-odd",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.has-leftover",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.even-or-odd",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.form-words.even-or-odd",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.form-words.alone-or-split",
+    "port": "else"
    }
   }
  ],
