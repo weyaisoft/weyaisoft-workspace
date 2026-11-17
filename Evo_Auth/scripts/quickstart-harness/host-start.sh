@@ -26,7 +26,7 @@ page="$evo/docs/quickstart/$stack.md"
 [ -z "$(git -C "$evo" status --porcelain -- .)" ] || { echo "the tree is not clean: commit first, the run tests HEAD" >&2; exit 2; }
 
 archive="$out/evo-auth.tar.gz"
-git -C "$evo" archive --format=tar.gz --prefix=Evo_Auth/ -o "$archive" HEAD:Evo_Auth
+git -C "$evo" archive --format=tar.gz --prefix=Evo_Auth/ -o "$archive" HEAD
 forked=$(fleet fork "$BASE" 2>&1) || true
 vm=$(printf '%s\n' "$forked" | tail -n 1 | tr -d '\r')
 case "$vm" in
