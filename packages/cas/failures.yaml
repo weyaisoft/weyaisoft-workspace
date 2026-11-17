@@ -897,3 +897,11 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0112
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Tempo (IMP-0018), a focus timer built through the agent tool, keeps its session lengths, daily goal and focus time by day as durations, which a text already shows as a timer face (25:00). A value control bound to a duration variable showed its milliseconds (1500000), its Less and More stepped them by one, and a typed 25 set 25 ms; a chart of a duration series labelled its y axis in milliseconds (0, 5m, 10m), so neither the Settings page''s lengths nor the Week page''s focus by day could be shown or set as times.'
+    concerns: {code: app/src/interact.tsx}
+    status: closed
+    fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it in hours and minutes (chart.tsx timeTicks)'
+    test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}

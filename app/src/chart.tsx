@@ -27,6 +27,17 @@ function ticks(lo: number, hi: number, count = 4): number[] {
   for (let at = Math.ceil(lo / step) * step; at <= hi + step * 1e-9; at += step) out.push(Number(at.toPrecision(12)))
   return out
 }
+// Round steps for a duration axis from lo to hi ms, about count of them: whole minutes, then hours.
+const MINUTES = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360, 480, 720, 1440]
+function timeTicks(lo: number, hi: number, count = 4): number[] {
+  const raw = (hi - lo || Math.abs(hi) || 60_000) / count
+  const step = (MINUTES.find(m => m * 60_000 >= raw) ?? Math.ceil(raw / 86_400_000) * 1440) * 60_000
+  const out: number[] = []
+  for (let at = Math.ceil(lo / step) * step; at <= hi; at += step) out.push(at)
+  return out
+}
+// A duration axis label in hours and minutes, as a clock writes them: 0:30, 2:00.
+const hoursMinutes = (ms: number) => `${Math.floor(ms / 3_600_000)}:${String(Math.floor(ms / 60_000) % 60).padStart(2, '0')}`
 // An axis number, thousands and millions shortened with the text table's cas.chart.thousands and cas.chart.millions.
 const compact = (n: number, say: Say): Part[] => Math.abs(n) >= 1e6 ? [{ text: `${+(n / 1e6).toFixed(1)}` }, { text: say('cas.chart.millions'), word: true }]
   : Math.abs(n) >= 1e4 ? [{ text: `${+(n / 1e3).toFixed(1)}` }, { text: say('cas.chart.thousands'), word: true }]
@@ -86,10 +97,13 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   const all = values.flat().filter((n): n is number => n !== undefined)
   let lo = Math.min(...all), hi = Math.max(...all)
   if (range !== 'fit' || kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi) }
-  const steps = ticks(lo, hi)
-  // The first series' value type: a percent unit is written after each y axis number, as the values themselves show it.
+  // The first series' value type: a percent unit is written after each y axis number, as the values themselves show it,
+  // and a duration's axis steps in whole minutes or hours, labelled as hours and minutes.
   const unitOf = fields.get(series[0]) as ValueType | undefined
-  const yText = (step: number): Part[] => [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
+  const timed = unitOf?.kind === 'duration'
+  const steps = timed ? timeTicks(lo, hi) : ticks(lo, hi)
+  const yText = (step: number): Part[] => timed ? [{ text: hoursMinutes(step) }]
+    : [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
   lo = Math.min(lo, steps[0]); hi = Math.max(hi, steps[steps.length - 1])
   const plotW = Math.max(0, width - PAD.left - PAD.right), plotH = Math.max(0, height - PAD.top - PAD.bottom)
   const n = points.length, slot = n ? plotW / n : 0

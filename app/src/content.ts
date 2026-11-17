@@ -74,10 +74,18 @@ function dated(format: Intl.DateTimeFormat, month: Intl.DateTimeFormat, date: Da
 }
 // A duration as a timer face shows it, in whole seconds rounded up, so a countdown reads 0:01 until it is done:
 // 4:05, or 1:02:03 from an hour.
-function clockTime(ms: number): string {
+export function clockTime(ms: number): string {
   const total = Math.ceil(Math.max(0, ms) / 1000), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60
   const seconds = String(total % 60).padStart(2, '0')
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`
+}
+// A duration as a person types it, in milliseconds: whole minutes (25), minutes and seconds (4:05) or hours, minutes and
+// seconds (1:02:03), as clockTime writes it; anything else is undefined.
+export function clockMs(text: string): number | undefined {
+  const parts = text.trim().split(':')
+  if (parts.length > 3 || !parts.every((part, i) => i === 0 ? /^\d{1,4}$/.test(part) : /^[0-5]\d$/.test(part))) return undefined
+  const [a, b = 0, c] = parts.map(Number)
+  return parts.length === 1 ? a * 60_000 : parts.length === 2 ? (a * 60 + b) * 1000 : ((a * 60 + b) * 60 + c!) * 1000
 }
 // A value as the person reads it, by its value type: grouped numbers, a percent sign, UK dates and times.
 export function shown(value: unknown, type: ValueType | undefined, say: Say = english): string {
