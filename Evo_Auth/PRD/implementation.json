@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 444,
+  "revision": 445,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -51176,11 +51176,11 @@
     },
     {
       "id": "IMP-0124",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Review 19 step 2: Next.js with Convex: examples/nextjs-convex, the guide's Convex section and the server actions' first check",
       "description": "Review 19 section 11 step 2 with section 12 and section 13 (S6 d, S7), for REQ-0222 to REQ-0224 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds the Convex half of ARC-0153 and the Convex and actions parts of ARC-0154. No mockup and no mockup step: the pages are the TanStack Convex example's pages in the approved look, shown to the owner as screenshots (TST-0238). Built so: (1) examples/nextjs-convex: a Next app with the same layout, proxy, route handler, AuthRefresh and pages as examples/nextjs-server (ARC-0153), ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ and the pages of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox), createEvoAuth's target being the deployment's HTTP actions origin, and one Convex query that reads the identity (the viewer's id). It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/nextjs.md. (3) The server actions' first check (section 12; section 13 S6 d), written first: tests/acceptance/app/nextjs-actions.spec.ts, whose first case is a server action called after the token has expired through useFreshSession, against examples/nextjs-server and then against examples/nextjs-convex, and which also shows what Next sends the client when an action returns { ok: false, error: \"unauthenticated\" } in a production build (Next masks a thrown error there, which is why the action returns the failure). If the first check finds that the package's requireAuthForAction or useFreshSession does not hold, the task stops that part and reports it with the evidence and a recommendation before changing the package. (4) a browser stack fixture for this example and its Convex backend beside tests/acceptance/app/nextjs-stack.ts, in its shape (review 19 section 15 A1), refusing with a message naming the port when that port is taken, and nextjs-signin.spec.ts and nextjs-session.spec.ts run against it too. Depends on: IMP-0123, which builds the package, the first example, the guide and the first two spec files. It changes no file that an open task of the username or rotation work changes, apart from tests/acceptance/exports/phase-1-exports.json only if the first check forces a package change, and playwright.config.ts and the Next stack and fixtures files that IMP-0123 adds. Paths it may change: examples/nextjs-convex/**, tests/acceptance/app/nextjs-actions.spec.ts, tests/acceptance/app/nextjs-shots.spec.ts, the Next stack and fixtures files IMP-0123 adds under tests/acceptance/app/, playwright.config.ts, package.json, pnpm-lock.yaml, docs/nextjs.md, scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row, packages/nextjs/src/server/create-evo-auth.ts, packages/nextjs/test/proxy/proxy.test.ts, packages/core/src/server/page-policy.ts, packages/core/test/server/page-policy.test.ts and CHANGELOG.md for review 19 section 18, and, only for a fix the first check finds and reports, packages/nextjs/** and examples/nextjs-server/**. Done when, each with --bail 1: in examples/nextjs-convex, pnpm test (the Convex query's test, TST-0237); pnpm test:nextjs test/server test/client only if the first check changed the package; pnpm test:core test/server/page-policy.test.ts; pnpm test:nextjs test/proxy; in examples/tanstack-convex, test/start/csp-build.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs; pnpm check:deps. The task's browser spec files, tests/acceptance/app/nextjs-actions.spec.ts against both examples and tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts against examples/nextjs-convex, pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those three files, selecting each example's project), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0238, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (the work is well specified: an example repeating the first one and a spec file; a reading of the records, since the review gives the size and not the role). Review: normal, and security for its changes under packages/ (review 19 section 18 V9). Tests it writes: TST-0236, TST-0237 and TST-0238. Review 19 sections 14 and 15, ruled after records pass 41: N1, this task's tests/acceptance/app/nextjs-actions.spec.ts holds the fuller set of server-action cases, while step 1's nextjs-session.spec.ts has the one case of an action pressed signed in and after expiry; N3, the example takes the page list of examples/tanstack-convex; N6, the builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over, and the three-engine run and the screenshots are the VM lane's under review 18 section 13's three conditions; N7, the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; A2, expiry in the browser cases is made by dropping the session cookie. Review 19 section 17 P5 (2026-11-16): the admin page is in scope from the start. examples/nextjs-convex gets app/admin/page.tsx rendering AdminPanel from @evo-auth/nextjs/admin (the entry IMP-0123 adds), with no requireAuth and no header link; admins: { userIds: [] } in its config with the TanStack comment; the README paragraph; the two CSS rules; and a Next-on-Convex browser spec that runs usernameAdminCases with the Convex stack's listAdmins. Review 19 section 18 (2026-11-16): the branch first joins main; the example's header rewrite (allowConvex) is replaced by createEvoAuth's policy.connectSrc, checked in core's pagePolicy; the CHANGELOG.md [Unreleased] line of V7; IMP-0129 merged first, so this task reruns the export check on the joined result. It writes TST-0257 as well.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -51297,7 +51297,13 @@
           "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the dependency is met; @evo-auth/nextjs/admin, which review 19 section 17 P5 names for this task, exists"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "examples/nextjs-convex/app/protected/page.tsx",
+          "check": "On the joined head 4fb4933d the lead ran, after pnpm build: pnpm test:core test/server/page-policy.test.ts --bail 1 (17 passed); pnpm test:nextjs test/proxy test/server test/client --bail 1 (54 passed); in examples/nextjs-convex pnpm test (11 passed) and pnpm typecheck; check:snippets, check:docs, lint and check-exports passing; check:public with the example built reporting nothing for examples/nextjs-convex. In a VM forked from t3-9a590638-1 on the Ubuntu server, on branch head 9923fbf1 (merged as 69da1262 with main joined and the lead's spacing fix 6f88e3e8), a test delegate ran headless, spec files and projects named, --max-failures=1: nextjs-signin, nextjs-session, nextjs-actions and nextjs-usernames-admin in acceptance-nextjs-convex-chromium, 24 passed, including the webpack next-dev-webpack and next-start-webpack cases; the same four in acceptance-nextjs-convex-firefox and -webkit, 43 passed and 4 skipped (the Chromium-only webpack cases). Review: reviewer A, security size for packages, found nothing in the packages and fixed L1 (68dc0f05, a test file's header); its gate fix L2 was withdrawn (9923fbf1) when the owner had the repo gate deleted, so no reviewer B was needed. The lead's final review of the screenshots fixed the protected page's gap above the Convex line (6f88e3e8), checked by a headless render. Edge cases: issue 226.",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -51322,6 +51328,10 @@
         {
           "revision": 6,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 7,
+          "summary": "Marked implemented: merged as 69da1262 (pull request 214) after review and the three-engine run on the Convex example."
         }
       ]
     },
@@ -52302,11 +52312,11 @@
     },
     {
       "id": "TST-0236",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Server actions in Next.js: a server action after expiry through useFreshSession on both examples, what Next sends for the returned failure in a production build, and the first check's outcome",
       "description": "Review 19 section 12 point 4 and section 13 S6 (d) (REQ-0223, REQ-0218, REQ-0219, ARC-0154). In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against examples/nextjs-server and then examples/nextjs-convex, as a production build: the protected page's action, called with an expired token and a live refresh token, answers { ok: false, error: \"unauthenticated\" } from requireAuthForAction; the client's useFreshSession takes one fresh token with getToken({ force: true }), calls the action once more, and the page shows the action's result; the action never redirects to the handshake; with the refresh token gone the second answer is the failure again and the page shows it, with no third call. The case records what Next sent for the failure value (a plain returned object, not a masked thrown error), which is the point of section 12 point 4. If any step does not hold, the case fails and IMP-0124 stops that part and reports with the evidence, since the package's requireAuthForAction and useFreshSession are the unit under test. Written by IMP-0124 as tests/acceptance/app/nextjs-actions.spec.ts, run as pnpm exec playwright test with that file, selecting each example's project, never the whole browser suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52407,11 +52417,17 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/nextjs-actions.spec.ts",
+          "check": "In a VM forked from t3-9a590638-1 on the Ubuntu server, on branch head 9923fbf1 (merged as 69da1262 with main joined and the lead's spacing fix 6f88e3e8), a test delegate ran headless, spec files and projects named, --max-failures=1: nextjs-signin, nextjs-session, nextjs-actions and nextjs-usernames-admin in acceptance-nextjs-convex-chromium, 24 passed, including the webpack next-dev-webpack and next-start-webpack cases; the same four in acceptance-nextjs-convex-firefox and -webkit, 43 passed and 4 skipped (the Chromium-only webpack cases). The examples/nextjs-server half ran in reviewer B's gate run of IMP-0123 on 7307e5f3 (IMP-0123's evidence).",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -52420,16 +52436,20 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Passing on both examples: the Convex half in the three-engine run of IMP-0124 (merged as 69da1262)."
         }
       ]
     },
     {
       "id": "TST-0237",
-      "revision": 4,
+      "revision": 5,
       "kind": "automated_test",
       "title": "Next.js with Convex: the sign-in and session browser cases against examples/nextjs-convex, and the Convex query that reads the identity",
       "description": "Review 19 section 11 step 2 (REQ-0222, REQ-0224, ARC-0153, ARC-0154). In examples/nextjs-convex, a unit test of the Convex query that reads the identity on the local Convex test harness: signed in, it returns the viewer's id; signed out, it returns nothing. In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against the local Convex backend on 127.0.0.1 (no Convex login or cloud deployment): the cases of tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts that apply to this example, including an expired token on a full load and on a client-side navigation, with the Convex client reading the identity through ConvexProviderWithEvoAuth after each. Written by IMP-0124 in examples/nextjs-convex/test (the query) and by selecting the Convex example's project for the two spec files of IMP-0123, run as pnpm test in the example and pnpm exec playwright test with those two files, never the whole browser suite. Review 19 section 17 P5 (2026-11-16): also a Next-on-Convex spec that runs usernameAdminCases (tests/acceptance/app/usernames-admin-cases.ts) with the Convex stack's listAdmins, in the three engines, and in Chromium on a webpack production build. Review 19 section 18 V10: the whoami browser case runs with the deployment's origins passed through createEvoAuth's policy.connectSrc, not a rewritten header; examples/nextjs-convex/test/csp.test.ts tests convexOrigins.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52524,11 +52544,17 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/nextjs-session.spec.ts",
+          "check": "In a VM forked from t3-9a590638-1 on the Ubuntu server, on branch head 9923fbf1 (merged as 69da1262 with main joined and the lead's spacing fix 6f88e3e8), a test delegate ran headless, spec files and projects named, --max-failures=1: nextjs-signin, nextjs-session, nextjs-actions and nextjs-usernames-admin in acceptance-nextjs-convex-chromium, 24 passed, including the webpack next-dev-webpack and next-start-webpack cases; the same four in acceptance-nextjs-convex-firefox and -webkit, 43 passed and 4 skipped (the Chromium-only webpack cases). The Convex query's unit test: examples/nextjs-convex pnpm test, 11 passed, run by the lead on 4fb4933d.",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -52545,16 +52571,20 @@
         {
           "revision": 4,
           "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
+        },
+        {
+          "revision": 5,
+          "summary": "Written by IMP-0124 and passing in three engines and the webpack Chromium run (merged as 69da1262)."
         }
       ]
     },
     {
       "id": "TST-0238",
-      "revision": 3,
+      "revision": 4,
       "kind": "user_check",
       "title": "Screenshots of the built examples/nextjs-convex pages, in the approved look, are shown to the owner",
       "description": "Review 19 section 11 step 2 (REQ-0222): the example's pages are the pages the TanStack Convex example has, built with the existing components in the approved look, so they are built straight into the example and shown to the owner as screenshots of the built pages, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md). The screenshots are taken from the example in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite. Written by IMP-0124 as tests/acceptance/app/nextjs-shots.spec.ts, extended for this example. Review 19 section 17 P5 (2026-11-16): the screenshots include /admin, signed in as an administrator.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52643,11 +52673,17 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/nextjs-shots.spec.ts",
+          "check": "nextjs-shots.spec.ts ran in the three engines in the same VM (4 passed): 44 screenshots of home signed out and in, sign-in, sign-up, protected, profile, organisation, settings, mailbox, the account menu and /admin signed in as an administrator, light and dark. The test delegate and the lead looked at them; the lead fixed the protected page's spacing (6f88e3e8) and showed the screenshots to the owner on 17 November 2026.",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -52660,6 +52696,10 @@
         {
           "revision": 3,
           "summary": "Review 19 section 17 P5: the admin page is one of the example's pages"
+        },
+        {
+          "revision": 4,
+          "summary": "Screenshots taken in three engines and shown to the owner; one spacing fix from the lead's look (merged as 69da1262)."
         }
       ],
       "steps": [
@@ -56125,11 +56165,11 @@
     },
     {
       "id": "TST-0257",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The page policy's connect sources: core's check and the Next.js option",
       "description": "Review 19 section 18 V10 (REQ-0216, REQ-0217, REQ-0227; ARC-0148, ARC-0155). Core, packages/core/test/server/page-policy.test.ts: https://a.convex.cloud, wss://a.convex.cloud, http://127.0.0.1:3210, ws://localhost:24678 and http://[::1]:3210 are accepted, in order after 'self', with every other directive equal to the policy made without them; refused, each with a TypeError and no policy: *, https:, data:, https://*.convex.cloud, 'self', 'unsafe-inline', https://a.com/, https://A.com, https://a.com:443, https://user@a.com, a non-string and a non-array; the case that must fail: https://a.com; script-src 'unsafe-inline' is refused. The package, packages/nextjs/test/proxy/proxy.test.ts: with connectSrc, the forwarded request's policy, the response's policy and the handshake 307's policy are the same string; its connect-src is 'self' then the two sources; every other directive equals the policy made without the option; the nonce in script-src equals x-nonce; createEvoAuth throws when called with the injected entry above, with policy: { scriptEval: true } and with policy: null. Written by IMP-0124, run with pnpm test:core test/server/page-policy.test.ts --bail 1 and pnpm test:nextjs test/proxy --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -56231,17 +56271,27 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0124 marked implemented (merged as 69da1262); nothing here changes."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Added for review 19 section 18 (2026-11-16): the tests of the page policy's connect sources."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0124 for review 19 section 18 and passing on the merge 69da1262."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/server/page-policy.test.ts",
+          "check": "On the joined head 4fb4933d the lead ran, after pnpm build: pnpm test:core test/server/page-policy.test.ts --bail 1 (17 passed); pnpm test:nextjs test/proxy test/server test/client --bail 1 (54 passed); in examples/nextjs-convex pnpm test (11 passed) and pnpm typecheck; check:snippets, check:docs, lint and check-exports passing; check:public with the example built reporting nothing for examples/nextjs-convex. The must-fail entry 'https://a.com; script-src \\'unsafe-inline\\'' failed before core's check existed and is refused with it (builder's run, 491f33a6).",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }
