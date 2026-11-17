@@ -897,3 +897,9 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0114
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'The agent tool could not make a choice input (found building Shelf, IMP-0020). Each set_setting is one checked change, and create put every setting it was given into the capsule''s values, refusing content.props.<name> as an unknown setting. A choice input needs its kind and its choices together: content.props.kind choice on a text input was refused (a choice input lists at least one choice) and content.props.choices before it was refused too (a text input takes no choices).'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: open

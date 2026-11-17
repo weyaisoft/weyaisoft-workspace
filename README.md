@@ -157,7 +157,8 @@ Claude Code in its next session, not the running one.
 
 The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 
-- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description;
+- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description, and the
+  settings it starts with (`content.props.<name>` among them, so a choice input starts with its kind and its choices);
   `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
   catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
   and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>` or its `type`; `undo` takes back the
