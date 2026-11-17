@@ -22,6 +22,9 @@ Every command below is one shell line. `<VM>` is `@VM@`.
 - `qs start T2 '<text>'` types a command that keeps running (a server) and returns at once. Then
   `qs wait T2 '<regex>' 300` waits until the terminal's output matches the regex. Use it for each server: pick the
   regex from what the server prints.
+- The text is inside single quotes, so a single quote of the page's own must be written `'\''`. The page's
+  `echo 'a*' >> b` goes as `qs run T1 'echo '\''a*'\'' >> b'`, and the terminal then receives exactly the page's line.
+  A double quote of the page's own must be written `\"`, since the whole `qs` call is inside double quotes.
 - `qs read T2 30` shows the last 30 lines on a terminal. `qs keys T1 Down Enter` answers a prompt.
 - `qs browser goto http://localhost:3000/sign-up labels` lists the form's fields and buttons. Then, in one call or several,
   `qs browser goto <url> fill <label> <value> click <button name> text` fills the form and clicks. It has no screen: it

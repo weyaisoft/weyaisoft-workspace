@@ -45,7 +45,11 @@ pnpm exec evo-auth init --stack tanstack-server
 - `src/middleware/evo-auth.ts`, and `src/start.ts` if your app has none: the request middleware. If your app already has a `src/start.ts`, `init` prints the one line to add to it.
 - `src/components/evo-auth-root.tsx`, `src/routes/sign-in.tsx` and `src/routes/sign-up.tsx`.
 
-It then prints the edits it does not make itself. Steps 4 to 6 are those edits. If it printed an edit to `.gitignore`, add that line too: it keeps the server's database out of git.
+It then prints the edits it does not make itself. Steps 4 to 6 are those edits. It also prints a line for `.gitignore`, which keeps the server's database out of git. Add it now:
+
+```
+echo 'evo-auth.sqlite*' >> .gitignore
+```
 
 ### 4. Import the root component
 
