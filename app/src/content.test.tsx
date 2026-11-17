@@ -94,9 +94,9 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
-// FAIL-0123: a plain table is one to read, so a long cell (a recipe's method step) wraps within its column instead of
+// FAIL-0127: a plain table is one to read, so a long cell (a recipe's method step) wraps within its column instead of
 // running past the frame's edge, where it was cut off; a table to work in keeps one line a row.
-test('FAIL-0123: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row', async () => {
+test('FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row', async () => {
   const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
   const sheet = document.createElement('style')
   sheet.textContent = readFileSync('src/style.css', 'utf8')

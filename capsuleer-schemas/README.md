@@ -1694,7 +1694,7 @@ The app image carries `content` as the capsule has it, so these contracts also g
   only a chip's) label the values it may show: it shows the label of the value it reads, else the value itself.
 
 The contract names the port in the content renderers' format: `ports.value`, shape `value` (one plain value: a bool,
-whole number, decimal, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
+whole number, decimal, duration, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
 content capsule's port: to a shared variable, or for a chip also to a program's output.
 
 A switch or value field sets its variable as a value the host keeps (the runtime's `keep` op), the way lasting values
@@ -1731,7 +1731,7 @@ what is typed exactly as Enter does; a choice or date input sends at once and dr
 
 capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`, `T_INPUT_NUMBER`, `T_INPUT_VALUE`):
 
-- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number or a decimal;
+- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number, a decimal or a duration;
   the port's shape (`T_PORT_SHAPE`), its binding (`T_PORT_UNBOUND`) and the binding's type (`T_BINDING_TYPE`) are the
   content renderers' checks;
 - a switch's or value field's port is bound to a shared variable, which outlasts a run;

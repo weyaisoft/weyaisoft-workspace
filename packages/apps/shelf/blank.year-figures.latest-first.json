@@ -1,0 +1,65 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year-figures.latest-first",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887901885
+ },
+ "text": {
+  "title_key": "blank.year-figures.latest-first.title",
+  "intent": "The months, latest first.",
+  "description": "Pages by month sorted latest first."
+ },
+ "home": {
+  "capsule": "blank.year-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "sort",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   },
+   "order": "desc",
+   "by": "month"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.pages-by-month"
+   }
+  }
+ ]
+}

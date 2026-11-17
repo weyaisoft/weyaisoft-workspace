@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year.goal.set",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888187548
+ },
+ "text": {
+  "title_key": "blank.year.goal.set.title",
+  "intent": "Changes the yearly goal.",
+  "description": "A number with less and more buttons, bound to the yearly goal."
+ },
+ "home": {
+  "capsule": "blank.year.goal",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.yearly-goal"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

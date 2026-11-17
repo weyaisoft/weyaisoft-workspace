@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-this-year.midnight",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887698952
+ },
+ "text": {
+  "title_key": "blank.month-this-year.midnight.title",
+  "intent": "The start of a day.",
+  "description": "Midnight, the time a day starts."
+ },
+ "home": {
+  "capsule": "blank.month-this-year",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "time_of_day"
+   },
+   "value": 0
+  }
+ }
+}

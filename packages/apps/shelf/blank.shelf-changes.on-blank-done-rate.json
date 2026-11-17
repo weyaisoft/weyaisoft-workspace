@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.on-blank-done-rate",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886818842
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.on-blank-done-rate.title",
+  "intent": "Starts blank.shelf-changes on input.choice from Rating.",
+  "description": "The trigger step of blank.shelf-changes: input.choice from Rating starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.choice",
+   "from": [
+    "blank.done.rate"
+   ]
+  }
+ }
+}
