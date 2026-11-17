@@ -210,9 +210,10 @@ async function replace(db: Writer, table: Table, row: Row) {
 export type Kind = 'checkpoint' | 'image' | 'audit'
 
 // The scheduled work (module.rs's scheduled tables): one job row per kind waiting coalesces the revisions it covers, and
-// one runner works through them one at a time, oldest first, as the Fork's single-threaded module ran them; runs in
-// parallel would only fail each other's transactions. `run` is the job whose run this is, if any: a run that asks for its
-// own kind again keeps its row for another run, as the Fork scheduled a new row beside the running one.
+// one runner works through them one at a time, as the Fork's single-threaded module ran them, a waiting image first and
+// the others oldest first (store.ts run_job); runs in parallel would only fail each other's transactions. `run` is the
+// job whose run this is, if any: a run that asks for its own kind again keeps its row for another run, as the Fork
+// scheduled a new row beside the running one.
 export interface Run { job: Id<'job'>; kind: Kind; again: boolean }
 export async function schedule(db: Writer, scheduler: Scheduler, kind: Kind, run?: Run) {
   if (run && run.kind === kind) { run.again = true; return }

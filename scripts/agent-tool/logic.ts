@@ -253,22 +253,13 @@ function addTrigger(draft: Draft, scriptId: string, op: Json) {
   return id
 }
 
-// The script's flow and wires redone from its steps: every trigger joins the first action step and each action step the
-// next, in `order` or else the order its flow had them, any others last; wires only between capsules still there; and
-// as many effects as it has effect steps. Gives the order.
-function rejoin(draft: Draft, scriptId: string, order?: string[]) {
+// A new script's flow and wires from its steps: every trigger joins the first action step and each action step the next,
+// in `order`; wires only between capsules still there; and as many effects as it has effect steps. Gives the order.
+function lineUp(draft: Draft, scriptId: string, order: string[]) {
   const steps = draft.homedIn(scriptId)
   const triggers = steps.filter(c => opOf(c).name === 'trigger').map(c => c.id)
   const actions = new Set(steps.filter(c => c.type?.id === 'step' && opOf(c).name !== 'trigger').map(c => c.id))
-  let ordered = order
-  if (!ordered) {
-    const next = new Map<string, string>((draft.get(scriptId)!.flow ?? []).filter((e: Json) => actions.has(e.from) && actions.has(e.to)).map((e: Json) => [e.from, e.to]))
-    const targets = new Set(next.values())
-    const walked: string[] = []
-    for (let at = [...actions].find(a => !targets.has(a)); at && !walked.includes(at); at = next.get(at)) walked.push(at)
-    ordered = walked
-  }
-  const runs = [...ordered.filter(a => actions.has(a)), ...[...actions].filter(a => !ordered!.includes(a))]
+  const runs = [...order.filter(a => actions.has(a)), ...[...actions].filter(a => !order.includes(a))]
   const here = new Set(steps.map(c => c.id))
   const effects = runs.filter(a => opOf(draft.get(a)).name === 'effect').length
   draft.edit(scriptId, next => {
@@ -279,6 +270,71 @@ function rejoin(draft: Draft, scriptId: string, order?: string[]) {
     next.logic = { op: { ...opOf(next), max_effects: effects } }
   })
   return runs
+}
+
+// The exits a step's op leaves by, as the compiler reads them (crates/capsule-compiler/src/logic.rs exits): a branch's
+// then and else, or its default and its cases' or ranges' exits; any other op's from the core catalogue. Undefined for an
+// op the world's catalogue doesn't hold, which the compiler judges.
+function exitsOf(world: World, op: Json): string[] | undefined {
+  const entry = world.ops.get(op.name)
+  if (!entry) return undefined
+  if (entry.exits_from !== 'branch_arms') return entry.exits ?? []
+  if (typeof op.kind !== 'string') return ['then', 'else', 'catch', 'finally']
+  return ['default', 'catch', 'finally', ...(op.cases ?? op.ranges ?? []).map((arm: Json) => arm.exit)]
+}
+
+// A script's action steps in the order a run takes them: from the step its triggers lead to (else one no line leads to),
+// along next exits, then any others.
+function runOrder(draft: Draft, scriptId: string): string[] {
+  const steps = draft.homedIn(scriptId)
+  const triggers = new Set(steps.filter(c => opOf(c).name === 'trigger').map(c => c.id))
+  const actions = steps.filter(c => c.type?.id === 'step' && !triggers.has(c.id)).map(c => c.id)
+  const flow: Json[] = draft.get(scriptId)!.flow ?? []
+  const next = new Map<string, string>(flow.filter(f => f.exit === 'next' && actions.includes(f.from) && actions.includes(f.to)).map(f => [f.from, f.to]))
+  const first = flow.find(f => triggers.has(f.from) && actions.includes(f.to))?.to ?? actions.find(a => !flow.some(f => f.to === a))
+  const walked: string[] = []
+  for (let at = first; at && !walked.includes(at); at = next.get(at)) walked.push(at)
+  return [...walked, ...actions.filter(a => !walked.includes(a))]
+}
+
+// What changed in a script's steps, for keepFlow: a step added (before step `before`, or after the last), a trigger added,
+// or steps removed.
+type FlowChange = { step: string; before?: string } | { trigger: string } | { removed: string[] }
+
+// The script's flow kept as its lines draw it (issue 886): every line whose two steps are still the script's and whose exit
+// its step's op still has stays, so a line order drew (a branch's then or else, a catch, a next that skips ahead) is kept,
+// and only the lines the change needs are added or moved. A step added before another takes every line into that one and
+// leads on to it by its next exit; one added last follows each step whose next exit leads nowhere yet (the first step,
+// after the triggers, when there is none). A trigger added leads to the step the others lead to. A step removed passes the
+// lines into it on to where its next exit led. Wires stay only between capsules still there, and max_effects is the
+// most effects a run may take by the compiler's count (effectBound). The compiler judges the result.
+function keepFlow(draft: Draft, scriptId: string, change?: FlowChange) {
+  const order = runOrder(draft, scriptId)
+  let flow: Json[] = [...(draft.get(scriptId)!.flow ?? [])]
+  const has = (id: string, exit: string) => exitsOf(draft.world, opOf(draft.get(id)))?.includes(exit) ?? true
+  if (change && 'removed' in change) for (const gone of change.removed) {
+    const on = flow.find(f => f.from === gone && f.exit === 'next' && !change.removed.includes(f.to))?.to
+    flow = flow.filter(f => f.from !== gone).flatMap(f => f.to !== gone ? [f] : on === undefined ? [] : [{ ...f, to: on }])
+  } else if (change && 'trigger' in change) {
+    const first = flow.find(f => f.from !== change.trigger && opOf(draft.get(f.from)).name === 'trigger' && f.exit === 'next')?.to ?? order[0]
+    if (first !== undefined) flow.push({ from: change.trigger, exit: 'next', to: first })
+  } else if (change) {
+    const { step, before } = change
+    if (before !== undefined) flow = [...flow.map(f => f.to === before ? { ...f, to: step } : f), { from: step, exit: 'next', to: before }]
+    else {
+      const ends = order.filter(a => a !== step && has(a, 'next') && !flow.some(f => f.from === a && f.exit === 'next'))
+      const starts = order.some(a => a !== step) ? [] : draft.homedIn(scriptId).filter(c => opOf(c).name === 'trigger' && !flow.some(f => f.from === c.id && f.exit === 'next')).map(c => c.id)
+      for (const from of [...ends, ...starts]) flow.push({ from, exit: 'next', to: step })
+    }
+  }
+  const steps = new Set(draft.homedIn(scriptId).filter(c => c.type?.id === 'step').map(c => c.id))
+  const here = new Set(draft.homedIn(scriptId).map(c => c.id))
+  draft.edit(scriptId, next => {
+    next.flow = flow.filter(f => steps.has(f.from) && steps.has(f.to) && has(f.from, f.exit))
+    next.wires = (next.wires ?? []).filter((w: Json) => here.has(w.from?.capsule) && here.has(w.to?.capsule))
+    if (!next.wires.length) delete next.wires
+  })
+  draft.edit(scriptId, next => { next.logic = { op: { ...opOf(next), max_effects: effectBound(draft, scriptId) } } })
 }
 
 async function addScript(store: Store, options: Options, a: Json) {
@@ -298,7 +354,7 @@ async function addScript(store: Store, options: Options, a: Json) {
   draft.add(id, 'script', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
     { logic: { op: { name: 'script', max_effects: 0 } }, flow: [], ...startValues(a) })
   const trigger = addTrigger(draft, id, when ? triggerOp(world, when.from, when.event) : { name: 'trigger', on: 'call' })
-  const order = rejoin(draft, id, steps.map((step: Step) => addStep(draft, id, step)))
+  const order = lineUp(draft, id, steps.map((step: Step) => addStep(draft, id, step)))
   const done = await send(store, world, options, 'add_script', say(options, 'cas.operation.intent.add_script', { name, app: titleOf(world, app) },
     `Add script "${name}" to ${titleOf(world, app)}`), draft.change())
   return { ...done, script: id, trigger, steps: order }
@@ -310,7 +366,7 @@ async function addTriggerTool(store: Store, options: Options, a: Json) {
   const s = script(world, a.script)
   const op = triggerOp(world, a.from, a.event)
   const trigger = addTrigger(draft, s.id, op)
-  rejoin(draft, s.id)
+  keepFlow(draft, s.id, { trigger })
   const done = await send(store, world, options, 'add_trigger', `Start ${titleOf(world, s)} on ${heard(world, op)}`, draft.change())
   return { ...done, script: s.id, trigger }
 }
@@ -320,12 +376,11 @@ async function stepInto(store: Store, options: Options, a: Json, step: Step, op:
   const world = await readWorld(store)
   const draft = new Draft(world, options)
   const s = script(world, a.script)
-  const order = rejoin(new Draft(world, options), s.id)
+  const order = runOrder(draft, s.id)
   if (a.before !== undefined && !order.includes(a.before)) throw new Refused(`${JSON.stringify(a.before)} isn't one of ${s.id}'s steps; they are ${order.join(', ') || 'none yet'}.`,
     'cas.operation.refused.not_a_step_of', { step: String(a.before), script: titleOf(world, s) })
   const id = addStep(draft, s.id, step, undefined, startValues(a))
-  const at = a.before === undefined ? order.length : order.indexOf(a.before)
-  rejoin(draft, s.id, [...order.slice(0, at), id, ...order.slice(at)])
+  keepFlow(draft, s.id, { step: id, ...(a.before !== undefined ? { before: a.before } : {}) })
   const target = titleOf(world, capsule(world, step.capsule))
   const done = await send(store, world, options, op, say(options, `cas.operation.intent.add_step.${step.do}`, { script: titleOf(world, s), capsule: target },
     `Add a step to ${titleOf(world, s)}: ${step.do} ${target}`), draft.change())
@@ -361,7 +416,7 @@ async function changeLogic(store: Store, options: Options, a: Json) {
   } else {
     const step = stepOf(a.step)
     addStep(draft, s.id, step, c)
-    rejoin(draft, s.id)
+    keepFlow(draft, s.id)
     what = `Change ${titleOf(world, c)} in ${titleOf(world, s)} to ${step.do} ${titleOf(world, capsule(world, step.capsule))}`
   }
   const done = await send(store, world, options, 'change_logic', what, draft.change())
@@ -385,12 +440,12 @@ async function removeLogic(store: Store, options: Options, a: Json) {
     }
   }
   for (const gone of removed) draft.drop(gone)
-  // A program's wires to a rule go with it; a script's are redone from its steps.
+  // A program's wires to a rule go with it; a script's flow passes the lines into a removed step on (keepFlow).
   if (c !== s && isProgram(s)) draft.edit(s.id, next => {
     next.wires = (next.wires ?? []).filter((w: Json) => w.from?.capsule !== c.id && w.to?.capsule !== c.id)
     if (!next.wires.length) delete next.wires
   })
-  else if (c !== s) rejoin(draft, s.id)
+  else if (c !== s) keepFlow(draft, s.id, { removed })
   const done = await send(store, world, options, 'remove_logic', c === s ? `Remove ${isProgram(s) ? 'program' : 'script'} ${titleOf(world, s)}`
     : say(options, 'cas.operation.intent.remove_logic', { capsule: titleOf(world, c), holder: titleOf(world, s) }, `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`), draft.change())
   return { ...done, removed }

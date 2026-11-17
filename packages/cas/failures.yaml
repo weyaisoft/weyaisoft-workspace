@@ -1057,3 +1057,19 @@ failures:
     status: closed
     fix: 'PR 948: a button whose capsule''s layout.place_contents is fill draws as wide as its capsule ([data-place-contents="fill"] > .control-face .control-button, width 100%), as a filled input does; any other button keeps its text''s width'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0132: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width'}
+  - id: FAIL-0133
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A change a person made to a capsule showed in the app only when the store''s image of it arrived, about 9 s after the save on CAS''s world and 2.3 s on the demo (issue 897): a save queues the audit, the checkpoint and the image, and the job runner ran them oldest first (app/convex/store.ts run_jobs), each a whole-world check or compile, so the image waited for the other two. An image run that failed as a whole (the function''s time limit, too many system operations) kept its job with no runner until the once-a-minute cron (crons.ts kick_jobs): 55 s and 111 s seen.'
+    concerns: {code: app/convex/store.ts}
+    status: closed
+    fix: 'PR 955: the runner takes a waiting image job first, then the others oldest first (no job reads what another writes); each job runs in its own transaction (run_job) under an action (run_jobs) that tries a run failing as a whole once more at once, then leaves it to the cron, two tries a minute'
+    test: {file: app/convex/store.test.ts, name: 'after a save the image job runs first, then the audit and the checkpoint'}
+  - id: FAIL-0134
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'The agent tool''s script operations rebuilt a script''s whole running order as one straight line of next exits (scripts/agent-tool/logic.ts rejoin, called by add_trigger, add_step, set_value, change_logic and remove_logic), so a line order drew (a branch''s then or else, a catch, a next that skips ahead) was dropped by the next of those operations, and on a script holding a branch step they gave the branch a next exit it hasn''t got, so the store refused them (L_FLOW_EXIT) and the script could no longer be changed by them (issue 886, found by IMP-0011 from the code; the regression test below is refused by the store without the fix).'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 909: those operations keep every line whose two steps are still the script''s and whose exit its step''s op still has (the exits read from the core catalogue''s ops, as the compiler reads them), and add or move only the lines the change needs: a step added before another takes the lines into it, one added last follows each step whose next exit leads nowhere, a new trigger leads where the others do, a removed step passes its lines on; max_effects is the compiler''s count (effectBound). add_script still lines its new steps up'
+    test: {file: app/convex/agent-logic.test.ts, name: 'a script holding a branch and a line order drew keeps that line through add_step, change_logic, add_trigger and remove_logic'}

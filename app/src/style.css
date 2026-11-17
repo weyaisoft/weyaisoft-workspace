@@ -539,6 +539,25 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .map-canvas-stage > .map-canvas-area { flex: 1; min-width: 0; }
 .map-canvas-stage > .map-canvas-area:not(:last-child) { border-right: 1px solid var(--theme-line_2); }
 .map-canvas-box[data-pending] { border-style: dashed; }
+/* IMP-0014: joining. A port or exit that can be joined takes a crosshair; while a wire is drawn it follows the pointer as a
+   dashed line in the gain colour, the source port and the in port it would end on light up in it, the hovered box's ports
+   that can't take it dim, a step a line would join takes the accent border, and a tip by the pointer says what letting go does. */
+.map-canvas { --canvas-join: var(--theme-gain); }
+.map-canvas-port[data-map-canvas-join] { cursor: crosshair; }
+.map-canvas-drawing { fill: none; stroke: var(--canvas-join); stroke-width: 1.8; stroke-dasharray: 6 5; stroke-linecap: round; }
+.map-canvas-drawing-order { stroke-width: 3.5; stroke-dasharray: 8 6; }
+.map-canvas-port[data-aim="dim"] { opacity: .38; }
+.map-canvas-port[data-aim="target"], .map-canvas-port[data-aim="source"] { color: color-mix(in srgb, var(--canvas-join) 55%, var(--theme-text)); }
+.map-canvas-port[data-aim="target"] .map-canvas-dot, .map-canvas-port[data-aim="source"] .map-canvas-dot { border-color: var(--canvas-join); background: var(--canvas-join);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--canvas-join) 22%, transparent); }
+.map-canvas-port[data-aim="source"] .map-canvas-ex { background: var(--canvas-join); }
+.map-canvas-box[data-aim="target"] { border-color: var(--theme-accent); }
+.map-canvas-drawn { z-index: 4; }
+.map-canvas-tip[data-side="right"] { transform: translateX(14px); }
+.map-canvas-tip[data-side="left"] { transform: translateX(calc(-100% - 14px)); }
+.map-canvas-tip { position: absolute; z-index: 7; padding: 4px 9px; font-size: 12.5px; white-space: nowrap; pointer-events: none; border-radius: 6px;
+  color: color-mix(in srgb, var(--canvas-join) 35%, var(--theme-text)); background: color-mix(in srgb, var(--canvas-join) 14%, var(--theme-surface));
+  border: 1px solid color-mix(in srgb, var(--canvas-join) 55%, transparent); }
 .map-canvas-actions > button:disabled { color: var(--theme-text_2); cursor: default; background: none; }
 .map-canvas-actions > .map-canvas-delete { color: color-mix(in srgb, var(--theme-loss) 70%, var(--theme-text)); }
 .map-canvas-actions > .map-canvas-delete .map-canvas-glyph { color: var(--theme-loss); }
