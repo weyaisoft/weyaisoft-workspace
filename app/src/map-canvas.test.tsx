@@ -1,8 +1,10 @@
-// trace: REQ-0008 ARC-0005 IMP-0012 BRN-0124
+// trace: REQ-0008 ARC-0005 IMP-0012 IMP-0013 BRN-0124
 // IMP-0012: on CAS's Map page the map's Structure | Canvas switch shows the zoom as boxes at their placement.map_position,
 // or where the zoom diagram's columns put them, with ports, thin value wires, thick running order and links as labelled
 // curves. Open, a double-click or Enter goes inside a box and the breadcrumb comes back out. Dragging a box saves its
 // position as the person (set_setting); the toolbar's Undo runs the person's undo and History shows the History page.
+// IMP-0013: New capsule makes a capsule where the person pointed, Move puts a box into another capsule, Delete removes it
+// and the side card edits its intent and description, each shown at once and held until the image of its revision.
 // The operations themselves are proved against a real store in app/convex/agent-tool.test.ts; here the store's side of
 // runOperation is the boundary, so what the canvas sends is checked. The order tests (issue 895) run the real runOperation
 // and operations against a store stand-in that answers a save when the test says.
@@ -12,7 +14,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import type { AppImage } from './image'
 import { live } from './fixtures/live-connection'
-import { autoPlaces, boxHeight, canvasLevel, lastOwnChange, SIZE } from './map-canvas'
+import { autoPlaces, boxHeight, canvasLevel, lastOwnChange, makeable, SIZE } from './map-canvas'
 import { StoreRefused } from './store'
 import { word, type Fills } from './words'
 import cas from '../cas-image.json'
@@ -362,4 +364,345 @@ test('a drag whose world moved on before its save arrived is made again on the n
   await waitFor(() => expect(store.refresh).toHaveBeenCalled())
   expect(within(tree()).queryByRole('alert')).toBeNull()
   expect(box(SCRIPT)).toHaveStyle({ left: `${start.x + 100}px`, top: `${start.y + 50}px` })
+})
+
+// IMP-0013: building on the canvas. A capsule the image doesn't hold yet, as the store's next image would draw it.
+const sheet = () => tree().querySelector<HTMLElement>('.map-canvas-sheet')!
+const crumb = (id: string) => tree().querySelector(`[data-map-crumb="${CSS.escape(id)}"]`)!.textContent!
+const reply = (value: unknown) => ({ content: [{ type: 'text', text: JSON.stringify(value) }] })
+const NO = 'Nothing was written. R_TEST: no'
+function addCapsule(drawn: AppImage, id: string, type: string, title: string, at?: { x: number; y: number }) {
+  drawn.capsules[id] = structuredClone(drawn.capsules[GUIDE])
+  Object.assign(drawn.capsules[id], { declaration: { ...drawn.capsules[id].declaration, id, type: { id: type, version: 1 } },
+    home: { capsule: TEA, revision: 1, host: 'contents' }, renderer: type, ports: [], text: { title_key: `${id}.title` } })
+  drawn.text['en-GB'][`${id}.title`] = { text: title }
+  if (at) own(drawn, id, 'placement.map_position', at)
+}
+
+test('the types New capsule offers are those the viewed capsule\'s hosts accept, each with the operation that makes it', () => {
+  const types = (id?: string) => makeable(image(), id)
+  expect(types(undefined)).toEqual([])
+  const app = types(TEA)
+  expect(app.slice(0, 5).map(each => each.type)).toEqual(['app', 'group', 'program', 'script', 'text'])
+  expect(app).toEqual(expect.arrayContaining([{ type: 'group', op: 'create' }, { type: 'script', op: 'add_script' }, { type: 'variable', op: 'add_variable' }]))
+  expect(app.some(each => ['step', 'rule', 'cell', 'use', 'secret', 'layout'].includes(each.type))).toBe(false)
+  expect(types(SCRIPT)).toEqual([{ type: 'step', op: 'add_step' }, { type: 'rule', op: 'add_rule' }])
+})
+
+test('New capsule makes a group where the person pointed: drawn there at once, selected, held until the image of its revision', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Create', capsule: 'tea.plan', host: 'contents' }))
+  const view = canvas(image(), true)
+  open(TEA)
+  fireEvent.doubleClick(sheet(), { clientX: 700, clientY: 320 })
+  const card = within(tree()).getByRole('dialog', { name: say('cas.map.canvas.new.title', { title: crumb(TEA) }) })
+  expect(card).toHaveTextContent(say('cas.map.canvas.new.at', { x: 700, y: 320 }))
+  expect(within(card).getByRole('radio', { name: say('type.group') })).toHaveAttribute('aria-checked', 'true')
+  // A name is needed: Create without one says so and makes nothing.
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  expect(within(card).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.new.empty'))
+  expect(run).not.toHaveBeenCalled()
+  fireEvent.change(within(card).getByRole('textbox', { name: say('cas.map.canvas.new.name') }), { target: { value: 'Plan' } })
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  const why = { name: 'Plan', type: say('type.group'), parent: crumb(TEA) }
+  expect(run).toHaveBeenCalledWith(store.address, 'create', { type: 'group', parent: TEA, name: 'Plan', intent: say('cas.map.canvas.made.intent', why),
+    description: say('cas.map.canvas.made.description', why), settings: { 'placement.map_position': { x: 700, y: 320 } } }, expect.anything(), 'en-GB')
+  await waitFor(() => expect(box('tea.plan')).toHaveStyle({ left: '700px', top: '320px' }))
+  expect(box('tea.plan')).toHaveAttribute('data-selected')
+  expect(box('tea.plan')).toHaveTextContent('Plan')
+  // Selected, it shows its bar and side card, and no handle of any kind.
+  expect(within(within(tree()).getByRole('toolbar', { name: say('cas.map.canvas.actions', { title: 'Plan' }) })).getAllByRole('button').map(each => each.textContent))
+    .toEqual([say('cas.map.canvas.open'), say('cas.map.canvas.move'), say('cas.map.canvas.delete')])
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: 'Plan' }) })
+  expect(side).toHaveTextContent(say('cas.map.canvas.side.at', { x: 700, y: 320 }))
+  expect(within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })).toHaveValue(say('cas.map.canvas.made.intent', why))
+  expect(tree().querySelector('[data-map-canvas] :is([data-docked-grip], [class*="handle"], [class*="grip"])')).toBeNull()
+  // An image from before the create doesn't take the box away; the image of its revision draws it as the world holds it.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 15, image: 14 }} />)
+  expect(box('tea.plan')).toHaveStyle({ left: '700px', top: '320px' })
+  const made = image()
+  addCapsule(made, 'tea.plan', 'group', 'Plan', { x: 700, y: 320 })
+  view.rerender(<ImageView image={made} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(box('tea.plan')).toHaveStyle({ left: '700px', top: '320px' })
+  expect(box('tea.plan')).not.toHaveAttribute('data-pending')
+  // From then on the canvas draws what the world holds: a newer image without it has it gone.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 16, image: 16 }} />)
+  expect(box('tea.plan')).toBeNull()
+})
+
+test('N opens New capsule; in a script it offers a step and a rule, and a refused create adds nothing and shows the reason', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: NO }], isError: true })
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  const before = tree().querySelectorAll('[data-map-canvas-box]').length
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog', { name: say('cas.map.canvas.new.title', { title: crumb(SCRIPT) }) })
+  expect(within(card).getAllByRole('radio').filter(each => each.hasAttribute('data-map-canvas-make')).map(each => each.textContent))
+    .toEqual([say('type.step'), say('type.rule')])
+  fireEvent.click(within(card).getByRole('radio', { name: say('cas.map.canvas.new.do.show') }))
+  fireEvent.change(within(card).getByRole('combobox', { name: say('cas.map.canvas.new.target') }), { target: { value: GUIDE } })
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  expect(run).toHaveBeenCalledWith(store.address, 'add_step', { script: SCRIPT, step: { do: 'show', capsule: GUIDE },
+    settings: { 'placement.map_position': expect.objectContaining({ y: SIZE.top }) } }, expect.anything(), 'en-GB')
+  const shipped = cas as unknown as AppImage, guide = shipped.text['en-GB'][shipped.capsules[GUIDE].text.title_key].text
+  const title = say('cas.operation.made.step.show.title', { capsule: guide })
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.new.failed', { name: title, reason: NO })))
+  expect(tree().querySelectorAll('[data-map-canvas-box]')).toHaveLength(before)
+  // Escape closes the card without leaving the level.
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  expect(within(tree()).getByRole('dialog')).toBeInTheDocument()
+  fireEvent.keyDown(window, { key: 'Escape' })
+  expect(within(tree()).queryByRole('dialog')).toBeNull()
+  expect(tree().querySelector(`[data-map-crumb="${SCRIPT}"]`)).toHaveAttribute('aria-current', 'location')
+})
+
+// Review of PR 902: add_step answers with the script as well as the step, and the made box took the script's id, so a
+// Delete pressed on it before its image arrived deleted the whole script.
+test('a step made on a script\'s canvas is held as the step add_step made, not its script', async () => {
+  const step = `${SCRIPT}.show-guide`
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'add_step'
+    ? { revision: 15, intent: 'Add a step', script: SCRIPT, step } : { revision: 16, intent: 'Delete', deleted: [step] }))
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.change(within(card).getByRole('combobox', { name: say('cas.map.canvas.new.target') }), { target: { value: GUIDE } })
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  await waitFor(() => expect(box(step)).toHaveAttribute('data-selected'))
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'delete', { capsule: step }, expect.anything(), 'en-GB'))
+})
+
+test('Move puts a box into a capsule the person picks and Delete removes one, each gone at once; Undo of the delete brings it back', async () => {
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'move' ? { revision: 15, intent: 'Move', capsule: GUIDE }
+    : action === 'delete' ? { revision: 16, intent: 'Delete', deleted: [SCRIPT] } : { undid: 16, intent: 'Delete' }))
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.move') }))
+  const list = within(tree()).getByRole('dialog', { name: say('cas.map.canvas.move.title', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  // Only a capsule whose host takes a page is offered: never the script, whose steps hold none.
+  expect(list.querySelector(`[data-map-canvas-into="${SCRIPT}"]`)).toBeNull()
+  const into = list.querySelector<HTMLElement>('[data-map-canvas-into]')!
+  fireEvent.click(into)
+  expect(run).toHaveBeenCalledWith(store.address, 'move', { capsule: GUIDE, into: into.dataset.mapCanvasInto }, expect.anything(), 'en-GB')
+  expect(box(GUIDE)).toBeNull()
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  expect(box(GUIDE)).toBeNull()
+  const at = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 2, 0, 0)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  expect(box(SCRIPT)).toBeNull()
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'delete', { capsule: SCRIPT }, expect.anything(), 'en-GB'))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(box(SCRIPT)).toHaveStyle(at))
+  expect(box(GUIDE)).toBeNull()
+})
+
+// Found live: an Undo pressed after the image of the delete had arrived waited for the next image before the box came back.
+test('Undo of a delete whose image has arrived brings the box back at once, before the image of the Undo', async () => {
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'delete' ? { revision: 15, intent: 'Delete', deleted: [SCRIPT] }
+    : { undid: 15, intent: 'Delete' }))
+  const view = canvas(image(), true)
+  open(TEA)
+  const at = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 1, 0, 0)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  const without = image()
+  delete without.capsules[SCRIPT]
+  view.rerender(<ImageView image={without} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(box(SCRIPT)).toBeNull()
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(box(SCRIPT)).toHaveStyle(at))
+  // Held until the image of the Undo's revision, then drawn as the world holds it.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 16, image: 16 }} />)
+  expect(box(SCRIPT)).toHaveStyle(at)
+})
+
+test('a refused move or delete puts the box back with the reason', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: NO }], isError: true })
+  canvas(image(), true)
+  open(TEA)
+  const script = box(SCRIPT).getAttribute('aria-label')!, guide = box(GUIDE).getAttribute('aria-label')!
+  press(SCRIPT, 1, 0, 0)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.delete_failed', { title: script, reason: NO })))
+  expect(box(SCRIPT)).toBeInTheDocument()
+  press(GUIDE, 2, 0, 0)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.move') }))
+  fireEvent.click(tree().querySelector<HTMLElement>('[data-map-canvas-into]')!)
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.move_failed', { title: guide, reason: NO })))
+  expect(box(GUIDE)).toBeInTheDocument()
+})
+
+test('a box made a moment ago can be deleted before the store has answered: the delete waits for its id', async () => {
+  let answer: (value: unknown) => void = () => {}
+  run.mockImplementation((_address: unknown, action: string) => action === 'create' ? new Promise(resolve => { answer = resolve })
+    : Promise.resolve(reply({ revision: 16, intent: 'Delete', deleted: ['tea.plan'] })))
+  canvas(image(), true)
+  open(TEA)
+  fireEvent.doubleClick(sheet(), { clientX: 700, clientY: 320 })
+  fireEvent.change(within(tree()).getByRole('textbox', { name: say('cas.map.canvas.new.name') }), { target: { value: 'Plan' } })
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  expect(tree().querySelector('[data-map-canvas-box][data-pending]')).toHaveTextContent('Plan')
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  expect(tree().querySelector('[data-map-canvas-box][data-pending]')).toBeNull()
+  expect(run).toHaveBeenCalledTimes(1)
+  await act(async () => { answer(reply({ revision: 15, intent: 'Create', capsule: 'tea.plan', host: 'contents' })) })
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'delete', { capsule: 'tea.plan' }, expect.anything(), 'en-GB'))
+  expect(box('tea.plan')).toBeNull()
+})
+
+test('the side card shows a box\'s type, position and ports, and saves its intent as the person\'s set_setting on leaving the field', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: GUIDE }))
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  expect(side).toHaveTextContent(say('type.page'))
+  expect(side).toHaveTextContent(say('cas.map.canvas.side.laid_out'))
+  const intent = within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })
+  expect(intent).toHaveValue('Say how long each tea steeps.')
+  fireEvent.change(intent, { target: { value: 'Say how long each kind of tea steeps.' } })
+  fireEvent.blur(intent)
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: GUIDE, setting: 'text.intent', value: 'Say how long each kind of tea steeps.' },
+    expect.anything(), 'en-GB')
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  expect(within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })).toHaveValue('Say how long each kind of tea steeps.')
+  // Leaving a field unchanged saves nothing.
+  run.mockClear()
+  fireEvent.blur(within(side).getByRole('textbox', { name: say('cas.map.canvas.side.description') }))
+  expect(run).not.toHaveBeenCalled()
+})
+
+// The app's keys (src/keys.ts) send focus back to the capsule from anything inside it that is not a focus stop, so a
+// field that is not one can't be typed in (PR 902 final review).
+test('the fields of the New capsule card and of the side card keep the focus a person gives them', () => {
+  canvas(image(), true)
+  open(TEA)
+  fireEvent.doubleClick(sheet(), { clientX: 700, clientY: 320 })
+  const card = within(tree()).getByRole('dialog', { name: say('cas.map.canvas.new.title', { title: crumb(TEA) }) })
+  for (const each of [within(card).getByRole('textbox', { name: say('cas.map.canvas.new.name') }), ...within(card).getAllByRole('radio')]) {
+    each.focus()
+    expect(document.activeElement).toBe(each)
+  }
+  fireEvent.keyDown(card, { key: 'Escape' })
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  for (const each of within(side).getAllByRole('textbox')) {
+    each.focus()
+    expect(document.activeElement).toBe(each)
+  }
+})
+
+// A press on another box leaves the side card's field first (src/keys.ts moves focus to the pressed capsule), so what was
+// typed is saved before the selection changes; the field must be a focus stop for that to hold (PR 902 review).
+test('a side card edit is saved when another box is pressed before the field is left', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: GUIDE }))
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  await follow('pointerup', 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  const intent = within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })
+  intent.focus()
+  fireEvent.change(intent, { target: { value: 'Say how long each kind of tea steeps.' } })
+  const other = [...tree().querySelectorAll<HTMLElement>('[data-map-canvas-box]')].find(each => each.dataset.mapCanvasBox !== GUIDE)!
+  fireEvent(other, pointer('pointerdown', 2, 0, 0))
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: GUIDE, setting: 'text.intent', value: 'Say how long each kind of tea steeps.' },
+    expect.anything(), 'en-GB')
+  await follow('pointerup', 2, 0, 0)
+})
+
+// PR 902's live check, each fault as a person met it with real typing (evidence/IMP-0013/README.md).
+// The rules of app/src/style.css that match an element, in sheet order: jsdom doesn't lay out or cascade, so the last
+// matching rule that sets a property decides it.
+async function withSheet(check: (last: (element: Element, property: string) => string | undefined) => void) {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const style = document.createElement('style')
+  style.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(style)
+  try {
+    check((element, property) => [...style.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && element.matches(r.selectorText))
+      .map(r => r.style.getPropertyValue(property)).filter(Boolean).at(-1))
+  } finally { style.remove() }
+}
+
+test('a step made on a script\'s canvas is held with an intent that names it, before its image arrives', async () => {
+  run.mockImplementation(() => new Promise(() => {}))
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.change(within(card).getByRole('combobox', { name: say('cas.map.canvas.new.target') }), { target: { value: GUIDE } })
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  const shipped = cas as unknown as AppImage, guide = shipped.text['en-GB'][shipped.capsules[GUIDE].text.title_key].text
+  const title = say('cas.operation.made.step.open.title', { capsule: guide })
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title }) })
+  expect(within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') }))
+    .toHaveValue(say('cas.map.canvas.made.intent', { name: title, type: say('type.step'), parent: crumb(SCRIPT) }))
+})
+
+test('a rule New capsule makes offers only what it works out with nothing fed into it, as the card wires nothing', () => {
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.click(within(card).getByRole('radio', { name: say('type.rule') }))
+  const ops = within(card).getByRole('combobox', { name: say('cas.map.canvas.new.works_out') })
+  expect([...ops.querySelectorAll('option')].map(each => each.getAttribute('value'))).toEqual(['clock'])
+})
+
+test('the side card is a column beside the canvas\'s area, not drawn over its boxes or cards', async () => {
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  expect(side.previousElementSibling).toHaveClass('map-canvas-area')
+  await withSheet(last => {
+    expect(last(side.parentElement!, 'display')).toBe('flex')
+    expect(last(side, 'position')).toBeUndefined()
+  })
+})
+
+test('a press inside the side card\'s field while typing leaves the field focused and saves nothing (issue 905)', () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: GUIDE }))
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  const intent = within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })
+  intent.focus()
+  fireEvent.change(intent, { target: { value: 'Say how long' } })
+  fireEvent(intent, pointer('pointerdown', 2, 0, 0))
+  expect(document.activeElement).toBe(intent)
+  expect(run).not.toHaveBeenCalled()
+})
+
+test('N opens New capsule after a press on empty canvas, which gives the keyboard to the capsule drawing it', () => {
+  canvas(image(), true)
+  open(TEA)
+  fireEvent(sheet(), pointer('pointerdown', 1, 700, 320))
+  expect(document.activeElement).not.toBe(document.body)
+  fireEvent.keyDown(document.activeElement!, { key: 'n' })
+  expect(within(tree()).getByRole('dialog', { name: say('cas.map.canvas.new.title', { title: crumb(TEA) }) })).toBeInTheDocument()
+})
+
+test('New capsule\'s type names and choices show whole: the types wrap to their width and a choice keeps one line', async () => {
+  canvas(image(), true)
+  open(TEA)
+  fireEvent.doubleClick(sheet(), { clientX: 700, clientY: 320 })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.more') }))
+  fireEvent.click(within(card).getByRole('radio', { name: say('type.variable') }))
+  const types = card.querySelector('.map-canvas-types')!, choice = within(card).getByRole('radio', { name: say('cas.map.canvas.new.kind.int') })
+  await withSheet(last => {
+    expect([last(types, 'display'), last(types, 'flex-wrap')]).toEqual(['flex', 'wrap'])
+    expect(last(choice, 'white-space')).toBe('nowrap')
+  })
 })

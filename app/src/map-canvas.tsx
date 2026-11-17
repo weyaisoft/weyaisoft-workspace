@@ -9,11 +9,20 @@
 // as the person's set_setting (src/map-operations.ts), the change the agent's tool makes, so History lists it as theirs;
 // the toolbar's Undo undoes the person's last change (the undo operation, the store's undo_change_set) and History shows
 // the History page (the engine's locate). Every word is the text catalogue's (BRN-0124); nothing about the view is saved.
-import { useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as Press, type ReactNode } from 'react'
+// IMP-0013 (ARC-0005 points 3 and 4): the person builds on it. New capsule (the toolbar, N, or a double-click on empty
+// space) offers the types the viewed capsule's hosts accept and makes one where they pointed, by the operation that type
+// takes (create; add_script and add_variable in an app; add_rule and add_step in a script or program), with its map
+// position and an intent and description from the text catalogue; a selected box's bar opens, moves (into a capsule the
+// person picks) or deletes it, and its side card shows its type, position and ports and edits its intent and description
+// (set_setting). Each is one checked change set made by the person (runOperation), one History entry, undone by Undo. What
+// they did shows at once and is held until the store's image of that change's revision or newer is drawn (Held), as a
+// dropped position is; a refusal puts it back and shows the reason.
+import { useContext, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as Press, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import core from '../../capsuleer-schemas/catalogue/core.json'
 import { diagramColumns, mapZoom, type MapLine } from './app-map'
 import { glyphFor } from './forms'
-import { setting, type AppImage, type Fields } from './image'
+import { setting, type AppImage, type Capsule, type Fields } from './image'
 import { runOperation } from './map-operations'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
@@ -58,14 +67,17 @@ const end = (image: AppImage, id: string, name: string) => {
   return typeof value === 'string' && value !== '' ? value : undefined
 }
 
+// A type's name in the person's words (type.group: Group), else its id.
+const typeWord = (image: AppImage, locale: string, type: string) => {
+  const key = `type.${type}`
+  return image.text[locale]?.[key]?.text || known(key) ? word(image, locale, key) : type
+}
+
 // What the canvas draws at a level: with an id, that capsule's children (mapZoom) less its links, which become curves
 // between the boxes holding their two ends; without one, the store's apps (each capsule with no home that the app
 // renderer draws). Every box carries its saved map position, if it has one.
 export function canvasLevel(image: AppImage, id: string | undefined, locale: string, say: Say): CanvasLevel {
-  const typeName = (type: string) => {
-    const key = `type.${type}`
-    return image.text[locale]?.[key]?.text || known(key) ? word(image, locale, key) : type
-  }
+  const typeName = (type: string) => typeWord(image, locale, type)
   const children = new Map<string, number>()
   for (const each of Object.keys(image.capsules)) {
     const at = home(image, each)
@@ -197,6 +209,12 @@ const UNDO = <path d="M4 6h6a3.5 3.5 0 0 1 0 7H6M4 6l3-3M4 6l3 3" />
 const CLOCK = <><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3l2 1.5" /></>
 const OPEN = <path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5" />
 const LINK = <path d="M6.5 9.5 9.5 6.5M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5" />
+const PLUS = <path d="M8 3v10M3 8h10" />
+const MOVE = <path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2" />
+const TRASH = <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5M7 7v4M9 7v4" />
+const DOWN = <path d="m4 6 4 4 4-4" />
+const UP = <path d="m4 10 4-4 4 4" />
+const glyphOf = (type: string) => TYPE_GLYPHS[type] ?? glyphFor('capsule')
 
 // The person's newest change the undo operation would undo (scripts/agent-tool/tools.ts undo): their own, not an undo,
 // and not undone by one of theirs since.
@@ -209,39 +227,169 @@ export function lastOwnChange(entries: readonly HistoryEntry[], person: string):
 const clamp = (value: number) => Math.max(0, Math.min(MOST, Math.round(value)))
 type Point = { x: number; y: number }
 
+// The core types as the shipped catalogue gives them, as the app reads every type's hosts (src/image.ts hostsFor).
+type CoreType = { id: string; renderer?: string | null; hosts?: { name: string; accepts?: string[] }[] }
+const TYPES = core.types as unknown as CoreType[]
+const typeOf = (id: string) => TYPES.find(type => type.id === id)
+/** The operation a capsule of a type is made by on the canvas (ARC-0005 point 3). */
+export type MakeOperation = 'create' | 'add_script' | 'add_variable' | 'add_rule' | 'add_step'
+export interface Making { type: string; op: MakeOperation }
+// The types New capsule shows before More, in this order when the viewed capsule takes them (the approved mockup's).
+const FIRST = ['app', 'group', 'program', 'script', 'text', 'variable', 'step', 'rule']
+// A logic capsule no operation makes: each needs an op of its own the canvas can't give it.
+const UNMADE = new Set(['cell', 'use', 'secret'])
+const isScript = (capsule?: Capsule) => capsule?.declaration.logic?.op?.name === 'script'
+const isProgram = (capsule?: Capsule) => capsule?.declaration.type.id === 'program'
+/** The types a person can make inside a capsule on its canvas: each drawable type one of its hosts accepts, with the
+ * operation that puts it there. A script and a variable go in an app's logic (add_script, add_variable), a step in a
+ * script (add_step), a rule in a script or program (add_rule); every other drawable type is made by create. */
+export function makeable(image: AppImage, zoom: string | undefined): Making[] {
+  const viewed = zoom === undefined ? undefined : image.capsules[zoom]
+  if (!viewed) return []
+  const kind = viewed.declaration.type.id
+  const accepted = new Set((typeOf(kind)?.hosts ?? []).flatMap(host => host.accepts?.includes('*') ? TYPES.map(type => type.id) : host.accepts ?? []))
+  const operation = (type: string): MakeOperation | undefined => {
+    if (UNMADE.has(type) || typeof typeOf(type)?.renderer !== 'string') return
+    if (type === 'script') return kind === 'app' ? 'add_script' : undefined
+    if (type === 'variable') return kind === 'app' ? 'add_variable' : undefined
+    if (type === 'step') return isScript(viewed) ? 'add_step' : undefined
+    if (type === 'rule') return isScript(viewed) || isProgram(viewed) ? 'add_rule' : undefined
+    return 'create'
+  }
+  const rank = (type: string) => FIRST.includes(type) ? FIRST.indexOf(type) : FIRST.length
+  return [...accepted].flatMap(type => { const op = operation(type); return op ? [{ type, op }] : [] })
+    .sort((a, b) => rank(a.type) - rank(b.type) || compare(a.type, b.type))
+}
+// The ops a rule a person makes may work out: those that need nothing but their name (capsule.schema.json).
+export const RULE_OPS = ['clock', 'not', 'all', 'any', 'is_known', 'latch', 'sample', 'peak', 'clamp'] as const
+// Of those, the ones New capsule offers: an op with an input the core catalogue marks required is refused while nothing
+// feeds it (the compiler's L_INPUT_REQUIRED), and the card makes a rule with nothing wired or bound into it.
+type CoreOp = { name: string; ports?: { direction: string; required?: boolean }[] }
+const OPS = core.ops as unknown as CoreOp[]
+export const MADE_RULE_OPS = RULE_OPS.filter(op => !OPS.find(each => each.name === op)?.ports?.some(port => port.direction === 'in' && port.required))
+// What a step a person makes does, and what a variable they make holds, with the value type and starting value it gets.
+export const STEP_DOES = ['open', 'show', 'hide'] as const
+export const VARIABLE_KINDS = { bool: { type: { kind: 'bool' }, value: false }, int: { type: { kind: 'int', min: 0, max: 1000000 }, value: 0 },
+  text: { type: { kind: 'text', max_bytes: 200, format: 'plain' }, value: '' } } as const
+type Kind = keyof typeof VARIABLE_KINDS
+
+// The app a capsule is in: the capsule the app renderer draws that holds it.
+const appHolding = (image: AppImage, id: string) => {
+  const seen = new Set<string>()
+  for (let at: string | undefined = id; at !== undefined && !seen.has(at); at = home(image, at)) {
+    if (image.capsules[at]?.renderer === 'app') return at
+    seen.add(at)
+  }
+}
+// A box's id before the operation that makes it answers: the canvas draws it under this key, and swaps in its id after.
+const PENDING = 'pending:'
+
+// What the person did that the image the canvas draws doesn't show yet (map-canvas-pending): each capsule they made here,
+// at the point they made it, and each box they deleted or moved into another capsule, gone, until an image of the world
+// its change made, or a newer one, is drawn. revision is that world's once the store has taken the change; a held
+// capsule keeps what it was, so an Undo of its change shows at once too.
+export interface Made { key: string; id?: string; parent?: string; box: CanvasBox; intent: string; description: string; revision?: number; mark?: object }
+export interface Gone { box?: CanvasBox; parent?: string; intent: string; description: string; revision?: number; mark?: object }
+// What one of the person's changes on this canvas did, by the revision it made, so an Undo of it shows at once: the
+// capsule it made, the boxes it took away, and the boxes it placed with where each was before (none: laid out).
+interface Done { made?: Made; gone?: [string, Gone][]; placed?: [string, Point | undefined][] }
+export interface Held { made: readonly Made[]; gone: ReadonlyMap<string, Gone> }
+const NOTHING_HELD: Held = { made: [], gone: new Map() }
+
+/** The level as the person left it: less each box they deleted or moved away (and any line to it), with each capsule
+ * they made here that the image doesn't hold yet. */
+export function withHeld(level: CanvasLevel, held: Held, zoom: string | undefined): CanvasLevel {
+  if (!held.made.length && !held.gone.size) return level
+  const boxes = level.boxes.filter(box => !held.gone.has(box.id)), present = new Set(boxes.map(box => box.id))
+  for (const made of held.made) {
+    const id = made.id ?? made.key
+    if (made.parent === zoom && !present.has(id) && !held.gone.has(id)) { boxes.push({ ...made.box, id }); present.add(id) }
+  }
+  const kept = (join: { from: string; to: string }) => present.has(join.from) && present.has(join.to)
+  return { ...level, boxes, wires: level.wires.filter(kept), lines: level.lines.filter(kept),
+    links: level.links.filter(link => kept(link) && !held.gone.has(link.id)) }
+}
+// What the person's change gave back: the revision it made, and the capsule it made when it made one (add_step names its
+// script as well as the step it made, so the step is read first).
+const answer = (text: string): { revision?: number; id?: string; deleted?: string[]; undid?: number } => {
+  const reply = JSON.parse(text) as Fields
+  const id = [reply.step, reply.capsule, reply.rule, reply.variable, reply.script].find(each => typeof each === 'string') as string | undefined
+  return { ...typeof reply.revision === 'number' && { revision: reply.revision }, ...id !== undefined && { id },
+    ...Array.isArray(reply.deleted) && { deleted: reply.deleted.filter((each): each is string => typeof each === 'string') },
+    ...typeof reply.undid === 'number' && { undid: reply.undid } }
+}
+const declared = (image: AppImage, id: string, field: 'intent' | 'description') => {
+  const value = ((image.capsules[id]?.declaration as Fields | undefined)?.text as Fields | undefined)?.[field]
+  return typeof value === 'string' ? value : undefined
+}
+
 export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; image: AppImage; locale: string; zoom?: string
   go: (id: string | undefined) => void }) {
   const say: Say = useMemo(() => (key, values) => word(image, locale, key, values), [image, locale])
-  const level = useMemo(() => canvasLevel(image, zoom, locale, say), [image, zoom, locale, say])
-  const auto = useMemo(() => autoPlaces(level), [level])
   const { store } = useContext(SettingEditContext)
+  // What the person did that the image drawn doesn't show yet: capsules made and boxes gone (Held), dropped positions,
+  // and intents and descriptions saved from the side card (by capsule and field), each with the revision its change made
+  // once the store has taken it.
+  const [held, setHeld] = useState<Held>(NOTHING_HELD)
+  const base = useMemo(() => canvasLevel(image, zoom, locale, say), [image, zoom, locale, say])
+  const level = useMemo(() => withHeld(base, held, zoom), [base, held, zoom])
+  const auto = useMemo(() => autoPlaces(level), [level])
   // The box being dragged and where it is now; then where each dropped box was put while its save is out, with the world
-  // revision its save made once the store has taken it.
+  // revision its save made once the store has taken it, and where it was before (which an Undo of it puts back).
   const [dragging, setDragging] = useState<{ id: string } & Point>()
-  const [placed, setPlaced] = useState<ReadonlyMap<string, Point & { revision?: number }>>(new Map())
+  const [placed, setPlaced] = useState<ReadonlyMap<string, Point & { revision?: number; from?: Point; mark?: object }>>(new Map())
+  const [edits, setEdits] = useState<ReadonlyMap<string, { value: string; revision?: number }>>(new Map())
   const [selected, setSelected] = useState<string>()
   const [alert, setAlert] = useState<string>()
   const [last, setLast] = useState<HistoryEntry>()
+  // New capsule's card, at the point the new box goes, and the capsule-to-move-into list of the selected box.
+  const [making, setMaking] = useState<{ at: Point; type?: string; more?: boolean; does: typeof STEP_DOES[number]; op: string; kind: Kind; problem?: string }>()
+  const [moving, setMoving] = useState<string>()
+  const root = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLDivElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+  const pointerAt = useRef<Point>()
   const drag = useRef<{ id: string; pointer: number; start: Point; from: Point; moved: boolean; stop: () => void }>()
+  // Each made box's id, once the operation making it answers (undefined if it was refused): what is done to the box before
+  // then waits for it.
+  const creations = useRef(new Map<string, Promise<string | undefined>>())
+  const counter = useRef(0)
+  const done = useRef(new Map<number, Done>())
+  const heldRef = useRef(held), placedRef = useRef(placed)
+  heldRef.current = held
+  placedRef.current = placed
   const where = (box: CanvasBox): Point => dragging?.id === box.id ? dragging : placed.get(box.id) ?? box.saved ?? auto.get(box.id) ?? { x: 0, y: 0 }
   const address = store?.address, revision = store?.revision
   // The world revision of the image drawn: the store's revision moves on at a commit, its image only once emitted.
   const drawn = store?.image ?? revision
   // A dropped box's own place goes once the image holds it, or once the image is of the world its save made or a newer
-  // one, which holds that move or whatever undid or replaced it since.
+  // one, which holds that move or whatever undid or replaced it since; so does each other held change.
   useEffect(() => {
+    const due = (at: { revision?: number }) => at.revision !== undefined && drawn !== undefined && drawn >= at.revision
     setPlaced(previous => {
       const kept = new Map([...previous].filter(([id, at]) => {
         const box = level.boxes.find(each => each.id === id)
-        return box !== undefined && (box.saved?.x !== at.x || box.saved?.y !== at.y)
-          && !(at.revision !== undefined && drawn !== undefined && drawn >= at.revision)
+        return box !== undefined && (box.saved?.x !== at.x || box.saved?.y !== at.y) && !due(at)
       }))
       return kept.size === previous.size ? previous : kept
     })
-  }, [level, drawn, placed])
-  // A level the person zooms to starts with nothing selected and no message from the one before.
-  useEffect(() => { setSelected(undefined); setAlert(undefined) }, [zoom])
+    setHeld(previous => {
+      const made = previous.made.filter(each => !due(each)), gone = new Map([...previous.gone].filter(([, each]) => !due(each)))
+      return made.length === previous.made.length && gone.size === previous.gone.size ? previous : { made, gone }
+    })
+    setEdits(previous => {
+      const kept = new Map([...previous].filter(([, each]) => !due(each)))
+      return kept.size === previous.size ? previous : kept
+    })
+  }, [level, drawn, placed, held, edits])
+  // A level the person zooms to starts with nothing selected, no card open and no message from the one before.
+  useEffect(() => { setSelected(undefined); setAlert(undefined); setMaking(undefined); setMoving(undefined) }, [zoom])
+  useEffect(() => { setMoving(undefined) }, [selected])
+  // A selected box where the side card's column now takes the area's right edge is scrolled back into view: a box made
+  // here at once, and a pressed one once it is let go (not while it may be dragged).
+  const reveal = (id: string) => requestAnimationFrame(() => area.current?.querySelector(`[data-map-canvas-box="${CSS.escape(id)}"]`)
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }))
+  useEffect(() => { if (selected !== undefined && !drag.current) reveal(selected) }, [selected])
   // The person's last change, read again whenever the world's revision moves.
   useEffect(() => {
     if (!address) return setLast(undefined)
@@ -252,24 +400,47 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   }, [address, revision])
   // A drag ends with the page it started on: a box left mid-air on a zoom away saves nothing.
   useEffect(() => () => drag.current?.stop(), [zoom])
+  // Escape closes an open card, before the keymap (which listens on the document) takes it to zoom out.
+  useEffect(() => {
+    if (!making && !moving) return
+    const close = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      setMaking(undefined)
+      setMoving(undefined)
+    }
+    window.addEventListener('keydown', close, { capture: true })
+    return () => window.removeEventListener('keydown', close, { capture: true })
+  }, [making, moving])
+  // A made card scrolls into view where it opened.
+  useEffect(() => { area.current?.querySelector<HTMLElement>('[data-map-canvas-new]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [making?.at])
 
-  const save = async (box: CanvasBox, at: Point) => {
+  const failed = (error: unknown) => (error as Error).message
+  const refreshed = async () => { await store?.refresh?.() }
+
+  const save = async (box: CanvasBox, at: Point, from: Point) => {
     if (!store) return
-    const drop = { ...at }
+    const drop = { ...at, from }
     setPlaced(previous => new Map(previous).set(box.id, drop))
     setAlert(undefined)
-    const refused = (reason: string) => {
-      setPlaced(previous => { const next = new Map(previous); next.delete(box.id); return next })
+    const refused = (id: string, reason: string) => {
+      setPlaced(previous => { const next = new Map(previous); next.delete(id); return next })
       setAlert(say('cas.map.canvas.move_failed', { title: box.title, reason }))
     }
+    const id = box.id.startsWith(PENDING) ? await creations.current.get(box.id) : box.id
+    if (id === undefined) return
     try {
-      const result = await runOperation(store.address, 'set_setting', { capsule: box.id, setting: MAP_POSITION, value: at }, image, locale)
-      if (result.isError) return refused(result.content[0].text)
+      const result = await runOperation(store.address, 'set_setting', { capsule: id, setting: MAP_POSITION, value: at }, image, locale)
+      if (result.isError) return refused(id, result.content[0].text)
       // The revision the move made (the operation's result), kept with this drop unless the box was dropped again since.
-      const made = (JSON.parse(result.content[0].text) as { revision?: unknown }).revision
-      if (typeof made === 'number') setPlaced(previous => previous.get(box.id) === drop ? new Map(previous).set(box.id, { ...drop, revision: made }) : previous)
-      await store.refresh?.()
-    } catch (error) { refused((error as Error).message) }
+      const made = answer(result.content[0].text).revision
+      if (made !== undefined) {
+        setPlaced(previous => previous.get(id) === drop ? new Map(previous).set(id, { ...drop, revision: made }) : previous)
+        done.current.set(made, { placed: [[id, from]] })
+      }
+      await refreshed()
+    } catch (error) { refused(id, failed(error)) }
   }
   const grab = (box: CanvasBox, event: Press<HTMLElement>) => {
     if (event.button !== 0 || !store || (event.target as HTMLElement).closest('button')) return
@@ -288,7 +459,8 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       if (up.pointerId !== pointer || !held) return
       stop()
       setDragging(undefined)
-      if (held.moved && up.type === 'pointerup') void save(box, { x: clamp(from.x + up.clientX - start.x), y: clamp(from.y + up.clientY - start.y) })
+      if (held.moved && up.type === 'pointerup') void save(box, { x: clamp(from.x + up.clientX - start.x), y: clamp(from.y + up.clientY - start.y) }, from)
+      else if (up.type === 'pointerup') reveal(box.id)
     }
     // Followed on the window, as a capsule's grip is (src/stacking.tsx), so a live redraw of the box doesn't end the drag.
     const stop = () => {
@@ -302,26 +474,221 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     addEventListener('pointercancel', release)
     drag.current = { id: box.id, pointer, start, from, moved: false, stop: () => { stop(); setDragging(undefined) } }
   }
+
+  // An Undo of a change the person made on this canvas shows at once, before the store has answered: what the change
+  // made goes, what it deleted or moved away comes back and a dropped box goes back where it was (from the record of
+  // that change, done). Its holds carry a mark until the store answers; then each is held until the image of the Undo's
+  // own revision (settle), or taken away again if the store undid something else or refused (cancel), and the holds of
+  // the change itself come back.
+  const reverse = (target: number) => {
+    const change = done.current.get(target)
+    if (!change) return undefined
+    const mark = {}, before = heldRef.current, placedBefore = placedRef.current
+    const kept = (each: { revision?: number }) => each.revision !== target
+    setHeld(previous => {
+      const made = previous.made.filter(kept), gone = new Map([...previous.gone].filter(([, each]) => kept(each)))
+      if (change.made?.id !== undefined) gone.set(change.made.id, { box: change.made.box, parent: change.made.parent, intent: change.made.intent,
+        description: change.made.description, mark })
+      for (const [id, each] of change.gone ?? []) if (each.box) {
+        gone.delete(id)
+        made.push({ key: id, id, parent: each.parent, box: each.box, intent: each.intent, description: each.description, mark })
+      }
+      return { made, gone }
+    })
+    setPlaced(previous => {
+      const next = new Map([...previous].filter(([, each]) => kept(each)))
+      for (const [id, from] of change.placed ?? []) if (from) next.set(id, { ...from, mark }); else next.delete(id)
+      return next
+    })
+    const marked = <T extends { mark?: object }>(each: T) => each.mark === mark
+    return {
+      settle: (at: number) => {
+        const settled = <T extends { mark?: object; revision?: number }>(each: T): T => marked(each) ? { ...each, mark: undefined, revision: at } : each
+        setHeld(previous => ({ made: previous.made.map(settled), gone: new Map([...previous.gone].map(([id, each]) => [id, settled(each)])) }))
+        setPlaced(previous => new Map([...previous].map(([id, each]) => [id, settled(each)])))
+      },
+      cancel: () => {
+        setHeld(previous => ({ made: [...previous.made.filter(each => !marked(each)), ...before.made.filter(each => !kept(each))],
+          gone: new Map([...[...previous.gone].filter(([, each]) => !marked(each)), ...[...before.gone].filter(([, each]) => !kept(each))]) }))
+        setPlaced(previous => new Map([...[...previous].filter(([, each]) => !marked(each)), ...[...placedBefore].filter(([, each]) => !kept(each))]))
+      },
+    }
+  }
   const undo = async () => {
     if (!store) return
     setAlert(undefined)
+    // The change the undo operation undoes is the person's last own change (lastOwnChange, read from History).
+    const expected = last?.revision, shown = expected === undefined ? undefined : reverse(expected)
     try {
       const result = await runOperation(store.address, 'undo', {}, image, locale)
-      if (result.isError) return setAlert(result.content[0].text)
-      await store.refresh?.()
-    } catch (error) { setAlert((error as Error).message) }
+      if (result.isError) { shown?.cancel(); return setAlert(result.content[0].text) }
+      const { undid } = answer(result.content[0].text)
+      const reversed = undid === expected ? shown : (shown?.cancel(), undid === undefined ? undefined : reverse(undid))
+      if (reversed && undid !== undefined) {
+        // The Undo's own revision, from History; the one after the change it undid if History can't be read.
+        let at: number | undefined
+        try { at = (await loadHistory(store.address, 20)).find(entry => entry.name === `undo.${undid}`)?.revision } catch { at = undefined }
+        reversed.settle(at ?? undid + 1)
+      }
+      await refreshed()
+    } catch (error) { shown?.cancel(); setAlert(failed(error)) }
   }
+
+  // New capsule: the types the viewed capsule takes, and the point the new box goes (where the person pointed, else clear
+  // of every box).
+  const makes = useMemo(() => makeable(image, zoom), [image, zoom])
+  const canMake = !!store && zoom !== undefined && makes.length > 0
+  const sheetPoint = (event: { clientX: number; clientY: number }): Point => {
+    const box = sheet.current?.getBoundingClientRect()
+    return { x: clamp(event.clientX - (box?.left ?? 0)), y: clamp(event.clientY - (box?.top ?? 0)) }
+  }
+  const clearPoint = (): Point => {
+    const right = Math.max(...level.boxes.map(box => where(box).x + SIZE.width), SIZE.left - SIZE.gapX)
+    return { x: clamp(right + SIZE.gapX), y: SIZE.top }
+  }
+  const startMaking = (at: Point = pointerAt.current ?? clearPoint()) => {
+    if (!canMake) return
+    setMoving(undefined)
+    // Group first where it can be made (the owner's check makes one), else a script's step or a rule, else the first.
+    const type = ['group', 'step', 'rule'].find(each => makes.some(make => make.type === each)) ?? makes[0].type
+    setMaking({ at, type, does: 'open', op: MADE_RULE_OPS[0], kind: 'bool' })
+  }
+  // A step acts on a capsule in its script's app (one drawn, not logic), chosen from them by title.
+  const targets = useMemo(() => {
+    if (!making || making.type !== 'step' || zoom === undefined) return []
+    const app = appHolding(image, zoom)
+    return Object.keys(image.capsules).filter(id => id !== app && appHolding(image, id) === app
+      && !['logic_node', 'logic_graph'].includes(image.capsules[id].renderer ?? ''))
+      .map(id => ({ id, title: titleOf(image, locale, id) })).sort((a, b) => compare(a.title, b.title) || compare(a.id, b.id))
+  }, [making, image, zoom, locale])
+  const make = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!store || !making || zoom === undefined) return
+    const form = new FormData(event.currentTarget), type = making.type ?? makes[0].type, op = makes.find(each => each.type === type)?.op ?? 'create'
+    const name = String(form.get('name') ?? '').trim(), target = String(form.get('target') ?? '')
+    if (op === 'add_step' ? !target : !name) return setMaking({ ...making, problem: say(op === 'add_step' ? 'cas.map.canvas.new.no_target' : 'cas.map.canvas.new.empty') })
+    const at = making.at, settings = { [MAP_POSITION]: at }, typeName = typeWord(image, locale, type)
+    const title = op === 'add_step' ? say(`cas.operation.made.step.${making.does}.title`, { capsule: titleOf(image, locale, target) }) : name
+    // A step has no name field: what it is called (its title) names it in the intent it is held with.
+    const why = { name: title, type: typeName, parent: titleOf(image, locale, zoom) }
+    const intent = say('cas.map.canvas.made.intent', why).slice(0, 160), description = say('cas.map.canvas.made.description', why).slice(0, 1000)
+    const kind = VARIABLE_KINDS[making.kind]
+    const args = op === 'add_step' ? { script: zoom, step: { do: making.does, capsule: target }, settings }
+      : op === 'add_rule' ? { [isProgram(image.capsules[zoom]) ? 'program' : 'script']: zoom, name, op: { name: making.op }, intent, description, settings }
+      : op === 'add_variable' ? { name, attach_to: zoom, value_type: kind.type, value: kind.value, intent, description, settings }
+      : op === 'add_script' ? { name, steps: [], attach_to: zoom, intent, description, settings }
+      : { type, parent: zoom, name, intent, description, settings }
+    // Drawn at once where the person pointed, selected, under a key until the store gives its id.
+    const key = `${PENDING}${++counter.current}`
+    const box: CanvasBox = { id: key, title, type, typeName, ins: [], outs: [], exits: [], runs: false, saved: at }
+    let given: (id: string | undefined) => void = () => {}
+    creations.current.set(key, new Promise(resolve => { given = resolve }))
+    setHeld(previous => ({ ...previous, made: [...previous.made, { key, parent: zoom, box, intent, description }] }))
+    setMaking(undefined)
+    setSelected(key)
+    setAlert(undefined)
+    const refused = (reason: string) => {
+      given(undefined)
+      setHeld(previous => ({ made: previous.made.filter(each => each.key !== key), gone: new Map([...previous.gone].filter(([id]) => id !== key)) }))
+      setSelected(current => current === key ? undefined : current)
+      setAlert(say('cas.map.canvas.new.failed', { name: title, reason }))
+    }
+    try {
+      const result = await runOperation(store.address, op, args, image, locale)
+      if (result.isError) return refused(result.content[0].text)
+      const { id, revision: made } = answer(result.content[0].text)
+      if (id === undefined) return refused('')
+      // The key becomes the id everywhere the box is held: what was done to it while it had none stays done.
+      setHeld(previous => {
+        const gone = new Map([...previous.gone].map(([each, what]) => [each === key ? id : each, what]))
+        return { gone, made: previous.made.map(each => each.key === key ? { ...each, id, revision: made, box: { ...each.box, id } } : each) }
+      })
+      setPlaced(previous => { const at = previous.get(key); if (!at) return previous; const next = new Map(previous); next.delete(key); return next.set(id, at) })
+      setSelected(current => current === key ? id : current)
+      if (made !== undefined) done.current.set(made, { made: { key, id, parent: zoom, box: { ...box, id }, intent, description } })
+      given(id)
+      await refreshed()
+    } catch (error) { refused(failed(error)) }
+  }
+
+  // Move into another capsule and Delete: the box goes at once, held gone until the image of the change's revision.
+  const takeAway = async (box: CanvasBox, action: 'move' | 'delete', args: (id: string) => Fields, words: string) => {
+    if (!store) return
+    const before: Gone = { box: { ...box, saved: where(box) }, parent: zoom, intent: textOf(box.id, 'intent'), description: textOf(box.id, 'description') }
+    setHeld(previous => ({ ...previous, gone: new Map(previous.gone).set(box.id, before) }))
+    setSelected(undefined)
+    setMoving(undefined)
+    setAlert(undefined)
+    const refused = (id: string, reason: string) => {
+      setHeld(previous => ({ ...previous, gone: new Map([...previous.gone].filter(([each, what]) => !(what === before && (each === id || each === box.id)))) }))
+      setAlert(say(words, { title: box.title, reason }))
+    }
+    const id = box.id.startsWith(PENDING) ? await creations.current.get(box.id) : box.id
+    if (id === undefined) return
+    try {
+      const result = await runOperation(store.address, action, args(id), image, locale)
+      if (result.isError) return refused(id, result.content[0].text)
+      const { revision: made, deleted = [] } = answer(result.content[0].text)
+      setHeld(previous => {
+        const gone = new Map(previous.gone)
+        if (gone.get(id) === before) gone.set(id, { ...before, revision: made })
+        // A delete takes what is inside the box and the links naming it: a link drawn here goes with it.
+        for (const each of deleted) if (each !== id && !gone.has(each)) gone.set(each, { intent: '', description: '', revision: made })
+        return { ...previous, gone }
+      })
+      if (made !== undefined) done.current.set(made, { gone: [[id, { ...before, box: before.box && { ...before.box, id } }],
+        ...deleted.filter(each => each !== id).map(each => [each, { intent: '', description: '' }] as [string, Gone])] })
+      await refreshed()
+    } catch (error) { refused(id, failed(error)) }
+  }
+  const remove = (box: CanvasBox) => takeAway(box, 'delete', id => ({ capsule: id }), 'cas.map.canvas.delete_failed')
+  const moveInto = (box: CanvasBox, into: string) => takeAway(box, 'move', id => ({ capsule: id, into }), 'cas.map.canvas.move_failed')
+  // Where the selected box can go: each box here, or the capsule above this level, whose type has a host that takes it.
+  const takes = (holder: string, type: string) => {
+    const capsule = image.capsules[holder]
+    return !!capsule && (typeOf(capsule.declaration.type.id)?.hosts ?? []).some(host => host.accepts?.includes('*') || host.accepts?.includes(type))
+  }
+  const above = level.path.at(-2)
+  const destinations = (box: CanvasBox) => [
+    ...level.boxes.filter(each => each.id !== box.id && !each.id.startsWith(PENDING) && takes(each.id, box.type)).map(each => ({ id: each.id, title: each.title, type: each.type, above: false })),
+    ...above !== undefined && takes(above, box.type) ? [{ id: above, title: titleOf(image, locale, above), type: image.capsules[above].declaration.type.id, above: true }] : [],
+  ]
+
+  // The side card's intent and description: as saved from it, else as the image holds them, else as the canvas made them.
+  function textOf(id: string, field: 'intent' | 'description') {
+    return edits.get(`${id}:${field}`)?.value ?? declared(image, id, field) ?? held.made.find(each => (each.id ?? each.key) === id)?.[field] ?? ''
+  }
+  const saveText = async (box: CanvasBox, field: 'intent' | 'description', value: string) => {
+    if (!store || box.id.startsWith(PENDING) || value.trim() === textOf(box.id, field).trim()) return
+    const key = `${box.id}:${field}`, edit = { value }
+    setEdits(previous => new Map(previous).set(key, edit))
+    setAlert(undefined)
+    const refused = (reason: string) => {
+      setEdits(previous => { if (previous.get(key) !== edit) return previous; const next = new Map(previous); next.delete(key); return next })
+      setAlert(say('cas.map.canvas.side.not_saved', { field: say(`cas.map.canvas.side.${field}`), title: box.title, reason }))
+    }
+    try {
+      const result = await runOperation(store.address, 'set_setting', { capsule: box.id, setting: `text.${field}`, value }, image, locale)
+      if (result.isError) return refused(result.content[0].text)
+      const made = answer(result.content[0].text).revision
+      setEdits(previous => previous.get(key) === edit ? new Map(previous).set(key, { ...edit, revision: made }) : previous)
+      await refreshed()
+    } catch (error) { refused(failed(error)) }
+  }
+
   // The History page is the page that holds the image's history capsule; the engine's locate shows it.
   const history = useMemo(() => Object.keys(image.capsules).sort(compare).find(id => image.capsules[id].renderer === 'history'), [image])
   const showHistory = () => {
     const reason = history === undefined ? undefined : view.locate?.(history)
     if (reason !== undefined) setAlert(reason)
   }
+  // A box opens once the image holds its capsule.
+  const opens = (id: string) => Object.hasOwn(image.capsules, id)
   // The arrows move between boxes, in the order they are listed; the box with focus is the canvas's one Tab stop.
   const current = level.boxes.some(box => box.id === selected) ? selected : level.boxes[0]?.id
   const keys = (box: CanvasBox, event: KeyboardEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return
-    if (event.key === 'Enter') { event.preventDefault(); go(box.id); return }
+    if (event.key === 'Enter') { event.preventDefault(); if (opens(box.id)) go(box.id); return }
     const at = level.boxes.indexOf(box)
     const steps: Record<string, number> = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: level.boxes.length - 1 }
     if (!Object.hasOwn(steps, event.key)) return
@@ -330,11 +697,33 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     flushSync(() => setSelected(next.id))
     area.current?.querySelector<HTMLElement>(`[data-map-canvas-box="${CSS.escape(next.id)}"]`)?.focus()
   }
+  // N opens New capsule where the pointer is, or clear of the boxes, unless the person is typing.
+  const canvasKeys = (event: globalThis.KeyboardEvent) => {
+    if (event.key.toLowerCase() !== 'n' || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return
+    if ((event.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
+    if (!canMake) return
+    event.preventDefault()
+    startMaking()
+  }
+  // N reaches the canvas from inside it and from the capsule that draws it: a press on empty canvas gives the keyboard to
+  // that capsule (src/keys.ts), outside the canvas's own elements.
+  const keysNow = useRef(canvasKeys)
+  keysNow.current = canvasKeys
+  useEffect(() => {
+    const canvas = root.current
+    if (!canvas) return
+    const host = canvas.parentElement?.closest<HTMLElement>('[data-capsule-id]'), on = host ?? canvas
+    const listen = (event: globalThis.KeyboardEvent) => { if (event.target === host || canvas.contains(event.target as Node)) keysNow.current(event) }
+    on.addEventListener('keydown', listen)
+    return () => on.removeEventListener('keydown', listen)
+  }, [])
+  const onEmpty = (target: EventTarget) => !(target as HTMLElement).closest('.map-canvas-box, .map-canvas-pop, .map-canvas-actions, .map-canvas-chip')
 
   // Each box's place and height, for its wires and links.
   const frames = new Map(level.boxes.map(box => [box.id, { ...where(box), height: boxHeight(box), box }]))
-  const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), 0) + SIZE.margin
-  const height = Math.max(...[...frames.values()].map(at => at.y + at.height), 0) + SIZE.margin
+  const POP = { width: 320, height: 300, ghost: 64, gap: 12, lead: 34 }
+  const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0, 0) + SIZE.margin
+  const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0, 0) + SIZE.margin
   const portY = (y: number, row: number) => y + 1 + SIZE.head + SIZE.pad + row * SIZE.row + SIZE.row / 2
   const curve = (a: Point, b: Point) => {
     const bend = Math.max(50, Math.abs(b.x - a.x) / 2)
@@ -381,8 +770,97 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   }
   const chosen = selected === undefined ? undefined : frames.get(selected)
   const here = level.id === undefined ? say('cas.map.all') : titleOf(image, locale, level.id)
+  const typeChip = (type: string) => <span className="map-canvas-type" data-type={type}><Glyph>{glyphOf(type)}</Glyph></span>
 
-  return <div className="map-canvas" data-map-canvas="">
+  // New capsule's card: the ghost of the box it makes where it goes, the types (the first few, the rest under More), what
+  // the chosen type needs (a name; a step's action and capsule; a rule's op; what a variable holds), and Create.
+  const newCard = () => {
+    if (!making) return null
+    const type = making.type ?? makes[0]?.type, op = makes.find(each => each.type === type)?.op
+    const shown = making.more ? makes : makes.slice(0, 5)
+    const chosenShown = shown.some(each => each.type === type) ? shown : [...shown, ...makes.filter(each => each.type === type)]
+    const [lead, tail] = say('cas.map.canvas.new.hint', { key: '\u0000' }).split('\u0000')
+    const segmented = <T extends string>(label: string, options: readonly T[], value: T, words: (option: T) => string, pick: (option: T) => void) =>
+      <div className="map-canvas-segments" role="radiogroup" aria-label={label}>{options.map(option =>
+        <button key={option} type="button" role="radio" data-focus-stop="" aria-checked={option === value} onClick={() => pick(option)}>{words(option)}</button>)}</div>
+    return <>
+      <div className="map-canvas-ghost" aria-hidden="true" style={{ left: making.at.x, top: making.at.y, width: SIZE.width, height: POP.ghost }}>
+        <Glyph>{PLUS}</Glyph>{say('cas.map.canvas.new.here')}</div>
+      <form className="map-canvas-pop" role="dialog" aria-label={say('cas.map.canvas.new.title', { title: here })} data-map-canvas-new=""
+        style={{ left: Math.max(0, making.at.x - POP.lead), top: making.at.y + POP.ghost + POP.gap, width: POP.width }}
+        onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onSubmit={event => { void make(event) }}>
+        <h3>{say('cas.map.canvas.new.title', { title: here })} <small>{say('cas.map.canvas.new.at', { x: making.at.x, y: making.at.y })}</small></h3>
+        <div className="map-canvas-types" role="radiogroup" aria-label={say('cas.map.canvas.new.types')}>
+          {chosenShown.map(each => <button key={each.type} type="button" role="radio" data-focus-stop="" aria-checked={each.type === type} data-map-canvas-make={each.type}
+            onClick={() => setMaking({ ...making, type: each.type, problem: undefined })}>{typeChip(each.type)}<span>{typeWord(image, locale, each.type)}</span></button>)}
+          {makes.length > 5 && <button type="button" className="map-canvas-more" data-focus-stop="" aria-expanded={!!making.more} onClick={() => setMaking({ ...making, more: !making.more })}>
+            {say(making.more ? 'cas.map.canvas.new.fewer' : 'cas.map.canvas.new.more')}<Glyph>{making.more ? UP : DOWN}</Glyph></button>}
+        </div>
+        {op === 'add_step' ? <>
+          {segmented(say('cas.map.canvas.new.does'), STEP_DOES, making.does, each => say(`cas.map.canvas.new.do.${each}`), does => setMaking({ ...making, does }))}
+          <select key="target" name="target" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.target')} defaultValue="" autoFocus>
+            <option value="" disabled>{say('cas.map.canvas.new.target.choose')}</option>
+            {targets.map(each => <option key={each.id} value={each.id}>{each.title}</option>)}
+          </select>
+        </> : <>
+          <input key="name" name="name" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.name')} placeholder={say('cas.map.canvas.new.name')}
+            autoComplete="off" maxLength={200} autoFocus />
+          {op === 'add_rule' && <select name="op" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.works_out')} value={making.op}
+            onChange={event => setMaking({ ...making, op: event.target.value })}>
+            {MADE_RULE_OPS.map(each => <option key={each} value={each}>{say(`cas.map.canvas.new.op.${each}`)}</option>)}</select>}
+          {op === 'add_variable' && segmented(say('cas.map.canvas.new.holds'), Object.keys(VARIABLE_KINDS) as Kind[], making.kind,
+            each => say(`cas.map.canvas.new.kind.${each}`), kind => setMaking({ ...making, kind }))}
+        </>}
+        {making.problem && <p className="map-canvas-problem" role="alert">{making.problem}</p>}
+        <div className="map-canvas-pop-foot"><span>{lead}<kbd>{say('cas.map.canvas.new.key')}</kbd>{tail}</span>
+          <button type="submit" className="map-canvas-create" data-focus-stop="">{say('cas.map.canvas.new.create')}</button></div>
+      </form>
+    </>
+  }
+  const moveCard = (at: NonNullable<typeof chosen>) => {
+    const places = destinations(at.box)
+    return <div className="map-canvas-pop map-canvas-moves" role="dialog" aria-label={say('cas.map.canvas.move.title', { title: at.box.title })}
+      style={{ left: at.x, top: Math.max(0, at.y - 40) + 38, width: POP.width }} onPointerDown={event => event.stopPropagation()}>
+      <h3>{say('cas.map.canvas.move.title', { title: at.box.title })}</h3>
+      {places.length ? <ul>{places.map(place => <li key={place.id}><button type="button" data-map-canvas-into={place.id} data-focus-stop=""
+        onClick={() => { void moveInto(at.box, place.id) }}>{typeChip(place.type)}<span className="map-canvas-into-name">{place.title}</span>
+        <small>{place.above ? say('cas.map.canvas.move.above') : typeWord(image, locale, place.type)}</small></button></li>)}</ul>
+        : <p>{say('cas.map.canvas.move.none', { title: at.box.title })}</p>}
+    </div>
+  }
+  const sideCard = (at: NonNullable<typeof chosen>) => {
+    const box = at.box, ports = (list: CanvasPort[]) => list.length ? list.map(port => port.name).join(', ') : say('cas.map.canvas.side.no_ports')
+    const fixed = dragging?.id === box.id ? dragging : placed.get(box.id) ?? box.saved
+    const editable = !!store && !box.id.startsWith(PENDING)
+    const field = (name: 'intent' | 'description') => {
+      const value = textOf(box.id, name), label = say(`cas.map.canvas.side.${name}`)
+      const props = { name, defaultValue: value, 'aria-label': label, readOnly: !editable, className: 'map-canvas-field', 'data-focus-stop': '',
+        onBlur: (event: { currentTarget: HTMLTextAreaElement }) => { void saveText(box, name, event.currentTarget.value) },
+        onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => {
+          if (event.key === 'Escape') { event.currentTarget.value = value; event.currentTarget.blur() }
+          else if (event.key === 'Enter' && name === 'intent') { event.preventDefault(); event.currentTarget.blur() }
+        } }
+      const kept = `${box.id}:${name}:${value}`
+      return <><dt>{label}</dt><dd><textarea key={kept} {...props} rows={name === 'intent' ? 2 : 4} maxLength={name === 'intent' ? 160 : 1000} /></dd></>
+    }
+    // The card is a column of its own at the canvas's right, beside the area the boxes scroll in, so it covers no box and
+    // no other card.
+    return <aside className="map-canvas-side" aria-label={say('cas.map.canvas.side', { title: box.title })} data-map-canvas-side={box.id}
+      onPointerDown={event => event.stopPropagation()}>
+      <div className="map-canvas-side-head">{typeChip(box.type)}<b>{box.title}</b><small>{box.typeName}</small></div>
+      <dl>
+        <dt>{say('cas.map.canvas.side.position')}</dt>
+        <dd data-map-canvas-position="">{fixed ? say('cas.map.canvas.side.at', { x: fixed.x, y: fixed.y }) : say('cas.map.canvas.side.laid_out')}</dd>
+        <dt>{say('cas.map.canvas.side.in')}</dt><dd>{ports(box.ins)}</dd>
+        <dt>{say('cas.map.canvas.side.out')}</dt><dd>{ports(box.outs)}</dd>
+        {field('intent')}
+        {field('description')}
+      </dl>
+      <p>{say('cas.map.canvas.side.help')}</p>
+    </aside>
+  }
+
+  return <div ref={root} className="map-canvas" data-map-canvas="">
     <div className="map-canvas-bar" role="toolbar" aria-label={say('cas.map.canvas.toolbar')}>
       <nav className="map-canvas-path" aria-label={say('cas.map.path')}><ol>
         <li><button type="button" data-focus-stop="" aria-current={level.id === undefined ? 'location' : undefined}
@@ -390,6 +868,9 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         {level.path.map(id => <li key={id}><button type="button" data-focus-stop="" data-map-crumb={id}
           aria-current={id === level.id ? 'location' : undefined} onClick={() => go(id)}>{titleOf(image, locale, id)}</button></li>)}
       </ol></nav>
+      {canMake && <button type="button" className="map-canvas-chiptool" data-focus-stop="" data-map-canvas-new-tool="" aria-pressed={!!making}
+        onClick={() => making ? setMaking(undefined) : startMaking(clearPoint())}><Glyph>{PLUS}</Glyph>{say('cas.map.canvas.new')}</button>}
+      {canMake && <span className="map-canvas-rule" aria-hidden="true" />}
       {store && <span className="map-canvas-tool" data-map-canvas-undo="">
         <Glyph>{UNDO}</Glyph><button type="button" className="map-canvas-link" data-focus-stop="" onClick={() => { void undo() }}>
           {say('cas.map.canvas.undo')}</button>
@@ -400,9 +881,14 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         <span>{say('cas.map.canvas.revision', { revision: store.revision })}</span></span>}
     </div>
     {alert !== undefined && <p role="alert" className="capsule-error map-canvas-alert">{alert}</p>}
-    <div ref={area} className="map-canvas-area" role="group" aria-label={say('cas.map.canvas', { title: here })}>
-      {level.boxes.length === 0 ? <p className="app-map-none">{say('cas.map.no_children')}</p>
-        : <div className="map-canvas-sheet" style={{ width, height }}>
+    <div className="map-canvas-stage">
+    <div ref={area} className="map-canvas-area" role="group" aria-label={say('cas.map.canvas', { title: here })}
+      onPointerMove={event => { pointerAt.current = onEmpty(event.target) ? sheetPoint(event) : undefined }}
+      onPointerLeave={() => { pointerAt.current = undefined }}>
+      {level.boxes.length === 0 && !making ? <p className="app-map-none">{say('cas.map.no_children')}</p> : null}
+      <div ref={sheet} className="map-canvas-sheet" style={{ width, height }}
+        onPointerDown={event => { if (event.target === event.currentTarget || onEmpty(event.target)) { setMaking(undefined); setMoving(undefined) } }}
+        onDoubleClick={event => { if (onEmpty(event.target)) startMaking(sheetPoint(event)) }}>
         <svg className="map-canvas-wires" width={width} height={height} aria-hidden="true" focusable="false">
           <defs>{['depends_on', 'part_of'].map(relation => <marker key={relation} id={`map-canvas-arrow-${relation}`} viewBox="0 0 10 10"
             refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -420,14 +906,15 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
           const outRows: { name: string; kind?: string; wired: boolean; order?: true }[] = [...box.exits.map(exit => ({ name: exit, wired: true, order: true as const })), ...box.outs]
           return <div key={box.id} className="map-canvas-box" data-map-canvas-box={box.id} data-type={box.type}
             data-dragging={dragging?.id === box.id ? '' : undefined} data-selected={box.id === selected ? '' : undefined}
+            data-pending={box.id.startsWith(PENDING) || !opens(box.id) ? '' : undefined}
             role="button" aria-label={box.title} aria-roledescription={box.typeName}
             tabIndex={box.id === current ? 0 : -1} {...(box.id === current && { 'data-focus-stop': '' })}
             style={{ left: at.x, top: at.y, ...store && { cursor: 'grab' } }}
-            onPointerDown={event => { setSelected(box.id); grab(box, event) }} onFocus={() => setSelected(box.id)}
-            onDoubleClick={event => { if (!(event.target as HTMLElement).closest('button')) go(box.id) }} onKeyDown={event => keys(box, event)}>
+            onPointerDown={event => { setSelected(box.id); setMaking(undefined); grab(box, event) }} onFocus={() => setSelected(box.id)}
+            onDoubleClick={event => { if (!(event.target as HTMLElement).closest('button') && opens(box.id)) go(box.id) }} onKeyDown={event => keys(box, event)}>
             <div className="map-canvas-head">
               {box.runs && <i className="map-canvas-run" />}
-              <span className="map-canvas-type"><Glyph>{TYPE_GLYPHS[box.type] ?? glyphFor('capsule')}</Glyph></span>
+              <span className="map-canvas-type"><Glyph>{glyphOf(box.type)}</Glyph></span>
               <span className="map-canvas-name">{box.title}</span><span className="map-canvas-kind">{box.typeName}</span>
             </div>
             {rows(box) > 0 ? <div className="map-canvas-ports">
@@ -447,11 +934,19 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
           </div>
         })}
         {chosen && !dragging && <div className="map-canvas-actions" role="toolbar" aria-label={say('cas.map.canvas.actions', { title: chosen.box.title })}
-          style={{ left: chosen.x, top: Math.max(0, chosen.y - 40) }}>
-          <button type="button" data-focus-stop="" data-map-canvas-open="" onClick={() => go(chosen.box.id)}><Glyph>{OPEN}</Glyph>
+          style={{ left: chosen.x, top: Math.max(0, chosen.y - 40) }} onPointerDown={event => event.stopPropagation()}>
+          <button type="button" data-focus-stop="" data-map-canvas-open="" disabled={!opens(chosen.box.id)} onClick={() => go(chosen.box.id)}><Glyph>{OPEN}</Glyph>
             {say('cas.map.canvas.open')}</button>
+          {store && <button type="button" data-focus-stop="" data-map-canvas-move="" aria-expanded={moving === chosen.box.id}
+            onClick={() => setMoving(moving === chosen.box.id ? undefined : chosen.box.id)}><Glyph>{MOVE}</Glyph>{say('cas.map.canvas.move')}</button>}
+          {store && <button type="button" className="map-canvas-delete" data-focus-stop="" data-map-canvas-delete=""
+            onClick={() => { void remove(chosen.box) }}><Glyph>{TRASH}</Glyph>{say('cas.map.canvas.delete')}</button>}
         </div>}
-      </div>}
+        {chosen && !dragging && moving === chosen.box.id && moveCard(chosen)}
+        {newCard()}
+      </div>
+    </div>
+    {chosen && !dragging && sideCard(chosen)}
     </div>
   </div>
 }
