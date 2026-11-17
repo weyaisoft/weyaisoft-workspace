@@ -748,7 +748,7 @@ test('Undo of a wire whose image has arrived takes it away at once and brings ba
   await follow('pointerup', 8, to.x, to.y)
   await waitFor(() => expect(store.refresh).toHaveBeenCalled())
   // The image of the wire's revision holds it in place of the old one.
-  const wired = image(), wires = (wired.capsules[SCRIPT].declaration as { wires: { from: { capsule: string }; to: { capsule: string; port: string } }[] }).wires
+  const wired = image(), wires = (wired.capsules[SCRIPT].declaration as unknown as { wires: { from: { capsule: string }; to: { capsule: string; port: string } }[] }).wires
   wires.splice(wires.findIndex(each => each.from.capsule === FALSE_RULE), 1, { from: { capsule: TRUE_RULE, port: 'out' }, to: { capsule: RESTED, port: 'value' } } as never)
   view.rerender(<ImageView image={wired} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
   expect(wire(TRUE_RULE, RESTED)).not.toBeNull()

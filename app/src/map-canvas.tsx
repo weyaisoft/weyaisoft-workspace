@@ -1042,10 +1042,15 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
             data-map-canvas-wire={wire.kind} data-map-from={wire.from} data-map-to={wire.to} />)}
           {level.links.map(link => <path key={link.id} d={linkPath(link).d} className={`map-canvas-link-line map-canvas-${link.relation}`}
             markerEnd={`url(#map-canvas-arrow-${link.relation === 'part_of' ? 'part_of' : 'depends_on'})`} data-map-canvas-link={link.id} />)}
-          {wiring && <path d={curve(wiring.start, wiring.at)} className={`map-canvas-drawing map-canvas-drawing-${wiring.kind === 'order' ? 'order' : 'value'}`}
-            data-map-canvas-drawing={wiring.kind} />}
         </svg>
-        {wiring && tip !== undefined && <span className="map-canvas-tip" data-map-canvas-tip="" style={{ left: wiring.at.x + 14, top: wiring.at.y + 22 }}>{tip}</span>}
+        {/* The line being drawn goes over the boxes, so it stays in sight wherever the pointer takes it; the tip sits right of
+            the pointer, or left of it in the right part of what shows, so the canvas's edge never cuts it. */}
+        {wiring && <svg className="map-canvas-wires map-canvas-drawn" width={width} height={height} aria-hidden="true" focusable="false">
+          <path d={curve(wiring.start, wiring.at)} className={`map-canvas-drawing map-canvas-drawing-${wiring.kind === 'order' ? 'order' : 'value'}`}
+            data-map-canvas-drawing={wiring.kind} /></svg>}
+        {wiring && tip !== undefined && <span className="map-canvas-tip" data-map-canvas-tip=""
+          data-side={area.current && wiring.at.x > area.current.scrollLeft + area.current.clientWidth / 2 ? 'left' : 'right'}
+          style={{ left: wiring.at.x, top: wiring.at.y + 22 }}>{tip}</span>}
         {level.links.map(link => { const { mid } = linkPath(link)
           return <span key={link.id} className={`map-canvas-chip map-canvas-${link.relation}`} data-map-canvas-chip={link.id}
             style={{ left: mid.x, top: mid.y }}><Glyph>{LINK}</Glyph>{relationWord(link.relation)}</span> })}
