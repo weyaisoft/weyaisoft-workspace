@@ -831,6 +831,13 @@ def world_package(rows, loaded):
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
         if own(row) and not agents(row["id"]):
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
+    # A list op (filter, reduce, count and the rest) pins the revision of the program it runs per item. That program is
+    # written at revision 1 too, so the pin is put back to 1: the revision it reached while being built is one a seeded
+    # store never holds (R_COMPONENT_REVISION, FAIL-0119). A pin to a program the export leaves out stays as it is.
+    for doc in files.values():
+        op = (doc.get("logic") or {}).get("op")
+        if isinstance(op, dict) and "revision" in op and f"{op.get('component')}.json" in files:
+            op["revision"] = 1
     # A theme CAS ships comes with every world, and a refresh brings in a newer one; a seed can't put it (R_THEME_SHIPPED).
     shipped = {json.loads(path.read_text(encoding="utf-8"))["id"] for path in (ROOT / THEMES).glob("*.json")}
     themes = {}
