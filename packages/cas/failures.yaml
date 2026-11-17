@@ -921,6 +921,14 @@ failures:
     status: closed
     fix: 'PR 918: create takes content.props.<name> entries in its settings as the capsule''s content props, as set_setting takes them, so a capsule starts with props that only hold together'
     test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices'}
+  - id: FAIL-0115
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'A variable''s as_of (core 21, #742) could only move its dates by whole days, so seeded data in months could not stay current (found building Shelf, IMP-0020): a series of months written as first-of-month dates (pages read each month) moved by, say, 33 days stopped being month starts, so the chart no longer labelled months and the last entry was no longer this month; and no variable could hold "this month" or "this year" as the day it is read.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 920: as_of takes by, day (absent), month or year (core 33); with month or year Image::starting moves every date and timestamp by the whole calendar months or years from as_of''s month or year to the one it is read in, keeping its day of the month (the month''s last when it has fewer); change_variable takes it'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day}
   - id: FAIL-0116
     date: '2026-11-17'
     kind: compiler_fault
@@ -929,6 +937,14 @@ failures:
     status: closed
     fix: 'PR 921: normalise (crates/capsule-compiler/src/types.rs) drops a list''s min_items 0, its default, as it drops unique false, so same_type takes the two as one type; capsuleer-schemas/matrix/drives.json regenerated (capc matrix), where filter''s list output now joins the other ports of that list type'
     test: {file: crates/capsule-compiler/src/types.rs, name: a_list_with_min_items_zero_is_the_same_type_as_one_with_none}
+  - id: FAIL-0118
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A capsule whose shown port is bound to a timed program''s output stayed as it was when the clock moved that output on. Building Tempo (IMP-0018), the clock card''s Start break button and its labels are shown by the face program''s outputs, which follow the clock: at zero the Today card''s texts moved on but the buttons and labels did not, so Start break never appeared until a script run changed a variable. The parent that draws a capsule decides which of its children are shown (app/src/frame.tsx arrange), but each capsule watched only the programs its own in-ports read (app/src/App.tsx Content), so no step of the program redrew the parent.'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: '44546a04a3c373e2e5539760e0a3c27442e13e25: Content also watches the programs bound to the shown ports of the children it hosts, so a step that changes a child''s shown redraws the capsule that arranges it'
+    test: {file: app/src/shown-follows-program.test.tsx, name: 'a capsule whose shown port follows a timed program shows and hides as the program steps, with no script run'}
   - id: FAIL-0119
     date: '2026-11-17'
     kind: platform_code
@@ -953,3 +969,19 @@ failures:
     status: closed
     fix: 'PR 925: the table keeps the selected row''s key with its place, and a table with a key field marks the row whose key it is, so a record that leaves takes its mark with it and one that moves keeps it; a table without one marks by place as before'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0121: a selected row is marked by its key, so a row that takes its place when it leaves isn''t selected'}
+  - id: FAIL-0122
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs choice inputs (who paid a bill, its category). An input becomes a choice input with two content props, kind choice and its choices, and capc checks them together: a text input takes no choices, and a choice input needs at least one. The agent tool''s set_setting set one content prop per checked change (content.props.<name>), so either order was refused ("a text input takes no choices", "a choice input lists at least one choice") and no agent could make a choice input; create''s settings take catalogue settings only.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 919: set_setting with content.props takes an object of props by name, set in one checked change, each null taking one away, so an input''s kind and choices change together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0122: an agent sets an input''s kind and choices together in one change, as neither alone passes'}
+  - id: FAIL-0123
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) shows a recipe''s method as a plain table of numbered steps, each a sentence or two. The renderer draws every table cell on one line (app/src/style.css, .table-grid td white-space nowrap), so a step longer than its column ran past the frame''s edge and was cut off mid-word, with no way to read the rest; a plain table is one to read (content.props.plain), not to work in.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 932: a plain table''s cells wrap within their column (white-space normal, overflow-wrap anywhere, aligned to the top); a table to work in keeps one line a row'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0123: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row'}
