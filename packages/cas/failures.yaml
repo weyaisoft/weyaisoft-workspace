@@ -1057,3 +1057,11 @@ failures:
     status: closed
     fix: 'PR 948: a button whose capsule''s layout.place_contents is fill draws as wide as its capsule ([data-place-contents="fill"] > .control-face .control-button, width 100%), as a filled input does; any other button keeps its text''s width'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0132: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width'}
+  - id: FAIL-0133
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A change a person made to a capsule showed in the app only when the store''s image of it arrived, about 9 s after the save on CAS''s world and 2.3 s on the demo (issue 897): a save queues the audit, the checkpoint and the image, and the job runner ran them oldest first (app/convex/store.ts run_jobs), each a whole-world check or compile, so the image waited for the other two. An image run that failed as a whole (the function''s time limit, too many system operations) kept its job with no runner until the once-a-minute cron (crons.ts kick_jobs): 55 s and 111 s seen.'
+    concerns: {code: app/convex/store.ts}
+    status: closed
+    fix: 'PR 955: the runner takes a waiting image job first, then the others oldest first (no job reads what another writes); each job runs in its own transaction (run_job) under an action (run_jobs) that tries a run failing as a whole once more at once, then leaves it to the cron, two tries a minute'
+    test: {file: app/convex/store.test.ts, name: 'after a save the image job runs first, then the audit and the checkpoint'}

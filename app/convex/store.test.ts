@@ -222,6 +222,69 @@ test('a job the store fails is logged with its reason and ends, so the queue goe
   await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
 })
 
+// Issue 897: the app shows a change to a capsule only once its image arrives, so the image runs ahead of the audit and the
+// checkpoint the same save queued before it.
+test('after a save the image job runs first, then the audit and the checkpoint', async () => {
+  const t = await loaded()
+  const calls = vi.spyOn(console, 'log').mockImplementation(() => {})
+  const edit = await widthChange(t, 'owner', 1111)
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  const jobs = ['emit_app_image', 'audit_store', 'persist_checked_state']
+  const ops = calls.mock.calls.map(c => String(c[0])).filter(l => l.startsWith('STORE_CALL ')).map(l => JSON.parse(l.slice(11)).op as string)
+  expect(ops.filter(op => jobs.includes(op))).toEqual(jobs)
+  expect((await t.query(api.store.app_image, { key: KEY }) as { revision: number }).revision).toBe(await revision(t))
+})
+
+// Issue 897: a run that fails as a whole (here its image row breaks a limit as it is written) kept its job with no runner
+// until the once-a-minute cron; it is tried again at once.
+test('a job run that fails as a whole is tried again at once, and its image arrives without the cron', async () => {
+  const t = await loaded()
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const prefix = (await t.query(api.store.app_image, { key: KEY }) as { image: string }).image.slice(0, 64)
+  // The image whole, as tables.ts insert measures it before keeping it in chunks; reads see only chunks of it.
+  const whole = (input?: string) => input !== undefined && input.length > 512 * 1024 && input.startsWith(prefix)
+  const encode = TextEncoder.prototype.encode
+  let forced = 0
+  vi.spyOn(TextEncoder.prototype, 'encode').mockImplementation(function (this: TextEncoder, input?: string) {
+    if (forced === 0 && whole(input)) { forced++; throw new Error('forced: the image row breaks a limit') }
+    return encode.call(this, input)
+  })
+  const edit = await widthChange(t, 'owner', 1111)
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  expect(forced).toBe(1)
+  expect(errors.mock.calls.map(c => String(c[0]).split(' ')[0])).toEqual(['STORE_JOB_RUN_FAILED'])
+  expect(await notice(t)).toEqual({ singleton: 0, world_revision: await revision(t), image_revision: await revision(t) })
+  await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
+})
+
+// A run that keeps failing is tried twice, then waits for kick_jobs (the cron's call), which tries it twice again.
+test('a job run that keeps failing is tried twice, then left for kick_jobs', async () => {
+  const t = await loaded()
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const prefix = (await t.query(api.store.app_image, { key: KEY }) as { image: string }).image.slice(0, 64)
+  // The image whole, as tables.ts insert measures it before keeping it in chunks; reads see only chunks of it.
+  const whole = (input?: string) => input !== undefined && input.length > 512 * 1024 && input.startsWith(prefix)
+  const encode = TextEncoder.prototype.encode
+  const failing = vi.spyOn(TextEncoder.prototype, 'encode').mockImplementation(function (this: TextEncoder, input?: string) {
+    if (whole(input)) throw new Error('forced: the image row breaks a limit')
+    return encode.call(this, input)
+  })
+  const edit = await widthChange(t, 'owner', 1111)
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: edit.id, change_set: JSON.stringify(edit) })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  const failed = () => errors.mock.calls.filter(c => String(c[0]).startsWith('STORE_JOB_RUN_FAILED')).length
+  expect(failed()).toBe(2)
+  await t.run(async ctx => { expect((await ctx.db.query('job').collect()).map(j => j.kind)).toContain('image') })
+  failing.mockRestore()
+  expect(await t.mutation(internal.store.kick_jobs, {})).toBe(true)
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  expect(failed()).toBe(2)
+  expect((await notice(t)).image_revision).toBe(await revision(t))
+  await t.run(async ctx => { expect(await ctx.db.query('job').collect()).toEqual([]) })
+})
+
 test('every entry point but the revision notice refuses a call without the store\'s access key, or with another', async () => {
   const t = await loaded()
   const edit = await widthChange(t, 'owner', 1111)
@@ -244,7 +307,7 @@ test('only the revision notice and the module\'s answers are public; the owner r
     [string, { isPublic?: boolean; isInternal?: boolean; exportArgs(): string }][]
   // Each public one but the notice takes the access key.
   expect(functions.filter(([, f]) => f.isPublic && !('key' in JSON.parse(f.exportArgs()).value)).map(([n]) => n)).toEqual(['read_world_revision'])
-  expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'keep_file', 'kick_jobs', 'owner_tables', 'run_jobs'])
+  expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'keep_file', 'kick_jobs', 'owner_tables', 'run_job', 'run_jobs'])
   expect(functions.filter(([, f]) => f.isPublic).map(([n]) => n).sort()).toEqual(['adopt_shipped_core', 'app_image', 'apply_change_set',
     'apply_command', 'client_world', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
     'person_state', 'put_file', 'read_file', 'read_store_audit', 'read_world_revision', 'record_live_state', 'request_effects',
