@@ -1,0 +1,27 @@
+{
+  "id": "template.new_dock.menu.add_app",
+  "parent_id": "template.new_dock.menu",
+  "kind": "menu_entry",
+  "label": "Add an app",
+  "description": "A new dock's Dock section: Add an app (Synapse_Overlay menus.json add_app).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "picker",
+    "label": "Add an app",
+    "icon": "icon.add",
+    "behaviour": "behaviour.add_app",
+    "apps": {
+      "search": "Search apps",
+      "loading": "Loading Start menu apps…",
+      "none": "No apps found in the Start menu: use Browse",
+      "no_match": "No app matches: try Browse",
+      "failed": "The Start menu could not be read ({reason}): use Browse"
+    },
+    "unlocked_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

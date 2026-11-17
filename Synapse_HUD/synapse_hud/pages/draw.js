@@ -594,7 +594,8 @@
       // An open picker (Move to dock): its list in place of the sections, one row per node it offers.
       var ps = el("div", "sec");
       ps.appendChild(el("div", "sh", picked.label));
-      picked.options.forEach(function (x) { ps.appendChild(row(ctx, picked, x)); });
+      if (picked.apps) appsList(ctx, ps, picked);
+      else picked.options.forEach(function (x) { ps.appendChild(row(ctx, picked, x)); });
       box.appendChild(ps);
       return box;
     }
@@ -607,7 +608,28 @@
       });
       box.appendChild(s);
     });
+    // The menu's note line (Synapse_Overlay's dock note): what a run from it is doing, or its refusal.
+    if (m.note) box.appendChild(el("div", "mnote", m.note));
     return box;
+  }
+  // Add an app's list (Synapse_Overlay panel.html pickerBox): a search field, then each of the Start menu's apps whose
+  // name holds what is typed there (view.query, which the menu window's page keeps), and its words while the apps are
+  // read, when there are none, when none matches and when they could not be read.
+  function appsList(ctx, sec, e) {
+    var w = e.apps, listing = e.listing || {}, query = String(ctx.view.query || ""), q = query.trim().toLowerCase();
+    var f = el("input", "fld srch"); f.type = "text"; f.maxLength = 60; f.placeholder = w.search; f.value = query;
+    f.spellcheck = false; f.autocomplete = "off"; f.setAttribute("aria-label", w.search);
+    f.dataset.fid = "search:" + e.id; f.dataset.search = e.id;
+    sec.appendChild(f);
+    var shown = 0;
+    e.options.forEach(function (x) {
+      if (q && x.label.toLowerCase().indexOf(q) < 0) return;
+      sec.appendChild(row(ctx, e, x)); shown++;
+    });
+    var say = listing.state === "loading" ? w.loading
+      : listing.state === "failed" ? w.failed.split("{reason}").join(listing.reason || "")
+      : !e.options.length ? w.none : !shown ? w.no_match : null;
+    if (say) sec.appendChild(el("div", "mnote", say));
   }
   // One line of a picker's list (Move to dock's docks, the docks list): choosing it picks that node.
   function row(ctx, e, x) {
@@ -666,8 +688,17 @@
       r.dataset.scale = e.scale || 1; r.dataset.unit = e.unit || "";  // The page shows the value as it moves.
       trail.appendChild(r); trail.appendChild(el("output", null, e.shown || ""));
     } else if (t === "field") {
-      trail = el("input", "fld"); trail.type = "text"; trail.value = e.value === null || e.value === undefined ? "" : e.value;
-      if (e.max_length) trail.maxLength = e.max_length; trail.setAttribute("aria-label", e.label);
+      var fi = el("input", "fld"); fi.type = "text"; fi.value = e.value === null || e.value === undefined ? "" : e.value;
+      if (e.max_length) fi.maxLength = e.max_length; fi.setAttribute("aria-label", e.label);
+      fi.spellcheck = false; fi.autocomplete = "off"; fi.dataset.fid = "field:" + e.id;
+      if (e.fills) {
+        // Its text is saved by its check icon, never by Enter or leaving it: keys on a dock act as nobody (the
+        // Settings window's text fields save the same way).
+        trail = el("span", "fl"); trail.appendChild(fi);
+        var sv = el("button", "sv"); sv.type = "button"; sv.dataset.save = "yes";
+        sv.title = o.save_label || ""; sv.setAttribute("aria-label", (o.save_label || "") + " " + e.label);
+        sv.appendChild(icSpan(ctx, o.save_icon)); trail.appendChild(sv);
+      } else trail = fi;
     }
     mi.appendChild(trail);
     return mi;

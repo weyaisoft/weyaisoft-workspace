@@ -249,6 +249,109 @@
         "marks": {
           "$ref": "urn:synapse-hud:node#/$defs/name",
           "description": "For a choice or picker that runs a behaviour with one of its options: the setting (dotted) whose value is the option it shows as chosen (a program button's Layout)."
+        },
+        "fills": {
+          "$ref": "urn:synapse-hud:node#/$defs/name",
+          "description": "For a field that runs a behaviour: the behaviour input its text is given as, saved by the field's check icon (Rename's label; keys on a dock act as nobody, so Enter saves nothing)."
+        },
+        "asks_file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "filters",
+            "fills"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "filters": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "patterns"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "patterns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\*\\.[A-Za-z0-9]{1,8}$"
+                    }
+                  }
+                }
+              }
+            },
+            "fills": {
+              "$ref": "urn:synapse-hud:node#/$defs/name"
+            }
+          },
+          "description": "For an action: Windows' open-file dialog (its title and file types) asks the owner for a file first, opened only by his own click; the file picked is given to the behaviour as its fills input, and cancelling runs nothing (Synapse_Overlay's Browse)."
+        },
+        "apps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "search",
+            "loading",
+            "none",
+            "no_match",
+            "failed"
+          ],
+          "properties": {
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "loading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "none": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "no_match": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "{reason} is why the Start menu could not be read."
+            }
+          },
+          "description": "For a picker: its list is the Start menu's apps that start without the shell, read when the picker opens, with a search field over their names; the words it shows while reading, with none, with nothing matching and on a failure (Synapse_Overlay's Add an app)."
+        },
+        "working": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "What the menu's note line says while the entry's run runs (Fill's Loading your most used apps…); the run's refusal, or what it said, replaces it."
+        },
+        "keeps_open": {
+          "type": "boolean",
+          "description": "The menu stays open once the entry is chosen, so its note line shows what the run did (Fill with most used)."
         }
       },
       "required": [
@@ -335,6 +438,62 @@
         {
           "if": {
             "required": [
+              "fills"
+            ]
+          },
+          "then": {
+            "required": [
+              "behaviour"
+            ],
+            "properties": {
+              "entry_type": {
+                "const": "field"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "asks_file"
+            ]
+          },
+          "then": {
+            "required": [
+              "behaviour"
+            ],
+            "properties": {
+              "entry_type": {
+                "const": "action"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "apps"
+            ]
+          },
+          "then": {
+            "required": [
+              "behaviour"
+            ],
+            "not": {
+              "required": [
+                "picks"
+              ]
+            },
+            "properties": {
+              "entry_type": {
+                "const": "picker"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
               "marks"
             ]
           },
@@ -379,6 +538,9 @@
       "delete"
     ],
     "capabilities": [
+      "dock.add_app",
+      "dock.fill_most_used",
+      "dock.rename",
       "dock.reset",
       "dock.set_shown",
       "edit",

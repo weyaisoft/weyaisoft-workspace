@@ -1,0 +1,22 @@
+{
+  "id": "hud.programs.menu",
+  "parent_id": "hud.programs",
+  "kind": "menu",
+  "label": "Programs dock menu",
+  "description": "The dock's own Dock section, before the window section every dock has: Add an app, Browse, Rename, Fill with most used, Remove this dock and Close this dock, as Synapse_Overlay's menu for a dock of the owner's.",
+  "order": 101,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "dock",
+        "label": "Dock"
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

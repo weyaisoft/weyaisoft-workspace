@@ -1,0 +1,21 @@
+{
+  "id": "behaviour.close_dock",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Close this dock",
+  "description": "Closes the dock the menu was opened for, as its x does: it stays closed until Open on the Docks list (Synapse_Overlay's Close this dock).",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.set_shown",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "mode": "close"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

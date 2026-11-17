@@ -226,6 +226,98 @@ class FillTests(unittest.TestCase):
         self.assertEqual(self.buttons(), ["T3 Code"])
 
 
+class MenuWindows(FakeWindows):
+    """Windows' answers for a dock menu's Add an app and Browse too: the Start menu's apps, and a file browsed to."""
+
+    def __init__(self, ranked, start=(), files=None):
+        super().__init__(ranked)
+        self.start, self.files = list(start), dict(files or {})
+
+    def start_apps(self):
+        return list(self.start)
+
+    def app_from_file(self, path):
+        if path not in self.files:
+            raise apps.AppsError("pick a program (.exe) or a shortcut to one (.lnk)")
+        return self.files[path]
+
+
+class DockMenuTests(unittest.TestCase):
+    """docs/reference/overlay-buttons/dock-menus.md: the Dock section of a dock's menu does what Synapse_Overlay's
+    does (docks.py ops add, pick, browse, rename, fill, remove and close), each run from the menu as the owner's choice
+    for the dock it was opened for. Temp database; Windows' answers are the stand-in."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.windows = MenuWindows([exe_app("App 1", "D:\\Apps\\app1.exe"), exe_app("T3 Code", T3)],
+                                   start=[{"id": CALC, "name": "Calculator", "app_id": CALC, "start": True}],
+                                   files={"D:\\Apps\\paint.lnk": exe_app("Paint", "D:\\Apps\\paint.exe")})
+        self.store = Store(self.dir / "hud.db", assets=self.dir / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.behaviours = Behaviours(self.store, Permissions(self.store),
+                                     framework_registry(System(), None, self.windows), spawn=lambda body: body())
+
+    def run_entry(self, tail, **kw):
+        return self.behaviours.run(OWNER, f"hud.programs.menu.{tail}", subject="hud.programs", **kw)
+
+    def buttons(self):
+        return [b["label"] for b in self.store.children("hud.programs") if b["kind"] == "button"]
+
+    def lock(self, on):
+        dock = self.store.get("hud.programs")
+        self.store.update("hud.programs", {"settings": {**dock["settings"], "frame": {"locked": on}}}, dock["revision"])
+
+    def test_add_an_app_adds_the_start_menu_app_picked_and_browse_the_file_picked(self):
+        run = self.run_entry("add_app", choice=CALC)
+        self.assertEqual((run["state"], run["result"]), ("done", {"added": ["Calculator"]}), run)
+        calc = self.store.get("hud.programs.calculator")
+        self.assertEqual((calc["fields"]["icon"], self.store.get(calc["fields"]["behaviour"])["fields"]["inputs"]),
+                         ("icon.app.calculator", {"app_id": CALC, "start": {"$setting": "program.start"}}))
+        gone = self.run_entry("add_app", choice="Gone.App_1!App")  # Read again now: no longer in the Start menu.
+        self.assertEqual((gone["state"], gone["error"]), ("failed", apps.GONE))
+        run = self.run_entry("browse", given={"program": "D:\\Apps\\paint.lnk"})
+        self.assertEqual(run["state"], "done", run)
+        self.assertEqual(self.buttons(), ["T3 Code", "Calculator", "Paint"])  # At the end, in that order.
+        bad = self.run_entry("browse", given={"program": "D:\\Apps\\notes.txt"})
+        self.assertEqual((bad["state"], bad["error"]),
+                         ("failed", "Browse: pick a program (.exe) or a shortcut to one (.lnk)"))
+        self.assertEqual(self.run_entry("browse")["state"], "failed")  # No file given: nothing added.
+        self.lock(True)
+        locked = self.run_entry("add_app", choice=CALC)
+        self.assertEqual(locked["state"], "failed")
+        self.assertIn("locked", locked["error"])
+        self.assertEqual(self.buttons(), ["T3 Code", "Calculator", "Paint"])
+
+    def test_rename_names_the_dock_and_empty_text_gives_back_its_shipped_name(self):
+        self.lock(True)  # A locked dock is renamed too, as Synapse_Overlay's.
+        run = self.run_entry("rename", given={"label": "  Work\x07 apps  "})
+        self.assertEqual(run["state"], "done", run)
+        dock = self.store.get("hud.programs")
+        self.assertEqual((dock["label"], dock["fields"]["title"]), ("Work apps", "Work apps"))
+        self.run_entry("rename", given={"label": "x" * 60})
+        self.assertEqual(self.store.get("hud.programs")["label"], "x" * 40)  # Cut to 40, as the overlay's.
+        self.run_entry("rename", given={"label": "   "})
+        self.assertEqual(self.store.get("hud.programs")["label"], "Programs")
+        self.assertEqual(self.run_entry("rename")["state"], "failed")  # No text given.
+
+    def test_fill_close_and_remove_act_on_the_dock_the_menu_was_opened_for(self):
+        run = self.run_entry("fill")
+        self.assertEqual((run["state"], run["result"]), ("done", {"added": ["App 1"]}), run)
+        again = self.run_entry("fill")
+        self.assertEqual((again["state"], again["result"]), ("done", {"added": [], "said": apps.ALL_HELD}))
+        self.windows.ranked = []
+        self.assertEqual(self.run_entry("fill")["error"], apps.NO_RECORD)
+        self.assertEqual(self.run_entry("close")["state"], "done")
+        self.assertTrue(self.store.get("hud.programs")["settings"]["show"]["held_hidden"])  # Until Docks opens it.
+        self.lock(True)
+        self.assertEqual(self.run_entry("remove")["state"], "failed")  # Unlock it first, as the overlay says.
+        self.lock(False)
+        self.assertEqual(self.run_entry("remove")["state"], "done")
+        self.assertEqual([n["id"] for n in self.store.nodes() if n["id"].startswith("hud.programs")], [])
+
+
 class RestartTests(unittest.TestCase):
     def test_restart_closes_waits_then_starts_again_and_not_one_that_stays(self):
         class Desk(System):

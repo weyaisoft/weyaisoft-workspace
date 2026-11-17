@@ -198,10 +198,11 @@ picker, notes, Remove's first click: memory only (page and service)
 
 ## 4. What the HUD does not have yet
 
-- Add an app's picker: the HUD reads Start's apps (`synapse_hud/core/apps.py` start_apps) but has no picker with
-  search and no Browse through Windows' file dialog.
-- Rename as an inline field in the menu.
-- Remove this dock with a two-press confirm.
-- A dock's Lock that also holds its frame and limits the menus.
-- Not checked against every step: the HUD seeds `menu.dock` with opacity, click_through, reset and show_as entries
-  (`data/seed/menus/`); no add_app, rename, fill, remove or close entries were found there.
+Built on hud/dock-menus ([dock-menus.md](dock-menus.md) has the entry-by-entry table): Add an app with its search and
+Browse, Rename, Fill with most used, Remove this dock (two presses), Close this dock and the menu's note line. The
+lock holding the frame and limiting the menus was built before (decision dock-controls). Still not in the HUD:
+
+- The "full" limit (59 apps): the HUD has no slot cap.
+- Scripts docks and their Browse for scripts.
+- An empty dock's + key that opens Add an app.
+- Rename committing on Enter, Tab or leaving the field: the HUD saves it by its check icon (decision settings-window).

@@ -1,0 +1,22 @@
+{
+  "id": "behaviour.fill_dock",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Fill with most used",
+  "description": "Adds the 10 apps Windows has recorded the owner using most, less those already on it, to the dock the menu was opened for (Synapse_Overlay's Fill with most used).",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.fill_most_used",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "template": "template.program_button",
+      "count": 10
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
