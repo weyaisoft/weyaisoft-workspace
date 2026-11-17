@@ -19,11 +19,12 @@ call that does not match (another caller, action, node or inputs) is refused and
 unanswered after ask_timeout_s. Both times are settings read from BASE only, so no subtree can stretch them.
 
 A call that touches several nodes (request_all: a move's node and its new parent, a deleted subtree, what a render
-draws) gets one ask per node that answers ask, in turn, never one ask standing for them all (issue 280): each ask
-names its own node on the trusted surface and covers that node's asking actions plus what the grant it was opened
-with already covered. A grant lets the call through only when what it covers is exactly what asks now; when it covers
-part of it, it is spent into the next node's ask, so the owner's last Approve covers every node he was asked about and
-none he was not.
+draws) gets one ask per (action, node) that answers ask, in turn, never one ask standing for them all (issue 280):
+each ask names its own action and node on the trusted surface and covers them plus what the grant it was opened with
+already covered. A node's asking actions share one ask only when the ask's own words ({what}) say what the call does
+in place of the line naming one action. A grant lets the call through only when what it covers is exactly what asks
+now; when it covers part of it, it is spent into the next ask, so the owner's last Approve covers everything he was asked
+about and nothing he was not. A grant from such a chain lapses no later than the first Approve's would have.
 
 Approval modes, per caller: ask (the default) or bypass, in which an ask answer is allowed without asking (deny still
 denies). Only the owner sets bypass; while it is on, standing_warnings() lists it, and closing the warning
@@ -134,8 +135,9 @@ class Permissions:
     def request_all(self, caller, actions, nodes, inputs, grant=None, words=None):
         """request() for a call that does each of actions on each of nodes: the strictest answer stands (the first
         such pair names it). When that is ask, every node that asks needs the owner's Approve: a grant lets the call
-        through only if it covers exactly the asking (action, node) pairs as they are now; otherwise the first node
-        it does not cover gets its own ask (the grant, if it covered part of them, spent into it)."""
+        through only if it covers exactly the asking (action, node) pairs as they are now; otherwise the first pair
+        it does not cover gets its own ask (the grant, if it covered part of them, spent into it, and the new grant
+        lapsing no later than it would have)."""
         pairs = [(a, n) for a in dict.fromkeys(actions) for n in dict.fromkeys(nodes)]
         resolved = [(a, n, self.resolve(caller, a, n)) for a, n in pairs]
         worst = max(STRICTNESS[d.answer] for _, _, d in resolved)
@@ -148,7 +150,12 @@ class Permissions:
                 asking.setdefault(n, []).append(a)
         # Read before the lock: the store is never read under it, as a delete holds the store's lock, then takes this.
         hashes = {n: content_hash(self.store.get(n)) for n in asking}
-        wanted = frozenset((a, n, hashes[n]) for n, acts in asking.items() for a in acts)
+        # One ask each, in the call's order. The trusted surface names one action ({action}), so a node's asking
+        # actions share an ask only when the ask's own words say what the call does in that line's place.
+        share = bool(words and words.get("what"))
+        groups = [g for n, acts in asking.items()
+                  for g in ([[(a, n, hashes[n]) for a in acts]] if share else [[(a, n, hashes[n])] for a in acts])]
+        wanted = frozenset(p for g in groups for p in g)
         digest, timeout = inputs_sha256(inputs), self._setting("ask_timeout_s")
         with self.lock:
             self._expire()
@@ -164,16 +171,17 @@ class Permissions:
             if self.modes.get(caller) == "bypass":
                 return decision._replace(answer="allow", via="bypass", action=action, node_id=node_id,
                                          passed=frozenset(asking))
-            carried = frozenset()
+            carried, lapses = frozenset(), {}
             if held is not None:
-                del self.grants[key]  # Spent into the next node's ask: that ask's Approve covers both.
-                carried = held["covers"]
-            node_id = next(n for n, acts in asking.items() if any((a, n, hashes[n]) not in carried for a in acts))
-            action = asking[node_id][0]
+                del self.grants[key]  # Spent into the next ask: that ask's Approve covers both.
+                # The grant it gives lapses no later than this one would have: no Approve outlives grant_lapse_s.
+                carried, lapses = held["covers"], {"lapses": held["expires"]}
+            group = next(g for g in groups if not set(g) <= carried)
+            action, node_id = group[0][0], group[0][1]
             ask_id = "ask-" + secrets.token_hex(8)
             self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id,
                                  "node_sha256": hashes[node_id], "inputs_sha256": digest,
-                                 "covers": carried | {(a, node_id, hashes[node_id]) for a in asking[node_id]},
+                                 "covers": carried | frozenset(group), **lapses,
                                  "expires": self.clock() + timeout, **({"words": dict(words)} if words else {})}
         decision = next(d for a, n, d in resolved if (a, n) == (action, node_id))
         return decision._replace(ask_id=ask_id, action=action, node_id=node_id)
@@ -198,7 +206,8 @@ class Permissions:
                 raise NotFound(f"no pending ask {ask_id!r}")
             token = self.token()
             self.grants[_sha(token)] = {"caller": ask["caller"], "inputs_sha256": ask["inputs_sha256"],
-                                        "covers": ask["covers"], "expires": self.clock() + lapse}
+                                        "covers": ask["covers"],
+                                        "expires": min(self.clock() + lapse, ask.get("lapses", float("inf")))}
         return token
 
     def refuse(self, ask_id, by):

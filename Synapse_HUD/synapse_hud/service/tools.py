@@ -29,8 +29,9 @@ is answered for that caller and goes through the permission engine (core/permiss
   makes (tool:create, tool:move, tool:delete, action:<name>), so a tool record cannot lend a weaker permission to a
   stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens an ask for the owner and
   answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave. Each
-  node that asks gets its own ask, in turn, so a call touching two asking nodes answers ask again with the first
-  grant, and goes ahead with the grant from the last (issue 280).
+  node that asks gets its own ask, in turn (and each action on it, unless the ask's own words say what the call
+  does), so a call touching two asking nodes answers ask again with the first grant, and goes ahead with the grant
+  from the last (issue 280).
 - A tool must be one the node's kind lists in its tools (for delete, every node in the subtree it removes).
 - Agents never answer an ask, set an approval mode or loosen a permission: no tool calls approve, refuse or
   set_approval_mode, and a write by anyone but the owner is refused when it touches the permission defaults
