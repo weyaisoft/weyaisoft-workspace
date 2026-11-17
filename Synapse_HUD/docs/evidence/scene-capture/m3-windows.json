@@ -1,0 +1,128 @@
+[
+ {
+  "title": "Synapse HUD hud.ask",
+  "hwnd": "0x2017e",
+  "shown": false,
+  "rect": [
+   -32000,
+   -32000,
+   -30720,
+   -31260
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.control",
+  "hwnd": "0x10298",
+  "shown": true,
+  "rect": [
+   494,
+   18,
+   1262,
+   132
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.menu",
+  "hwnd": "0x20192",
+  "shown": false,
+  "rect": [
+   -32000,
+   -32000,
+   -30720,
+   -31260
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.notifications",
+  "hwnd": "0x10290",
+  "shown": true,
+  "rect": [
+   182,
+   18,
+   482,
+   132
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.programs",
+  "hwnd": "0x102a0",
+  "shown": true,
+  "rect": [
+   490,
+   590,
+   790,
+   704
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.test",
+  "hwnd": "0x102a8",
+  "shown": true,
+  "rect": [
+   90,
+   222,
+   537,
+   342
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.test.ct",
+  "hwnd": "0x102b0",
+  "shown": true,
+  "rect": [
+   90,
+   522,
+   537,
+   657
+  ],
+  "affinity": "0x11",
+  "layered": true,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.test.ct2",
+  "hwnd": "0x3011c",
+  "shown": true,
+  "rect": [
+   90,
+   605,
+   537,
+   740
+  ],
+  "affinity": "0x11",
+  "layered": false,
+  "transparent": false
+ },
+ {
+  "title": "Synapse HUD hud.tip",
+  "hwnd": "0x5012a",
+  "shown": true,
+  "rect": [
+   -32000,
+   -32000,
+   -31624,
+   -31922
+  ],
+  "affinity": "0x11",
+  "layered": true,
+  "transparent": true
+ }
+]

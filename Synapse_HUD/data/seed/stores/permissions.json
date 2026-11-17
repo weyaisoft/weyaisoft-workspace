@@ -170,6 +170,26 @@
       "who": "provider:*",
       "what": "action:voice_set",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:scene_capture",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:scene_snapshot",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:scene_capture",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:scene_snapshot",
+      "answer": "allow"
     }
   ]
 }

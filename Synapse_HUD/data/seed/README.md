@@ -18,7 +18,8 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
   a new file here, plus code only for a capability that does not exist yet.
 - `config/`: the service's config record (`config.service`: port, allowed web pages, manual version, request limits, and the
   watcher's restart wait and give-up count after the HUD stops unexpectedly, `synapse_hud/supervisor.py`), and
-  `config.video_hide` (hiding for full-screen video, REQ-0024: its tick, grace, desktop classes and log words).
+  `config.video_hide` (hiding for full-screen video, REQ-0024: its tick, grace, desktop classes and log words), and
+  `config.scene_capture` (scene_capture and scene_snapshot, REQ-0048: margin, lift limit, keep counts, folder, words).
 - `layouts/`: the shipped layouts (`layout.<name>` in `store.layouts`, REQ-0027): Desk, Gaming, Quiet and Wide from
   Synapse_Overlay's layouts, each giving every shipped dock its place and every camera window (`hud.camera.*`) the
   overlay's camera-window place; the owner's own are saved beside them.

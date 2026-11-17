@@ -1,0 +1,74 @@
+[
+ {
+  "title": "Synapse HUD hud.control",
+  "rect": [
+   494,
+   18,
+   1262,
+   84
+  ],
+  "mean_difference": 0.0,
+  "brightness_s1-before": 102.8,
+  "brightness_s2-after": 102.8
+ },
+ {
+  "title": "Synapse HUD hud.notifications",
+  "rect": [
+   260,
+   18,
+   482,
+   84
+  ],
+  "mean_difference": 0.0,
+  "brightness_s1-before": 130.7,
+  "brightness_s2-after": 130.7
+ },
+ {
+  "title": "Synapse HUD hud.programs",
+  "rect": [
+   490,
+   638,
+   790,
+   704
+  ],
+  "mean_difference": 0.0,
+  "brightness_s1-before": 228.3,
+  "brightness_s2-after": 228.3
+ },
+ {
+  "title": "Synapse HUD hud.test",
+  "rect": [
+   90,
+   270,
+   537,
+   342
+  ],
+  "mean_difference": 0.0,
+  "brightness_s1-before": 228.3,
+  "brightness_s2-after": 228.3
+ },
+ {
+  "title": "Synapse HUD hud.test.ct",
+  "rect": [
+   90,
+   570,
+   537,
+   657
+  ],
+  "mean_difference": 0.0,
+  "brightness_s1-before": 228.3,
+  "brightness_s2-after": 228.3
+ },
+ {
+  "title": "Synapse HUD hud.tip",
+  "rect": [
+   897,
+   88,
+   1273,
+   166
+  ],
+  "mean_difference": 0.0,
+  "brightness_s1-before": 93.0,
+  "brightness_s2-after": 93.0
+ }
+]

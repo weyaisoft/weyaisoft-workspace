@@ -20,7 +20,8 @@ def build(runtime, port=None, emit=lambda line: None):
     lights (core/lighting/lights.py), whose worker the caller starts and closes before the store, and the linked
     hosts (core/linked.py), whose worker the caller starts and closes after the cameras, and the voice
     (core/voice/service.py: Kokoro, the speakers and the speech queue), which the caller starts and closes before the
-    store. The tool server also serves
+    store, and the scene's pictures (core/scene.py: scene_capture and scene_snapshot), whose host the window host
+    sets when it runs. The tool server also serves
     each open attention item's HTML mock as its own page (core/attention_pages.py)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.attention import Attention
@@ -36,6 +37,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.lighting.lights import Lights
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
+    from synapse_hud.core.scene import Scene
     from synapse_hud.core.services import Services
     from synapse_hud.core.services_run import Runner
     from synapse_hud.core.store import Store
@@ -73,9 +75,10 @@ def build(runtime, port=None, emit=lambda line: None):
         providers.outcomes.append(lambda key, outcome, why: key.startswith("item-") and attention.delivered(
             key[len("item-"):], outcome, why))
         attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
+        scene = Scene(store, runtime)  # The scene's pictures; the window host sets scene.host when it runs.
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,
-                                         linked=linked, runner=runner, voice=voice),
+                                         linked=linked, runner=runner, voice=voice, scene=scene),
                             port=port, emit=emit, providers=providers)
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
@@ -87,4 +90,4 @@ def build(runtime, port=None, emit=lambda line: None):
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
                                     "screens": screens, "lights": lights, "attention": attention,
-                                    "linked": linked, "voice": voice}
+                                    "linked": linked, "voice": voice, "scene": scene}

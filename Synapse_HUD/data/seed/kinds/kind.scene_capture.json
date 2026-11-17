@@ -1,0 +1,249 @@
+{
+  "id": "kind.scene_capture",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "scene_capture",
+  "description": "Scene capture and scene snapshot (REQ-0048, Synapse_Overlay scene.py capture and snapshot, host.py capturable and snapshot): the margin round the docks, how long the windows are let into screen captures, how many pictures and snapshot folders are kept, where they are saved, and the words of their refusals and of why a window is hidden.",
+  "order": 67,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "margin_px",
+        "settle_s",
+        "lift_max_s",
+        "answer_wait_s",
+        "capture_keep",
+        "snapshot_keep",
+        "snapshot_wait_s",
+        "folder",
+        "words",
+        "hidden_why"
+      ],
+      "properties": {
+        "margin_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400,
+          "description": "Pixels round the docks pictured, so their edges and what shows past them are in the picture (Synapse_Overlay CAPTURE_MARGIN: 24)."
+        },
+        "settle_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "After the windows are let into captures, before the picture: the compositor redraws them (CAPTURE_SETTLE_S: 0.25). At most 1: REQ-0048 lets them in for under a second."
+        },
+        "lift_max_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "description": "The host keeps the windows out of captures again by itself this long after letting them in, if the picture never ends (host.py CAPTURE_MAX_S: 3; REQ-0048: 3 s at most)."
+        },
+        "answer_wait_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "description": "How long the tool waits for a window's thread to switch it (client.py capturable wait_s: 2); at most lift_max_s's limit."
+        },
+        "capture_keep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Scene pictures kept; older ones are deleted (CAPTURE_KEEP: 20)."
+        },
+        "snapshot_keep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Snapshot folders kept; older ones are deleted (SNAPSHOT_KEEP: 10)."
+        },
+        "snapshot_wait_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60,
+          "description": "One window's picture in a snapshot; a browser that has not answered by then is named with an error (SNAP_WAIT_S: 10)."
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "The folder under the HUD's runtime folder the pictures and snapshot folders are saved in (Synapse_Overlay runtime/captures)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "no_host",
+            "nothing",
+            "all_hidden",
+            "off_monitors",
+            "no_answer",
+            "grab_failed",
+            "no_snapshot_host",
+            "snapshot_no_answer"
+          ],
+          "properties": {
+            "no_host": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "nothing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "all_hidden": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "off_monitors": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "no_answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "grab_failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "no_snapshot_host": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "snapshot_no_answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            }
+          },
+          "description": "Refusals: no_host (no window host in this service), nothing (no dock on screen), all_hidden, off_monitors, no_answer (a window's thread did not answer the switch), grab_failed ({reason}), no_snapshot_host, snapshot_no_answer."
+        },
+        "hidden_why": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "drawing",
+            "tip",
+            "menu",
+            "opened",
+            "overlay_off",
+            "held_hidden",
+            "bell_timer",
+            "video",
+            "hidden",
+            "everything",
+            "empty"
+          ],
+          "properties": {
+            "drawing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "tip": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "menu": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "opened": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "overlay_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "held_hidden": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "bell_timer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "video": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "hidden": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "everything": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            }
+          },
+          "description": "A snapshot's hidden_because for a dock window that does not show, one per reason the host leaves a dock out (Host.why_not)."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,105 @@
+{
+  "id": "tool.scene_capture",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "scene_capture",
+  "description": "A real screen picture of the HUD as the owner sees it now: the area every dock on screen covers, 24 pixels round it, with whatever shows through, saved as a PNG on this PC (the newest 20 kept). The HUD's windows are kept out of screen captures; for this picture only they are let in, for under a second (3 s at most, then the host keeps them out by itself), so a screen recording running then could show them. Never the ask surface.",
+  "order": 31,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "scene_capture",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "allow: done, with what it did; ask: waiting for the owner's Approve (ask_id), then call again with the same inputs and the grant; a refusal is an error.",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string",
+          "description": "The PNG, an absolute path on this PC."
+        },
+        "rect": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "The area pictured, [x, y, width, height] in screen pixels."
+        },
+        "docks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "rect": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            }
+          },
+          "description": "Each dock's key, rect and visible; checked as tool:scene_capture on every one."
+        },
+        "not_pictured": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Docks hidden, or whose window stayed out of the picture."
+        },
+        "kept_out_again": {
+          "type": "boolean",
+          "description": "false when a window may still be capturable."
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:scene_capture",
+    "capability": "scene.capture"
+  },
+  "settings": {},
+  "permissions": []
+}
