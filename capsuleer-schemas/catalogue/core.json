@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 32,
+ "version": 33,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -9328,6 +9328,41 @@
       ]
      },
      "purpose": "The rule port that feeds it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_input",
+   "purpose": "Gives a program an input its rules read by wire, so a list op can run it once per item; giving a name it already has changes its value type, in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "program",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The program."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "The input's port name: item for a list op's item, accumulator for reduce's running result."
+    },
+    {
+     "name": "value_type",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Its value type as JSON text, the list op's item type or reduce's result type."
     }
    ],
    "moves_money": false,

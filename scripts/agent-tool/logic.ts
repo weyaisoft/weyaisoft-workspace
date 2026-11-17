@@ -383,7 +383,7 @@ async function addVariable(store: Store, options: Options, a: Json) {
 
 // A variable's as_of (#742): the day its starting value was written for, in a zone, so the runtime moves its dates to
 // today until something sets it. The compiler checks the date and the zone.
-// Its by (core 32, FAIL-0115), day when absent, says whether its dates move by whole days or by whole calendar months or
+// Its by (core 33, FAIL-0115), day when absent, says whether its dates move by whole days or by whole calendar months or
 // years, as a series of months needs.
 const asOf = (v: unknown) => {
   const o = v as Json
@@ -464,10 +464,15 @@ async function bind(store: Store, options: Options, a: Json) {
 }
 
 // A wire inside a script or program, from a port of a rule or trigger to a port of a rule or step, all of them its own;
-// in a program, a wire into the program itself feeds one of its outputs.
+// in a program, a wire into the program itself feeds one of its outputs, and a wire from one of its inputs (add_input)
+// gives its rules the value a list op hands it.
 function wired(draft: Draft, holderId: string, from: End, to: End) {
+  const program = isProgram(draft.get(holderId)) ? draft.get(holderId)! : undefined
+  const own = (end: End, direction: string) => !!program && end.capsule === holderId
+    && (program.ports ?? []).some((p: Json) => p.name === end.port && p.direction === direction)
   for (const end of [from, to]) {
-    if (end === to && end.capsule === holderId && isProgram(draft.get(holderId))) continue
+    if (end === to && end.capsule === holderId && program) continue
+    if (end === from && own(end, 'in')) continue
     if (draft.get(end.capsule)?.home?.capsule !== holderId) throw new Refused(`${end.capsule} isn't in ${holderId}, so a wire there can't reach it.`,
       'cas.operation.refused.outside', { capsule: end.capsule, holder: titleOf(draft.world, draft.get(holderId)!) })
   }
@@ -594,6 +599,27 @@ async function addOutput(store: Store, options: Options, a: Json) {
   return { ...done, program: program.id, output: `${program.id}/${name}` }
 }
 
+// An input of a program (core 32, FAIL-0112): a port of the program, of a value type, that its rules read by wire. A list
+// op (map, filter, count, find_first, group, reduce) names the program as its component and runs it once per item, giving
+// it the item on item, and reduce its running result on accumulator; the compiler checks the program's ports against the
+// op. Giving a name it already has changes that port's value type.
+async function addInput(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const program = capsule(world, a.program)
+  if (!isProgram(program)) throw new Refused(`${program.id} isn't a program; create one with type program in an app's logic host.`)
+  const name = text(a.name, 'name')
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Refused('name is a port name: lower-case letters, digits and _, such as item.')
+  const type = valueType(a.value_type, 'value_type')
+  const had = (program.ports ?? []).find((p: Json) => p.name === name)
+  if (had && had.direction !== 'in') throw new Refused(`${program.id} already has an output named ${name}; an input needs a name of its own.`)
+  draft.edit(program.id, next => {
+    next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== name), { name, direction: 'in', value_type: type }]
+  })
+  const done = await send(store, world, options, 'add_input', `${had ? 'Change' : 'Add'} input ${name} of ${titleOf(world, program)}`, draft.change())
+  return { ...done, program: program.id, input: `${program.id}/${name}` }
+}
+
 /** The logic operations, joined to OPERATIONS in tools.ts by the change handler's effect actions. */
 export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, args: Json) => Promise<unknown>> = {
   add_script: addScript,
@@ -610,4 +636,5 @@ export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, a
   wire,
   order,
   add_output: addOutput,
+  add_input: addInput,
 }

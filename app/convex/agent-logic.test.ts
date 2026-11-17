@@ -277,6 +277,66 @@ test('an agent makes a program whose output a text shows: rules in its nodes, an
   expect([held.has(`${program}.twice`), held.get(program).wires]).toEqual([false, wires])
 })
 
+test('FAIL-0112: an agent gives a program an input, so a list op runs it per item: map and reduce over a list of records', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const MONEY = { kind: 'decimal', unit: 'none' }
+  const BILL = { kind: 'object', fields: { who: { kind: 'text', max_bytes: 40, format: 'plain' }, amount: MONEY }, required: ['who', 'amount'] }
+  const BILLS = { kind: 'list', item: BILL, max_items: 50 }
+  const bills = (await ok('add_variable', { attach_to: 'blank.first', name: 'Bills', value_type: BILLS, intent: 'The bills the house has paid.',
+    description: 'Each bill: who paid it and how much.', value: [{ who: 'Ana', amount: '12.50' }, { who: 'Ben', amount: '30' }] })).variable
+  const program = (name: string) => ok('create', { type: 'program', parent: 'blank.app', host: 'logic', name, intent: `The ${name} program of the test.`,
+    description: `Works out the ${name} part of the bills, for the test.` }).then(r => r.capsule as string)
+  const amountOf = await program('amount of')
+  // Before it has the input, a wire from the program's own port is refused: it isn't one of the program's ports.
+  const early = await call('wire', { program: amountOf, from: { capsule: amountOf, port: 'item' }, to: { capsule: amountOf, port: 'out' } })
+  expect([early.isError, early.content[0].text]).toEqual([true, `${amountOf} isn't in ${amountOf}, so a wire there can't reach it.`])
+  expect(await ok('add_input', { program: amountOf, name: 'item', value_type: BILL })).toMatchObject({ program: amountOf, input: `${amountOf}/item` })
+  await ok('add_rule', { program: amountOf, name: 'amount', op: { name: 'record_get', value_type: BILL, field: 'amount' }, intent: 'Read the bill\'s amount.',
+    description: 'The amount field of the bill the list op hands the program.', inputs: { record: { capsule: amountOf, port: 'item' } } })
+  await ok('add_output', { program: amountOf, name: 'out', value_type: MONEY, from: { capsule: `${amountOf}.amount`, port: 'out' } })
+  // A reducer: item and accumulator in, their sum out.
+  const sum = await program('sum')
+  await ok('add_input', { program: sum, name: 'item', value_type: MONEY })
+  await ok('add_input', { program: sum, name: 'accumulator', value_type: MONEY })
+  await ok('add_rule', { program: sum, name: 'add', op: { name: 'math', fn: 'add' }, intent: 'Add the amount to the running total.',
+    description: 'The running total so far plus this amount.', ports: ['a', 'b', 'out'].map(name => ({ name, direction: name === 'out' ? 'out' : 'in', value_type: MONEY })),
+    inputs: { a: { capsule: sum, port: 'accumulator' }, b: { capsule: sum, port: 'item' } } })
+  await ok('add_output', { program: sum, name: 'out', value_type: MONEY, from: { capsule: `${sum}.add`, port: 'out' } })
+  // The total: map the bills to their amounts, then reduce them to one sum, which a text shows. A list op pins the
+  // revision of the program it runs, as the store holds it.
+  const pinned = async (id: string) => (await world(t)).capsules.get(id).revision as number
+  const total = await program('total')
+  await ok('add_rule', { program: total, name: 'amounts', op: { name: 'map', value_type: BILLS, component: amountOf, revision: await pinned(amountOf) }, intent: 'Each bill\'s amount.',
+    description: 'Runs the amount-of program once per bill.', bind: { items: bills } })
+  await ok('add_rule', { program: total, name: 'zero', op: { name: 'const', value_type: MONEY, value: '0' }, intent: 'Start the total at nothing.',
+    description: 'The sum before any bill is added.' })
+  await ok('add_rule', { program: total, name: 'sum', op: { name: 'reduce', value_type: { kind: 'list', item: MONEY, max_items: 50 }, component: sum, revision: await pinned(sum), result_type: MONEY },
+    intent: 'Add the amounts up.', description: 'Folds the amounts into one sum with the sum program.',
+    inputs: { items: { capsule: `${total}.amounts`, port: 'out' }, initial: { capsule: `${total}.zero`, port: 'out' } } })
+  await ok('add_output', { program: total, name: 'total', value_type: MONEY, from: { capsule: `${total}.sum`, port: 'out' } })
+  await ok('bind', { capsule: 'blank.first', port: 'total', output: `${total}/total` })
+  const held = (await world(t)).capsules
+  expect(held.get(amountOf).ports).toEqual([{ name: 'item', direction: 'in', value_type: BILL }, { name: 'out', direction: 'out', value_type: MONEY }])
+  expect(held.get(amountOf).wires).toEqual(expect.arrayContaining([{ from: { capsule: amountOf, port: 'item' }, to: { capsule: `${amountOf}.amount`, port: 'record' } }]))
+  expect(held.get(sum).ports.map((p: { name: string; direction: string }) => `${p.direction} ${p.name}`)).toEqual(['in item', 'in accumulator', 'out out'])
+  // Giving the name again changes its value type, and the compiler judges the program against the list op that runs it:
+  // an item of another type no longer fits map's bills.
+  const at = await revision(t)
+  const wrong = await call('add_input', { program: amountOf, name: 'item', value_type: MONEY })
+  expect([wrong.isError, wrong.content[0].text]).toEqual([true, expect.stringMatching(/^The store refused this change; nothing was written\.\n[^]*/)])
+  expect(await revision(t)).toBe(at)
+  // An output's name can't be taken for an input.
+  const taken = await call('add_input', { program: amountOf, name: 'out', value_type: MONEY })
+  expect([taken.isError, taken.content[0].text]).toEqual([true, `${amountOf} already has an output named out; an input needs a name of its own.`])
+})
+
 test('#742: an agent dates a variable\'s starting value as of a day, changes it, and takes it away; a zone tzdata lacks is refused', async () => {
   const t = await loaded()
   const store = storeOf(t)
@@ -302,7 +362,7 @@ test('#742: an agent dates a variable\'s starting value as of a day, changes it,
   await ok('change_variable', { variable: days, as_of: null })
   expect((await op(days)).as_of).toBeUndefined()
   expect((await call('change_variable', { variable: days })).isError).toBe(true)
-  // FAIL-0115 (core 32): as_of's by moves the dates by whole calendar months (or years); the store's compiler takes it,
+  // FAIL-0115 (core 33): as_of's by moves the dates by whole calendar months (or years); the store's compiler takes it,
   // and a by that is neither day, month nor year is refused before anything is written.
   await ok('change_variable', { variable: days, value: ['2026-10-01', '2026-11-01'], as_of: { date: '2026-11-17', zone: 'Europe/London', by: 'month' } })
   expect(await op(days)).toMatchObject({ value: ['2026-10-01', '2026-11-01'], as_of: { date: '2026-11-17', zone: 'Europe/London', by: 'month' } })
