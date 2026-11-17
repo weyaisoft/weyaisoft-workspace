@@ -1,0 +1,1724 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886767607
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.title",
+  "intent": "Every change a person makes to the shelves, each from its own press or field.",
+  "description": "Chooses books, starts, finishes and puts back books, logs the page reached and the pages read this month, rates and notes books, and adds new ones. Each trigger runs its own steps, then the last step stamps the time."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.shelf-changes.on-blank-pile-list",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-chosen-on-the-pile"
+  },
+  {
+   "from": "blank.shelf-changes.set-to-read",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-reading"
+  },
+  {
+   "from": "blank.shelf-changes.set-reading",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-chosen-being-read-2"
+  },
+  {
+   "from": "blank.shelf-changes.set-to-read-4",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-next-book-id"
+  },
+  {
+   "from": "blank.shelf-changes.set-next-book-id",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-new-title-2"
+  },
+  {
+   "from": "blank.shelf-changes.set-new-title-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-new-author-2"
+  },
+  {
+   "from": "blank.shelf-changes.set-reading-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-pages-by-month"
+  },
+  {
+   "from": "blank.shelf-changes.set-reading-3",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-read"
+  },
+  {
+   "from": "blank.shelf-changes.set-read",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-chosen-finished-2"
+  },
+  {
+   "from": "blank.shelf-changes.set-chosen-finished-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-pages-by-month-2"
+  },
+  {
+   "from": "blank.shelf-changes.set-reading-4",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-to-read-5"
+  },
+  {
+   "from": "blank.shelf-changes.set-to-read-5",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-chosen-on-the-pile-2"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-now-list",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-chosen-being-read"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-done-list",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-chosen-finished"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-pile-start",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-to-read"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-pile-remove",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-to-read-2"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-pile-note-field",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-to-read-3"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-pile-add-title",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-new-title"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-pile-add-author",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-new-author"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-pile-add-pages",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-to-read-4"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-now-page",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-reading-2"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-now-finish",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-reading-3"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-now-back",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-reading-4"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-done-rate",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-read-2"
+  },
+  {
+   "from": "blank.shelf-changes.on-blank-done-note-field",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-read-3"
+  },
+  {
+   "from": "blank.shelf-changes.set-chosen-on-the-pile",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-chosen-being-read",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-chosen-finished",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-chosen-being-read-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-to-read-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-to-read-3",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-new-title",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-new-author",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-new-author-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-pages-by-month",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-pages-by-month-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-chosen-on-the-pile-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-read-2",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  },
+  {
+   "from": "blank.shelf-changes.set-read-3",
+   "exit": "next",
+   "to": "blank.shelf-changes.set-last-change"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.blank-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-book",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-find",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-book",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.blank-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.blank-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-book",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-find",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-book",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.started",
+    "port": "page"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.none-yet",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.started",
+    "port": "progress"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.started",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.started",
+    "port": "since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.started",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.start-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.start-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.start-reading",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.start-reading",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.start-chosen",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-pile-note-field",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-noted",
+    "port": "note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-noted",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-noted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-note-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-note-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-note-shelf",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pile-note-shelf",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-done-note-field",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-noted",
+    "port": "note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-noted",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-noted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-note-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-note-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-note-shelf",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.done-note-shelf",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.no-note",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "page"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-pile-add-pages",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "pages"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.no-text",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "progress"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.unrated",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "rating"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "score"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.no-text-short",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "stars"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.empty-title",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.has-title",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.new-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.add-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.add-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.added-pile",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.has-title",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.added-pile",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.id-after",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.id-after",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.next-id",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.has-title",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.next-id",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.now-pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.now-page",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.page-sent",
+    "port": "hi"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.page-sent",
+    "port": "lo"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-now-page",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.page-sent",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.page-sent",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.times-hundred",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.hundred",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.times-hundred",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.times-hundred",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.share",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.share",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.share-whole",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.share-whole",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pct-args",
+    "port": "pct"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pct-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.progress-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.page-sent",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.paged",
+    "port": "page"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.progress-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.paged",
+    "port": "progress"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.paged",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.paged",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.page-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.page-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.paged-reading",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.paged-reading",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.page-sent",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pages-gained",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-page",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pages-gained",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pages-left",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-page",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.pages-left",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.latest-at",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.months-latest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.latest-at",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.no-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.latest",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.latest-at",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.latest",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.latest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.latest-month",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.latest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.latest-pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.latest-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.is-this-month",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.latest-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-plus",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pages-gained",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-plus",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pages-gained",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-total",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.logged-plus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-total",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.is-this-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-total",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.logged-total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-kept",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-kept",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.logged-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-month",
+    "port": "pages"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.logged-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.logged-months",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.latest-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-plus",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pages-left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-plus",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pages-left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-total",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-plus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-total",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.is-this-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-total",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-kept",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-kept",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-month",
+    "port": "pages"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-month",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-months",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished",
+    "port": "page"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.all-read",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished",
+    "port": "progress"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished",
+    "port": "since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finish-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finish-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-read",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-read",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finished-chosen",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-months",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finish-months",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.finish-months",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.logged-months",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.log-months",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.log-months",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.put-back",
+    "port": "page"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.no-text",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.put-back",
+    "port": "progress"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.put-back",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.put-back",
+    "port": "since"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.put-back",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.back-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.back-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.back-pile",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.back-pile",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.back-chosen",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-done-rate",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.stars-found",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.star-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.stars-found",
+    "port": "map"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.no-text-short",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.stars",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.stars-found",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.stars",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-done-rate",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.score-found",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.star-scores",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.score-found",
+    "port": "map"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.score",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.score-found",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.score",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-done-rate",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rated",
+    "port": "rating"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-book",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rated",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.score",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rated",
+    "port": "score"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.stars",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rated",
+    "port": "stars"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.rated",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rate-put",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.rate-put",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rated-read",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-find",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.rated-read",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-pile-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-chosen-on-the-pile",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-now-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-chosen-being-read",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-done-list",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-chosen-finished",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-removed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-to-read",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.start-reading",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-reading",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.start-chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-chosen-being-read-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-removed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-to-read-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.pile-note-shelf",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-to-read-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-pile-add-title",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-new-title",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.on-blank-pile-add-author",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-new-author",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.added-pile",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-to-read-4",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.next-id",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-next-book-id",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.set-new-title-2.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-new-title-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.set-new-author-2.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-new-author-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.paged-reading",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-reading-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.log-months",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-pages-by-month",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-removed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-reading-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-read",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-read",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finished-chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-chosen-finished-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.finish-months",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-pages-by-month-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now-removed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-reading-4",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.back-pile",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-to-read-5",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.back-chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-chosen-on-the-pile-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.rated-read",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-read-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.done-note-shelf",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-read-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.shelf-changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.shelf-changes.set-last-change",
+    "port": "value"
+   }
+  }
+ ]
+}

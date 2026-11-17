@@ -1,0 +1,137 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pages-by-month",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886740228
+ },
+ "text": {
+  "title_key": "blank.pages-by-month.title",
+  "intent": "How many pages were read in each month.",
+  "description": "One entry per month, the month's first day and the pages read in it; the last is this month. Written as of 17 Nov 2026 and moved by whole months, so the last is always the month it is opened in."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   },
+   "value": [
+    {
+     "month": "2025-12-01",
+     "pages": "1180"
+    },
+    {
+     "month": "2026-01-01",
+     "pages": "980"
+    },
+    {
+     "month": "2026-02-01",
+     "pages": "1310"
+    },
+    {
+     "month": "2026-03-01",
+     "pages": "870"
+    },
+    {
+     "month": "2026-04-01",
+     "pages": "1050"
+    },
+    {
+     "month": "2026-05-01",
+     "pages": "1420"
+    },
+    {
+     "month": "2026-06-01",
+     "pages": "760"
+    },
+    {
+     "month": "2026-07-01",
+     "pages": "1380"
+    },
+    {
+     "month": "2026-08-01",
+     "pages": "1190"
+    },
+    {
+     "month": "2026-09-01",
+     "pages": "1240"
+    },
+    {
+     "month": "2026-10-01",
+     "pages": "1460"
+    },
+    {
+     "month": "2026-11-01",
+     "pages": "640"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London",
+    "by": "month"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   }
+  }
+ ]
+}

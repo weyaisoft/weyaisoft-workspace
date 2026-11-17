@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.clock",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880468011
+ },
+ "text": {
+  "title_key": "blank.timer.clock.title",
+  "intent": "The countdown and its controls, the heart of the app.",
+  "description": "The clock card: which session is set, what it is for, the time left in large figures, the round so far and the buttons that start, pause, resume, skip and reset it."
+ },
+ "home": {
+  "capsule": "blank.timer.main",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.weight": 2,
+  "behaviour.foldable": false,
+  "appearance.show_title": false,
+  "layout.child_gap": 14,
+  "layout.place_contents": "centre",
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 28,
+     "padding": [
+      44,
+      48,
+      40,
+      48
+     ]
+    }
+   }
+  }
+ }
+}

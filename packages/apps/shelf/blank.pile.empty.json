@@ -1,0 +1,83 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.empty",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886666342
+ },
+ "text": {
+  "title_key": "blank.pile.empty.title",
+  "intent": "Says what to do when no book on this shelf is chosen.",
+  "description": "Shown in place of the card while the chosen book is on no shelf here, such as just after it moved to another shelf."
+ },
+ "home": {
+  "capsule": "blank.pile.side",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 0,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      26,
+      30,
+      26,
+      30
+     ]
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 17,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.pile.empty.body"
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/pile_none"
+   }
+  }
+ ]
+}

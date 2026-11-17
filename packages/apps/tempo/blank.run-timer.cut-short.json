@@ -1,0 +1,42 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.cut-short",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881463991
+ },
+ "text": {
+  "title_key": "blank.run-timer.cut-short.title",
+  "intent": "The outcome of a session ended with Finish early.",
+  "description": "The outcome of a session ended with Finish early. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "completed",
+     "cut_short"
+    ]
+   },
+   "value": "cut_short"
+  }
+ }
+}

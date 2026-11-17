@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.goal-line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886816980
+ },
+ "text": {
+  "title_key": "blank.week.goal-line.title",
+  "intent": "Explain the figure for days at goal.",
+  "description": "The line under the figure for days at goal."
+ },
+ "home": {
+  "capsule": "blank.week.goal",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "goal",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "goal",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.daily-goal"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.goal-line.body"
+  }
+ }
+}

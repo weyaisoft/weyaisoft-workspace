@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.set-session-length",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899279797
+ },
+ "text": {
+  "title_key": "blank.run-timer.set-session-length.title",
+  "intent": "Sets blank.session-length to the out of blank.run-timer.new-session-length.",
+  "description": "A step of blank.run-timer. Sets blank.session-length to the out of blank.run-timer.new-session-length."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.session-length"
+  }
+ }
+}

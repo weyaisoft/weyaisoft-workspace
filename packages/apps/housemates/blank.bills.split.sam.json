@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills.split.sam",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885758000
+ },
+ "text": {
+  "title_key": "blank.bills.split.sam.title",
+  "intent": "Say whether Sam shares the bill.",
+  "description": "On when Sam pays a share of this bill."
+ },
+ "home": {
+  "capsule": "blank.bills.split",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "layout.padding": 0
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.sam-shares"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "switch"
+  }
+ }
+}

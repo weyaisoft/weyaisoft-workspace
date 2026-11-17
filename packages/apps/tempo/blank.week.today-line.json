@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.today-line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886854249
+ },
+ "text": {
+  "title_key": "blank.week.today-line.title",
+  "intent": "Explain the figure for today.",
+  "description": "The line under the figure for today."
+ },
+ "home": {
+  "capsule": "blank.week.today",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "sessions",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "sessions",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/today_sessions"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.today-line.body"
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.set-chosen-on-the-pile",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887266344
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.set-chosen-on-the-pile.title",
+  "intent": "Sets blank.chosen-on-the-pile to the key of blank.shelf-changes.on-blank-pile-list.",
+  "description": "A step of blank.shelf-changes. Sets blank.chosen-on-the-pile to the key of blank.shelf-changes.on-blank-pile-list."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.chosen-on-the-pile"
+  }
+ }
+}

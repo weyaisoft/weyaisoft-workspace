@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-week-focus.start",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899346882
+ },
+ "text": {
+  "title_key": "blank.add-week-focus.start.title",
+  "intent": "The fixed start the total counts from.",
+  "description": "A fixed moment the running total is measured from; any moment would do."
+ },
+ "home": {
+  "capsule": "blank.add-week-focus",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "timestamp"
+   },
+   "value": 0
+  }
+ }
+}

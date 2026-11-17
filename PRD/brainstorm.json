@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 25,
+  "revision": 26,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2397,6 +2397,39 @@
         },
         {
           "ref": "GitHub PR 673",
+          "checked": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0160",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Six apps, not ten",
+      "description": "owner, 17 Nov, with Shelf, Housemates and Tempo merged and Streaks, Mise and Lifts being built: do not start the unstarted, the 6 will be enough. Desk, Voyage, Recall and Billable are not built; REQ-0009 covers six apps.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0155",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "BRN-0155",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Narrows the owner's request for ten apps to six."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner cut the ten apps to six."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "session 48bf393b, owner message",
           "checked": "2026-11-17"
         }
       ]

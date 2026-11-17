@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.seven-line",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886731811
+ },
+ "text": {
+  "title_key": "blank.week.seven-line.title",
+  "intent": "Explain the figure for last 7 days.",
+  "description": "The line under the figure for last 7 days."
+ },
+ "home": {
+  "capsule": "blank.week.seven",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "sessions",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "sessions",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-stats/week_sessions"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.week.seven-line.body"
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-pages",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887735247
+ },
+ "text": {
+  "title_key": "blank.month-pages.title",
+  "intent": "The pages of a month entry.",
+  "description": "Run once per month entry: gives its pages, so the year's pages can be added up."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "month": {
+      "kind": "date"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "month",
+     "pages"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.month-pages",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.month-pages.pages",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-pages.pages",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-pages",
+    "port": "out"
+   }
+  }
+ ]
+}

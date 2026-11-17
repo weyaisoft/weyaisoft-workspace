@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.today",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880606920
+ },
+ "text": {
+  "title_key": "blank.timer.today.title",
+  "intent": "How today's focus compares with the daily goal.",
+  "description": "The Today card: focus time so far today, the goal, how much is left to reach it and the number of focus sessions."
+ },
+ "home": {
+  "capsule": "blank.timer.side",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.weight": 1,
+  "behaviour.foldable": false,
+  "layout.child_gap": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 24,
+     "padding": [
+      28,
+      32,
+      28,
+      32
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ }
+}

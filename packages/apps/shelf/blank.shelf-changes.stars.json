@@ -1,0 +1,42 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.stars",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887233669
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.stars.title",
+  "intent": "The stars, or none.",
+  "description": "The stars found, or nothing."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "text",
+     "max_bytes": 64,
+     "format": "plain"
+    }
+   }
+  }
+ }
+}
