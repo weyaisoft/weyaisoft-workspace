@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.on-blank-now-list",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886772191
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.on-blank-now-list.title",
+  "intent": "Starts blank.shelf-changes on table.row_selected from On the go.",
+  "description": "The trigger step of blank.shelf-changes: table.row_selected from On the go starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "table.row_selected",
+   "from": [
+    "blank.now.list"
+   ]
+  }
+ }
+}

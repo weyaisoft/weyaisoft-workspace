@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.on-blank-now-page",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886806533
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.on-blank-now-page.title",
+  "intent": "Starts blank.shelf-changes on input.number from Page reached.",
+  "description": "The trigger step of blank.shelf-changes: input.number from Page reached starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.number",
+   "from": [
+    "blank.now.page"
+   ]
+  }
+ }
+}

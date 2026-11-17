@@ -15,7 +15,7 @@ import { callOperation, readWorld, StoreError, titleOf, type Options, type Store
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { mcpServer } from '../../scripts/agent-tool/mcp.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
-import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
+import { chooseStore, opens, WORLD_DIRS } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -208,8 +208,12 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   // A store recorded before worlds were named holds CAS's world.
   expect(() => chooseStore('blank', [{ ...blank, record: { backend: blank.record.backend } }])).toThrow("isn't running")
   expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
-  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo.')
+  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo, tempo,')
   expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
+  // REQ-0009: an app exported into packages/apps opens as a world of its own, and CAS_WORLD names it (PR 907 review).
+  const tempo = { dir: 'temp/cas-tempo', key: KEY, record: { backend: { port: 3700, db: 'capsuleer-tempo' }, databases: { 'capsuleer-tempo': { world: 'tempo' } } } }
+  expect(chooseStore('tempo', [cas, blank, tempo])).toEqual({ server: 'http://127.0.0.1:3700', db: 'capsuleer-tempo', world: 'tempo', key: KEY, dir: 'temp/cas-tempo' })
+  expect(WORLD_DIRS.tempo).toEqual(['temp/cas-tempo', 'temp/dev-store-tempo'])
 })
 
 test("a blank world's record left behind doesn't count when CAS's store answers on its port", async () => {

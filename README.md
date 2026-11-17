@@ -113,6 +113,35 @@ profile; to start again from the package, stop it and run `scripts/dev_store.py 
 then `scripts/cas.py --world demo`. To change it, set `CAS_WORLD=demo` in `.mcp.json`'s `env` and ask an agent; export
 again with `scripts/cas.py --world demo --export packages/demo`.
 
+## Apps
+
+Ten apps, each built live by an agent through the [agent tool](#agent-tool) from the blank world, entirely from
+capsules, then exported into `packages/apps/<name>/` (REQ-0009). Each opens in a store of its own on ports of its own,
+so any of them runs beside CAS's world and the demo:
+
+```sh
+temp/traceability-venv/bin/python -B scripts/cas.py --world <name>
+```
+
+`--world <name> --stop` stops it. Each app's page says what it is for, how to use it, and shows it at 1440 by 900.
+
+| App | What it is for | Open with |
+|---|---|---|
+| [Tempo](docs/apps/tempo.md) | A focus timer: work and break sessions, a log of each, and how much focus each day got | `--world tempo` |
+| [Housemates](docs/apps/housemates.md) | A shared house's bills: who paid what, who owes whom, settling up | `--world housemates` |
+| [Shelf](docs/apps/shelf.md) | A reading log: books to read, reading and read, ratings, and pages read each month | `--world shelf` |
+| [Streaks](docs/apps/streaks.md) | A habit tracker: daily check-offs, streaks and the week at a glance | `--world streaks` |
+| [Mise](docs/apps/mise.md) | Recipes and a week's meals: a recipe scales to the servings, and the week's shopping list adds itself up | `--world mise` |
+| [Lifts](docs/apps/lifts.md) | A workout log: sets, reps and weights, personal bests, progress over time and a rest timer | `--world lifts` |
+| [Desk](docs/apps/desk.md) | A small help desk: requests move from new to in progress to resolved, by priority and owner | `--world desk` |
+| [Voyage](docs/apps/voyage.md) | A trip planner: the plan day by day, a packing list, the budget against spending, and days to go | `--world voyage` |
+| [Recall](docs/apps/recall.md) | Flashcards that come back when due: decks, a review with Again, Good and Easy, and what is due next | `--world recall` |
+| [Billable](docs/apps/billable.md) | Time tracking for freelance work: a timer per client, hours by week, and an invoice saved as a CSV file | `--world billable` |
+
+An app's world is listed once its folder holds an export (`scripts/dev_store.py`, `APPS`). To change one, start it,
+set `CAS_WORLD=<name>` in `.mcp.json`'s `env` and ask an agent; export again with
+`scripts/cas.py --world <name> --export packages/apps/<name>`.
+
 ## Where things are
 
 - `app/`: the React app that draws a compiled app image.
@@ -121,7 +150,7 @@ again with `scripts/cas.py --world demo --export packages/demo`.
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
 - `packages/agent/`: the agent's own capsules, which every world takes in ([Agent tool](#agent-tool)).
-- `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built.
+- `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built. `packages/apps/<name>/`: each of the [apps](#apps), exported the same way.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
   (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP
   server agents change the running world through ([Agent tool](#agent-tool)).

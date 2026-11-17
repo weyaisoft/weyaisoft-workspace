@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year-figures.year-pages",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887877746
+ },
+ "text": {
+  "title_key": "blank.year-figures.year-pages.title",
+  "intent": "Pages read this year.",
+  "description": "Adds up the pages of each month this year."
+ },
+ "home": {
+  "capsule": "blank.year-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "decimal",
+     "unit": "none"
+    },
+    "max_items": 240
+   },
+   "fn": "sum"
+  }
+ }
+}
