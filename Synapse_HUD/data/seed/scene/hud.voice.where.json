@@ -1,0 +1,16 @@
+{
+  "id": "hud.voice.where",
+  "parent_id": "hud.voice",
+  "kind": "text",
+  "label": "Where",
+  "description": "Which speaker it is said on and which sentence.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Where",
+    "text": "{value}"
+  },
+  "settings": {},
+  "permissions": []
+}

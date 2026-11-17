@@ -1,0 +1,18 @@
+{
+  "id": "setting.voice_flow",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Smooth long answers",
+  "description": "The Smooth long answers setting (Settings, Voice; REQ-0044).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_flow",
+    "title": "Smooth long answers",
+    "help": "Keeps the tone even over long passages. About 1.4× the work, so speech starts a little later."
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "voice.zf_xiaoxiao",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Xiaoxiao (Mandarin, female, D)",
+  "description": "Kokoro's Xiaoxiao: Mandarin, female, grade D.",
+  "order": 35,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zf_xiaoxiao",
+    "name": "Xiaoxiao",
+    "gender": "female",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

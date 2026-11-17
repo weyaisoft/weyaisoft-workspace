@@ -1,0 +1,21 @@
+{
+  "id": "voice.zf_xiaoyi",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Xiaoyi (Mandarin, female, D)",
+  "description": "Kokoro's Xiaoyi: Mandarin, female, grade D.",
+  "order": 36,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zf_xiaoyi",
+    "name": "Xiaoyi",
+    "gender": "female",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

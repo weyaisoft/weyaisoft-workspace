@@ -76,6 +76,8 @@ def base(store, root_id, view=None, theme=None):
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
+    speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
+    registry.speakers = lambda: speakers
     look = registry.look()
     styles = _styles(store, look)
     if theme is None:
@@ -136,6 +138,7 @@ def base(store, root_id, view=None, theme=None):
         out["late"] += [g["icon"] for g in page["groups"]]
         row_icons = {a.get("icon") for g in page["groups"] for r in g["rows"] if r["kind"] == "list"
                      for row in r["rows"] for a in row.get("acts") or []}
+        row_icons |= {a.get("icon") for g in page["groups"] for r in g["rows"] for a in r.get("acts") or []}
         out["late"] += [*SETTINGS_ICONS, *sorted(i for i in row_icons if isinstance(i, str))]
         out["pages"]["settings"] = page
     lists = [n for n in drawn.values() if n["kind"] == "layout_list"]
@@ -212,9 +215,9 @@ def with_menus(store, kept, view=None):
     return out
 
 
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras")  # The view parts model() builds
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers")  # The view parts model() builds
 # from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
-BUILT_ONLY = ("monitor", "displays", "row_extras")  # Read by the build, never handed to the page as they are.
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers")  # Read by the build, never handed to the page as they are.
 MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
 
 
@@ -262,8 +265,11 @@ class Models:
         out = {}
         for setting_id in sorted(extras):
             setting = self.store.get(setting_id)
-            rows = self.registry.value(setting) if setting and self.registry.problem(setting) is None else None
-            out[setting_id] = [extras[setting_id](r) for r in rows or []]
+            value = self.registry.value(setting) if setting and self.registry.problem(setting) is None else None
+            if isinstance(value, list):
+                out[setting_id] = [extras[setting_id](r) for r in value]
+            else:  # Any other setting's own status and controls (the Voice page's), said once.
+                out[setting_id] = [extras[setting_id](None)] if setting is not None else []
         return out
 
 

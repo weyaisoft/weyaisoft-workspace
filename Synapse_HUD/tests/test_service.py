@@ -91,7 +91,8 @@ class ServiceTests(unittest.TestCase):
                                         "attention_post", "attention_get", "attention_list",  # REQ-0017.
                                         "attention_withdraw",
                                         "linked_host_set",  # Linked hosts: a row and its Set up, asked first.
-                                        "services_list", "service_request"})  # The Services key's agent tools.
+                                        "services_list", "service_request",  # The Services key's agent tools.
+                                        "voice_set"})  # The voice's Speak and Volume (REQ-0044).
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

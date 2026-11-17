@@ -26,7 +26,7 @@ page="$evo/docs/quickstart/$stack.md"
 [ -z "$(git -C "$evo" status --porcelain -- .)" ] || { echo "the tree is not clean: commit first, the run tests HEAD" >&2; exit 2; }
 
 archive="$out/evo-auth.tar.gz"
-git -C "$evo" archive --format=tar.gz --prefix=Evo_Auth/ -o "$archive" HEAD:Evo_Auth
+git -C "$evo" archive --format=tar.gz --prefix=Evo_Auth/ -o "$archive" HEAD
 forked=$(fleet fork "$BASE" 2>&1) || true
 vm=$(printf '%s\n' "$forked" | tail -n 1 | tr -d '\r')
 case "$vm" in
@@ -38,7 +38,7 @@ echo "VM: $vm"
 trap 'echo "failed: remove the VM with: (cd $FLEET && $PY scripts/fleet_vm.py rm $vm)" >&2' ERR
 
 fleet cp "$archive" "$vm:/tmp/evo-auth.tar.gz"
-fleet exec "$vm" --timeout 1500 -- "rm -rf ~/w/Evo_Auth && mkdir -p ~/w && tar -xzf /tmp/evo-auth.tar.gz -C ~/w && cd ~/w/Evo_Auth && git init -q && git add -A && git -c user.name=qs -c user.email=qs@example.invalid commit -qm base && pnpm install --frozen-lockfile && pnpm build"
+fleet exec "$vm" --timeout 1500 -- "rm -rf ~/w/Evo_Auth && mkdir -p ~/w && tar -xzf /tmp/evo-auth.tar.gz -C ~/w && cd ~/w/Evo_Auth && git init -q && git add -A && git -c user.name=qs -c user.email=qs@example.invalid commit -qm base && git ls-files -z | xargs -0 rm -f && git checkout -q -- . && pnpm install --frozen-lockfile && pnpm build"
 fleet exec "$vm" --timeout 1500 -- "bash ~/w/Evo_Auth/scripts/quickstart-harness/prepare.sh ~/w/Evo_Auth ~/qs"
 fleet cp "$page" "$vm:/tmp/page.md"
 fleet exec "$vm" -- 'cp /tmp/page.md ~/qs/page.md'

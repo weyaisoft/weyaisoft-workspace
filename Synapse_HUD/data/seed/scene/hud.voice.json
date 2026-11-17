@@ -1,0 +1,42 @@
+{
+  "id": "hud.voice",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Speaking",
+  "description": "The speaking panel (Synapse_Overlay's io-voice panel): open while something is being said, saying what and where, with Stop; its x hides it until the next item. It sits under the Notifications dock.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Speaking"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.notifications",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": 0,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "sizing": {
+      "resizable": false,
+      "mode": "fit"
+    },
+    "frame": {
+      "min_width": 220,
+      "max_height": 320,
+      "moves_any_time": true
+    }
+  },
+  "permissions": []
+}

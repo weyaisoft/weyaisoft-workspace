@@ -1,0 +1,379 @@
+{
+  "id": "kind.voice_page",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "voice_page",
+  "description": "The voice's page and panel (REQ-0044): which dock is the speaking panel and which of its texts say where and what is said; which Voice settings carry the state, Try it, Play alone, Hear it, Test, diagnostics and timings; their words and controls.",
+  "order": 65,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panel",
+        "beside",
+        "where",
+        "said",
+        "settings",
+        "words",
+        "states",
+        "acts"
+      ],
+      "properties": {
+        "panel": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "beside": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "where": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "said": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "try",
+            "voice",
+            "word",
+            "speaker",
+            "test",
+            "diagnostics",
+            "timings"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "try": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "voice": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "word": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "speaker": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "test": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "diagnostics": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "timings": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          }
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ready",
+            "not_ready",
+            "idle",
+            "diagnostics",
+            "pin_matched",
+            "pin_unchecked",
+            "timing_present",
+            "timing_unchecked",
+            "timings_none",
+            "timing",
+            "try_idle",
+            "try_state",
+            "try_heard",
+            "where_line",
+            "pc_default",
+            "screen",
+            "stale_row",
+            "nothing_typed",
+            "speak_off",
+            "nothing_to_say"
+          ],
+          "properties": {
+            "ready": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "not_ready": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "idle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "diagnostics": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pin_matched": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pin_unchecked": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "timing_present": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "timing_unchecked": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "timings_none": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "timing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "try_idle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "try_state": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "try_heard": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "where_line": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "pc_default": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "The pc-default speaker in words (the panel's where, Try it's line)."
+            },
+            "screen": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "A screen speaker in words; {name} is the screen's name."
+            },
+            "stale_row": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "nothing_typed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "speak_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Try it refused while Speak is off."
+            },
+            "nothing_to_say": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Try it refused: the sentence has nothing in it to say."
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "queued",
+            "speaking",
+            "paused",
+            "done",
+            "interrupted",
+            "skipped"
+          ],
+          "properties": {
+            "queued": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "speaking": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "paused": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "done": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "interrupted": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "skipped": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            }
+          }
+        },
+        "acts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "try",
+            "voice",
+            "word",
+            "speaker"
+          ],
+          "properties": {
+            "try": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "icon"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "icon": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                }
+              }
+            },
+            "voice": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "icon"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "icon": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                }
+              }
+            },
+            "word": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "icon"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "icon": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                }
+              }
+            },
+            "speaker": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "icon"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "icon": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

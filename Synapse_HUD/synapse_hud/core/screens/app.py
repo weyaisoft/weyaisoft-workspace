@@ -10,8 +10,8 @@ when the screen has no copy or another build (its versionName names the build), 
 key, grants SYSTEM_ALERT_WINDOW with appops and checks it took; a failure is said once and tried again a minute later.
 The APK is runtime/tools/synapse-screen.apk with synapse-screen.json beside it (package, version name, port, SHA-256);
 it is installed only when its SHA-256 is the one recorded and it was built for this service's port, since the app
-loads nothing but http://localhost:<that port>/. The HUD builds no APK of its own (a build for its port is the open
-question in docs/evidence/screens/README.md), so until one is there ready() says why and installs nothing.
+loads nothing but http://localhost:<that port>/. scripts/build_screen_app.py builds it from the HUD's android/screen/
+for the tool server's port; until it is built there ready() says why and installs nothing.
 
 open_page, show, hide and hide_all are the am calls: ScreenActivity with the page's URL (one window, reused), and
 OverlayService to show a panel at a corner or remove one or every panel. Every URL is http://localhost:<port> and a

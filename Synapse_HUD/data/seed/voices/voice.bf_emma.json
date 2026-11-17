@@ -1,0 +1,21 @@
+{
+  "id": "voice.bf_emma",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Emma (British, female, B-)",
+  "description": "Kokoro's Emma: British English, female, grade B-.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bf_emma",
+    "name": "Emma",
+    "gender": "female",
+    "grade": "B-",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

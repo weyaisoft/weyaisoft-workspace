@@ -1,0 +1,21 @@
+{
+  "id": "voice.if_sara",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Sara (Italian, female, C)",
+  "description": "Kokoro's Sara: Italian, female, grade C.",
+  "order": 49,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "if_sara",
+    "name": "Sara",
+    "gender": "female",
+    "grade": "C",
+    "language": "Italian",
+    "lang": "it",
+    "accent": "Italian"
+  },
+  "settings": {},
+  "permissions": []
+}

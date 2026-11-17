@@ -1,0 +1,21 @@
+{
+  "id": "voice.jf_nezumi",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Nezumi (Japanese, female, C-)",
+  "description": "Kokoro's Nezumi: Japanese, female, grade C-.",
+  "order": 31,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "jf_nezumi",
+    "name": "Nezumi",
+    "gender": "female",
+    "grade": "C-",
+    "language": "Japanese",
+    "lang": "ja",
+    "accent": "Japanese"
+  },
+  "settings": {},
+  "permissions": []
+}

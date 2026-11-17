@@ -571,7 +571,7 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None):
+                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None, voice=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
@@ -647,6 +647,12 @@ class Host:
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
             runner.listeners.append(lambda: self.sampler.due("synapse.services"))
+        self.voice_panel = None  # The speaking panel (core/voice/panel.py): its texts are view values.
+        if voice is not None:  # Settings, Voice: its live rows and plays; the speaking panel opens while speech plays.
+            from synapse_hud.core.voice.panel import SpeakingPanel, VoicePage
+            VoicePage(store, self.registry, voice)
+            self.voice_panel = SpeakingPanel(store, self.view, voice.speech, redraw=self.dirty.set)
+            voice.speech.on_change.append(self.dirty.set)  # A try started or ended: its row says so.
 
     def log(self, line):
         self.log_line(line)
@@ -1240,6 +1246,7 @@ class Host:
         if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
             view["displays"] = self.displays()
             view["row_extras"] = dict(self.registry.extras)  # Each Linked hosts row's status and Set up.
+            view["speakers"] = self.registry.speakers()  # The voice's speaker choices: Windows' outputs now.
         if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
             view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
             focus = self.view.focus_of(window.node_id)
@@ -1287,6 +1294,8 @@ class Host:
         if self.screens is not None:
             for n in self.store.nodes("screen_list"):
                 values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
+        if self.voice_panel is not None:
+            values.update(self.voice_panel.values())
         out = {"edit": self.view.edit, "states": states, "values": values}
         if self.attention is not None:
             bell = self.bell or self.update_bell()

@@ -1,0 +1,21 @@
+{
+  "id": "voice.ef_dora",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Dora (Spanish, female)",
+  "description": "Kokoro's Dora: Spanish, female, not graded.",
+  "order": 41,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "ef_dora",
+    "name": "Dora",
+    "gender": "female",
+    "grade": "",
+    "language": "Spanish",
+    "lang": "es",
+    "accent": "Spanish"
+  },
+  "settings": {},
+  "permissions": []
+}

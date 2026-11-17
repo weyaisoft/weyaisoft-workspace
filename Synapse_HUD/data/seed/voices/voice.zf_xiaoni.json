@@ -1,0 +1,21 @@
+{
+  "id": "voice.zf_xiaoni",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Xiaoni (Mandarin, female, D)",
+  "description": "Kokoro's Xiaoni: Mandarin, female, grade D.",
+  "order": 34,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zf_xiaoni",
+    "name": "Xiaoni",
+    "gender": "female",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -45,6 +45,7 @@ Features behind more than one button:
 | Feature | File | What it does |
 |---|---|---|
 | Linked hosts | [linked-hosts.md](linked-hosts.md) | Settings rows with Set up, the SSH tunnel and agent, the monitor's Linked hosts card, a host's cameras |
+| The voice | [voice.md](voice.md) | Kokoro, the pinned model files, the speech rules, the one speech queue, speakers, Stop, word timing, the Voice page |
 
 ## How a click travels in the overlay (shared by every file)
 

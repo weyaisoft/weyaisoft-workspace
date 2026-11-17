@@ -10,7 +10,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | attention_item | - | - | - | - | - |
 | attention_list | - | - | - | describe, find | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
-| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run, voice.say, voice.stop |
 | camera_list | - | - | - | describe, find | camera.pick, camera.window |
 | camera_view | - | - | - | describe, find | camera.window |
 | choice | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
@@ -47,6 +47,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | setting_group | - | - | - | describe, find | - |
 | settings_view | - | - | - | describe, find | - |
 | skin | - | - | - | describe, find, act, create, move, delete | - |
+| speech_rules | - | - | - | describe, find | - |
 | status | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | store | - | - | - | describe, find, act, create, move, delete, render, render_save | - |
 | style | - | - | - | describe, find, act, create, move, delete | - |
@@ -55,6 +56,10 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | theme | - | - | - | describe, find, act, create, move, delete | - |
 | toggle | value | changed | toggle | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | tool | - | - | - | describe, find | - |
+| voice | - | - | - | describe, find | - |
+| voice_model | - | - | - | describe, find | - |
+| voice_pack | - | - | - | describe, find | - |
+| voice_page | - | - | - | describe, find | - |
 
 ## Tools
 
@@ -87,3 +92,4 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | service_request | tool:act | services.request | - | Asks the owner to enable, disable or restart a service Synapse runs, or to restart or unload one through its owner's own tool (Synapse_Overlay's service_request): only what services_list offers for it now. Always asked first, Enable included, in the Services panel's words ("Disable <name>: Synapse stops it ..."): call again with the same inputs and the grant his Approve gives; it is checked again then. unchanged when it is already so (enable while enabled, disable while disabled). |
 | services_list | tool:describe | services.list | - | The services the owner has set up (Synapse_Overlay's services_list): each one's name, whether Synapse runs it (runs), enabled, its state (stopped, starting, running, failed, elsewhere; null when Synapse does not run it) and reason, what is under way (doing), offers (what service_request may ask for it now) and last_request (how an approved restart or unload tool call went). Never a token, path or command line. Checked as describe on the Services panel's list. |
 | settings_open | tool:act | view.settings_open | - | Opens Settings with one group shown, as the control dock's Settings key opens it (Synapse_Overlay's settings_open). Checked as opening the settings window. Nothing is stored and no setting changes; the owner closes it. |
+| voice_set | tool:act | voice.set | - | Set the voice at once, as Settings, Voice does (Synapse_Overlay voice_set; the owner, 2026-11-14: "yes you can change the settings"): on (Speak: off reads nothing aloud anywhere and stops what is being said; screens still show everything) and volume (10 to 150 in steps of 5), one or both. Replies with set (what was asked), on and volume. Checked as act and action:voice_set on the Voice group. |

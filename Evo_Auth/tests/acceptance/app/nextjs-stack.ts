@@ -51,7 +51,7 @@ export type NextSetup = "custom" | "custom-dev" | "next-dev" | "next-dev-webpack
 export const NEXT_SETUPS: readonly NextSetup[] = ["custom", "custom-dev", "next-dev", "next-dev-webpack", "next-start", "next-start-webpack"];
 
 /** The bundler whose production build each setup needs, or null for a development server. */
-function buildOf(setup: NextSetup): "turbopack" | "webpack" | null {
+export function buildOf(setup: NextSetup): "turbopack" | "webpack" | null {
   if (setup === "custom" || setup === "next-start") return "turbopack";
   if (setup === "next-start-webpack") return "webpack";
   return null;
@@ -63,6 +63,10 @@ export interface NextStack {
   readonly github: FakeGithub;
   readonly timings: Readonly<Record<string, number>>;
   readonly bindCheck: string;
+  /** The pages warmUp (nextjs-fixtures.ts) loads so a development server has compiled them before a case is timed. */
+  readonly warmPages: readonly string[];
+  /** Routes warmUp calls with a POST under a development server, each compiled by one request outside any page. */
+  readonly warmPosts: readonly { readonly path: string; readonly data?: string }[];
   /** The setup the app runs in now. */
   current(): NextSetup;
   /** Stops the app and starts it in this setup, building first when the setup needs a build the copy does not hold. */
@@ -122,7 +126,7 @@ function scratchFolder(prefix: string): Folder {
   };
 }
 
-function appProviders(github: { readonly loginBase: string; readonly apiBase: string }): string {
+export function appProviders(github: { readonly loginBase: string; readonly apiBase: string }): string {
   return [
     'import { githubForTesting } from "@evo-auth/core/testing";',
     "",
@@ -145,18 +149,18 @@ function makeCopy(github: { readonly loginBase: string; readonly apiBase: string
   return copy;
 }
 
-function environment(values: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
+export function environment(values: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(process.env)) if (!INHERITED.test(name) && !name.startsWith("NEXT_")) env[name] = value;
   return Object.assign(env, { NO_COLOR: "1", NEXT_TELEMETRY_DISABLED: "1" }, values);
 }
 
-/** Runs `next build` in the copy, hidden; rejects with the build's last lines, scrubbed. */
-function build(cwd: string, bundler: "turbopack" | "webpack", env: NodeJS.ProcessEnv, scrub: (text: string) => string): Promise<void> {
+/** Runs `next build` in the copy, hidden; rejects with the build's last lines, scrubbed. nextBin is the example's own next. */
+export function build(cwd: string, bundler: "turbopack" | "webpack", env: NodeJS.ProcessEnv, scrub: (text: string) => string, nextBin: string = NEXT_BIN): Promise<void> {
   return new Promise((resolve, reject) => {
     execFile(
       process.execPath,
-      [NEXT_BIN, "build", ...(bundler === "webpack" ? ["--webpack"] : [])],
+      [nextBin, "build", ...(bundler === "webpack" ? ["--webpack"] : [])],
       { cwd, env, windowsHide: true, timeout: 600_000, maxBuffer: 64 * 1024 * 1024 },
       (error, stdout, stderr) => {
         if (error === null) resolve();
@@ -166,8 +170,8 @@ function build(cwd: string, bundler: "turbopack" | "webpack", env: NodeJS.Proces
   });
 }
 
-/** The command that runs the app in a setup, and the output line that says it is ready. */
-function appCommand(setup: NextSetup): { args: string[]; ready: RegExp } {
+/** The command that runs the app in a setup, and the output line that says it is ready. nextBin is the example's own next. */
+export function appCommand(setup: NextSetup, nextBin: string = NEXT_BIN): { args: string[]; ready: RegExp } {
   const custom = /listening on http:\/\/127\.0\.0\.1:3010\//;
   const bare = /Ready in/;
   const where = ["--port", String(NEXT_APP_PORT), "--hostname", "127.0.0.1"];
@@ -177,12 +181,12 @@ function appCommand(setup: NextSetup): { args: string[]; ready: RegExp } {
     case "custom-dev":
       return { args: ["server.mjs", "--dev"], ready: custom };
     case "next-dev":
-      return { args: [NEXT_BIN, "dev", ...where], ready: bare };
+      return { args: [nextBin, "dev", ...where], ready: bare };
     case "next-dev-webpack":
-      return { args: [NEXT_BIN, "dev", "--webpack", ...where], ready: bare };
+      return { args: [nextBin, "dev", "--webpack", ...where], ready: bare };
     case "next-start":
     case "next-start-webpack":
-      return { args: [NEXT_BIN, "start", ...where], ready: bare };
+      return { args: [nextBin, "start", ...where], ready: bare };
   }
 }
 
@@ -394,6 +398,9 @@ export async function startNextStack(): Promise<NextStack> {
       github,
       timings,
       bindCheck,
+      warmPages: ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile"],
+      // Any status will do (401: no session; the receiver refuses an unsigned delivery; 400: not a message).
+      warmPosts: [{ path: "/auth/token" }, { path: "/webhooks/evo-auth", data: "{}" }, { path: "/dev/mailbox", data: "{}" }],
       current: () => currentSetup,
       async listAdmins(userIds) {
         const example = readFileSync(join(NEXT_EXAMPLE_DIR, CONFIG_FILE), "utf8");

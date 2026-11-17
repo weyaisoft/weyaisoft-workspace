@@ -18,11 +18,26 @@ import json
 import re
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
-from jsonschema.exceptions import best_match
+from jsonschema import Draft202012Validator, validators
+from jsonschema.exceptions import ValidationError, best_match
 from jsonschema_specifications import REGISTRY as SPECIFICATIONS  # The meta-schemas jsonschema itself resolves.
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
+
+def _multiple_of(validator, step, instance, schema):
+    """multipleOf read as a step in decimals: jsonschema divides in binary floating point, so 1.15 and 0.7 fail a step
+    of 0.05 (the voice's speed and pauses, REQ-0044); a quotient within a millionth of a whole number passes."""
+    if not validator.is_type(instance, "number") or isinstance(instance, bool):
+        return
+    if isinstance(step, float) or isinstance(instance, float):
+        quotient = instance / step
+        if abs(quotient - round(quotient)) > 1e-6:
+            yield ValidationError(f"{instance!r} is not a multiple of {step}")
+    elif instance % step:
+        yield ValidationError(f"{instance!r} is not a multiple of {step}")
+
+
+Validator = validators.extend(Draft202012Validator, {"multipleOf": _multiple_of})
 
 ROOT = Path(__file__).resolve().parents[2]
 ENVELOPE_PATH = ROOT / "data" / "schemas" / "node.v1.schema.json"
@@ -100,8 +115,7 @@ class Kinds:
         self._fields = {}
 
     def _validator(self, schema):
-        return Draft202012Validator({"$schema": "https://json-schema.org/draft/2020-12/schema", **schema},
-                                    registry=self.registry)
+        return Validator({"$schema": "https://json-schema.org/draft/2020-12/schema", **schema}, registry=self.registry)
 
     def fields_validator(self, name):
         if name not in self._fields:

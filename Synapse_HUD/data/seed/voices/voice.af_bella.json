@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_bella",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Bella (American, female, A-)",
+  "description": "Kokoro's Bella: American English, female, grade A-.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_bella",
+    "name": "Bella",
+    "gender": "female",
+    "grade": "A-",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

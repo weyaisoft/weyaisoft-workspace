@@ -53,6 +53,12 @@ export interface EvoAuthOptions {
   /** The client's address for a request reaching the route handlers. It has no default: docs/nextjs.md gives the recipes. */
   readonly clientAddress: ClientAddress<undefined>;
   readonly secrets?: EvoAuthSecrets;
+  /**
+   * Other origins the browser may connect to, such as a Convex deployment's https and wss origins. Each follows 'self' in
+   * the page policy's connect-src, and each must be one exact http, https, ws or wss origin: anything else throws a
+   * TypeError here, when createEvoAuth runs. Left out, or empty, the policy is connect-src 'self' alone.
+   */
+  readonly policy?: { readonly connectSrc?: readonly string[] };
 }
 
 /** What requireAuthForAction answers: the signed-in state, or the failure the action returns to its caller as it is. */
@@ -132,12 +138,26 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
     throw new TypeError("createEvoAuth: the second argument must be an object such as { target, clientAddress }");
   }
   // Each option is read once, and only that copy is used.
-  const { target, clientAddress, secrets } = options;
+  const { target, clientAddress, secrets, policy } = options;
   if (typeof target !== "string") throw new TypeError("createEvoAuth: target must be the origin of the auth endpoints, as text");
   if (typeof clientAddress !== "function") throw new TypeError("createEvoAuth: clientAddress must be a function; docs/nextjs.md gives the recipes");
   if (secrets !== undefined && (secrets === null || typeof secrets !== "object")) {
     throw new TypeError("createEvoAuth: secrets must be an object such as { render, proxy }, or left out");
   }
+  // policy takes connectSrc and nothing else (review 19 section 18 V2): scriptEval and inlineStyles stay this package's,
+  // set from NODE_ENV, so an app cannot loosen script-src or style-src in production through it.
+  if (policy !== undefined && (policy === null || typeof policy !== "object" || Array.isArray(policy))) {
+    throw new TypeError("createEvoAuth: policy must be an object such as { connectSrc }, or left out");
+  }
+  if (policy !== undefined && Reflect.ownKeys(policy).some((key) => key !== "connectSrc")) {
+    throw new TypeError("createEvoAuth: policy takes connectSrc and nothing else");
+  }
+  // Read once and copied, then checked by core's pagePolicy now, so a bad source fails next build and start-up rather
+  // than the first request. Each request's policy is built from this frozen copy.
+  const listed: unknown = policy === undefined ? undefined : policy.connectSrc;
+  // Anything but an array reaches pagePolicy as it came, and pagePolicy refuses it.
+  const connectSrc = (listed === undefined ? Object.freeze([]) : Array.isArray(listed) ? Object.freeze([...listed]) : listed) as readonly string[];
+  pagePolicy(createNonce(), { connectSrc });
   const renderSecrets = secrets?.render;
   const proxySecrets = secrets?.proxy;
   const { basePath } = config;
@@ -158,23 +178,24 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
     const nonce = createNonce();
     // next dev needs 'unsafe-eval' for its scripts and 'unsafe-inline' for the styles it injects; only then are they added.
     const development = process.env.NODE_ENV === "development";
-    const policy = pagePolicy(nonce, { scriptEval: development, inlineStyles: development });
+    // One string, set on the forwarded request, the response and the handshake 307 alike.
+    const pageCsp = pagePolicy(nonce, { scriptEval: development, inlineStyles: development, connectSrc });
     const forwarded = new Headers(request.headers);
     forwarded.set(URL_HEADER, url.pathname + url.search);
     forwarded.set(NONCE_HEADER, nonce);
-    forwarded.set("content-security-policy", policy);
+    forwarded.set("content-security-policy", pageCsp);
 
     const auth = await session()(request);
     if (auth.state === "handshake") {
       // Next.js turns a same-host absolute Location back into a relative one; the path and query are core's.
       const response = NextResponse.redirect(new URL(auth.location, url), auth.status);
       for (const [name, value] of Object.entries(PAGE_HEADERS)) response.headers.set(name, value);
-      response.headers.set("content-security-policy", policy);
+      response.headers.set("content-security-policy", pageCsp);
       return response;
     }
     const response = NextResponse.next({ request: { headers: forwarded } });
     for (const [name, value] of Object.entries(PAGE_HEADERS)) response.headers.set(name, value);
-    response.headers.set("content-security-policy", policy);
+    response.headers.set("content-security-policy", pageCsp);
     return response;
   }
 
