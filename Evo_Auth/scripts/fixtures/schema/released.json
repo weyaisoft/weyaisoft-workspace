@@ -38,9 +38,32 @@
         "privateMetadata": {
           "validator": "record(string, any)",
           "optional": false
+        },
+        "email": {
+          "validator": "string",
+          "optional": true
+        },
+        "lastActiveOrganizationId": {
+          "validator": "string",
+          "optional": true
+        },
+        "passkeyUserHandle": {
+          "validator": "string",
+          "optional": true
+        },
+        "username": {
+          "validator": "string",
+          "optional": true
         }
       },
-      "indexes": {}
+      "indexes": {
+        "by_bannedAt": [
+          "bannedAt"
+        ],
+        "by_username": [
+          "username"
+        ]
+      }
     },
     "accounts": {
       "fields": {
@@ -63,6 +86,22 @@
         "linkedAt": {
           "validator": "number",
           "optional": false
+        },
+        "email": {
+          "validator": "string",
+          "optional": true
+        },
+        "emailVerified": {
+          "validator": "boolean",
+          "optional": true
+        },
+        "loginLower": {
+          "validator": "string",
+          "optional": true
+        },
+        "emailLower": {
+          "validator": "string",
+          "optional": true
         }
       },
       "indexes": {
@@ -72,6 +111,12 @@
         ],
         "by_userId": [
           "userId"
+        ],
+        "by_loginLower": [
+          "loginLower"
+        ],
+        "by_emailLower": [
+          "emailLower"
         ]
       }
     },
@@ -114,7 +159,7 @@
           "optional": true
         },
         "revokeReason": {
-          "validator": "union(literal(\"admin\") | literal(\"ban\") | literal(\"delete\") | literal(\"refresh_reuse\") | literal(\"replaced\") | literal(\"revoke_all\") | literal(\"self\") | literal(\"sign_failed\") | literal(\"sign_out\"))",
+          "validator": "union(literal(\"admin\") | literal(\"ban\") | literal(\"credential_changed\") | literal(\"credential_removed\") | literal(\"delete\") | literal(\"refresh_reuse\") | literal(\"replaced\") | literal(\"revoke_all\") | literal(\"self\") | literal(\"sign_failed\") | literal(\"sign_out\"))",
           "optional": true
         },
         "userAgent": {
@@ -134,6 +179,14 @@
           "optional": true
         },
         "previousUsedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "activeOrganizationId": {
+          "validator": "string",
+          "optional": true
+        },
+        "sparedAt": {
           "validator": "number",
           "optional": true
         }
@@ -198,7 +251,7 @@
     "authEvents": {
       "fields": {
         "type": {
-          "validator": "union(literal(\"redirect_fallback\") | literal(\"refresh_grace_reuse\") | literal(\"refresh_reuse\") | literal(\"reverified\") | literal(\"session_revoked\") | literal(\"sign_in\") | literal(\"sign_out\") | literal(\"user_banned\") | literal(\"user_deleted\") | literal(\"user_unbanned\"))",
+          "validator": "union(literal(\"account_linked\") | literal(\"account_unlinked\") | literal(\"backup_code_used\") | literal(\"backup_codes_regenerated\") | literal(\"invitation_accepted\") | literal(\"invitation_created\") | literal(\"invitation_revoked\") | literal(\"member_added\") | literal(\"member_removed\") | literal(\"member_role_changed\") | literal(\"organization_created\") | literal(\"organization_deleted\") | literal(\"passkey_added\") | literal(\"passkey_removed\") | literal(\"password_changed\") | literal(\"password_disabled\") | literal(\"password_reset\") | literal(\"password_set\") | literal(\"redirect_fallback\") | literal(\"refresh_grace_reuse\") | literal(\"refresh_reuse\") | literal(\"reverified\") | literal(\"second_factor_enabled\") | literal(\"second_factor_removed\") | literal(\"second_factor_replaced\") | literal(\"session_revoked\") | literal(\"sign_in\") | literal(\"sign_out\") | literal(\"sign_up\") | literal(\"user_banned\") | literal(\"user_deleted\") | literal(\"user_unbanned\") | literal(\"username_changed\"))",
           "optional": false
         },
         "userId": {
@@ -210,7 +263,23 @@
           "optional": true
         },
         "reason": {
-          "validator": "union(literal(\"admin\") | literal(\"ban\") | literal(\"delete\") | literal(\"refresh_reuse\") | literal(\"replaced\") | literal(\"revoke_all\") | literal(\"self\") | literal(\"sign_failed\") | literal(\"sign_out\"))",
+          "validator": "union(literal(\"admin\") | literal(\"ban\") | literal(\"credential_changed\") | literal(\"credential_removed\") | literal(\"delete\") | literal(\"refresh_reuse\") | literal(\"replaced\") | literal(\"revoke_all\") | literal(\"self\") | literal(\"sign_failed\") | literal(\"sign_out\"))",
+          "optional": true
+        },
+        "actorUserId": {
+          "validator": "string",
+          "optional": true
+        },
+        "provider": {
+          "validator": "string",
+          "optional": true
+        },
+        "providerUserId": {
+          "validator": "string",
+          "optional": true
+        },
+        "organizationId": {
+          "validator": "string",
           "optional": true
         },
         "at": {
@@ -229,8 +298,460 @@
         "by_userId": [
           "userId"
         ],
+        "by_userId_actorUserId": [
+          "userId",
+          "actorUserId"
+        ],
         "by_expiresAt": [
           "expiresAt"
+        ]
+      }
+    },
+    "authCodes": {
+      "fields": {
+        "codeHash": {
+          "validator": "string",
+          "optional": false
+        },
+        "clientId": {
+          "validator": "string",
+          "optional": false
+        },
+        "redirectUri": {
+          "validator": "string",
+          "optional": false
+        },
+        "codeChallenge": {
+          "validator": "string",
+          "optional": false
+        },
+        "nonce": {
+          "validator": "string",
+          "optional": false
+        },
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "authTime": {
+          "validator": "number",
+          "optional": false
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_codeHash": [
+          "codeHash"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ]
+      }
+    },
+    "passkeys": {
+      "fields": {
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "credentialId": {
+          "validator": "string",
+          "optional": false
+        },
+        "credentialIdHash": {
+          "validator": "string",
+          "optional": false
+        },
+        "publicKey": {
+          "validator": "string",
+          "optional": false
+        },
+        "algorithm": {
+          "validator": "number",
+          "optional": false
+        },
+        "signCount": {
+          "validator": "number",
+          "optional": false
+        },
+        "transports": {
+          "validator": "array(string)",
+          "optional": false
+        },
+        "backupEligible": {
+          "validator": "boolean",
+          "optional": false
+        },
+        "backedUp": {
+          "validator": "boolean",
+          "optional": false
+        },
+        "name": {
+          "validator": "string",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "lastUsedAt": {
+          "validator": "number",
+          "optional": true
+        }
+      },
+      "indexes": {
+        "by_userId": [
+          "userId"
+        ],
+        "by_credentialIdHash": [
+          "credentialIdHash"
+        ]
+      }
+    },
+    "organizations": {
+      "fields": {
+        "name": {
+          "validator": "string",
+          "optional": false
+        },
+        "slug": {
+          "validator": "string",
+          "optional": false
+        },
+        "imageUrl": {
+          "validator": "union(null | string)",
+          "optional": false
+        },
+        "createdBy": {
+          "validator": "string",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "updatedAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "publicMetadata": {
+          "validator": "record(string, any)",
+          "optional": false
+        },
+        "privateMetadata": {
+          "validator": "record(string, any)",
+          "optional": false
+        },
+        "memberCount": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_slug": [
+          "slug"
+        ]
+      }
+    },
+    "memberships": {
+      "fields": {
+        "organizationId": {
+          "validator": "string",
+          "optional": false
+        },
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "role": {
+          "validator": "string",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "updatedAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_organizationId_userId": [
+          "organizationId",
+          "userId"
+        ],
+        "by_userId": [
+          "userId"
+        ],
+        "by_organizationId": [
+          "organizationId"
+        ]
+      }
+    },
+    "invitations": {
+      "fields": {
+        "organizationId": {
+          "validator": "string",
+          "optional": false
+        },
+        "role": {
+          "validator": "string",
+          "optional": false
+        },
+        "tokenHash": {
+          "validator": "string",
+          "optional": false
+        },
+        "invitedBy": {
+          "validator": "string",
+          "optional": false
+        },
+        "issuer": {
+          "validator": "union(literal(\"admin\") | literal(\"api\") | literal(\"member\"))",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_tokenHash": [
+          "tokenHash"
+        ],
+        "by_organizationId": [
+          "organizationId"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ]
+      }
+    },
+    "emailChallenges": {
+      "fields": {
+        "purpose": {
+          "validator": "union(literal(\"authenticator_replaced\") | literal(\"backup_code_used\") | literal(\"backup_codes_regenerated\") | literal(\"password_disabled\") | literal(\"reset_password\") | literal(\"reverify\") | literal(\"second_factor_enabled\") | literal(\"second_factor_removed\") | literal(\"second_factor_removed_by_admin\") | literal(\"sign_in\") | literal(\"sign_up\") | literal(\"sign_up_passkey\") | literal(\"verify_address\"))",
+          "optional": false
+        },
+        "emailLower": {
+          "validator": "string",
+          "optional": false
+        },
+        "userId": {
+          "validator": "string",
+          "optional": true
+        },
+        "sessionId": {
+          "validator": "string",
+          "optional": true
+        },
+        "codeHash": {
+          "validator": "string",
+          "optional": true
+        },
+        "linkHash": {
+          "validator": "string",
+          "optional": true
+        },
+        "attempts": {
+          "validator": "number",
+          "optional": false
+        },
+        "binding": {
+          "validator": "string",
+          "optional": false
+        },
+        "pendingPasswordHash": {
+          "validator": "string",
+          "optional": true
+        },
+        "pendingUsername": {
+          "validator": "string",
+          "optional": true
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "codesLeft": {
+          "validator": "number",
+          "optional": true
+        },
+        "verifiedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "userHandle": {
+          "validator": "string",
+          "optional": true
+        },
+        "noticedAt": {
+          "validator": "number",
+          "optional": true
+        }
+      },
+      "indexes": {
+        "by_linkHash": [
+          "linkHash"
+        ],
+        "by_emailLower": [
+          "emailLower"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ],
+        "by_userId": [
+          "userId"
+        ]
+      }
+    },
+    "passwords": {
+      "fields": {
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "accountId": {
+          "validator": "string",
+          "optional": false
+        },
+        "hash": {
+          "validator": "string",
+          "optional": false
+        },
+        "failedCount": {
+          "validator": "number",
+          "optional": false
+        },
+        "disabledAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "updatedAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_accountId": [
+          "accountId"
+        ]
+      }
+    },
+    "secondFactors": {
+      "fields": {
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "kind": {
+          "validator": "literal(\"totp\")",
+          "optional": false
+        },
+        "secretSealed": {
+          "validator": "string",
+          "optional": false
+        },
+        "lastUsedStep": {
+          "validator": "union(null | number)",
+          "optional": false
+        },
+        "confirmedAt": {
+          "validator": "number",
+          "optional": true
+        },
+        "backupCodeHashes": {
+          "validator": "array(string)",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "pendingSecretSealed": {
+          "validator": "string",
+          "optional": true
+        },
+        "pendingCreatedAt": {
+          "validator": "number",
+          "optional": true
+        }
+      },
+      "indexes": {
+        "by_userId_kind": [
+          "userId",
+          "kind"
+        ],
+        "by_confirmedAt_createdAt": [
+          "confirmedAt",
+          "createdAt"
+        ]
+      }
+    },
+    "signInChallenges": {
+      "fields": {
+        "challengeId": {
+          "validator": "string",
+          "optional": false
+        },
+        "userId": {
+          "validator": "string",
+          "optional": false
+        },
+        "firstFactor": {
+          "validator": "union(literal(\"email_code\") | literal(\"email_link\") | literal(\"password\") | literal(\"provider\") | literal(\"reset\"))",
+          "optional": false
+        },
+        "provider": {
+          "validator": "string",
+          "optional": true
+        },
+        "providerUserId": {
+          "validator": "string",
+          "optional": true
+        },
+        "bindingHash": {
+          "validator": "string",
+          "optional": false
+        },
+        "attempts": {
+          "validator": "number",
+          "optional": false
+        },
+        "redirect": {
+          "validator": "string",
+          "optional": true
+        },
+        "setupOnly": {
+          "validator": "boolean",
+          "optional": false
+        },
+        "expiresAt": {
+          "validator": "number",
+          "optional": false
+        },
+        "createdAt": {
+          "validator": "number",
+          "optional": false
+        }
+      },
+      "indexes": {
+        "by_challengeId": [
+          "challengeId"
+        ],
+        "by_expiresAt": [
+          "expiresAt"
+        ],
+        "by_userId": [
+          "userId"
         ]
       }
     }
