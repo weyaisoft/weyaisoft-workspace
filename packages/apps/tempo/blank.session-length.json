@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.session-length",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899270208
+ },
+ "text": {
+  "title_key": "blank.session-length.title",
+  "intent": "How long the current session was set to run.",
+  "description": "The length the current session started with, kept while it runs or is paused so a change on the Settings page applies from the next session; the session's logged length is worked out from it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   },
+   "value": 1500000,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ]
+}

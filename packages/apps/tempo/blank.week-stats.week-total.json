@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.week-stats.week-focus",
+ "id": "blank.week-stats.week-total",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794886534938
+  "created_ms": 1794899394019
  },
  "text": {
-  "title_key": "blank.week-stats.week-focus.title",
-  "intent": "Focus time over the last 7 days.",
-  "description": "The focus time of each of the last 7 days added up, by Add focus."
+  "title_key": "blank.week-stats.week-total.title",
+  "intent": "The focus time of the last 7 days.",
+  "description": "Adds up the focus time of the last 7 days with Add week focus, from nothing; a week's total can pass 24 hours."
  },
  "home": {
   "capsule": "blank.week-stats",
@@ -57,12 +57,12 @@
     },
     "max_items": 90
    },
-   "component": "blank.add-focus",
+   "component": "blank.add-week-focus",
    "revision": 1,
    "result_type": {
     "kind": "duration",
     "min_ms": 0,
-    "max_ms": 86400000
+    "max_ms": 604800000
    }
   }
  }

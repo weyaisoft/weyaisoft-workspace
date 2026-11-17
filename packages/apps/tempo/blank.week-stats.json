@@ -29,26 +29,6 @@
  "wires": [
   {
    "from": {
-    "capsule": "blank.week-stats.no-time",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.week-stats.week-focus",
-    "port": "initial"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.week-stats.last-7-days",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.week-stats.week-focus",
-    "port": "items"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.week-stats.no-sessions",
     "port": "out"
    },
@@ -219,16 +199,6 @@
   },
   {
    "from": {
-    "capsule": "blank.week-stats.week-focus",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.week-stats",
-    "port": "week_focus"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.week-stats.week-sessions",
     "port": "out"
    },
@@ -286,18 +256,39 @@
     "capsule": "blank.week-stats",
     "port": "best_day"
    }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-stats.no-week-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-stats.week-total",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-stats.last-7-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-stats.week-total",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-stats.week-total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-stats",
+    "port": "week_focus"
+   }
   }
  ],
  "ports": [
-  {
-   "name": "week_focus",
-   "direction": "out",
-   "value_type": {
-    "kind": "duration",
-    "min_ms": 0,
-    "max_ms": 86400000
-   }
-  },
   {
    "name": "week_sessions",
    "direction": "out",
@@ -374,6 +365,15 @@
    "direction": "out",
    "value_type": {
     "kind": "date"
+   }
+  },
+  {
+   "name": "week_focus",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 604800000
    }
   }
  ]

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.add-focus.day-s-part",
+ "id": "blank.add-week-focus.day-s-part",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,15 +15,15 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794886411242
+  "created_ms": 1794899342225
  },
  "text": {
-  "title_key": "blank.add-focus.day-s-part.title",
+  "title_key": "blank.add-week-focus.day-s-part.title",
   "intent": "This day's focus time.",
-  "description": "The focus field of the record the list op hands in."
+  "description": "The focus field of the day the reduce hands over."
  },
  "home": {
-  "capsule": "blank.add-focus",
+  "capsule": "blank.add-week-focus",
   "host": "nodes"
  },
  "logic": {

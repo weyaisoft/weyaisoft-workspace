@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.add-focus.total",
+ "id": "blank.add-week-focus.with-the-day",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,26 +15,33 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794886416724
+  "created_ms": 1794899360903
  },
  "text": {
-  "title_key": "blank.add-focus.total.title",
-  "intent": "The running total with this day's focus time.",
+  "title_key": "blank.add-week-focus.with-the-day.title",
+  "intent": "The total with this day, as a moment.",
   "description": "The total so far plus this day's focus time."
  },
  "home": {
-  "capsule": "blank.add-focus",
+  "capsule": "blank.add-week-focus",
   "host": "nodes"
  },
  "logic": {
   "op": {
-   "name": "math",
+   "name": "time_add",
    "fn": "add"
   }
  },
  "ports": [
   {
-   "name": "a",
+   "name": "at",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "duration",
    "direction": "in",
    "value_type": {
     "kind": "duration",
@@ -43,21 +50,17 @@
    }
   },
   {
-   "name": "b",
+   "name": "zone",
    "direction": "in",
    "value_type": {
-    "kind": "duration",
-    "min_ms": 0,
-    "max_ms": 86400000
+    "kind": "zone"
    }
   },
   {
    "name": "out",
    "direction": "out",
    "value_type": {
-    "kind": "duration",
-    "min_ms": 0,
-    "max_ms": 86400000
+    "kind": "timestamp"
    }
   }
  ]

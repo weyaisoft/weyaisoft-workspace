@@ -52,7 +52,7 @@
    "value_type": {
     "kind": "duration",
     "min_ms": 0,
-    "max_ms": 86400000
+    "max_ms": 604800000
    }
   }
  ],

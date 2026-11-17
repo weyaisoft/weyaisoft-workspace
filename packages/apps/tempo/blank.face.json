@@ -599,36 +599,6 @@
   },
   {
    "from": {
-    "capsule": "blank.face.no-time",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.face.pending-time",
-    "port": "else"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.face.phase-length",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.face.pending-time",
-    "port": "then"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.face.show-start-break",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.face.pending-time",
-    "port": "when"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.face.no-sessions",
     "port": "out"
    },
@@ -665,16 +635,6 @@
    "to": {
     "capsule": "blank.face.focus-today",
     "port": "a"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.face.pending-time",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.face.focus-today",
-    "port": "b"
    }
   },
   {
@@ -1125,6 +1085,36 @@
    "to": {
     "capsule": "blank.face",
     "port": "round_done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.no-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session-time",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-session-time",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.pending-session-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.focus-today",
+    "port": "b"
    }
   }
  ],

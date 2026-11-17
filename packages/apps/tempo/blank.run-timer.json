@@ -34,17 +34,22 @@
  },
  "flow": [
   {
-   "from": "blank.run-timer.on-blank-timer-start",
-   "exit": "next",
-   "to": "blank.run-timer.set-sessions"
-  },
-  {
    "from": "blank.run-timer.on-blank-timer-pause",
    "exit": "next",
    "to": "blank.run-timer.set-sessions"
   },
   {
+   "from": "blank.run-timer.on-blank-timer-reset",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
    "from": "blank.run-timer.on-blank-timer-resume",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-skip",
    "exit": "next",
    "to": "blank.run-timer.set-sessions"
   },
@@ -59,12 +64,7 @@
    "to": "blank.run-timer.set-sessions"
   },
   {
-   "from": "blank.run-timer.on-blank-timer-skip",
-   "exit": "next",
-   "to": "blank.run-timer.set-sessions"
-  },
-  {
-   "from": "blank.run-timer.on-blank-timer-reset",
+   "from": "blank.run-timer.on-blank-timer-start",
    "exit": "next",
    "to": "blank.run-timer.set-sessions"
   },
@@ -107,6 +107,11 @@
    "from": "blank.run-timer.set-left",
    "exit": "next",
    "to": "blank.run-timer.set-started-at"
+  },
+  {
+   "from": "blank.run-timer.set-started-at",
+   "exit": "next",
+   "to": "blank.run-timer.set-session-length"
   }
  ],
  "wires": [
@@ -258,36 +263,6 @@
    "to": {
     "capsule": "blank.run-timer.remaining",
     "port": "when"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.run-timer.phase-length",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.run-timer.full-or-more",
-    "port": "a"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.run-timer.remaining",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.run-timer.full-or-more",
-    "port": "b"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.run-timer.full-or-more",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.run-timer.time-run",
-    "port": "a"
    }
   },
   {
@@ -1438,6 +1413,56 @@
    "to": {
     "capsule": "blank.run-timer.new-days",
     "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.start-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-session-length",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.fresh-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-session-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-session-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-session-length",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.remaining",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.full-length",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.full-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.time-run",
+    "port": "a"
    }
   }
  ]

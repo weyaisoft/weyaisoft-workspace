@@ -115,7 +115,8 @@ many sessions there are (**1–12 of 107** after the steps above).
 ![The Week page](img/tempo-week.png)
 
 **Your fortnight** has four cards:
-- **Last 7 days**: total focus time and the number of focus sessions.
+- **Last 7 days**: total focus time and the number of focus sessions. A week can add up to more than a day's 24 hours,
+  shown in hours (seven days of 4 hours each read **28:00:00**).
 - **Best day this fortnight**: the most focus time in a single day, and which day it was.
 - **Days at goal**: how many of the days you focused reached your daily goal (**3 of 14** after the steps above).
 - **Today**: focus time so far and the number of sessions.
