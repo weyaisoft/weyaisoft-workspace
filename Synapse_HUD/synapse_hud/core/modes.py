@@ -491,7 +491,7 @@ class Modes:
             self._notify()
             listed = mode_id in self.read()[0]
             if self.store.get(mode_id) is not None or listed:
-                return {"result": "still_there", "mode_id": mode_id,
+                return {"result": "still_there", "mode_id": mode_id, "name": rec["fields"]["name"],
                         "reason": reason or self.say("still_listed")}
             return {"result": "deleted", "mode_id": mode_id, "name": rec["fields"]["name"]}
 

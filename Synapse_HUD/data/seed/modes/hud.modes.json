@@ -88,7 +88,7 @@
       "changed": "things changed since the ask: {what}; ask again",
       "changed_copy": "{mode} now allows {captures} and keeps {keeps}",
       "changed_switch": "the switch would now also {what}",
-      "still_there": "{mode} is still there after the delete",
+      "still_there": "{mode} is still there after the delete: {reason}",
       "still_listed": "it is still listed",
       "no_off": "the shipped fallback mode {mode} is missing or refused",
       "capture_unknown": "capture is one of {list}",

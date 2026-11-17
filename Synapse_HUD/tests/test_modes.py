@@ -244,6 +244,28 @@ class AsksAndCopies(Base):
         self.assertEqual(self.names(), ["Off", "Note-taker"])
         self.assertEqual(self.modes.active()["mode_id"], "mode.off")
 
+    def test_a_delete_that_leaves_the_mode_there_is_said_at_the_top_of_settings(self):
+        """Issue 295 item 6: the owner's Delete whose after-check found the mode still there finished as done and nothing
+        showed it to him. The settings window says it, in the mode list's words (REQ-0046: reports it still there)."""
+        from unittest import mock
+
+        from synapse_hud.core import drawing
+        from synapse_hud.core.answers import Answers
+        from synapse_hud.core.store import StoreError
+        from synapse_hud.host.host import Host
+        host = Host(self.store, self.perms, self.hud, Answers(self.perms), modes=self.modes)
+        self.copy_screen()
+        self.assertEqual(self.act("Note-taker + Screen", "delete"), "asked")
+        ask_id, _ = self.asked()
+        with mock.patch.object(self.store, "delete", side_effect=StoreError("the store is busy")):
+            run = self.approve(ask_id)
+        self.assertEqual(run["result"]["result"], "still_there")
+        host.notice_run(run)
+        said = "Note-taker + Screen is still there after the delete: the store is busy"
+        self.assertEqual(host.notices["hud.settings"]["text"], said)
+        page = drawing.model(self.store, "hud.settings", {"notice": host.notices["hud.settings"]})["settings"]
+        self.assertIn({"kind": "refused", "reason": said}, page["warnings"])
+
     def test_the_override_asks_on_and_goes_off_at_once(self):
         version = self.modes.active()["version"]
         self.assertEqual(self.click("setting.override", op="set", value=True), "asked")

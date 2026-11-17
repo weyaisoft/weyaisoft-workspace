@@ -2446,13 +2446,22 @@ class Host:
 
     def notice_run(self, run):
         """A resumed run that failed (checked again on the owner's Approve): said on its service list, or for a mode
-        change at the settings window's top."""
+        change at the settings window's top, as is a mode delete whose after-check found the mode still there (in the
+        mode list's words, still_there)."""
         node = self.store.get(run.get("element") or "") if run else None
-        if node is not None and node["kind"] == "mode_list" and run.get("state") == "failed":
+        if node is not None and node["kind"] == "mode_list":
+            done = run.get("result") if run.get("state") == "done" else None
+            if run.get("state") == "failed":
+                said = str(run.get("error") or "")
+            elif isinstance(done, dict) and done.get("result") == "still_there":
+                said = fill(node["fields"]["words"]["still_there"], mode=done.get("name") or done.get("mode_id"),
+                            reason=done.get("reason") or "")
+            else:
+                return
             views = self.store.nodes("settings_view")
             if views:
                 self.refusals += 1
-                self.notices[views[0]["parent_id"]] = {"text": str(run.get("error") or "")[:600], "n": self.refusals}
+                self.notices[views[0]["parent_id"]] = {"text": said[:600], "n": self.refusals}
                 self.dirty.set()
             return
         if node is not None and node["kind"] == "service_list" and run.get("state") == "failed":
