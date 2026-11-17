@@ -34,7 +34,7 @@ import core from '../../capsuleer-schemas/catalogue/core.json'
 import settingsCatalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { diagramColumns, mapZoom, type MapLine } from './app-map'
 import { glyphFor } from './forms'
-import { setting, type AppImage, type Capsule, type Fields } from './image'
+import { resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
 import { runOperation } from './map-operations'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
@@ -1028,10 +1028,17 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     return !!type && !['logic_node', 'logic_graph'].includes(capsule.renderer ?? '')
       && (policy[SHOWN] ?? policy['group:placement'] ?? policy['*'] ?? 'on') === 'on'
   }
+  // A capsule Hide refuses to hide because it is protected (src/shown.ts; the Map's own tabs are, so the Map can't be lost)
+  // or that hidden is gone for the person (transient) is never switched off here; one already off can still be switched on.
+  const keptOn = (id: string) => {
+    const capsule = image.capsules[id]
+    return !!capsule && (resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true || isTransient(image, capsule))
+  }
   const isShown = (id: string) => shownEdits.get(id)?.value ?? (image.capsules[id] === undefined || setting(image.capsules[id], SHOWN) !== false)
   const toggleShown = async (box: CanvasBox) => {
     if (!store || box.id.startsWith(PENDING)) return
     const value = !isShown(box.id), edit = { value }
+    if (!value && keptOn(box.id)) return
     setShownEdits(previous => new Map(previous).set(box.id, edit))
     setAlert(undefined)
     const refused = (reason: string) => {
@@ -1283,7 +1290,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         <dt>{say('cas.map.canvas.side.out')}</dt><dd>{ports(box.outs)}</dd>
         {switchable(box) && <><dt>{say('cas.map.canvas.side.shown')}</dt><dd className="map-canvas-shown">
           <button type="button" role="switch" className="map-canvas-switch" data-map-canvas-shown="" data-focus-stop="" aria-checked={shown}
-            aria-label={say('cas.map.canvas.side.shown')} disabled={!editable} onClick={() => { void toggleShown(box) }}><i /></button>
+            aria-label={say('cas.map.canvas.side.shown')} disabled={!editable || (shown && keptOn(box.id))} onClick={() => { void toggleShown(box) }}><i /></button>
           <span>{say(shown ? 'cas.map.canvas.side.shown.on' : 'cas.map.canvas.side.shown.off')}</span></dd></>}
         {field('intent')}
         {field('description')}

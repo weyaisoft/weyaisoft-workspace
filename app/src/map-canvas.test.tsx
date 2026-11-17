@@ -1036,3 +1036,18 @@ test('a box\'s side card has a Shown switch that keeps it off the app\'s pages (
   await follow('pointerup', 2, 0, 0)
   expect(within(tree()).queryByRole('switch', { name: say('cas.map.canvas.side.shown') })).toBeNull()
 })
+
+test('the Shown switch never switches off a capsule Hide refuses, such as a protected one like the Map tab', async () => {
+  const drawn = plan()
+  addCapsule(drawn, 'tea.plans', 'group', 'Plans', { x: 500, y: 400 })
+  own(drawn, 'tea.plans', 'lifecycle.protected', true)
+  canvas(drawn, true)
+  open(TEA)
+  pressAt('tea.plans', 1, { x: 600, y: 420 })
+  await follow('pointerup', 1, 600, 420)
+  const shown = within(tree()).getByRole('switch', { name: say('cas.map.canvas.side.shown') })
+  expect(shown).toHaveAttribute('aria-checked', 'true')
+  expect(shown).toBeDisabled()
+  fireEvent.click(shown)
+  expect(run).not.toHaveBeenCalledWith(store.address, 'set_setting', expect.objectContaining({ setting: 'placement.shown' }), expect.anything(), 'en-GB')
+})
