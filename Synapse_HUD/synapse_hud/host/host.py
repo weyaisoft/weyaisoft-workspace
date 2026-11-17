@@ -93,6 +93,14 @@ outside quiet hours. Its dock (show.with_attention) shows while closed if an ite
 it, never while Hide everything is on or its panel is open. The attention panel draws the items from the view; a click
 on an answer, Dismiss or Show names the item and the act, and runs only if the drawn panel still offers it.
 
+Hiding for full-screen video (REQ-0024, video.py, Synapse_Overlay autohide.py and host.py hidden_why): with the
+video_hide setting on, a thread of its own looks every config.video_hide tick_s for a full-screen window in front while
+a Windows media session plays; every dock whose centre is on that monitor is then not wanted, the Notifications dock
+too, until the video has been gone grace_s. A notification created since the video began and still open brings back
+the bell's dock (show.with_attention) and an open attention panel, with the bell alone in its dock (every other key
+left out, as Hide everything leaves keys out). Never hidden by it: the trusted ask surface (sync_ask) and docks set
+keep_above (an ask or a standing warning).
+
 The host registers no global hotkeys, so it never takes keys Synapse_Overlay holds.
 """
 from __future__ import annotations
@@ -120,7 +128,7 @@ from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
 from synapse_hud.pages import HUD_PAGE, MENU_PAGE, TIP_PAGE
 
-from . import place, win32
+from . import place, video as video_mod, win32
 
 ASK_DOCK = "hud.ask"
 TIP_DOCK = "hud.tip"  # The tooltip window's name (its title): no dock record, the host's own window.
@@ -647,12 +655,17 @@ class Host:
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
             runner.listeners.append(lambda: self.sampler.due("synapse.services"))
+        # Hiding for full-screen video (video.py): looked at on a thread of its own once run() starts it.
+        self.video = video_mod.VideoHide(self.video_config, lambda: bool(self.registry.look().get("video_hide", True)),
+                                         self.open_latest, self.detect_video, self.wall, log=self.log)
+        self.video_win = self.video_media = None  # user32 and Windows' media sessions, made by run().
         self.voice_panel = None  # The speaking panel (core/voice/panel.py): its texts are view values.
         if voice is not None:  # Settings, Voice: its live rows and plays; the speaking panel opens while speech plays.
             from synapse_hud.core.voice.panel import SpeakingPanel, VoicePage
             VoicePage(store, self.registry, voice)
             self.voice_panel = SpeakingPanel(store, self.view, voice.speech, redraw=self.dirty.set)
             voice.speech.on_change.append(self.dirty.set)  # A try started or ended: its row says so.
+            voice.speech.video = self.video.playing  # A route's not_video speech waits over video (the overlay's).
 
     def log(self, line):
         self.log_line(line)
@@ -688,6 +701,8 @@ class Host:
         if not self.foreground.start():
             self.log("foreground watch off: no layout follows a program in front")
         threading.Thread(target=self.watch_programs, args=(wait,), name="programs", daemon=True).start()
+        self.video_win, self.video_media = video_mod.Win(), video_mod.MediaSessions()
+        threading.Thread(target=self.watch_video, name="video", daemon=True).start()
         for dock_id in self.wanted():
             self._open(dock_id)
         webview.start(self._loop, gui="edgechromium", private_mode=True, debug=False)
@@ -749,6 +764,36 @@ class Host:
             self.log(f"display changed{' (monitors)' if moved else ''}; drawn again at the window's scale: "
                      + ", ".join(changed))
         return bool(changed)
+
+    def video_config(self):
+        return self.store.get(video_mod.CONFIG)["fields"]
+
+    def detect_video(self, desktop):
+        """The video monitors now (video.video_monitors): the HUD's own windows are this process's and the WebView2
+        processes it started (foreground.own_pids, as the foreground watch leaves out)."""
+        own = self.foreground.own if self.foreground is not None else (lambda: {os.getpid()})
+        return video_mod.video_monitors(lambda: video_mod.full_screen_monitor(self.video_win, own, desktop),
+                                        self.video_media)
+
+    def open_latest(self):
+        """created_at of the newest open attention item, or None."""
+        if self.attention is None:
+            return None
+        return max((n["fields"]["created_at"] for n in self.attention.open_items()), default=None)
+
+    def watch_video(self):
+        """Until quit: VideoHide looked at every config.video_hide tick_s (Synapse_Overlay's hub tick), off the drawing
+        thread so a slow media read never holds up a draw; a change draws every dock again (what shows, and the bell
+        alone or whole)."""
+        while not self.stopping.is_set():
+            wait = 1.0
+            try:
+                wait = float(self.video_config()["tick_s"])
+                if self.video.tick():
+                    self.dirty.set()
+            except Exception:  # noqa: BLE001 - logged; the next look tries again.
+                self.log(f"video: {traceback.format_exc(limit=3)}")
+            self.stopping.wait(wait)
 
     def watch_programs(self, wait):
         """Until quit: each program button's state looked at again every `program.scan_s` (Synapse_Overlay's docks
@@ -944,6 +989,8 @@ class Host:
             closed = show.get("held_hidden") and not (show.get("with_attention") and self.needs())
             if show.get("with_attention") and not closed and self.bell_timer_hides(dock["id"]):
                 continue  # The bell's timers (bell_hide_after, bell_back_every): Synapse_Overlay host "bell_timer".
+            if not closed and self.video_hides(dock["id"], values):
+                continue  # Full-screen video on its monitor: Synapse_Overlay host "video".
             if not closed and self.view.shown(dock["id"]) \
                     and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above")), self._ids) \
                     and (self.view.edit or self._draws_something(dock["id"])):
@@ -964,6 +1011,28 @@ class Host:
         if any(self.view.is_open(p) for p in self._attention_panels()):
             return False
         return self.attention.timers_off(self.wall())
+
+    def video_hides(self, dock_id, values):
+        """Full-screen video plays on the dock's monitor (its centre, where it was last placed, else its placement's
+        area), unless it is kept above (an ask or a standing warning), or it is the bell's dock or an attention panel
+        while a notification from the video is open (Synapse_Overlay host.py hidden_why "video")."""
+        video, back = self.video.state
+        if not video or values.get("keep_above"):
+            return False
+        if back and ((values.get("show") or {}).get("with_attention") or dock_id in self._attention_panels()):
+            return False
+        window = self.windows.get(dock_id)
+        rect = window.dock if window is not None and window.dock else \
+            place.area(values.get("placement") or {}, win32.monitors())
+        return video_mod.covers(video, rect)
+
+    def bell_alone(self, dock_id):
+        """The bell's dock is back over video for a notification: the bell alone, without Hide everything or Mute
+        (Synapse_Overlay attention._bell alone)."""
+        try:
+            return self.video.state[1] and bool((self.settings(dock_id).get("show") or {}).get("with_attention"))
+        except (NotFound, StoreError):
+            return False
 
     def _attention_panels(self):
         """The docks that hold an attention list (the attention panel)."""
@@ -1167,6 +1236,10 @@ class Host:
     def hidden_keys(self, dock_id):
         """What Hide everything hides inside a dock it leaves shown (every key but the one that brings them back, as
         the hide behaviour's keep says): not drawn, so the dock fits to what is left."""
+        if self.bell_alone(dock_id):  # Over video the bell alone: every node not on the way to or under a bell.
+            bells = list(self._bell_buttons())
+            return [n["id"] for n in self.tree.subtree(dock_id)[1:]
+                    if not any(b in self._ids(n["id"]) or n["id"] in self._ids(b) for b in bells)]
         if self.view.everything is None:
             return []
         keep_above = bool(self.settings(dock_id).get("keep_above"))

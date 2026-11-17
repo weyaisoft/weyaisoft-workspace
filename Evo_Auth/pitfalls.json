@@ -72,6 +72,26 @@
         "packages/core/src/cli/stack.ts",
         "packages/core/src/cli/bin.ts"
       ]
+    },
+    {
+      "date": "2026-11-17",
+      "text": "create-next-app@16.4.6 --yes writes next.config.ts with cacheComponents: true, and both Next.js examples leave it off, so nothing caught that init's route file broke a new app (issue 265). Next.js 16.4.6 refuses the runtime and dynamic segment exports under cacheComponents, logs an error in dev for every page or layout that reads cookies, headers, connection() or searchParams outside <Suspense>, and refuses export const instant without cacheComponents, so no line fits both configs unless it is neither.",
+      "fix": "A written Next.js file holds no segment config and reads searchParams inside <Suspense>; instant = false is printed for the developer (the root layout, and a page that calls requireAuth() at its top level) and never written. A change to init's Next.js files or the Next.js guide is proven in a create-next-app app with its defaults (scripts/quickstart-harness), not only in the examples.",
+      "files": [
+        "packages/core/src/cli/stack.ts",
+        "packages/nextjs/src/server/create-evo-auth.ts",
+        "docs/nextjs.md",
+        "docs/quickstart/nextjs-server.md"
+      ]
+    },
+    {
+      "date": "2026-11-17",
+      "text": "The prepared base VM t3-9a590638-1 holds the pinned Convex local backend under the project's ignored temp/ folder. Replacing ~/w/Evo_Auth with a git archive of a branch, as the base VM pitfall says, drops it, and the Convex browser stacks then cannot start their backend.",
+      "fix": "After copying a branch into a fork and installing, run pnpm local-backend:fetch before any Convex browser case.",
+      "files": [
+        "tests/acceptance/app/react-router-convex-stack.ts",
+        "tests/acceptance/app/nextjs-convex-stack.ts"
+      ]
     }
   ]
 }

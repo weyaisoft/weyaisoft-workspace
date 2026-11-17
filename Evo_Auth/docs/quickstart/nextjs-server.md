@@ -45,7 +45,11 @@ pnpm exec evo-auth init --stack nextjs-server
 - `app/sign-in/page.tsx` and `app/sign-up/page.tsx`.
 - `server.mjs`: the app's own server, which loads `.env.local` and starts Next.js. It sets the client address from the connection, so no client can choose the address the rate limits see.
 
-It then prints the edits it does not make itself. Steps 4 to 6 are those edits. If it printed an edit to `.gitignore`, add that line too: it keeps the server's database out of git.
+It then prints the edits it does not make itself. Steps 4 to 6 are those edits. It also prints a line for `.gitignore`, which keeps the server's database out of git. Add it now:
+
+```
+echo 'evo-auth.sqlite*' >> .gitignore
+```
 
 ### 4. Import the provider
 
@@ -63,7 +67,15 @@ The two relative paths are for a project with `app/` at its top. With `app/` ins
 
 ### 5. Read the session
 
-In the same file, make `RootLayout` an `async` function and add this line first in its body:
+In the same file, add this line below the imports:
+
+```tsx
+export const instant = false;
+```
+
+The layout reads the session for every request, so no page is prerendered, and this line tells Next.js that is intended. Step 1's `next.config.ts` turns on `cacheComponents`, which needs it; in an app without `cacheComponents`, leave it out.
+
+Then make `RootLayout` an `async` function and add this line first in its body:
 
 ```tsx
 const auth = await evo.getAuth();

@@ -7,21 +7,27 @@
 // The audit reads the root package.json, every packages/*/package.json, every examples/*/package.json, site/package.json
 // (the docs site) and pnpm-lock.yaml.
 // It fails, naming the package and the dependency, when:
-//   - a library package (@evo-auth/core, @evo-auth/convex, @evo-auth/react, @evo-auth/server, @evo-auth/nextjs) lists a
-//     runtime dependency; core lists no peer dependency either; and the root lists no runtime dependency;
-//   - @evo-auth/convex, @evo-auth/react, @evo-auth/server or @evo-auth/nextjs does not list @evo-auth/core under
-//     peerDependencies, with a range that accepts the version of core in this repository, lacks a required peer or lists
-//     a peer outside the approved ones (react: convex, an optional peer, and react; convex: convex; server: none; nextjs:
-//     @evo-auth/react, next and react, all required, ARC-0147);
+//   - a library package (@evo-auth/core, @evo-auth/convex, @evo-auth/react, @evo-auth/server, @evo-auth/nextjs,
+//     @evo-auth/react-router) lists a runtime dependency; core lists no peer dependency either; and the root lists no
+//     runtime dependency;
+//   - @evo-auth/convex, @evo-auth/react, @evo-auth/server, @evo-auth/nextjs or @evo-auth/react-router does not list
+//     @evo-auth/core under peerDependencies, with a range that accepts the version of core in this repository, lacks a
+//     required peer or lists a peer outside the approved ones (react: convex, an optional peer, and react; convex: convex;
+//     server: none; nextjs: @evo-auth/react, next and react, all required, ARC-0147; react-router: @evo-auth/react,
+//     react-router and react, all required, ARC-0157);
 //   - any development dependency of any package is outside the approved list of REQ-0048, or an example lists a runtime
 //     dependency outside its approved ones (Vite and the React plugin are approved for the examples only; an example may
 //     depend on @evo-auth/server, as the second example runs its sign-in on it, ARC-0068; next and server-only for a
-//     Next.js example, ARC-0153); next is a development dependency of @evo-auth/nextjs alone among the packages;
+//     Next.js example, ARC-0153; react-router, @react-router/node, @react-router/express, express and isbot for a React
+//     Router example, with @react-router/dev and @types/express among its development dependencies, ARC-0157); next is a
+//     development dependency of @evo-auth/nextjs alone among the packages, and react-router of @evo-auth/react-router;
 //   - the docs site (site/) lists a runtime dependency, or a development dependency outside the approved list and vitepress,
 //     which is approved for the docs site only (review 21, ruling Q15);
 //   - an example does not pin its framework to an exact version (a range, a tag or a wildcard fails), or the lockfile
-//     resolves it to another version: an example that lists next is a Next.js example and pins next; any other pins
-//     TanStack Start, TanStack Router, Vite and the React plugin of Vite;
+//     resolves it to another version: an example that lists next is a Next.js example and pins next; one that lists
+//     react-router is a React Router example and pins react-router, @react-router/dev, @react-router/node,
+//     @react-router/express, express, isbot and Vite; any other pins TanStack Start, TanStack Router, Vite and the React
+//     plugin of Vite;
 //   - Nitro is installed: any package.json or the lockfile names a package with nitro in its name;
 //   - pnpm-lock.yaml is not in the shape this check reads, or its importers do not list exactly what the package.json files
 //     list.
@@ -36,7 +42,8 @@ const fixtureRoot = join(root, "scripts", "fixtures", "dependencies");
 
 const CORE = "@evo-auth/core";
 const NEXTJS = "@evo-auth/nextjs";
-const LIBRARIES = new Set([CORE, "@evo-auth/convex", "@evo-auth/react", "@evo-auth/server", NEXTJS]);
+const REACT_ROUTER = "@evo-auth/react-router";
+const LIBRARIES = new Set([CORE, "@evo-auth/convex", "@evo-auth/react", "@evo-auth/server", NEXTJS, REACT_ROUTER]);
 // REQ-0048: the development dependencies, for every package.
 const APPROVED_DEV = new Set([
   "typescript",
@@ -55,13 +62,21 @@ const APPROVED_DEV = new Set([
   // The QR decoder core's second-factor tests read their own codes back with (ARC-0113, the spike IMP-0109).
   "jsqr",
 ]);
-// The development dependencies one package adds to that list: @evo-auth/nextjs builds and tests against Next.js (ARC-0147).
-const APPROVED_LIBRARY_DEV = new Map([[NEXTJS, new Set(["next"])]]);
+// The development dependencies one package adds to that list: @evo-auth/nextjs builds and tests against Next.js
+// (ARC-0147), @evo-auth/react-router against React Router (ARC-0157).
+const APPROVED_LIBRARY_DEV = new Map([
+  [NEXTJS, new Set(["next"])],
+  [REACT_ROUTER, new Set(["react-router"])],
+]);
 // REQ-0048: "example app only". A TanStack Start example pins these four exactly; a Next.js example, one that lists next,
 // pins next exactly (ARC-0147).
 const FRAMEWORK = ["@tanstack/react-start", "@tanstack/react-router", "vite", "@vitejs/plugin-react"];
 const NEXT_FRAMEWORK = ["next"];
-const APPROVED_EXAMPLE_DEV = new Set([...APPROVED_DEV, "vite", "@vitejs/plugin-react"]);
+// A React Router example, one that lists react-router, pins these exactly: React Router's own packages, the Express
+// server it runs behind for the client address, and Vite (ARC-0157, ARC-0160).
+const REACT_ROUTER_FRAMEWORK = ["react-router", "@react-router/dev", "@react-router/node", "@react-router/express", "express", "isbot", "vite"];
+// @react-router/dev builds a React Router example, and @types/express type-checks its server (Express ships no types).
+const APPROVED_EXAMPLE_DEV = new Set([...APPROVED_DEV, "vite", "@vitejs/plugin-react", "@react-router/dev", "@types/express"]);
 // Review 21, ruling Q15: the docs site's generator, for site/ only.
 const APPROVED_SITE_DEV = new Set([...APPROVED_DEV, "vitepress"]);
 const APPROVED_EXAMPLE_RUNTIME = new Set([
@@ -70,10 +85,16 @@ const APPROVED_EXAMPLE_RUNTIME = new Set([
   "@evo-auth/react",
   "@evo-auth/server",
   NEXTJS,
+  REACT_ROUTER,
   "@tanstack/react-start",
   "@tanstack/react-router",
   "next",
   "server-only",
+  "react-router",
+  "@react-router/node",
+  "@react-router/express",
+  "express",
+  "isbot",
   "convex",
   "react",
   "react-dom",
@@ -84,6 +105,7 @@ const APPROVED_PEERS = new Map([
   ["@evo-auth/react", new Set([CORE, "convex", "react"])],
   ["@evo-auth/server", new Set([CORE])],
   [NEXTJS, new Set([CORE, "@evo-auth/react", "next", "react"])],
+  [REACT_ROUTER, new Set([CORE, "@evo-auth/react", "react-router", "react"])],
 ]);
 const REQUIRED_PEERS = new Map([
   [CORE, []],
@@ -91,12 +113,17 @@ const REQUIRED_PEERS = new Map([
   ["@evo-auth/react", [CORE, "react"]],
   ["@evo-auth/server", [CORE]],
   [NEXTJS, [CORE, "@evo-auth/react", "next", "react"]],
+  [REACT_ROUTER, [CORE, "@evo-auth/react", "react-router", "react"]],
 ]);
 
-/** The framework packages an example must pin exactly: next for a Next.js example, TanStack Start's four otherwise. */
+/**
+ * The framework packages an example must pin exactly: next for a Next.js example, React Router's set for a React Router
+ * example, TanStack Start's four otherwise.
+ */
 function frameworkOf(manifest) {
   const all = { ...manifest.devDependencies, ...manifest.dependencies };
-  return "next" in all ? NEXT_FRAMEWORK : FRAMEWORK;
+  if ("next" in all) return NEXT_FRAMEWORK;
+  return "react-router" in all ? REACT_ROUTER_FRAMEWORK : FRAMEWORK;
 }
 const EXACT = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const RUNTIME_SECTIONS = ["dependencies", "optionalDependencies", "bundledDependencies", "bundleDependencies"];
@@ -109,6 +136,11 @@ const FIXTURES = [
   ["nextjs-no-next-peer", "packages/nextjs does not list next under peerDependencies"],
   ["example-next-caret", "examples/nextjs-server: next must be pinned to an exact version, found ^16.4.6"],
   ["react-next-dev-dependency", "packages/react lists the development dependency next, which is not on the approved list"],
+  ["react-router-compliant", null],
+  ["react-router-no-router-peer", "packages/react-router does not list react-router under peerDependencies"],
+  ["example-react-router-caret", "examples/react-router-server: react-router must be pinned to an exact version, found ^8.5.1"],
+  ["example-express-missing", "examples/react-router-server does not list express"],
+  ["react-react-router-dev-dependency", "packages/react lists the development dependency react-router, which is not on the approved list"],
   ["site-vitepress", null],
   ["site-runtime-dependency", "site lists the runtime dependency vitepress: the docs site has none"],
   ["library-vitepress", "packages/core lists the development dependency vitepress, which is not on the approved list"],
@@ -293,7 +325,7 @@ function auditPackages(packages) {
     const peers = sectionNames(manifest.peerDependencies);
 
     if (kind === "library") {
-      if (!LIBRARIES.has(manifest.name)) problems.push(`${label}: ${String(manifest.name)} is not one of the five packages`);
+      if (!LIBRARIES.has(manifest.name)) problems.push(`${label}: ${String(manifest.name)} is not one of the six packages`);
       for (const name of runtime) problems.push(`${where} lists the runtime dependency ${name}${manifest.name === CORE ? ": core has none" : name === CORE ? ": core is a peer dependency of an adapter" : ": a library package has none"}`);
       const approved = APPROVED_PEERS.get(manifest.name) ?? new Set();
       for (const name of peers) {

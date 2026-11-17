@@ -12,7 +12,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$work/tarballs" "$work/verdaccio" "$work/log" "$work/app" "$work/bin" "$work/tools"
 work=$(cd "$work" && pwd)
 
-command -v tmux >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq tmux >/dev/null; }
+# A freshly forked VM may still hold the apt lock (its own upgrades); wait for it rather than fail. Run tanstack-convex-1 got a
+# VM without tmux while this line passed, so the run checks for tmux itself and stops before anything is deleted.
+if ! command -v tmux >/dev/null; then
+  sudo apt-get -o DPkg::Lock::Timeout=300 update -qq
+  sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq tmux >/dev/null
+fi
+command -v tmux >/dev/null || { echo "prepare: tmux is not installed; the run's terminals need it" >&2; exit 1; }
 
 # The tools, before the registry is switched: Playwright at the repository's own version, from the default registry.
 version=$(cd "$repo" && pnpm exec playwright --version | awk '{print $2}')
