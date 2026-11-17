@@ -1,0 +1,24 @@
+{
+  "id": "behaviour.add_app",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Add an app",
+  "description": "Adds the app picked from the Start menu's list to the dock the menu was opened for, as a program button with its own icon (Synapse_Overlay's Add an app).",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.add_app",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "template": "template.program_button",
+      "app": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

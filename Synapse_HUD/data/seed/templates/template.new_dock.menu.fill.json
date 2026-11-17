@@ -1,0 +1,22 @@
+{
+  "id": "template.new_dock.menu.fill",
+  "parent_id": "template.new_dock.menu",
+  "kind": "menu_entry",
+  "label": "Fill with most used",
+  "description": "A new dock's Dock section: Fill with most used (Synapse_Overlay menus.json fill).",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "action",
+    "label": "Fill with most used",
+    "icon": "icon.star",
+    "behaviour": "behaviour.fill_dock",
+    "working": "Loading your most used apps…",
+    "keeps_open": true,
+    "unlocked_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

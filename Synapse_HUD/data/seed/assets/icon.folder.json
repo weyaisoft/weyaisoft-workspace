@@ -1,0 +1,18 @@
+{
+  "id": "icon.folder",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Folder",
+  "description": "Folder icon: Synapse_Overlay's browse line drawing (panel.html ICONS.browse, Browse for a program or shortcut), 24 units.",
+  "order": 76,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h6l2 2h10v11H3z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

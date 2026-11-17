@@ -1,0 +1,57 @@
+2026-11-16 23:15:13 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 23:15:13 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+2026-11-16 23:15:13 hud.ask: window 0x200d2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 23:15:13 hud.tip: window 0x1029a blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 23:15:14 hud.menu: window 0x102a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 23:15:14 hud.notifications: window 0x102aa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 23:15:14 hud.control: window 0x102b2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 23:15:14 hud.programs: window 0x102ba blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 23:15:16 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x10230
+2026-11-16 23:15:16 hud.programs: shown at [490, 638, 300, 66]; foreground 0x10230
+2026-11-16 23:15:16 hud.control: shown at [494, 18, 768, 66]; foreground 0x10230
+2026-11-16 23:15:16 raw mouse input on
+2026-11-16 23:15:58 hud.control: pressed hud.control.edit: done
+2026-11-16 23:15:58 hud.notifications: drawn 109 ms after the owner's press on hud.control
+2026-11-16 23:15:58 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 23:15:58 hud.programs: drawn 125 ms after the owner's press on hud.control
+2026-11-16 23:16:22 hud.menu: field focused with the foreground
+2026-11-16 23:16:22 hud.menu: field blurred; foreground given back True; the field is still under the pointer
+2026-11-16 23:16:25 hud.programs: chose hud.programs.menu.rename for hud.programs: done
+2026-11-16 23:17:04 hud.menu: field focused with the foreground
+2026-11-16 23:17:19 hud.programs: chose hud.programs.menu.rename for hud.programs: done
+2026-11-16 23:17:19 hud.notifications: drawn 172 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:17:19 hud.menu: put away with a field; foreground given back True
+2026-11-16 23:17:19 hud.control: drawn 203 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:17:19 hud.programs: drawn 234 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:17:52 hud.menu: field focused with the foreground
+2026-11-16 23:18:06 hud.programs: chose hud.programs.menu.add_app ({1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\charmap.exe) for hud.programs: running
+2026-11-16 23:18:07 hud.menu: put away with a field; foreground given back True
+2026-11-16 23:18:09 hud.programs: drawn 31 ms after the program scan found hud.programs.character-map idle
+2026-11-16 23:18:59 hud.programs: chose hud.programs.menu.browse for hud.programs with a file: running
+2026-11-16 23:18:59 hud.programs: drawn 31 ms after the program scan found hud.programs.write idle
+2026-11-16 23:19:29 hud.programs: chose hud.programs.menu.fill for hud.programs: running
+2026-11-16 23:19:29 hud.programs: drawn 125 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:19:58 hud.notifications: drawn 141 ms after the owner's control on hud.programs
+2026-11-16 23:19:58 hud.control: drawn 172 ms after the owner's control on hud.programs
+2026-11-16 23:19:58 hud.programs: drawn 188 ms after the owner's control on hud.programs
+2026-11-16 23:20:31 hud.programs: chose hud.programs.menu.close for hud.programs: done
+2026-11-16 23:20:31 hud.control: drawn 172 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:20:34 hud.control: pressed hud.control.docks: done
+2026-11-16 23:20:34 hud.control: drawn 93 ms after the owner's press on hud.control
+2026-11-16 23:20:50 hud.control: chose hud.control.docks.menu.list (hud.programs) for hud.control.docks: done
+2026-11-16 23:20:50 hud.control: drawn 156 ms after the owner's choose on hud.control's menu
+2026-11-16 23:20:50 hud.programs: drawn 188 ms after the owner's choose on hud.control's menu
+2026-11-16 23:20:50 hud.programs: shown again at [412, 590, 456, 114]
+2026-11-16 23:20:54 hud.notifications: drawn 140 ms after the owner's control on hud.programs
+2026-11-16 23:20:54 hud.control: drawn 156 ms after the owner's control on hud.programs
+2026-11-16 23:20:54 hud.programs: drawn 171 ms after the owner's control on hud.programs
+2026-11-16 23:21:26 hud.programs: chose hud.programs.menu.remove for hud.programs: done
+2026-11-16 23:21:26 hud.notifications: drawn 172 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:21:26 hud.control: drawn 219 ms after the owner's choose on hud.programs's menu
+2026-11-16 23:21:53 hud.control: pressed hud.control.settings: done
+2026-11-16 23:21:53 hud.settings: window 0x302fa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 23:21:53 hud.settings: drawn 235 ms after the owner's press on hud.control
+2026-11-16 23:21:53 hud.settings: drawn 6 times in 2 s (6 models from the host, 0 redraws of its own); last change: view.frame
+2026-11-16 23:21:53 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x200aa
+2026-11-16 23:22:12 hud.settings: page focus without the foreground (0x200aa); blurred
+2026-11-16 23:22:14 hud.settings: closed by its x

@@ -92,6 +92,39 @@ class Drawing(unittest.TestCase):
                          ("Close", {"title": "Close T3 Code?", "text": "Unsaved work will still ask before it closes.",
                                     "yes": "Close", "no": "Cancel"}))
 
+    def test_the_dock_section_shows_as_the_overlays_by_lock_with_its_list_and_note(self):
+        """docs/reference/overlay-buttons/dock-menus.md: a dock of the owner's offers Add an app, Browse, Rename, Fill with
+        most used, Remove this dock and Close this dock (docks.py blocks: a locked dock only Rename and Close); a new
+        dock is a copy with the same; Add an app's list is the Start menu's apps the host read (loading until then);
+        the menu's note line is the host's; and a framed panel's menu leaves out Show as, as the overlay's windows."""
+        tree = Tree(self.store)
+        ids = lambda m: [e["id"].rsplit(".", 1)[-1] for s in m["sections"] for e in s["entries"]]  # noqa: E731
+        dock = drawing.menu(self.store, tree, "hud.programs")
+        self.assertEqual(ids(dock), ["show_as", "add_app", "browse", "rename", "fill", "remove", "close",
+                                     "opacity", "click_through", "reset"])
+        entries = {e["id"]: e for s in dock["sections"] for e in s["entries"]}
+        self.assertEqual(entries["hud.programs.menu.rename"]["value"], "Programs")  # The field holds the name.
+        self.assertEqual((entries["hud.programs.menu.add_app"]["options"],
+                          entries["hud.programs.menu.add_app"]["listing"]["state"]), ([], "loading"))
+        self.assertEqual(entries["hud.programs.menu.remove"]["confirm"], "Click again to remove it")
+        listed = drawing.menu(self.store, tree, "hud.programs",
+                              {"apps": {"n": 2, "state": "ready", "list": [{"id": "A!App", "label": "Calculator"}]},
+                               "menu_notes": {"hud.programs": "Loading your most used apps…"}})
+        add = {e["id"]: e for s in listed["sections"] for e in s["entries"]}["hud.programs.menu.add_app"]
+        self.assertEqual(add["options"], [{"id": "A!App", "label": "Calculator"}])
+        self.assertEqual(listed["note"], "Loading your most used apps…")
+        settings = self.store.get("hud.programs")["settings"]
+        self.store.update("hud.programs", {"settings": {**settings, "frame": {"locked": True}}},
+                          self.store.get("hud.programs")["revision"])
+        self.assertEqual(ids(drawing.menu(self.store, tree, "hud.programs")),
+                         ["show_as", "rename", "close", "opacity", "click_through"])
+        made = Tree(self.store).create_from_template("template.new_dock", "hud.dock.made", None, "synapse",
+                                                     label="Made")
+        self.assertEqual(ids(drawing.menu(self.store, Tree(self.store), made["id"]))[1:7],
+                         ["add_app", "browse", "rename", "fill", "remove", "close"])
+        for panel in ("hud.settings", "hud.monitor", "hud.layout", "hud.voice"):
+            self.assertEqual(ids(drawing.menu(self.store, tree, panel)), ["opacity", "click_through", "reset"], panel)
+
     def test_menu_layers_own_sections_first_and_omit(self):
         tree = Tree(self.store)
         edit = {"edit": True}

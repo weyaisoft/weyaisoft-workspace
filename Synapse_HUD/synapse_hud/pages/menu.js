@@ -41,6 +41,12 @@
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   function state(s) { post(Object.assign({type: "menu_state", node: view().menu}, s)); }
   hud.addEventListener("contextmenu", function (e) { e.preventDefault(); });  // A right-click on a menu opens nothing.
+  // The menu's entry named id, as drawn.
+  function entryOf(m, id) {
+    var found = null;
+    (m.sections || []).forEach(function (s) { s.entries.forEach(function (e) { if (e.id === id) found = e; }); });
+    return found;
+  }
   hud.addEventListener("click", function (e) {
     var v = view(), node = v.menu, m = model && node && model.menus[node];
     if (!m) return;
@@ -48,14 +54,52 @@
     var entry = e.target.closest("[data-entry]");
     if (!entry || entry.dataset.type === "slider") return;  // A slider's range says what changed, on release (change).
     var id = entry.dataset.entry;
+    var chose = {type: "choose", node: node, entry: id};
+    if (entry.dataset.type === "field") {  // A field acts only by its check icon, with the text typed.
+      if (!e.target.closest("[data-save]")) return;
+      var input = entry.querySelector("input");
+      chose.value = input ? input.value : "";
+      post(how(e, chose));
+      state({close: true});
+      return;
+    }
     if (!entry.dataset.confirmed && SynapseDraw.warningOf(m, id)) { state({confirm: id}); return; }  // Its warning first.
     if (entry.dataset.option === undefined && SynapseDraw.pickerOf(m, id)) { state({pick: id}); return; }  // Its list.
     if (v.armed !== id && confirmLine(m, id)) { state({armed: id}); return; }  // Its confirm words; a second click runs it.
-    var chose = {type: "choose", node: node, entry: id};
     if (entry.dataset.option !== undefined) chose.option = entry.dataset.option;
     post(how(e, chose));
-    state({close: true});
+    if (!(entryOf(m, id) || {}).keeps_open) state({close: true});  // Fill stays open, so its note line shows.
   });
+  // Text fields (Rename, Add an app's search): the host lets this window take the keyboard only while the pointer is
+  // over one and decides whether a page focus is real, as a dock's window does (hud.js). What is typed is kept here
+  // across draws (typed: field id -> text; the search's text filters the app list, view.query), and starts afresh
+  // when another menu or list opens.
+  var FIELD = "input[type=text]", hovered = null, before = "", typed = {}, typedFor = null, last = null;
+  document.addEventListener("pointerover", function (e) {
+    var f = e.target.closest(FIELD);
+    if (f && f !== hovered) { hovered = f; post({type: "field", on: true}); }
+  });
+  document.addEventListener("pointerout", function (e) {
+    if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) { hovered = null; post({type: "field", on: false}); }
+  });
+  document.addEventListener("focusin", function (e) {
+    if (e.target.matches && e.target.matches(FIELD)) { before = e.target.value; post({type: "focus"}); }
+  });
+  document.addEventListener("focusout", function (e) {
+    if (e.target.matches && e.target.matches(FIELD)) post({type: "blur"});
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!(e.target.matches && e.target.matches(FIELD))) return;
+    if (e.key === "Escape") {  // Puts back the text it had when it took focus.
+      e.target.value = before; e.preventDefault(); note(e.target); e.target.blur();
+    } else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.target.blur(); }  // Done; saves nothing.
+  });
+  function note(f) {  // Keep what a field holds; the search's text filters the list at once.
+    if (!f.dataset.fid) return;
+    typed[f.dataset.fid] = f.value;
+    if (f.dataset.search !== undefined && last) window.synapseHud.draw(last.p, last.n);
+  }
+  hud.addEventListener("input", function (e) { if (e.target.matches && e.target.matches(FIELD)) note(e.target); });
   // A menu's slider (a dock's Opacity): the value shows as it moves; on release the page says the value, with where the
   // mouse button came up, so the host can match the owner's real press (bound to the mouse-down) and release. The menu
   // stays open.
@@ -86,6 +130,13 @@
       var m = p && p.full !== undefined ? p.full : p, f = m && m.view && m.view.frame;
       if (!f || !m.view.menu) return false;
       var was = hud.firstChild, kept = was && model && model.view.menu === m.view.menu ? was.scrollTop : 0;
+      last = {p: p, n: n};
+      var key = m.view.menu + " " + (m.view.pick || "");
+      if (key !== typedFor) { typed = {}; typedFor = key; }  // Another menu or list: nothing typed yet.
+      var search = Object.keys(typed).filter(function (k) { return k.indexOf("search:") === 0; })[0];
+      m = Object.assign({}, m, {view: Object.assign({}, m.view, {query: search ? typed[search] : ""})});
+      var active = document.activeElement, at = active && active.dataset && active.dataset.fid ?
+        {fid: active.dataset.fid, start: active.selectionStart, end: active.selectionEnd} : null;
       model = m;
       var s = hud.style;
       ["transform", "padding-left", "padding-top"].forEach(function (k) { s.removeProperty(k); });
@@ -94,6 +145,13 @@
       var box = SynapseDraw.menu(hud, m);
       if (!box) return true;
       if (kept) box.scrollTop = kept;  // A long menu drawn again (a line armed) keeps its scroll.
+      Array.prototype.forEach.call(box.querySelectorAll("input[data-fid]"), function (i) {
+        if (Object.prototype.hasOwnProperty.call(typed, i.dataset.fid) && i.value !== typed[i.dataset.fid]) i.value = typed[i.dataset.fid];
+        if (at && i.dataset.fid === at.fid && document.activeElement !== i) {  // Drawn again while typing in it.
+          i.focus();
+          try { i.setSelectionRange(at.start, at.end); } catch (err) { /* a field with no caret */ }
+        }
+      });
       // Shifted by whole device pixels, as the dock is (hud.js redraw), so its text is not drawn across two of them.
       var dpr = window.devicePixelRatio || 1, c = hud.getBoundingClientRect(), o = box.getBoundingClientRect();
       var x = Math.floor((o.left - c.left) * dpr + 1e-6) / dpr, y = Math.floor((o.top - c.top) * dpr + 1e-6) / dpr;

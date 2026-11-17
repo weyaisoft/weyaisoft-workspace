@@ -124,6 +124,7 @@ import traceback
 from pathlib import Path
 
 from synapse_hud import lifecycle
+from synapse_hud.core import apps as apps_mod
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core import hotkeys as hotkeys_mod
 from synapse_hud.core.attention import panel_order
@@ -592,6 +593,21 @@ class Window:
                 self.hover = self.focused = False
                 win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
 
+    def let_go_keys(self):
+        """Put away while one of its fields could take the keyboard (the menu window shut on a choice): it takes focus
+        again only once the pointer is over a field, and the window in front before it took focus gets it back."""
+        if not self.hwnd:
+            return
+        with self.lock:
+            if not (self.hover or self.focused):
+                return
+            self.over = self.hover = self.focused = False
+            self.blur_seq += 1
+            win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
+            prev, self.prev = self.prev, 0
+        gave = win32.foreground() == self.hwnd and win32.give_foreground(prev)
+        self.host.log(f"{self.node_id}: put away with a field; foreground given back {gave}")
+
     def page_focus(self):
         with self.lock:
             self.blur_seq += 1
@@ -685,6 +701,16 @@ class Host:
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
         self.program_said = 0  # Counts the states a run said (program_run), so a look begun before one never undoes it.
         behaviours.events.listeners.append(self.program_run)
+        # A dock menu's Add an app list: the Start menu's apps, read on a thread of their own each time the list opens
+        # (Synapse_Overlay docks.py op add); {"n", "state": loading, ready or failed, "list" or "reason"} or None.
+        self.apps_list, self.apps_n, self.apps_for = None, 0, None
+        self.start_apps = apps_mod.start_apps  # Windows' side of that list (tests stand in for it).
+        self.browse_file = win32.browse_file  # Windows' open-file dialog for an entry's asks_file.
+        self.browsing = False  # One open-file dialog at a time.
+        # Each menu's note line (Synapse_Overlay's dock note): node id -> what a run from its menu is doing or said,
+        # until the next choice on that menu; menu_runs: run id -> the node whose menu ran it, while it runs.
+        self.menu_notes, self.menu_runs = {}, {}
+        behaviours.events.listeners.append(self.menu_run)
         self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
         self.foreground = None  # foreground.ForegroundWatch while the host runs.
         # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
@@ -1687,6 +1713,11 @@ class Host:
         if self.voice_panel is not None:
             values.update(self.voice_panel.values())
         out = {"edit": self.view.edit, "states": states, "values": values, "text_scale": self.text_scale}
+        with self.lock:
+            if self.apps_list is not None:  # An Add an app list is open: the Start menu's apps as read for it.
+                out["apps"] = self.apps_list
+            if self.menu_notes:
+                out["menu_notes"] = dict(self.menu_notes)
         if self.attention is not None:
             bell = self.bell or self.update_bell()
             for b in self._bell_buttons():
@@ -2338,6 +2369,9 @@ class Host:
                 and window.frame and message.get("frame") == window.frame and window.visible):
             self.hide_menu(window)
             return
+        picked = next((e for s in model["menus"][node]["sections"] for e in s["entries"]
+                       if e["id"] == states.get("pick") and "apps" in e), None)
+        self.want_apps((window.node_id, node, picked["id"]) if picked else None)
         view = dict(model.get("view") or {})
         view.update(states, frame=window.frame, menu=node, menu_motion=message.get("motion"),
                     menu_at={"key": message["key"], "dock": message["dock"], "bar": bar})
@@ -2366,6 +2400,12 @@ class Host:
             elif kind == "down":
                 self.bind_press(window, message, turn.late)
                 turn.done()
+            elif kind == "field":  # Its text fields (Rename, Add an app's search) take the keyboard as a dock's do.
+                window.field(message.get("on") is True)
+            elif kind == "focus":
+                window.page_focus()
+            elif kind == "blur":
+                window.page_blur()
             elif kind == "choose":
                 with self.lock:
                     on = self.menu_on
@@ -2432,6 +2472,9 @@ class Host:
             if menu is not None and menu.visible and menu.hwnd:
                 win32.put_away(menu.hwnd)
                 menu.visible = False
+        self.want_apps(None)  # An Add an app list shut with its menu.
+        if menu is not None:
+            menu.let_go_keys()  # A field there may have had the keyboard: it goes back to the window that had it.
 
     def _own_node(self, window, node_id):
         """The node, if it is one the window drew (a page speaks only for what it shows)."""
@@ -2473,6 +2516,16 @@ class Host:
                 self.log(f"{window.node_id}: chose {entry_id} ({option}) for {node['id']}: refused, the line said "
                          f"{was.get('state') or was.get('label')!r} and is not that now")
                 return
+        given = None
+        if f.get("fills"):  # A field's text, saved by its check icon: what the behaviour is given as that input.
+            text = message.get("value")
+            if not isinstance(text, str) or len(text) > f.get("max_length", 200):
+                self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: its text is not one the field takes")
+                return
+            given = {f["fills"]: text}
+        with self.lock:
+            self.menu_notes.pop(node["id"], None)  # Each choice on a menu clears its note (Synapse_Overlay docks.py).
+        self.dirty.set()
         if f.get("setting") and f.get("entry_type") == "slider":
             value = on_step(message.get("value"), f)
             if value is None:
@@ -2488,13 +2541,116 @@ class Host:
                 self.set_setting(node["id"], f["setting"], values["off"] if now == values["on"] else values["on"])
             else:
                 self.set_setting(node["id"], f["setting"], not now)
+        elif f.get("behaviour") and f.get("asks_file"):
+            self.ask_file(window, node["id"], entry_id, f)
         elif f.get("behaviour"):
             choice = option if "options" in drawn else None
-            run = self.behaviours.run(OWNER, entry_id, subject=node["id"], choice=choice)
+            run = self.behaviours.run(OWNER, entry_id, subject=node["id"], choice=choice, given=given)
             self.programs_now.set()
+            self.menu_ran(node["id"], f, run)
             picked = f" ({choice})" if choice else ""
             self.log(f"{window.node_id}: chose {entry_id}{picked} for {node['id']}: {run.get('state')} "
                      f"{run.get('error') or ''}".rstrip())
+
+    def ask_file(self, window, node_id, entry_id, f):
+        """An entry that asks the owner for a file first (asks_file: Browse): Windows' open-file dialog, opened by his own
+        click and owned by the dock's window so it shows above the docks, on a thread of its own; the file he picks is
+        given to the entry's behaviour as its fills input, run as his choice from that menu. Cancelled: nothing."""
+        spec = f["asks_file"]
+        with self.lock:
+            if self.browsing:
+                self.log(f"{window.node_id}: chose {entry_id}: an open-file dialog is open already")
+                return
+            self.browsing = True
+        owner = window.hwnd
+
+        def ask():
+            try:
+                path = self.browse_file(spec["title"], spec["filters"], owner)
+            except Exception:  # noqa: BLE001 - logged; nothing runs.
+                self.log(f"{window.node_id}: {entry_id}: the open-file dialog failed: {traceback.format_exc(limit=2)}")
+                path = None
+            finally:
+                with self.lock:
+                    self.browsing = False
+            if not path:
+                self.log(f"{window.node_id}: chose {entry_id} for {node_id}: no file picked")
+                return
+            try:
+                run = self.behaviours.run(OWNER, entry_id, subject=node_id, given={spec["fills"]: path})
+            except (NotFound, StoreError) as e:  # The entry or dock went while the dialog was open.
+                self.log(f"{window.node_id}: chose {entry_id} for {node_id}: {e}")
+                return
+            self.menu_ran(node_id, f, run)
+            self.log(f"{window.node_id}: chose {entry_id} for {node_id} with a file: {run.get('state')} "
+                     f"{run.get('error') or ''}".rstrip())
+        threading.Thread(target=ask, daemon=True, name="open-file").start()
+
+    def menu_ran(self, node_id, f, run):
+        """A run from node_id's menu: its note line says the entry's working words while it runs, then its refusal or
+        what it said (a result's said), as Synapse_Overlay's dock note does; a run that ends saying nothing clears it."""
+        state, run_id = run.get("state"), run.get("run_id")
+        with self.lock:
+            if state in TERMINAL:
+                self._menu_said(node_id, run)
+            elif run_id:
+                self.menu_runs[run_id] = node_id
+                if f.get("working"):
+                    self.menu_notes[node_id] = f["working"]
+                now = self.behaviours.runs.get(run_id) or {}
+                if now.get("state") in TERMINAL and self.menu_runs.pop(run_id, None):  # It ended meanwhile.
+                    self._menu_said(node_id, now)
+        self.dirty.set()
+
+    def _menu_said(self, node_id, run):
+        said = run.get("error") if run.get("state") == "failed" else (run.get("result") or {}).get("said")
+        if isinstance(said, str) and said:
+            self.menu_notes[node_id] = said[:300]
+        else:
+            self.menu_notes.pop(node_id, None)
+
+    def menu_run(self, owner, event):
+        """A run's report (Behaviours' events): one a menu started that has ended says so on that menu's note line."""
+        if event.get("type") != "run" or event.get("state") not in TERMINAL:
+            return
+        with self.lock:
+            node_id = self.menu_runs.pop(event.get("run_id"), None)
+            if node_id is None:
+                return
+            self._menu_said(node_id, event)
+        self.dirty.set()
+
+    def want_apps(self, key):
+        """An Add an app list opened (key: dock window id, menu node, entry id): the Start menu's apps are read afresh,
+        on a thread of their own, as Synapse_Overlay's op add lists them each time the picker opens; key None (the list
+        shut, or its menu) lets the list go."""
+        with self.lock:
+            if key == self.apps_for:
+                return
+            self.apps_for = key
+            if key is None:
+                if self.apps_list is None:
+                    return
+                self.apps_list = None
+            else:
+                self.apps_n += 1
+                self.apps_list = {"n": self.apps_n, "state": "loading"}
+        self.dirty.set()
+        if key is None:
+            return
+
+        def read():
+            try:
+                got = {"state": "ready", "list": [{"id": a["id"], "label": a["name"]} for a in self.start_apps()]}
+            except Exception as e:  # noqa: BLE001 - said in the list (its failed words).
+                got = {"state": "failed", "reason": str(e)[:200]}
+            with self.lock:
+                if self.apps_for != key:
+                    return  # Shut, or opened again, while it was read.
+                self.apps_n += 1
+                self.apps_list = {"n": self.apps_n, **got}
+            self.dirty.set()
+        threading.Thread(target=read, daemon=True, name="start-apps").start()
 
     def service_act(self, window, node, message):
         """the owner's click on a control of a service list's line: the line must still be the one drawn at that place

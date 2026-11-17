@@ -1,0 +1,23 @@
+{
+  "id": "template.new_dock.menu.rename",
+  "parent_id": "template.new_dock.menu",
+  "kind": "menu_entry",
+  "label": "Rename",
+  "description": "A new dock's Dock section: Rename (Synapse_Overlay menus.json rename).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "field",
+    "label": "Rename",
+    "icon": "icon.edit",
+    "tip": "Save the name with the check icon",
+    "behaviour": "behaviour.rename_dock",
+    "fills": "label",
+    "shows": "{label}",
+    "max_length": 40
+  },
+  "settings": {},
+  "permissions": []
+}

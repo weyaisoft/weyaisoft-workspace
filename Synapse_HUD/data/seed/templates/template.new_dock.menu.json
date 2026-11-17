@@ -1,0 +1,22 @@
+{
+  "id": "template.new_dock.menu",
+  "parent_id": "template.new_dock",
+  "kind": "menu",
+  "label": "New dock menu",
+  "description": "Every new dock's own Dock section (a new dock is a copy of this one): Add an app, Browse, Rename, Fill with most used, Remove this dock and Close this dock, as Synapse_Overlay's menu for a dock of the owner's.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "dock",
+        "label": "Dock"
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}
