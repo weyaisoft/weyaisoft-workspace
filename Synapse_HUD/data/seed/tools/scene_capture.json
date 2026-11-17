@@ -3,7 +3,7 @@
   "parent_id": "store.tools",
   "kind": "tool",
   "label": "scene_capture",
-  "description": "A real screen picture of the HUD as the owner sees it now: the area every dock on screen covers, 24 pixels round it, with whatever shows through, saved as a PNG on this PC (the newest 20 kept). The HUD's windows are kept out of screen captures; for this picture only they are let in, for under a second (3 s at most, then the host keeps them out by itself), so a screen recording running then could show them. Never the ask surface.",
+  "description": "A real screen picture of the HUD as the owner sees it: the area the docks on screen cover, 24 px round it, with whatever shows through, as a PNG on this PC (newest 20 kept). The HUD's windows, never the ask surface, are let into screen captures for it only (3 s at most), so a recording then could show them. A screen capture (REQ-0046): runs only while the active mode has screen or region on; else, or if the mode cannot be confirmed, refused naming the mode (wait on mode_active).",
   "order": 31,
   "owner": "synapse",
   "lifetime": null,

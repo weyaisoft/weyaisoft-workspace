@@ -1,5 +1,21 @@
 # Scene capture, scene snapshot and what the scene withholds
 
+## Decision: scene_capture follows the capture mode (issue 295 item 5)
+
+The lead's decision, as implemented on hud/scene-capture-mode: scene_capture takes a real screen picture of the area
+round the docks, including whatever other apps show there, so it is a screen capture under REQ-0046's capture modes.
+It runs only while the active mode allows the screen capture or the region capture and that capture is switched on
+(either one: each covers a picture of part of the screen). It is checked through the modes code as a capturing service
+checks it (`Modes.active`, what `mode_active` answers), under the capture lock right before any window is let into
+screen captures. When neither is on, it refuses before any window is let in, naming the active mode and the captures
+it needs (config.scene_capture `words.mode_off`; the captures are its `captures` field); an agent can wait on
+`mode_active` for a mode that has one on. When the active mode cannot be confirmed (`mode_active` would refuse, the
+modes store or the mode list missing, an error, or no modes kept in this service) it refuses too (`words.mode_unknown`),
+as REQ-0046 says a service must. The override does not change this: REQ-0046 lets services keep captures while it is
+on, not run captures the mode has off. scene_snapshot is not a screen capture and runs in every mode: each window is
+pictured by its own WebView2 (DevTools `Page.captureScreenshot` from the page's own surface, host.py `page_png`), which
+never reads the screen or another app's content.
+
 Read from `D:\Projects\Synapse_Overlay` at master `885a329`. Paths below are relative to that repo. No button: these are
 agent tools (scope `scene`), with the rule on what the scene and a part's self-description never return. REQ-0048 in
 this repo; archive REQ-0044, REQ-0049, ARC-0031, ARC-0036 there.
