@@ -559,8 +559,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         }
       ],
       "history": [
@@ -621,8 +621,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0009",
@@ -689,8 +689,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0010",
@@ -757,8 +757,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0009",
@@ -811,11 +811,11 @@
     },
     {
       "id": "IMP-0013",
-      "revision": 4,
+      "revision": 6,
       "kind": "task",
       "title": "Building on the canvas: create, select, move and delete",
       "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing. The names and descriptions an operation gives by itself to what it makes for a person (add_script's trigger and steps, add_step's step, the hidden shown variable: scripts/agent-tool/logic.ts) also come from text catalogue templates, so no box on the canvas carries a name that is English held in code (BRN-0124; found by IMP-0016). Done also when: a script and a step a person adds show catalogue-worded names on the canvas, and the agent's own names for the same operations are unchanged.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -832,8 +832,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds IMP-0013's correction: a person's change shows at once and is held until the image of its revision (issue 897); later units hold wires and links the same way."
         },
         {
           "id": "IMP-0010",
@@ -870,9 +870,23 @@
         {
           "revision": 4,
           "summary": "Creating pages on the canvas depends on apps and pages keeping a position"
+        },
+        {
+          "revision": 5,
+          "summary": "IMP-0013's done check, run live"
+        },
+        {
+          "revision": 6,
+          "summary": "Done check held live on the Ubuntu PC (evidence/IMP-0013); PR for feat/imp-0013-canvas-build"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0013/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0013-canvas-build, app/shots.mjs at 1440x900, Tea's canvas): a group made by double-clicking empty space drawn at its point at once, still there after its image and a fresh load; selected, its Open, Move, Delete bar and side card, no handles; moved into Guide and deleted, each gone at once; Undo after the delete's image drew it back at once; History revisions 8 to 11 each one entry by owner; a create named TODO refused with TXT_PLACEHOLDER and nothing added; a person's script and step read Start, Open Guide, Open Guide: value, the agent's through the cas server start, open Guide, open Guide value, hide Tea. vitest run --bail 1 map-canvas, no-english, no-id-keys, convex/agent-tool (45 passed), convex/agent-logic (5 passed). Not run: the demo world, which has no Map page (issue 901)",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0014",
@@ -897,8 +911,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds IMP-0013's correction: a person's change shows at once and is held until the image of its revision (issue 897); later units hold wires and links the same way."
         },
         {
           "id": "IMP-0011",
@@ -952,8 +966,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds IMP-0013's correction: a person's change shows at once and is held until the image of its revision (issue 897); later units hold wires and links the same way."
         },
         {
           "id": "IMP-0010",
@@ -1049,8 +1063,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0010",
@@ -1113,8 +1127,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0012",
