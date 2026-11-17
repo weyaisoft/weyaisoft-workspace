@@ -15,7 +15,7 @@
       {
         "id": "check",
         "label": "Check for stray processes",
-        "icon": "icon.check",
+        "icon": "icon.find",
         "reads": "monitor.source.stray"
       }
     ],
