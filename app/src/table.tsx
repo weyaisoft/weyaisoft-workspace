@@ -40,7 +40,7 @@ export function Table({ view }: { view: RendererView }) {
   const tones = (view.inputs.tones ?? {}) as Record<string, string>
   const plain = view.inputs.plain === true
   // A check box per row (issue 752): its record field, and the field that turns a row's box off. Its column is headed
-  // by label_keys for that field when given (FAIL-0119: a Paid? column), else Chosen.
+  // by label_keys for that field when given (FAIL-0120: a Paid? column), else Chosen.
   const checks = typeof view.inputs.checks === 'string' ? view.inputs.checks : undefined
   const off = typeof view.inputs.checks_off === 'string' ? view.inputs.checks_off : undefined
   const cells = useId()

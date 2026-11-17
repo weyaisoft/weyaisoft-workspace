@@ -99,9 +99,9 @@ test('a table with checks draws a named check box per row that sends its key; ch
   expect([...container.querySelectorAll('tbody tr')].map(tr => tr.getAttribute('data-key'))).toEqual(['cas.floating', 'cas.navigation', 'spec.gone'])
 })
 
-// FAIL-0119: Housemates' Settle up plan ticks a payment once made, so its box column reads Paid?, not Chosen. The checks
+// FAIL-0120: Housemates' Settle up plan ticks a payment once made, so its box column reads Paid?, not Chosen. The checks
 // field's label_keys entry heads the box column as it heads any other; without one it stays Chosen.
-test('FAIL-0119: a table with checks heads its box column by label_keys for the checks field', () => {
+test('FAIL-0120: a table with checks heads its box column by label_keys for the checks field', () => {
   const id = 'cas.rollback.rows'
   const rows = [{ title: 'Floating note', capsule: 'cas.floating', line: 'Opacity 55 → 100', note: '', on: false, off: false }]
   const base = view(id, { rows })
