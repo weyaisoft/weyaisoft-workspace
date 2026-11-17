@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 138,
+  "revision": 139,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -21270,10 +21270,10 @@
     },
     {
       "id": "ARC-0159",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
-      "title": "React Router's client entry: AuthRefresh on useRevalidator and useFreshFetcher on useFetcher",
-      "description": "Review 22 sections 1 and 7 (F2, \"Entry ./client\"), for REQ-0228 (the author's confidence 75%). AuthRefresh: a component that renders nothing, rendered in the root Layout inside AuthProvider; it calls useAuthTransitions with useRevalidator()'s revalidate as its refresh (ARC-0156). It needs a data router, so the development server runs Node with --conditions=development (D4, REQ-0229). useFreshFetcher(): wraps useFetcher() and returns the fetcher with its submit wrapped: it keeps the last submission's arguments; when fetcher.data turns to a value isUnauthenticated accepts, and only once for that submission, it calls the forced-refresh step (getToken({ force: true }), ARC-0156) and submits the kept submission once more; a second unauthenticated answer is left as it is. It does not wrap useSubmit (section 7 open question 2). Neither piece imports core's server code. Check: AuthRefresh's decisions with useRevalidator faked; useFreshFetcher's single retry, its keeping the submission, and no third submit (TST-0242).",
+      "title": "React Router's client entry: AuthRefresh on useRevalidator, useFreshFetcher on useFetcher, and documentNonce for Links",
+      "description": "Review 22 sections 1 and 7 (F2, \"Entry ./client\"), for REQ-0228 (the author's confidence 75%). AuthRefresh: a component that renders nothing, rendered in the root Layout inside AuthProvider; it calls useAuthTransitions with useRevalidator()'s revalidate as its refresh (ARC-0156). It needs a data router, so the development server runs Node with --conditions=development (D4, REQ-0229). useFreshFetcher(): wraps useFetcher() and returns the fetcher with its submit wrapped: it keeps the last submission's arguments; when fetcher.data turns to a value isUnauthenticated accepts, and only once for that submission, it calls the forced-refresh step (getToken({ force: true }), ARC-0156) and submits the kept submission once more; a second unauthenticated answer is left as it is. It does not wrap useSubmit (section 7 open question 2). documentNonce(): in the browser it reads the nonce from the .nonce property of a script React Router rendered (the property React compares, since the browser empties the attribute under a header policy) and keeps it for later navigations; on the server it returns undefined so <Links> keeps <ServerRouter nonce>. The root route renders <Links nonce={documentNonce()} />. It exists because React Router 8.5.1's HydratedRouter builds a context with no nonce (React Router issue 15603), so <Links> rendered nonce={undefined} in the browser where the server sent one and React logged a hydration mismatch. It writes the nonce nowhere new. Neither piece imports core's server code. Check: AuthRefresh's decisions with useRevalidator faked; useFreshFetcher's single retry, its keeping the submission, and no third submit; documentNonce's browser read and server undefined (TST-0242).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21374,6 +21374,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "documentNonce added to the client entry: the fix for the development server's hydration mismatch over the link nonce, built in IMP-0126 (0dd870ea, merged as 7c8bb276 (pull request 241)) and cleared by reviewer B."
         }
       ],
       "evidence": []
@@ -21485,8 +21489,8 @@
         {
           "id": "ARC-0159",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The client entry the root Layout renders."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0159 revision 2 (documentNonce added to the client entry); nothing here depends on it."
         },
         {
           "id": "ARC-0068",
