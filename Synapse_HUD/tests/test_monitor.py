@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -664,6 +665,16 @@ class LogsCard(Panel):
         self.assertEqual([readers.mask(line) for line in lines],
                          ["{'api_key': '***'}", "password='***'", '--password "***"', '{\\"token\\": \\"***\\"}',
                           "Authorization: *** ***"])
+
+    def test_a_secret_holding_a_backslash_is_masked_whole(self):
+        v = "hunter2\\hunter2"  # A stand-in value with a lone backslash, as a generated password may have.
+        self.assertEqual([readers.mask(f"password={v}"), readers.mask(f"--password {v}")],
+                         ["password=***", "--password ***"])
+
+    def test_a_long_run_of_secret_names_is_masked_without_backtracking(self):
+        started = time.perf_counter()
+        readers.mask("token-" * 700)  # About 4 KiB of names and no value: this took seconds to minutes before.
+        self.assertLess(time.perf_counter() - started, 1.0)
 
     def test_an_agents_service_log_file_is_never_read_or_offered(self):
         runtime = Path(tempfile.mkdtemp(prefix="hud-logs-"))

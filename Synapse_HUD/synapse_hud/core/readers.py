@@ -753,16 +753,19 @@ LOG_OWNERS = ("owner", "synapse")  # Whose service records' log_file is read: an
 def log_file(record):
     """A service record's log_file, only when the owner or the HUD owns the record (an agent may name any path)."""
     return record["fields"].get("log_file") if record.get("owner") in LOG_OWNERS else None
+SECRET_WORD = r"(?=[a-z0-9_-]*?(?:token|secret|passw(?:or)?d|api[_-]?key|auth))"  # The name holds a secret's word.
+SECRET_VALUE = r"(?:[^\s\"'\\,;&]|\\(?![\"'])){4,}+"  # Up to a space, a quote or an escaped quote; a lone \ is kept.
 MASKS = (  # (pattern, replacement): bearer and basic credentials, an Authorization header's other schemes, a URL's
     # password, --flag value and key=value secrets (quoted either way, or escaped), key-shaped strings, long runs.
+    # A secret's name is taken whole and once (possessive), so a long run of names cannot backtrack (review A round 3).
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}"), r"\1 ***"),
-    (re.compile(r"(?i)\b((?:proxy-)?authorization\\?[\"']?\s*[=:]\s*\\?[\"']?[a-z][a-z0-9-]*\s+)[^\s\"'\\,;&]{4,}"),
+    (re.compile(r"(?i)\b((?:proxy-)?authorization\\?[\"']?\s*[=:]\s*\\?[\"']?[a-z][a-z0-9-]*\s+)" + SECRET_VALUE),
      r"\1***"),
     (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/:@]+):[^\s/@]+@"), r"\1:***@"),
-    (re.compile(r"(?i)(?<![\w-])(--?[a-z0-9_-]*(?:token|secret|passw(?:or)?d|api[_-]?key|auth)[a-z0-9_-]*)(\s+(?!-)"
-                r"\\?[\"']?)[^\s\"'\\,;&]{4,}"), r"\1\2***"),
-    (re.compile(r"(?i)\b([a-z0-9_-]*(?:token|secret|passw(?:or)?d|api[_-]?key|auth)[a-z0-9_-]*)"
-                r"(\\?[\"']?\s*[=:]\s*\\?[\"']?)[^\s\"'\\,;&]{4,}"), r"\1\2***"),
+    (re.compile(r"(?i)(?<![\w-])(--?" + SECRET_WORD + r"[a-z0-9_-]*+)(\s+(?!-)\\?[\"']?)" + SECRET_VALUE),
+     r"\1\2***"),
+    (re.compile(r"(?i)(?<![a-z0-9_-])(" + SECRET_WORD + r"[a-z0-9_-]++)(\\?[\"']?\s*[=:]\s*\\?[\"']?)" + SECRET_VALUE),
+     r"\1\2***"),
     (re.compile(r"\b(?:sk|pk|rk|ghp|gho|ghs|ghu|github_pat|xox[abpr]|AKIA|AIza)[-_A-Za-z0-9]{12,}"), "***"),
     (re.compile(r"\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}"), "***"),
     (re.compile(r"\b[0-9A-Fa-f]{32,}\b"), "***"),
