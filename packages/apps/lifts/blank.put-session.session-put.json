@@ -1,0 +1,74 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.put-session.session-put",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910944011
+ },
+ "text": {
+  "title_key": "blank.put-session.session-put.title",
+  "intent": "The sessions with this one put in by its day.",
+  "description": "The list of sessions with the given session in place of the one on its day, or added at the end."
+ },
+ "home": {
+  "capsule": "blank.put-session",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "records_put",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   },
+   "key": "day"
+  }
+ }
+}

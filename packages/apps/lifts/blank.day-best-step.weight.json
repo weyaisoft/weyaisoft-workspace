@@ -1,0 +1,95 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-best-step.weight",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901824291
+ },
+ "text": {
+  "title_key": "blank.day-best-step.weight.title",
+  "intent": "The weight of the set.",
+  "description": "The weight of the set. Worked out by day best step."
+ },
+ "home": {
+  "capsule": "blank.day-best-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "set": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "name",
+     "weight",
+     "reps",
+     "e1rm",
+     "volume",
+     "set"
+    ]
+   },
+   "field": "weight"
+  }
+ }
+}

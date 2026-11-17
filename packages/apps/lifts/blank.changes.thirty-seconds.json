@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.thirty-seconds",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903995844
+ },
+ "text": {
+  "title_key": "blank.changes.thirty-seconds.title",
+  "intent": "Thirty seconds more rest.",
+  "description": "Thirty seconds more rest. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 3600000
+   },
+   "value": 30000
+  }
+ }
+}

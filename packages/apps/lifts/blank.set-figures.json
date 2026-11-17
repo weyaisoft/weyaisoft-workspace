@@ -1,0 +1,439 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901010384
+ },
+ "text": {
+  "title_key": "blank.set-figures.title-2",
+  "intent": "Works out one set's figures from its lift, weight and reps.",
+  "description": "Run once per logged set: gives the set with its lift's name, its estimated one-rep max by the Epley formula (weight times one plus reps over 30, to the nearest kg), its volume (weight times reps) and its label, such as 120 kg × 5."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "weight",
+     "reps"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "day": {
+      "kind": "date"
+     },
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "volume": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "set": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "day",
+     "lift",
+     "name",
+     "weight",
+     "reps",
+     "e1rm",
+     "volume",
+     "set"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.set-figures",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-figures.id",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-figures.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-figures.lift",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-figures.weight",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-figures.reps",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.lifts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.lift-found",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.lift-found",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.no-lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.lift-row",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.lift-found",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.lift-row",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.lift-row",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.reps",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.per-rep",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.thirty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.per-rep",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.factor",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.per-rep",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.factor",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.exact-1rm",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.factor",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.exact-1rm",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.exact-1rm",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.e1rm",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.volume",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.reps",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.volume",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.set-figures.set",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.e1rm",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "e1rm"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.id",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.lift",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "lift"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.reps",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "reps"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.set",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "set"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.volume",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "volume"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures.figures",
+    "port": "weight"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.set-figures.figures",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.set-figures",
+    "port": "out"
+   }
+  }
+ ]
+}

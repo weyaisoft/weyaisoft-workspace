@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.nothing",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904050334
+ },
+ "text": {
+  "title_key": "blank.changes.nothing.title",
+  "intent": "No weight.",
+  "description": "No weight. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   },
+   "value": "0"
+  }
+ }
+}

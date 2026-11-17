@@ -1,0 +1,87 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.log",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901113588
+ },
+ "text": {
+  "title_key": "blank.training.log.title",
+  "intent": "Every set with its figures.",
+  "description": "Every set with its figures. Worked out by training."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "map",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "day": {
+       "kind": "date"
+      },
+      "lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "weight": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "reps": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "1",
+       "max": "100"
+      }
+     },
+     "required": [
+      "id",
+      "day",
+      "lift",
+      "weight",
+      "reps"
+     ]
+    },
+    "max_items": 1024
+   },
+   "component": "blank.set-figures",
+   "revision": 1
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.sets"
+   }
+  }
+ ]
+}

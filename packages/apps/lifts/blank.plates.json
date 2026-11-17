@@ -1,0 +1,881 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905792323
+ },
+ "text": {
+  "title_key": "blank.plates.title",
+  "intent": "Works out the plates to load on each side of the bar.",
+  "description": "From the weight of the next set: the weight on each side of a 20 kg bar, and how many of each plate (25, 20, 15, 10, 5, 2.5 and 1.25 kg) make it up, largest first."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.plates.bar",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.loaded",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.loaded",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.plates-weight",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.bar",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.plates-weight",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.plates-weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.side",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.two",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.side",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.side",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates",
+    "port": "side"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.side",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-25",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-25",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-25",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-25",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-25",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-25",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-25",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-25",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-25",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.side",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-25",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-25",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-20",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-20",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-20",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-20",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-20",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-20",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-20",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-20",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-20",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-20",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-20",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-15",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-15",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-15",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-15",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-15",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-15",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-15",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-15",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-15",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-20",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-15",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-15",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-10",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-10",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-10",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-10",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-10",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-10",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-10",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-10",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-10",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-15",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-10",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-10",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-5",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-5",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-5",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-5",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-5",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-10",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-2-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-2-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-2-5",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-2-5",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-2-5",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-2-5",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-2-5",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-2-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used-2-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-2-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.left-2-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.left-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-1-25",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.size-1-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.fits-1-25",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.fits-1-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.count-1-25",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.count-1-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-1-25",
+    "port": "count"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.label-1-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.row-1-25",
+    "port": "plate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.row-1-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-1-25",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-2-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.with-1-25",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.with-1-25",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates.used",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.plates.used",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.plates",
+    "port": "plates"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "side",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "0",
+    "max": "500"
+   }
+  },
+  {
+   "name": "plates",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plate": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      },
+      "count": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      }
+     },
+     "required": [
+      "plate",
+      "count"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ]
+}

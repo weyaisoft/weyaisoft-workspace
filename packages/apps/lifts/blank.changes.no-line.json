@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.no-line",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904016055
+ },
+ "text": {
+  "title_key": "blank.changes.no-line.title",
+  "intent": "A blank line, for a lift with nothing logged.",
+  "description": "A blank line, for a lift with nothing logged. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     }
+    },
+    "required": [
+     "lift",
+     "weight",
+     "reps"
+    ]
+   },
+   "value": {
+    "lift": "",
+    "weight": "20",
+    "reps": "5"
+   }
+  }
+ }
+}

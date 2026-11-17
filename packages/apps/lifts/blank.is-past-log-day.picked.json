@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.is-past-log-day.picked",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794911368520
+ },
+ "text": {
+  "title_key": "blank.is-past-log-day.picked.title",
+  "intent": "Whether this past day is the day picked on the Log page.",
+  "description": "Compares the past day with the day picked under Show the sets of on the Log page."
+ },
+ "home": {
+  "capsule": "blank.is-past-log-day",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "eq"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "b",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.log-day"
+   }
+  }
+ ]
+}

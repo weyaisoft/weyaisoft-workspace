@@ -1,0 +1,76 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.rest-length",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903129667
+ },
+ "text": {
+  "title_key": "blank.train.rest-length.title",
+  "intent": "How long the rest clock counts down after each set.",
+  "description": "A time in minutes and seconds with less and more buttons that move it a minute at a time, bound to the rest length."
+ },
+ "home": {
+  "capsule": "blank.train.rest",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 5,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "text_colour": "#b9b9b3"
+    }
+   },
+   "value": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 700,
+     "background": "#262626",
+     "text_colour": "#ffffff",
+     "radius": 0
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 3600000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.rest-length"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

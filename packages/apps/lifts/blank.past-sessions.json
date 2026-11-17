@@ -1,0 +1,252 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.past-sessions",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794910671692
+ },
+ "text": {
+  "title_key": "blank.past-sessions.title",
+  "intent": "Each earlier training day summed up: sets, volume and lifts.",
+  "description": "One line per training day before the open one, as the Log page lists sessions: the day, its sets, the kilograms lifted, the lifts trained and the last lift. Log set adds the open day when the next day starts."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   },
+   "value": [
+    {
+     "day": "2026-10-06",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6525"
+    },
+    {
+     "day": "2026-10-09",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "4855"
+    },
+    {
+     "day": "2026-10-11",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6270"
+    },
+    {
+     "day": "2026-10-13",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5450"
+    },
+    {
+     "day": "2026-10-16",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6210"
+    },
+    {
+     "day": "2026-10-18",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5307.5"
+    },
+    {
+     "day": "2026-10-20",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6425"
+    },
+    {
+     "day": "2026-10-23",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5075"
+    },
+    {
+     "day": "2026-10-25",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6625"
+    },
+    {
+     "day": "2026-10-27",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5347.5"
+    },
+    {
+     "day": "2026-10-30",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6525"
+    },
+    {
+     "day": "2026-11-01",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5640"
+    },
+    {
+     "day": "2026-11-03",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6510"
+    },
+    {
+     "day": "2026-11-06",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5397.5"
+    },
+    {
+     "day": "2026-11-08",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "6875"
+    },
+    {
+     "day": "2026-11-10",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5935"
+    },
+    {
+     "day": "2026-11-13",
+     "last_lift": "row",
+     "lifts": "Back squat, Bench press, Barbell row",
+     "sets": 13,
+     "volume": "7265"
+    },
+    {
+     "day": "2026-11-15",
+     "last_lift": "row",
+     "lifts": "Deadlift, Overhead press, Barbell row",
+     "sets": 11,
+     "volume": "5752.5"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "sets": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "volume": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "lifts": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "last_lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "day",
+      "sets",
+      "volume",
+      "lifts",
+      "last_lift"
+     ]
+    },
+    "max_items": 1024
+   }
+  }
+ ]
+}

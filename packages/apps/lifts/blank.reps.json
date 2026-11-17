@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.reps",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900857183
+ },
+ "text": {
+  "title_key": "blank.reps.title",
+  "intent": "How many reps the next set records.",
+  "description": "The reps the next logged set records, typed or stepped one at a time, and set to the last reps when a lift is chosen. Kept for the person."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "1",
+    "max": "100"
+   },
+   "value": "5",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none",
+    "min": "1",
+    "max": "100"
+   }
+  }
+ ]
+}

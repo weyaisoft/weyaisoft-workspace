@@ -1,0 +1,75 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.log-full",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794912078009
+ },
+ "text": {
+  "title_key": "blank.log-full.title",
+  "intent": "Says when the log is full and a set on a new day cannot be logged.",
+  "description": "A dark banner shown once the log keeps 1,024 earlier training days, the most it can: sets can still be logged today, but not on a new day."
+ },
+ "home": {
+  "capsule": "blank.train",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "background": "#111111",
+     "text_colour": "#ffffff",
+     "font_size": 17,
+     "font_weight": 700,
+     "padding": [
+      14,
+      20,
+      14,
+      20
+     ]
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.log-full.body"
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/log_full"
+   }
+  }
+ ]
+}

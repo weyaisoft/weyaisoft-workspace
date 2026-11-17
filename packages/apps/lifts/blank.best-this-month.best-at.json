@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.best-this-month.best-at",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901760666
+ },
+ "text": {
+  "title_key": "blank.best-this-month.best-at.title",
+  "intent": "The start of the day of the lift's best.",
+  "description": "The start of the day of the lift's best. Worked out by best this month."
+ },
+ "home": {
+  "capsule": "blank.best-this-month",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_at"
+  }
+ }
+}

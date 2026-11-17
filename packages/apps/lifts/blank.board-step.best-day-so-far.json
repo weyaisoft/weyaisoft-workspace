@@ -1,0 +1,107 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board-step.best-day-so-far",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901211878
+ },
+ "text": {
+  "title_key": "blank.board-step.best-day-so-far.title",
+  "intent": "The best day of the lift so far.",
+  "description": "The best day of the lift so far. Worked out by board step."
+ },
+ "home": {
+  "capsule": "blank.board-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "lift": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "last": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "last_day": {
+      "kind": "date"
+     },
+     "last_weight": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     },
+     "last_reps": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "1",
+      "max": "100"
+     },
+     "best": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "e1rm": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "best_day": {
+      "kind": "date"
+     },
+     "best_id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "heaviest": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     }
+    },
+    "required": [
+     "lift",
+     "name",
+     "last",
+     "last_day",
+     "last_weight",
+     "last_reps",
+     "best",
+     "e1rm",
+     "best_day",
+     "best_id",
+     "heaviest"
+    ]
+   },
+   "field": "best_day"
+  }
+ }
+}

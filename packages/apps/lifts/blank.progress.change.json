@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.change",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903537914
+ },
+ "text": {
+  "title_key": "blank.progress.change.title",
+  "intent": "The chosen lift's 1rm since the first session.",
+  "description": "A small figure: the chosen lift's 1rm since the first session."
+ },
+ "home": {
+  "capsule": "blank.progress.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 24,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "change",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "change",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/progress_change"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.progress.change.body"
+  }
+ }
+}
