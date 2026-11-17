@@ -20,6 +20,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+from . import hotkeys
 from . import monitor as monitor_page
 from .settings import Registry
 from .store import NotFound
@@ -64,6 +65,7 @@ def model(store, root_id, view=None, theme=None):
     kinds = store.kinds.by_name
     view = dict(view or {})
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
+    notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
     look = registry.look()
@@ -99,6 +101,9 @@ def model(store, root_id, view=None, theme=None):
             drawn[node["parent_id"]]["children"].append(node["id"])
         order += kids
 
+    named = hotkeys.named_keys(store)  # A key whose tooltip names a hotkey names the owner's key (REQ-0032).
+    for node_id in set(named) & set(drawn):
+        drawn[node_id]["fields"] = {**drawn[node_id]["fields"], "hotkey": named[node_id]}
     full_view = {**json.loads(json.dumps(VIEW)), **(view or {})}
     menus = {nid: m for nid, m in ((nid, menu(store, tree, nid, full_view)) for nid in drawn) if m}
     out_styles = {}
@@ -136,7 +141,7 @@ def model(store, root_id, view=None, theme=None):
             "view": full_view, "problems": problems}
     views = [n for n in drawn.values() if n["kind"] == "settings_view"]
     if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.
-        page = registry.page(((view or {}).get("notice") or {}).get("text"))
+        page = registry.page(((view or {}).get("notice") or {}).get("text"), notes)
         for g in page["groups"]:
             if g["icon"] not in out["assets"]:
                 drawable = asset(store, g["icon"])
@@ -183,9 +188,9 @@ def model(store, root_id, view=None, theme=None):
     return out
 
 
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras")  # The view parts model() builds
-# from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
-BUILT_ONLY = ("monitor", "displays", "row_extras")  # Read by the build, never handed to the page as they are.
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "notes")  # The view parts
+# model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
+BUILT_ONLY = ("monitor", "displays", "row_extras", "notes")  # Read by the build, never handed to the page as they are.
 
 
 class Models:

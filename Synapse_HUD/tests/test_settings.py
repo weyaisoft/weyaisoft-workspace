@@ -68,7 +68,8 @@ class SettingsWindow(unittest.TestCase):
         and a status chip for each group."""
         page = self.reg.page()
         self.assertEqual([g["id"] for g in page["groups"]],
-                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.attention",
+                         ["settings.look", "settings.hotkeys", "settings.motion", "settings.spacing", "settings.sizes",
+                          "settings.attention",
                           "settings.services", "settings.linked_hosts", "settings.monitor", "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
@@ -88,8 +89,9 @@ class SettingsWindow(unittest.TestCase):
                          ["Bell animation", "Sound", "Quiet hours", "Close FYIs after", "Default expiry",
                           "Media kept after an item closes", "Hide the bell after", "Bring the bell back every"])
         self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]], ["Speak"])
-        # Review L2: no shipped group has a Reset foot (the overlay's is on Hotkeys only); the VM's Test group has one.
-        self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.vmtest"])
+        # Review L2: only Hotkeys has a Reset foot among the shipped groups, as the overlay's (REQ-0032); the VM's Test
+        # group has one too.
+        self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.hotkeys", "settings.vmtest"])
         self.assertIn("settings.vmtest", page["settings"])  # A group with a reset: its foot's button is drawn.
 
     def test_a_change_is_checked_and_stored_and_a_refusal_says_why(self):

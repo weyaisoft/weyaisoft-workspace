@@ -196,6 +196,9 @@ a stored value no longer valid: back to the defaults on load, listed in Settings
   keys Windows or every program needs, the overlay's mutex, the retry time, every word said, and each action: what it
   runs (a behaviour under the record, or a button pressed as the owner's click) and the keys whose tooltip names it.
 - The rules: `synapse_hud/core/hotkeys.py` (parse, problem, the note, which keys to hold) over that record.
+- A key a layout gives a part: a HUD layout holds only its docks' places (`kind.layout` `$defs.place`: placement,
+  sizing, frame), so the refusal reads each dock's own `show.hotkey` (one letter means Ctrl+Alt+<letter>, as the
+  overlay's), worded "<key> already shows <dock>".
 - Holding: `synapse_hud/host/win32.py` `Hotkeys`, a thread of its own as `Clicks` is, RegisterHotKey and
   UnregisterHotKey passed in so tests substitute them. While Synapse_Overlay's service holds its named mutex
   (`Local\SynapseOverlay.Service`, overlay `main.py:94`) the HUD holds no key and the note says why, so the overlay's

@@ -70,6 +70,8 @@ LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP = 0x1, 0x2, 0x4, 0x8
 MOUSE_MOVE_ABSOLUTE, MOUSE_VIRTUAL_DESKTOP = 0x1, 0x2  # RAWMOUSE.usFlags: a position (over the virtual desktop).
 KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
 GA_ROOT = 2
+WM_TIMER, WM_HOTKEY, WM_APP_KEYS = 0x0113, 0x0312, 0x8001  # WM_APP_KEYS: the keys to hold changed (Hotkeys).
+MOD_NOREPEAT = 0x4000  # A key held down sends one WM_HOTKEY, not one per repeat (Synapse_Overlay's host).
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -99,6 +101,11 @@ for _name, _res, _args in [
     ("GetMessageW", wt.BOOL, [ctypes.POINTER(wt.MSG), H, wt.UINT, wt.UINT]),
     ("DispatchMessageW", wt.LPARAM, [ctypes.POINTER(wt.MSG)]),
     ("PostThreadMessageW", wt.BOOL, [wt.DWORD, wt.UINT, wt.WPARAM, wt.LPARAM]),
+    ("PeekMessageW", wt.BOOL, [ctypes.POINTER(wt.MSG), H, wt.UINT, wt.UINT, wt.UINT]),
+    ("RegisterHotKey", wt.BOOL, [H, ctypes.c_int, wt.UINT, wt.UINT]),
+    ("UnregisterHotKey", wt.BOOL, [H, ctypes.c_int]),
+    ("SetTimer", ctypes.c_size_t, [H, ctypes.c_size_t, wt.UINT, ctypes.c_void_p]),
+    ("KillTimer", wt.BOOL, [H, ctypes.c_size_t]),
 ]:
     _f = getattr(user32, _name)
     _f.restype, _f.argtypes = _res, _args
@@ -428,4 +435,92 @@ class Clicks:
                 user32.RegisterRawInputDevices(ctypes.byref(gone), 1, ctypes.sizeof(RAWINPUTDEVICE))
             if hwnd:
                 user32.DestroyWindow(hwnd)
+            self.on, self.thread_id = False, 0
+
+
+def register_hotkey(ident, bits, vk):
+    """Hold a global key for the calling thread (its WM_HOTKEY comes to that thread's queue), with MOD_NOREPEAT. False
+    when Windows refuses it (another program holds it). Only the Hotkeys thread calls it; tests pass their own."""
+    return bool(user32.RegisterHotKey(None, ident, bits | MOD_NOREPEAT, vk))
+
+
+def unregister_hotkey(ident):
+    user32.UnregisterHotKey(None, ident)
+
+
+class Hotkeys:
+    """Synapse's own hotkeys held on a thread of its own (REQ-0032), as Synapse_Overlay's host holds its own on its
+    hotkey thread (host.py:2104-2138): Windows posts WM_HOTKEY to the thread that registered the key, so registering,
+    letting go and the presses all happen on this one. holder (core/hotkeys.Holder) decides which keys, through the
+    register and unregister it was given; this thread runs it on want() and pause() (WM_APP_KEYS), every retry_s
+    (a thread timer: a key another program held, or Synapse_Overlay's mutex, looked at again) and hands each press to
+    on_press(action) on a thread of its own, so a slow action never holds up the keys. Every key is let go when it
+    stops."""
+
+    def __init__(self, holder, on_press, retry_s):
+        self.holder, self.on_press, self.retry_ms = holder, on_press, max(1000, int(retry_s * 1000))
+        self.life = threading.Lock()
+        self.thread, self.thread_id, self.on = None, 0, False
+
+    def start(self):
+        with self.life:
+            if self.thread is not None and self.thread.is_alive():
+                return self.on
+            ready = threading.Event()
+            self.thread = threading.Thread(target=self._run, args=(ready,), daemon=True, name="hotkeys")
+            self.thread.start()
+            ready.wait(5)
+            return self.on
+
+    def stop(self):
+        with self.life:
+            thread, tid = self.thread, self.thread_id
+            if thread is not None and thread.is_alive() and tid:
+                user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)
+                thread.join(5)
+
+    def want(self, keys):
+        """the owner's keys as the setting has them now: held without a restart if they changed."""
+        if self.holder.set_want(keys):
+            self._wake()
+
+    def pause(self, owner, on):
+        """A Settings window waits on a key (on): every key is let go so the press reaches it; held again when it no
+        longer waits."""
+        if self.holder.pause(owner, on):
+            self._wake()
+
+    def _wake(self):
+        tid = self.thread_id
+        if tid:
+            user32.PostThreadMessageW(tid, WM_APP_KEYS, 0, 0)
+
+    def _run(self, ready):
+        msg = wt.MSG()
+        user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)  # This thread's message queue, before any key.
+        self.thread_id = kernel32.GetCurrentThreadId()
+        timer = 0
+        try:
+            self.holder.apply()
+            timer = user32.SetTimer(None, 0, self.retry_ms, None)  # WM_TIMER in this thread's queue.
+            self.on = True
+            ready.set()
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                try:
+                    if msg.message == WM_HOTKEY:
+                        action = self.holder.action(int(msg.wParam))
+                        if action is not None:
+                            threading.Thread(target=self.on_press, args=(action,), daemon=True,
+                                             name="hotkey-press").start()
+                    elif msg.message == WM_APP_KEYS:
+                        self.holder.apply()
+                    elif msg.message == WM_TIMER:
+                        self.holder.retry()
+                except Exception as e:  # noqa: BLE001 - logged; the keys already held keep working.
+                    self.holder.log(f"hotkeys: {type(e).__name__}: {e}")
+        finally:
+            ready.set()
+            if timer:
+                user32.KillTimer(None, timer)
+            self.holder.release()
             self.on, self.thread_id = False, 0

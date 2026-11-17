@@ -11,7 +11,7 @@
     "label": "Hide everything",
     "icon": "icon.show",
     "tooltip": null,
-    "hotkey": "Ctrl+Alt+H",
+    "hotkey": null,
     "behaviour": "hud.notifications.hide.press",
     "does": "Hides every dock and the other keys here, leaving only this key; pressed again, shows everything.",
     "states": {

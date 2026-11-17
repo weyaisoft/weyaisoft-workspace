@@ -1,0 +1,19 @@
+{
+  "id": "config.hotkeys.launcher",
+  "parent_id": "config.hotkeys",
+  "kind": "behaviour",
+  "label": "Launcher",
+  "description": "The launcher hotkey: the launcher (REQ-0049) is not built, so it says so, as Synapse_Overlay's says no launcher is shown (host.py toggle_launcher).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "feature.not_built",
+    "inputs": {
+      "feature": "The launcher",
+      "message": "The launcher is not built yet (REQ-0049)."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

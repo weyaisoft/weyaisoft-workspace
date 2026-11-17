@@ -17,13 +17,13 @@ SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008
     # monitor_view, monitor_tab, monitor_card and monitor_source with the stack monitor panel (REQ-0033, REQ-0034);
     # service_list feat/services; layout and layout_list with Layout (REQ-0027); camera_list and camera_view
     # feat/cameras; screen_list feat/screens; light_list feat/lights; attention_item and attention_list feat/bell-mute;
-    # linked_hosts feat/linked-hosts.
+    # linked_hosts feat/linked-hosts; hotkeys hud/hotkeys (REQ-0032).
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
     "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style", "config",
     "setting_group", "setting", "settings_view", "monitor_view", "monitor_tab", "monitor_card", "monitor_source",
     "service_list", "layout", "layout_list", "camera_list", "camera_view", "screen_list", "light_list",
-    "attention_item", "attention_list", "linked_hosts"}
+    "attention_item", "attention_list", "linked_hosts", "hotkeys"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

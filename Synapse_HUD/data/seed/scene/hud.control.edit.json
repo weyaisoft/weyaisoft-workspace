@@ -11,7 +11,7 @@
     "label": "Edit",
     "icon": "icon.move",
     "tooltip": null,
-    "hotkey": "Ctrl+Alt+E",
+    "hotkey": null,
     "behaviour": "hud.control.edit.press",
     "does": "Turns edit mode on, so every dock and window can be moved and resized; press again to stop.",
     "states": {

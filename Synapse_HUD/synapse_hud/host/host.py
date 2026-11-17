@@ -93,7 +93,14 @@ outside quiet hours. Its dock (show.with_attention) shows while closed if an ite
 it, never while Hide everything is on or its panel is open. The attention panel draws the items from the view; a click
 on an answer, Dismiss or Show names the item and the act, and runs only if the drawn panel still offers it.
 
-The host registers no global hotkeys, so it never takes keys Synapse_Overlay holds.
+Hotkeys (REQ-0032). Synapse's own keys are the hotkeys setting, held on a thread of their own (win32.Hotkeys, by the
+rules of config.hotkeys: core/hotkeys.py): a change in Settings is held at once, no restart; a key another program
+holds leaves the action on its old key, said under Settings' Hotkeys group and tried again every retry_s. While
+Synapse_Overlay's service holds its mutex the HUD holds none, so the overlay's keys are never taken (ARC-0011,
+ARC-0015). A press runs what the record names for that action, as the owner: a behaviour of its own (Hide everything with
+the Notifications dock hidden too; the launcher, not built) or a key pressed as his click (Edit, Theme, everything
+shown first). While a Settings keycap waits on a key (the page's keys message, only from a window that drew one) every
+key is let go so the press reaches the page.
 """
 from __future__ import annotations
 
@@ -105,7 +112,9 @@ import threading
 import time
 import traceback
 
+from synapse_hud import lifecycle
 from synapse_hud.core import drawing, layouts, readers
+from synapse_hud.core import hotkeys as hotkeys_mod
 from synapse_hud.core.attention import panel_order
 from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
@@ -609,6 +618,15 @@ class Host:
                 self.registry.extras[setting], self.registry.acts[setting] = linked.row_view, linked.act
             linked.listeners.append(self.dirty.set)
             linked.listeners.append(lambda: self.sampler.due("linked.hosts"))
+        # Synapse's own hotkeys (REQ-0032): the rules from the hotkeys record, the keys held on win32.Hotkeys' thread.
+        self.hotkey_rules = hotkeys_mod.Rules.load(store)
+        self.holder = self.hotkeys = self.hotkeys_refused = None
+        if self.hotkey_rules is not None:
+            mutex = self.hotkey_rules.overlay_mutex
+            self.holder = hotkeys_mod.Holder(self.hotkey_rules, win32.register_hotkey, win32.unregister_hotkey,
+                                             blocked=lambda: lifecycle.held(mutex), log=self.log,
+                                             on_change=self.dirty.set)
+            self.hotkeys = win32.Hotkeys(self.holder, self.on_hotkey, self.hotkey_rules.retry_s)
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
         if cameras is not None:
@@ -660,6 +678,10 @@ class Host:
         if not self.foreground.start():
             self.log("foreground watch off: no layout follows a program in front")
         threading.Thread(target=self.watch_programs, args=(wait,), name="programs", daemon=True).start()
+        if self.hotkeys is not None:
+            self.watch_hotkeys()
+            if not self.hotkeys.start():
+                self.log("hotkeys off: their thread did not start")
         for dock_id in self.wanted():
             self._open(dock_id)
         webview.start(self._loop, gui="edgechromium", private_mode=True, debug=False)
@@ -671,6 +693,8 @@ class Host:
         if self.foreground is not None:
             self.foreground.stop()
         self.clicks.stop()
+        if self.hotkeys is not None:
+            self.hotkeys.stop()
         self.dirty.set()
         for window in [*self.windows.values(), self.ask_window, self.tip_window, self.menu_window]:
             if window is not None:
@@ -688,10 +712,64 @@ class Host:
                     changed, only = True, None
                 if changed:
                     self.sync(only)
+                    self.watch_hotkeys()
                 self.sync_ask(changed)
                 self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
+
+    # Hotkeys (REQ-0032).
+
+    def watch_hotkeys(self):
+        """the owner's keys as the setting has them now go to the hotkey thread, which holds them at once (no restart);
+        keys not usable as they stand are held as the defaults, logged once (core/hotkeys.keys_now). A keycap's pause
+        ends when its window is no longer shown (shut, or hidden with everything; a shut window is kept, hidden)."""
+        if self.hotkeys is None:
+            return
+        keys, why = hotkeys_mod.keys_now(self.store, self.hotkey_rules)
+        if why and why != self.hotkeys_refused:
+            self.log(f"hotkeys: the owner's keys are not usable ({why}); the defaults are held")
+        self.hotkeys_refused = why
+        self.hotkeys.want(keys)
+        owner = self.holder.paused
+        if owner is not None and owner not in self.wanted():
+            self.hotkeys.pause(owner, False)
+
+    def hotkey_notes(self):
+        """{settings group id: the hotkeys' note} for the settings window (another program holds a key, or the overlay
+        holds its mutex), or {}."""
+        if self.hotkeys is None:
+            return {}
+        note = self.hotkey_rules.note(self.holder.state())
+        setting = self.store.get(self.hotkey_rules.setting)
+        return {setting["parent_id"]: note} if note and setting else {}
+
+    def on_hotkey(self, action):
+        """A hotkey pressed (on a thread of its own): what the hotkeys record says the action runs, as the owner. With
+        shows_first, everything hidden is shown first (Synapse_Overlay open_themes, host.py:1593-1604)."""
+        spec = self.hotkey_rules.by_action.get(action) if self.hotkey_rules else None
+        if spec is None:
+            return
+        try:
+            if spec.get("shows_first") and self.view.everything is not None:
+                self.view.hide_everything("show")
+            run = self.behaviours.run(OWNER, spec.get("presses") or spec["behaviour"])
+            self.log(f"hotkey {action}: {run.get('state')} {run.get('error') or ''}".rstrip())
+        except Exception as e:  # noqa: BLE001 - logged; the keys keep working.
+            self.log(f"hotkey {action}: {type(e).__name__}: {e}")
+        self.dirty.set()
+
+    def keys_message(self, window, message):
+        """A Settings keycap waits on a key (on) or no longer does (Synapse_Overlay host.py:1293-1298): only a window
+        that drew a hotkey row may let go of the keys."""
+        if self.hotkeys is None:
+            return
+        on = message.get("on") is True
+        groups = (((window.model or {}).get("settings") or {}).get("groups") or [])
+        if on and not any(r.get("kind") == "hotkey" for g in groups for r in g.get("rows") or []):
+            self.log(f"{window.node_id}: keys ignored: it draws no hotkey row")
+            return
+        self.hotkeys.pause(window.node_id, on)
 
     def watch_display(self):
         """The display changed while the HUD runs (a resolution or scaling change, a monitor plugged in or out, or a
@@ -1208,6 +1286,7 @@ class Host:
             view["monitor"] = self.sampler.snapshot()
         if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
             view["displays"] = self.displays()
+            view["notes"] = self.hotkey_notes()  # The hotkeys' note under their group.
             view["row_extras"] = dict(self.registry.extras)  # Each Linked hosts row's status and Set up.
         if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
             view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
@@ -1653,6 +1732,8 @@ class Host:
             return
         try:
             if kind == "ready":
+                if self.hotkeys is not None:  # A page loaded afresh waits on no key (Synapse_Overlay host.py:2036).
+                    self.hotkeys.pause(window.node_id, False)
                 with window.lock:
                     window.sent = window.paged = None  # A page loaded afresh holds no model.
                 window.ready.set()
@@ -1682,6 +1763,8 @@ class Host:
                 window.menu_open = True  # A right-click menu: a press on another window closes it (outside_press).
             elif kind == "field":
                 window.field(message.get("on") is True)
+            elif kind == "keys":
+                self.keys_message(window, message)
             elif kind == "focus":
                 window.page_focus()
             elif kind == "blur":

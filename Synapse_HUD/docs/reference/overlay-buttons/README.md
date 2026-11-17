@@ -45,6 +45,7 @@ Features behind more than one button:
 | Feature | File | What it does |
 |---|---|---|
 | Linked hosts | [linked-hosts.md](linked-hosts.md) | Settings rows with Set up, the SSH tunnel and agent, the monitor's Linked hosts card, a host's cameras |
+| Hotkeys | [hotkeys.md](hotkeys.md) | Hide everything, Edit mode, Launcher and Theme keys held anywhere; set, refused and reset in Settings' Hotkeys group |
 
 ## How a click travels in the overlay (shared by every file)
 

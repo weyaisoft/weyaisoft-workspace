@@ -1,0 +1,44 @@
+{
+  "id": "setting.hotkeys",
+  "parent_id": "settings.hotkeys",
+  "kind": "setting",
+  "label": "Hotkeys",
+  "description": "Synapse's own hotkeys (REQ-0032), as Synapse_Overlay's hotkeys setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "hotkeys",
+    "title": "Hotkeys",
+    "help": null,
+    "fields": {
+      "hide": {
+        "title": "Hide everything",
+        "help": "Click one and press Ctrl, Alt or Win with a key; its check icon saves it. Esc puts back the key it had.",
+        "order": 1,
+        "hotkey": true
+      },
+      "edit": {
+        "title": "Edit mode",
+        "help": "Click one and press Ctrl, Alt or Win with a key; its check icon saves it. Esc puts back the key it had.",
+        "order": 2,
+        "hotkey": true
+      },
+      "launcher": {
+        "title": "Launcher",
+        "help": "Click one and press Ctrl, Alt or Win with a key; its check icon saves it. Esc puts back the key it had.",
+        "order": 3,
+        "hotkey": true
+      },
+      "themes": {
+        "title": "Settings and themes",
+        "help": "Click one and press Ctrl, Alt or Win with a key; its check icon saves it. Esc puts back the key it had.",
+        "order": 4,
+        "hotkey": true
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
