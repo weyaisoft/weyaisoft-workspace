@@ -223,6 +223,36 @@ class SceneTests(unittest.TestCase):
             self.assertIn(100, self.win.layered)
             self.assertTrue(w.click_through)
 
+    def test_a_dock_whose_restore_runs_late_is_not_made_click_through_before_it_is_kept_out(self):
+        """PR 284 review B: when a dock's thread was too busy to take the restore in time, the switch gave up and the
+        next sync layered the dock at once (click-through asked as the picture ended); the restore then ran on a layered
+        window, which Windows refuses, and the dock stayed in screen captures for good."""
+        from synapse_hud.host.host import Window
+        host = self.host({})
+        w = Window(host, "hud.control")
+        w.hwnd, w.visible, w.dock, w.on_thread = 100, True, [1000, 20, 200, 44], lambda fn: fn()
+        self.win.rects[100], self.win.aff[100] = w.dock, OUT
+        host.windows["hud.control"] = w
+        busy = []
+
+        def set_ex(hwnd, add=0, remove=0):
+            if add & win32.WS_EX_LAYERED:
+                self.win.layered.add(hwnd)
+        with mock.patch("synapse_hud.host.host.win32.set_ex", side_effect=set_ex):
+            host.capturable(True, 2, 3)
+            w.on_thread = busy.append  # Its thread is busy: the restore waits behind what it is doing.
+            self.assertEqual(host.capturable(False, 0, 3), ["hud.control"])
+            w.set_click_through(True)  # The sync as the picture ends: edit mode was turned off.
+            self.assertNotIn(100, self.win.layered)
+            host.dirty.clear()
+            for job in busy:  # The thread comes free: the restore lands on a window that is not layered.
+                job()
+            self.assertEqual(self.win.aff[100], OUT)
+            self.assertTrue(host.dirty.is_set())  # And asks for the redraw that makes it click-through.
+            w.set_click_through(True)
+            self.assertIn(100, self.win.layered)
+            self.assertEqual(self.win.aff[100], OUT)
+
     def test_the_host_keeps_them_out_by_itself_after_lift_max_s_when_the_picture_hangs(self):
         host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
         hang, grabbing = threading.Event(), threading.Event()

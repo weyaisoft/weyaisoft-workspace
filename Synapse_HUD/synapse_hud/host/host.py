@@ -342,6 +342,7 @@ class Window:
         self.shown_n = 0  # Counts the times it was opened (the page's open motion plays once for each).
         self.leaving = None  # While its closing motion plays: when it ends (monotonic s).
         self.click_through = False
+        self.let_in = False  # scene_capture: let into captures and not yet read back as kept out (Host._capture_switch).
         self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
         self.turns, self.turn = threading.Condition(), 0  # Page messages handled in the page's order (Turn).
@@ -524,9 +525,13 @@ class Window:
         if not self.hwnd or on == self.click_through:
             return
         with self.host.capture_switch:
-            if on and self.host.capture_on:  # Let into captures for a picture: layered now, Windows would refuse to
-                self.host.capture_deferred.add(self.node_id)  # keep it out again. Done at the sync after it ends.
-                return
+            if on:  # Let into captures for a picture, or not yet read back as kept out after one (a restore that
+                # timed out): layered now, Windows would refuse to keep it out again. Noted before the look, so a
+                # restore that lands after it asks for the redraw that makes it click-through (Host._capture_switch).
+                self.host.capture_deferred.add(self.node_id)
+                if self.host.capture_on or self.let_in:
+                    return
+                self.host.capture_deferred.discard(self.node_id)
             self.click_through = on
             if on:
                 win32.set_ex(self.hwnd, add=win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT)
@@ -1458,7 +1463,11 @@ class Host:
                 try:
                     want = win32.WDA_NONE if self.capture_on else win32.WDA_EXCLUDEFROMCAPTURE
                     win32.set_affinity(w.hwnd, want)
-                    box["ok"] = win32.affinity(w.hwnd) == want
+                    now = win32.affinity(w.hwnd)
+                    box["ok"] = now == want
+                    w.let_in = now != win32.WDA_EXCLUDEFROMCAPTURE  # Read by set_click_through, not under the lock.
+                    if not w.let_in and w.node_id in self.capture_deferred:  # Kept out again, also after the
+                        self.dirty.set([w.node_id])  # switch gave up on it: its held click-through at the redraw.
                 finally:
                     done.set()
             try:
