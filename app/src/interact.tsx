@@ -168,7 +168,7 @@ export function ControlRenderer(v: RendererView) {
     <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
     <span className="control-value-box" {...v.part('value')}>
       <button type="button" className="control-step" aria-label={said(v.word, WORDS.less)} data-focus-stop="" onClick={() => nudge(-1)}>−</button>
-      <input id={id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} data-focus-stop=""
+      <input id={id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} data-focus-stop="" data-timed={timed || undefined}
         value={draft ?? current ?? ''} aria-label={named} aria-invalid={refusal ? true : undefined}
         onChange={event => { setDraft(event.target.value); setRefusal(undefined) }}
         onKeyDown={event => {
