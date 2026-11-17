@@ -7,6 +7,7 @@
 
 import { defineConfig, devices } from "@playwright/test";
 import type { NextExample } from "./tests/acceptance/app/nextjs-convex-stack.js";
+import type { RouterExample } from "./tests/acceptance/app/react-router-convex-stack.js";
 
 const BROWSERS = [
   { name: "chromium", device: devices["Desktop Chrome"] },
@@ -26,7 +27,21 @@ const NEXT_CONVEX_SPECS = [
   "**/nextjs-shots.spec.ts",
 ];
 
-export default defineConfig<object, { nextExample: NextExample }>({
+/**
+ * The React Router spec files the Convex example's projects run: the sign-in and session cases, and the screenshots (which
+ * skip themselves unless EVO_RR_SHOTS names a folder).
+ */
+const RR_CONVEX_SPECS = ["**/react-router-signin.spec.ts", "**/react-router-session.spec.ts", "**/react-router-shots.spec.ts"];
+
+/**
+ * The cases of those files that do not apply to examples/react-router-convex (TST-0247), left out of its projects by title:
+ * the basename and nginx setups, which rewrite the example's config and server (the Convex stack runs the production and
+ * development setups only), and the two cases on the users page, which the Convex example swaps for the organisation and
+ * settings pages.
+ */
+const RR_CONVEX_NOT_APPLICABLE = /under a basename|@nginx|RedirectToSignIn/;
+
+export default defineConfig<object, { nextExample: NextExample; routerExample: RouterExample }>({
   testDir: "tests/acceptance",
   outputDir: "test-results",
   globalSetup: "./tests/acceptance/setup/global-setup.ts",
@@ -71,6 +86,18 @@ export default defineConfig<object, { nextExample: NextExample }>({
       testMatch: NEXT_CONVEX_SPECS,
       dependencies: ["acceptance-setup"],
       use: { ...device, browserName: name, headless: true, nextExample: "convex" as const },
+    })),
+    // The React Router spec files that run against the Convex example too (IMP-0127): the same files, in a project of their
+    // own per browser whose stack is examples/react-router-convex and its local Convex backend
+    // (react-router-convex-stack.ts). The acceptance projects above run the same files against examples/react-router-server.
+    // Select one example with its projects, never both in one run: the two stacks share the app's port.
+    ...BROWSERS.map(({ name, device }) => ({
+      name: `acceptance-react-router-convex-${name}`,
+      testDir: "tests/acceptance",
+      testMatch: RR_CONVEX_SPECS,
+      grepInvert: RR_CONVEX_NOT_APPLICABLE,
+      dependencies: ["acceptance-setup"],
+      use: { ...device, browserName: name, headless: true, routerExample: "convex" as const },
     })),
   ],
 });

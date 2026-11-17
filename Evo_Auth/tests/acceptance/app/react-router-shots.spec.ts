@@ -1,9 +1,10 @@
-// TST-0246, the screenshots of examples/react-router-server's pages, the TanStack server example's pages built with the
-// existing components in the approved look, for the owner to look at. Not part of the automated suite: it runs only
-// when EVO_RR_SHOTS names a folder. Desktop only, at 1440 by 900, each page light and dark in each engine (TST-0246's
-// steps). The pages are shot on the example's development server (pnpm dev), so the development mailbox page and its
-// header link are in the set; a person signs in with a password, as the example's own cards ask. Every address is made
-// up, under example.test.
+// TST-0246 and TST-0248, the screenshots of the React Router examples' pages (examples/react-router-server and, in the
+// acceptance-react-router-convex-* projects, examples/react-router-convex), the TanStack examples' pages built with the
+// existing components in the approved look, for the owner to look at. The Convex example swaps the users page for the
+// organisation and settings pages. Not part of the automated suite: it runs only when EVO_RR_SHOTS names a folder.
+// Desktop only, at 1440 by 900, each page light and dark in each engine (TST-0246's and TST-0248's steps). The pages are
+// shot on the example's development server (pnpm dev), so the development mailbox page and its header link are in the
+// set; a person signs in with a password, as the example's own cards ask. Every address is made up, under example.test.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -11,6 +12,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 
 import { accountMenuOf, emailOf, hasSession, readMailbox } from "./email-fixtures.js";
 import { clickWhenHydrated, settle } from "./fixtures.js";
+import { createOrganisation, expectActive } from "./organizations-fixtures.js";
 import { choosePassword, passwordOf } from "./password-cases.js";
 import { expect, test } from "./react-router-fixtures.js";
 import { profileId } from "./second-factor-cases.js";
@@ -30,6 +32,10 @@ async function still(page: Page): Promise<void> {
   });
 }
 
+// The file names start with the example's: react-router-… for the standalone-server example, react-router-convex-… for the
+// Convex one.
+let prefix = "react-router";
+
 /** Saves the page as `id`, light and dark. */
 async function shot(page: Page, id: string): Promise<void> {
   const engine = page.context().browser()?.browserType().name() ?? "chromium";
@@ -37,7 +43,7 @@ async function shot(page: Page, id: string): Promise<void> {
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await still(page);
-    await page.screenshot({ path: join(FOLDER, `react-router-${id}-${scheme}-${engine}.png`), fullPage: true });
+    await page.screenshot({ path: join(FOLDER, `${prefix}-${id}-${scheme}-${engine}.png`), fullPage: true });
   }
   await page.emulateMedia({ colorScheme: "light" });
 }
@@ -91,8 +97,10 @@ async function open(page: Page, path: string, heading: string): Promise<void> {
   await settle(page);
 }
 
-test("React Router: screenshots of the example's pages", async ({ page, context, browserName, guards, rr }) => {
+test("React Router: screenshots of the example's pages", async ({ page, context, browserName, guards, rr, routerExample }) => {
   test.setTimeout(300_000);
+  const convex = routerExample === "convex";
+  prefix = convex ? "react-router-convex" : "react-router";
   for (const guard of guards) guard.allowed.push(/status of 40[134]\b/);
 
   // Signed out.
@@ -112,10 +120,23 @@ test("React Router: screenshots of the example's pages", async ({ page, context,
   await shot(page, "home-signed-in");
   await open(page, "/protected", "Protected");
   await shot(page, "protected");
-  await open(page, "/users", "Users");
-  await shot(page, "users");
+  if (!convex) {
+    await open(page, "/users", "Users");
+    await shot(page, "users");
+  }
   await open(page, "/profile", "Profile");
   await shot(page, "profile");
+  if (convex) {
+    // The Convex example's organisation pages, with an organisation made from the switcher and active.
+    const organisation = { name: "Acme Labs", slug: "acme-labs" };
+    await createOrganisation(page, organisation);
+    await expectActive(page, organisation.name);
+    await open(page, "/organization", "Organisation");
+    await shot(page, "organization");
+    await open(page, "/settings", "Settings");
+    await expect(page.getByLabel("Note for managers")).toBeVisible({ timeout: 30_000 });
+    await shot(page, "settings");
+  }
   await open(page, "/mailbox", "Mailbox");
   await shot(page, "mailbox");
   await clickWhenHydrated(page.getByRole("button", { name: /^Account menu for / }));
