@@ -4,7 +4,8 @@
 // content.table.sort until a heading is pressed, content.table.page_size to a page, rows its pinned field marks drawn
 // first while content.table.pinned_first is on. Pressing a row (a click, or Enter or Space on it) selects it and raises
 // table.row_selected with its place in the bound list and its key field's value as text. Sort, page and selection are the
-// view's own and last while it is drawn. Headings, rows and pager buttons are the capsule's focus stops (src/keys.ts), so
+// view's own and last while it is drawn; a table with a key field marks the record selected by its key, so when that
+// record leaves the rows no other row takes its mark (FAIL-0121). Headings, rows and pager buttons are the capsule's focus stops (src/keys.ts), so
 // pressing one keeps focus on it rather than moving it to the capsule; a disabled pager button is none, as Tab can't stop there.
 // The plain prop draws a table to read: headings as labels that don't sort, no row count, and rows that are neither focus
 // stops nor selected by a press (a capsule's Help actions). More rows than a page still page. The checks prop draws a check
@@ -27,7 +28,8 @@ export function Table({ view }: { view: RendererView }) {
   const stated = view.readSetting('content.table.sort')
   const [sort, setSort] = useState<Sort>(() => Array.isArray(stated) ? stated as Sort : [])
   const [page, setPage] = useState(0)
-  const [selected, setSelected] = useState<number | undefined>(undefined)
+  // The row pressed last: its place in the bound list, and its key field's value when the table has a key field.
+  const [selected, setSelected] = useState<{ place: number; key?: string }>()
   const given = records(view.values?.rows)
   // headings_row (issue 752, a file save's preview): the first record heads the columns, and the rest are the rows.
   const headed = view.inputs.headings_row === true
@@ -72,10 +74,13 @@ export function Table({ view }: { view: RendererView }) {
     setSort(previous => previous[0]?.column === column ? [{ column, desc: !previous[0].desc }] : [{ column, desc: false }])
     setPage(0)
   }
+  const keyOf = (record: Record<string, unknown>) => key !== undefined && record[key] !== undefined && record[key] !== null ? String(record[key]) : undefined
   const choose = (record: Record<string, unknown>, place: number) => {
-    setSelected(place)
-    view.select?.(place, key !== undefined && record[key] !== undefined && record[key] !== null ? String(record[key]) : '')
+    setSelected({ place, key: keyOf(record) })
+    view.select?.(place, keyOf(record) ?? '')
   }
+  const isSelected = (record: Record<string, unknown>, place: number) =>
+    selected !== undefined && (selected.key !== undefined ? keyOf(record) === selected.key : selected.place === place)
   const keyed = (event: KeyboardEvent, record: Record<string, unknown>, place: number) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
@@ -104,9 +109,9 @@ export function Table({ view }: { view: RendererView }) {
         })}</tr></thead>
         <tbody>{shownRows.map(({ record, at: place }) => {
           const isPinned = pinFirst && record[pinned!] === true
-          const pressable = plain || checks !== undefined ? {} : { tabIndex: 0, 'data-focus-stop': '', 'aria-selected': selected === place,
+          const pressable = plain || checks !== undefined ? {} : { tabIndex: 0, 'data-focus-stop': '', 'aria-selected': isSelected(record, place),
             onClick: () => choose(record, place), onKeyDown: (event: KeyboardEvent) => keyed(event, record, place) }
-          const named = key !== undefined && record[key] !== undefined && record[key] !== null ? String(record[key]) : undefined
+          const named = keyOf(record)
           // A check box is named by the row's first column and its key column, and described by the others.
           const keyAt = key === undefined ? -1 : columns.indexOf(key)
           const label = [0, ...keyAt > 0 ? [keyAt] : []].map(n => `${cells}-${place}-${n}`).join(' ')
