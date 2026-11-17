@@ -902,5 +902,6 @@ failures:
     kind: platform_code
     what_failed: 'Housemates (IMP-0019) needs choice inputs (who paid a bill, its category). An input becomes a choice input with two content props, kind choice and its choices, and capc checks them together: a text input takes no choices, and a choice input needs at least one. The agent tool''s set_setting set one content prop per checked change (content.props.<name>), so either order was refused ("a text input takes no choices", "a choice input lists at least one choice") and no agent could make a choice input; create''s settings take catalogue settings only.'
     concerns: {code: scripts/agent-tool/tools.ts}
-    status: open
+    status: closed
+    fix: 'PR 919: set_setting with content.props takes an object of props by name, set in one checked change, each null taking one away, so an input''s kind and choices change together'
     test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: an agent sets an input''s kind and choices together in one change, as neither alone passes'}
