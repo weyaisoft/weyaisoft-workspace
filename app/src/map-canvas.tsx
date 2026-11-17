@@ -1187,15 +1187,15 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   }
   const chosen = selected === undefined ? undefined : frames.get(selected)
   const chosenLink = selected === undefined || chosen ? undefined : level.links.find(link => link.id === selected)
-  // The two ends a link being made or the chosen link joins, each marked From or To on its box.
+  // The two ends a link being made joins, else those of the chosen link, each marked From or To on its box.
   const linkEnds = new Map<string, 'from' | 'to'>()
-  if (chosenLink) linkEnds.set(chosenLink.from, 'from').set(chosenLink.to, 'to')
-  else if (relating) linkEnds.set(relating.from, 'from').set(relating.to, 'to')
+  if (relating) linkEnds.set(relating.from, 'from').set(relating.to, 'to')
   else if (drawingLink) {
     linkEnds.set(drawingLink.from, 'from')
     const to = boxAt(drawingLink.at)
     if (to && to.id !== drawingLink.from && linkable(to)) linkEnds.set(to.id, 'to')
   } else if (linkFrom !== undefined) linkEnds.set(linkFrom, 'from')
+  else if (chosenLink) linkEnds.set(chosenLink.from, 'from').set(chosenLink.to, 'to')
   const here = level.id === undefined ? say('cas.map.all') : titleOf(image, locale, level.id)
   const typeChip = (type: string) => <span className="map-canvas-type" data-type={type}><Glyph>{glyphOf(type)}</Glyph></span>
 

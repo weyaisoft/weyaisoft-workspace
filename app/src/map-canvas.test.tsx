@@ -925,9 +925,12 @@ test('a drag from a box\'s edge to another box makes a link; a drag by its body 
   fireEvent.click(within(within(tree()).getByRole('dialog')).getByRole('button', { name: say('cas.map.canvas.relation.part_of') }))
   expect(run).toHaveBeenCalledWith(store.address, 'create', linkArgs('form', 'pay', 'part_of'), expect.anything(), 'en-GB')
   await waitFor(() => expect(store.refresh).toHaveBeenCalled())
-  // From an edge to empty canvas: no link, and the canvas says where to let go.
+  // From an edge to empty canvas: no link, and the canvas says where to let go. While it is drawn, From and To mark the
+  // boxes of the link being drawn, not those of the link still selected (found live).
   run.mockClear()
   pressAt(ideaId('slots'), 2, { x: 501, y: 120 })
+  await follow('pointermove', 2, 200, 420)
+  expect([ideaId('slots'), ideaId('pay'), ideaId('form')].map(id => box(id).getAttribute('data-link-end'))).toEqual(['from', 'to', null])
   await follow('pointermove', 2, 900, 700)
   await follow('pointerup', 2, 900, 700)
   expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.link.nowhere', { title: ideaTitle('slots') }))
