@@ -42,22 +42,26 @@
       {
         "name": "Ctrl",
         "bit": 2,
-        "event": "ctrlKey"
+        "event": "ctrlKey",
+        "vks": [17, 162, 163]
       },
       {
         "name": "Alt",
         "bit": 1,
-        "event": "altKey"
+        "event": "altKey",
+        "vks": [18, 164, 165]
       },
       {
         "name": "Shift",
         "bit": 4,
-        "event": "shiftKey"
+        "event": "shiftKey",
+        "vks": [16, 160, 161]
       },
       {
         "name": "Win",
         "bit": 8,
-        "event": "metaKey"
+        "event": "metaKey",
+        "vks": [91, 92]
       }
     ],
     "needs_one_of": [
@@ -636,7 +640,9 @@
       "taken": "hotkeys taken by another program: {keys}",
       "press": "Press keys…",
       "not_supported": "Key not supported",
-      "add_modifier": "Add Ctrl or Alt"
+      "add_modifier": "Add Ctrl or Alt",
+      "faked": "hotkey {action}: ignored: {modifiers} not held on a keyboard (pressed by a program)",
+      "unwatched": "hotkeys: the keyboard cannot be watched (Raw Input refused): no press counts"
     }
   },
   "settings": {},

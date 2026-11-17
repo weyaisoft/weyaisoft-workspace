@@ -323,13 +323,15 @@ class Holding(Base):
         windows, pressed, got, watched = FakeWindows(), [], threading.Event(), []
         holder = self.holder(windows)
         thread = win32.Hotkeys(holder, lambda action: (pressed.append(action), got.set()), retry_s=5,
-                               watch=lambda hwnd, on: watched.append(on) or True, read={1: (0x54, True, False)}.get)
+                               watch=lambda hwnd, on: watched.append(on) or True,
+                               read={1: (0x11, True, False), 2: (0x12, True, False)}.get)
         thread.want(DEFAULTS)
         self.assertTrue(thread.start())
         self.addCleanup(thread.stop)
         self.assertEqual(len(windows.held), 4)
         bits, vk = windows.held[4]
-        win32.user32.PostThreadMessageW(thread.thread_id, win32.WM_INPUT, 0, 1)  # T's key-down, from a keyboard.
+        for handle in (1, 2):  # Ctrl and Alt down on a keyboard.
+            win32.user32.PostThreadMessageW(thread.thread_id, win32.WM_INPUT, 0, handle)
         win32.user32.PostThreadMessageW(thread.thread_id, win32.WM_HOTKEY, 4, vk << 16 | bits)
         self.assertTrue(got.wait(5))
         self.assertEqual(pressed, ["themes"])
@@ -339,17 +341,28 @@ class Holding(Base):
 
 
 class RealKeys(Base):
-    """A press counts only when its key-down came from a keyboard device (PR 249 review A): Windows sends WM_HOTKEY for
-    a key SendInput makes up too, and the action runs as the owner. Raw Input stands in (watch and read, a boundary): a
-    report is (virtual key, down, injected), posted to the thread's own queue as WM_INPUT; no key is pressed or held
-    and this PC's keyboard is not watched."""
+    """A press counts only while every modifier its key needs is held on a keyboard device (PR 249 review A): Windows
+    sends WM_HOTKEY for keys SendInput makes up too, the action runs as the owner, and Windows sends no Raw Input report
+    for the key-down that makes a hotkey (docs/evidence/hotkeys/raw-input-probe.md). Raw Input stands in (watch and
+    read, a boundary): a report is (virtual key, down, injected), posted to the thread's own queue as WM_INPUT; no key
+    is pressed or held and this PC's keyboard is not watched."""
 
-    REPORTS = {1: (0x08, True, True), 2: (0x08, True, False), 3: (0x54, True, False), 4: (0x08, False, False)}
+    CTRL, ALT = (0x11, True, False), (0x12, True, False)  # Down on a keyboard.
+    REPORTS = {1: CTRL, 2: ALT, 3: (0x11, True, True), 4: (0x12, True, True), 5: (0x08, False, True),
+               6: (0x12, False, True), 7: (0x11, False, True)}  # 3-7: SendInput's, with no device.
 
     def thread(self):
         from synapse_hud.host import win32
-        self.win32, windows, self.pressed, self.logged = win32, FakeWindows(), [], []
-        self.got = threading.Semaphore(0)
+        self.win32, windows, self.pressed = win32, FakeWindows(), []
+        self.got, told = threading.Semaphore(0), threading.Semaphore(0)
+        self.told = told
+
+        class Said(list):  # The log, telling the test each line as it is written.
+            def append(self, line):
+                super().append(line)
+                told.release()
+
+        self.logged = Said()
         thread = win32.Hotkeys(self.holder(windows, logged=self.logged),
                                lambda action: (self.pressed.append(action), self.got.release()), retry_s=5,
                                watch=lambda hwnd, on: True, read=self.REPORTS.get)
@@ -359,54 +372,73 @@ class RealKeys(Base):
         self.ids = {thread.holder.action(i): (i, windows.held[i]) for i in windows.held}
         return thread
 
-    def post(self, thread, *reports, action):
-        for handle in reports:
-            self.win32.user32.PostThreadMessageW(thread.thread_id, self.win32.WM_INPUT, 0, handle)
-        ident, (bits, vk) = self.ids[action]
-        self.win32.user32.PostThreadMessageW(thread.thread_id, self.win32.WM_HOTKEY, ident, vk << 16 | bits)
+    def post(self, thread, *messages):
+        """Each message in order: a report's handle (WM_INPUT) or an action (its WM_HOTKEY)."""
+        for m in messages:
+            if isinstance(m, int):
+                self.win32.user32.PostThreadMessageW(thread.thread_id, self.win32.WM_INPUT, 0, m)
+            else:
+                ident, (bits, vk) = self.ids[m]
+                self.win32.user32.PostThreadMessageW(thread.thread_id, self.win32.WM_HOTKEY, ident, vk << 16 | bits)
 
     def said(self):
         return [line for line in self.logged if line.startswith("hotkey ")]
 
-    def test_a_press_whose_key_came_with_no_device_does_nothing_and_is_logged(self):
-        thread = self.thread()
-        self.post(thread, 1, action="hide")  # Ctrl+Alt+Backspace made up by SendInput.
-        self.post(thread, 3, action="themes")  # A real press after it, to know it was handled.
-        self.assertTrue(self.got.acquire(timeout=5))
-        self.assertEqual(self.pressed, ["themes"])
-        self.assertEqual(self.said(), ["hotkey hide: ignored: its key came with no keyboard device (made up by a program)"])
-
-    def test_a_press_whose_key_came_from_a_keyboard_runs(self):
-        thread = self.thread()
-        self.post(thread, 2, action="hide")  # Ctrl+Alt+Backspace on a keyboard.
-        self.assertTrue(self.got.acquire(timeout=5))
-        self.assertEqual(self.pressed, ["hide"])
-        self.assertEqual(self.said(), [])
-
-    def test_one_real_key_down_counts_once_and_vouches_for_no_made_up_press_after_it(self):
-        """press() on its own (no thread): the newest key-down of the hotkey's key decides, and a made-up press is
-        logged once until that action's key is pressed for real again; with the keyboard not watched none counts."""
+    def watching(self):
+        """win32.Hotkeys without its thread, watching: key() and press() called by the test."""
         from synapse_hud.host import win32
         self.logged = []
         keys = win32.Hotkeys(self.holder(FakeWindows(), logged=self.logged), None, retry_s=5)
         keys.keys_on = True
-        keys.key(0x08, True, False)
-        self.assertTrue(keys.press("hide", 0x08))
-        self.assertFalse(keys.press("hide", 0x08))  # That key-down is used up.
-        keys.key(0x08, True, False)
-        keys.key(0x08, False, False)
-        keys.key(0x08, True, True)
-        self.assertFalse(keys.press("hide", 0x08))  # Backspace typed, then made up: not logged again.
-        keys.key(0x08, True, False)
-        keys.key(0x54, True, True)  # Another key made up after the real one: not this hotkey's.
-        self.assertTrue(keys.press("hide", 0x08))
-        keys.key(0x08, True, True)
-        self.assertFalse(keys.press("hide", 0x08))  # Logged again, after the real one.
-        self.assertEqual(self.said(), ["hotkey hide: ignored: no key-down of its key came from the keyboard",
-                                       "hotkey hide: ignored: its key came with no keyboard device (made up by a program)"])
+        return keys, self.rules.parse("Ctrl+Alt+Backspace")[0]
+
+    def test_a_press_with_its_modifiers_held_on_a_keyboard_runs(self):
+        thread = self.thread()
+        self.post(thread, 1, 2, "hide")  # Ctrl and Alt down on a keyboard, then Ctrl+Alt+Backspace's WM_HOTKEY.
+        self.assertTrue(self.got.acquire(timeout=5))
+        self.assertEqual(self.pressed, ["hide"])
+        self.assertEqual(self.said(), [])
+
+    def test_a_press_with_no_modifier_held_on_a_keyboard_does_nothing_and_is_logged(self):
+        """SendInput's order (the VM probe): WM_HOTKEY first, its keys' reports behind it, none with a device."""
+        thread = self.thread()
+        self.post(thread, "hide", 3, 4, 5, 6, 7)
+        self.assertTrue(self.told.acquire(timeout=5))
+        self.post(thread, 1, 2, "themes")  # A real press after it, to know the made-up one was handled.
+        self.assertTrue(self.got.acquire(timeout=5))
+        self.assertEqual(self.pressed, ["themes"])
+        self.assertEqual(self.said(), ["hotkey hide: ignored: Ctrl and Alt not held on a keyboard (pressed by a program)"])
+
+    def test_a_modifier_let_go_no_longer_counts(self):
+        """A modifier's key-up from any source lets go of it."""
+        keys, ctrl_alt = self.watching()
+        keys.key(*self.CTRL)
+        keys.key(*self.ALT)
+        self.assertTrue(keys.press("hide", ctrl_alt))
+        keys.key(0x12, False, False)  # Alt let go on the keyboard.
+        self.assertFalse(keys.press("hide", ctrl_alt))
+        keys.key(*self.ALT)
+        keys.key(0x11, False, True)  # Ctrl let go by SendInput.
+        self.assertFalse(keys.press("hide", ctrl_alt))
+        self.assertEqual(self.said(), ["hotkey hide: ignored: Alt not held on a keyboard (pressed by a program)"])
+
+    def test_a_made_up_press_is_logged_once_until_a_real_one_and_none_counts_unwatched(self):
+        keys, ctrl_alt = self.watching()
+        keys.key(0x11, True, True)
+        keys.key(0x12, True, True)  # SendInput's Ctrl and Alt down: never held.
+        self.assertFalse(keys.press("hide", ctrl_alt))
+        self.assertFalse(keys.press("hide", ctrl_alt))  # Not logged again.
+        keys.key(*self.CTRL)
+        self.assertFalse(keys.press("hide", ctrl_alt))  # Ctrl alone is not enough; still not logged again.
+        keys.key(*self.ALT)
+        self.assertTrue(keys.press("hide", ctrl_alt))
+        keys.key(0x12, False, True)
+        self.assertFalse(keys.press("hide", ctrl_alt))  # Logged again, after the real one.
+        self.assertEqual(self.said(), ["hotkey hide: ignored: Ctrl and Alt not held on a keyboard (pressed by a program)",
+                                       "hotkey hide: ignored: Alt not held on a keyboard (pressed by a program)"])
         keys.keys_on = False
-        keys.key(0x08, True, False)
-        self.assertFalse(keys.press("hide", 0x08))
+        keys.key(*self.ALT)
+        self.assertFalse(keys.press("hide", ctrl_alt))
 
 
 class Reset(Base):

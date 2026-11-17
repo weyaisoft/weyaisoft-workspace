@@ -44,6 +44,7 @@ class Rules:
         self.modifiers = [m["name"] for m in f["modifiers"]]
         self.bits = {m["name"]: m["bit"] for m in f["modifiers"]}
         self.events = [[m["name"], m["event"]] for m in f["modifiers"]]
+        self.modifier_vks = {vk: m["name"] for m in f["modifiers"] for vk in m["vks"]}  # Raw Input's codes for each.
         self.needs = set(f["needs_one_of"])
         self.keys = {k["name"]: k["vk"] for k in f["keys"]}
         self.codes = {c: k["name"] for k in f["keys"] for c in k["codes"]}
@@ -94,6 +95,10 @@ class Rules:
         for m in mods:
             bits |= self.bits[m]
         return bits, self.keys[key]
+
+    def modifiers_of(self, bits):
+        """The modifiers a key's bits (RegisterHotKey's, as WM_HOTKEY's lParam gives them) name, in written order."""
+        return [m for m in self.modifiers if bits & self.bits[m]]
 
     def is_altgr(self, name):
         """Whether the key is pressed with exactly the AltGr modifiers (Shift aside): only those can type."""
