@@ -186,12 +186,15 @@ class Tools:
             return "allow"
         return answer
 
-    def permit(self, call, nodes, actions, inputs=None, words=None):
+    def permit(self, call, nodes, actions, inputs=None, words=None, passed=None):
         """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
         bound to, when more than the call's own inputs; words: what an ask says on the trusted surface ({what,
-        where}). Each node that asks gets its own ask, in turn (Permissions.request_all)."""
+        where}). Each node that asks gets its own ask, in turn (Permissions.request_all). passed: a set given the
+        nodes whose ask this let through, so a later check in the same call knows what the owner approved."""
         decision = self.permissions.request_all(call.caller, actions, nodes, inputs or call.inputs, grant=call.grant,
                                                 words=words)
+        if passed is not None:
+            passed.update(decision.passed)
         action, node_id = decision.action, decision.node_id
         if decision.answer == "deny":
             raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
@@ -532,8 +535,10 @@ class Tools:
         def nodes():
             return _unique([SETTINGS, *(n for k in keys for n in [known[k]["id"], *values.nodes(known[k])])])
 
-        let_through = {n for n in nodes() if self.answer(call.caller, call.permission, n) == "ask"}  # By this permit.
-        asked = self.permit(call, nodes(), [call.permission])
+        # Each node that asks gets its own ask, in turn; let_through is what the owner's Approves covered for this call,
+        # as the permit itself let it through (issue 280), never the rules read again apart from it.
+        let_through = set()
+        asked = self.permit(call, nodes(), [call.permission], passed=let_through)
         if asked:
             return asked
         timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]

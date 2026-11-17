@@ -63,6 +63,7 @@ class Decision(NamedTuple):
     ask_id: str | None = None  # the ask opened for the owner, when answer is ask
     action: str | None = None  # request_all: the action and node this answer is for (an ask: the one it names)
     node_id: str | None = None
+    passed: frozenset = frozenset()  # request_all: the nodes whose ask this allow let through (by grant or bypass)
 
 
 def inputs_sha256(inputs):
@@ -158,9 +159,11 @@ class Permissions:
                 held = None  # A mismatched call does not spend it.
             if held is not None and held["covers"] == wanted:
                 del self.grants[key]
-                return decision._replace(answer="allow", via="grant", action=action, node_id=node_id)
+                return decision._replace(answer="allow", via="grant", action=action, node_id=node_id,
+                                         passed=frozenset(asking))
             if self.modes.get(caller) == "bypass":
-                return decision._replace(answer="allow", via="bypass", action=action, node_id=node_id)
+                return decision._replace(answer="allow", via="bypass", action=action, node_id=node_id,
+                                         passed=frozenset(asking))
             carried = frozenset()
             if held is not None:
                 del self.grants[key]  # Spent into the next node's ask: that ask's Approve covers both.

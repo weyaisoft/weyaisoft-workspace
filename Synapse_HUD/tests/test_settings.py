@@ -579,11 +579,29 @@ class SettingsGet(unittest.TestCase):
                 self.get("agent:beta", **args)
             self.assertEqual((caught.exception.status, caught.exception.code), (403, "denied"))
         self.tighten("store.settings", {"who": "agent:gamma", "what": "tool:describe", "answer": "ask"})
-        asked = self.get("agent:gamma", keys=["voice_on"])
-        self.assertEqual((asked["answer"], set(asked) & {"values", "version"}), ("ask", set()))
-        ask = self.perms.pending()[asked["ask_id"]]
-        self.answers.give(ask, asked["ask_id"], self.perms.approve(asked["ask_id"], by="owner"))
-        grant = self.tools.call("agent:gamma", "answer", {"ask_id": asked["ask_id"]})["grant"]
+        grant = None
+        for want in ("store.settings", "setting.voice_on"):  # The ask carries down: each node its own (issue 280).
+            asked = self.get("agent:gamma", keys=["voice_on"], **({"grant": grant} if grant else {}))
+            self.assertEqual((asked["answer"], set(asked) & {"values", "version"}), ("ask", set()))
+            ask = self.perms.pending()[asked["ask_id"]]
+            self.assertEqual(ask["node_id"], want)
+            self.answers.give(ask, asked["ask_id"], self.perms.approve(asked["ask_id"], by="owner"))
+            grant = self.tools.call("agent:gamma", "answer", {"ask_id": asked["ask_id"]})["grant"]
+        got = self.get("agent:gamma", keys=["voice_on"], grant=grant)
+        self.assertEqual((got["answer"], list(got["values"])), ("allow", ["voice_on"]))
+
+    def test_settings_get_one_approve_covers_only_the_node_owner_was_asked_about(self):
+        """Issue 280's example: asks on store.settings and on setting.voice_on. The Approve of the ask naming
+        store.settings reads nothing; setting.voice_on gets its own ask, and the values come only after both."""
+        for node_id in ("store.settings", "setting.voice_on"):
+            self.tighten(node_id, {"who": "agent:gamma", "what": "tool:describe", "answer": "ask"})
+        grant, seen = None, []
+        for _ in range(2):
+            asked = self.get("agent:gamma", keys=["voice_on"], **({"grant": grant} if grant else {}))
+            self.assertEqual((asked["answer"], set(asked) & {"values", "version"}), ("ask", set()), seen)
+            seen.append(self.perms.pending()[asked["ask_id"]]["node_id"])  # What the trusted surface shows.
+            grant = self.perms.approve(asked["ask_id"], by="owner")
+        self.assertEqual(seen, ["store.settings", "setting.voice_on"])
         got = self.get("agent:gamma", keys=["voice_on"], grant=grant)
         self.assertEqual((got["answer"], list(got["values"])), ("allow", ["voice_on"]))
 
