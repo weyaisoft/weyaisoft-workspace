@@ -556,7 +556,7 @@ a request.
 - **Write effects**, one per change operation of `scripts/agent-tool`, each one checked change set made by the agent
   (a refused change writes nothing and fails the step): `create`, `rename`, `move`, `delete`, `set_setting`, `undo`,
   `set_text`, `add_theme`, `add_script`, `add_trigger`, `add_step`, `set_value`, `change_logic`, `remove_logic`,
-  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire`, `add_output` and, from core 30, `order`. Their inputs are the operation's
+  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire`, `add_output`, from core 30 `order` and from core 32 `add_input`. Their inputs are the operation's
   arguments, by the same names: a capsule as a capsule reference, a type or theme as a reference to one, an argument
   the operation may leave out as an `optional`, and a free-shaped one (a setting's value, a step, an op, a value type,
   a theme's tokens) as JSON text, since no value type takes any value. `create` raises `capsule.created` with the new
@@ -576,6 +576,11 @@ same script), and it joins that exit to that step, replacing the line already le
 `max_effects` to what a run may then take (both ways out of a branch count). The compiler judges the
 script's flow as for any change: the step must have the exit, every step must still be reached and the order must not
 loop. [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) is refused for wiring a text into its `to`.
+
+Core 32 (REQ-0009, FAIL-0112) adds `add_input`: its inputs are `program`, `name` and `value_type` (JSON text), and it
+gives the program an input port of that type (giving a name it already has changes its type). The program's rules read
+it by wire, so a list op can run the program once per item, the compiler checking its ports against the op as for any
+component (`T_COMPONENT_INTERFACE`). [agent-tools.json](examples/valid/agent-tools.json) holds its tool script too.
 
 ## Variable lifetime, instance state and timer controls
 
