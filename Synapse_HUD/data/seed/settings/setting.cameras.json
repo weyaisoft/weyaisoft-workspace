@@ -13,7 +13,6 @@
     "title": "Cameras",
     "help": "Found automatically. A camera that is unplugged stays in the list, marked Disconnected. Open and Close, for its own window, are on the control dock's Cameras menu.",
     "row_label": "name",
-    "names_ignore_case": true,
     "fields": {
       "name": {
         "title": "Name",

@@ -469,7 +469,7 @@ class PanelClickTests(CameraBase):
         row = next(g for g in self.host.model_for(settings)["settings"]["groups"]
                    if g["id"] == "settings.cameras")["rows"][0]["rows"][0]
         self.assertEqual((row["label"], row["status"]["text"]), ("Desk cam", "Connected, window open"))
-        refused = {**change, "row": 1, "label": "PS3 Eye", "fields": {"name": "desk CAM"}}
+        refused = {**change, "row": 1, "label": "PS3 Eye", "fields": {"name": "Desk cam"}}
         self.host.on_message(settings, self.setting_click(settings, refused))
         self.assertEqual(self.host.model_for(settings)["settings"]["warnings"],
                          [{"kind": "refused", "reason": "Cameras: two rows are named Desk cam"}])
@@ -565,12 +565,14 @@ class SettingsRenameTests(CameraBase):
                          ["Desk cam", "PS3 Eye"])
         self.assertEqual(self.settings_rows()["rows"][0]["label"], "Desk cam")
 
-    def test_a_name_another_camera_has_is_refused_ignoring_case(self):
-        said = "refused: Cameras: two rows are named HD Webcam C270"
-        self.assertEqual(self.rename(1, "PS3 Eye", "hd webcam c270"), said)
-        self.assertEqual(self.rename(1, "PS3 Eye", "HD Webcam C270"), said)
-        self.assertEqual(self.rename(1, "PS3 Eye", "ps3 EYE"), "saved")  # Its own name in another case is its own.
-        self.assertEqual([r["name"] for r in self.rows()], ["HD Webcam C270", "ps3 EYE"])
+    def test_a_name_another_camera_has_is_refused_only_when_it_matches_exactly(self):
+        """As the overlay's Settings (settings.py:1601-1603): an exact match is refused; a name that differs only in
+        case is another name (the overlay accepted one in the VM, docs/evidence/camera-rename step 4)."""
+        self.assertEqual(self.rename(1, "PS3 Eye", "HD Webcam C270"),
+                         "refused: Cameras: two rows are named HD Webcam C270")
+        self.assertEqual([r["name"] for r in self.rows()], ["HD Webcam C270", "PS3 Eye"])
+        self.assertEqual(self.rename(1, "PS3 Eye", "hd webcam c270"), "saved")
+        self.assertEqual([r["name"] for r in self.rows()], ["HD Webcam C270", "hd webcam c270"])
 
     def test_an_empty_too_long_or_badly_written_name_is_refused(self):
         before = self.rows()

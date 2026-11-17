@@ -121,8 +121,8 @@ the owner opens Settings at Cameras and sees one row per camera the HUD keeps, n
 "Connected" or "Disconnected" under it (and "window open", "(stopped)", "camera on" when they apply). Edit on a row
 opens a form with one field, Name. Save renames that camera: the Cameras panel's line, its window's title, the screens'
 camera tab, `cameras_list` and `settings_get` say the new name at once; its id and the camera-pick stay; the next
-finding and a HUD restart keep it. Refused, with the words at the window's top: a name another camera has (ignoring
-case: a HUD choice, below), an empty name, one over 60 characters, one starting or ending with a space or holding a
+finding and a HUD restart keep it. Refused, with the words at the window's top: a name another camera has (an exact
+match, as the overlay's; one that differs only in case is accepted), an empty name, one over 60 characters, one starting or ending with a space or holding a
 control character, any other field sent (id, device, position, type, connected), and a row that is not the one drawn
 there now. Agents read names but cannot change one. Built on the Settings window's list rows (the services' and linked
 hosts' machinery: `setting` record with target and path, `Registry.extras`, `_row_at`), words and read-only fields in
@@ -132,7 +132,7 @@ records.
 | --- | --- | --- | --- |
 | Cameras rows in Settings (name, status) | yes (`cog.py:270-280`, `cameras.py:377-388`) | no: group empty, left out | `setting.cameras` |
 | Only the name editable; others read-only | `READ_ONLY` (`settings.py:1049`), refused in `_row` (`:2561`) | read_only only enforced for records lists | enforced for list values too, words in the record |
-| Two rows with one name refused | exact match (`settings.py:1601-1603`) | exact match | ignoring case (`names_ignore_case`) |
+| Two rows with one name refused | exact match (`settings.py:1601-1603`) | exact match | exact match, unchanged |
 | Name limit | 60 (`overlay-settings.v1.schema.json:346`) | 60 (`camera_list` kind, `NAME_MOST`) | 60, unchanged |
 | Name pattern (no edge spaces, no controls) | schema `:346` | `camera_list` kind, same | unchanged |
 | Row changed since drawn refused | `_rows` (`settings.py:2590-2596`) | `_row_at` | reused |
@@ -213,12 +213,11 @@ camera-pick: an id -> unchanged by a rename
 ### What the HUD builds (synapse_hud)
 
 ```
-data/seed/settings/setting.cameras.json: target hud.cameras.list, path cameras, row_label name, names_ignore_case,
+data/seed/settings/setting.cameras.json: target hud.cameras.list, path cameras, row_label name,
   fields: name (Name, help), id, device, position, kind, available read_only; words (the refusals)
 camera_list kind and hud.cameras.list: words connected, disconnected, row_stopped (optional, additive)
-kind.setting: names_ignore_case (optional boolean, additive)
-Registry._row_op (list values): under the store's lock; read_only fields refused; names apart ignoring case where the
-  record says so; refusals from the record's words where it has them; apply() then tells on_change
+Registry._row_op (list values): under the store's lock; read_only fields refused; two rows with one name (exact)
+  refused, as before; refusals from the record's words where it has them; apply() then tells on_change
 Cameras.row_view: the row's status in the camera list's words; Cameras.setting_changed (on_change): windows of
   cameras no longer listed end, each window's dock takes its camera's name as title and label
 Cameras.refresh: read, merge and write under the store's lock (else a finding that read the list before a rename
@@ -226,9 +225,9 @@ Cameras.refresh: read, merge and write under the store's lock (else a finding th
 host.py: registry.extras[setting.cameras] = cameras.row_view; registry.on_change += cameras.setting_changed
 ```
 
-Where the HUD differs from the overlay, by choice: two names that differ only in case are refused (the overlay refuses
-only an exact match). The brief asked for it, and the finding already names cameras apart ignoring case
-(`unique_name`), so a rename can no longer make two names the finding treats as one. The HUD has no dry-run draw; its
+Two names that differ only in case are accepted, as the overlay accepts them (only an exact match is refused; review A
+of PR 300 put this back to the overlay's rule under decision scope; the finding still names a new camera apart from
+every name ignoring case, `unique_name`). Where the HUD differs from the overlay: the HUD has no dry-run draw; its
 store checks the list against the `camera_list` kind's schema. Its refusals, as measured: an empty name "Cameras: 1:
 'name' is a required property" (the overlay says the pattern does not match); too long "Cameras: 1.name: '...' is too
 long"; a bad character or an edge space "Cameras: 1.name: '...' does not match '<pattern>'"; a name in use "Cameras:

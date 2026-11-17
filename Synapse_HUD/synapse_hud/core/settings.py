@@ -17,10 +17,9 @@ not set. A list's row may have secret fields (its record's field words say secre
 list's rows a status line and controls of their own (extras and acts by setting id, Synapse_Overlay cog.extras and
 cog.acts: the linked hosts' Set up, core/linked.py), and its own check on a row added, changed or removed (row_checks,
 Synapse_Overlay registry.row_checks: the services runner's). A list value's row field its words say read_only is left
-out of the window and refused when sent, as a records list's is; a list whose record says names_ignore_case refuses two
-rows whose names differ only in case (the cameras', whose finder names them apart so, cameras.py unique_name); its
-refusals use the record's words where it has them. Code that keeps a list itself (the cameras') writes it under the
-store's lock, as a row change does, so neither undoes the other.
+out of the window and refused when sent, as a records list's is; two rows with one name (an exact match, as the
+overlay's) are refused; its refusals use the record's words where it has them. Code that keeps a list itself (the
+cameras') writes it under the store's lock, as a row change does, so neither undoes the other.
 
 A list may be drawn from records instead of a value (the setting record names records: the node they sit under and
 their kind, docs/reference/overlay-buttons/settings-services.md): each record is a row, its kind's schema the row's;
@@ -709,10 +708,8 @@ class Registry:
                 rows[message["row"]] = row
             else:
                 rows.append(row)
-            fold = (lambda x: x.casefold() if isinstance(x, str) else x) if f.get("names_ignore_case") else \
-                (lambda x: x)
-            labels = [fold(r.get(f["row_label"])) for r in rows]
-            dup = next((r.get(f["row_label"]) for r, x in zip(rows, labels) if labels.count(x) > 1), None)
+            labels = [r.get(f["row_label"]) for r in rows]  # An exact match, as the overlay's (settings.py:1601-1603).
+            dup = next((x for x in labels if labels.count(x) > 1), None)
             if dup is not None:
                 refuse("two_rows", f"{title}: two rows are named {str(dup)[:LABEL_MAX]}", name=shown_label(dup))
         self._write(node, rows)

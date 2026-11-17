@@ -40,9 +40,11 @@ typing; both programs were run in the same VM, one at a time.
 
 ## What differs, and why
 
-- Case-only clashes are refused by the HUD and accepted by the overlay (steps 3 and 4). The brief asked for it, and the
-  finding already names cameras apart ignoring case (`unique_name`), so a rename can no longer make two names the
-  finding treats as one. Recorded in cameras.md section 5.
+- In this run (0e1d0263) the HUD refused a case-only clash and the overlay accepted it (steps 3 and 4). Review A of PR
+  300 put the HUD back to the overlay's rule afterwards (only an exact match is refused; a case-only difference is
+  accepted), so the HUD column of steps 3 and 4 is that earlier build's, not this branch's; the unit test
+  `SettingsRenameTests.test_a_name_another_camera_has_is_refused_only_when_it_matches_exactly` proves the rule now.
+  Not rerun in a VM. Recorded in cameras.md section 5.
 - A row's Edit and Remove sit beside its name in the HUD and at the row's right in the overlay; the overlay's refusal
   is red text, the HUD's a notice box. Both are how each program draws every list in Settings, not this change.
 

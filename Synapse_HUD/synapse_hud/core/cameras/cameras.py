@@ -9,9 +9,9 @@ host's cameras as the linked hosts' worker last read them (core/linked.py: "PS3 
 host's SSH tunnel. A camera already listed keeps its name and its place and is marked here now; one not found is kept,
 marked gone; a new one is added named after its device and position (the camera list's names: "{device} back"), told
 apart from a name in use by a number. The owner changes a camera's name, and only its name, in Settings, Cameras
-(setting.cameras: the other fields read_only, names apart ignoring case); finding keeps it, and each camera window takes
-it as its title (setting_changed). The finding reads, merges and writes the list under the store's lock, as Settings'
-change does, so neither undoes the other. At the cameras setting's maxItems rows gone ones are dropped first, oldest first; more cameras
+(setting.cameras: the other fields read_only, two rows with one name refused, as the overlay's); finding keeps it,
+and each camera window takes it as its title (setting_changed). The finding reads, merges and writes the list under the
+store's lock, as Settings' change does, so neither undoes the other. At the cameras setting's maxItems rows gone ones are dropped first, oldest first; more cameras
 than that are not listed. The setting is written only when it changes.
 
 The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
