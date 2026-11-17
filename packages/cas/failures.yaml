@@ -985,6 +985,14 @@ failures:
     status: closed
     fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it as the values are written, 30:00 or 1:00:00 (chart.tsx timeTicks, clockTime); capc takes a duration on a value port and a value field (types.rs PLAIN, T_CONTROL), and the chart contract''s y takes duration fields'
     test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}
+  - id: FAIL-0124
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A chart drew each x label whole under its point (app/src/chart.tsx), so category labels wider than their slot ran into one another (found building Streaks, IMP-0021): the Progress page''s chart of each habit''s current and best streak, x by habit name, printed "Meditate for 10 minutes" over "Drink 2 litres of water" and its neighbours, unreadable.'
+    concerns: {code: app/src/chart.tsx}
+    status: closed
+    fix: 'PR 933: a category label is fitted to the room to the next labelled point, whole when it fits, else on two lines broken at spaces, cut short with an ellipsis when it still runs over and kept whole as its tooltip; widths are measured in the axis''s drawn font, and the plot makes room below only when a label takes two lines'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0124: a chart fits each category label to its slot, on two lines or cut short, so names never run together'}
   - id: FAIL-0126
     date: '2026-11-17'
     kind: schema_gap
