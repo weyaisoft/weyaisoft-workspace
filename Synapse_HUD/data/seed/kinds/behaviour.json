@@ -16,7 +16,9 @@
           "$ref": "urn:synapse-hud:node#/$defs/name"
         },
         "inputs": {
-          "type": "object"
+          "type": "object",
+          "writeOnly": true,
+          "description": "What the capability is run with: a program's path and arguments, a command's tool and its inputs. Never shown to agents (REQ-0048: a button's tool, inputs or program); describe gives only the capability, what kind of thing it runs."
         },
         "at_start": {
           "enum": [

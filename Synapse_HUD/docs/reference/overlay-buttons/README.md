@@ -46,6 +46,7 @@ Features behind more than one button:
 |---|---|---|
 | Linked hosts | [linked-hosts.md](linked-hosts.md) | Settings rows with Set up, the SSH tunnel and agent, the monitor's Linked hosts card, a host's cameras |
 | Hotkeys | [hotkeys.md](hotkeys.md) | Hide everything, Edit mode, Launcher and Theme keys held anywhere; set, refused and reset in Settings' Hotkeys group |
+| Scene capture | [scene-capture.md](scene-capture.md) | scene_capture and scene_snapshot (agent tools), and what the scene and describe never return |
 | The voice | [voice.md](voice.md) | Kokoro, the pinned model files, the speech rules, the one speech queue, speakers, Stop, word timing, the Voice page |
 
 Agent tools with no button of their own:

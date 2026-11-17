@@ -11,7 +11,7 @@
     "target": "store.settings",
     "path": "text_size",
     "title": "Text size",
-    "help": "All HUD text. Themes don't change it.",
+    "help": "All HUD text, on top of Windows' text size. Themes don't change it.",
     "unit": "%"
   },
   "settings": {},

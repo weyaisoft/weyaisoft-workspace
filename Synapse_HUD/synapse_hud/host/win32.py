@@ -26,7 +26,8 @@ SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE, SWP_FRAMECHANGED = 0x1, 0x
 SW_HIDE, SW_SHOWNOACTIVATE = 0, 4
 HWND_TOPMOST = H(-1)
 OFFSCREEN = -32000
-WDA_EXCLUDEFROMCAPTURE = 0x11
+WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x0, 0x11
+GW_HWNDFIRST, GW_HWNDNEXT = 0, 2
 VK_LBUTTON, VK_RBUTTON, SM_SWAPBUTTON = 0x01, 0x02, 23
 DWM_BB_ENABLE, DWM_BB_BLURREGION = 0x1, 0x2
 DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMWA_CLOAK = 38, 1, 13
@@ -92,6 +93,7 @@ for _name, _res, _args in [
     ("ShowWindow", wt.BOOL, [H, ctypes.c_int]),
     ("SetWindowDisplayAffinity", wt.BOOL, [H, wt.DWORD]),
     ("GetWindowDisplayAffinity", wt.BOOL, [H, ctypes.POINTER(wt.DWORD)]),
+    ("GetWindow", H, [H, wt.UINT]),
     ("GetForegroundWindow", H, []),
     ("SetForegroundWindow", wt.BOOL, [H]),
     ("IsWindow", wt.BOOL, [H]),
@@ -156,6 +158,24 @@ def set_ex(hwnd, add=0, remove=0):
 def exclude_from_capture(hwnd):
     """WDA_EXCLUDEFROMCAPTURE. Only while the window is not layered: Windows refuses it after (error 8)."""
     return bool(user32.SetWindowDisplayAffinity(H(hwnd), WDA_EXCLUDEFROMCAPTURE))
+
+
+def set_affinity(hwnd, value):
+    """SetWindowDisplayAffinity: WDA_NONE lets the window into screen captures, WDA_EXCLUDEFROMCAPTURE keeps it out
+    (scene_capture, REQ-0048). Windows refuses it on a layered window (error 8), so the caller reads affinity() back."""
+    return bool(user32.SetWindowDisplayAffinity(H(hwnd), value))
+
+
+def stack_order(hwnds):
+    """The given windows, front first, as Windows stacks them now; any it cannot find go last (Synapse_Overlay
+    host.py _stack_order)."""
+    want, out = set(hwnds), []
+    h = user32.GetWindow(H(hwnds[0]), GW_HWNDFIRST) if hwnds else None
+    while h and len(out) < len(want):
+        if h in want:
+            out.append(h)
+        h = user32.GetWindow(H(h), GW_HWNDNEXT)
+    return out + [x for x in hwnds if x not in out]
 
 
 def affinity(hwnd):
@@ -275,6 +295,25 @@ def scale(hwnd):
     """Device pixels per page pixel for the window's monitor."""
     dpi = user32.GetDpiForWindow(H(hwnd)) if hwnd else 0
     return (dpi or 96) / 96
+
+
+TEXT_SIZE_KEY, TEXT_SIZE_VALUE = r"Software\Microsoft\Accessibility", "TextScaleFactor"
+TEXT_SIZE_RANGE = (100, 225)  # UISettings.TextScaleFactor's documented range, 1 to 2.25, as a percentage.
+
+
+def text_scale():
+    """Windows' text size (Settings > Accessibility > Text size) as a percentage: UISettings.TextScaleFactor, which
+    Windows keeps in HKCU\\Software\\Microsoft\\Accessibility TextScaleFactor (a DWORD percentage; absent until it is
+    first changed, so 100). WebView2 multiplies its pages by this unless their scale is pinned (Window.pin_scale)."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, TEXT_SIZE_KEY) as key:
+            value, kind = winreg.QueryValueEx(key, TEXT_SIZE_VALUE)
+    except OSError:
+        return TEXT_SIZE_RANGE[0]
+    if kind != winreg.REG_DWORD or not isinstance(value, int):
+        return TEXT_SIZE_RANGE[0]
+    return min(TEXT_SIZE_RANGE[1], max(TEXT_SIZE_RANGE[0], value))
 
 
 def monitors():

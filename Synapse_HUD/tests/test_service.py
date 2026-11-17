@@ -94,6 +94,7 @@ class ServiceTests(unittest.TestCase):
                                         "linked_host_set",  # Linked hosts: a row and its Set up, asked first.
                                         "services_list", "service_request",  # The Services key's agent tools.
                                         "voice_set",  # The voice's Speak and Volume (REQ-0044).
+                                        "scene_capture", "scene_snapshot",  # The scene's pictures (REQ-0048).
                                         "mode_active", "modes_list", "mode_request"})  # Capture modes (REQ-0046).
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
