@@ -15,7 +15,7 @@ import { callOperation, readWorld, StoreError, titleOf, type Options, type Store
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { mcpServer } from '../../scripts/agent-tool/mcp.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
-import { chooseStore, opens } from '../../scripts/agent-tool/world.ts'
+import { chooseStore, opens, WORLD_DIRS } from '../../scripts/agent-tool/world.ts'
 import { api } from './_generated/api'
 import schema from './schema'
 
@@ -208,8 +208,12 @@ test("the tool changes the blank world it is told to, never CAS's world because 
   // A store recorded before worlds were named holds CAS's world.
   expect(() => chooseStore('blank', [{ ...blank, record: { backend: blank.record.backend } }])).toThrow("isn't running")
   expect(() => chooseStore('blank', [blank, { ...blank, dir: 'temp/dev-store-blank' }])).toThrow('set CAS_DATA_DIR')
-  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo.')
+  expect(() => chooseStore('toString', [cas, blank])).toThrow('CAS_WORLD is "toString"; it must be one of blank, cas, demo, tempo,')
   expect(chooseStore('cas', [cas, blank]).db).toBe('capsuleer-dev')
+  // REQ-0009: an app exported into packages/apps opens as a world of its own, and CAS_WORLD names it (PR 907 review).
+  const tempo = { dir: 'temp/cas-tempo', key: KEY, record: { backend: { port: 3700, db: 'capsuleer-tempo' }, databases: { 'capsuleer-tempo': { world: 'tempo' } } } }
+  expect(chooseStore('tempo', [cas, blank, tempo])).toEqual({ server: 'http://127.0.0.1:3700', db: 'capsuleer-tempo', world: 'tempo', key: KEY, dir: 'temp/cas-tempo' })
+  expect(WORLD_DIRS.tempo).toEqual(['temp/cas-tempo', 'temp/dev-store-tempo'])
 })
 
 test("a blank world's record left behind doesn't count when CAS's store answers on its port", async () => {
@@ -269,7 +273,29 @@ test('an agent gives an app its own theme, a navigation of pages, text its conte
     .toEqual(['Note', 'The page the app opens on.', 'Opened by the Home tab in the left bar.'])
 })
 
-test('FAIL-0114: an agent sets an input\'s kind and choices together in one change, as neither alone passes', async () => {
+test('FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  for (const [v, label] of [['one', 'One star'], ['five', 'Five stars']]) await ok('set_text', { capsule: 'blank.first', name: `rate.${v}`, value: label })
+  const choices = [{ value: 'one', label_key: 'blank.first.rate.one' }, { value: 'five', label_key: 'blank.first.rate.five' }]
+  await ok('create', { type: 'input', parent: 'blank.app', id: 'blank.rate', name: 'Rating', intent: 'Rates the chosen book.',
+    description: 'A choice of stars; choosing one rates the book.', settings: { 'placement.order': 2, 'content.props.kind': 'choice', 'content.props.choices': choices } })
+  const held = (await readWorld(store)).capsules.get('blank.rate')!
+  expect([held.values, held.content]).toEqual([{ 'placement.order': 2 }, { props: { kind: 'choice', choices } }])
+  // One setting at a time can't get there: a choice input needs its choices, and a text input takes none.
+  await ok('create', { type: 'input', parent: 'blank.app', id: 'blank.rate-2', name: 'Rating 2', intent: 'Rates the chosen book.',
+    description: 'The same input made one setting at a time.' })
+  expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.kind', value: 'choice' })).content[0].text).toMatch(/lists at least one choice/)
+  expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.choices', value: choices })).content[0].text).toMatch(/text input takes no choices/)
+})
+
+test('FAIL-0122: an agent sets an input\'s kind and choices together in one change, as neither alone passes', async () => {
   const t = await loaded()
   const store = storeOf(t)
   const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)

@@ -153,8 +153,9 @@ pub(super) fn props(
         }
     }
 }
-/// The value kinds a port of shape value takes (goal 28b): one plain value.
-const PLAIN: [&str; 6] = ["bool", "int", "decimal", "text", "choice", "date"];
+/// The value kinds a port of shape value takes (goal 28b): one plain value. A duration is one too (FAIL-0123): a value
+/// field shows and edits it as a time.
+const PLAIN: [&str; 7] = ["bool", "int", "decimal", "duration", "text", "choice", "date"];
 /// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).
 const DIALOG_TARGETS: [&str; 10] = ["about", "help", "rename", "hide", "save_layout", "settings", "missing", "redraw", "rollback", "file_save"];
 /// Whether a capsule sits inside a dialog capsule: one up its homes whose placement.target names a dialog.
@@ -172,7 +173,7 @@ fn in_dialog(w: &World, c: &Value) -> bool {
 
 /// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props and
 /// ports (content_ports checks the value port's shape and that it is bound). A switch, value or chip reads its value
-/// port, so declares it: a switch's is a bool, a value field's a whole number or a decimal. A switch or value field sets
+/// port, so declares it: a switch's is a bool, a value field's a whole number, a decimal or a duration. A switch or value field sets
 /// it, so it is bound to a shared variable that outlasts a run, as the host keeps only such values. Only a chip takes
 /// choices (labels for its values). A choice input lists at least one choice, each value once, and no other input lists
 /// any. Only a number input takes whole, min and max (the engine refuses what they rule out, app/src/entries.ts), and an
@@ -196,8 +197,8 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
         let vt = s(&ports[i]["value_type"]["kind"]);
         if kind == "switch" && vt != "bool" {
             issue(errors, "T_CONTROL", id, &at, "control: a switch's value is a bool");
-        } else if kind == "value" && !["int", "decimal"].contains(&vt) {
-            issue(errors, "T_CONTROL", id, &at, "control: a value field's value is a whole number or a decimal");
+        } else if kind == "value" && !["int", "decimal", "duration"].contains(&vt) {
+            issue(errors, "T_CONTROL", id, &at, "control: a value field's value is a whole number, a decimal or a duration");
         }
         if kind == "chip" {
             labelled(id, &format!("{path}.content.props.choices"), list(&props["choices"]), "T_CONTROL", "control", errors);
@@ -286,7 +287,7 @@ fn content_ports(renderer: &str, contract: &Value, c: &Value, cap: &str, path: &
                 issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a list of records"));
             }
             if port["shape"] == "value" && !PLAIN.contains(&s(&p["value_type"]["kind"])) {
-                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a bool, whole number, decimal, text, choice or date"));
+                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a bool, whole number, decimal, duration, text, choice or date"));
             }
             for need in list(&port["needs"]).iter().map(s).filter(|need| c["content"]["props"].get(*need).is_none_or(Value::is_null)) {
                 issue(errors, "T_PORT_NEEDS", cap, &format!("{path}.content.props"), format!("{renderer}: input port {name} needs prop {need}"));
@@ -444,6 +445,10 @@ pub(super) fn normalise(vt: &Value) -> Value {
         "list" => {
             if vt["unique"] == false {
                 v.as_object_mut().unwrap().remove("unique");
+            }
+            // No min_items is none: a slice, filter or distinct gives its list back with min_items 0, the same type.
+            if vt["min_items"] == 0 {
+                v.as_object_mut().unwrap().remove("min_items");
             }
             v["item"] = normalise(&vt["item"]);
         }
@@ -2943,6 +2948,16 @@ mod tests {
             &json!({"kind":"list","unique":false}),
             &json!({"kind":"list"})
         ));
+    }
+    #[test]
+    fn a_list_with_min_items_zero_is_the_same_type_as_one_with_none() {
+        // FAIL-0116: list slice (and filter, distinct) gives its list back with min_items 0, which no wire could join to
+        // a port of the list's own type, such as records_put's items.
+        let list = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500});
+        let sliced = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":0});
+        assert!(same_type(&list, &sliced));
+        assert!(same_type(&json!({"kind":"optional","of":list}), &json!({"kind":"optional","of":sliced})));
+        assert!(!same_type(&list, &json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":1})));
     }
     #[test]
     fn inherited_signature_unifies_compare_inputs_and_suggests_ports() {
