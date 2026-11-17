@@ -1,0 +1,49 @@
+{
+  "id": "hud.override",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Override on",
+  "description": "The override's standing warning (REQ-0046): open while the override is on, kept above every other window; the owner closing it turns the override off. Agents can neither see nor change it.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Override on"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top",
+      "offset_x": 0,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "keep_above": true,
+    "show": {
+      "when": "opened",
+      "closable": false
+    },
+    "frame": {
+      "opacity": 1,
+      "click_through": false
+    }
+  },
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
+}

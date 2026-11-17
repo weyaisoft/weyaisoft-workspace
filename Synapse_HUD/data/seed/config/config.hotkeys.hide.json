@@ -3,7 +3,7 @@
   "parent_id": "config.hotkeys",
   "kind": "behaviour",
   "label": "Hide everything",
-  "description": "The hide hotkey: Hide everything, or show it all again, the Notifications dock hidden too, as Synapse_Overlay's hotkey (host.py toggle_all): the key is the way back.",
+  "description": "The hide hotkey: Hide everything, or show it all again, the Notifications dock hidden too, as Synapse_Overlay's hotkey (host.py toggle_all): the key is the way back. The override's warning stays while the override is on (REQ-0046).",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -11,7 +11,9 @@
     "capability": "hide_everything",
     "inputs": {
       "mode": "toggle",
-      "keep": []
+      "keep": [
+        "hud.override"
+      ]
     }
   },
   "settings": {},

@@ -78,6 +78,7 @@ def base(store, root_id, view=None, theme=None):
     notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
+    registry.live_rows = dict(view.pop("live", None) or {})  # Live settings' rows as the host worked them out (modes).
     speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
     registry.speakers = lambda: speakers
     # Windows' text size (win32.text_scale, a percentage): the host's and the render tool's look at it now; 100
@@ -147,6 +148,8 @@ def base(store, root_id, view=None, theme=None):
         row_icons = {a.get("icon") for g in page["groups"] for r in g["rows"] if r["kind"] == "list"
                      for row in r["rows"] for a in row.get("acts") or []}
         row_icons |= {a.get("icon") for g in page["groups"] for r in g["rows"] for a in r.get("acts") or []}
+        row_icons |= {x for g in page["groups"] for r in g["rows"] if r["kind"] == "items"  # A live list's lines.
+                      for it in r["items"] for x in [it.get("icon"), *(a.get("icon") for a in it.get("acts") or [])]}
         out["late"] += [*SETTINGS_ICONS, *sorted(i for i in row_icons if isinstance(i, str))]
         out["pages"]["settings"] = page
     lists = [n for n in drawn.values() if n["kind"] == "layout_list"]
@@ -226,10 +229,10 @@ def with_menus(store, kept, view=None):
 
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes", "text_scale",
-         "apps", "menu_notes")
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes", "live",
+         "text_scale", "apps", "menu_notes")
 # Read by the build, never handed to the page as they are.
-BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "text_scale", "apps", "menu_notes")
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "live", "text_scale", "apps", "menu_notes")
 # The view parts only the menus are built from (with_menus); base() reads none.
 MENU_READS = ("states", "edit", "apps", "menu_notes")
 

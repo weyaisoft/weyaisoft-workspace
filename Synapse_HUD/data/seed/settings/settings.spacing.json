@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Spacing",
   "description": "The settings window's Spacing group.",
-  "order": 4,
+  "order": 6,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Sizes",
   "description": "The settings window's Sizes group.",
-  "order": 5,
+  "order": 7,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

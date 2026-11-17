@@ -144,6 +144,7 @@ from synapse_hud.pages import HUD_PAGE, MENU_PAGE, TIP_PAGE
 from . import place, video as video_mod, win32
 
 ASK_DOCK = "hud.ask"
+OVERRIDE_DOCK = "hud.override"  # The override's standing warning (REQ-0046), open while the override is on.
 TIP_DOCK = "hud.tip"  # The tooltip window's name (its title): no dock record, the host's own window.
 MENU_DOCK = "hud.menu"  # The menu window's name (its title): no dock record, the host's own window.
 MENU_STATES = ("pick", "confirm", "armed")  # What the menu window may ask the dock's page to show on its menu.
@@ -645,7 +646,8 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None, voice=None):
+                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None, voice=None,
+                 modes=None, kept=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
@@ -756,6 +758,19 @@ class Host:
             self.voice_panel = SpeakingPanel(store, self.view, voice.speech, redraw=self.dirty.set)
             voice.speech.on_change.append(self.dirty.set)  # A try started or ended: its row says so.
             voice.speech.video = self.video.playing  # A route's not_video speech waits over video (the overlay's).
+        # Capture modes and kept items (REQ-0046): Settings' Modes and captures and Kept items groups, drawn and changed
+        # by their code; the override's standing warning open while the override is on.
+        self.modes, self.kept = modes, kept
+        if modes is not None:
+            from synapse_hud.core.modes import ModesPage
+            page = ModesPage(modes, behaviours)
+            self.registry.live.update({"modes": page, "captures": page, "override": page})
+            modes.listeners.append(self.dirty.set)
+            modes.listeners.append(self.sync_override)
+            self.sync_override()
+        if kept is not None:
+            self.registry.live["kept"] = kept
+            kept.listeners.append(self.dirty.set)
 
     def log(self, line):
         self.log_line(line)
@@ -1647,6 +1662,7 @@ class Host:
             view["notes"] = self.hotkey_notes()  # The hotkeys' note under their group.
             view["row_extras"] = dict(self.registry.extras)  # Each Linked hosts row's status and Set up.
             view["speakers"] = self.registry.speakers()  # The voice's speaker choices: Windows' outputs now.
+            view["live"] = self.live_rows()  # The Modes and captures and Kept items rows, worked out now.
         if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
             view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
             focus = self.view.focus_of(window.node_id)
@@ -2775,9 +2791,53 @@ class Host:
                                                             str(done.get("status") or run.get("state"))))
         self.dirty.set()
 
+    def live_rows(self):
+        """{live setting id: its rows now} (REQ-0046), as plain data, so a change to them builds the window again."""
+        out = {}
+        for s in self.store.nodes("setting"):
+            if "live" in s["fields"] and s["fields"]["live"] in self.registry.live:
+                try:
+                    out[s["id"]] = self.registry.rows(s)
+                except Exception as e:  # noqa: BLE001 - one group's code failing never stops the window drawing.
+                    self.log(f"settings: {s['id']} could not be drawn: {type(e).__name__}: {str(e)[:200]}")
+        return out
+
+    def sync_override(self):
+        """The override's standing warning (hud.override) open while the override is on, shut while it is off."""
+        if self.modes is None or self.store.get(OVERRIDE_DOCK) is None:
+            return
+        try:
+            on = self.modes.state()["override_on"]
+        except ValueError as e:
+            self.log(f"modes: {str(e)[:200]}")
+            return
+        if on and not self.view.is_open(OVERRIDE_DOCK):
+            self.view.open(OVERRIDE_DOCK, beside=OVERRIDE_DOCK)
+            self.log("override on: its standing warning shown")
+        elif not on and self.view.is_open(OVERRIDE_DOCK):
+            self.view.close(OVERRIDE_DOCK)
+            self.log("override off: its standing warning shut")
+
     def notice_run(self, run):
-        """A resumed run that failed (checked again on the owner's Approve): said on its service list."""
+        """A resumed run that failed (checked again on the owner's Approve): said on its service list, or for a mode
+        change at the settings window's top, as is a mode delete whose after-check found the mode still there (in the
+        mode list's words, still_there)."""
         node = self.store.get(run.get("element") or "") if run else None
+        if node is not None and node["kind"] == "mode_list":
+            done = run.get("result") if run.get("state") == "done" else None
+            if run.get("state") == "failed":
+                said = str(run.get("error") or "")
+            elif isinstance(done, dict) and done.get("result") == "still_there":
+                said = fill(node["fields"]["words"]["still_there"], mode=done.get("name") or done.get("mode_id"),
+                            reason=done.get("reason") or "")
+            else:
+                return
+            views = self.store.nodes("settings_view")
+            if views:
+                self.refusals += 1
+                self.notices[views[0]["parent_id"]] = {"text": said[:600], "n": self.refusals}
+                self.dirty.set()
+            return
         if node is not None and node["kind"] == "service_list" and run.get("state") == "failed":
             self.notices[node["id"]] = fill(node["fields"]["words"]["refused"], reason=run.get("error") or "")
             self.dirty.set()
@@ -2794,6 +2854,9 @@ class Host:
         elif control == "close" and self._opened_dock(window.node_id):
             self.view.close(window.node_id)  # The settings window's x: shut until its button opens it (cog.dismiss).
             self.log(f"{window.node_id}: closed by its x")
+            if window.node_id == OVERRIDE_DOCK and self.modes is not None:  # Closing the warning: the override off.
+                self.modes.override_now(False)
+                self.log("override off: the owner closed its warning")
         elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
             try:
                 set_shown(self.store, self.view, window.node_id, "close")
@@ -2801,7 +2864,7 @@ class Host:
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
 
-    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act")
+    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act", "text", "key", "seen")
 
     def setting(self, window, message):
         """the owner's change in the settings window (only after by_owner found his real click): the setting must be one

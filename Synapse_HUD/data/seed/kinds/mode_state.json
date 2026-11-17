@@ -1,0 +1,92 @@
+{
+  "id": "kind.mode_state",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "mode state",
+  "description": "Synapse's capture mode state (REQ-0046), made by Synapse in store.modes and written only by it: the active mode, the captures switched on (always within what that mode allows), the shipped modes hidden, the override and when it went on, and a version every change to any of them raises.",
+  "order": 72,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active",
+        "on",
+        "hidden",
+        "override_on",
+        "override_since",
+        "version"
+      ],
+      "properties": {
+        "active": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "on": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 7,
+          "items": {
+            "enum": [
+              "mic",
+              "pc_audio",
+              "screen",
+              "region",
+              "page_watch",
+              "camera",
+              "key_input"
+            ]
+          }
+        },
+        "hidden": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          }
+        },
+        "override_on": {
+          "type": "boolean"
+        },
+        "override_since": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ],
+          "description": "When the override went on, seconds since 1970 (the PC's clock)."
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

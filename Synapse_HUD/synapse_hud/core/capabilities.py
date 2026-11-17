@@ -480,16 +480,18 @@ FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMO
 
 
 def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None, lights=None,
-                       voice=None):
+                       voice=None, modes=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
     services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
     disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner), the
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
     (screens/screens.py, with the given screens.Screens), the PC's lights settings (lighting/lights.py, waking the
-    given lights.Lights) and saying and stopping speech (voice/service.py, with the given voice.service.Voice)."""
+    given lights.Lights), saying and stopping speech (voice/service.py, with the given voice.service.Voice) and the
+    capture mode changes the owner is asked about first (modes.py, with the given modes.Modes)."""
     from . import apps as apps_mod
     from . import layouts as layouts_mod
+    from . import modes as modes_mod
     from . import programs as programs_mod
     from . import services as services_mod
     from . import services_run
@@ -500,7 +502,8 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
                      *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
-                     *lights_mod.capabilities(lights), *voice_mod.capabilities(voice)])
+                     *lights_mod.capabilities(lights), *voice_mod.capabilities(voice),
+                     *modes_mod.capabilities(modes)])
 
 
 def _copy(value):

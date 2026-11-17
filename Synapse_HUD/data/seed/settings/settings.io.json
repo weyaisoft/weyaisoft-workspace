@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Input and output",
   "description": "The settings window's Input and output group.",
-  "order": 13,
+  "order": 15,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

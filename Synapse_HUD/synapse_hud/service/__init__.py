@@ -33,7 +33,9 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.screens.screens import Screens
     from synapse_hud.core.settings import Secrets
     from synapse_hud.core.capabilities import framework_registry
+    from synapse_hud.core.kept import Kept
     from synapse_hud.core.linked import LinkedHosts
+    from synapse_hud.core.modes import Modes
     from synapse_hud.core.lighting.lights import Lights
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
@@ -56,6 +58,8 @@ def build(runtime, port=None, emit=lambda line: None):
         services = Services(store, secret=Secrets(runtime / "secrets").get)  # Tokens sealed in Settings (DPAPI).
         runner = Runner(store, services)  # Started by the caller (start_enabled), closed before the store.
         view = View()
+        modes = Modes(store)  # Capture modes and the override (REQ-0046): the tools, Settings and mode.ask.
+        kept = Kept(store, services)  # Settings, Kept items: each keeping service's kept_list and kept_delete.
         screens = Screens(store, permissions, runtime / "tools", Secrets(runtime / "secrets"), emit=emit)
         linked = LinkedHosts(store, emit=emit)  # Each linked host's tunnel, status and cameras (synapse-host there).
         cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens, linked=linked)
@@ -66,7 +70,8 @@ def build(runtime, port=None, emit=lambda line: None):
         screens.voice = voice.speech  # The screens' Stop.
         behaviours = Behaviours(store, permissions, framework_registry(System(), services, runner=runner,
                                                                        cameras=cameras, screens=screens,
-                                                                       lights=lights, voice=voice), view=view)
+                                                                       lights=lights, voice=voice, modes=modes),
+                                view=view)
         answers = Answers(permissions)
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
@@ -78,7 +83,7 @@ def build(runtime, port=None, emit=lambda line: None):
         scene = Scene(store, runtime)  # The scene's pictures; the window host sets scene.host when it runs.
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,
-                                         linked=linked, runner=runner, voice=voice, scene=scene),
+                                         linked=linked, runner=runner, voice=voice, modes=modes, scene=scene),
                             port=port, emit=emit, providers=providers)
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
@@ -90,4 +95,5 @@ def build(runtime, port=None, emit=lambda line: None):
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
                                     "screens": screens, "lights": lights, "attention": attention,
-                                    "linked": linked, "voice": voice, "scene": scene}
+                                    "linked": linked, "voice": voice, "modes": modes, "kept": kept,
+                                    "scene": scene}

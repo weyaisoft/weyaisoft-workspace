@@ -1,0 +1,19 @@
+{
+  "id": "store.modes",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Modes",
+  "description": "The capture modes (REQ-0011, REQ-0046): Off and Note-taker shipped, the owner's own beside them; the modes' words (hud.modes) and Synapse's mode state (state.modes, made at the first start).",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "mode"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

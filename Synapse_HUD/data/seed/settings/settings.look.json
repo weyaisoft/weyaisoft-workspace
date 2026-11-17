@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Look",
   "description": "The settings window's Look group.",
-  "order": 0,
+  "order": 2,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

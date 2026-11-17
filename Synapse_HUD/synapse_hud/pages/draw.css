@@ -496,6 +496,8 @@
 .sr > .lbl + .lr { border-top: 0; }
 .lr .tx { flex: 0 1 auto; min-width: min-content; overflow-wrap: break-word; }  /* A row's name never narrower than its words. */
 .lr .val { flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
+.lr .li-ic { flex: none; color: var(--t-muted); }  /* A locked mode's lock, beside its name. */
+.lr.cur .tx { color: var(--t-ink); font-weight: var(--t-heading-weight); }  /* The active mode. */
 .sr .rs { padding: 0 0 var(--s-row-pad); font-size: var(--s-caption); color: var(--k-fg, var(--t-muted)); overflow-wrap: anywhere; }
 .lf { margin: var(--s-sp1) 0; padding: var(--s-sp2); border: var(--d-hair) solid var(--t-line); border-radius: var(--s-radius); }
 .lf > .srow + .srow { margin-top: var(--s-sp1); }

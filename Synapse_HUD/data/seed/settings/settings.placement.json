@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Placement",
   "description": "The settings window's Placement group.",
-  "order": 3,
+  "order": 5,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

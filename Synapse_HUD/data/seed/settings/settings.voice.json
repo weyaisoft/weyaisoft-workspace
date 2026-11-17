@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Voice",
   "description": "The settings window's Voice group.",
-  "order": 14,
+  "order": 16,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
