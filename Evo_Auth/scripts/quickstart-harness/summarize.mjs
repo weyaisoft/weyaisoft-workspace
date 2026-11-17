@@ -28,10 +28,21 @@ const normal = (text) => text.replace(/\s+/g, " ").trim();
 
 /** The lines of the page's shell blocks: the fenced blocks with no language. */
 export function pageCommands(markdown) {
+  // Walk the fences line by line: a block opens at ``` plus a language or nothing and closes at the next bare ```. A regex
+  // over the whole text pairs a closing fence with the next opening one as soon as a block with a language (```tsx)
+  // precedes it, and then takes prose for commands and misses the real blocks after it.
   const lines = [];
-  const re = /^```[ \t]*\n([\s\S]*?)^```/gm;
-  for (const match of markdown.replace(/\r\n?/g, "\n").matchAll(re)) {
-    for (const line of match[1].split("\n")) if (normal(line) !== "") lines.push(normal(line));
+  let open = false;
+  let shell = false;
+  for (const raw of markdown.replace(/\r\n?/g, "\n").split("\n")) {
+    const fence = /^```[ \t]*(\S*)[ \t]*$/.exec(raw);
+    if (fence) {
+      if (open) open = false;
+      else {
+        open = true;
+        shell = fence[1] === "";
+      }
+    } else if (open && shell && normal(raw) !== "") lines.push(normal(raw));
   }
   return lines;
 }

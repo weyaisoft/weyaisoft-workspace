@@ -25,7 +25,7 @@ Every command below is one shell line. `<VM>` is `@VM@`.
 - `qs read T2 30` shows the last 30 lines on a terminal. `qs keys T1 Down Enter` answers a prompt.
 - `qs browser goto http://localhost:3000/sign-up labels` lists the form's fields and buttons. Then, in one call or several,
   `qs browser goto <url> fill <label> <value> click <button name> text` fills the form and clicks. It has no screen: it
-  prints a page's text with `text`. Its cookies are kept between calls.
+  prints a page's text with `text`. It keeps one page open between calls: after a sign-up form's submit the page is still there, so read the code with `qs read` and enter it with a following `qs browser fill ... click ...` call, without `goto`.
 - To change a file, copy it out with `fleet_vm.py cp <VM>:<path> <local file>`, edit the local copy, and copy it back. The
   VM's home is `~`; the page's folder is `~/qs/app/my-app`. Make each edit the page asks for as one change, as the page gives it.
 - When a page says a code appears in a terminal, read it from that terminal (`qs read`), and enter it in the browser.

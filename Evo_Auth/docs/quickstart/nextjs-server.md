@@ -82,6 +82,7 @@ In the same file, find the `<body>`. It renders `{children}`. Wrap that in `Auth
 In a second terminal, in `my-app`:
 
 ```
+cd my-app
 pnpm exec evo-auth-server start
 ```
 
@@ -92,6 +93,7 @@ It creates `evo-auth.sqlite` and listens on `http://127.0.0.1:3001`. Leave it ru
 In a third terminal, in `my-app`:
 
 ```
+cd my-app
 node server.mjs --dev
 ```
 
@@ -99,7 +101,7 @@ Use this command, not `pnpm dev`: `server.mjs` is what sets the client address.
 
 ### 9. Sign up
 
-Open `http://localhost:3000/sign-up`. Enter an email address and a password, and submit. The page asks for a code. The server's terminal from step 7 has printed a message with the code: type it in. The page then says **You are signed in**.
+Open `http://localhost:3000/sign-up`. Enter an email address and a password of at least 15 characters (the form shows the rule), and submit. The page asks for a code and stays on the same page: leave it open. The server's terminal from step 7 has printed a message with the code: type it in on that page. The page then says **You are signed in**.
 
 ## If something goes wrong
 

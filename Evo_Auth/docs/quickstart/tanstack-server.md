@@ -22,7 +22,7 @@ cd my-app
 test -d .git || git init
 ```
 
-`--yes` accepts the create command's defaults and asks nothing. The last line starts a git repository only if the create command did not.
+`--yes` accepts the create command's defaults and asks nothing. The create command may end with a line saying `@tanstack/intent install` did not run successfully: ignore it. The last line starts a git repository only if the create command did not.
 
 ### 2. Install the packages
 
@@ -57,7 +57,7 @@ import { EvoAuthRoot, loadAuthState } from "../components/evo-auth-root";
 
 ### 5. Add the loader
 
-In the same file, add these two lines to the options object that `createRootRoute` is called with, beside `head` and `component`:
+In the same file, add these two lines to the options object that `createRootRoute` is called with, beside `head` and `shellComponent`:
 
 ```tsx
 loader: () => loadAuthState(),
@@ -77,6 +77,7 @@ In the same file, find the `<body>` in the root document. It renders `{children}
 In a second terminal, in `my-app`:
 
 ```
+cd my-app
 pnpm exec evo-auth-server start
 ```
 
@@ -87,12 +88,13 @@ It creates `evo-auth.sqlite` and listens on `http://127.0.0.1:3001`. Leave it ru
 In a third terminal, in `my-app`:
 
 ```
+cd my-app
 pnpm dev
 ```
 
 ### 9. Sign up
 
-Open `http://localhost:3000/sign-up`. Enter an email address and a password, and submit. The page asks for a code. The server's terminal from step 7 has printed a message with the code: type it in. The page then says **You are signed in**.
+Open `http://localhost:3000/sign-up`. Enter an email address and a password of at least 15 characters (the form shows the rule), and submit. The page asks for a code and stays on the same page: leave it open. The server's terminal from step 7 has printed a message with the code: type it in on that page. The page then says **You are signed in**.
 
 ## If something goes wrong
 
