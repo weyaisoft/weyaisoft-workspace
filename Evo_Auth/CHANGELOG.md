@@ -5,6 +5,8 @@ All notable changes to this project are listed here, in the form of [Keep a Chan
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-17
+
 ### Added
 
 The first release has six packages, all at 0.1.0 and all under the MIT licence.
