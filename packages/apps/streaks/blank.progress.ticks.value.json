@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.ticks.value",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905914563
+ },
+ "text": {
+  "title_key": "blank.progress.ticks.value.title-2",
+  "intent": "Every tick ever made.",
+  "description": "Every tick ever made. It shows: {ticks}"
+ },
+ "home": {
+  "capsule": "blank.progress.ticks",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 46,
+     "font_weight": 800,
+     "text_colour": "#1d1442",
+     "letter_spacing": -2
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "ticks",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 4800,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "ticks",
+   "source": {
+    "kind": "output",
+    "ref": "blank.progress-board/ticks"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.progress.ticks.value.body"
+  }
+ }
+}

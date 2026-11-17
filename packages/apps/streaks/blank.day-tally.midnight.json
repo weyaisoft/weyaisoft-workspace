@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-tally.midnight",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898839438
+ },
+ "text": {
+  "title_key": "blank.day-tally.midnight.title",
+  "intent": "The start of a day.",
+  "description": "The start of a day. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.day-tally",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "time_of_day"
+   },
+   "value": 0
+  }
+ }
+}

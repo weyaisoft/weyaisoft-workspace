@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board.start",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899200521
+ },
+ "text": {
+  "title_key": "blank.progress-board.start.title",
+  "intent": "The totals before any day.",
+  "description": "The totals before any day. Worked out with record_make from zero into done, zero into active, zero into perfect."
+ },
+ "home": {
+  "capsule": "blank.progress-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "perfect": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "done",
+     "active",
+     "perfect"
+    ]
+   }
+  }
+ }
+}

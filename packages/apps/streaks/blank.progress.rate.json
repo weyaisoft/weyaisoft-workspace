@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.rate",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899356791
+ },
+ "text": {
+  "title_key": "blank.progress.rate.title",
+  "intent": "The share of habits done over the last 30 days.",
+  "description": "A sunflower card with the share of habits done over the last 30 days, counting only days each habit was kept."
+ },
+ "home": {
+  "capsule": "blank.progress.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "appearance.show_title": true,
+  "layout.child_gap": 4,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffd43b",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      20,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ }
+}

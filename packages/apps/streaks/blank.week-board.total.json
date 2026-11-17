@@ -1,0 +1,151 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-board.total",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898523967
+ },
+ "text": {
+  "title_key": "blank.week-board.total.title",
+  "intent": "How many habits there are.",
+  "description": "How many habits there are. Worked out with list from rows into items."
+ },
+ "home": {
+  "capsule": "blank.week-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "length",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "mon": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "tue": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "wed": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "thu": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "fri": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "sat": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "sun": {
+       "kind": "choice",
+       "values": [
+        "done",
+        "missed",
+        "today",
+        "later",
+        "not_started"
+       ]
+      },
+      "done": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "possible": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri",
+      "sat",
+      "sun",
+      "done",
+      "possible"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ }
+}

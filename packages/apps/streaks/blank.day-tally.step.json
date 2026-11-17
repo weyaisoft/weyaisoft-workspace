@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-tally.step",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898899729
+ },
+ "text": {
+  "title_key": "blank.day-tally.step.title",
+  "intent": "The day’s count after this habit.",
+  "description": "The day’s count after this habit. Worked out with record_make from day into day, new-done into done, new-active into active."
+ },
+ "home": {
+  "capsule": "blank.day-tally",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "done",
+     "active"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.not-today",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896882888
+ },
+ "text": {
+  "title_key": "blank.not-today.title",
+  "intent": "Whether a day done is any day but today.",
+  "description": "Run once per day done by the Changes script’s filter when a tick is taken back: keeps every day except today."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.not-today.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-today.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-today.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-today.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-today",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.not-today.other-day",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-today.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.not-today.other-day",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.not-today.other-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.not-today",
+    "port": "out"
+   }
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board.leader",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896572668
+ },
+ "text": {
+  "title_key": "blank.board.leader.title",
+  "intent": "The habit with the longest streak going, if any.",
+  "description": "The habit with the longest streak going, if any. Worked out with list from by-streak into items, first-place into index."
+ },
+ "home": {
+  "capsule": "blank.board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "at",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.month",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899520017
+ },
+ "text": {
+  "title_key": "blank.progress.month.title",
+  "intent": "The share of habits done on each of the last 30 days.",
+  "description": "A bar per day for the last 30 days, its height the share of that day’s habits that were done."
+ },
+ "home": {
+  "capsule": "blank.progress.charts",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "layout.child_gap": 6,
+  "layout.weight": 3,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffffff",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      22,
+      24,
+      18,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 18,
+     "font_weight": 800,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ }
+}

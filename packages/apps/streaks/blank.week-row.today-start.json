@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-row.today-start",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794897599785
+ },
+ "text": {
+  "title_key": "blank.week-row.today-start.title",
+  "intent": "The start of today, counted in whole days.",
+  "description": "The start of today, counted in whole days. Worked out with time_at from today.date into date, midnight into time, utc into zone."
+ },
+ "home": {
+  "capsule": "blank.week-row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_at"
+  }
+ }
+}

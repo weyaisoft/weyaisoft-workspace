@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.title",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898569395
+ },
+ "text": {
+  "title_key": "blank.week.title.title",
+  "intent": "The page’s big heading.",
+  "description": "The page’s big heading. It shows: This week"
+ },
+ "home": {
+  "capsule": "blank.week.head",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 44,
+     "font_weight": 800,
+     "text_colour": {
+      "token": "text"
+     },
+     "letter_spacing": -2
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.week.title.body"
+  }
+ }
+}

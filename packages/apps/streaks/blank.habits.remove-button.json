@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habits.remove-button",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899788861
+ },
+ "text": {
+  "title_key": "blank.habits.remove-button.title",
+  "intent": "Removes the chosen habit.",
+  "description": "Removes the habit chosen in the list, with every day it was done; nothing happens while no habit is chosen."
+ },
+ "home": {
+  "capsule": "blank.habits.list-head",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "appearance.show_title": true,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": "#ffb3cf",
+     "text_colour": "#1d1442",
+     "radius": 12,
+     "padding": [
+      10,
+      20,
+      10,
+      20
+     ],
+     "font_size": 15,
+     "font_weight": 800,
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442"
+    },
+    "hover": {
+     "background": "#ff9cc0"
+    }
+   }
+  }
+ }
+}

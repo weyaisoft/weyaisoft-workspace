@@ -1,0 +1,288 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.best",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896340002
+ },
+ "text": {
+  "title_key": "blank.best.title",
+  "intent": "One step of finding a habit’s longest run of days in a row.",
+  "description": "Run by a reduce over a habit’s days, oldest first: a day straight after the one before makes the run one longer, a gap starts a new run of one, and the longest run so far is kept."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "prev": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "prev",
+     "run",
+     "best"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "prev": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "prev",
+     "run",
+     "best"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.best",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.best.prev",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.best.run",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.best.best",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.prev",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.next",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.forward-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.next",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.next",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.best.follows",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.next",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.follows",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.longer",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.longer",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.new-run",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.longer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.new-run",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.follows",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.new-run",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.best",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.new-best",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.new-run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.new-best",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.new-best",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.step",
+    "port": "best"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.best.step",
+    "port": "prev"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.new-run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best.step",
+    "port": "run"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.best.step",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.best",
+    "port": "out"
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.on-track.mon-fine",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898379713
+ },
+ "text": {
+  "title_key": "blank.on-track.mon-fine.title",
+  "intent": "Whether Mon was not missed.",
+  "description": "Whether Mon was not missed. Worked out with compare from mon-mark into a, missed into b."
+ },
+ "home": {
+  "capsule": "blank.on-track",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "ne"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "done",
+     "missed",
+     "today",
+     "later",
+     "not_started"
+    ]
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "done",
+     "missed",
+     "today",
+     "later",
+     "not_started"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}
