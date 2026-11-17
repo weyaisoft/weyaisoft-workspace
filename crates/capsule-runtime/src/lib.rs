@@ -459,12 +459,12 @@ fn wire_end(capsules: &BTreeMap<String, Capsule>, owner: &str, members: &[String
     Ok(key)
 }
 
-/// Moves every date and timestamp in a value by whole civil days; a timestamp keeps its time on the zone's clock
-/// (`timestamp`). None when one would leave its range.
-fn moved_by_days(v: Value, days: i64, timestamp: &dyn Fn(i64) -> Option<i64>) -> Option<Value> {
-    let each = |x: Value| moved_by_days(x, days, timestamp);
+/// Moves every date and timestamp in a value: a date's day number by `day`, a timestamp by `timestamp`, which keeps
+/// its time on the zone's clock. None when one would leave its range.
+fn moved(v: Value, day: &dyn Fn(i64) -> Option<i64>, timestamp: &dyn Fn(i64) -> Option<i64>) -> Option<Value> {
+    let each = |x: Value| moved(x, day, timestamp);
     Some(match v {
-        Value::Date(d) => Value::Date(value::Date::checked(d.0.checked_add(days)?)?),
+        Value::Date(d) => Value::Date(value::Date::checked(day(d.0)?)?),
         Value::Timestamp(t) => Value::Timestamp(timestamp(t)?),
         Value::List(items) => Value::List(items.into_iter().map(each).collect::<Option<_>>()?),
         Value::Record(m) => Value::Record(m.into_iter().map(|(k, x)| each(x).map(|x| (k, x))).collect::<Option<_>>()?),
@@ -485,6 +485,9 @@ impl Image {
     /// value was written for in a zone, every date and timestamp in it moves by the whole days from that day to the
     /// day `at` falls on in that zone, a timestamp keeping its time on the zone's clock; so data seeded on one day
     /// stands in the same place relative to whatever day it is read. Without `at`, or without as_of, it is as written.
+    /// With as_of's by month (or year), they move instead by the whole calendar months (or years) from that day's month
+    /// (or year) to the one `at` falls in, each keeping its day of the month, or the month's last day when it has fewer
+    /// (FAIL-0115): so a series of months written as of a day keeps its months, the last one always the current month.
     pub fn starting(&self, variable: &str, at: Option<i64>) -> Result<Value, String> {
         let op = &self.capsules.get(variable).filter(|c| c.op["name"] == "variable").ok_or_else(|| format!("{variable} is not a variable in the image"))?.op;
         let written = Value::parse(&op["value_type"], &op["value"])?;
@@ -493,22 +496,39 @@ impl Image {
         let rules = self.zones.get(zone);
         let offset = |t: i64| time::fixed_offset(zone).or_else(|| rules.map(|r| r.offset_at(t)));
         let now = offset(at).ok_or_else(|| format!("as_of names zone {zone}, whose rules the image doesn't pin"))?;
-        let days = at.checked_add(now).ok_or("as_of: the time read overflows")?.div_euclid(time::DAY_MS) - day.0;
-        if days == 0 { return Ok(written); }
-        // The same time on the zone's clock that many days on: one the clocks skip keeps the offset it had; one they
+        let today = at.checked_add(now).ok_or("as_of: the time read overflows")?.div_euclid(time::DAY_MS);
+        let month = |d: i64| { let (y, m, _) = time::civil_from_days(d); y * 12 + m - 1 };
+        let by = op["as_of"]["by"].as_str().unwrap_or("day");
+        let (days, months) = match by {
+            "day" => (today - day.0, 0),
+            "month" => (0, month(today) - month(day.0)),
+            "year" => (0, (time::civil_from_days(today).0 - time::civil_from_days(day.0).0) * 12),
+            other => return Err(format!("as_of moves by day, month or year, not {other}")),
+        };
+        if days == 0 && months == 0 { return Ok(written); }
+        // A day number moved: by days, or by months keeping its day of the month (the month's last when it has fewer).
+        let shift = |d: i64| -> Option<i64> {
+            if months == 0 { return d.checked_add(days); }
+            let (_, _, dd) = time::civil_from_days(d);
+            let to = month(d).checked_add(months)?;
+            let (y, m) = (to.div_euclid(12), to.rem_euclid(12) + 1);
+            Some(time::days_from_civil(y, m, dd.min(time::month_days(y, m))))
+        };
+        // The same time on the zone's clock on the moved day: one the clocks skip keeps the offset it had; one they
         // repeat takes the earlier instant.
         let timestamp = |t: i64| {
             let was = offset(t)?;
-            let local = t.checked_add(was)?.checked_add(days.checked_mul(time::DAY_MS)?)?;
+            let here = t.checked_add(was)?;
+            let local = shift(here.div_euclid(time::DAY_MS))?.checked_mul(time::DAY_MS)?.checked_add(here.rem_euclid(time::DAY_MS))?;
             Some(match (time::fixed_offset(zone), rules) {
                 (Some(o), _) => local - o,
                 (None, Some(r)) => r.instants(local).first().copied().unwrap_or(local - was),
                 (None, None) => return None,
             })
         };
-        let moved = moved_by_days(written, days, &timestamp).ok_or("as_of: a date or timestamp moved to today leaves its range")?;
-        moved.conforms(&op["value_type"])?;
-        Ok(moved)
+        let shifted = moved(written, &shift, &timestamp).ok_or("as_of: a date or timestamp moved to today leaves its range")?;
+        shifted.conforms(&op["value_type"])?;
+        Ok(shifted)
     }
 
     pub fn load(bytes: &[u8]) -> Result<Self, Refusal> {

@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.tools.change_variable.title",
     "intent": "Change an existing variable's starting value, its as_of, or both.",
-    "description": "Changes a variable's starting value, its as_of, or both, as one checked change made by the agent; values a person has set stay theirs. Input: variable, the variable to change. Optional: value, its new starting value as JSON text (absent: unchanged); as_of, its new as_of as JSON text {\"date\", \"zone\"}, or null to take it away (absent: unchanged)."
+    "description": "Changes a variable's starting value, its as_of, or both, as one checked change made by the agent; values a person has set stay theirs. Input: variable, the variable to change. Optional: value, its new starting value as JSON text (absent: unchanged); as_of, its new as_of as JSON text {\"date\", \"zone\"}, with \"by\": \"month\" or \"year\" to move its dates by whole calendar months or years instead of days (a series of months keeps its months), or null to take it away (absent: unchanged)."
   },
   "home": {
     "capsule": "agent.claude.tools",

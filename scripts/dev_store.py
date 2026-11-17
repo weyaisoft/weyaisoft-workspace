@@ -221,7 +221,7 @@ APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # its own named AGENT + name (agent_addition), so its agent gets the new tool and keeps its own changes to the others; a
 # world that took the package in with the addition already in it has it. Either way the store then holds the addition's
 # text, which no change set removes, so it never comes in twice, even once the agent has changed or deleted it.
-AGENT_ADDITIONS = {"order": "agent.claude.tools.order"}
+AGENT_ADDITIONS = {"order": "agent.claude.tools.order", "add_input": "agent.claude.tools.add_input"}
 # Who the store logs dev-store's own change sets (refresh, themes, catalogue steps, seeds) as made by: the system, not an
 # agent, since a person may undo any agent's change set from History (BRN-0147) and nobody may undo the system's, so
 # Undo can't take the platform's frame or a world's seed out (issue 862).
@@ -841,6 +841,13 @@ def world_package(rows, loaded):
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
         if own(row) and not agents(row["id"]):
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
+    # A list op (filter, reduce, count and the rest) pins the revision of the program it runs per item. That program is
+    # written at revision 1 too, so the pin is put back to 1: the revision it reached while being built is one a seeded
+    # store never holds (R_COMPONENT_REVISION, FAIL-0119). A pin to a program the export leaves out stays as it is.
+    for doc in files.values():
+        op = (doc.get("logic") or {}).get("op")
+        if isinstance(op, dict) and "revision" in op and f"{op.get('component')}.json" in files:
+            op["revision"] = 1
     # A theme CAS ships comes with every world, and a refresh brings in a newer one; a seed can't put it (R_THEME_SHIPPED).
     shipped = {json.loads(path.read_text(encoding="utf-8"))["id"] for path in (ROOT / THEMES).glob("*.json")}
     themes = {}
