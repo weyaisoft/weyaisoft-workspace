@@ -902,5 +902,6 @@ failures:
     kind: platform_code
     what_failed: 'A table marked the row selected by its place in the bound list (app/src/table.tsx), so when the selected record left the rows another record took its place and its mark (found building Shelf, IMP-0020): finishing, starting or putting back the chosen book took it off its shelf, and the book that moved into its place was drawn selected while the card beside the table said to choose a book.'
     concerns: {code: app/src/table.tsx}
-    status: open
+    status: closed
+    fix: 'PR 925: the table keeps the selected row''s key with its place, and a table with a key field marks the row whose key it is, so a record that leaves takes its mark with it and one that moves keeps it; a table without one marks by place as before'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0121: a selected row is marked by its key, so a row that takes its place when it leaves isn''t selected'}
