@@ -902,4 +902,6 @@ failures:
     kind: schema_gap
     what_failed: 'A variable''s as_of (core 21, #742) could only move its dates by whole days, so seeded data in months could not stay current (found building Shelf, IMP-0020): a series of months written as first-of-month dates (pages read each month) moved by, say, 33 days stopped being month starts, so the chart no longer labelled months and the last entry was no longer this month; and no variable could hold "this month" or "this year" as the day it is read.'
     concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
-    status: open
+    status: closed
+    fix: 'PR 920: as_of takes by, day (absent), month or year (core 32); with month or year Image::starting moves every date and timestamp by the whole calendar months or years from as_of''s month or year to the one it is read in, keeping its day of the month (the month''s last when it has fewer); change_variable takes it'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day}
