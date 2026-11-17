@@ -1,0 +1,19 @@
+{
+  "id": "setting.t3_read_token",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "T3 read token",
+  "description": "The stack monitor's way into T3's threads, sealed for this Windows user.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.monitor",
+    "path": "t3_read",
+    "title": "T3 read token",
+    "secret": true,
+    "help": "Needs orchestration:read. Without it, threads, projects and providers stay blank."
+  },
+  "settings": {},
+  "permissions": []
+}

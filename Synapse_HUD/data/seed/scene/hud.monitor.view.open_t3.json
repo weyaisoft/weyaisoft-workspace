@@ -1,0 +1,19 @@
+{
+  "id": "hud.monitor.view.open_t3",
+  "parent_id": "hud.monitor.view",
+  "kind": "behaviour",
+  "label": "Open T3",
+  "description": "Brings T3 Code to the front, or starts it (Synapse_Overlay monitor.py _open_t3): its program, where T3's installer puts it, with this PC's own folders filled in when it runs.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.start",
+    "inputs": {
+      "program": "%LOCALAPPDATA%\\Programs\\t3code\\T3 Code (Beta).exe",
+      "start": "front"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

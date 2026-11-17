@@ -48,6 +48,7 @@ from .tree import Tree
 STORE = "store.attention"
 KIND = "attention_item"
 PREFIX = "attention."
+SYNAPSE = "synapse"  # Synapse's own items: the stack monitor's alerts (core/alerts.py; Synapse_Overlay's PRINCIPAL).
 ITEM_ID = re.compile(r"^[0-9a-f]{16}$")
 STATUSES = ("open", "answered", "withdrawn", "expired")
 URGENCY_ORDER = {"urgent": 0, "needs_you": 1, "fyi": 2}
@@ -204,7 +205,7 @@ class Attention:
     def post(self, caller, args, reply=None, token=None):
         """A new item from caller: {id, status, expires_at}. reply: {provider, target, title} the caller's identity
         claims, kept with the token (its SHA-256) it was posted with."""
-        if not (caller == OWNER or caller.startswith(("agent:", "provider:"))):
+        if not (caller in (OWNER, SYNAPSE) or caller.startswith(("agent:", "provider:"))):
             raise AttentionError(f"{caller} may not post attention items")
         limits, now = self.limits(), self.clock()
         expires = self._expiry(args.get("expires_at"), now, limits)

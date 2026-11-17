@@ -1,0 +1,27 @@
+{
+  "id": "monitor.alert.service_down",
+  "parent_id": "store.monitor",
+  "kind": "monitor_alert",
+  "label": "Service down",
+  "description": "Raised for a service that does not answer (Synapse_Overlay's service-down); one whose state is unknown changes nothing.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Service down",
+    "source": "monitor.source.services",
+    "each": true,
+    "key": "name",
+    "value": "up",
+    "unknown_when": {
+      "state": "unknown"
+    },
+    "comparison": "lt",
+    "threshold": 1,
+    "unit": "",
+    "urgency": "needs_you",
+    "clears": "when the service answers again"
+  },
+  "settings": {},
+  "permissions": []
+}

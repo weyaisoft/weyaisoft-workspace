@@ -1,0 +1,43 @@
+{
+  "id": "monitor.card.connect_overview",
+  "parent_id": "monitor.tab.overview",
+  "kind": "monitor_card",
+  "label": "Connect T3",
+  "description": "Said while T3 answers but its threads cannot be read for want of a token, or T3 refused it: Connect opens Settings at the Monitor group, where the read token goes.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "T3",
+    "shape": "notes",
+    "notes": [
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "reason": "token",
+          "t3": true
+        },
+        "title": "T3 not connected",
+        "text": "Agent data needs T3's read token."
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "reason": "refused"
+        },
+        "title": "T3 refused the token",
+        "text": "Set a T3 token with orchestration:read to see your agents."
+      }
+    ],
+    "acts": [
+      {
+        "id": "connect",
+        "label": "Connect T3",
+        "icon": "icon.setup",
+        "settings": "monitor"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

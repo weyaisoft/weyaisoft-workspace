@@ -1,0 +1,16 @@
+{
+  "id": "monitor.tab.logs",
+  "parent_id": "store.monitor",
+  "kind": "monitor_tab",
+  "label": "Logs",
+  "description": "The end of Synapse's and each service's log, filtered by source, level and search text.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Logs",
+    "count": null
+  },
+  "settings": {},
+  "permissions": []
+}

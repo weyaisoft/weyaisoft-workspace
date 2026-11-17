@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "monitor card",
-  "description": "A card on a stack monitor tab (REQ-0033, Synapse_Overlay monitor.json cards): its title and either tiles (a figure each, with a meter where it has a share) or rows (one per item, with a state chip), each naming a source and saying its figures as templates over that source's fields. Shown while card_shown is on.",
+  "description": "A card on a stack monitor tab (REQ-0033, Synapse_Overlay monitor.json cards): its title and either tiles (a figure each, with a meter where it has a share) or rows (one per item, with a state chip), each naming a source and saying its figures as templates over that source's fields. Shown while card_shown is on; or notes only (said while a source's value fits), or a logs card. Its heading may carry controls, and a rows card a detail of an item.",
   "order": 45,
   "owner": "synapse",
   "lifetime": null,
@@ -24,13 +24,15 @@
         "shape": {
           "enum": [
             "tiles",
-            "rows"
+            "rows",
+            "notes",
+            "logs"
           ]
         },
         "tiles": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 12,
+          "maxItems": 24,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -67,10 +69,22 @@
                     },
                     {
                       "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "min"
+                      ],
+                      "properties": {
+                        "min": {
+                          "type": "number"
+                        }
+                      }
                     }
                   ]
                 },
-                "description": "Only the source's items whose fields have these values."
+                "description": "Only the source's items (or value) whose fields have these values, or at least min."
               },
               "label": {
                 "anyOf": [
@@ -213,7 +227,8 @@
                 "description": "A line under the card's tiles when the source's fields fit it (drives that could not be read)."
               }
             }
-          }
+          },
+          "description": "At most 24 specs, as the panel draws at most 24 tiles in a card (Synapse_Overlay monitor.py tiles[:24]; TILES_MAX)."
         },
         "rows": {
           "type": "object",
@@ -246,10 +261,22 @@
                   },
                   {
                     "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "min"
+                    ],
+                    "properties": {
+                      "min": {
+                        "type": "number"
+                      }
+                    }
                   }
                 ]
               },
-              "description": "Only the source's items whose fields have these values."
+              "description": "Only the source's items (or value) whose fields have these values, or at least min."
             },
             "label": {
               "anyOf": [
@@ -375,8 +402,7 @@
                 "required": [
                   "id",
                   "label",
-                  "when",
-                  "behaviour"
+                  "when"
                 ],
                 "properties": {
                   "id": {
@@ -397,10 +423,51 @@
                   },
                   "behaviour": {
                     "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "detail": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "logs": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "tab": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
                   }
-                }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "behaviour"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "detail"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "logs",
+                      "tab"
+                    ]
+                  }
+                ]
               },
-              "description": "Controls on each row whose item's when field is true (the tooltip says '<label> <row label>'): the behaviour (under the monitor view) runs with the item's id as {\"$choice\": \"id\"}."
+              "description": "Controls on each row whose item's when field is true (the tooltip says '<label> <row label>'): behaviour runs that behaviour (under the monitor view) with the item's id as {\"$choice\": \"id\"}; detail shows the card's detail of the item, with Back; logs opens tab with that logs card's source set to the item's name."
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Rows shown at most, then '<n> more not shown.' (monitor.py THREADS_MAX 15, STRAY_SHOWN 10, ROWS_MAX 100)."
+            },
+            "tone": {
+              "enum": [
+                "hint",
+                "warning",
+                "success"
+              ],
+              "description": "Every row's tone (a stray process is a warning)."
             }
           }
         },
@@ -408,7 +475,562 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
-          "description": "Said when the source gave nothing to show."
+          "description": "Said when the source gave nothing to show, as Python's str.format over its fields."
+        },
+        "acts": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "icon": {
+                "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+              },
+              "behaviour": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              },
+              "reads": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              },
+              "settings": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              "filter": {
+                "const": true
+              },
+              "expand": {
+                "type": "boolean",
+                "description": "behaviour: its text inputs have this PC's %VARIABLES% filled in when it runs (T3's program under %LOCALAPPDATA%)."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "behaviour"
+                ]
+              },
+              {
+                "required": [
+                  "reads"
+                ]
+              },
+              {
+                "required": [
+                  "settings"
+                ]
+              },
+              {
+                "required": [
+                  "filter"
+                ]
+              }
+            ]
+          },
+          "description": "Controls in the card's heading: behaviour runs that behaviour (under the monitor view); reads reads that on-demand source now; settings opens the Settings window at that group; filter applies a logs card's controls."
+        },
+        "sub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "A line beside the card's title."
+        },
+        "unread": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Said before an on-demand source is first read (Not checked yet.)."
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "text"
+            ],
+            "properties": {
+              "source": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              },
+              "where": {
+                "type": "object",
+                "maxProperties": 4,
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "min"
+                      ],
+                      "properties": {
+                        "min": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "description": "Only the source's items (or value) whose fields have these values, or at least min."
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "tone": {
+                "enum": [
+                  "hint",
+                  "warning",
+                  "success"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "instead": {
+                "type": "boolean"
+              }
+            }
+          },
+          "description": "Lines said while the source's value fits where: in its words, with title the card's title then; instead: the card's tiles or rows are not drawn then."
+        },
+        "detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title"
+          ],
+          "properties": {
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              ],
+              "description": "Words over the source's fields, as Python's str.format ({pct:.0f}%); a list is tried in order and the first whose fields the source gave is used."
+            },
+            "tiles": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    ],
+                    "description": "Words over the source's fields, as Python's str.format ({pct:.0f}%); a list is tried in order and the first whose fields the source gave is used."
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    ],
+                    "description": "Words over the source's fields, as Python's str.format ({pct:.0f}%); a list is tried in order and the first whose fields the source gave is used."
+                  },
+                  "sub": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    ],
+                    "description": "Words over the source's fields, as Python's str.format ({pct:.0f}%); a list is tried in order and the first whose fields the source gave is used."
+                  },
+                  "warn": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field",
+                      "at"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "at": {
+                        "type": "number"
+                      }
+                    },
+                    "description": "Shown as a warning while this field is at or past at (the overlay's meters warn from 90%)."
+                  },
+                  "ok": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "field",
+                      "in"
+                    ],
+                    "properties": {
+                      "field": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "in": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 10,
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "description": "Shown as healthy while this field is one of in, else as a warning."
+                  }
+                }
+              }
+            },
+            "notes": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    ],
+                    "description": "Words over the source's fields, as Python's str.format ({pct:.0f}%); a list is tried in order and the first whose fields the source gave is used."
+                  },
+                  "tone": {
+                    "enum": [
+                      "hint",
+                      "warning",
+                      "success"
+                    ]
+                  }
+                }
+              }
+            },
+            "acts": {
+              "type": "array",
+              "maxItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "icon": {
+                    "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+                  },
+                  "behaviour": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "reads": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "settings": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                  },
+                  "filter": {
+                    "const": true
+                  },
+                  "expand": {
+                    "type": "boolean",
+                    "description": "behaviour: its text inputs have this PC's %VARIABLES% filled in when it runs (T3's program under %LOCALAPPDATA%)."
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "behaviour"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "reads"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "settings"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "filter"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "description": "A row's detail, over its item (Synapse_Overlay's thread detail): a tile whose value does not fit is left out, a note likewise."
+        },
+        "logs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "lines",
+            "options_max",
+            "search_max",
+            "levels",
+            "words"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "lines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "The newest lines shown (monitor.py LOG_LINES 40)."
+            },
+            "options_max": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 12,
+              "description": "Sources offered in the choice (protocol.py OPTIONS_MAX 12)."
+            },
+            "search_max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Search text at most (monitor.py _filter 100)."
+            },
+            "levels": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "properties": {
+                  "id": {
+                    "enum": [
+                      "debug",
+                      "info",
+                      "warning",
+                      "error"
+                    ]
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              }
+            },
+            "words": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "all",
+                "level",
+                "search",
+                "pause",
+                "none",
+                "loading",
+                "line",
+                "unread",
+                "unknown",
+                "more_sources"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "all": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "level": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "search": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "pause": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "none": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "loading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "line": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "unread": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "unknown": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "more_sources": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "description": "A logs card: its source (synapse.logs), the lines shown, the controls' limits, the levels in order and its words."
         }
       },
       "allOf": [
@@ -449,6 +1071,34 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "logs"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "logs"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "notes"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "notes"
+            ]
+          }
         }
       ]
     },
@@ -456,10 +1106,20 @@
       "card_shown": {
         "type": "boolean",
         "description": "Whether the card shows on its tab (Synapse_Overlay's monitor-cards shown)."
+      },
+      "log_level": {
+        "enum": [
+          "debug",
+          "info",
+          "warning",
+          "error"
+        ],
+        "description": "A logs card's lowest level shown until the owner picks another (Synapse_Overlay's monitor-log-level)."
       }
     },
     "default_settings": {
-      "card_shown": true
+      "card_shown": true,
+      "log_level": "info"
     },
     "sits_under": [
       "monitor_tab"

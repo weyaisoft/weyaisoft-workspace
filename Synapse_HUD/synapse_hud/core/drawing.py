@@ -75,6 +75,7 @@ def base(store, root_id, view=None, theme=None):
     kinds = store.kinds.by_name
     view = dict(view or {})
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
+    monitor_state = view.pop("monitor_state", None)  # Its filters, frozen lines and a detail: read by the page build.
     notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
@@ -177,9 +178,13 @@ def base(store, root_id, view=None, theme=None):
         out["pages"]["lights"] = data
     monitors = [n for n in drawn.values() if n["kind"] == "monitor_view"]
     if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
-        out["pages"]["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
-        row_icons = {a.get("icon") for t in out["pages"]["monitor"]["tabs"] for c in t["cards"] for b in c["blocks"]
+        mp = out["pages"]["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {},
+                                                         ui=monitor_state)
+        row_icons = {a.get("icon") for t in mp["tabs"] for c in t["cards"] for b in c["blocks"]
                      for r in b.get("rows", []) for a in r.get("acts", [])}  # Its rows' controls (Restart, Unload).
+        row_icons |= {a.get("icon") for t in mp["tabs"] for c in t["cards"] for a in c.get("acts", [])}  # Headings'.
+        row_icons |= {a.get("icon") for a in (mp.get("detail") or {}).get("acts", [])} | (
+            {"icon.back"} if mp.get("detail") else set())  # A detail's Open T3, and its Back.
         out["late"] += sorted(i for i in row_icons if isinstance(i, str))
     return out
 
@@ -234,10 +239,11 @@ def with_menus(store, kept, view=None):
 
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes", "live",
-         "text_scale", "apps", "menu_notes")
+READS = ("omit", "states", "edit", "notice", "monitor", "monitor_state", "displays", "row_extras", "speakers", "notes",
+         "live", "text_scale", "apps", "menu_notes")
 # Read by the build, never handed to the page as they are.
-BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "live", "text_scale", "apps", "menu_notes")
+BUILT_ONLY = ("monitor", "monitor_state", "displays", "row_extras", "speakers", "notes", "live", "text_scale", "apps",
+              "menu_notes")
 # The view parts only the menus are built from (with_menus); base() reads none.
 MENU_READS = ("states", "edit", "apps", "menu_notes")
 

@@ -17,7 +17,8 @@
   var sui = {group: null, q: "", open: {}, form: null, sure: null, drafts: {}};
   // The stack monitor panel's own page state (draw.js monitor): the chosen tab, kept while the window is shut and
   // opened again; a restart starts at the first tab (Synapse_Overlay monitor.py: tab is in memory only).
-  var mui = {tab: null};
+  // A logs card's Source, Lowest level and Pause picked but not yet applied (logs, by card) are the page's too.
+  var mui = {tab: null, logs: {}};
   // The Cameras panel's cards open or shut (draw.js cameraList): the page's own, by list node, as the overlay's groups.
   var cui = {};
 
@@ -81,6 +82,23 @@
       if (at) { el.scrollTop = at[0]; el.scrollLeft = at[1]; delete kept[scrollKey(el)]; }
     });
   }
+  // The stack monitor's tab strip stays on one line (Synapse_Overlay panel.html 1153-1170): past the panel's edge it
+  // scrolls sideways, the wheel too; after a draw the chosen tab is brought into view and a cut edge fades (draw.css).
+  // The cut is a data attribute, not a class, so scrollKey still finds the strip again at the next draw.
+  function tabEdges(bar) {
+    var most = bar.scrollWidth - bar.clientWidth, cut = "";
+    if (most > 0 && bar.scrollLeft > 1) cut += "l";
+    if (most > 0 && bar.scrollLeft < most - 1) cut += "r";
+    if (cut) bar.dataset.cut = cut; else delete bar.dataset.cut;
+  }
+  function tabsInView(bar) {
+    // The strip keeps its scroll across draws (rescroll), so the chosen tab may be cut on either side.
+    var on = bar.querySelector("[aria-selected=true]");
+    if (on && on.offsetLeft < bar.scrollLeft) bar.scrollLeft = on.offsetLeft;
+    else if (on && on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)
+      bar.scrollLeft = on.offsetLeft + on.offsetWidth - bar.clientWidth;
+    tabEdges(bar);
+  }
   function redraw() {
     if (!model) return;
     watchRatio();
@@ -124,6 +142,7 @@
     }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
     rescroll(scrolled);
+    hud.querySelectorAll(".mo-tabs").forEach(tabsInView);
     var dpr = window.devicePixelRatio || 1;
     // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
     // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
@@ -293,6 +312,15 @@
     return m;
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
+  function monitorLogsOf(cardId) {  // The logs controls the monitor page drew on that card, or null.
+    var found = null;
+    ((model && model.monitor && model.monitor.tabs) || []).forEach(function (t) {
+      t.cards.forEach(function (c) {
+        if (c.id === cardId) c.blocks.forEach(function (b) { if (b.logs) found = b.logs; });
+      });
+    });
+    return found;
+  }
   // A picker entry of a node's menu that carries a list to pick from (Move to dock's docks), or null.
   function pickerOf(node, id) {
     var m = model && model.menus[node], found = null;
@@ -375,6 +403,15 @@
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   // A camera window's picture has come in (draw.js cameraView): drawn again at the stream's own shape, so the window fits it.
   hud.addEventListener("synapse-camera", function () { redraw(); });
+  hud.addEventListener("wheel", function (e) {
+    var bar = e.target.closest && e.target.closest(".mo-tabs");
+    if (!bar || bar.scrollWidth <= bar.clientWidth || !e.deltaY) return;
+    e.preventDefault();
+    bar.scrollLeft += e.deltaY;
+  }, {passive: false});
+  hud.addEventListener("scroll", function (e) {  // Scroll does not bubble: caught on its way down.
+    if (e.target.classList && e.target.classList.contains("mo-tabs")) tabEdges(e.target);
+  }, true);
   hud.addEventListener("click", function (e) {
     // A menu's entries are drawn and clicked in the menu window (menu.js), never here.
     var control = e.target.closest("[data-control]");
@@ -391,13 +428,42 @@
       var list = nodeOf(e), was = cui[list] || {}, open = cf.getAttribute("aria-expanded") === "true";
       cui[list] = Object.assign({}, was); cui[list][cf.dataset.cfold] = !open; redraw(); return;
     }
-    var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
-    if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
-    // A stack monitor row's control (a service's Restart or Unload): its card, the row by place and name, and which.
+    var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view; a thread's detail shown ends.
+    if (mt) {
+      if (model && model.monitor && model.monitor.detail) post(how(e, {type: "press", node: nodeOf(e), act: "back"}));
+      if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); }
+      return;
+    }
+    // A stack monitor row's control (Restart, Unload, Show, Logs): its card, the row by place and name, and which;
+    // Logs also shows its tab here.
     var ma = e.target.closest("[data-mact]");
-    if (ma) {
+    if (ma) {  // Said before the page draws again: a redraw takes the clicked row out of the page.
       post(how(e, {type: "press", node: nodeOf(e), card: ma.dataset.mcard, row: Number(ma.dataset.mrow),
                    label: ma.dataset.mlabel, act: ma.dataset.mact}));
+      if (ma.dataset.mgo) { mui.tab = ma.dataset.mgo; redraw(); }
+      return;
+    }
+    var mb = e.target.closest("[data-mback]");  // Back from a thread's detail to the list.
+    if (mb) { post(how(e, {type: "press", node: nodeOf(e), act: "back"})); return; }
+    var ml = e.target.closest("[data-mlog]");  // A logs card's choice picked or Pause flipped: the page's until applied.
+    if (ml) {
+      var lc = ml.dataset.mcard; mui.logs[lc] = Object.assign({}, mui.logs[lc]);
+      mui.logs[lc][ml.dataset.mlog] = JSON.parse(ml.dataset.value); redraw(); return;
+    }
+    // A card's heading control (Connect, Open T3, Check, Apply the filter); Apply sends the logs card's controls.
+    var mc = e.target.closest("[data-mcact]");
+    if (mc) {
+      var cm = {type: "press", node: nodeOf(e), card: mc.dataset.mcard, act: mc.dataset.mcact};
+      var drawnLogs = monitorLogsOf(mc.dataset.mcard);
+      if (drawnLogs) {
+        var mine = mui.logs[cm.card] || {}, fid = "mlog:" + cm.card + ":search";
+        var pick = function (k, v) { return mine[k] !== undefined ? mine[k] : v; };
+        cm.values = {source: pick("source", drawnLogs.source.value), level: pick("level", drawnLogs.level.value),
+                     search: Object.prototype.hasOwnProperty.call(sui.drafts, fid) ? sui.drafts[fid] : drawnLogs.search.value || "",
+                     paused: pick("paused", drawnLogs.pause.value)};
+        delete mui.logs[cm.card]; delete sui.drafts[fid];
+      }
+      post(how(e, cm));
       return;
     }
     // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which. A

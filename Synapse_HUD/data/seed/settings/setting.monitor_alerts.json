@@ -1,0 +1,47 @@
+{
+  "id": "setting.monitor_alerts",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Alert rules",
+  "description": "The stack monitor's alert rules: each one's on, threshold and urgency (Synapse_Overlay's monitor-alerts).",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.monitor",
+    "path": "monitor_alerts",
+    "title": "Alert rules",
+    "help": "Turning a rule off closes its open alert at the next refresh.",
+    "row_label": "rule",
+    "fields": {
+      "rule": {
+        "title": "Rule",
+        "order": 1,
+        "options_from": {
+          "under": "store.monitor",
+          "kind": "monitor_alert"
+        }
+      },
+      "on": {
+        "title": "On",
+        "order": 2
+      },
+      "threshold": {
+        "title": "Threshold",
+        "order": 3,
+        "help": "In the rule's unit: GB free, minutes without progress, or % of a provider's limit."
+      },
+      "urgency": {
+        "title": "Urgency",
+        "order": 4,
+        "labels": {
+          "fyi": "FYI",
+          "needs_you": "Needs you",
+          "urgent": "Urgent"
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

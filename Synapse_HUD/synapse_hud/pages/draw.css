@@ -544,8 +544,13 @@
 .mo { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: var(--mo-sp2) var(--mo-pad) 0;
   font-size: var(--mo-body); line-height: 1.45; }
 .mo-sub { flex: none; margin: 0 0 var(--mo-sp2); color: var(--t-muted); font-size: var(--mo-caption); }
-.mo-tabs { flex: none; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--mo-sp3);
+/* One line at any panel width: past the edge it scrolls sideways (wheel too, hud.js), the chosen tab kept in view, the
+   cut edge faded (Synapse_Overlay panel.html 335-340). */
+.mo-tabs { position: relative; flex: none; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--mo-sp3);
   border-bottom: var(--d-hair) solid var(--mo-edge); }
+.mo-tabs[data-cut=r] { mask-image: linear-gradient(90deg, #000 calc(100% - var(--mo-tabs-fade)), transparent); }
+.mo-tabs[data-cut=l] { mask-image: linear-gradient(90deg, transparent, #000 var(--mo-tabs-fade)); }
+.mo-tabs[data-cut=lr] { mask-image: linear-gradient(90deg, transparent, #000 var(--mo-tabs-fade), #000 calc(100% - var(--mo-tabs-fade)), transparent); }
 .mo-tab { flex: none; display: inline-flex; align-items: center; gap: var(--mo-sp1); margin-bottom: calc(-1 * var(--d-hair));
   padding: var(--mo-tab-top) var(--mo-tab-side) var(--mo-tab-bottom); border: 0; border-bottom: var(--mo-tab-edge) solid transparent; background: none; color: var(--t-muted);
   font: inherit; font-weight: var(--t-heading-weight); white-space: nowrap; cursor: pointer; }
@@ -583,12 +588,43 @@
 .mo-rw .tx { flex: 1; min-width: 0; }
 .mo-rw .nm { color: var(--t-ink); overflow-wrap: anywhere; }
 .mo-rw .sb { color: var(--t-muted); font-size: var(--mo-caption); overflow-wrap: anywhere; }
+.mo-rw.t-warning .sb { color: var(--t-alert); }  /* A warning row's line under its name too (Synapse_Overlay panel.html 367). */
 .mo-rw .chip { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: var(--mo-chip-top) var(--mo-sp2);
   border-radius: var(--d-pill); background: var(--mo-chip); color: var(--t-muted); font-size: var(--mo-caption); }
 .mo-rw .chip.t-success { background: var(--mo-chip-ok); color: var(--t-ok); }
 .mo-rw .chip.t-warning { background: var(--mo-chip-warn); color: var(--t-alert); }
 .mo-note { margin: 0 0 var(--mo-sp2); color: var(--t-muted); overflow-wrap: anywhere; }
 .mo-note.t-warning { color: var(--t-alert); }
+/* A card's heading line and controls (Connect, Open T3, Check, Apply the filter, a detail's Back), the Logs card's
+   Source, Lowest level, Search and Pause, and its lines (Synapse_Overlay panel.html section, choice, text_input,
+   toggle and code blocks). */
+.mo-card-h .s { flex: none; max-width: 50%; color: var(--t-muted); font-size: var(--mo-caption); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.mo-acts { flex: none; display: inline-flex; gap: var(--mo-sp1); }
+.mo-acts .ib:has(.sl-word), .mo-rw .ib:has(.sl-word) { width: auto; padding: 0 var(--mo-sp2); }
+.mo-logs { display: flex; flex-direction: column; gap: var(--mo-sp2); margin: 0 0 var(--mo-sp2); }
+.mo-ctl { display: flex; align-items: center; gap: var(--mo-sp2); min-width: 0; }
+.mo-ctl > .lb { flex: none; width: var(--mo-ctl-label); color: var(--t-muted); font-size: var(--mo-caption); }
+.mo-opts { display: inline-flex; flex-wrap: wrap; gap: var(--d-hair); min-width: 0; padding: var(--d-hair);
+  border: var(--d-hair) solid var(--mo-edge); border-radius: var(--mo-radius); }
+.mo-opts span { padding: var(--d-hair) var(--mo-sp2); border-radius: var(--mo-radius); color: var(--t-muted);
+  font-size: var(--mo-caption); cursor: pointer; }
+.mo-opts span:hover { color: var(--t-ink); }
+.mo-opts span.on { background: var(--mo-chip); color: var(--t-ink); box-shadow: inset 0 0 0 var(--d-hair) var(--t-accent); }
+.mo-fld { flex: 1 1 auto; min-width: 0; padding: var(--mo-field-top) var(--mo-field-side); border: var(--d-hair) solid var(--mo-edge);
+  border-radius: var(--mo-radius); background: var(--mo-tile); color: var(--t-ink); font: inherit; font-size: var(--mo-caption); }
+.mo-fld:focus-visible { outline: var(--d-hair) solid var(--t-accent); outline-offset: 0; }
+.mo-sw { position: relative; flex: none; width: var(--mo-sw-w); height: var(--mo-sw-h); padding: 0; border: var(--d-hair) solid var(--mo-edge);
+  border-radius: var(--d-pill); background: var(--mo-tile); cursor: pointer; }
+.mo-sw i { position: absolute; top: var(--mo-knob-inset); left: var(--mo-knob-inset); width: var(--mo-knob); height: var(--mo-knob);
+  border-radius: 50%; background: var(--t-muted); }
+.mo-sw.on { background: var(--t-accent); border-color: var(--t-accent); }
+.mo-sw.on i { transform: translateX(calc(var(--mo-sw-w) - var(--mo-knob) - 2 * var(--mo-knob-inset) - 2 * var(--d-hair)));
+  background: var(--t-paper); }
+.mo-sw:focus-visible { outline: var(--d-hair) solid var(--t-accent); outline-offset: var(--d-hair); }
+.mo-code { margin: 0; padding: var(--mo-sp2); max-height: var(--mo-code-max); overflow: auto; border-radius: var(--mo-radius);
+  background: var(--mo-code); color: var(--t-ink); font: var(--mo-code-text)/1.45 var(--t-font-mono); white-space: pre-wrap;
+  overflow-wrap: anywhere; user-select: text; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
 
 .still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {

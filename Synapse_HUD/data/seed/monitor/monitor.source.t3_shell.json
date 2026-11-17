@@ -1,0 +1,26 @@
+{
+  "id": "monitor.source.t3_shell",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "T3 threads",
+  "description": "T3's threads, projects and providers from its loopback API with the owner's T3 read token (Settings, Monitor); without it, not connected.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "t3.shell",
+    "options": {
+      "sealed_in": "setting.t3_read_token",
+      "t3_words": {
+        "untitled": "(untitled thread)",
+        "no_provider": "unknown provider",
+        "waiting": "waiting on you",
+        "no_providers": "none in use",
+        "limited": "{provider} limit reached until {until}",
+        "join": ", "
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

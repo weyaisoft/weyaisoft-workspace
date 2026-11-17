@@ -1260,10 +1260,11 @@
       if (r.sub) tx.appendChild(el("div", "sb", r.sub));
       row.appendChild(tx);
       if (r.state) row.appendChild(el("span", "chip" + (r.tone ? " t-" + r.tone : ""), r.state));
-      (r.acts || []).forEach(function (a) {  // Its own controls (a service's Restart, Unload), compact icons.
+      (r.acts || []).forEach(function (a) {  // Its own controls (Restart, Unload, Logs, Show), compact icons.
         var tip = a.label + " " + r.label;
         var b = el("button", "ib"); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
         b.dataset.mact = a.id; b.dataset.mcard = card; b.dataset.mrow = i; b.dataset.mlabel = r.label;
+        if (a.tab) b.dataset.mgo = a.tab;  // Logs: the page shows that tab as it asks.
         var ic = icon(ctx, a.icon);
         if (ic) b.appendChild(ic); else b.appendChild(el("span", "sl-word", a.label));
         row.appendChild(b);
@@ -1271,6 +1272,68 @@
       box.appendChild(row);
     });
     return box;
+  }
+  function monitorActs(ctx, card, acts) {  // A card's heading controls (Connect, Open T3, Check, Apply the filter).
+    var box = el("span", "mo-acts");
+    (acts || []).forEach(function (a) {
+      var b = el("button", "ib"); b.type = "button"; b.title = a.label; b.setAttribute("aria-label", a.label);
+      b.dataset.mcact = a.id; b.dataset.mcard = card;
+      var ic = icon(ctx, a.icon);
+      if (ic) b.appendChild(ic); else b.appendChild(el("span", "sl-word", a.label));
+      box.appendChild(b);
+    });
+    return box;
+  }
+  // A logs card's Source, Lowest level, Search and Pause (Synapse_Overlay monitor.py _logs_card): what the host
+  // applied last, under what the owner has picked or typed since (view.monitor_ui.logs, the search box's draft) until
+  // Apply the filter sends them.
+  function monitorLogs(ctx, card, c) {
+    var ui = ctx.view.monitor_ui || {}, mine = (ui.logs || {})[card] || {}, drafts = (ctx.view.settings_ui || {}).drafts || {};
+    var box = el("div", "mo-logs"), fid = "mlog:" + card + ":search";
+    [["source", "source"], ["level", "level"]].forEach(function (k) {
+      var spec = c[k[0]], value = mine[k[0]] !== undefined ? mine[k[0]] : spec.value;
+      var line = el("div", "mo-ctl"), o = el("span", "mo-opts"); line.appendChild(el("span", "lb", spec.label));
+      o.setAttribute("role", "radiogroup"); o.setAttribute("aria-label", spec.label);
+      spec.options.forEach(function (x) {
+        var s = el("span", x.id === value ? "on" : "", x.label);
+        s.setAttribute("role", "radio"); s.setAttribute("aria-checked", String(x.id === value));
+        s.dataset.mlog = k[1]; s.dataset.mcard = card; s.dataset.value = JSON.stringify(x.id);
+        o.appendChild(s);
+      });
+      line.appendChild(o); box.appendChild(line);
+    });
+    var sl = el("div", "mo-ctl"), i = el("input", "mo-fld");
+    sl.appendChild(el("span", "lb", c.search.label));
+    i.type = "text"; i.maxLength = c.search.max; i.dataset.fid = fid; i.setAttribute("aria-label", c.search.label);
+    i.value = Object.prototype.hasOwnProperty.call(drafts, fid) ? drafts[fid] : c.search.value || "";
+    sl.appendChild(i); box.appendChild(sl);
+    var paused = mine.paused !== undefined ? mine.paused : c.pause.value;
+    var pl = el("div", "mo-ctl"), sw = el("button", "mo-sw" + (paused ? " on" : ""));
+    sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(paused));
+    sw.setAttribute("aria-label", c.pause.label); sw.dataset.mlog = "paused"; sw.dataset.mcard = card;
+    sw.dataset.value = JSON.stringify(!paused); sw.appendChild(el("i"));
+    pl.appendChild(el("span", "lb", c.pause.label)); pl.appendChild(sw); box.appendChild(pl);
+    return box;
+  }
+  function monitorBlocks(ctx, card, id, blocks) {
+    blocks.forEach(function (b) {
+      if (b.tiles) card.appendChild(monitorTiles(ctx, b.tiles));
+      else if (b.rows) card.appendChild(monitorRows(ctx, id, b.rows));
+      else if (b.logs) card.appendChild(monitorLogs(ctx, id, b.logs));
+      else if (typeof b.code === "string") card.appendChild(el("pre", "mo-code", b.code));
+      else card.appendChild(el("div", "mo-note" + (b.tone ? " t-" + b.tone : ""), b.text));
+    });
+  }
+  function monitorDetail(ctx, d) {  // A thread's detail with Back to the list (Synapse_Overlay monitor.py _thread_detail).
+    var card = el("section", "mo-card"), head = el("div", "mo-card-h");
+    var back = el("button", "ib"); back.type = "button"; back.title = d.back; back.setAttribute("aria-label", d.back);
+    back.dataset.mback = "1"; var bi = icon(ctx, "icon.back");
+    if (bi) back.appendChild(bi); else back.appendChild(el("span", "sl-word", d.back));
+    head.appendChild(back); head.appendChild(el("span", "t", d.title));
+    if (d.acts) head.appendChild(monitorActs(ctx, d.card, d.acts));
+    card.appendChild(head); card.dataset.card = d.card;
+    monitorBlocks(ctx, card, d.card, d.blocks);
+    return card;
   }
   function monitor(ctx, n) {
     var page = ctx.model.monitor || {tabs: []}, ui = ctx.view.monitor_ui || {};
@@ -1298,15 +1361,15 @@
     });
     root.appendChild(bar);
     var body = el("div", "mo-body"); body.setAttribute("role", "tabpanel"); body.dataset.tab = chosen.id;
-    chosen.cards.forEach(function (c) {
+    if (page.detail) body.appendChild(monitorDetail(ctx, page.detail));  // From any tab's row; a tab picked ends it.
+    else chosen.cards.forEach(function (c) {
       if (!c.blocks.length) return;  // Nothing to say (no agent waits on the owner): the card is left out.
       var card = el("section", "mo-card"), head = el("div", "mo-card-h");
-      head.appendChild(el("span", "t", c.title)); card.appendChild(head); card.dataset.card = c.id;
-      c.blocks.forEach(function (b) {
-        if (b.tiles) card.appendChild(monitorTiles(ctx, b.tiles));
-        else if (b.rows) card.appendChild(monitorRows(ctx, c.id, b.rows));
-        else card.appendChild(el("div", "mo-note" + (b.tone ? " t-" + b.tone : ""), b.text));
-      });
+      head.appendChild(el("span", "t", c.title));
+      if (c.sub) head.appendChild(el("span", "s", c.sub));
+      if (c.acts) head.appendChild(monitorActs(ctx, c.id, c.acts));
+      card.appendChild(head); card.dataset.card = c.id;
+      monitorBlocks(ctx, card, c.id, c.blocks);
       body.appendChild(card);
     });
     root.appendChild(body);
