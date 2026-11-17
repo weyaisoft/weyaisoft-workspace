@@ -94,6 +94,29 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
+// FAIL-0126: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
+// day of the week). With menu on it draws a drop-down list: its options in order, the bound value chosen, and a new choice
+// sent as a pressed button sends it. Without menu it is the row of buttons, as before.
+test('FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
+  const id = 'cas.pages.tally.add.ticket_type'
+  const capsule = image.capsules[id]
+  const enter = vi.fn(() => undefined)
+  const act = { press: vi.fn(), set: vi.fn(() => undefined), enter, bound: true, value: 'concession' }
+  const base = view(id, {})
+  const menu = { ...base, act, inputs: resolveProps(id, rendererContracts.input, { ...capsule.declaration.content?.props, menu: true }) }
+  const { container } = render(<renderers.input {...menu} />)
+  const select = container.querySelector('select')!
+  const labels = (capsule.declaration.content!.props!.choices as { label_key: string }[]).map(c => text(image, 'en-GB', c.label_key))
+  expect([...select.querySelectorAll('option')].map(o => o.textContent)).toEqual(labels)
+  expect(select.value).toBe('concession')
+  expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(0)
+  fireEvent.change(select, { target: { value: 'standard' } })
+  expect(enter).toHaveBeenCalledWith('standard')
+  cleanup()
+  const row = render(<renderers.input {...{ ...base, act }} />).container
+  expect([row.querySelector('select'), row.querySelectorAll('input[type="radio"]').length]).toEqual([null, labels.length])
+})
+
 // FAIL-0127: a plain table is one to read, so a long cell (a recipe's method step) wraps within its column instead of
 // running past the frame's edge, where it was cut off; a table to work in keeps one line a row.
 test('FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row', async () => {
@@ -118,29 +141,6 @@ test('FAIL-0127: a plain table wraps a long cell instead of cutting it off; a ta
   } finally {
     sheet.remove()
   }
-})
-
-// FAIL-0126: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
-// day of the week). With menu on it draws a drop-down list: its options in order, the bound value chosen, and a new choice
-// sent as a pressed button sends it. Without menu it is the row of buttons, as before.
-test('FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
-  const id = 'cas.pages.tally.add.ticket_type'
-  const capsule = image.capsules[id]
-  const enter = vi.fn(() => undefined)
-  const act = { press: vi.fn(), set: vi.fn(() => undefined), enter, bound: true, value: 'concession' }
-  const base = view(id, {})
-  const menu = { ...base, act, inputs: resolveProps(id, rendererContracts.input, { ...capsule.declaration.content?.props, menu: true }) }
-  const { container } = render(<renderers.input {...menu} />)
-  const select = container.querySelector('select')!
-  const labels = (capsule.declaration.content!.props!.choices as { label_key: string }[]).map(c => text(image, 'en-GB', c.label_key))
-  expect([...select.querySelectorAll('option')].map(o => o.textContent)).toEqual(labels)
-  expect(select.value).toBe('concession')
-  expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(0)
-  fireEvent.change(select, { target: { value: 'standard' } })
-  expect(enter).toHaveBeenCalledWith('standard')
-  cleanup()
-  const row = render(<renderers.input {...{ ...base, act }} />).container
-  expect([row.querySelector('select'), row.querySelectorAll('input[type="radio"]').length]).toEqual([null, labels.length])
 })
 
 // FAIL-0128: an app with its title hidden (every app the agent built) put its contents 8 px below its top edge, a host's

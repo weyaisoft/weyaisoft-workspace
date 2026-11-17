@@ -181,6 +181,9 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
    within its column rather than running past the frame's edge (FAIL-0127). A table to work in keeps one line a row. */
 .table-grid[data-plain] td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 .table-grid tbody tr { cursor: pointer; }
+/* FAIL-0125: a row's check box takes the theme's accent and a size that reads as the row's control, not the browser's own. */
+.table-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--theme-accent); cursor: pointer; }
+.table-check input[type="checkbox"]:disabled { cursor: default; }
 [data-pressable="true"] { cursor: pointer; }
 .table-grid tbody tr:hover { background: var(--theme-surface); }
 .table-grid tbody tr:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -2px; }

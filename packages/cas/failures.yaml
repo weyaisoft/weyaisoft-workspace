@@ -993,6 +993,14 @@ failures:
     status: closed
     fix: 'PR 933: a category label is fitted to the room to the next labelled point, whole when it fits, else on two lines broken at spaces, cut short with an ellipsis when it still runs over and kept whole as its tooltip; widths are measured in the axis''s drawn font, and the plot makes room below only when a label takes two lines'
     test: {file: app/src/content.test.tsx, name: 'FAIL-0124: a chart fits each category label to its slot, on two lines or cut short, so names never run together'}
+  - id: FAIL-0125
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A table row''s check box (the checks prop, app/src/table.tsx) had no style of its own in app/src/style.css, so it drew as the browser''s 13 px box in the browser''s blue whatever the app''s theme (found building Streaks, IMP-0021): the Today page''s one-press tick for each habit, the app''s main control, was the one thing on the page outside its theme.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 934: style.css gives a table row''s check box the theme''s accent (accent-color) and 18 px, so it is drawn in the app''s theme like the rest of the table'
+    test: {file: app/table-check-browser.test.mjs, name: 'FAIL-0125: a table row''s check box takes the theme''s accent and a size of its own'}
   - id: FAIL-0126
     date: '2026-11-17'
     kind: schema_gap
