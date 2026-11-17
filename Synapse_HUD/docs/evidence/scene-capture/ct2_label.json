@@ -1,0 +1,3 @@
+{"record": {"id": "hud.test.ct2.label", "parent_id": "hud.test.ct2", "kind": "heading", "label": "Click-through 2",
+  "description": "VM proof only.", "order": 0,
+  "fields": {"text": "Made in edit mode: not layered until edit mode is off"}, "settings": {}, "permissions": []}}

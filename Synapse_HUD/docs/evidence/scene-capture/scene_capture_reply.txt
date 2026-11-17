@@ -1,0 +1,64 @@
+200 {
+ "answer": "allow",
+ "file": "C:\\hud\\app\\runtime\\captures\\scene-20261117-052329-206592Z.png",
+ "rect": [
+  66,
+  0,
+  1214,
+  728
+ ],
+ "docks": [
+  {
+   "key": "hud.control",
+   "rect": [
+    494,
+    18,
+    768,
+    66
+   ],
+   "visible": true
+  },
+  {
+   "key": "hud.notifications",
+   "rect": [
+    260,
+    18,
+    222,
+    66
+   ],
+   "visible": true
+  },
+  {
+   "key": "hud.programs",
+   "rect": [
+    490,
+    638,
+    300,
+    66
+   ],
+   "visible": true
+  },
+  {
+   "key": "hud.test",
+   "rect": [
+    90,
+    270,
+    447,
+    72
+   ],
+   "visible": true
+  },
+  {
+   "key": "hud.test.ct",
+   "rect": [
+    90,
+    570,
+    447,
+    87
+   ],
+   "visible": true
+  }
+ ],
+ "not_pictured": [],
+ "kept_out_again": true
+}

@@ -1,0 +1,129 @@
+{
+ "picture_start": 0.0,
+ "picture_end": 1.11,
+ "edit_press": {
+  "t": 0.016,
+  "reply": [
+   200,
+   {
+    "answer": "allow",
+    "run": {
+     "run_id": "run-4",
+     "caller": "owner",
+     "element": "hud.control.edit",
+     "owner": "synapse",
+     "behaviour": "hud.control.edit.press",
+     "capability": "edit",
+     "state": "done",
+     "started": 1794893110.7084632,
+     "result": {
+      "edit": false
+     },
+     "updated": 1794893110.7084632
+    }
+   }
+  ],
+  "returned": 0.016
+ },
+ "scene_capture_status": 200,
+ "scene_capture_reply": {
+  "answer": "allow",
+  "file": "C:\\hud\\app\\runtime\\captures\\scene-20261117-052511-751898Z.png",
+  "rect": [
+   66,
+   0,
+   1214,
+   764
+  ],
+  "docks": [
+   {
+    "key": "hud.control",
+    "rect": [
+     494,
+     18,
+     768,
+     114
+    ],
+    "visible": true
+   },
+   {
+    "key": "hud.notifications",
+    "rect": [
+     182,
+     18,
+     300,
+     114
+    ],
+    "visible": true
+   },
+   {
+    "key": "hud.programs",
+    "rect": [
+     490,
+     590,
+     300,
+     114
+    ],
+    "visible": true
+   },
+   {
+    "key": "hud.test",
+    "rect": [
+     90,
+     222,
+     447,
+     120
+    ],
+    "visible": true
+   },
+   {
+    "key": "hud.test.ct",
+    "rect": [
+     90,
+     522,
+     447,
+     135
+    ],
+    "visible": true
+   },
+   {
+    "key": "hud.test.ct2",
+    "rect": [
+     90,
+     605,
+     447,
+     135
+    ],
+    "visible": true
+   }
+  ],
+  "not_pictured": [],
+  "kept_out_again": true
+ },
+ "dock_window_changes": [
+  {
+   "t": 0.0,
+   "affinity": "0x11",
+   "layered": false,
+   "transparent": false
+  },
+  {
+   "t": 0.016,
+   "affinity": "0x0",
+   "layered": false,
+   "transparent": false
+  },
+  {
+   "t": 1.063,
+   "affinity": "0x11",
+   "layered": false,
+   "transparent": false
+  },
+  {
+   "t": 1.094,
+   "affinity": "0x11",
+   "layered": true,
+   "transparent": true
+  }
+ ]
+}
