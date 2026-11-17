@@ -85,6 +85,7 @@ class ServiceTests(unittest.TestCase):
                                         "render", "render_save", "render_label", "render_comment",  # IMP-0011.
                                         "hide",  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
                                         "settings_open",  # Settings opened at a group (REQ-0031).
+                                        "settings_get",  # the owner's settings with their version (REQ-0030).
                                         "cameras_list", "camera_window",  # The Cameras key's agent tools.
                                         "screens_list", "screen_show_request",  # The Screens key's agent tools.
                                         "lights_get", "lights_set",  # The Lights key's agent tools.
@@ -119,6 +120,14 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(reply["for_you"]["caller"], "agent:alpha")  # Its output schema lists what it answers,
         self.assertEqual(reply["node"]["fields"]["title"], "Control")  # so a call through a service keeps it.
         self.assertEqual(reply["holds"][0]["id"], "button.ping")
+
+    def test_nan_or_infinity_in_a_body_is_malformed_json(self):
+        """Not JSON, and NaN passes a schema's minimum and maximum: settings_get waiting with a NaN timeout_s spun for
+        ever (review A of PR 263)."""
+        for constant in (float("nan"), float("inf")):
+            status, body = self.tool("settings_get", {"keys": ["voice_on"], "after_version": 4611686018427387904,
+                                                      "timeout_s": constant}, self.alpha)
+            self.assertEqual((status, body["error"].split(":")[0]), (400, "malformed_json"))
 
     def test_forged_or_missing_token_and_a_web_page_are_refused(self):
         for path, method in (("/utcp", "GET"), ("/tools/describe", "POST")):

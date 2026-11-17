@@ -72,6 +72,12 @@ def _error(code, detail):
     return {"error": f"{code}: {detail}", "detail": detail}
 
 
+def _not_json(name):
+    """NaN, Infinity and -Infinity are not JSON; Python's reader takes them, and NaN passes every minimum and maximum
+    in a tool's schema (a NaN wait never ends)."""
+    raise ValueError(f"{name} is not JSON")
+
+
 class _Deadline:
     """The connection as the request reader sees it: each read waits at most the time left before the deadline (and
     never longer than the timeout), so the whole request must arrive in time however slowly it drips."""
@@ -188,7 +194,7 @@ class ToolServer:
         except (TimeoutError, OSError):
             return 408, _error("timeout", "the request did not arrive in time"), caller
         try:
-            args = json.loads(raw.decode("utf-8")) if length else {}
+            args = json.loads(raw.decode("utf-8"), parse_constant=_not_json) if length else {}
         except (UnicodeDecodeError, ValueError, RecursionError):
             return 400, _error("malformed_json", "the body must be a JSON object in UTF-8"), caller
         if not isinstance(args, dict):
