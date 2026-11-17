@@ -95,7 +95,9 @@
             "pc_default",
             "screen",
             "stale_row",
-            "nothing_typed"
+            "nothing_typed",
+            "speak_off",
+            "nothing_to_say"
           ],
           "properties": {
             "ready": {
@@ -189,6 +191,18 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 200
+            },
+            "speak_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Try it refused while Speak is off."
+            },
+            "nothing_to_say": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Try it refused: the sentence has nothing in it to say."
             }
           }
         },

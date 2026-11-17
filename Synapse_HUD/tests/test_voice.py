@@ -26,7 +26,7 @@ from synapse_hud.core.voice import audio, engine, models, rules
 from synapse_hud.core.voice.engine import Clip, Engine
 from synapse_hud.core.voice.panel import SpeakingPanel, VoicePage
 from synapse_hud.core.voice.service import Voice
-from synapse_hud.core.voice.speech import Speech, speaker_row
+from synapse_hud.core.voice.speech import SPEAK_OFF, Speech, speaker_row
 from synapse_hud.service.tools import Refused, Tools
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -339,7 +339,7 @@ class SpeechQueue(QueueBase):
         self.assertTrue(until(lambda: s.current is None))
         self.assertIsNone(s.say("Not this."))
         self.assertIsNone(s.request({"id": "e1", "text": "Nor this."}, "all"))
-        self.assertEqual(s.attempt("Nor a try."), "Speak is off: turn it on to hear a try")
+        self.assertEqual(s.attempt("Nor a try."), SPEAK_OFF)
         self.assertEqual(list(s.pending), [])
         self.assertTrue(any(line.get("by") == "Speak turned off" for line in self.said))
 
@@ -494,6 +494,19 @@ class VoiceSettings(unittest.TestCase):
         self.voice.speech.attempt("A try here.", "pc-default")
         self.assertEqual(self.page.try_line(None)["status"]["text"], "Waiting on The headset")
         self.assertIn("(UK English)", self.page.diagnostics(None)["status"]["text"])
+
+    def test_a_refused_try_is_worded_by_the_records(self):
+        """Review B: Try it's refusals (nothing in the sentence to say, Speak off) are config.voice's words, as the
+        rest of the page's are, so changing the record changes what the owner is told."""
+        c = self.store.get("config.voice")
+        words = {**c["fields"]["words"], "nothing_to_say": "No words in that", "speak_off": "Voice is muted"}
+        self.store.update(c["id"], {"fields": {**c["fields"], "words": words}}, c["revision"])
+        self.reg.apply("setting.voice_try", {"op": "set", "field": "sentence", "value": "..."})
+        with self.assertRaisesRegex(SettingsError, "^No words in that$"):
+            self.reg.apply("setting.voice_try", {"op": "run", "act": "play"})
+        self.reg.apply("setting.voice_on", {"op": "set", "value": False})
+        with self.assertRaisesRegex(SettingsError, "^Voice is muted$"):
+            self.reg.apply("setting.voice_try", {"op": "run", "act": "play"})
 
     def test_the_voices_and_model_come_from_the_store_and_rows_are_named_by_them(self):
         rows = self.rows()

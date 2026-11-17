@@ -40,7 +40,9 @@
       "pc_default": "This PC's default output",
       "screen": "Screen {name}",
       "stale_row": "that row has changed; look again",
-      "nothing_typed": "type something to hear first"
+      "nothing_typed": "type something to hear first",
+      "speak_off": "Speak is off: turn it on to hear a try",
+      "nothing_to_say": "there is nothing in that to say"
     },
     "states": {
       "queued": "Waiting",

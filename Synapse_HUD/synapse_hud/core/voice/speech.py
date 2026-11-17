@@ -37,6 +37,7 @@ from .engine import RATE
 AHEAD = 2  # Sentences made ahead of the one playing.
 KEEP = 8  # Finished items kept for a page still fetching their clips.
 SPEAKER = {"lead_first_ms": 150, "lead_next_ms": 0, "volume": 100, "sync_ms": 0}  # voice_speakers' row defaults.
+SPEAK_OFF, NOTHING_TO_SAY = "speak_off", "nothing_to_say"  # Why attempt() refused: config.voice's words for each.
 
 
 def chosen(entry, speak, reading):
@@ -167,17 +168,17 @@ class Speech:
         """A try from the Voice page: text said now on speaker with change (settings for it alone, one voice) over the
         settings. It replaces a try still playing or waiting, cuts in (the item playing pauses to the front at its
         sentence and carries on after) and is said in quiet hours and over video, as the owner asked for it. Returns the
-        item, or why not (Speak off, rules failing, nothing to say) as a string."""
+        item, or why not as a string: SPEAK_OFF, NOTHING_TO_SAY (config.voice words them) or the rules' failure."""
         settings = {**self._settings(), **(change or {})}
         if not settings.get("voice_on", True):
-            return "Speak is off: turn it on to hear a try"
+            return SPEAK_OFF
         try:
             item = Item(next(self.count), text, speaker, settings, self.rule_set(), source="try", asked=True)
         except rules.RulesError as e:
             self._say_once(str(e))
             return str(e)
         if not item.sentences:
-            return "there is nothing in that to say"
+            return NOTHING_TO_SAY
         with self.cv:
             self.last_try = item
             for old in [p for p in self.pending if p.asked]:

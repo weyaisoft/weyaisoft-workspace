@@ -20,7 +20,7 @@ import time
 from importlib import metadata
 
 from ..settings import SettingsError, shown_label
-from . import audio, models
+from . import audio, models, speech as speech_
 
 CONFIG = "config.voice"
 TEXT_MOST = 300  # The panel's sentence and a try's sentence.
@@ -197,8 +197,9 @@ class VoicePage:
         if not str(text or "").strip():
             raise SettingsError(self._cfg()["words"]["nothing_typed"])
         got = self.speech.attempt(str(text)[:TEXT_MOST], speaker, change)
-        if isinstance(got, str):
-            raise SettingsError(got)
+        if isinstance(got, str):  # Why not: Speak off and nothing to say in config.voice's words, else the rules'.
+            raise SettingsError(self._cfg()["words"][got] if got in (speech_.SPEAK_OFF, speech_.NOTHING_TO_SAY)
+                                else got)
         return "playing"
 
     def _row(self, which, index, label):
