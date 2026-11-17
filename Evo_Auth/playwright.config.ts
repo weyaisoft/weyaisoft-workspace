@@ -31,7 +31,7 @@ const NEXT_CONVEX_SPECS = [
  * The React Router spec files the Convex example's projects run: the sign-in and session cases, and the screenshots (which
  * skip themselves unless EVO_RR_SHOTS names a folder).
  */
-const RR_CONVEX_SPECS = ["**/react-router-signin.spec.ts", "**/react-router-session.spec.ts", "**/react-router-shots.spec.ts"];
+const RR_CONVEX_SPECS = ["**/react-router-signin.spec.ts", "**/react-router-session.spec.ts", "**/react-router-convex.spec.ts", "**/react-router-shots.spec.ts"];
 
 /**
  * The cases of those files that do not apply to examples/react-router-convex (TST-0247), left out of its projects by title:
