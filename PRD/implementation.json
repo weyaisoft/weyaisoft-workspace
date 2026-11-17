@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 94,
+  "revision": 100,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -499,8 +499,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         }
       ],
       "history": [
@@ -561,8 +561,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0009",
@@ -629,8 +629,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0010",
@@ -697,8 +697,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0009",
@@ -999,8 +999,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0010",
@@ -1063,8 +1063,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "ARC-0005 revision 5 adds only IMP-0013's correction on holding a person's change until the image of its revision (issue 897); nothing this unit built changes."
         },
         {
           "id": "IMP-0012",
