@@ -155,7 +155,9 @@
       "program.start",
       "setting.change",
       "show",
-      "tool.run"
+      "tool.run",
+      "voice.say",
+      "voice.stop"
     ],
     "render": "button"
   },

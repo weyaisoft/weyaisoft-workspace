@@ -1,0 +1,21 @@
+{
+  "id": "voice.pm_alex",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Alex (Brazilian, male)",
+  "description": "Kokoro's Alex: Brazilian Portuguese, male, not graded.",
+  "order": 52,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "pm_alex",
+    "name": "Alex",
+    "gender": "male",
+    "grade": "",
+    "language": "Brazilian Portuguese",
+    "lang": "pt-br",
+    "accent": "Brazilian"
+  },
+  "settings": {},
+  "permissions": []
+}

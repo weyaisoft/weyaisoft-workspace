@@ -1,0 +1,21 @@
+{
+  "id": "voice.bm_lewis",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Lewis (British, male, D+)",
+  "description": "Kokoro's Lewis: British English, male, grade D+.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bm_lewis",
+    "name": "Lewis",
+    "gender": "male",
+    "grade": "D+",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_sky",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Sky (American, female, C-)",
+  "description": "Kokoro's Sky: American English, female, grade C-.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_sky",
+    "name": "Sky",
+    "gender": "female",
+    "grade": "C-",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "voice.bm_george",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "George (British, male, C)",
+  "description": "Kokoro's George: British English, male, grade C.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bm_george",
+    "name": "George",
+    "gender": "male",
+    "grade": "C",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

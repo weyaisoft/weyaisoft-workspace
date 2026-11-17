@@ -1,0 +1,21 @@
+{
+  "id": "setting.voice_language",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Language",
+  "description": "The Language setting (Settings, Voice; REQ-0044).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_language",
+    "title": "Language",
+    "labels": {
+      "en-gb": "British English",
+      "en-us": "American English"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

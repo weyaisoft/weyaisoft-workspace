@@ -15,7 +15,8 @@ node, move a node among its siblings or to another parent, reset a dock's window
 is not built yet); starting, restarting and closing programs and scripts are in programs.py, running
 a service's tool is in services.py, enabling, disabling and restarting the services Synapse runs in services_run.py,
 filling a dock with the apps used most is in apps.py, the camera pick and camera windows are in cameras/cameras.py,
-a screen's switches are in screens/screens.py, and the PC's lights settings are in lighting/lights.py.
+a screen's switches are in screens/screens.py, the PC's lights settings are in lighting/lights.py, and saying and
+stopping speech are in voice/service.py.
 """
 from __future__ import annotations
 
@@ -442,14 +443,15 @@ FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMO
              NOT_BUILT)
 
 
-def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None, lights=None):
+def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None, lights=None,
+                       voice=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
     services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
     disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner), the
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
-    (screens/screens.py, with the given screens.Screens) and the PC's lights settings (lighting/lights.py, waking the
-    given lights.Lights)."""
+    (screens/screens.py, with the given screens.Screens), the PC's lights settings (lighting/lights.py, waking the
+    given lights.Lights) and saying and stopping speech (voice/service.py, with the given voice.service.Voice)."""
     from . import apps as apps_mod
     from . import layouts as layouts_mod
     from . import programs as programs_mod
@@ -458,10 +460,11 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     from .cameras import cameras as cameras_mod
     from .lighting import lights as lights_mod
     from .screens import screens as screens_mod
+    from .voice import service as voice_mod
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
                      *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
-                     *lights_mod.capabilities(lights)])
+                     *lights_mod.capabilities(lights), *voice_mod.capabilities(voice)])
 
 
 def _copy(value):

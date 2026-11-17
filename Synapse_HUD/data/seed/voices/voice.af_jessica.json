@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_jessica",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Jessica (American, female, D)",
+  "description": "Kokoro's Jessica: American English, female, grade D.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_jessica",
+    "name": "Jessica",
+    "gender": "female",
+    "grade": "D",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

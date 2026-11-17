@@ -18,7 +18,9 @@ def build(runtime, port=None, emit=lambda line: None):
     the tool server serves (core/cameras/stream.py), the screens (core/screens/screens.py), whose loop the caller
     starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), the
     lights (core/lighting/lights.py), whose worker the caller starts and closes before the store, and the linked
-    hosts (core/linked.py), whose worker the caller starts and closes after the cameras. The tool server also serves
+    hosts (core/linked.py), whose worker the caller starts and closes after the cameras, and the voice
+    (core/voice/service.py: Kokoro, the speakers and the speech queue), which the caller starts and closes before the
+    store. The tool server also serves
     each open attention item's HTML mock as its own page (core/attention_pages.py)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.attention import Attention
@@ -37,6 +39,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.services import Services
     from synapse_hud.core.services_run import Runner
     from synapse_hud.core.store import Store
+    from synapse_hud.core.voice.service import Voice
 
     from .providers import Providers
     from .server import ToolServer
@@ -57,9 +60,11 @@ def build(runtime, port=None, emit=lambda line: None):
         lights = Lights(store, runtime / "lighting", emit=lambda line: emit({"lights": line}),
                         state_path=runtime / "lighting" / "state.json",
                         bundled_openrgb=runtime / "tools" / "OpenRGB_1.1" / "OpenRGB.exe")
+        voice = Voice(store, runtime, emit=lambda line: emit({"voice": line}))  # Started by the caller.
+        screens.voice = voice.speech  # The screens' Stop.
         behaviours = Behaviours(store, permissions, framework_registry(System(), services, runner=runner,
                                                                        cameras=cameras, screens=screens,
-                                                                       lights=lights), view=view)
+                                                                       lights=lights, voice=voice), view=view)
         answers = Answers(permissions)
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
@@ -70,7 +75,7 @@ def build(runtime, port=None, emit=lambda line: None):
         attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,
-                                         linked=linked, runner=runner),
+                                         linked=linked, runner=runner, voice=voice),
                             port=port, emit=emit, providers=providers)
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
@@ -82,4 +87,4 @@ def build(runtime, port=None, emit=lambda line: None):
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
                                     "screens": screens, "lights": lights, "attention": attention,
-                                    "linked": linked}
+                                    "linked": linked, "voice": voice}

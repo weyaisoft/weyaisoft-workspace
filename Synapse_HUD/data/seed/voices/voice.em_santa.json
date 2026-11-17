@@ -1,0 +1,21 @@
+{
+  "id": "voice.em_santa",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Santa (Spanish, male)",
+  "description": "Kokoro's Santa: Spanish, male, not graded.",
+  "order": 43,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "em_santa",
+    "name": "Santa",
+    "gender": "male",
+    "grade": "",
+    "language": "Spanish",
+    "lang": "es",
+    "accent": "Spanish"
+  },
+  "settings": {},
+  "permissions": []
+}

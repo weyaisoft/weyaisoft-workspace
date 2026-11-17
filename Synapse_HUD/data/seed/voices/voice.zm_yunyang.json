@@ -1,0 +1,21 @@
+{
+  "id": "voice.zm_yunyang",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Yunyang (Mandarin, male, D)",
+  "description": "Kokoro's Yunyang: Mandarin, male, grade D.",
+  "order": 40,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zm_yunyang",
+    "name": "Yunyang",
+    "gender": "male",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

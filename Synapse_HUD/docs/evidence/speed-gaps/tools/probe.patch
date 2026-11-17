@@ -1,0 +1,202 @@
+diff --git a/Synapse_HUD/synapse_hud/host/host.py b/Synapse_HUD/synapse_hud/host/host.py
+index 976df9b1..de533fae 100644
+--- a/Synapse_HUD/synapse_hud/host/host.py
++++ b/Synapse_HUD/synapse_hud/host/host.py
+@@ -341,8 +341,10 @@ class Window:
+                 if self.closed or not self.ready.wait(60):
+                     continue
+                 if job[0] == "draw":
++                    self.host.probe(f"{self.node_id} run_js seq {job[2]} start")
+                     self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({self.payload(job[1], job[2])}, "
+                                    f"{job[2]})")
++                    self.host.probe(f"{self.node_id} run_js seq {job[2]} end")
+                 elif job[0] == "js":
+                     self.pw.run_js(job[1])
+             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
+@@ -559,7 +561,7 @@ class Window:
+ 
+ 
+ class Host:
+-    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
++    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.perf_counter,
+                  runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None):
+         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
+         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
+@@ -638,6 +640,11 @@ class Host:
+     def log(self, line):
+         self.log_line(line)
+ 
++    def probe(self, what):
++        at = getattr(self, "_pat", None)
++        if at is not None and self.clock() - at < 3:
++            self.log_line(f"PROBE {round((self.clock() - at) * 1000)} {what}")
++
+     # Running.
+ 
+     def run(self):
+@@ -688,6 +695,8 @@ class Host:
+         while not self.stopping.is_set():
+             self.dirty.wait(TICK_S)
+             changed, only = self.dirty.take()
++            if changed:
++                self.probe(f"loop woke only={only}")
+             if self.stopping.is_set():
+                 return
+             try:
+@@ -760,6 +769,7 @@ class Host:
+         except Exception:  # noqa: BLE001 - logged; the next look tries again.
+             self.log(f"program states: {traceback.format_exc(limit=4)}")
+             states = self.program_states
++        self.probe(f"scan states {dict(zip(buttons, states)) if isinstance(states, list) else states}")
+         self.program_states_now(states, said)
+         waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
+         default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
+@@ -813,6 +823,7 @@ class Host:
+         started, ended = state == "running" and "pid" in event, state in TERMINAL and "exit_code" in event
+         if event.get("type") != "run" or not (started or ended):
+             return  # Only a button whose capability says a state is in program_states, so only its runs change one.
++        self.probe(f"program_run {event.get('element')} {state}")
+         self.program_states_now(change={event.get("element"): "open" if started else "idle"})
+         self.programs_now.set()
+ 
+@@ -870,6 +881,8 @@ class Host:
+         with self.lock:
+             self.causes += 1
+             self.cause, self.cause_open = (self.causes, at, what), not done
++        self._pat = at
++        self.probe(f"cause {what}")
+ 
+     def done_cause(self):
+         with self.lock:
+@@ -1409,7 +1422,9 @@ class Host:
+             except (NotFound, StoreError):
+                 pass
+             self.notices.pop(list_id, None)  # Its panel shut (or the list went): it starts with no refusal line.
++        t0 = time.perf_counter()
+         now = self.current_view()  # Once for every dock; each takes its own nodes' parts (model_for).
++        self.probe(f"sync view {round((time.perf_counter() - t0) * 1000)} (sync began)")
+         for dock_id, window in windows:
+             was, window.want = window.want, dock_id in wanted
+             window.set_click_through(self.wants_click_through(window))
+@@ -1423,7 +1438,11 @@ class Host:
+                             self.attn_ui[n["id"]] = {"selected": None, "notice": None}
+                             now = self.current_view()  # Its list as it opens, not the item chosen before it shut.
+                 if only is None or not was or dock_id in only:
+-                    self.present(window, self.model_for(window, now))
++                    t0 = time.perf_counter()
++                    m = self.model_for(window, now)
++                    t1 = time.perf_counter()
++                    self.present(window, m)
++                    self.probe(f"synced {dock_id} model {round((t1 - t0) * 1000)} present {round((time.perf_counter() - t1) * 1000)}")
+             elif window.visible and window.hwnd:
+                 if self._opened_dock(dock_id) and window.leaving is None:
+                     ms = self.leave_ms()
+@@ -1581,6 +1600,7 @@ class Host:
+         if moved:
+             self.fit_beside(window.node_id, (*seen, window.node_id))
+         if frame != window.frame:
++            self.probe(f"{window.node_id} fit: new frame, drawn again")
+             window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
+             self.present(window, self.model_for(window), laid=False)
+             return
+@@ -1591,6 +1611,7 @@ class Host:
+             return
+         self._note_keys(window, drawn, dock, scale, mark, omit, kept)
+         self._note_laid(window, drawn, mark)
++        self.probe(f"{window.node_id} placed {rect}")
+         if not window.visible and window.shown_before:
+             win32.bring_back(window.hwnd, rect)  # Put away, never hidden: see win32.put_away.
+             self.log(f"{window.node_id}: shown again at {rect}")
+@@ -1698,6 +1719,14 @@ class Host:
+ 
+     def _message(self, window, message, turn):
+         kind = message.get("type")
++        t_in = self.clock()
++        if kind == "down" or kind in CLICKS:
++            downs = [e for e in self.clicks.seen() if e[1] == "down"]
++            raw = downs[-1][2] if downs else None
++            ui = message.get("_ui")
++            self.log(f"PROBE-MSG {window.node_id} {kind} order {message.get('_order')} page_since_down {message.get('_sd')} "
++                     f"ui_after_raw {round((ui - raw) * 1000) if raw and ui else None} "
++                     f"handler_after_ui {round((t_in - ui) * 1000) if ui else None} raw_n {downs[-1][0] if downs else None}")
+         if not isinstance(kind, str):
+             return
+         if getattr(window, "tip", False):
+@@ -1713,6 +1742,7 @@ class Host:
+                 if all(isinstance(message.get(k), (int, float)) for k in ("x", "y", "width", "height",
+                                                                         "dock_width", "dock_height")):
+                     window.drawn = message
++                    self.probe(f"{window.node_id} drawn seq {message.get('seq')} page {message.get('p_ms')} apply {message.get('p_apply')}")
+                     window.note_drawn(message.get("seq"))
+                     window.press_drawn(message, self.clock())
+                     self.fit(window, message)
+@@ -1746,10 +1776,13 @@ class Host:
+                     self.answer(window, message, turn.late)
+             elif kind in CLICKS:
+                 pressed = window.press[2] if window.press else None  # When Raw Input saw the press.
++                tb = self.clock()
+                 real = not turn.late and self.by_owner(window, message, press=kind == "drag")
++                self.log(f"PROBE-MSG {window.node_id} {kind} by_owner {round((self.clock() - tb) * 1000)} ms real {real}")
+                 turn.done()  # Matched or not: what it runs need not hold up the page's next message.
+                 if real and pressed is not None:
+                     self.note_cause(pressed, f"the owner's {kind} on {window.node_id}")
++                    self.log(f"PROBE {round((t_in - pressed) * 1000)} msg {kind} arrived on {window.node_id}")
+                 if not real:
+                     self.log(f"{window.node_id}: {kind} ignored: not the owner's own mouse click on this dock")
+                 elif kind == "press":
+@@ -1786,6 +1819,7 @@ class Host:
+                 elif message.get("what") in ("move", "resize"):
+                     threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
+                 if real:
++                    self.probe(f"acted {kind} on {window.node_id}")
+                     self.done_cause()
+         except Exception:  # noqa: BLE001 - logged; the page carries on.
+             self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
+@@ -2439,6 +2473,8 @@ def _script_notify(self, _sender, args):
+         if name == "page_message" and isinstance(param, list) and param and isinstance(param[0], dict):
+             self._hud_order = getattr(self, "_hud_order", 0) + 1
+             param[0]["_order"] = self._hud_order  # Whatever the page put there is replaced.
++            import time as _t
++            param[0]["_ui"] = _t.perf_counter()
+             api = getattr(self.pywebview_window, "_js_api", None)
+             if value_id is None and isinstance(api, Api):
+                 threading.Thread(target=_page_message, args=(api, param[0]), daemon=True,
+diff --git a/Synapse_HUD/synapse_hud/pages/hud.js b/Synapse_HUD/synapse_hud/pages/hud.js
+index a1fad9d2..ecad8235 100644
+--- a/Synapse_HUD/synapse_hud/pages/hud.js
++++ b/Synapse_HUD/synapse_hud/pages/hud.js
+@@ -31,6 +31,7 @@
+     return window.pywebview && window.pywebview.api && window.pywebview.api.page_message ? window.pywebview.api : null;
+   }
+   function post(msg) {
++    msg._pn = performance.now(); msg._sd = downAt !== null ? Math.round(performance.now() - downAt) : null;
+     var a = api();
+     if (!a) { waiting.push(msg); return; }
+     while (waiting.length) a.page_message(waiting.shift());
+@@ -156,6 +157,7 @@
+     // Drawn by the page itself straight after the owner pressed on it (a right-click menu, a confirm line): how long from
+     // that press, for the host's log. A draw the host asked for is timed by the host from his raw press.
+     if (downAt !== null && !hostDrawing) { msg.local_ms = Math.round(performance.now() - downAt); downAt = null; }
++    if (probeT0 !== null) { msg.p_ms = Math.round(performance.now() - probeT0); msg.p_apply = Math.round(probeApply); probeT0 = null; }
+     post(msg);
+     tipSay();  // The key under the tooltip may have moved or gone.
+   }
+@@ -189,7 +191,7 @@
+   }
+   // When the owner last pressed on the page (its event time), until that press's click or right-click has been handled:
+   // only a drawing the page makes for that press is timed from it. hostDrawing: the host is drawing.
+-  var downAt = null, hostDrawing = false;
++  var downAt = null, hostDrawing = false, probeT0 = null, probeApply = 0;
+   ["click", "contextmenu"].forEach(function (t) { document.addEventListener(t, function () { downAt = null; }); });
+   // A change the host sends is the parts of the model that differ from the one the page holds (host.py payload):
+   // laid over a copy of it. Sent against a model the page does not hold, it asks for the whole model (resync).
+@@ -542,7 +544,9 @@
+ 
+   window.synapseHud = {
+     draw: function (p, n) {
++      probeT0 = performance.now();
+       var m = applied(p);
++      probeApply = performance.now() - probeT0;
+       if (!m) return false;
+       model = m; seq = n || 0;
+       downAt = null;  // The host times this one from the owner's raw press.

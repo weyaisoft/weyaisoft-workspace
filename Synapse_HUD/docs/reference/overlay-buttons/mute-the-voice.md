@@ -68,6 +68,6 @@ Built (branch feat/bell-mute): the voice_on setting (Settings, Voice, Speak; def
 it (`setting.change` with toggle) and shows its state as data: "Mute the voice" with the voice icon while on,
 "Unmute the voice" with the mute icon while off, however the setting was changed.
 
-Not built (REQ-0044): the HUD has no voice, so muting stops nothing and skips nothing today. The speech queue that
-REQ-0044 adds reads voice_on: it stops what is being said and skips new entries while off, as the overlay does.
-The voice_set tool and the volume setting come with it.
+Built with the voice (branch hud/voice, [voice.md](voice.md)): the speech queue watches voice_on, so muting (or Speak
+turned off anywhere, or voice_set) stops what is being said and nothing new is queued while off; voice_set and the
+volume setting are built.

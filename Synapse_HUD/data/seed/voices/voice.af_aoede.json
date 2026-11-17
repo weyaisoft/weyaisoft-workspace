@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_aoede",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Aoede (American, female, C+)",
+  "description": "Kokoro's Aoede: American English, female, grade C+.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_aoede",
+    "name": "Aoede",
+    "gender": "female",
+    "grade": "C+",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

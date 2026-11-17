@@ -1,0 +1,21 @@
+{
+  "id": "voice.am_michael",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Michael (American, male, C+)",
+  "description": "Kokoro's Michael: American English, male, grade C+.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "am_michael",
+    "name": "Michael",
+    "gender": "male",
+    "grade": "C+",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

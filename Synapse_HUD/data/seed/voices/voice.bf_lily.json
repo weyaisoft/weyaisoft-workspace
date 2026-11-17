@@ -1,0 +1,21 @@
+{
+  "id": "voice.bf_lily",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Lily (British, female, D)",
+  "description": "Kokoro's Lily: British English, female, grade D.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bf_lily",
+    "name": "Lily",
+    "gender": "female",
+    "grade": "D",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}
