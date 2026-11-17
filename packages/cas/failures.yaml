@@ -902,4 +902,6 @@ failures:
     kind: platform_code
     what_failed: 'The agent tool could not make a choice input (found building Shelf, IMP-0020). Each set_setting is one checked change, and create put every setting it was given into the capsule''s values, refusing content.props.<name> as an unknown setting. A choice input needs its kind and its choices together: content.props.kind choice on a text input was refused (a choice input lists at least one choice) and content.props.choices before it was refused too (a text input takes no choices).'
     concerns: {code: scripts/agent-tool/tools.ts}
-    status: open
+    status: closed
+    fix: 'PR 918: create takes content.props.<name> entries in its settings as the capsule''s content props, as set_setting takes them, so a capsule starts with props that only hold together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices'}
