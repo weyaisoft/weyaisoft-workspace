@@ -18,6 +18,12 @@ PAIRS = {
     "plus-in-edit-mode": (("hud-08-plus-in-edit.png", SCREEN), ("ov-08-plus-in-edit.png", SCREEN), 0.5),
     "locked-empty-dock": (("hud-20-locked-blank-hover.png", (480, 500, 1260, 610)),
                           ("ov-11-locked-hover.png", (0, 280, 720, 400)), 1),
+    # Review A of PR 304, a second VM (synhud-restack), HUD at 207a7b8c.
+    "restack-three-made": (("hud-21-three-made-edit.png", SCREEN), ("ov-21-three-made-edit.png", SCREEN), 0.5),
+    "restack-after-removal": (("hud-22-programs-1-removed.png", SCREEN),
+                              ("ov-23-restarted-after-removal.png", SCREEN), 0.5),
+    "restack-closed-keeps-slot": (("hud-24-restarted-with-programs-2-closed.png", SCREEN),
+                                  ("ov-24-restarted-with-programs-2-closed.png", SCREEN), 0.5),
 }
 
 OUT.mkdir(parents=True, exist_ok=True)

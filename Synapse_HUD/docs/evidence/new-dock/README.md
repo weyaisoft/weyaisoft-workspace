@@ -57,6 +57,23 @@ What differs, and why:
 - Your docks: the overlay says "No apps" / "3 apps" and "No docks yet: make one above."; the HUD does not (listed as
   not built in docks.md).
 
+## Re-stacking after a removal (review A of PR 304)
+
+A second VM, `synhud-restack`, forked the same way (removed afterwards with its folder). HUD at `207a7b8c` from a fresh
+database, then the overlay at `885a329`, one at a time, every step a real click.
+
+| # | Step | HUD | Overlay | Pictures |
+|---|---|---|---|---|
+| 14 | Empty dock, Make, three times; edit mode on | Programs 1, 2, 3 stacked above Programs, 40 px apart | Programs 1, 2, 3 stacked down from the top-left corner (the third came out a most-used dock: its panel had moved between clicks) | `raw/hud-21-three-made-edit.png`, `raw/ov-21-three-made-edit.png` |
+| 15 | Programs 1's menu, Remove this dock, twice | Programs 2 moved into Programs 1's place at once, Programs 3 into Programs 2's | Programs 2 and 3 stayed put until the overlay drew them again (its restart), then took slots 1 and 2 | `raw/hud-22-programs-1-removed.png`, `raw/ov-22-programs-1-removed.png`, `raw/ov-23-restarted-after-removal.png` |
+| 16 | Programs 2 closed by its x, the program stopped and started again | Programs 3 kept its place: Programs 2's slot stays empty, nothing on the Programs dock | Programs 3 kept slot 2, slot 1 empty | `raw/hud-23-programs-2-closed.png`, `raw/hud-24-restarted-with-programs-2-closed.png`, `raw/ov-24-restarted-with-programs-2-closed.png` |
+
+Side by side: `restack-three-made-hud-left-overlay-right.png`, `restack-after-removal-hud-left-overlay-right.png`
+(the overlay after its restart), `restack-closed-keeps-slot-hud-left-overlay-right.png`.
+
+What differs: the HUD moves the docks up as the dock goes; the overlay only on its next full draw. Where the stack
+starts and its spacing differ as before (Programs and 40 px; the overlay's dock edge and one 96 px slot).
+
 ## Not exercised here
 
 - An agent's dock_new: asked and made in `tests.test_new_dock.DockNew` (the ask's words, Approve, refusal of a scripts
