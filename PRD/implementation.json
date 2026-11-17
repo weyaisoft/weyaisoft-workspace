@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 100,
+  "revision": 102,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -830,11 +830,11 @@
     },
     {
       "id": "IMP-0014",
-      "revision": 3,
+      "revision": 5,
       "kind": "task",
       "title": "Wiring on the canvas: value wires and running-order lines",
       "description": "Dragging from an out port to an in port inside a script or program makes a value wire (wire); from a program's output to a drawn capsule's input, a binding (bind); from a step's exit to a step, a running-order line (order). The wire follows the pointer while dragging, as the mockup's second screen shows; letting go where it can't go changes nothing and says why, in the operation's or the compiler's words.\nDone when: on a CAS run on the server host, in a script's canvas, a rule's out wired to a step's in and a step's exit joined to another step both show and are listed in History, and a wire between ports of different value types is refused with the reason. Before a person wires by hand, the script operations that rebuild a script's order as one straight line (add_step, add_trigger, change_logic and remove_logic, through rejoin in scripts/agent-tool/logic.ts) keep the running-order lines order drew, and work on a script with a branch (issue 886, found by IMP-0011 from the code). Done also when: an agent-tool test shows a step added to a script holding a line drawn by order, with that line kept and the change accepted.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -879,9 +879,23 @@
         {
           "revision": 3,
           "summary": "IMP-0011 found that the other script operations would drop the lines order draws, and be refused on a script with a branch (issue 886)"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0014's done check, run live"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check held live on the Ubuntu PC (evidence/IMP-0014); PR for feat/imp-0014-canvas-wiring"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0014/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0014-canvas-wiring, app/shots.mjs at 1440x900 on the host, real port-to-port drags, Tea's brew script): Yes's out dragged to Set not steeping's value wired at once (the line followed the pointer), held after its image and a fresh load (revision 2); Already steeping's then exit dragged to Say it is ready joined by a thick line at once, held after its image and a reload (revision 3); Now's timestamp out to a bool value refused with L_WIRE_TYPE and nothing written; the toolbar's Undo took the line back (revision 4); History lists each as owner's; through the cas server over stdio, add_step on the script holding the person's line accepted (revision 6) with the line kept. vitest --bail 1: map-canvas (33 passed), agent-logic (6 passed, the issue 886 test refused by the store without the fix), agent-tool, agent-sight, no-english, no-id-keys (24 passed); failure_log tests (7 OK). Not run live: bind (unit test), the demo world (issue 901)",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0015",
