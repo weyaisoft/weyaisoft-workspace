@@ -101,7 +101,7 @@
 .hud-frame kbd { margin-left: auto; padding: 0 var(--c-kbd-pad); border: var(--d-hair) solid var(--t-line); border-bottom-width: var(--c-kbd-depth);
   border-radius: calc(var(--t-radius) * var(--c-kbd-radius)); background: var(--t-code); color: var(--t-muted);
   font: var(--c-kbd-weight) var(--c-kbd-text)/var(--c-kbd-height) var(--t-font); white-space: nowrap; }
-.menu { position: absolute; z-index: 30; width: var(--m-width); padding: var(--m-pad); color: var(--t-ink);
+.menu { position: absolute; z-index: 30; width: max-content; padding: var(--m-pad); color: var(--t-ink);
   background: var(--m-fill); border: var(--t-edge) solid var(--t-line);
   border-radius: var(--t-radius); backdrop-filter: blur(var(--t-blur)); box-shadow: var(--t-shadow); font-size: var(--m-text); }
 .menu.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
@@ -155,7 +155,9 @@
 .dock[data-sized] .svl { width: auto; }
 .dock > .row:has(> .svl) { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
-.svl .sl-head { padding: var(--m-head-pad); color: var(--t-muted); font-size: var(--m-head-text); }
+/* A panel's heading and its cards' heads are headings, as Synapse_Overlay's panel groups' (panel.html .sg-h .t: the
+   heading role, the part's text size in the theme's heading weight and font, in ink). */
+.svl .sl-head { padding: var(--m-head-pad); color: var(--t-ink); font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head); }
 .svl .sl-notice { margin: 0; padding: var(--sl-notice-pad); border-radius: calc(var(--t-radius) * var(--sl-line-radius));
   background: var(--sl-notice-fill); color: var(--t-ink); font-size: var(--sl-status-text); }
 .svl .sl-empty { margin: 0; padding: var(--sl-line-pad); color: var(--t-muted); font-size: var(--sl-name-text); }
@@ -224,7 +226,7 @@
 .cl-head { display: flex; align-items: center; gap: var(--cl-line-gap); width: 100%; padding: var(--cl-card-pad); border: 0;
   background: none; color: var(--t-ink); font: inherit; font-size: var(--m-head-text); text-align: left; cursor: pointer; }
 .cl-head .cl-fold { width: 1em; color: var(--t-muted); }
-.cl-head .t { flex: 1 1 auto; min-width: 0; }
+.cl-head .t { flex: 1 1 auto; min-width: 0; font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head); }
 .cl-head .s { color: var(--t-muted); overflow-wrap: anywhere; }
 .cl-head:focus-visible { outline: var(--d-focus) solid var(--t-accent); outline-offset: var(--d-hair); }
 .cl-body { display: flex; flex-direction: column; gap: var(--cl-gap); }
@@ -254,7 +256,7 @@
   background: none; color: var(--t-ink); font: inherit; font-size: var(--m-head-text); font-weight: var(--sc-head-weight);
   text-align: left; cursor: pointer; }
 .sc-head .sc-fold { width: 1em; color: var(--t-muted); }
-.sc-head .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sc-head .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head); }
 .sc-head:focus-visible { outline: var(--d-focus) solid var(--t-accent); outline-offset: var(--d-hair); }
 .sc-body { display: flex; flex-direction: column; }
 .sc-body[hidden] { display: none; }
@@ -369,7 +371,7 @@
 .grain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none;
   opacity: calc(var(--t-noise) * var(--t-grain-strength)); }
 /* Heading case and tracking on titles and headings; the label style on labels; the active style on a chosen option. */
-:is(.tbar .ttl, .c-heading, .menu .mt) { text-transform: var(--t-heading-case); letter-spacing: calc(var(--t-heading-tracking) * 1em); }
+:is(.tbar .ttl, .c-heading, .menu .mt, .sl-head, .cl-head .t, .sc-head .t) { text-transform: var(--t-heading-case); letter-spacing: calc(var(--t-heading-tracking) * 1em); }
 [data-t-label=caps] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { text-transform: uppercase;
   letter-spacing: calc(var(--t-label-tracking) * 1em); }
 [data-t-label=mono] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { font-family: var(--t-font-mono); }
@@ -384,9 +386,11 @@
 :is(.tbar .ttl, .c-heading, .menu .mt) { text-shadow: 0 0 calc(var(--t-glow-blur) * var(--t-text-glow))
   color-mix(in srgb, var(--t-accent) calc(var(--t-glow-strength) * var(--t-text-glow) * 1%), transparent); }
 
-/* Labelled keys and menus at least as wide as the look settings say (tile_min_width, menu_min_width). */
+/* Labelled keys and menus at least as wide as the look settings say (tile_min_width, menu_min_width). A menu is at
+   least its style's width too, and wider when its text needs it (Windows' text size, the Text size setting), as
+   Synapse_Overlay's menus fit their text (panel.html #menu: a min-width only), so no entry is cut off. */
 .key[data-show=labels], .key[data-show=both] { min-width: max(var(--d-key), var(--b-tile-min)); }
-.menu { min-width: var(--m-min); }
+.menu { min-width: max(var(--m-width), var(--m-min)); }
 
 /* Menu and window motion (the look settings motion_menus and motion_panels; Synapse_Overlay panel.html:150-170): a
    menu fades, moves or wipes in and leaves in 70% of the time; a window's contents move in from where it opens, its

@@ -297,6 +297,25 @@ def scale(hwnd):
     return (dpi or 96) / 96
 
 
+TEXT_SIZE_KEY, TEXT_SIZE_VALUE = r"Software\Microsoft\Accessibility", "TextScaleFactor"
+TEXT_SIZE_RANGE = (100, 225)  # UISettings.TextScaleFactor's documented range, 1 to 2.25, as a percentage.
+
+
+def text_scale():
+    """Windows' text size (Settings > Accessibility > Text size) as a percentage: UISettings.TextScaleFactor, which
+    Windows keeps in HKCU\\Software\\Microsoft\\Accessibility TextScaleFactor (a DWORD percentage; absent until it is
+    first changed, so 100). WebView2 multiplies its pages by this unless their scale is pinned (Window.pin_scale)."""
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, TEXT_SIZE_KEY) as key:
+            value, kind = winreg.QueryValueEx(key, TEXT_SIZE_VALUE)
+    except OSError:
+        return TEXT_SIZE_RANGE[0]
+    if kind != winreg.REG_DWORD or not isinstance(value, int):
+        return TEXT_SIZE_RANGE[0]
+    return min(TEXT_SIZE_RANGE[1], max(TEXT_SIZE_RANGE[0], value))
+
+
 def monitors():
     """Every monitor: {name, rect, work, primary}, rects as [x, y, width, height] in device pixels."""
     out = []

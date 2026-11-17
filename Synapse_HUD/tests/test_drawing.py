@@ -246,6 +246,41 @@ class Drawing(unittest.TestCase):
         self.assertIn('grid.cell + grid.frame + grid.gap + "px"', js)
         self.assertIn('span * (g.cell + g.frame) + (span - 1) * g.gap + "px"', js)
 
+    def test_text_is_the_overlays_and_follows_windows_text_size_while_docks_keep_their_size(self):
+        """Issue 171 (docs/evidence/dock-size): menu and Settings text was about 1.38 times smaller than the overlay's.
+        The overlay's body text is 16 px and its labels, captions, values and code 0.85 of that (look.js roles,
+        panel.html --fs), and WebView2 multiplies it by Windows' text size. The HUD's text values are those sizes,
+        times the Text size setting and Windows' text size (the host's text_scale); key and dock sizes stay as they
+        are, since each page is pinned to its window's scale. The tooltip keeps Windows' own tooltip size (12 px)."""
+        plain = drawing.model(self.store, "hud.control")["vars"]
+        texts = ("--m-text", "--m-head-text", "--s-body", "--s-caption", "--s-heading", "--c-text", "--b-tip-text")
+        self.assertEqual([plain[k] for k in texts], ["16px", "13.6px", "16px", "13.6px", "16px", "16px", "12px"])
+        big = drawing.model(self.store, "hud.control", {"text_scale": 110})["vars"]
+        self.assertEqual([big[k] for k in texts], ["17.6px", "14.96px", "17.6px", "14.96px", "17.6px", "17.6px",
+                                                   "13.2px"])
+        self.assertEqual({k: big[k] for k in ("--d-key", "--m-width", "--m-pad")},  # Not text: kept.
+                         {k: plain[k] for k in ("--d-key", "--m-width", "--m-pad")})
+        models = drawing.Models(self.store)  # A change of Windows' text size builds the dock's model again.
+        self.assertEqual(models.model("hud.control", {"text_scale": 100})["vars"]["--m-text"], "16px")
+        self.assertEqual(models.model("hud.control", {"text_scale": 125})["vars"]["--m-text"], "20px")
+
+    def test_panel_headings_are_the_overlays_heading_role(self):
+        """PR 292 review: the Services panel's heading and the Cameras and Screens cards' heads were the menu's section
+        heads (13.6 px, muted), where Synapse_Overlay draws its panel groups' heads in the heading role (panel.html
+        .sg-h .t: 16 px at the part's text size, the theme's heading weight and font, in ink). They take the content
+        heading's values (style.content c-heading-text, a {text} size), so they follow both text size settings."""
+        from synapse_hud.pages import PAGES
+        css = re.sub(r"/\*.*?\*/", "", (PAGES / "draw.css").read_text(encoding="utf-8"), flags=re.S)
+        heading = "font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head);"
+        for rule in (r"\.svl \.sl-head", r"\.cl-head \.t", r"\.sc-head \.t"):
+            body = re.search(rule + r" \{([^}]*)\}", css).group(1)
+            self.assertIn(heading, body, rule)
+            self.assertNotIn("--t-muted", body, rule)
+        self.assertRegex(css, r":is\([^)]*\.sl-head, \.cl-head \.t, \.sc-head \.t\) "
+                              r"\{ text-transform: var\(--t-heading-case\)")  # The theme's heading case too.
+        for dock in ("hud.services", "hud.cameras", "hud.screens"):
+            self.assertEqual(drawing.model(self.store, dock, {"text_scale": 110})["vars"]["--c-heading-text"], "17.6px")
+
     def test_a_docks_model_is_built_again_only_when_what_it_is_built_from_changed(self):
         """the owner: the HUD built every shown dock's model again on any change (about 100 ms each for Control and
         Programs on his store), where Synapse_Overlay draws a part again only when it changed. A kept model is handed

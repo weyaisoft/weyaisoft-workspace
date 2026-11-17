@@ -678,6 +678,7 @@ class Host:
         self.clicks.on_press = self.outside_press
         self.webview = None
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
+        self.text_scale = win32.text_scale()  # Windows' text size at the last look (watch_display): the docks' text.
         self.program_states = {}  # button id -> its program's state, open or idle (scan_programs)
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
         self.program_said = 0  # Counts the states a run said (program_run), so a look begun before one never undoes it.
@@ -872,8 +873,12 @@ class Host:
         dock's window now on a monitor of another scale): every dock is drawn again at its window's scale and placed
         again for it, at once, as a fresh start would. Synapse_Overlay's service does the same: it reads its monitors
         every tick and on a change draws everything again for each monitor's new work area and DPI (main.py run
-        loop, Hub.monitors_changed). Windows sends nothing the page sees: its scale is pinned (pin_scale). Returns
-        whether anything changed."""
+        loop, Hub.monitors_changed). Windows sends nothing the page sees: its scale is pinned (pin_scale). Windows'
+        text size is looked at too: on a change every dock's text is drawn again at it (drawing's {text} sizes), as
+        the overlay's pages follow it, while each page stays at its window's scale. Returns whether anything changed."""
+        text, self.text_scale = self.text_scale, win32.text_scale()
+        if text != self.text_scale:
+            self.log(f"Windows' text size changed: {text}% -> {self.text_scale}%; every dock's text drawn again")
         monitors = win32.monitors()
         moved, self.monitors_seen = self.monitors_seen is not None and monitors != self.monitors_seen, monitors
         changed = []
@@ -888,7 +893,7 @@ class Host:
         if changed:
             self.log(f"display changed{' (monitors)' if moved else ''}; drawn again at the window's scale: "
                      + ", ".join(changed))
-        return bool(changed)
+        return bool(changed) or text != self.text_scale
 
     def video_config(self):
         return self.store.get(video_mod.CONFIG)["fields"]
@@ -1665,7 +1670,7 @@ class Host:
                 values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
         if self.voice_panel is not None:
             values.update(self.voice_panel.values())
-        out = {"edit": self.view.edit, "states": states, "values": values}
+        out = {"edit": self.view.edit, "states": states, "values": values, "text_scale": self.text_scale}
         if self.attention is not None:
             bell = self.bell or self.update_bell()
             for b in self._bell_buttons():
@@ -2898,8 +2903,8 @@ class Host:
         words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
                  "{node}": node["label"] if node else ask["node_id"]}
         own = ask.get("words") or {}  # The capability's own words (a Disable: what Synapse will do), in their place.
-        model = drawing.model(self.store, ASK_DOCK, {"edit": False, **({"frame": window.frame} if window.frame
-                                                                        else {})})
+        model = drawing.model(self.store, ASK_DOCK, {"edit": False, "text_scale": self.text_scale,
+                                                     **({"frame": window.frame} if window.frame else {})})
         for text_id, key in zip(ASK_TEXTS, ("what", "where")):
             if text_id in model["nodes"]:
                 text = model["nodes"][text_id]["fields"]["text"]

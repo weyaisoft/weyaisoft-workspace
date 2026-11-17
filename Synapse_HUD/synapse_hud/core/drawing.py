@@ -80,8 +80,11 @@ def base(store, root_id, view=None, theme=None):
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
     speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
     registry.speakers = lambda: speakers
+    # Windows' text size (win32.text_scale, a percentage): the host's and the render tool's look at it now; 100
+    # where none is given.
+    text_scale = view.pop("text_scale", None) or 100
     look = registry.look()
-    styles = _styles(store, look)
+    styles = _styles(store, look, text_scale)
     if theme is None:
         theme = theme_in_use(store)
     else:
@@ -221,8 +224,9 @@ def with_menus(store, kept, view=None):
 
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes")
-BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes")  # Read by the build, never handed to the page as they are.
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes", "text_scale")
+# Read by the build, never handed to the page as they are.
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "text_scale")
 MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
 
 
@@ -493,10 +497,11 @@ def _agent_look(settings, sources, look):
     return out
 
 
-def _styles(store, look=None):
+def _styles(store, look=None, text_scale=100):
     """{kind name: {"vars": {name: css}, "looks": {look: {"vars", "flags"}}, "options"}} from store.styles; look
-    values ({look: name}) and text sizes ({text: px}) are worked out from the look settings."""
-    out, ctx = {}, {"$look": look or {}}
+    values ({look: name}) and text sizes ({text: px}) are worked out from the look settings, and text sizes from
+    Windows' text size too (text_scale, a percentage)."""
+    out, ctx = {}, {"$look": look or {}, "$text_scale": text_scale}
     for rec in store.children(STYLES):
         f = rec["fields"]
         if rec["kind"] != "style" or f["applies_to"] == ["theme"]:
@@ -621,7 +626,10 @@ def _eval(value, doc):
             raise StyleError(f"no look setting {value['look']!r}")
         return looks[value["look"]]
     if "text" in value:
-        scale = ((doc or {}).get("$look") or {}).get("text_size", 100)
+        # The Text size setting times Windows' text size, as Synapse_Overlay's text is its text size setting times
+        # what WebView2 adds for Windows' text size there (panel.html --fs). Only text grows: each page stays pinned
+        # to its window's scale (Window.pin_scale), so a dock never outgrows its window.
+        scale = ((doc or {}).get("$look") or {}).get("text_size", 100) * ((doc or {}).get("$text_scale") or 100) / 100
         return f"{_num(round(value['text'] * scale / 100, 2))}px"
     if "px" in value:
         n = _eval(value["px"], doc)
