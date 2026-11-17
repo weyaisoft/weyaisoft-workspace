@@ -87,8 +87,9 @@ async function sampleHeadings(context: BrowserContext): Promise<void> {
   await context.addInitScript(
     ([key, persisted]: [string, string]) => {
       const sample = (): void => {
-        const heading = document.querySelector("h1")?.textContent ?? null;
-        if (heading === null) return;
+        // A page with no h1 (the signed-out sign-in card has none) is sampled as "(no h1)", so a tab that went Back to it
+        // still shows the page was sampled, and a protected page would still show as "Protected".
+        const heading = document.querySelector("h1")?.textContent ?? "(no h1)";
         try {
           const seen = JSON.parse(sessionStorage.getItem(key) ?? "[]") as string[];
           if (seen.at(-1) !== heading) sessionStorage.setItem(key, JSON.stringify([...seen, heading]));
