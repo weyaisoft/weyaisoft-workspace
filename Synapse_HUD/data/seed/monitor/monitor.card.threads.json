@@ -77,7 +77,7 @@
           "label": "State",
           "value": "{state}",
           "warn": {
-            "field": "alert",
+            "field": "waits",
             "at": 1
           }
         },

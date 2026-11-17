@@ -478,7 +478,7 @@ class T3Parts(Panel):
         self.assertEqual(readers.t3_machines(ctx, options), ({"n": 2, "names": "linux-host, vps"}, None))
         self.assertEqual(runs, [["t3.exe", "environment", "list", "--json"]])
         providers.launch.return_value = (None, None, "the provider record names no command")
-        self.assertEqual(readers.t3_machines(ctx, options), (None, "the provider record names no command"))
+        self.assertEqual(readers.t3_machines(ctx, options), (None, "T3's command is not set up"))
         self.assertEqual(Sampler(self.store, ctx).interval(S + "t3_machines"), 60)  # sources.py: once a minute.
 
     def test_overview_and_agents_say_t3s_figures_or_why_not_and_connect(self):
@@ -607,6 +607,7 @@ class StrayCard(Panel):
             s.step()
             s.step()
             self.assertEqual(calls, [1])  # Once per Check.
+            self.assertIsNone(self.notice())  # Checked: the line goes, as the overlay's notice does.
         rows = card(page(self.store, self.store.get("hud.monitor.view"), s.snapshot(), now=NOW),
                     "monitor.tab.services", "monitor.card.stray")["blocks"][0]["rows"]
         self.assertEqual((rows[0]["label"], rows[0]["state"], rows[0]["tone"]), ("pythonw.exe (pid 11)", "stray",

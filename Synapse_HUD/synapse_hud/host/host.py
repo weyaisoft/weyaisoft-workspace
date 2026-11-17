@@ -1653,6 +1653,10 @@ class Host:
         states.update(self._toggle_states())
         values = {}
         for n in self.store.nodes("monitor_view"):  # Its last click's words, or the last tool call's outcome.
+            reading = self.monitor_ui.get(n["id"], {}).get("reading")
+            if reading and ((self.sampler.snapshot().get(reading[0]) or {}).get("at") or 0) >= reading[1]:
+                self.monitor_ui[n["id"]].pop("reading", None)  # Checked: "Checking..." goes, as the overlay's.
+                self.notices.pop(n["id"], None)
             said = max([self.notices.get(n["id"]) or (0.0, None)] + ([self.runner.said] if self.runner else []),
                        key=lambda s: s[0])
             values[n["id"]] = {"notice": said[1]}
@@ -2541,8 +2545,9 @@ class Host:
             elif spec.get("filter"):
                 reason = self._monitor_filter(state, card, message.get("values"))
             elif spec.get("reads"):
-                if self.sampler.read_now(spec["reads"]):
+                if self.sampler.read_now(spec["reads"]):  # Said until that read lands (monitor.py _stray_check).
                     said = words["checking"]
+                    state["reading"] = (spec["reads"], time.time())
             elif spec.get("settings"):
                 views = self.store.nodes("settings_view")
                 if not views:

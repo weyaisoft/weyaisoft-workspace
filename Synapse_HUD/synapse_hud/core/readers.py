@@ -619,7 +619,7 @@ def t3_shell(ctx, options, fetch=None):
         row = {"id": one_line(t["id"], 100), "title": one_line(t.get("title"), 120) or words.get("untitled", ""),
                "status": status, "waiting": waiting, "state": words.get("waiting", status) if waiting else status,
                "provider": one_line(t.get("providerInstanceId"), 40) or words.get("no_provider", ""),
-               "alert": 1 if waiting or error else 0, "view": True}
+               "alert": 1 if waiting or error else 0, "waits": 1 if waiting else 0, "view": True}
         project = one_line(titles.get(t.get("projectId")), 60)
         if project:
             row["project"] = project
@@ -671,8 +671,8 @@ def t3_machines(ctx, options):
     if record is None:
         return None, "T3's command is not set up"
     argv, run, why = ctx.providers.launch(record)
-    if argv is None:
-        return None, one_line(why, 200)
+    if argv is None:  # Why in full is the provider's (Settings, T3 Code); the monitor says it as the overlay does.
+        return None, "T3's command is not set up"
     code, out, err = run([*argv, "environment", "list", "--json"], "", record["fields"].get("timeout_s") or 30)
     if code is None:
         return None, one_line(err, 200)
