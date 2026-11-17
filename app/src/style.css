@@ -709,7 +709,7 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-choices { display: inline-flex; width: fit-content; padding: 2px; gap: 2px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); }
 .input-choice-option { position: relative; display: inline-flex; }
-/* A choice input with menu on (FAIL-0125): a drop-down list as wide as its capsule, drawn like the text field. */
+/* A choice input with menu on (FAIL-0126): a drop-down list as wide as its capsule, drawn like the text field. */
 .input-menu { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .input-menu > select { width: 100%; min-width: 0; padding: 6px 10px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); color: var(--theme-text); font: inherit; text-overflow: ellipsis; cursor: pointer; }

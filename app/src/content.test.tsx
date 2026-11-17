@@ -94,10 +94,10 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
-// FAIL-0125: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
+// FAIL-0126: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
 // day of the week). With menu on it draws a drop-down list: its options in order, the bound value chosen, and a new choice
 // sent as a pressed button sends it. Without menu it is the row of buttons, as before.
-test('FAIL-0125: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
+test('FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
   const id = 'cas.pages.tally.add.ticket_type'
   const capsule = image.capsules[id]
   const enter = vi.fn(() => undefined)

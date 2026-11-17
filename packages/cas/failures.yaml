@@ -985,7 +985,7 @@ failures:
     status: closed
     fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it as the values are written, 30:00 or 1:00:00 (chart.tsx timeTicks, clockTime); capc takes a duration on a value port and a value field (types.rs PLAIN, T_CONTROL), and the chart contract''s y takes duration fields'
     test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}
-  - id: FAIL-0125
+  - id: FAIL-0126
     date: '2026-11-17'
     kind: schema_gap
     what_failed: 'Mise (IMP-0022) plans each day''s dinner with a choice input over every recipe in the book (eleven choices). A choice input draws its choices only as one row of buttons (app/src/interact.tsx, .input-choices inline-flex, nowrap), and the input contract had no other form, so in a day''s card the row ran far past the capsule and over the next days'' cards, every label overlapping.'

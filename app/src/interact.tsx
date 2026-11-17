@@ -204,7 +204,7 @@ export function InputRenderer(v: RendererView) {
   if (kind === 'choice') {
     // A bound choice input marks the value it reads; one with no binding marks the last choice it sent.
     const on = act.bound ? current : picked
-    // FAIL-0125: menu draws the choices as a drop-down list, for more than fit across the capsule as a row of buttons.
+    // FAIL-0126: menu draws the choices as a drop-down list, for more than fit across the capsule as a row of buttons.
     if (v.inputs.menu === true)
       return <label className="input-field input-menu" {...v.part('field')}>
         <span hidden={!titled} {...v.part('label')}>{v.title}</span>
