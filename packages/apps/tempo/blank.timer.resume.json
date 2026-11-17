@@ -1,0 +1,80 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.resume",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880561756
+ },
+ "text": {
+  "title_key": "blank.timer.resume.title",
+  "intent": "Carry on the paused session from where it stopped.",
+  "description": "A button on the clock card. Carry on the paused session from where it stopped. Shown only when it applies."
+ },
+ "home": {
+  "capsule": "blank.timer.controls",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "placement.display": "inline",
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "accent"
+     },
+     "text_colour": {
+      "token": "surface"
+     },
+     "font_weight": 600,
+     "font_size": 14,
+     "radius": 40,
+     "padding": [
+      9,
+      22,
+      9,
+      22
+     ]
+    },
+    "hover": {
+     "shadow": "standard"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/resume"
+   }
+  }
+ ]
+}

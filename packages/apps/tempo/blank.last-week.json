@@ -1,0 +1,218 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.last-week",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886225706
+ },
+ "text": {
+  "title_key": "blank.last-week.title",
+  "intent": "True for a day of the last 7 days.",
+  "description": "Run per day by the Week program: true when the day is today or one of the 6 days before it, in London."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "focus": {
+      "kind": "duration",
+      "min_ms": 0,
+      "max_ms": 86400000
+     },
+     "sessions": {
+      "kind": "int",
+      "min": 0,
+      "max": 100,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "day",
+     "focus",
+     "sessions"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.last-week.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.last-week.window-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.days-back",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.window-start",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.window-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.last-week.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.day-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.day-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.day-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.window-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.window-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.window-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.window-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.day-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.in-window",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.window-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week.in-window",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-week.in-window",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-week",
+    "port": "out"
+   }
+  }
+ ]
+}

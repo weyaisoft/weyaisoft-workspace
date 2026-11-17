@@ -1,0 +1,96 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.log-newest-first",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794882432478
+ },
+ "text": {
+  "title_key": "blank.run-timer.log-newest-first.title",
+  "intent": "The log with the latest session first.",
+  "description": "Sessions sorted by number, latest first, so the oldest can be left out when the log is full."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "sort",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "timestamp"
+      },
+      "task": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "kind": {
+       "kind": "choice",
+       "values": [
+        "focus",
+        "short_break",
+        "long_break"
+       ]
+      },
+      "length": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "outcome": {
+       "kind": "choice",
+       "values": [
+        "completed",
+        "cut_short"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "started",
+      "task",
+      "kind",
+      "length",
+      "outcome"
+     ]
+    },
+    "max_items": 500
+   },
+   "order": "desc",
+   "by": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.sessions"
+   }
+  }
+ ]
+}

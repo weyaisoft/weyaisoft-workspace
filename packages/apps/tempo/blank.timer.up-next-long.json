@@ -1,0 +1,85 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.up-next-long",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881149049
+ },
+ "text": {
+  "title_key": "blank.timer.up-next-long.title",
+  "intent": "Say a long break comes after this focus session.",
+  "description": "Shown when the focus session on the clock ends the round, so a long break follows."
+ },
+ "home": {
+  "capsule": "blank.timer.today",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "placement.order": 6
+ },
+ "ports": [
+  {
+   "name": "length",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "length",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.long-break-length"
+   }
+  },
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/next_long"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.timer.up-next-long.body"
+  }
+ }
+}

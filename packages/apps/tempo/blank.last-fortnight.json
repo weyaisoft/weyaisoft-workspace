@@ -1,0 +1,218 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.last-fortnight",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886304437
+ },
+ "text": {
+  "title_key": "blank.last-fortnight.title",
+  "intent": "True for a day of the last 14 days.",
+  "description": "Run per day by the Week program: true when the day is today or one of the 13 days before it, in London."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "focus": {
+      "kind": "duration",
+      "min_ms": 0,
+      "max_ms": 86400000
+     },
+     "sessions": {
+      "kind": "int",
+      "min": 0,
+      "max": 100,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "day",
+     "focus",
+     "sessions"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.window-start",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.days-back",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.window-start",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.window-start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.day-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.day-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.day-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.window-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.window-starts",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.window-starts",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.window-starts",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.day-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.in-window",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.window-starts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight.in-window",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.last-fortnight.in-window",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.last-fortnight",
+    "port": "out"
+   }
+  }
+ ]
+}

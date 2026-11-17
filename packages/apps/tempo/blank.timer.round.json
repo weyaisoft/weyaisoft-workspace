@@ -1,0 +1,89 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.round",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880521761
+ },
+ "text": {
+  "title_key": "blank.timer.round.title",
+  "intent": "Say where the session falls in the round before a long break.",
+  "description": "Which focus session of the round this is and how many come before the long break."
+ },
+ "home": {
+  "capsule": "blank.timer.clock",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 12,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "every",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 8,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "cycle",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "every",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.long-break-every"
+   }
+  },
+  {
+   "port": "cycle",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/round_done"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.timer.round.body"
+  }
+ }
+}
