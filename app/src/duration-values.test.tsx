@@ -21,6 +21,8 @@ test('a value control bound to a duration shows it as a timer face, takes minute
   const { container, getByRole } = render(<renderers.control {...view({ inputs: { kind: 'value' }, act })} />)
   const field = container.querySelector('input')!
   expect(field).toHaveValue('25:00')
+  // A time is wider than a number: the field is drawn to hold one up to 10:00:00 (style.css).
+  expect(field).toHaveAttribute('data-timed')
   fireEvent.click(getByRole('button', { name: said('cas.control.more') }))
   expect(set).toHaveBeenLastCalledWith(1_560_000)
   fireEvent.click(getByRole('button', { name: said('cas.control.less') }))
