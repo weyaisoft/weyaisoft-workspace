@@ -374,6 +374,143 @@ class SettingsHost(unittest.TestCase):
         self.assertEqual(self.store.get("store.settings")["revision"], before)
 
 
+class SettingsGet(unittest.TestCase):
+    """settings_get (REQ-0030, REQ-0032, docs/reference/overlay-buttons/settings-get.md, Synapse_Overlay settings.py
+    Values.get): chosen keys or every setting with the version, never a secret, a wait for a newer version, and the
+    describe permission on each node read. The shipped seed with the VM fixtures (a list and a secret)."""
+
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-settings-get-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        seed = tmp / "seed"
+        shutil.copytree(SEED, seed)
+        (seed / "vmtest").mkdir()
+        for name in SETTINGS_FIXTURES:
+            shutil.copy(FIXTURES / f"{name}.json", seed / "vmtest")
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed(seed)
+        self.perms = Permissions(self.store)
+        services = Services(self.store)
+        self.addCleanup(services.close)
+        self.answers = Answers(self.perms)
+        self.tools = Tools(self.store, self.perms, Behaviours(self.store, self.perms,
+                                                              framework_registry(System(), services)), self.answers)
+        self.secrets = FakeSecrets()
+        self.reg = Registry(self.store, self.secrets)  # the owner's clicks in the window.
+
+    def get(self, caller="agent:alpha", **args):
+        return self.tools.call(caller, "settings_get", args)
+
+    def tighten(self, node_id, rule):
+        node = self.store.get(node_id)
+        self.store.update(node_id, {"permissions": [*node["permissions"], rule]}, node["revision"])
+
+    def test_settings_get_answers_chosen_keys_or_every_setting_with_the_version(self):
+        """settings.py:2336-2356: {version, values} for keys, or every setting but the secrets in registry order."""
+        got = self.get(keys=["voice_on", "text_size", "vm_routes"])
+        self.assertEqual(got["answer"], "allow")
+        self.assertEqual(list(got["values"]), ["voice_on", "text_size", "vm_routes"])
+        self.assertEqual(got["values"]["voice_on"], self.reg.value(self.store.get("setting.voice_on")))
+        every = self.get()
+        self.assertEqual(every["version"], got["version"])
+        expected = [s["id"].removeprefix("setting.") for g in self.reg.groups() for s in self.reg.entries(g["id"])
+                    if not s["fields"].get("secret")]
+        self.assertEqual(list(every["values"]), expected)
+        self.assertIn("services", every["values"])
+        self.assertNotIn("vm_token", every["values"])
+        self.reg.apply("setting.voice_on", {"op": "set", "value": not got["values"]["voice_on"]})
+        changed = self.get(keys=["voice_on"])
+        self.assertEqual((changed["version"], changed["values"]["voice_on"]),
+                         (got["version"] + 1, not got["values"]["voice_on"]))
+        again = Tools(self.store, self.perms, self.tools.behaviours, self.answers)  # Kept in the database.
+        self.assertEqual(again.call("agent:alpha", "settings_get", {"keys": ["voice_on"]})["version"],
+                         changed["version"])
+
+    def test_settings_get_refuses_an_unknown_key(self):
+        """settings.py:2311-2314: no setting <key>; a key outside the schema's pattern is refused before anything."""
+        with self.assertRaises(Refused) as caught:
+            self.get(keys=["voice_on", "no_such_setting"])
+        self.assertEqual((caught.exception.status, caught.exception.code), (404, "not_found"))
+        self.assertIn("no_such_setting", caught.exception.detail)
+        for keys in (["Voice-On"], [], ["voice_on", "voice_on"]):
+            with self.assertRaises(Refused) as caught:
+                self.get(keys=keys)
+            self.assertEqual(caught.exception.code, "bad_args")
+
+    def test_settings_get_never_returns_a_secret(self):
+        """settings.py:60-75, 2336-2356: a secret setting is refused by name and left out of every setting; a list
+        row's secret field and where it is sealed are never in its row."""
+        import uuid
+        sealed = {name: f"{name}-{uuid.uuid4().hex}" for name in ("vm", "host", "service")}  # Made here, never kept.
+        self.reg.apply("setting.vm_token", {"op": "secret", "value": sealed["vm"]})
+        host = {"name": "ubuntu", "ssh_target": "me@ubuntu", "agent_port": 8765}
+        self.reg.apply("setting.linked_hosts", {"op": "add", "fields": {**host, "token": sealed["host"]}})
+        service = {"name": "probe", "manual_url": "http://127.0.0.1:9/utcp", "token_variable": "PROBE_TOKEN"}
+        self.reg.apply("setting.services", {"op": "add", "fields": {**service, "token": sealed["service"]}})
+        self.assertIsNotNone(next(s for s in self.store.nodes("service")
+                                  if s["fields"]["name"] == "probe")["fields"].get("token_secret"))
+        self.assertEqual(set(self.secrets.held.values()), set(sealed.values()))
+        with self.assertRaises(Refused) as caught:
+            self.get(keys=["vm_token"])
+        self.assertEqual((caught.exception.status, caught.exception.code), (403, "secret"))
+        for caller in ("agent:alpha", "owner"):
+            got = self.get(caller)
+            self.assertNotIn("vm_token", got["values"])
+            self.assertEqual([r["name"] for r in got["values"]["linked_hosts"]], ["ubuntu"])
+            self.assertNotIn("token", got["values"]["linked_hosts"][0])
+            probe = next(r for r in got["values"]["services"] if r["name"] == "probe")
+            self.assertFalse({"token", "token_secret"} & set(probe))
+            for text in sealed.values():
+                self.assertNotIn(text, repr(got))
+
+    def test_settings_get_waits_for_a_newer_version_and_answers_when_one_comes(self):
+        """settings.py:2341-2348: with after_version it waits until the version passes it."""
+        import threading
+        import time
+        start = self.get(keys=["voice_on"])
+        before = start["values"]["voice_on"]
+        changer = threading.Timer(0.3, lambda: self.reg.apply("setting.voice_on", {"op": "set", "value": not before}))
+        self.addCleanup(changer.cancel)
+        began = time.monotonic()
+        changer.start()
+        got = self.get(keys=["voice_on"], after_version=start["version"], timeout_s=20)
+        took = time.monotonic() - began
+        self.assertEqual((got["version"], got["values"]["voice_on"]), (start["version"] + 1, not before))
+        self.assertTrue(0.25 <= took < 5, took)
+
+    def test_settings_get_answers_what_is_there_when_the_wait_runs_out(self):
+        """settings.py:2341-2348: past timeout_s it answers with the version as it is; a store write that changes no
+        setting raises no version."""
+        import time
+        start = self.get(keys=["voice_on"])
+        tool = self.store.get("tool.describe")
+        self.store.update("tool.describe", {"description": tool["description"] + " "}, tool["revision"])
+        began = time.monotonic()
+        got = self.get(keys=["voice_on"], after_version=start["version"], timeout_s=0.5)
+        took = time.monotonic() - began
+        self.assertEqual(got, start)
+        self.assertTrue(0.45 <= took < 5, took)
+
+    def test_settings_get_is_checked_as_describe_on_each_node_it_reads(self):
+        """The permission engine in place of the overlay's settings scope: tool:describe on store.settings, the
+        setting and the node its value sits on, strictest wins; an ask reads nothing until the owner's grant."""
+        self.tighten("hud.monitor", {"who": "agent:beta", "what": "tool:describe", "answer": "deny"})
+        self.assertEqual(self.get("agent:beta", keys=["voice_on"])["answer"], "allow")
+        for args in ({"keys": ["monitor_panel_monitor"]}, {}):
+            with self.assertRaises(Refused) as caught:
+                self.get("agent:beta", **args)
+            self.assertEqual((caught.exception.status, caught.exception.code), (403, "denied"))
+        self.tighten("store.settings", {"who": "agent:gamma", "what": "tool:describe", "answer": "ask"})
+        asked = self.get("agent:gamma", keys=["voice_on"])
+        self.assertEqual((asked["answer"], set(asked) & {"values", "version"}), ("ask", set()))
+        ask = self.perms.pending()[asked["ask_id"]]
+        self.answers.give(ask, asked["ask_id"], self.perms.approve(asked["ask_id"], by="owner"))
+        grant = self.tools.call("agent:gamma", "answer", {"ask_id": asked["ask_id"]})["grant"]
+        got = self.get("agent:gamma", keys=["voice_on"], grant=grant)
+        self.assertEqual((got["answer"], list(got["values"])), ("allow", ["voice_on"]))
+
+
 
 class SettingsPage(unittest.TestCase):
     """hud.js under Node with a stand-in DOM (tests/test_host.py's harness): what the page says to the host."""

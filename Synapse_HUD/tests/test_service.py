@@ -85,6 +85,7 @@ class ServiceTests(unittest.TestCase):
                                         "render", "render_save", "render_label", "render_comment",  # IMP-0011.
                                         "hide",  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
                                         "settings_open",  # Settings opened at a group (REQ-0031).
+                                        "settings_get",  # the owner's settings with their version (REQ-0030).
                                         "cameras_list", "camera_window",  # The Cameras key's agent tools.
                                         "screens_list", "screen_show_request",  # The Screens key's agent tools.
                                         "lights_get", "lights_set",  # The Lights key's agent tools.
