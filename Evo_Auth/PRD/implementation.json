@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 445,
+  "revision": 446,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54650,11 +54650,11 @@
     },
     {
       "id": "IMP-0130",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 21 step 3a: package readiness: each package's README and LICENSE, the manifest fields, check:packed's new rules, and the VM registry harness with no uplink",
       "description": "Review 21 build step 3a as the rulings split step 3 (Q8), for REQ-0236 and REQ-0240 (BRN-0111; the author's confidence 70%). Builds ARC-0164. Why: a tarball with no README or LICENSE gives a blank npm page and no licence in the package. Built so: (1) README.md in each package folder (core, convex, react, server, nextjs) with what the package is, the install line, one mount snippet checked by check:snippets, and links to the docs site and the changelog page from the docs address the release settings hold, the release refusing to pack a README with a link it cannot resolve. (2) The build copies the root LICENSE into each package folder, the copies git-ignored; check:packed checks core's dist/TRADEMARKS.md. (3) keywords and publishConfig: { access: \"public\" } in each manifest; homepage only from a configured docs address; no repository while the repository is private. (4) check:packed's new rules with fixtures. (5) The VM registry harness's configuration (Verdaccio with '@evo-auth/*' served locally and no proxy, above the default '@*/*' rule), its log kept in the VM record (Q2). Depends on: IMP-0129, since both change scripts/check-packed-manifest.mjs and the release script. Paths it may change: packages/core/README.md, packages/convex/README.md, packages/react/README.md, packages/server/README.md, packages/nextjs/README.md, packages/*/package.json, scripts/copy-assets.mjs, scripts/check-packed-manifest.mjs, scripts/fixtures/packed/**, scripts/check-snippets.mjs, scripts/fixtures/snippets/**, scripts/release.mjs, .gitignore, and the harness's configuration under scripts/ (the builder names it). Done when: pnpm check:packed passes with its new fixtures; pnpm check:snippets passes on the READMEs; the registry install from the VM registry with Verdaccio's log showing no uplink request for @evo-auth/* is recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0253.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54774,9 +54774,19 @@
         {
           "revision": 2,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: merged as PR 239, and the VM registry proof passed on main 1ee3d6f6."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-packed-manifest.mjs",
+          "check": "Before the merge of PR 239 (head 07115087) the lead ran pnpm build, pnpm check:packed with its fixtures, check:snippets, check:docs, lint, pnpm run release --self-test and check-exports, each passing; reviewer A answered Clean. Registry proof on main 1ee3d6f6 (the code merged as PR 239): a test delegate packed core, convex, react, server and nextjs (0.1.0), forked t3-9a590638-1 on the Ubuntu server, and ran sh scripts/registry-harness/run-proof.sh there: exit 0, all five published to the local Verdaccio and npm install of the five @evo-auth packages succeeded. The lead checked the copied log: 309 lines name registry.npmjs.org (convex, react, next and others), none of them names evo-auth, and the 60 @evo-auth lines are all requests from 127.0.0.1; the script printed 'OK: the log shows uplink requests for other names and none for @evo-auth/*'. run-proof.sh needed its carriage returns stripped in the VM after the Windows archive.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0131",
@@ -55213,8 +55223,8 @@
         {
           "id": "IMP-0130",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0130 marked implemented (registry proof passed); nothing here changes."
         },
         {
           "id": "IMP-0131",
@@ -55680,11 +55690,11 @@
     },
     {
       "id": "TST-0253",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Package readiness: check:packed's README, LICENSE, TRADEMARKS, link and repository rules, the READMEs' snippets, and the VM registry install with no uplink",
       "description": "Review 21 A1 and Q2, Q12, Q13 (REQ-0236, ARC-0164). pnpm check:packed refuses, each by a fixture under scripts/fixtures/packed: a tarball with no README.md, with no LICENSE, core's with no TRADEMARKS.md, a README with a relative link, and a package.json with repository while the repository is configured as private; it passes on the real packages. pnpm check:snippets passes on each package's README. In a VM on the Ubuntu server, the packed tarballs installed by name from the VM registry into a fresh project, with Verdaccio's log showing no uplink request for @evo-auth/*. Written by IMP-0130 in scripts/fixtures/packed and the READMEs, run by pnpm check:packed and pnpm check:snippets, and the VM registry install.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55774,17 +55784,27 @@
         {
           "id": "IMP-0130",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0130 marked implemented (registry proof passed); nothing here changes."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0130; the fixtures and the registry proof pass."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/registry-harness/run-proof.sh",
+          "check": "check:packed's new fixtures each fail as stated and the real packages pass (lead's run on 07115087). Registry proof on main 1ee3d6f6 (the code merged as PR 239): a test delegate packed core, convex, react, server and nextjs (0.1.0), forked t3-9a590638-1 on the Ubuntu server, and ran sh scripts/registry-harness/run-proof.sh there: exit 0, all five published to the local Verdaccio and npm install of the five @evo-auth packages succeeded. The lead checked the copied log: 309 lines name registry.npmjs.org (convex, react, next and others), none of them names evo-auth, and the 60 @evo-auth lines are all requests from 127.0.0.1; the script printed 'OK: the log shows uplink requests for other names and none for @evo-auth/*'. run-proof.sh needed its carriage returns stripped in the VM after the Windows archive.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0254",
