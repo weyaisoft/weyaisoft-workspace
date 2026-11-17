@@ -222,7 +222,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   its other rules); `add_output` gives it an output fed by one of its rules; and `bind` with `output`
   (`<program>/<port>`) shows that output in a drawn capsule, such as a text's `{placeholder}`. The runtime works it out
   again whenever a variable it reads changes, and every second while it reads the clock. `remove_logic` removes a
-  program's rule (with the wires into and out of it) or the whole program.
+  program's rule (with the wires into and out of it) or the whole program. `add_input` gives a program an input its rules
+  read by wire (`from` the program and that port), so a list op (`map`, `filter`, `count`, `find_first`, `group`,
+  `reduce`) in another program or a script can name it as its component, pinned to its revision, and run it once per
+  item: its input `item` takes the list's item type, and for `reduce` `accumulator` the result type.
 - Look and words (`tools.ts`): `add_theme` adds a theme of the agent's own (every token the light theme has, checked for
   contrast in every theme), which `appearance.theme` on the app then uses; `create` with `stands_for` makes a tab a
   navigation entry for a page, drawn as chosen while that page shows; `set_text` adds a text entry of a capsule's own for
