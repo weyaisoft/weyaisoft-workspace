@@ -598,8 +598,8 @@ test('the fields of the New capsule card and of the side card keep the focus a p
   }
 })
 
-// Pressing another box takes the side card's field away before the browser moves focus, so no blur ever reaches it: the
-// press itself must save what was typed (PR 902 review).
+// A press on another box leaves the side card's field first (src/keys.ts moves focus to the pressed capsule), so what was
+// typed is saved before the selection changes; the field must be a focus stop for that to hold (PR 902 review).
 test('a side card edit is saved when another box is pressed before the field is left', async () => {
   run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: GUIDE }))
   canvas(image(), true)

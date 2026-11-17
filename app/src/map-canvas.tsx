@@ -837,14 +837,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     </aside>
   }
 
-  // A press anywhere else on the canvas leaves the side card's field first: the press may take the field away (another
-  // box selected, the selection dropped) before the browser moves focus, and a field removed while focused gets no blur,
-  // so what was typed would be lost unsaved.
-  const leaveField = (event: { target: EventTarget }) => {
-    const active = document.activeElement
-    if (active instanceof HTMLTextAreaElement && active !== event.target && active.closest('[data-map-canvas-side]')) active.blur()
-  }
-  return <div className="map-canvas" data-map-canvas="" onKeyDown={canvasKeys} onPointerDownCapture={leaveField}>
+  return <div className="map-canvas" data-map-canvas="" onKeyDown={canvasKeys}>
     <div className="map-canvas-bar" role="toolbar" aria-label={say('cas.map.canvas.toolbar')}>
       <nav className="map-canvas-path" aria-label={say('cas.map.path')}><ol>
         <li><button type="button" data-focus-stop="" aria-current={level.id === undefined ? 'location' : undefined}
