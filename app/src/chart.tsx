@@ -7,7 +7,7 @@
 // Series take the theme's colours in order, so a theme switch recolours them.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { RendererView } from './renderers'
-import { dateOf, fill, numeric, recordFields, records, sayFrom, shownParts, words, type Part, type Say, type ValueType } from './content'
+import { clockTime, dateOf, fill, numeric, recordFields, records, sayFrom, shownParts, words, type Part, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
 import { said } from './words'
 
@@ -36,8 +36,6 @@ function timeTicks(lo: number, hi: number, count = 4): number[] {
   for (let at = Math.ceil(lo / step) * step; at <= hi; at += step) out.push(at)
   return out
 }
-// A duration axis label in hours and minutes, as a clock writes them: 0:30, 2:00.
-const hoursMinutes = (ms: number) => `${Math.floor(ms / 3_600_000)}:${String(Math.floor(ms / 60_000) % 60).padStart(2, '0')}`
 // An axis number, thousands and millions shortened with the text table's cas.chart.thousands and cas.chart.millions.
 const compact = (n: number, say: Say): Part[] => Math.abs(n) >= 1e6 ? [{ text: `${+(n / 1e6).toFixed(1)}` }, { text: say('cas.chart.millions'), word: true }]
   : Math.abs(n) >= 1e4 ? [{ text: `${+(n / 1e3).toFixed(1)}` }, { text: say('cas.chart.thousands'), word: true }]
@@ -98,11 +96,12 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   let lo = Math.min(...all), hi = Math.max(...all)
   if (range !== 'fit' || kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi) }
   // The first series' value type: a percent unit is written after each y axis number, as the values themselves show it,
-  // and a duration's axis steps in whole minutes or hours, labelled as hours and minutes.
+  // and a duration's axis steps in whole minutes or hours, labelled as the values are written (clockTime): 30:00,
+  // 1:00:00, so an hour on the axis never reads like a minute beside a value.
   const unitOf = fields.get(series[0]) as ValueType | undefined
   const timed = unitOf?.kind === 'duration'
   const steps = timed ? timeTicks(lo, hi) : ticks(lo, hi)
-  const yText = (step: number): Part[] => timed ? [{ text: hoursMinutes(step) }]
+  const yText = (step: number): Part[] => timed ? [{ text: clockTime(step) }]
     : [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
   lo = Math.min(lo, steps[0]); hi = Math.max(hi, steps[steps.length - 1])
   const plotW = Math.max(0, width - PAD.left - PAD.right), plotH = Math.max(0, height - PAD.top - PAD.bottom)
