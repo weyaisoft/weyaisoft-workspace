@@ -9,7 +9,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { BarRuntime } from './bar-runtime'
 import type { Capsule, Fields } from './image'
-import { bindingOf } from './content'
+import { bindingOf, clockMs, clockTime } from './content'
 import type { RendererView } from './renderers'
 import { Icon } from './forms'
 import { bounds, type Refusal } from './entries'
@@ -138,17 +138,32 @@ export function ControlRenderer(v: RendererView) {
         {label ? v.word(String(label.label_key)) : shown(v.word, act.value, act.valueType?.kind)}</span>
     </span>)
   }
-  // value: a number field with Less and More beside it; Enter or leaving the field sets the variable.
+  // value: a number field with Less and More beside it; Enter or leaving the field sets the variable. A duration shows as
+  // a timer face does (25:00), takes minutes or a time typed that way, and Less and More step it a minute at a time.
   const whole = act.valueType?.kind === 'int'
-  const current = act.value === undefined || act.value === null ? undefined : String(act.value)
-  const put = (text: string) => {
-    const number = decimal(text)
-    if (number === undefined || (whole && number.includes('.'))) { setRefusal(said(v.word, WORDS.not_number)); return }
-    const reason = act.set(whole ? Number(number) : number)
+  const timed = act.valueType?.kind === 'duration'
+  const current = act.value === undefined || act.value === null ? undefined
+    : timed && typeof act.value === 'number' ? clockTime(act.value) : String(act.value)
+  const save = (value: unknown) => {
+    const reason = act.set(value)
     setRefusal(reason)
     if (reason === undefined) setDraft(undefined)
   }
-  const nudge = (by: 1 | -1) => { if (current !== undefined) put(step(current, by)) }
+  const put = (text: string) => {
+    if (timed) {
+      const ms = clockMs(text)
+      if (ms === undefined) { setRefusal(said(v.word, WORDS.not_whole)); return }
+      save(ms)
+      return
+    }
+    const number = decimal(text)
+    if (number === undefined || (whole && number.includes('.'))) { setRefusal(said(v.word, WORDS.not_number)); return }
+    save(whole ? Number(number) : number)
+  }
+  const nudge = (by: 1 | -1) => {
+    if (timed) { if (typeof act.value === 'number') save(Math.max(0, act.value + by * 60_000)); return }
+    if (current !== undefined) put(step(current, by))
+  }
   return face(<span className="control-value">
     <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
     <span className="control-value-box" {...v.part('value')}>
