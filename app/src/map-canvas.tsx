@@ -696,7 +696,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
 
   // Each box's place and height, for its wires and links.
   const frames = new Map(level.boxes.map(box => [box.id, { ...where(box), height: boxHeight(box), box }]))
-  const POP = { width: 300, height: 300, ghost: 64, gap: 12, lead: 34 }
+  const POP = { width: 320, height: 300, ghost: 64, gap: 12, lead: 34 }
   const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0, 0) + SIZE.margin
   const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0, 0) + SIZE.margin
   const portY = (y: number, row: number) => y + 1 + SIZE.head + SIZE.pad + row * SIZE.row + SIZE.row / 2
@@ -757,7 +757,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     const [lead, tail] = say('cas.map.canvas.new.hint', { key: '\u0000' }).split('\u0000')
     const segmented = <T extends string>(label: string, options: readonly T[], value: T, words: (option: T) => string, pick: (option: T) => void) =>
       <div className="map-canvas-segments" role="radiogroup" aria-label={label}>{options.map(option =>
-        <button key={option} type="button" role="radio" aria-checked={option === value} onClick={() => pick(option)}>{words(option)}</button>)}</div>
+        <button key={option} type="button" role="radio" data-focus-stop="" aria-checked={option === value} onClick={() => pick(option)}>{words(option)}</button>)}</div>
     return <>
       <div className="map-canvas-ghost" aria-hidden="true" style={{ left: making.at.x, top: making.at.y, width: SIZE.width, height: POP.ghost }}>
         <Glyph>{PLUS}</Glyph>{say('cas.map.canvas.new.here')}</div>
@@ -766,21 +766,21 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         onPointerDown={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onSubmit={event => { void make(event) }}>
         <h3>{say('cas.map.canvas.new.title', { title: here })} <small>{say('cas.map.canvas.new.at', { x: making.at.x, y: making.at.y })}</small></h3>
         <div className="map-canvas-types" role="radiogroup" aria-label={say('cas.map.canvas.new.types')}>
-          {chosenShown.map(each => <button key={each.type} type="button" role="radio" aria-checked={each.type === type} data-map-canvas-make={each.type}
+          {chosenShown.map(each => <button key={each.type} type="button" role="radio" data-focus-stop="" aria-checked={each.type === type} data-map-canvas-make={each.type}
             onClick={() => setMaking({ ...making, type: each.type, problem: undefined })}>{typeChip(each.type)}<span>{typeWord(image, locale, each.type)}</span></button>)}
-          {makes.length > 5 && <button type="button" className="map-canvas-more" aria-expanded={!!making.more} onClick={() => setMaking({ ...making, more: !making.more })}>
+          {makes.length > 5 && <button type="button" className="map-canvas-more" data-focus-stop="" aria-expanded={!!making.more} onClick={() => setMaking({ ...making, more: !making.more })}>
             {say(making.more ? 'cas.map.canvas.new.fewer' : 'cas.map.canvas.new.more')}<Glyph>{making.more ? UP : DOWN}</Glyph></button>}
         </div>
         {op === 'add_step' ? <>
           {segmented(say('cas.map.canvas.new.does'), STEP_DOES, making.does, each => say(`cas.map.canvas.new.do.${each}`), does => setMaking({ ...making, does }))}
-          <select key="target" name="target" className="map-canvas-field" aria-label={say('cas.map.canvas.new.target')} defaultValue="" autoFocus>
+          <select key="target" name="target" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.target')} defaultValue="" autoFocus>
             <option value="" disabled>{say('cas.map.canvas.new.target.choose')}</option>
             {targets.map(each => <option key={each.id} value={each.id}>{each.title}</option>)}
           </select>
         </> : <>
-          <input key="name" name="name" className="map-canvas-field" aria-label={say('cas.map.canvas.new.name')} placeholder={say('cas.map.canvas.new.name')}
+          <input key="name" name="name" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.name')} placeholder={say('cas.map.canvas.new.name')}
             autoComplete="off" maxLength={200} autoFocus />
-          {op === 'add_rule' && <select name="op" className="map-canvas-field" aria-label={say('cas.map.canvas.new.works_out')} value={making.op}
+          {op === 'add_rule' && <select name="op" data-focus-stop="" className="map-canvas-field" aria-label={say('cas.map.canvas.new.works_out')} value={making.op}
             onChange={event => setMaking({ ...making, op: event.target.value })}>
             {RULE_OPS.map(each => <option key={each} value={each}>{say(`cas.map.canvas.new.op.${each}`)}</option>)}</select>}
           {op === 'add_variable' && segmented(say('cas.map.canvas.new.holds'), Object.keys(VARIABLE_KINDS) as Kind[], making.kind,
@@ -809,7 +809,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     const editable = !!store && !box.id.startsWith(PENDING)
     const field = (name: 'intent' | 'description') => {
       const value = textOf(box.id, name), label = say(`cas.map.canvas.side.${name}`)
-      const props = { name, defaultValue: value, 'aria-label': label, readOnly: !editable, className: 'map-canvas-field',
+      const props = { name, defaultValue: value, 'aria-label': label, readOnly: !editable, className: 'map-canvas-field', 'data-focus-stop': '',
         onBlur: (event: { currentTarget: HTMLTextAreaElement }) => { void saveText(box, name, event.currentTarget.value) },
         onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => {
           if (event.key === 'Escape') { event.currentTarget.value = value; event.currentTarget.blur() }
@@ -837,7 +837,14 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     </aside>
   }
 
-  return <div className="map-canvas" data-map-canvas="" onKeyDown={canvasKeys}>
+  // A press anywhere else on the canvas leaves the side card's field first: the press may take the field away (another
+  // box selected, the selection dropped) before the browser moves focus, and a field removed while focused gets no blur,
+  // so what was typed would be lost unsaved.
+  const leaveField = (event: { target: EventTarget }) => {
+    const active = document.activeElement
+    if (active instanceof HTMLTextAreaElement && active !== event.target && active.closest('[data-map-canvas-side]')) active.blur()
+  }
+  return <div className="map-canvas" data-map-canvas="" onKeyDown={canvasKeys} onPointerDownCapture={leaveField}>
     <div className="map-canvas-bar" role="toolbar" aria-label={say('cas.map.canvas.toolbar')}>
       <nav className="map-canvas-path" aria-label={say('cas.map.path')}><ol>
         <li><button type="button" data-focus-stop="" aria-current={level.id === undefined ? 'location' : undefined}

@@ -583,7 +583,7 @@ textarea.map-canvas-field { height: auto; padding: 6px 9px; resize: vertical; li
 .map-canvas-side dt { color: var(--theme-text_2); }
 .map-canvas-side dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .map-canvas-side dt:nth-of-type(n+4) { align-self: start; padding-top: 6px; }
-.map-canvas-side textarea.map-canvas-field { resize: none; }
+.map-canvas-side textarea.map-canvas-field { resize: none; field-sizing: content; max-height: 200px; }
 .map-canvas-side p { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--theme-text_2); }
 .map-canvas-chiptool:focus-visible, .map-canvas-types > button:focus-visible, .map-canvas-segments > button:focus-visible, .map-canvas-create:focus-visible,
   .map-canvas-moves button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }

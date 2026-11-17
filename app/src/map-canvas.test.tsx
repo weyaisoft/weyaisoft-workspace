@@ -577,3 +577,42 @@ test('the side card shows a box\'s type, position and ports, and saves its inten
   fireEvent.blur(within(side).getByRole('textbox', { name: say('cas.map.canvas.side.description') }))
   expect(run).not.toHaveBeenCalled()
 })
+
+// The app's keys (src/keys.ts) send focus back to the capsule from anything inside it that is not a focus stop, so a
+// field that is not one can't be typed in (PR 902 final review).
+test('the fields of the New capsule card and of the side card keep the focus a person gives them', () => {
+  canvas(image(), true)
+  open(TEA)
+  fireEvent.doubleClick(sheet(), { clientX: 700, clientY: 320 })
+  const card = within(tree()).getByRole('dialog', { name: say('cas.map.canvas.new.title', { title: crumb(TEA) }) })
+  for (const each of [within(card).getByRole('textbox', { name: say('cas.map.canvas.new.name') }), ...within(card).getAllByRole('radio')]) {
+    each.focus()
+    expect(document.activeElement).toBe(each)
+  }
+  fireEvent.keyDown(card, { key: 'Escape' })
+  press(GUIDE, 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  for (const each of within(side).getAllByRole('textbox')) {
+    each.focus()
+    expect(document.activeElement).toBe(each)
+  }
+})
+
+// Pressing another box takes the side card's field away before the browser moves focus, so no blur ever reaches it: the
+// press itself must save what was typed (PR 902 review).
+test('a side card edit is saved when another box is pressed before the field is left', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Set', capsule: GUIDE }))
+  canvas(image(), true)
+  open(TEA)
+  press(GUIDE, 1, 0, 0)
+  await follow('pointerup', 1, 0, 0)
+  const side = within(tree()).getByRole('complementary', { name: say('cas.map.canvas.side', { title: box(GUIDE).getAttribute('aria-label')! }) })
+  const intent = within(side).getByRole('textbox', { name: say('cas.map.canvas.side.intent') })
+  intent.focus()
+  fireEvent.change(intent, { target: { value: 'Say how long each kind of tea steeps.' } })
+  const other = [...tree().querySelectorAll<HTMLElement>('[data-map-canvas-box]')].find(each => each.dataset.mapCanvasBox !== GUIDE)!
+  fireEvent(other, pointer('pointerdown', 2, 0, 0))
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: GUIDE, setting: 'text.intent', value: 'Say how long each kind of tea steeps.' },
+    expect.anything(), 'en-GB')
+  await follow('pointerup', 2, 0, 0)
+})
