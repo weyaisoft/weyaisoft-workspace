@@ -80,9 +80,14 @@ export interface EmailMessage {
  * (EMAIL_SEND_TIMEOUT_MS): it aborts `signal`, logs email.send_failed and does not retry, so a mail service that hangs
  * holds up nothing behind it. A sender may hand the signal to its fetch so the request is cancelled too; one that takes
  * the message alone still fits this type. `deadline` is when core stops waiting, in milliseconds since the epoch: on
- * Convex the app's sender action gets it as an argument, since an action cannot be given the signal.
+ * Convex the app's sender action gets it as an argument, since an action cannot be given the signal. `localAuthSide` is
+ * true only when the host has said the auth side is reachable from this machine alone (the `localAuthSide` member of
+ * auth.handler's and auth.sendEmailChallenge's context); devConsoleSender() prints only then.
  */
-export type EmailSender = (message: EmailMessage, options: { readonly signal: AbortSignal; readonly deadline: number }) => Promise<void>;
+export type EmailSender = (
+  message: EmailMessage,
+  options: { readonly signal: AbortSignal; readonly deadline: number; readonly localAuthSide?: boolean },
+) => Promise<void>;
 
 /** What a template is given to write one message from. */
 export interface EmailTemplateContext {

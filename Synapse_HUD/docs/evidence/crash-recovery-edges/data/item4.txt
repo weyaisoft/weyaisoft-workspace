@@ -1,0 +1,6 @@
+A before: port 8851, restart_wait_s MISSING, restart_limit MISSING, restart_window_s MISSING
+A load: {'merged': ['config.service']}
+A after: port 8851, restart_wait_s 1, restart_limit 5, restart_window_s 300
+B load refused (the HUD's start-up fails: exit 2, logged in service.log): config.service: fields: 'restart_wait_s' is a required property; config.service: fields: 'restart_limit' is a required property; config.service: fields: 'restart_window_s' is a required property; config.service: fields/port: 8851 is greater than the maximum of 8850
+B after (unchanged): port 8851, restart_wait_s MISSING, restart_limit MISSING, restart_window_s MISSING
+C write refused: fields: 'restart_wait_s' is a required property; fields: 'restart_limit' is a required property; fields: 'restart_window_s' is a required property

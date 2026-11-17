@@ -8,11 +8,17 @@
 // normalised to LF. It fails, naming each file that is missing or differs and the first differing line, and exits 0
 // only when both pages match. It needs the built core and refuses to run on a missing or stale build.
 //
+// It also reads every guide under docs/, the root README.md and each package's and example's README.md (not .design/ or
+// PRD/, which quote the form on purpose) and refuses a line that runs a bare `npx evo-auth` or `npx evo-auth-server`
+// (review 21 Q1): run where the package is not installed, npx looks the unscoped name up on npm and runs whoever owns it,
+// with the developer's env file and Convex access. A guide writes `pnpm exec evo-auth …` or `npx @evo-auth/core …`.
+//
 // --self-test proves the check fails in the five ways the drift can happen, without touching the tracked sources:
 // a hand edit of a generated page, a default changed in the definition, a setting added, a code added to the table
 // and a code removed. Each case gives `compareDocs` an altered copy of the real definition or table (or of the
-// committed text) and requires the failure and its message.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+// committed text) and requires the failure and its message. It also runs the npx rule on fixture guides held in memory:
+// each bare form is refused, naming its line, and the scoped and pnpm exec forms pass.
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -49,6 +55,61 @@ export function compareDocs(tables, read) {
     problems.push(`${path} differs from the generated output at line ${line + 1}; ${REGENERATE}`);
   }
   return problems;
+}
+
+// ---- bare npx lines (review 21 Q1) ----
+
+/**
+ * npx, then any options, then the unscoped evo-auth or evo-auth-server as the package to run, ending at a space, the end
+ * of the line or a closing quote, backtick or bracket. npx @evo-auth/core and pnpm exec evo-auth do not match.
+ */
+const BARE_NPX = /\bnpx(?:\s+-{1,2}[A-Za-z][\w-]*(?:=\S*)?)*\s+(evo-auth(?:-server)?)(?=$|[\s`'")\]])/;
+
+/** One problem for each line of a guide that runs a bare npx evo-auth or npx evo-auth-server. */
+export function bareNpxProblems(path, text) {
+  const problems = [];
+  toLf(text).split("\n").forEach((line, index) => {
+    const match = BARE_NPX.exec(line);
+    if (match !== null) {
+      problems.push(`${path}:${index + 1} runs a bare npx ${match[1]}, which runs whoever owns that unscoped name on npm; write pnpm exec ${match[1]} … or npx @evo-auth/${match[1] === "evo-auth" ? "core" : "server"} …`);
+    }
+  });
+  return problems;
+}
+
+/** Every Markdown file under `folder` of `root`, as paths from `root` with / between folders; none when it is missing. */
+function markdownUnder(root, folder) {
+  if (!existsSync(join(root, folder))) return [];
+  const paths = [];
+  for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+    const path = `${folder}/${entry.name}`;
+    if (entry.isDirectory()) paths.push(...markdownUnder(root, path));
+    else if (entry.isFile() && entry.name.endsWith(".md")) paths.push(path);
+  }
+  return paths;
+}
+
+/**
+ * The files the npx rule reads (review 21, "devConsoleSender's local rule, by host" W9): every Markdown file under
+ * docs/, the root README.md, and each packages/*\/README.md and examples/*\/README.md. .design/ and PRD/ are left out:
+ * they quote the forbidden form on purpose.
+ */
+export function scannedPaths(root = repositoryRoot) {
+  const paths = markdownUnder(root, "docs");
+  if (existsSync(join(root, "README.md"))) paths.push("README.md");
+  for (const folder of ["packages", "examples"]) {
+    if (!existsSync(join(root, folder))) continue;
+    for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+      const readme = `${folder}/${entry.name}/README.md`;
+      if (entry.isDirectory() && existsSync(join(root, readme))) paths.push(readme);
+    }
+  }
+  return paths.sort();
+}
+
+/** The npx rule over every file scannedPaths lists. */
+export function checkGuides(read = readCommitted) {
+  return scannedPaths().flatMap((path) => bareNpxProblems(path, read(path) ?? ""));
 }
 
 // ---- --self-test ----
@@ -130,6 +191,25 @@ async function selfTest(tables, read) {
 
   let failed = false;
   console.log("Self-test (the check passes on the real tables and fails for each drift):");
+  // The fixture guides of the npx rule, held in memory.
+  const fixtures = [
+    { name: "a guide that runs a bare npx evo-auth", text: "# Guide\n\nRun `npx evo-auth check` first.\n", expect: ["docs/fixture.md:3 runs a bare npx evo-auth,"] },
+    { name: "a guide that runs a bare npx evo-auth-server", text: "```\nnpx evo-auth-server start\n```\n", expect: ["docs/fixture.md:2 runs a bare npx evo-auth-server,"] },
+    { name: "a bare npx with an option before the name", text: "npx --yes evo-auth init\n", expect: ["docs/fixture.md:1 runs a bare npx evo-auth,"] },
+    { name: "a bare npx at the end of a line", text: "Then run npx evo-auth\n", expect: ["docs/fixture.md:1 runs a bare npx evo-auth,"] },
+    { name: "the scoped and pnpm exec forms", text: "npx @evo-auth/core init\npnpm exec evo-auth check\npnpm exec evo-auth-server start\nnpx @evo-auth/server start\n", expect: [] },
+    { name: "the name inside another word", text: "npx evo-authority\nthe evo-auth command\n", expect: [] },
+  ];
+  for (const { name, text, expect } of fixtures) {
+    const problems = bareNpxProblems("docs/fixture.md", text);
+    const ok = problems.length === expect.length && expect.every((start, index) => problems[index].startsWith(start));
+    if (ok) console.log(`  ok   ${name}${problems.length === 0 ? " passes" : ` is refused: ${problems.join("; ")}`}`);
+    else {
+      console.log(`  FAIL ${name}: expected ${expect.length === 0 ? "no problem" : JSON.stringify(expect)}, got ${JSON.stringify(problems)}`);
+      failed = true;
+    }
+  }
+
   for (const { name, tables: altered, read: reader, expect } of cases) {
     const problems = compareDocs(altered, reader);
     const ok = expect.length === 0 ? problems.length === 0 : problems.length === expect.length && expect.every((text, index) => problems[index].startsWith(text));
@@ -183,6 +263,33 @@ async function selfTest(tables, read) {
     }
   }
 
+  // The files the rule reads, over a scratch tree laid out like the repository: the guides, the root README.md and each
+  // package's and example's README.md, never .design/ or PRD/.
+  const tree = mkdtempSync(join(tmpdir(), "evo-docs-scan-"));
+  try {
+    for (const path of ["docs/guide.md", "docs/reference/page.md", "README.md", "packages/core/README.md", "packages/server/src/notes.md", "examples/tanstack-server/README.md", ".design/review.md", "PRD/README.md"]) {
+      const file = join(tree, ...path.split("/"));
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, "");
+    }
+    const listed = scannedPaths(tree);
+    const want = ["README.md", "docs/guide.md", "docs/reference/page.md", "examples/tanstack-server/README.md", "packages/core/README.md"];
+    if (JSON.stringify(listed) === JSON.stringify(want)) console.log("  ok   the npx rule reads docs/, README.md and packages/core/README.md and the other READMEs, never .design/ or PRD/");
+    else {
+      console.log(`  FAIL the npx rule's files: expected ${JSON.stringify(want)}, got ${JSON.stringify(listed)}`);
+      failed = true;
+    }
+  } finally {
+    rmSync(tree, { recursive: true, force: true });
+  }
+
+  const guides = checkGuides();
+  if (guides.length === 0) console.log("  ok   no guide or README the rule reads runs a bare npx evo-auth or npx evo-auth-server");
+  else {
+    for (const problem of guides) console.log(`  FAIL ${problem}`);
+    failed = true;
+  }
+
   const real = compareDocs(tables, read);
   if (real.length === 0) console.log("  ok   the committed pages match the real tables");
   else {
@@ -203,9 +310,9 @@ async function main() {
     else console.log("check-docs-drift: the check failed for every drift and passed on the real pages");
     return;
   }
-  const problems = compareDocs(tables, readCommitted);
+  const problems = [...compareDocs(tables, readCommitted), ...checkGuides()];
   if (problems.length === 0) {
-    console.log("check-docs-drift: docs/reference/configuration.md and docs/reference/errors.md match the generated output");
+    console.log("check-docs-drift: docs/reference/configuration.md and docs/reference/errors.md match the generated output, and no guide runs a bare npx evo-auth");
     return;
   }
   for (const problem of problems) console.error(`check-docs-drift: ${problem}`);

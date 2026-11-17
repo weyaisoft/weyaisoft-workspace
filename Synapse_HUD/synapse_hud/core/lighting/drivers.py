@@ -33,7 +33,6 @@ DETECTORS = Path(__file__).with_name("openrgb-detectors.json")
 CREATE_NO_WINDOW = 0x08000000
 JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_EXTENDED_LIMITS = 0x2000, 9
 PROCESS_SET_QUOTA, PROCESS_TERMINATE = 0x0100, 0x0001
-OPEN_WAIT_S = 60
 NAME_MOST = 24
 CLIENT_NAME = "synapse-hud"
 KEPT_CALLBACKS = []  # cuesdk session callbacks, never freed (Icue.close): one per iCUE session, a few bytes each.
@@ -238,13 +237,15 @@ def close_job(job):
 class OpenRgb:
     route = "openrgb"
 
-    def __init__(self, exe, detectors, config_dir, port, argb_leds, types, other, fixed, popen=subprocess.Popen,
-                 client=None, wait_s=OPEN_WAIT_S, stopping=lambda: False, job=end_with_us):
+    def __init__(self, exe, detectors, config_dir, port, argb_leds, types, other, fixed, timing,
+                 popen=subprocess.Popen,
+                 client=None, stopping=lambda: False, job=end_with_us):
         """port, argb_leds: lighting_openrgb_port and lighting_argb_leds; types, other: lighting_zones' openrgb map
-        and other zone; fixed: {OpenRGB device name: colour in words} from lighting_fixed_colours."""
+        and other zone; fixed: {OpenRGB device name: colour in words} from lighting_fixed_colours; timing() ->
+        lighting_timing as the light list has it now (openrgb_open_s)."""
         self.exe, self.detectors, self.config_dir, self.port = exe, list(detectors), Path(config_dir), port
         self.argb_leds, self.types, self.other, self.fixed = argb_leds, dict(types), other, dict(fixed)
-        self.popen, self.wait_s, self.stopping, self.make_job = popen, wait_s, stopping, job
+        self.popen, self.timing, self.stopping, self.make_job = popen, timing, stopping, job
         self.make_client = client
         self.proc = self.client = self.job = None
         self.devices = {}  # id -> openrgb Device
@@ -270,7 +271,7 @@ class OpenRgb:
         if self.make_client is None:
             from openrgb import OpenRGBClient
             self.make_client = lambda: OpenRGBClient("127.0.0.1", self.port, CLIENT_NAME)
-        deadline = time.monotonic() + self.wait_s
+        deadline = time.monotonic() + self.timing()["openrgb_open_s"]
         while self.client is None:
             try:
                 self.client = self.make_client()

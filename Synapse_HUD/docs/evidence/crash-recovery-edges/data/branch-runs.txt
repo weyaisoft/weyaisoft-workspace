@@ -1,0 +1,190 @@
+2026-11-16 15:25:29 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x1026c
+2026-11-16 15:25:29 hud.test: shown at [90, 270, 447, 72]; foreground 0x1026c
+2026-11-16 15:25:29 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1026c
+reset: every HUD, watcher and test service process killed; service.json removed
+15:25:45 0 processes
+  (none)
+
+== 23:25:45 named tests in the guest: tests.test_service_control.Control.test_a_killed_watcher_is_replaced_by_one_that_watches_the_same_hud tests.test_service_control.Control.test_start_status_stop_round_trip_hidden (host load 10.28 48.17 30.51)
+python.exe : test_a_killed_watcher_is_replaced_by_one_that_watches_the_same_hud 
+(tests.test_service_control.Control.test_a_killed_watcher_is_replaced_by_one_that_watches_the_same_hud) ... ok
+At line:1 char:98
++ ... C:/hud/app; & C:/hud/app/.venv/Scripts/python.exe -m unittest -f -v   ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_a_killed_w...ame_hud) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_start_status_stop_round_trip_hidden (tests.test_service_control.Control.test_start_status_stop_round_trip_hidden) 
+... ok
+----------------------------------------------------------------------
+Ran 2 tests in 37.829s
+OK
+  (exit 0)
+
+== 23:26:25 item 1: kill the HUD's venv launcher, not the HUD (host load 7.20 42.62 29.39)
+$ hud_service.py start
+started: pid 6928, port 8850
+  (exit 0)
+15:26:26 4 processes
+    6928 parent   6320 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 6932
+    6320 parent   6932 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 6932
+    6932 parent   5176 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    5176 parent   6676 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+15:26:27 killed hud-launcher pid 6320
+$ hud_service.py status
+running: pid 7892, port 8850
+  (exit 0)
+15:26:39 8 processes
+    7892 parent   3008 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 6932
+    3008 parent   6932 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 6932
+    3852 parent   6408 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    6408 parent   7892 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    7180 parent   7824 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    7824 parent   7892 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    6932 parent   5176 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    5176 parent   6676 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+service.log, last 3 lines:
+  2026-11-16 15:26:28 children: ended a service Synapse runs (pid 2376) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:26:28 children: ended a service Synapse runs (pid 5448) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:26:29 watcher: the HUD is running again, 2.0 s after it stopped
+
+== 23:26:41 item 1: then kill the HUD itself (host load 6.22 40.66 28.96)
+15:26:41 killed hud pid 7892
+$ hud_service.py status
+running: pid 2760, port 8850
+  (exit 0)
+15:27:07 8 processes
+    2760 parent   6328 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 6932
+    6328 parent   6932 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 6932
+    6668 parent   4836 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    4836 parent   2760 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    7208 parent   5252 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    5252 parent   2760 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    6932 parent   5176 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    5176 parent   6676 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+service.log, last 3 lines:
+  2026-11-16 15:26:42 children: ended a service Synapse runs (pid 6408) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:26:42 children: ended a service Synapse runs (pid 7824) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:26:43 watcher: the HUD is running again, 1.6 s after it stopped
+reset: every HUD, watcher and test service process killed; service.json removed
+15:27:09 0 processes
+  (none)
+
+== 23:27:09 the watcher killed (host load 6.71 37.49 28.27)
+$ hud_service.py start
+started: pid 3988, port 8850
+  (exit 0)
+15:27:10 4 processes
+    3988 parent   7196 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 5040
+    7196 parent   5040 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 5040
+    5040 parent   4360 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    4360 parent   1732 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+15:27:11 killed watcher pid 5040
+$ hud_service.py status
+running: pid 3988, port 8850
+  (exit 0)
+15:27:24 8 processes
+    3988 parent   7196 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 5040
+    7196 parent   5040 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 5040
+    5612 parent   6488 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    6488 parent   3988 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    4044 parent   5360 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    5360 parent   3988 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    3688 parent   3212 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor --adopt 3988
+    3212 parent   3988 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor --adopt 3988
+
+== 23:27:24 the watcher killed: then kill the HUD (host load 5.50 35.72 27.84)
+15:27:24 killed hud pid 3988
+$ hud_service.py status
+running: pid 5480, port 8850
+  (exit 0)
+15:27:50 8 processes
+    5480 parent   6672 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 3688
+    6672 parent   3688 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 3688
+    5648 parent   7916 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    7916 parent   5480 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    6384 parent   1896 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    1896 parent   5480 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    3688 parent   3212 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor --adopt 3988
+    3212 parent   3988 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor --adopt 3988
+service.log, last 3 lines:
+  2026-11-16 15:27:26 children: ended a service Synapse runs (pid 6488) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:27:26 children: ended a service Synapse runs (pid 5360) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:27:26 watcher: the HUD is running again, 2.0 s after it stopped
+reset: every HUD, watcher and test service process killed; service.json removed
+15:27:54 0 processes
+  (none)
+
+== 23:27:54 item 2: restart_wait_s 40, kill the HUD, start while the watcher waits (host load 6.61 33.11 27.22)
+set restart_wait_s = 40
+$ hud_service.py start
+started: pid 4644, port 8850
+  (exit 0)
+15:27:56 killed hud pid 4644
+$ hud_service.py start
+running: pid 2668, port 8850
+  (exit 0)
+  start took 41 s
+$ hud_service.py status
+running: pid 2668, port 8850
+  (exit 0)
+15:28:38 8 processes
+    2668 parent   7136 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 8088
+    7136 parent   8088 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 8088
+    2372 parent   7632 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    7632 parent   2668 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    7472 parent   3844 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    3844 parent   2668 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    8088 parent   3672 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    3672 parent   5232 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+service.log, last 2 lines:
+  2026-11-16 15:27:56 watcher: the HUD stopped unexpectedly (exit code 15); starting it again in 40 s (restart 1 of 5 within 300 s)
+  2026-11-16 15:28:36 watcher: the HUD is running again, 40.8 s after it stopped
+set restart_wait_s = 1
+$ hud_service.py stop
+stopped
+  (exit 0)
+reset: every HUD, watcher and test service process killed; service.json removed
+15:28:43 0 processes
+  (none)
+
+== 23:28:44 item 3: services the HUD started (edgedemo answers at once, edgeslow only after 120 s), then kill the HUD (host load 5.48 28.75 26.05)
+$ hud_service.py start
+started: pid 2300, port 8850
+  (exit 0)
+15:28:48 8 processes
+    2300 parent   4304 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 1948
+    4304 parent   1948 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 1948
+    5340 parent   5784 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    5784 parent   2300 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    8180 parent   3600 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    3600 parent   2300 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    1948 parent   8084 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    8084 parent   1208 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+15:28:48 killed hud pid 2300
+$ hud_service.py status
+running: pid 7408, port 8850
+  (exit 0)
+15:29:29 8 processes
+    7408 parent   3900 job hud                    C:\Program Files\Python312\pythonw.exe -m synapse_hud --watcher 1948
+    3900 parent   1948 job hud-launcher           C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud --watcher 1948
+    8048 parent   3464 job service 8771           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close
+    3464 parent   7408 job service 8771-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(0);s=socket.socket();s.bind(('127.0.0.1',8771));s.listen();[s.accept()[0].close()
+    7208 parent   3160 job service 8772           C:\Program Files\Python312\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].clo
+    3160 parent   7408 job service 8772-launcher  C:\hud\app\.venv\Scripts\python.exe -c import socket,time;time.sleep(120);s=socket.socket();s.bind(('127.0.0.1',8772));s.listen();[s.accept()[0].close
+    1948 parent   8084 job watcher                C:\Program Files\Python312\pythonw.exe -m synapse_hud.supervisor
+    8084 parent   1208 job watcher-launcher       C:\hud\app\.venv\Scripts\pythonw.exe -m synapse_hud.supervisor
+service.log, last 3 lines:
+  2026-11-16 15:28:50 children: ended a service Synapse runs (pid 5784) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:28:50 children: ended a service Synapse runs (pid 3600) and what it started, left running by a HUD that stopped unexpectedly (taskkill exit 0)
+  2026-11-16 15:28:50 watcher: the HUD is running again, 2.0 s after it stopped
+
+== 23:29:31 item 3: a clean stop (host load 5.63 25.51 25.08)
+$ hud_service.py stop
+stopped
+  (exit 0)
+15:29:39 0 processes
+  (none)
+reset: every HUD, watcher and test service process killed; service.json removed
+15:29:41 0 processes
+  (none)

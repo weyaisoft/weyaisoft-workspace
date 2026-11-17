@@ -21,6 +21,7 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
+import { isDevConsoleSender } from "../email/dev-console.js";
 import { EMAIL_MESSAGE_TYPES, EMAIL_TEMPLATE_PARTS, type EmailSender, type EmailTemplate, type EmailTemplates } from "../email/message.js";
 import { hubWildcardDomain, isOriginOnlyEntry, parseClientEntry } from "../hub/clients.js";
 import { checkIcon } from "../providers/icon.js";
@@ -760,6 +761,10 @@ export function checkConfig(input: unknown): ConfigCheck {
         problem: "needs publicUrl to be http on a loopback host (localhost, 127.0.0.0/8 or [::1])",
       });
     }
+  }
+  // The development sender writes codes to the log, so it is refused outside the development cookie mode (review 21 Q4).
+  if (isDevConsoleSender(resolved.get("email.sender")) && devMode !== true) {
+    issues.push({ setting: "email.sender", problem: "is devConsoleSender(), which is for local development only and needs cookies.devMode" });
   }
   // A provider endpoint over plain http on a loopback host is for local development only (REQ-0092).
   const providers = resolved.get("providers");

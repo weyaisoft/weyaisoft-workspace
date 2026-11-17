@@ -3,7 +3,7 @@
   "parent_id": "store.principals",
   "kind": "provider",
   "label": "T3 Code",
-  "description": "An agent in a T3 Code thread: identified by T3CODE_THREAD_ID and its repo; the owner's answer is queued into its thread with t3 thread send (T3 gives it as the thread's next turn, interrupting nothing); its status is read with t3 thread show.",
+  "description": "An agent in a T3 Code thread: identified by T3CODE_THREAD_ID and its repo; the owner's answer is queued into its thread with t3 thread send, the T3 program started directly from T3's own launcher (T3 gives it as the thread's next turn, interrupting nothing); its status is read with t3 thread show.",
   "order": 1,
   "owner": "synapse",
   "lifetime": null,
@@ -13,12 +13,21 @@
       "T3CODE_THREAD_ID"
     ],
     "target_env": "T3CODE_THREAD_ID",
-    "target_pattern": "[A-Za-z0-9][A-Za-z0-9-]{0,99}|mcp:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fork)?|mcp:launch:[0-9a-f]{64}",
+    "target_pattern": "[A-Za-z0-9][A-Za-z0-9-]{0,99}|mcp:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fork)?|mcp:launch:[0-9a-f]{64}|thread:delegated-task:command%3Amcp%3A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}%3Adelegate-task%3A(?:[A-Za-z0-9._~!*'()-]|%25[0-9A-F]{2})+",
     "command": {
       "env": "T3CODE_CLI_PATH",
       "argv": [
         "%USERPROFILE%\\.t3\\bin\\t3.cmd"
-      ]
+      ],
+      "direct": {
+        "marker": "Written by T3 Code: runs the desktop app's bundled t3 CLI.",
+        "env": [
+          "T3CODE_CLI_PATH",
+          "T3CODE_HOME",
+          "ELECTRON_RUN_AS_NODE",
+          "T3CODE_DESKTOP_CLI_LAUNCHER"
+        ]
+      }
     },
     "answer_capability": "t3.thread_send",
     "status_capability": "t3.thread_show",

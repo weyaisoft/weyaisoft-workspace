@@ -238,6 +238,27 @@
         "CLAUDE.md",
         "README.md"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "There is no full suite. The repo gate (scripts/run-gate.mjs and pnpm check:repo), the root pnpm test and pnpm test:browser scripts, the release's step 4 (a recorded full-suite run) and the guard scripts/test_scope_guard.py are deleted. Tests are the scoped ones that prove the change. This replaces DEC-0011's wide-impact exception and every record line that called for a full-suite run before a merge.",
+      "why": "The owner, 16 November 2026, after the lead planned a full-suite run before a merge because a lockfile changed: 'by the full suitye you meran a none scoped full test suite that goers against the rule I have to fucking say over and over again', then 'heres whats goijng to happen your going to delete any gate or test suite that can possibly run a full suite.'",
+      "files": [
+        "AGENTS.md",
+        "pitfalls.json",
+        "decisions.json",
+        "package.json",
+        ".claude/settings.json",
+        "scripts/release.mjs",
+        "scripts/check-versions.mjs",
+        "README.md",
+        "CONTRIBUTING.md",
+        "docs/supported-versions.md",
+        "packages/convex/vitest.local.config.ts",
+        "PRD/implementation.json",
+        "PRD/prd.json",
+        "PRD/architecture.json"
+      ]
     }
   ]
 }

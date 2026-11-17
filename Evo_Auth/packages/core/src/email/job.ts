@@ -23,7 +23,7 @@
 // host, which may run the job again; since the hashes are written once, a rerun after they were written sends nothing.
 // The code and the token exist only in this function's memory and in the message.
 //
-// Each host runs it as auth.sendEmailChallenge(challengeId, { storage, sendEmail? }) when the job comes due: on Convex a
+// Each host runs it as auth.sendEmailChallenge(challengeId, { storage, sendEmail?, localAuthSide? }) when the job comes due: on Convex a
 // scheduled action, on the Node server the durable jobs runner, in core's tests the in-memory adapter's job list. The
 // purposes the password task adds (sign-up, reset request, verify address) go through this same job.
 
@@ -32,7 +32,7 @@ import type { Logger } from "../log/index.js";
 import type { Storage } from "../storage/index.js";
 import { EMAIL_LINK_PARAMETER, PASSKEY_SIGN_UP_LINK_PARAMETER, absoluteLink, emailCodeHash, emailLinkHash, newEmailCode, newEmailLinkToken } from "./challenge.js";
 import { type EmailMessageInput, type EmailSender, buildEmailMessage, siteNameOf } from "./message.js";
-import { deliverEmail } from "./send.js";
+import { deliverEmail, readLocalAuthSide, withLocalAuthSide } from "./send.js";
 
 /** The storage operations the email job calls. */
 export const EMAIL_JOB_STORAGE_OPERATIONS = Object.freeze(["claimEmailChallenge"] as const satisfies readonly (keyof Storage)[]);
@@ -46,6 +46,13 @@ export interface EmailJobContext {
    * email.sender is a function it is used and this member is not needed.
    */
   readonly sendEmail?: EmailSender;
+  /**
+   * True when the host says the auth side is reachable from this machine alone (review 21, "devConsoleSender's local
+   * rule, by host"): evo-auth-server once listen() has bound a loopback address, the Convex adapter when the
+   * deployment's CONVEX_CLOUD_URL is on a loopback host. The sender is given it in its second argument;
+   * devConsoleSender() prints only when it is true. Missing counts as false.
+   */
+  readonly localAuthSide?: boolean;
 }
 
 /** auth.sendEmailChallenge: runs the email job for one challenge. */
@@ -84,6 +91,7 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
     if (needsSender && given === undefined) {
       throw new TypeError(`${CALLER}: context.sendEmail must be given when email.sender is not a function (the Convex email job gives it)`);
     }
+    const localAuthSide = readLocalAuthSide(context, CALLER);
     const emailKey = await pieces.emailKey();
     if (emailKey === null) {
       throw new TypeError(`${CALLER}: the email job runs only while emailAuth.password, emailAuth.code, emailAuth.link or secondFactor.enabled is true`);
@@ -144,6 +152,6 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
     }
 
     // The hashes have committed (or the noticed row is gone): only now may the message go out (ARC-0094).
-    await deliverEmail((given as EmailSender | undefined) ?? configSender, () => buildEmailMessage(input, config.email.templates), logger);
+    await deliverEmail(withLocalAuthSide((given as EmailSender | undefined) ?? configSender, localAuthSide), () => buildEmailMessage(input, config.email.templates), logger);
   };
 }

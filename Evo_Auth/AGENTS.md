@@ -22,7 +22,7 @@ Load the `workflow` skill before briefing, starting a sub-agent or merging, `imp
 - What the orchestrator does itself (records marks, design-document commits, a small review finding) is its own review. A security finding is never dismissed as an edge case.
 - Critical and security findings and ordinary bugs are fixed in the review. Edge cases are listed as triage, not fixed. Handle a case only if it has happened, or if a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case says how a real user gets there.
 - The orchestrator's final review looks at anything visible on screen, at desktop size, then merges with `gh pr merge <number> --merge` (the steps are under "This project is a folder of the monorepo").
-- Tests are scoped to the change, the fewest that prove it. The full suite (`pnpm check:repo`, with the three-browser Playwright suite) runs only for wide impact (shared core, build or dependencies, schema or migrations, test infrastructure) or when the owner asks (DEC-0011). Say what ran and why the rest did not.
+- Tests are scoped to the change, the fewest that prove it. There is no full suite: on 16 November 2026 the owner had every gate and script that could run one deleted (the repo gate, the root test and test:browser scripts, the release's full-suite step). Say what ran and why the rest did not.
 - Done means the owner can see and use it.
 - Sub-agents run by this repository's `agents.json`: auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5, mechanical work to Haiku 5.5. At most 3 at once: one per lane.
 

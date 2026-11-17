@@ -50,6 +50,6 @@
       "effect": {"enum": ["static", "breathe"]}}},
     "routes": {"type": "object", "additionalProperties": false, "required": ["icue", "openrgb"], "properties": {
       "icue": {"$ref": "#/$defs/route"}, "openrgb": {"$ref": "#/$defs/route"}}},
-    "devices": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/device"}}
+    "devices": {"type": "array", "items": {"$ref": "#/$defs/device"}}
   }
 }

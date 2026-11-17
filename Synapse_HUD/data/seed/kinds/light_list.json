@@ -377,6 +377,30 @@
             "minimum": 0.05,
             "maximum": 10,
             "description": "Between two frames while nothing moves (IDLE_S); any store write wakes the worker at once anyway. 0.05: one frame at 20 fps."
+          },
+          "openrgb_open_s": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 600,
+            "description": "How long Synapse's OpenRGB gets to start its server before the route fails (drivers.py OPEN_WAIT_S). 600: the lights worker waits on it, so a longer wait would freeze the lights for over ten minutes. A guard: no measurement sets either end."
+          },
+          "keeper_launch_s": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 600,
+            "description": "How long a lighting keeper just started gets to answer its pipe before the iCUE route fails (keeper.py LAUNCH_WAIT_S). 600: the lights worker waits on it. A guard: no measurement sets either end."
+          },
+          "keeper_gone_s": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 600,
+            "description": "How long an old lighting keeper (the HUD was updated since it started) gets to end before the iCUE route fails (keeper.py GONE_WAIT_S). 10: the keeper itself waits up to 10 s for the HUD to let go before it ends, so less could give up on a keeper that is ending normally. 600: the lights worker waits on it."
+          },
+          "keeper_reply_s": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 600,
+            "description": "How long the HUD waits for the keeper's answer to one request before it takes the keeper as gone (keeper.py REPLY_S). 15: the keeper's iCUE open waits up to 10 s for iCUE (drivers.py Icue wait_s) before it answers, so less could drop a healthy open. 600: the lights worker waits on it."
           }
         },
         "description": "How often the lights worker lists and paints (Synapse_Overlay lighting/lights.py). Seconds run from the worker's own step (the least) to an hour, the longest wait any HUD record allows (config.linked_hosts retry_s)."
@@ -541,7 +565,11 @@
         "settle_s": 10,
         "soon_s": 2,
         "fps": 20,
-        "idle_s": 0.5
+        "idle_s": 0.5,
+        "openrgb_open_s": 60,
+        "keeper_launch_s": 15,
+        "keeper_gone_s": 10,
+        "keeper_reply_s": 30
       },
       "lighting_zones": {
         "icue": {

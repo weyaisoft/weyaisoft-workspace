@@ -28,7 +28,7 @@ What this version does not have: a dashboard, other databases, more than one pro
 Nothing is on npm. The tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-server-0.1.0.tgz` and `evo-auth-react-0.1.0.tgz`. Install core first so that its command exists, then run `init` with `--server`:
 
 ```
-npx evo-auth init --server
+npx @evo-auth/core init --server
 ```
 
 It checks everything first and changes nothing if `evo-auth.config.ts`, `.env.example` or `evo-auth.server.mjs` already exists. Otherwise it writes `EVO_AUTH_SECRET`, `EVO_AUTH_PASSWORD_PEPPER` and `EVO_AUTH_SECOND_FACTOR_KEY` to `.env.local`, the config skeleton, `.env.example` and the server options file, then prints the install command with the server package in the place of the Convex one:
@@ -43,7 +43,7 @@ Install the packages:
 Next: evo-auth keys generate
 ```
 
-`--convex` has no meaning for a server project: `init --server --convex` is refused. Run `npx evo-auth keys generate` for the signing key, and register a provider as for any app ([Register a GitHub OAuth app](github-oauth-app.md)). The command line is on [its own page](command-line.md). For a deployment, the project folder (the config, the options file and its `node_modules`) goes to the server machine; this page uses `/opt/evo-auth`.
+`--convex` has no meaning for a server project: `init --server --convex` is refused. Run `npx @evo-auth/core keys generate` for the signing key, and register a provider as for any app ([Register a GitHub OAuth app](github-oauth-app.md)). The command line is on [its own page](command-line.md). For a deployment, the project folder (the config, the options file and its `node_modules`) goes to the server machine; this page uses `/opt/evo-auth`.
 
 ### The secrets
 

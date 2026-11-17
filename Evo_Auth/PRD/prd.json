@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 113,
+  "revision": 128,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -6110,10 +6110,10 @@
     },
     {
       "id": "REQ-0078",
-      "revision": 4,
+      "revision": 5,
       "kind": "method",
       "title": "Working rules in AGENTS.md: review rounds, test schedule and release go-ahead",
-      "description": "This repository's AGENTS.md carries the development method with the author's changes (BRN-0030). Auth logic gets up to 5 review rounds, in the one review stage that covers security, with no separate security stage. After a merge, impact picks the tests: the tests that cover what the merge changed run, and the full test suite (pnpm check:repo, including the three-browser Playwright suite in Chromium, Firefox and WebKit) runs only for wide impact: shared core, build or dependencies, schema or migrations, test infrastructure; what ran and why the rest did not is reported, every run is hidden, and no nightly run is scheduled (DEC-0011, the owner's testing rule, which replaced the earlier sentence that the full suite runs after each merge and nightly). Release tags and tarball uploads count as publishing, and each release needs the owner's go-ahead (REQ-0050); a backup push of the default branch does not. agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles. These are working rules for this repository, not product behaviour (REQ-0049). Check: AGENTS.md's Development method section states each of these rules and names no other repository's decision. AGENTS.md also carries the edge-case rule of review 2 point 7: a case is handled only if it has happened or a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case states how a real user gets there, or it becomes a one-line log entry; unknown or broken input gets one generic refusal that says why; security, data loss, and token, session, cookie and key handling get stricter treatment, and a security finding is never dismissed as an edge case.",
+      "description": "This repository's AGENTS.md carries the development method with the author's changes (BRN-0030). Auth logic gets up to 5 review rounds, in the one review stage that covers security, with no separate security stage. After a merge, impact picks the tests: the tests that cover what the merge changed run, and no full test suite exists (the repo gate, the root test and test:browser scripts and the release's recorded full-suite run were deleted on 16 November 2026 (decisions.json)): a wide impact reruns the tests of what it moves, named by folder; what ran and why the rest did not is reported, every run is hidden, and no nightly run is scheduled (DEC-0011, the owner's testing rule, which replaced the earlier sentence that the full suite runs after each merge and nightly). Release tags and tarball uploads count as publishing, and each release needs the owner's go-ahead (REQ-0050); a backup push of the default branch does not. agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles. These are working rules for this repository, not product behaviour (REQ-0049). Check: AGENTS.md's Development method section states each of these rules and names no other repository's decision. AGENTS.md also carries the edge-case rule of review 2 point 7: a case is handled only if it has happened or a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case states how a real user gets there, or it becomes a one-line log entry; unknown or broken input gets one generic refusal that says why; security, data loss, and token, session, cookie and key handling get stricter treatment, and a security finding is never dismissed as an edge case.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6185,6 +6185,10 @@
         {
           "revision": 4,
           "summary": "Records pass 13: the owner's testing rule (DEC-0011) replaces the sentence that the full suite runs after each merge and nightly."
+        },
+        {
+          "revision": 5,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -6868,10 +6872,10 @@
     },
     {
       "id": "REQ-0086",
-      "revision": 2,
+      "revision": 4,
       "kind": "requirement",
       "title": "Supported-version matrix",
-      "description": "The docs list the versions of Node, pnpm, Convex, React, TanStack Start and the three browsers that the test suite ran on, and only those. A version is added to the list only after the full suite has passed on it. Check: every version in the matrix appears in a recorded passing run of the full suite.",
+      "description": "The docs list the versions of Node, pnpm, Convex, React, TanStack Start and the three browsers that the test suite ran on, and only those. A version is added to the list only when docs/tested-versions.json records it; no script writes that file now. Check: every version in the matrix appears in a run recorded in docs/tested-versions.json.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6923,6 +6927,14 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -20120,10 +20132,10 @@
     },
     {
       "id": "REQ-0222",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Next.js examples and guide: examples/nextjs-server and examples/nextjs-convex with the TanStack examples' pages, docs/nextjs.md, the supported-versions page and the browser spec files",
-      "description": "Review 19 sections 8 and 9 and section 13 (S1, S6, S7) (BRN-0109; the author's confidence 75%, S6 85%). Examples, in two steps: examples/nextjs-server, a Next app with the standalone server package (Node and SQLite), everything local and with no account, run by the custom server of REQ-0220; and examples/nextjs-convex, Convex with ConvexProviderWithEvoAuth in a client component, against the local Convex backend. Each carries the same pages the TanStack examples have for its stack, built with the existing components in the approved look: the server example the pages of examples/tanstack-server (home, protected, profile, sign-in, sign-up, the admin users page, the development mailbox) and the Convex example those of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox). The files each example needs are the guide's. The pages are states in the already-approved look, so they are built straight into the existing components and shown to the owner as screenshots of the built pages; there is no mockup, no mockup field and no mockup step (the owner's ruling of 15 November 2026, AGENTS.md; TST-0235, TST-0238). The guide docs/nextjs.md: the files to copy into a fresh Next 16.4 app (lib/auth.ts with import \"server-only\", proxy.ts with the matcher literal, app/auth/[...path]/route.ts, a layout with AuthProvider and AuthRefresh, a protected page with requireAuth, a server action with requireAuthForAction, a client caller with useFreshSession); the matcher literal and that it must match basePath; the two client-address recipes in order and what was measured (REQ-0220); that x-evo-url and x-nonce are trusted only as path and query and only for the requester's own response; the nonce and static pages; the development note on the doubled handshake (REQ-0221); the cases the suite does not prove (a real hidden tab, if the VM cannot produce one, REQ-0223); and, from step 2, a Convex section that passes the deployment's two origins in createEvoAuth's policy.connectSrc, says what connectSrc accepts and refuses, says the package puts the same policy on the request and the response, and says never to edit the Content-Security-Policy header in proxy.ts (review 19 section 18 V6). docs/proxy-and-client-address.md's Next section points to it (REQ-0220). The guide's snippets are checked by pnpm check:snippets and its claims by pnpm check:docs. Supported versions (docs/supported-versions.md): it states the package's peer range, next ^16.4, built and measured on 16.4.6. The page's table lists a version only after a recorded full-suite run passed on it (REQ-0086), and this work runs no full suite (DEC-0011), so the table gets no Next.js row until one is recorded; the page's text outside the table says the range and the measured version: one sentence naming Next.js 16.4 and later with the App Router, and the row comes from review 21's release gates (review 19 section 14 N4). Browser suite: each example gets a worker-scoped stack fixture, as the server stack has, since the repository has no Playwright webServer entry; tests/acceptance/app/nextjs-stack.ts shares ports 3010 and 3011 with the TanStack server stack and refuses with a message naming the port when that port is taken (review 19 section 15 A1). New spec files, run in a VM on the Ubuntu server through the fleet-vm skill in Chromium, Firefox and WebKit: nextjs-signin.spec.ts, nextjs-session.spec.ts and nextjs-actions.spec.ts, covering sign-in by password, passkey and provider (with the fake provider); sign-out across tabs; an expired token on a full load and on a client-side navigation; a protected page; a server action after expiry; the second step; reverification; and section 12's two cases, a forged X-Forwarded-For and cross-tab Back after sign-out; and section 13's: click Sign out in WebKit and land on afterSignOutUrl, a click racing the provider's own refresh without pausing the clock, and the client-side handshake under next dev and on the custom server in Firefox and WebKit. The existing TanStack spec files are not copied: the flows are the same core code. The really hidden tab is a hand-run check in the VM's own desktop by review 19 section 16 R2's method, never on the owner's PC (TST-0234). Check: a developer copies the guide's files into a fresh Next 16.4 app and signs in against the server package; each example's pages show; the specs pass in three engines; screenshots of each example's pages are shown to the owner (TST-0233 to TST-0238). Review 19 sections 14 to 16, added: nextjs-session.spec.ts has one case pressing the protected page's server action signed in and after expiry (N1); signout.spec.ts, browser.spec.ts and unlink-signs-out.spec.ts are rerun once with step 1's own specs, and passkeys.spec.ts and second-provider.spec.ts are not, since they click Sign out only as a step on the path signout.spec.ts covers (N5); a browser case on examples/tanstack-server: Sign out from the protected page lands on afterSignOutUrl in three engines (A5); expiry is made by dropping the session cookie (A2); the client-side handshake case runs on the example's development server and on the custom server with a production build, and bare next dev under each bundler renders, signs in and follows one link (A3). Each Next example takes the page list of its own TanStack counterpart (N3), and examples/nextjs-server's config sets usernames: { enabled: true } as its counterpart does (section 15 D). The example's scripts set NEXT_TELEMETRY_DISABLED=1, and the guide names both ways to turn telemetry off, NEXT_TELEMETRY_DISABLED=1 and next telemetry disable; the package never sets it for an app (N7). The guide: its local walk-through uses the custom-server recipe and its deployment section the edge header (R4); \"A page that requireAuth() protects doesn't need RedirectToSignIn.\" (A5); a troubleshooting line for proxy_refused (R4).",
+      "description": "Review 19 sections 8 and 9 and section 13 (S1, S6, S7) (BRN-0109; the author's confidence 75%, S6 85%). Examples, in two steps: examples/nextjs-server, a Next app with the standalone server package (Node and SQLite), everything local and with no account, run by the custom server of REQ-0220; and examples/nextjs-convex, Convex with ConvexProviderWithEvoAuth in a client component, against the local Convex backend. Each carries the same pages the TanStack examples have for its stack, built with the existing components in the approved look: the server example the pages of examples/tanstack-server (home, protected, profile, sign-in, sign-up, the admin users page, the development mailbox) and the Convex example those of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox). The files each example needs are the guide's. The pages are states in the already-approved look, so they are built straight into the existing components and shown to the owner as screenshots of the built pages; there is no mockup, no mockup field and no mockup step (the owner's ruling of 15 November 2026, AGENTS.md; TST-0235, TST-0238). The guide docs/nextjs.md: the files to copy into a fresh Next 16.4 app (lib/auth.ts with import \"server-only\", proxy.ts with the matcher literal, app/auth/[...path]/route.ts, a layout with AuthProvider and AuthRefresh, a protected page with requireAuth, a server action with requireAuthForAction, a client caller with useFreshSession); the matcher literal and that it must match basePath; the two client-address recipes in order and what was measured (REQ-0220); that x-evo-url and x-nonce are trusted only as path and query and only for the requester's own response; the nonce and static pages; the development note on the doubled handshake (REQ-0221); the cases the suite does not prove (a real hidden tab, if the VM cannot produce one, REQ-0223); and, from step 2, a Convex section that passes the deployment's two origins in createEvoAuth's policy.connectSrc, says what connectSrc accepts and refuses, says the package puts the same policy on the request and the response, and says never to edit the Content-Security-Policy header in proxy.ts (review 19 section 18 V6). docs/proxy-and-client-address.md's Next section points to it (REQ-0220). The guide's snippets are checked by pnpm check:snippets and its claims by pnpm check:docs. Supported versions (docs/supported-versions.md): it states the package's peer range, next ^16.4, built and measured on 16.4.6. The page's table lists a version only when docs/tested-versions.json records it (REQ-0086), and this work records none, so the table gets no Next.js row until one is recorded; the page's text outside the table says the range and the measured version: one sentence naming Next.js 16.4 and later with the App Router, and the row comes from review 21's release gates (review 19 section 14 N4). Browser suite: each example gets a worker-scoped stack fixture, as the server stack has, since the repository has no Playwright webServer entry; tests/acceptance/app/nextjs-stack.ts shares ports 3010 and 3011 with the TanStack server stack and refuses with a message naming the port when that port is taken (review 19 section 15 A1). New spec files, run in a VM on the Ubuntu server through the fleet-vm skill in Chromium, Firefox and WebKit: nextjs-signin.spec.ts, nextjs-session.spec.ts and nextjs-actions.spec.ts, covering sign-in by password, passkey and provider (with the fake provider); sign-out across tabs; an expired token on a full load and on a client-side navigation; a protected page; a server action after expiry; the second step; reverification; and section 12's two cases, a forged X-Forwarded-For and cross-tab Back after sign-out; and section 13's: click Sign out in WebKit and land on afterSignOutUrl, a click racing the provider's own refresh without pausing the clock, and the client-side handshake under next dev and on the custom server in Firefox and WebKit. The existing TanStack spec files are not copied: the flows are the same core code. The really hidden tab is a hand-run check in the VM's own desktop by review 19 section 16 R2's method, never on the owner's PC (TST-0234). Check: a developer copies the guide's files into a fresh Next 16.4 app and signs in against the server package; each example's pages show; the specs pass in three engines; screenshots of each example's pages are shown to the owner (TST-0233 to TST-0238). Review 19 sections 14 to 16, added: nextjs-session.spec.ts has one case pressing the protected page's server action signed in and after expiry (N1); signout.spec.ts, browser.spec.ts and unlink-signs-out.spec.ts are rerun once with step 1's own specs, and passkeys.spec.ts and second-provider.spec.ts are not, since they click Sign out only as a step on the path signout.spec.ts covers (N5); a browser case on examples/tanstack-server: Sign out from the protected page lands on afterSignOutUrl in three engines (A5); expiry is made by dropping the session cookie (A2); the client-side handshake case runs on the example's development server and on the custom server with a production build, and bare next dev under each bundler renders, signs in and follows one link (A3). Each Next example takes the page list of its own TanStack counterpart (N3), and examples/nextjs-server's config sets usernames: { enabled: true } as its counterpart does (section 15 D). The example's scripts set NEXT_TELEMETRY_DISABLED=1, and the guide names both ways to turn telemetry off, NEXT_TELEMETRY_DISABLED=1 and next telemetry disable; the package never sets it for an app (N7). The guide: its local walk-through uses the custom-server recipe and its deployment section the edge header (R4); \"A page that requireAuth() protects doesn't need RedirectToSignIn.\" (A5); a troubleshooting line for proxy_refused (R4).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20183,8 +20195,8 @@
         {
           "id": "REQ-0086",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0086 r2: the supported-version matrix, whose table lists only versions a recorded full-suite run passed on."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [],
@@ -20200,6 +20212,10 @@
         {
           "revision": 3,
           "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ]
     },
@@ -20279,10 +20295,10 @@
     },
     {
       "id": "REQ-0224",
-      "revision": 3,
+      "revision": 4,
       "kind": "constraint",
       "title": "The order of Next.js support: two usable steps, the first with the standalone server at security review, the second with Convex, and what each step carries",
-      "description": "Review 19 section 11 and section 12's lists and section 13 S7 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Next.js support is built in two steps, each delivering something a person can use, and the records give each as one task. (1) IMP-0123, Next.js with the standalone server, at security review because of the proxy, the request headers and the handshake path: the @evo-auth/nextjs package and its two entries; examples/nextjs-server; the guide docs/nextjs.md; supported-versions; core's two additive changes; the provider's signingOut member in @evo-auth/react; and section 13 S7's list: S1's signingOut with its unit cases, S2's strip with the marker removed from the redirect= value, S3's guide note, and the browser cases of S1, S6 (b) and S6 (c). Its first browser case is S1's: click Sign out in WebKit and land on afterSignOutUrl, run in Chromium and Firefox too. Usable result: a developer can copy the guide's files into a fresh Next 16.4 app and sign in against the server package. (2) IMP-0124, Next.js with Convex, at normal review, with its changes under packages/ at security review (review 19 section 18 V9), after step 1: examples/nextjs-convex and the guide's Convex section, with server actions' first check (section 12; S6 d). Usable result: the same on Convex. It runs nextjs-signin.spec.ts and nextjs-session.spec.ts against its example and adds one Convex query reading the identity. Both: no mockup and no mockup step; one user_check each that screenshots of the built example's pages are shown to the owner; scoped checks only (DEC-0011): the test files and folders that cover what the task changes, the export check after a build, the task's own browser spec files in three engines in a VM, the hand-run check of TST-0234 (review 19 section 16 R2), pnpm lint, pnpm check:docs and pnpm check:snippets, never a whole package with no folder named and never the whole browser suite or pnpm check:repo. The first checks of review 19 section 12 are no longer a step: the spike ran them (section 13). Check: the two tasks and their tests exist, each task has what it builds, the paths it may change, what it depends on, its role, its review size and a done-when line (IMP-0123, IMP-0124, TST-0229 to TST-0238). Review 19 section 14 N6: each step's builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's after the hand-over, under review 18 section 13's three conditions. Step 1 changed the lockfile, so the full suite runs once in a VM before its merge (section 15; wide impact under DEC-0011).",
+      "description": "Review 19 section 11 and section 12's lists and section 13 S7 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Next.js support is built in two steps, each delivering something a person can use, and the records give each as one task. (1) IMP-0123, Next.js with the standalone server, at security review because of the proxy, the request headers and the handshake path: the @evo-auth/nextjs package and its two entries; examples/nextjs-server; the guide docs/nextjs.md; supported-versions; core's two additive changes; the provider's signingOut member in @evo-auth/react; and section 13 S7's list: S1's signingOut with its unit cases, S2's strip with the marker removed from the redirect= value, S3's guide note, and the browser cases of S1, S6 (b) and S6 (c). Its first browser case is S1's: click Sign out in WebKit and land on afterSignOutUrl, run in Chromium and Firefox too. Usable result: a developer can copy the guide's files into a fresh Next 16.4 app and sign in against the server package. (2) IMP-0124, Next.js with Convex, at normal review, with its changes under packages/ at security review (review 19 section 18 V9), after step 1: examples/nextjs-convex and the guide's Convex section, with server actions' first check (section 12; S6 d). Usable result: the same on Convex. It runs nextjs-signin.spec.ts and nextjs-session.spec.ts against its example and adds one Convex query reading the identity. Both: no mockup and no mockup step; one user_check each that screenshots of the built example's pages are shown to the owner; scoped checks only (DEC-0011): the test files and folders that cover what the task changes, the export check after a build, the task's own browser spec files in three engines in a VM, the hand-run check of TST-0234 (review 19 section 16 R2), pnpm lint, pnpm check:docs and pnpm check:snippets, never a whole package with no folder named and never the whole browser suite or any whole-suite run. The first checks of review 19 section 12 are no longer a step: the spike ran them (section 13). Check: the two tasks and their tests exist, each task has what it builds, the paths it may change, what it depends on, its role, its review size and a done-when line (IMP-0123, IMP-0124, TST-0229 to TST-0238). Review 19 section 14 N6: each step's builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's after the hand-over, under review 18 section 13's three conditions.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20393,8 +20409,8 @@
         {
           "id": "REQ-0222",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0223",
@@ -20416,6 +20432,10 @@
         {
           "revision": 3,
           "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ]
     },
@@ -21129,10 +21149,10 @@
     },
     {
       "id": "REQ-0233",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "The order of React Router support: three slices, the shared pieces once Next.js step 1 has merged, then the package with the server example at security review, then Convex",
-      "description": "Review 22 section 5 as section 8 (\"Build order: unchanged\") confirms it (BRN-0110; overall confidence 80%; what holds it down is that D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked). (1) IMP-0125, the shared pieces (REQ-0227), at normal review, once Next.js step 1 (IMP-0123) has merged, because both change the shared pieces; its checks: the moved unit tests, core's new pagePolicy tests, the export check and the Next.js spec files rerun in the VM. Nothing else blocks slice 1 (section 8). (2) IMP-0126, the package with examples/react-router-server and docs/react-router.md, at security review, because it holds the middleware, the handshake path and the client address; the builder gets its own VM for builds and one Chromium run (review 19 section 14 N6). Usable result: a developer runs the guide's files in a fresh React Router 8.5 app, signed in against the server package. (3) IMP-0127, examples/react-router-convex and the guide's Convex section, at normal review; its checks: the two spec files against this example, plus one Convex query reading the identity. Each: no mockup and no mockup step; scoped checks only (DEC-0011), never a whole package with no folder named, never the whole browser suite or pnpm check:repo except where DEC-0011's wide impact applies. Check: the three tasks and their tests exist, each with what it builds, its paths, what it depends on, its role, its review size and a done-when line (IMP-0125 to IMP-0127, TST-0239 to TST-0248).",
+      "description": "Review 22 section 5 as section 8 (\"Build order: unchanged\") confirms it (BRN-0110; overall confidence 80%; what holds it down is that D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked). (1) IMP-0125, the shared pieces (REQ-0227), at normal review, once Next.js step 1 (IMP-0123) has merged, because both change the shared pieces; its checks: the moved unit tests, core's new pagePolicy tests, the export check and the Next.js spec files rerun in the VM. Nothing else blocks slice 1 (section 8). (2) IMP-0126, the package with examples/react-router-server and docs/react-router.md, at security review, because it holds the middleware, the handshake path and the client address; the builder gets its own VM for builds and one Chromium run (review 19 section 14 N6). Usable result: a developer runs the guide's files in a fresh React Router 8.5 app, signed in against the server package. (3) IMP-0127, examples/react-router-convex and the guide's Convex section, at normal review; its checks: the two spec files against this example, plus one Convex query reading the identity. Each: no mockup and no mockup step; scoped checks only (DEC-0011), never a whole package with no folder named, never the whole browser suite or any whole-suite run. Check: the three tasks and their tests exist, each with what it builds, its paths, what it depends on, its role, its review size and a done-when line (IMP-0125 to IMP-0127, TST-0239 to TST-0248).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21202,8 +21222,8 @@
         {
           "id": "REQ-0224",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0225",
@@ -21228,6 +21248,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -21298,8 +21322,8 @@
         {
           "id": "REQ-0086",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "The supported-versions page the sidebar lists."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -21312,10 +21336,10 @@
     },
     {
       "id": "REQ-0235",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
-      "title": "Versioned releases: one shared version, what counts as breaking, check:api and the wire snapshots, the CHANGELOG rule, the release dry run with its full-suite gate and VM leg, --verify-published, and the retired --tag-and-upload",
-      "description": "Review 21 A1 (\"The exports map is a promise\", \"Where the build came from\"), A2 and the state-change walk as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) correct them (Q7, Q10, Q11, Q12, Q18, Q19; BRN-0111; the author's confidence 75%). Versioning (0.x): every package moves in lockstep to one shared version, the rule release.mjs already applies (sharedVersion(), release.mjs:89-98); before 1.0 anything breaking bumps the minor and everything else is a patch. What counts as breaking, each found by a check: a Convex component table change check:schema fails on; a SQLite schema version a running earlier release cannot read (any bump: breaking for rollback, not upgrade); a removed or re-kinded export (check:api); a cookie whose name, prefix, Path or SameSite changed; a route removed or moved; an error code removed or with a changed status; a setting removed or its default changed; a localization key removed or renamed; an access-token claim removed. A default string's wording is not breaking and goes under \"Changed\". check:api (Q10) extends tests/acceptance/exports/check-exports.mjs (Node built-ins, the built .d.ts files, its fixtures): it adds each export's kind and full declaration text against a release snapshot (scripts/fixtures/api/released.json in A1); every changed declaration must be named in the CHANGELOG.md entry, under ### Breaking changes with Upgrade: steps, or under ### Changed marked \"not breaking\"; docs/upgrading.md says what the check cannot see (behaviour behind an unchanged declaration). Wire and surface snapshots beside it (Q18): cookies, routes, error codes, setting names and defaults (from the generated reference), localization and admin string keys (joined to the localization keys), CSS custom properties and class names (styles.css, by pattern), email template keys (EMAIL_MESSAGE_TYPES), ENV_VARIABLES with required flags, webhook event names, and the claims list including o (kept apart from CLAIM_NAMES, the signer's order); storage contract operations are covered by the declaration text of ./storage and ./testing; CLI flags are checked only if the CLI parses them from a table, otherwise upgrading.md names them as unchecked. Cookies and routes may need a small source table in core (A2's confidence note). The changelog: one hand-written CHANGELOG.md in Keep a Changelog form; the release rule gains every break check:api finds, listed with Upgrade: steps as check:schema's are now. The release script's dry run, in order (A2 as Q7 replaces steps 4 and 7): (1) the cookie-probe gate; (2) a clean build and check:packed; (3) check:schema and check:api against the previous release's snapshots, with the CHANGELOG rule; (4) a refusal unless docs/tested-versions.json holds a recorded full-suite run on a commit T whose diff to the release commit touches only the release records (tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots), the script writing the supported-versions table's rows from the run it accepted, and run-gate.mjs recording a run only from a clean tree; (5) version agreement across packages and no workspace: left in any packed manifest; (6) pack, notes and SHA-256; (7) [Unreleased] moved to [x.y.z] - date, with CHANGELOG.md and the snapshots written into the release commit, and the notes naming the build commit (what was packed) and the tagged commit separately. The VM leg runs the reproducible-build comparison (identical SHA-256 is the goal; otherwise identical unpacked contents, and the notes say which held), the registry install with sign-in, the docs build and the timed quickstart; its record goes beside the notes. --verify-published <version> is a read-only fetch of the published tarballs compared against the notes; it reads https://registry.npmjs.org explicitly, never the npm config's registry, and is proven against the VM registry. --tag-and-upload is retired: publishing is the owner's staged commands (REQ-0239) and the tag is local, evo-auth/v<v>, recorded in the notes (Q5). The package list is read from the workspace rather than written out four times. docs/upgrading.md gains the list of what counts as breaking and the rule that every release's entry says whether rolling back is possible (a SQLite version bump means restoring the .bak copy; a Convex optional field means changing rows first). docs/tested-versions.json holds 20 recorded runs and the supported-versions table is empty only because no rows were ever written; step 4 now writes them (Q11, A5). The state-change walk: a SQLite file migrated after a .bak copy, with a migration test from each earlier released version's file and a fixture file per released version; Convex tables checked by check:schema against the previous snapshot; cookies, settings and the Q18 surfaces by their snapshots; mixed versions kept by the peer ranges on core's minor; before letting a version out, the dry-run steps, the VM leg and that the version is not already in a released snapshot. Check: each check's fixtures pass and fail as written; the dry run refuses each listed gap and passes on a clean tree; --verify-published matches the VM registry's tarballs and refuses a changed one (TST-0251, TST-0252).",
+      "title": "Versioned releases: one shared version, what counts as breaking, check:api and the wire snapshots, the CHANGELOG rule, the release dry run with its VM leg, --verify-published, and the retired --tag-and-upload",
+      "description": "Review 21 A1 (\"The exports map is a promise\", \"Where the build came from\"), A2 and the state-change walk as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) correct them (Q7, Q10, Q11, Q12, Q18, Q19; BRN-0111; the author's confidence 75%). Versioning (0.x): every package moves in lockstep to one shared version, the rule release.mjs already applies (sharedVersion(), release.mjs:89-98); before 1.0 anything breaking bumps the minor and everything else is a patch. What counts as breaking, each found by a check: a Convex component table change check:schema fails on; a SQLite schema version a running earlier release cannot read (any bump: breaking for rollback, not upgrade); a removed or re-kinded export (check:api); a cookie whose name, prefix, Path or SameSite changed; a route removed or moved; an error code removed or with a changed status; a setting removed or its default changed; a localization key removed or renamed; an access-token claim removed. A default string's wording is not breaking and goes under \"Changed\". check:api (Q10) extends tests/acceptance/exports/check-exports.mjs (Node built-ins, the built .d.ts files, its fixtures): it adds each export's kind and full declaration text against a release snapshot (scripts/fixtures/api/released.json in A1); every changed declaration must be named in the CHANGELOG.md entry, under ### Breaking changes with Upgrade: steps, or under ### Changed marked \"not breaking\"; docs/upgrading.md says what the check cannot see (behaviour behind an unchanged declaration). Wire and surface snapshots beside it (Q18): cookies, routes, error codes, setting names and defaults (from the generated reference), localization and admin string keys (joined to the localization keys), CSS custom properties and class names (styles.css, by pattern), email template keys (EMAIL_MESSAGE_TYPES), ENV_VARIABLES with required flags, webhook event names, and the claims list including o (kept apart from CLAIM_NAMES, the signer's order); storage contract operations are covered by the declaration text of ./storage and ./testing; CLI flags are checked only if the CLI parses them from a table, otherwise upgrading.md names them as unchecked. Cookies and routes may need a small source table in core (A2's confidence note). The changelog: one hand-written CHANGELOG.md in Keep a Changelog form; the release rule gains every break check:api finds, listed with Upgrade: steps as check:schema's are now. The release script's dry run, in order (A2 as Q7 replaces steps 4 and 7; the recorded full-suite run of Q7 was deleted on 16 November 2026 and the dry run has six steps): (1) the cookie-probe gate; (2) a clean build and check:packed; (3) check:schema and check:api against the previous release's snapshots, with the CHANGELOG rule; (4) version agreement across packages and no workspace: left in any packed manifest; (5) pack, notes and SHA-256; (6) [Unreleased] moved to [x.y.z] - date, with CHANGELOG.md and the snapshots written into the release commit, and the notes naming the build commit (what was packed) and the tagged commit separately. The VM leg runs the reproducible-build comparison (identical SHA-256 is the goal; otherwise identical unpacked contents, and the notes say which held), the registry install with sign-in, the docs build and the timed quickstart; its record goes beside the notes. --verify-published <version> is a read-only fetch of the published tarballs compared against the notes; it reads https://registry.npmjs.org explicitly, never the npm config's registry, and is proven against the VM registry. --tag-and-upload is retired: publishing is the owner's staged commands (REQ-0239) and the tag is local, evo-auth/v<v>, recorded in the notes (Q5). The package list is read from the workspace rather than written out four times. docs/upgrading.md gains the list of what counts as breaking and the rule that every release's entry says whether rolling back is possible (a SQLite version bump means restoring the .bak copy; a Convex optional field means changing rows first). docs/tested-versions.json holds 20 recorded runs and the supported-versions table is empty because no rows were ever written; no script writes them (decisions.json, 2026-11-16). The state-change walk: a SQLite file migrated after a .bak copy, with a migration test from each earlier released version's file and a fixture file per released version; Convex tables checked by check:schema against the previous snapshot; cookies, settings and the Q18 surfaces by their snapshots; mixed versions kept by the peer ranges on core's minor; before letting a version out, the dry-run steps, the VM leg and that the version is not already in a released snapshot. Check: each check's fixtures pass and fail as written; the dry run refuses each listed gap and passes on a clean tree; --verify-published matches the VM registry's tarballs and refuses a changed one (TST-0251, TST-0252).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21376,8 +21400,8 @@
         {
           "id": "REQ-0086",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "The supported-versions table step 4 fills."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0063",
@@ -21390,6 +21414,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -21710,8 +21738,8 @@
         {
           "id": "REQ-0235",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The release that the acts publish."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -21728,10 +21756,10 @@
     },
     {
       "id": "REQ-0240",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "The order of review 21's build: the docs site (built), release gates at security review, package readiness, init --stack at security review, the quickstart pages and timed runs, then the first release dry run; and what stays out",
-      "description": "Review 21's build steps as the rulings' table replaces them, and \"What stays out\" (BRN-0111; overall confidence 70%). (1) The docs site, at normal review, in a build lane beside the other work, its only edits to docs/ being three one-line link fixes; the full suite at merge because the lockfile changed; its screenshots go to the owner as the mockup for the look: IMP-0128, built and merged at 64a5ce20. (2) Release gates, at security review because it decides what goes out, once Next.js step 1 (IMP-0123) has merged, since both change check-packed-manifest.mjs, check-dependencies.mjs and release.mjs: IMP-0129. (3a) Package readiness, at normal review, after step 2 (both change check-packed-manifest.mjs): IMP-0130. (3b) init --stack, devConsoleSender and Q1's guide fixes, at security review, once review 20 (IMP-0122) has merged, since both change cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md: IMP-0131. (4) The quickstart pages and the timed runs, at normal review, after steps 1 and 3b; the Next.js page also waits for review 19 step 1: IMP-0132. (5) The first release dry run, at normal review, last: IMP-0133, which hands the owner's list (REQ-0239) to him. Each step's checks are scoped: each new check's fixtures, check:snippets on the new READMEs and pages, and the VM legs named; no step publishes, tags or uploads. What stays out: npm provenance and trusted publishing (they need CI on a public repository); a token or automated publishing; versioned docs (one version until 1.0); a hosted search service; per-package versions and Changesets; a create-evo-auth package (init --stack covers the same ground); a GitHub OAuth app in the quickstart; hosting and domain choices, which are the owner's. Logged as their own items, outside this gap: error messages linking to the docs site, a create-evo-auth template, and framework guides beyond the three stacks. Check: the six tasks and their tests exist, each with what it builds, its paths, what it depends on, its role, its review size and a done-when line (IMP-0128 to IMP-0133, TST-0249 to TST-0256).",
+      "description": "Review 21's build steps as the rulings' table replaces them, and \"What stays out\" (BRN-0111; overall confidence 70%). (1) The docs site, at normal review, in a build lane beside the other work, its only edits to docs/ being three one-line link fixes; its screenshots go to the owner as the mockup for the look: IMP-0128, built and merged at 64a5ce20. (2) Release gates, at security review because it decides what goes out, once Next.js step 1 (IMP-0123) has merged, since both change check-packed-manifest.mjs, check-dependencies.mjs and release.mjs: IMP-0129. (3a) Package readiness, at normal review, after step 2 (both change check-packed-manifest.mjs): IMP-0130. (3b) init --stack, devConsoleSender and Q1's guide fixes, at security review, once review 20 (IMP-0122) has merged, since both change cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md: IMP-0131. (4) The quickstart pages and the timed runs, at normal review, after steps 1 and 3b; the Next.js page also waits for review 19 step 1: IMP-0132. (5) The first release dry run, at normal review, last: IMP-0133, which hands the owner's list (REQ-0239) to him. Each step's checks are scoped: each new check's fixtures, check:snippets on the new READMEs and pages, and the VM legs named; no step publishes, tags or uploads. What stays out: npm provenance and trusted publishing (they need CI on a public repository); a token or automated publishing; versioned docs (one version until 1.0); a hosted search service; per-package versions and Changesets; a create-evo-auth package (init --stack covers the same ground); a GitHub OAuth app in the quickstart; hosting and domain choices, which are the owner's. Logged as their own items, outside this gap: error messages linking to the docs site, a create-evo-auth template, and framework guides beyond the three stacks. Check: the six tasks and their tests exist, each with what it builds, its paths, what it depends on, its role, its review size and a done-when line (IMP-0128 to IMP-0133, TST-0249 to TST-0256).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21804,8 +21832,8 @@
         {
           "id": "REQ-0235",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Steps 2 and 5."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0236",
@@ -21836,6 +21864,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []

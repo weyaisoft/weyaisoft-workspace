@@ -9,7 +9,7 @@
   "lifetime": null,
   "fields": {
     "label": "Hide everything",
-    "icon": "icon.hide",
+    "icon": "icon.show",
     "tooltip": null,
     "hotkey": "Ctrl+Alt+H",
     "behaviour": "hud.notifications.hide.press",
@@ -17,13 +17,13 @@
     "states": {
       "off": {
         "label": "Hide everything",
-        "icon": "icon.hide",
+        "icon": "icon.show",
         "look": "normal",
         "tooltip": "Hides everything but this key; press again to show it all."
       },
       "on": {
         "label": "Show everything",
-        "icon": "icon.show",
+        "icon": "icon.hide",
         "look": "normal",
         "tooltip": "Shows every dock again."
       }

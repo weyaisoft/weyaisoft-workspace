@@ -157,12 +157,39 @@ export function ownVersion(): string {
   return manifest.version;
 }
 
+/** The packages of an install: core, the backend package (convex, or server for a server project), react and any extra. */
+function packageNames(server: boolean, extra: readonly string[]): readonly string[] {
+  return ["core", server ? "server" : "convex", "react", ...extra];
+}
+
 /**
- * The three release tarballs of a version, as pnpm pack names them: core, the backend package (convex, or server for a
- * server project) and react.
+ * The release tarballs of a version, as pnpm pack names them: core, the backend package (convex, or server for a
+ * server project), react, and any extra package (nextjs for the Next.js stack).
  */
-export function tarballNames(version: string, server = false): readonly string[] {
-  return ["core", server ? "server" : "convex", "react"].map((name) => `evo-auth-${name}-${version}.tgz`);
+export function tarballNames(version: string, server = false, extra: readonly string[] = []): readonly string[] {
+  return packageNames(server, extra).map((name) => `evo-auth-${name}-${version}.tgz`);
+}
+
+/** The package managers whose add command the registry install line uses. */
+export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
+
+const ADD_COMMAND: Readonly<Record<PackageManager, string>> = { pnpm: "pnpm add", npm: "npm install", yarn: "yarn add", bun: "bun add" };
+
+/**
+ * The package manager init was run under, from npm_config_user_agent, which each of them sets for the programs it runs
+ * (pnpm exec and npm exec were checked: "pnpm/10.16.0 npm/? node/v26.3.0 win32 x64", "npm/11.16.0 node/v26.3.0 …"). Its
+ * first word names it; anything else, or no variable (node run directly), is npm.
+ */
+export function packageManager(userAgent: string | undefined): PackageManager {
+  const name = userAgent?.trim().split("/")[0];
+  return name === "pnpm" || name === "yarn" || name === "bun" ? name : "npm";
+}
+
+/** What the install line needs besides the version and --from: extra packages and the package manager's user agent. */
+export interface InstallLineOptions {
+  readonly extra?: readonly string[];
+  /** npm_config_user_agent as the command line found it. */
+  readonly userAgent?: string;
 }
 
 const PLAIN_PATH = /^[A-Za-z0-9._/\\:~@+-]+$/;
@@ -181,12 +208,18 @@ function urlPrefix(from: string): URL | null {
 }
 
 /**
- * The one install command for the three tarballs of `version`: by URL when `from` is an http or https URL prefix, by
- * file path when it is a folder, and by file path in the working directory when it is not given. Nothing is fetched.
+ * The one install command for the packages of `version`. Without `from` it is the registry form for the package manager
+ * init was run under: pnpm add, npm install, yarn add or bun add, each package at exactly this version. With `from` it
+ * is npm install of the release tarballs: by URL when `from` is an http or https URL prefix, and by file path when it
+ * is a folder. Nothing is fetched.
  */
-export function installCommand(version: string, from: string | undefined, cwd: string, server = false): string {
-  const names = tarballNames(version, server);
-  if (from !== undefined && /^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(from)) {
+export function installCommand(version: string, from: string | undefined, cwd: string, server = false, line: InstallLineOptions = {}): string {
+  if (from === undefined) {
+    const packages = packageNames(server, line.extra ?? []).map((name) => `@evo-auth/${name}@${version}`);
+    return `${ADD_COMMAND[packageManager(line.userAgent)]} ${packages.join(" ")}`;
+  }
+  const names = tarballNames(version, server, line.extra);
+  if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(from)) {
     const url = urlPrefix(from);
     if (url === null || url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
       throw new Refusal(
@@ -196,7 +229,7 @@ export function installCommand(version: string, from: string | undefined, cwd: s
     const base = url.href.endsWith("/") ? url.href : `${url.href}/`;
     return `npm install ${names.map((name) => base + name).join(" ")}`;
   }
-  const folder = from ?? ".";
+  const folder = from;
   let isFolder = false;
   try {
     isFolder = statSync(resolve(cwd, folder)).isDirectory();
