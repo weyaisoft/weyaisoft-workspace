@@ -208,6 +208,20 @@ class Stacking(Base):
         self.remove(two)
         self.assertEqual(self.beside(three), {"dock": "hud.programs", "gap": 40, "direction": "column"})
 
+    def test_an_agents_dock_carrying_numbered_neither_takes_a_number_nor_anchors_owner_new_dock(self):
+        """An agent's approved top-level dock may carry fields.numbered (the dock kind allows it); it is not one Make
+        made for the owner, so his New dock is still Programs 1 beside the Programs dock, and the agent removing its own
+        dock never rewrites where his sits."""
+        self.store.create({"id": "dock.agentnum", "parent_id": None, "kind": "dock", "label": "Mine",
+                           "description": "An agent's dock.", "owner": "agent:alpha", "order": 999,
+                           "fields": {"title": "Mine",
+                                      "numbered": {"family": "programs", "words": "Programs {n}", "number": 1}},
+                           "settings": {"placement": {"anchor": "top_left", "offset_x": 5, "offset_y": 5}},
+                           "permissions": []})
+        dock, result = self.make("empty")
+        self.assertEqual(result["label"], "Programs 1")
+        self.assertEqual(self.beside(dock["id"]), {"dock": "hud.programs", "gap": 40, "direction": "column"})
+
     def test_a_closed_dock_not_placed_this_run_keeps_its_slot_in_the_stack(self):
         """Programs 1 closed before the HUD started has no window; Programs 2 beside it goes a slot above the Programs
         dock (gap, Programs 1's slot at Programs 2's size, gap), never onto it."""

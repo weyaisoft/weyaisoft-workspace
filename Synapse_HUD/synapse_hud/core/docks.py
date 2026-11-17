@@ -43,8 +43,10 @@ def name_of(numbered):
 
 
 def _made(store):
-    """the owner's top-level docks that Make made (they carry fields.numbered), in the order they draw."""
-    return [n for n in store.children(None) if n["kind"] == "dock" and isinstance(n["fields"].get("numbered"), dict)]
+    """the owner's top-level docks that Make made (they carry fields.numbered), in the order they draw. Only his own: an
+    agent's dock may carry numbered too, and must neither take a number nor be the dock his next one stacks beside."""
+    return [n for n in store.children(None) if n["kind"] == "dock" and n["owner"] == OWNER
+            and isinstance(n["fields"].get("numbered"), dict)]
 
 
 def lowest_free(store, family):
