@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bill-category",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885580872
+ },
+ "text": {
+  "title_key": "blank.bill-category.title",
+  "intent": "What kind of bill is being added.",
+  "description": "The category chosen in the Add a bill form, as a token; it stays chosen for the next bill."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   },
+   "value": "groceries",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  }
+ ]
+}

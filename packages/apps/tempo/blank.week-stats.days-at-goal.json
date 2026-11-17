@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-stats.days-at-goal",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886550919
+ },
+ "text": {
+  "title_key": "blank.week-stats.days-at-goal.title",
+  "intent": "How many of the last 14 days reached the daily goal.",
+  "description": "Counts the days of the last 14 whose focus time reached the daily goal, by Reached the goal."
+ },
+ "home": {
+  "capsule": "blank.week-stats",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "count",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "focus": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "sessions": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "day",
+      "focus",
+      "sessions"
+     ]
+    },
+    "max_items": 90
+   },
+   "component": "blank.at-goal",
+   "revision": 1
+  }
+ }
+}

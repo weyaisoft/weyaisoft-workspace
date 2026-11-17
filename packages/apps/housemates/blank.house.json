@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794883761140
+ },
+ "text": {
+  "title_key": "blank.house.title",
+  "intent": "The house at a glance: who is owed, who owes, and how to settle up.",
+  "description": "Opens first. A card for each housemate with their balance, the fewest payments that settle the house up, and what each has paid against their share."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

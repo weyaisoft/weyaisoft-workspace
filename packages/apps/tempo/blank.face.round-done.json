@@ -1,0 +1,76 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.round-done",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794889326606
+ },
+ "text": {
+  "title_key": "blank.face.round-done.title",
+  "intent": "Focus sessions done this round, the one just finished included.",
+  "description": "Focus sessions logged this round plus one that has just reached zero and is not logged yet."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "a",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.cycle"
+   }
+  }
+ ]
+}

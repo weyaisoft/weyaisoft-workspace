@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.until-end",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880737183
+ },
+ "text": {
+  "title_key": "blank.face.until-end.title",
+  "intent": "Time from now until the running session ends.",
+  "description": "The time left until Ends at, zero once it has passed."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_between"
+  }
+ },
+ "ports": [
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "to",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.ends-at"
+   }
+  }
+ ]
+}

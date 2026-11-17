@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.on-blank-bills-what",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885956543
+ },
+ "text": {
+  "title_key": "blank.add-bill.on-blank-bills-what.title",
+  "intent": "Starts blank.add-bill on input.text from What was it for?.",
+  "description": "The trigger step of blank.add-bill: input.text from What was it for? starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.text",
+   "from": [
+    "blank.bills.what"
+   ]
+  }
+ }
+}

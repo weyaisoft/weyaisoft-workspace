@@ -1,0 +1,126 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.spending.category-figures",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794889446759
+ },
+ "text": {
+  "title_key": "blank.spending.category-figures.title",
+  "intent": "Give each category's exact total.",
+  "description": "What each category's bills came to over the last 30 days, to the penny."
+ },
+ "home": {
+  "capsule": "blank.spending.figures",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "category",
+   "amount"
+  ],
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "category": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "category",
+      "amount"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.spending-totals/by_category"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "category": "blank.spending.category-figures.label.category",
+    "amount": "blank.spending.category-figures.label.amount"
+   },
+   "plain": true
+  }
+ }
+}

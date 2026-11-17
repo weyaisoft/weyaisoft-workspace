@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.long-break",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881600731
+ },
+ "text": {
+  "title_key": "blank.run-timer.long-break.title",
+  "intent": "The long break phase.",
+  "description": "The long break phase. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   },
+   "value": "long_break"
+  }
+ }
+}

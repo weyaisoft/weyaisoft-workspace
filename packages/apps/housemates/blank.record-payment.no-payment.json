@@ -1,0 +1,84 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.record-payment.no-payment",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885288729
+ },
+ "text": {
+  "title_key": "blank.record-payment.no-payment.title",
+  "intent": "Nothing paid, should the tick name no payment.",
+  "description": "The constant {\"id\": 1, \"from\": \"priya\", \"to\": \"priya\", \"amount\": \"0\", \"paid\": false} this script uses: nothing paid, should the tick name no payment."
+ },
+ "home": {
+  "capsule": "blank.record-payment",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "from": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "to": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "id",
+     "from",
+     "to",
+     "amount",
+     "paid"
+    ]
+   },
+   "value": {
+    "id": 1,
+    "from": "priya",
+    "to": "priya",
+    "amount": "0",
+    "paid": false
+   }
+  }
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.ledger.after-payments",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884149354
+ },
+ "text": {
+  "title_key": "blank.ledger.after-payments.title",
+  "intent": "Fold every payment into the balances.",
+  "description": "Runs Payment moves once per payment, starting from the balances the bills left."
+ },
+ "home": {
+  "capsule": "blank.ledger",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "reduce",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "date": {
+       "kind": "date"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_priya": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_tom": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_sam": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "d_jess": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "id",
+      "date",
+      "from",
+      "to",
+      "amount",
+      "d_priya",
+      "d_tom",
+      "d_sam",
+      "d_jess"
+     ]
+    },
+    "max_items": 500
+   },
+   "component": "blank.payment-moves",
+   "revision": 1,
+   "result_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.payments"
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880106678
+ },
+ "text": {
+  "title_key": "blank.nav.title",
+  "intent": "Move between Tempo's four pages from one place at the top.",
+  "description": "The top bar: the app's name at the left and one entry for each page (Timer, Log, Week, Settings); the entry for the page on screen is drawn as chosen."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "layout.edge": "top",
+  "layout.thickness": 64,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "bar": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "padding": [
+      10,
+      28,
+      10,
+      28
+     ],
+     "radius": 0,
+     "border_width": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "bar_name": {
+    "base": {
+     "font_size": 20,
+     "font_weight": 700,
+     "letter_spacing": -1,
+     "padding": [
+      0,
+      36,
+      0,
+      0
+     ],
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ }
+}

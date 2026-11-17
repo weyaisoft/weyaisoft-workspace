@@ -143,6 +143,31 @@ test('FAIL-0126: a choice input with menu on is a drop-down list that marks the 
   expect([row.querySelector('select'), row.querySelectorAll('input[type="radio"]').length]).toEqual([null, labels.length])
 })
 
+// FAIL-0128: an app with its title hidden (every app the agent built) put its contents 8 px below its top edge, a host's
+// margin meant to space it from a title that isn't there, so a full-width top bar left a strip above it. With the title
+// shown the margin stays; with it hidden the contents start at the top.
+test('FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space', async () => {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const sheet = document.createElement('style')
+  sheet.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(sheet)
+  try {
+    // jsdom doesn't cascade margins, so the last rule of the sheet that matches the host and sets its top margin decides.
+    const top = (shown: boolean) => {
+      const v = { ...view('cas.app', {}, { 'appearance.show_title': shown }), hosts: { contents: <div className="capsule-host host-contents" /> } }
+      const host = render(<section data-renderer="app"><renderers.app {...v} /></section>).container.querySelector('.capsule-host')!
+      const rules = [...sheet.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && host.matches(r.selectorText))
+      const margin = rules.map(r => r.style.getPropertyValue('margin-top')).filter(Boolean).at(-1)
+      cleanup()
+      return margin
+    }
+    expect(top(false)).toBe('0')
+    expect(top(true)).toBe('8px')
+  } finally {
+    sheet.remove()
+  }
+})
+
 // Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
 // columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
 // itself is not pressed.

@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves.tom-share-so-far",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887077784
+ },
+ "text": {
+  "title_key": "blank.share-moves.tom-share-so-far.title",
+  "intent": "Tom's share before.",
+  "description": "Reads share_tom from the record it is given."
+ },
+ "home": {
+  "capsule": "blank.share-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "paid_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "paid_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "share_jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "paid_priya",
+     "paid_tom",
+     "paid_sam",
+     "paid_jess",
+     "share_priya",
+     "share_tom",
+     "share_sam",
+     "share_jess"
+    ]
+   },
+   "field": "share_tom"
+  }
+ }
+}

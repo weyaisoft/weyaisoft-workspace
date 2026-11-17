@@ -1,0 +1,87 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav.settings",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880127858
+ },
+ "text": {
+  "title_key": "blank.nav.settings.title",
+  "intent": "Open the Settings page from the top bar.",
+  "description": "The top bar's entry for Settings; drawn as chosen while Settings is on screen."
+ },
+ "home": {
+  "capsule": "blank.nav",
+  "host": "body"
+ },
+ "values": {
+  "placement.order": 4,
+  "design.parts": {
+   "tab": {
+    "base": {
+     "padding": [
+      0,
+      6,
+      0,
+      6
+     ]
+    }
+   },
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     },
+     "padding": [
+      10,
+      4,
+      10,
+      4
+     ]
+    },
+    "hover": {
+     "text_colour": {
+      "token": "text"
+     }
+    },
+    "selected": {
+     "text_colour": {
+      "token": "text"
+     },
+     "font_weight": 600,
+     "border_width": [
+      0,
+      0,
+      2,
+      0
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ },
+ "family": {
+  "of": "blank.nav",
+  "binding": {
+   "kind": "record",
+   "key": "blank.settings"
+  }
+ }
+}

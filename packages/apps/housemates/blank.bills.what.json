@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills.what",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885787500
+ },
+ "text": {
+  "title_key": "blank.bills.what.title",
+  "intent": "Name the bill and add it.",
+  "description": "What the bill was for, such as Weekly shop; Enter or Add bill puts the bill in Bills, dated today."
+ },
+ "home": {
+  "capsule": "blank.bills.form",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "submit_key": "blank.bills.what.submit"
+  }
+ }
+}

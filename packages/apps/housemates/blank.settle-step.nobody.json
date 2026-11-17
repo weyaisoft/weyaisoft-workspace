@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step.nobody",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884694387
+ },
+ "text": {
+  "title_key": "blank.settle-step.nobody.title",
+  "intent": "A square balance, should the list be empty.",
+  "description": "The constant {\"who\": \"priya\", \"bal\": \"0\"} this program uses: a square balance, should the list be empty."
+ },
+ "home": {
+  "capsule": "blank.settle-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "who": {
+      "kind": "choice",
+      "values": [
+       "priya",
+       "tom",
+       "sam",
+       "jess"
+      ]
+     },
+     "bal": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "who",
+     "bal"
+    ]
+   },
+   "value": {
+    "who": "priya",
+    "bal": "0"
+   }
+  }
+ }
+}

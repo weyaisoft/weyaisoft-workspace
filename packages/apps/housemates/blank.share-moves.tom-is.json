@@ -1,0 +1,44 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves.tom-is",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887021385
+ },
+ "text": {
+  "title_key": "blank.share-moves.tom-is.title",
+  "intent": "Tom, by name.",
+  "description": "The constant \"tom\" this program uses: tom, by name."
+ },
+ "home": {
+  "capsule": "blank.share-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   },
+   "value": "tom"
+  }
+ }
+}

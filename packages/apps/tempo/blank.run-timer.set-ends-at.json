@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.set-ends-at",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881735787
+ },
+ "text": {
+  "title_key": "blank.run-timer.set-ends-at.title",
+  "intent": "Sets blank.ends-at to the out of blank.run-timer.new-end.",
+  "description": "A step of blank.run-timer. Sets blank.ends-at to the out of blank.run-timer.new-end."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.ends-at"
+  }
+ }
+}
