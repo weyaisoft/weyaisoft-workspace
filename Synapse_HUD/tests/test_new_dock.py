@@ -106,6 +106,27 @@ class MakeLines(Base):
         self.assertEqual((run["state"], run["error"]), ("failed", "Browse: pick a .ps1, .bat, .cmd or .py script"))
         self.assertEqual(self.keys(dock["id"]), ["backup"])
 
+    def test_browse_takes_a_batch_script_in_program_files_x86_and_says_why_one_under_a_percent_is_refused(self):
+        """Its path is quoted on cmd's line, where ( ) & are text (Synapse_Overlay runs such a script too); % and ! are
+        expanded even there, so a script under one is refused with words that say so, from the record."""
+        dock, _ = self.make("scripts")
+        browse = dock["id"] + ".menu.browse"
+        for folder, name in (("Program Files (x86)", "tool.bat"), ("A&B", "go.cmd")):
+            script = self.dir / folder / name
+            script.parent.mkdir()
+            script.write_text("@exit /b 0\r\n", encoding="utf-8")
+            run = self.hud.run(OWNER, browse, subject=dock["id"], given={"program": str(script)})
+            self.assertEqual(run["state"], "done", run.get("error"))
+        self.assertEqual(self.keys(dock["id"]), ["tool", "go"])
+        script = self.dir / "100%" / "nightly.bat"
+        script.parent.mkdir()
+        script.write_text("@exit /b 0\r\n", encoding="utf-8")
+        run = self.hud.run(OWNER, browse, subject=dock["id"], given={"program": str(script)})
+        words = self.store.get("behaviour.browse_script")["fields"]["inputs"]["refused_cmd"]
+        self.assertEqual((run["state"], run["error"]), ("failed", f"Browse: {words}"))
+        self.assertIn("% or !", words)
+        self.assertEqual(self.keys(dock["id"]), ["tool", "go"])
+
     def test_numbers_reuse_the_lowest_free_number_per_kind(self):
         one, _ = self.make("empty")
         two, _ = self.make("most_used")
@@ -165,6 +186,57 @@ class DockNew(Base):
         with self.assertRaises(CapabilityError):
             docks.make(self.store, self.hud, "scripts", "agent:alpha")
         self.assertEqual([n for n in self.store.children(None) if n["fields"].get("numbered")], [])
+
+
+class Stacking(Base):
+    """New docks stack as Synapse_Overlay's do (docks.parts: each dock's place is its turn in the list): removing one
+    moves the docks after it up into its place, and a closed one keeps its slot, so none lands on the Programs dock."""
+
+    def remove(self, dock_id):
+        run = self.hud.run(OWNER, dock_id + ".menu.remove", subject=dock_id)  # His Remove this dock.
+        self.assertEqual(run["state"], "done", run.get("error"))
+        self.assertIsNone(self.store.get(dock_id))
+
+    def beside(self, dock_id):
+        return Tree(self.store).settings(dock_id)["values"]["placement"]["beside"]
+
+    def test_removing_a_made_dock_moves_the_next_one_into_its_place(self):
+        one, two, three = (self.make("empty")[0]["id"] for _ in range(3))
+        self.remove(one)
+        self.assertEqual(self.beside(two), {"dock": "hud.programs", "gap": 40, "direction": "column"})
+        self.assertEqual(self.beside(three)["dock"], two)
+        self.remove(two)
+        self.assertEqual(self.beside(three), {"dock": "hud.programs", "gap": 40, "direction": "column"})
+
+    def test_a_closed_dock_not_placed_this_run_keeps_its_slot_in_the_stack(self):
+        """Programs 1 closed before the HUD started has no window; Programs 2 beside it goes a slot above the Programs
+        dock (gap, Programs 1's slot at Programs 2's size, gap), never onto it."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        import tests.test_host as th
+        from synapse_hud.host import host as host_module
+        one, two = (self.make("empty")[0]["id"] for _ in range(2))
+        host, _, _ = EmptyKey.host(self)
+        size = {"dock_width": 300, "dock_height": 44}
+
+        def window(dock_id):
+            return SimpleNamespace(hwnd=1, dragging=False, node_id=dock_id, ratio_off=None, frame=None, dock=None,
+                                   seen=None, want=True, visible=True, shown_before=True, follow_scale=lambda s: None)
+
+        with mock.patch.object(host_module.win32, "monitors", return_value=th.MONITORS), \
+                mock.patch.object(host, "present"), mock.patch.object(host, "model_for"), \
+                mock.patch.object(host, "fit_beside"):
+            programs = window("hud.programs")
+            host.windows["hud.programs"] = programs
+            host.fit(programs, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, **size})
+            self.assertNotIn(one, host.windows)  # Closed: never placed this run.
+            last = window(two)
+            host.fit(last, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, **size})
+        px, py, pw, ph = programs.seen
+        x, y, w, h = last.seen
+        self.assertEqual(y + h + 40 + 44 + 40, py)  # One slot (Programs 1's) and two gaps above the Programs dock.
+        self.assertEqual(x + w / 2, px + pw / 2)
 
 
 class EmptyKey(Base):

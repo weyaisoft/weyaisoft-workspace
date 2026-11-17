@@ -150,13 +150,35 @@ class Tree:
         return self.store.update(node_id, changes, revision)
 
     def delete(self, node_id, revision):
-        """Remove the node read at `revision` and everything under it."""
+        """Remove the node read at `revision` and everything under it. A dock that sat beside a removed top-level dock
+        takes its place in the stack (Synapse_Overlay's docks.parts: each dock's place is its turn in the list, so the
+        ones after a removed dock move up one): it is placed beside the dock the removed one sat beside, gap and
+        direction as that one had them, or, when the removed dock sat beside none, at the removed dock's own place."""
         with self.store.tx():
             nodes = self.subtree(node_id)
             if nodes[0]["revision"] != revision:
                 self.store.delete(node_id, revision)  # Raises StaleRevision with the current record.
+            if nodes[0]["kind"] == "dock" and nodes[0]["parent_id"] is None:
+                self._restack(node_id)
             for node in reversed(nodes):  # Children before parents.
                 self.store.delete(node["id"], node["revision"])
+
+    PLACE = ("monitor", "anchor", "region", "offset_x", "offset_y", "grid")  # A dock's own place, beside none.
+
+    def _restack(self, dock_id):
+        gone = self._cascade(dock_id)["values"].get("placement") or {}
+        for other in self.store.children(None):
+            if other["kind"] != "dock" or other["id"] == dock_id:
+                continue
+            placement = self._cascade(other["id"])["values"].get("placement") or {}
+            if (placement.get("beside") or {}).get("dock") != dock_id:
+                continue
+            mine = _copy(other["settings"].get("placement") or {})
+            if gone.get("beside"):
+                mine["beside"] = _copy(gone["beside"])
+            else:
+                mine.update({k: _copy(gone[k]) for k in self.PLACE if k in gone}, beside=None)
+            self.store.update(other["id"], {"settings": {**other["settings"], "placement": mine}}, other["revision"])
 
 
 def _repoint(value, ids):
