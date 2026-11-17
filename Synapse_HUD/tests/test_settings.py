@@ -494,6 +494,23 @@ class SettingsGet(unittest.TestCase):
         self.assertEqual(got, start)
         self.assertTrue(0.45 <= took < 5, took)
 
+    def test_settings_get_refuses_when_a_deny_comes_while_it_waits(self):
+        """A deny the owner sets on store.settings while a call waits for a newer version holds when the version passes
+        (review A of PR 263: the values came back under the check made before the wait)."""
+        import threading
+        start = self.get("agent:beta", keys=["voice_on"])
+
+        def deny_then_click():
+            self.tighten("store.settings", {"who": "agent:beta", "what": "tool:describe", "answer": "deny"})
+            self.reg.apply("setting.voice_on", {"op": "set", "value": not start["values"]["voice_on"]})
+
+        changer = threading.Timer(0.3, deny_then_click)
+        self.addCleanup(changer.cancel)
+        changer.start()
+        with self.assertRaises(Refused) as caught:
+            self.get("agent:beta", keys=["voice_on"], after_version=start["version"], timeout_s=20)
+        self.assertEqual((caught.exception.status, caught.exception.code), (403, "denied"))
+
     def test_settings_get_is_checked_as_describe_on_each_node_it_reads(self):
         """The permission engine in place of the overlay's settings scope: tool:describe on store.settings, the
         setting and the node its value sits on, strictest wins; an ask reads nothing until the owner's grant."""

@@ -533,13 +533,22 @@ class Tools:
             problem = values.registry.problem(known[key])
             if problem is not None:
                 raise Refused(409, "refused", f"{key}: {problem}"[:600])
-        nodes = [SETTINGS, *(n for k in keys for n in [known[k]["id"], *values.nodes(known[k])])]
-        asked = self.permit(call, nodes, [call.permission])
+        def nodes():
+            return _unique([SETTINGS, *(n for k in keys for n in [known[k]["id"], *values.nodes(known[k])])])
+
+        asked = self.permit(call, nodes(), [call.permission])
         if asked:
             return asked
         timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]
                                 .get("default", 0))
-        return {"answer": "allow", **values.get(keys, call.args.get("after_version"), timeout)}
+        after = call.args.get("after_version")
+        got = values.get(keys, after, timeout)
+        if after is not None:  # A deny set while it waited holds, on each node read now (a list's new records too).
+            for node_id in nodes():
+                if self.permissions.resolve(call.caller, call.permission, node_id).answer == "deny":
+                    raise Refused(403, "denied", f"{call.caller} may not {call.permission} on {node_id} "
+                                                 f"(refused while it waited)")
+        return {"answer": "allow", **got}
 
     def _nodes_of(self, values, setting):
         """The nodes a setting's value is read from, as records (a missing one is left to Registry.problem)."""

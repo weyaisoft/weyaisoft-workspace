@@ -78,6 +78,7 @@ settings_get(call):
     version, values = read()
     IF after_version not given OR version > after_version OR deadline passed: stop
     wait until a store commit (store.listeners) or 1 s, unless a commit came since seen
+  IF after_version given: any node read now (a list's new records too) denies the caller -> 403 denied
   answer {answer: allow, version, values: {k: values[k] for chosen keys}}
 
 read():  (under the store's lock, so values and version agree)
