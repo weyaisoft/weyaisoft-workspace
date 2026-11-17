@@ -1,0 +1,108 @@
+{
+  "id": "tool.input_post",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "input_post",
+  "description": "Publish a final question to the input stream. Needs an owner-managed Feed grant.",
+  "order": 43,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "input_post",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "question"
+        },
+        "format": {
+          "const": "plain"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000,
+          "minLength": 1,
+          "pattern": "[^\\s]"
+        },
+        "conversation": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+        },
+        "client_id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "description": "Optional stable retry ID, scoped to this principal and stream while held."
+        },
+        "urgency": {
+          "enum": [
+            "fyi",
+            "needs_you",
+            "urgent"
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "maxLength": 40,
+          "format": "date-time"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "conversation"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^io-[a-f0-9]{16}$"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stream": {
+          "const": "input"
+        }
+      },
+      "required": [
+        "id",
+        "seq",
+        "stream"
+      ],
+      "additionalProperties": false
+    },
+    "permission": "tool:input_post",
+    "capability": "feed.input",
+    "works_on": []
+  },
+  "settings": {},
+  "permissions": []
+}

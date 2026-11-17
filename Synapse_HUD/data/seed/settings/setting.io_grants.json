@@ -1,0 +1,33 @@
+{
+  "id": "setting.io_grants",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Feed publishing grants",
+  "description": "Give a verified principal permission to publish questions or answers.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "io_grants",
+    "title": "Feed publishing grants",
+    "help": "Give a verified principal permission to publish questions or answers.",
+    "row_label": "grant",
+    "fields": {
+      "principal": {
+        "title": "Principal",
+        "order": 1
+      },
+      "input_post": {
+        "title": "Send questions",
+        "order": 2
+      },
+      "output_post": {
+        "title": "Send answers",
+        "order": 3
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

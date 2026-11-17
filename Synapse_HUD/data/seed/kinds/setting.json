@@ -972,6 +972,172 @@
         "minLength": 1,
         "maxLength": 300,
         "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+      },
+      "io_grants": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "properties": {
+            "principal": {
+              "type": "string",
+              "maxLength": 127,
+              "pattern": "^(owner|(?:agent|provider):[a-zA-Z0-9][a-zA-Z0-9._-]{0,117})$"
+            },
+            "input_post": {
+              "type": "boolean"
+            },
+            "output_post": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "principal"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "io_routes": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "stream": {
+              "enum": [
+                "input",
+                "output"
+              ]
+            },
+            "from": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "kinds": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "urgency": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "target": {
+              "type": "string",
+              "maxLength": 107,
+              "pattern": "^(pc|tablet|phone|tv|screen:[a-z0-9]+(?:-[a-z0-9]+)*)$"
+            },
+            "speak": {
+              "enum": [
+                "never",
+                "summary",
+                "all",
+                "spoken"
+              ]
+            },
+            "speaker": {
+              "type": "string",
+              "maxLength": 107,
+              "pattern": "^(pc-default|device:[^\\x00-\\x20\\x7f][^\\x00-\\x1f\\x7f]*)$"
+            },
+            "when": {
+              "enum": [
+                "always",
+                "not_quiet",
+                "not_video"
+              ]
+            },
+            "stop": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "stream",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "io_keep": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 1440,
+        "multipleOf": 5
+      },
+      "io_split_qa": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "stream": {
+                "const": "input"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              "share": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "keep": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "stream",
+              "title",
+              "share",
+              "keep"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "stream": {
+                "const": "output"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              "share": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "keep": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "stream",
+              "title",
+              "share",
+              "keep"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "default_settings": {
@@ -1073,7 +1239,24 @@
         "sentence": "Morning. The build finished and two tests need a look.",
         "speaker": "pc-default"
       },
-      "voice_test": "Testing this speaker: one, two, three, four, five."
+      "voice_test": "Testing this speaker: one, two, three, four, five.",
+      "io_grants": [],
+      "io_routes": [],
+      "io_keep": 240,
+      "io_split_qa": [
+        {
+          "stream": "input",
+          "title": "Questions",
+          "share": 40,
+          "keep": 20
+        },
+        {
+          "stream": "output",
+          "title": "Answers",
+          "share": 60,
+          "keep": 20
+        }
+      ]
     },
     "sits_under": [
       "setting_group"

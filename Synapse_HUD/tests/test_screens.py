@@ -353,6 +353,33 @@ class PageTests(ScreensBase):
         self.assertEqual(self.post({"action": "capture", "capture": "screen", "on": True})[0], 403)
         self.assertEqual(self.post({"action": "nope"})[0], 400)
 
+    def test_feed_and_capture_are_only_readable_on_their_enabled_screen_page(self):
+        from synapse_hud.core.feed import Feed
+        from synapse_hud.core.modes import Modes
+
+        feed = self.screens.feed = Feed(self.store, clock=lambda: self.now[0])
+        self.screens.modes = Modes(self.store)
+        state_url = f"/screen/state?s=R3CT001&t={self.token}"
+        self.assertNotIn("feed", self.get(state_url)[1])
+        self.assertNotIn("capture", self.get(state_url)[1])
+        self.set("R3CT001", "show_feed", True)
+        self.set("R3CT001", "show_capture", True)
+        status, state = self.get(state_url)
+        self.assertEqual((status, state["feed"]["layout"], state["capture"]["name"]), (200, "split-qa", "Off"))
+        self.assertEqual(self.post({"action": "capture", "capture": "screen", "on": True})[0], 409)
+        node = self.store.get("store.settings")
+        self.store.update(node["id"], {"settings": {"io_keep": 5, "io_grants": [{"principal": "agent:ta", "input_post": True}],
+                          "io_routes": [{"name": "Questions", "stream": "input", "target": "screen:galaxy-s22"}]}},
+                          node["revision"])
+        feed.post("input", "agent:ta", {"kind": "question", "text": "<b>plain text</b>", "conversation": "test"})
+        changed = self.get(state_url + "&feed=" + state["feed"]["version"])[1]["feed"]
+        self.assertEqual(changed["panes"][0]["entries"][0]["text"], "<b>plain text</b>")
+        self.assertNotIn("panes", self.get(state_url + "&feed=" + changed["version"])[1]["feed"])
+        self.now[0] += 300
+        self.assertEqual(self.get(state_url + "&feed=" + changed["version"])[1]["feed"]["panes"][0]["entries"], [])
+        self.set("R3CT001", "show_feed", False)
+        self.assertNotIn("feed", self.get(state_url)[1])
+
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
         stops at its text_size maximum: changed in the kind record, both follow; a value outside it is refused."""

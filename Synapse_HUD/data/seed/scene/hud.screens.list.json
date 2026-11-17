@@ -40,7 +40,7 @@
       "theme_head": "Every screen and the PC",
       "approvals_head": "Answer on the PC",
       "nothing_waiting": "Nothing waiting.",
-      "capture_off": "Capture modes are not in Synapse_HUD yet.",
+      "capture_off": "Capture controls are on the PC.",
       "asks_on_pc": "asks on the PC",
       "on": "On",
       "off": "Off",
@@ -65,7 +65,8 @@
       "no_camera": "No camera connected.",
       "mode_off": "Off: the active mode does not allow the camera.",
       "live": "Live",
-      "feed_off": "The feed is off.",
+      "feed_off": "Waiting for Feed entries.",
+      "feed_question_link": "View question",
       "live_camera": "Live camera",
       "panel_close": "Close the camera panel",
       "starting": "Starting"
