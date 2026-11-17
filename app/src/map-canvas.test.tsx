@@ -1032,7 +1032,7 @@ test('a box\'s side card has a Shown switch that keeps it off the app\'s pages (
   expect(box('tea.plans')).toBeInTheDocument()
   expect(within(tree()).getByRole('switch', { name: say('cas.map.canvas.side.shown') })).toHaveAttribute('aria-checked', 'false')
   // A script, drawn on no page, has no switch.
-  pressAt(SCRIPT, 2, 0, 0)
+  pressAt(SCRIPT, 2, { x: 0, y: 0 })
   await follow('pointerup', 2, 0, 0)
   expect(within(tree()).queryByRole('switch', { name: say('cas.map.canvas.side.shown') })).toBeNull()
 })
