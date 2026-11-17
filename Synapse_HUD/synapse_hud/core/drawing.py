@@ -131,6 +131,9 @@ def base(store, root_id, view=None, theme=None):
         acts = f.get("acts")  # A service, camera or camera window list's controls; a layout list's is a map, no icons.
         icons.update(a.get("icon") for a in (acts if isinstance(acts, list) else []) if isinstance(a, dict))
     names = {n["kind"] for n in drawn.values()}
+    plus = root["kind"] == "dock" and len(drawn) == 1 and empty_key(store, tree, root_id)
+    if plus:
+        names.add("button")  # Its + key is drawn in the button style's looks (the accent icon of every dock key).
     out = {"root": root_id, "drawn": drawn, "names": names, "icons": icons, "vars": frame,
            "styles": {name: {"looks": styles[name]["looks"], "options": styles[name]["options"]}
                       for name in names | {"menu"} if name in styles},
@@ -141,7 +144,7 @@ def base(store, root_id, view=None, theme=None):
            "late": [], "pages": {}, "drawables": {},  # late: the pages' icons, added after the rest in this order.
            "tree": tree,  # Its cascades, read again by the menus (the store has not changed while the base is kept).
            "menus": {}}  # (node id, edit mode, the node's state) -> its menu: all of the view a menu reads (menu()).
-    if root["kind"] == "dock" and len(drawn) == 1 and empty_key(store, tree, root_id):
+    if plus:
         out["pages"]["empty_key"] = True  # Drawn as its + key (style.dock options.empty_key), out of edit mode too.
     views = [n for n in drawn.values() if n["kind"] == "settings_view"]
     if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.

@@ -204,6 +204,10 @@ class EmptyKey(Base):
         self.assertIs(model.get("empty_key"), True)
         self.assertEqual(model["styles"]["dock"]["options"]["empty_key"]["label"], "Add an app")
         self.assertIn("icon.add", model["assets"])
+        # Drawn in the button style's normal look, as every dock key (its icon showed white in the VM without it).
+        self.assertEqual(model["styles"]["button"]["looks"]["normal"]["vars"]["--k-icon"],
+                         drawing.model(self.store, "hud.programs")["styles"]["button"]["looks"]["normal"]["vars"][
+                             "--k-icon"])
         self.assertIsNone(drawing.model(self.store, "hud.programs").get("empty_key"))  # It holds T3 Code.
         host, click, logged = self.host()
         self.assertIn(dock["id"], host.wanted())  # Shown out of edit mode, as its + (it held nothing: hidden before).
