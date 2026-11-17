@@ -75,11 +75,13 @@ settings_get(call):
   deadline = now (monotonic) + (timeout_s IF after_version given ELSE 0)
   loop:
     seen = store.generation
-    version, values = read()
+    version, values, sources = read()
     IF after_version not given OR version > after_version OR deadline passed: stop
     wait until a store commit (store.listeners) or 1 s, unless a commit came since seen
-  IF after_version given: any node read now (a list's new records too) denies the caller -> 403 denied;
-    one that now asks and did not before the wait -> an ask (values withheld until the owner's grant)
+  checked again on the setting records and the nodes the values were read from (sources: a setting moved to another
+  node while it waited, a list's new records): a node now out of sight -> 404 not_found "no setting <key>";
+    one that denies the caller -> 403 denied;
+    one that now asks and did not at the first check -> an ask (values withheld until the owner's grant)
   answer {answer: allow, version, values: {k: values[k] for chosen keys}}
 
 read():  (under the store's lock, so values and version agree)
@@ -90,7 +92,9 @@ read():  (under the store's lock, so values and version agree)
   kept = meta table "settings_version" {version, digest}
   none kept          -> keep {0, digest}
   digest differs     -> keep {version + 1, digest}
-  answer (version, values)
+  sources = for each of those settings: the node ids its value was read from (its target, or a records list's
+            holder and records), under the same lock
+  answer (version, values, sources)
 ```
 
 Differences, each because the HUD is built differently:

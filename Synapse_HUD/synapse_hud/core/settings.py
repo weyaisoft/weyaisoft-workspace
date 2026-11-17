@@ -836,9 +836,12 @@ class Values:
         return value
 
     def read(self):
-        """(version, {key: value} for every readable setting), the version raised when the values changed."""
+        """(version, {key: value} for every readable setting, {key: the node ids its value was read from}), the
+        version raised when the values changed."""
         with self.store.lock:
-            values = {k: self.value(s) for k, s in self.settings().items() if self.readable(s)}
+            readable = {k: s for k, s in self.settings().items() if self.readable(s)}
+            values = {k: self.value(s) for k, s in readable.items()}
+            sources = {k: self.nodes(s) for k, s in readable.items()}
             digest = hashlib.sha256(json.dumps(values, sort_keys=True, ensure_ascii=False,
                                                separators=(",", ":")).encode("utf-8")).hexdigest()
             try:
@@ -848,18 +851,19 @@ class Values:
                 kept, version = None, 0
             if kept is None or kept.get("digest") != digest:
                 self.store.set_meta(VERSION_KEY, json.dumps({"version": version, "digest": digest}))
-            return version, values
+            return version, values, sources
 
     def get(self, keys, after_version=None, timeout_s=0):
-        """{version, values} for keys; with after_version, waits up to timeout_s for the version to pass it, then
-        answers with what is there."""
+        """{version, values, nodes} for keys (nodes: the node ids each value was read from, for the caller's check);
+        with after_version, waits up to timeout_s for the version to pass it, then answers with what is there."""
         deadline = time.monotonic() + (timeout_s if after_version is not None else 0)
         while True:
             seen = self.store.generation
-            version, values = self.read()
+            version, values, sources = self.read()
             left = deadline - time.monotonic()
             if after_version is None or version > after_version or left <= 0:
-                return {"version": version, "values": {k: values[k] for k in keys if k in values}}
+                return {"version": version, "values": {k: values[k] for k in keys if k in values},
+                        "nodes": {k: sources[k] for k in keys if k in values}}
             with self.changed:
                 if self.store.generation == seen:  # Else a commit came while reading: look again now.
                     self.changed.wait(min(left, 1.0))

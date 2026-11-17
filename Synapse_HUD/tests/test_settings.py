@@ -528,6 +528,26 @@ class SettingsGet(unittest.TestCase):
         self.assertEqual((asked["answer"], set(asked) & {"values", "version"}), ("ask", set()))
         self.assertEqual(self.perms.pending()[asked["ask_id"]]["node_id"], "store.settings")
 
+    def test_settings_get_checks_the_node_a_setting_reads_from_after_it_waits(self):
+        """A setting moved while a call waits to a node the caller is denied is checked on that node, not the one it
+        sat on before the wait (review A loop 3 of PR 263, issue 277 item 10: its value came back unchecked)."""
+        import threading
+        self.tighten("hud.monitor", {"who": "agent:beta", "what": "tool:describe", "answer": "deny"})
+        start = self.get("agent:beta", keys=["voice_on"])
+
+        def move_voice_on():
+            node = self.store.get("setting.voice_on")
+            moved = self.store.get("setting.monitor_panel_monitor")["fields"]
+            self.store.update("setting.voice_on", {"fields": moved}, node["revision"])
+
+        changer = threading.Timer(0.3, move_voice_on)
+        self.addCleanup(changer.cancel)
+        changer.start()
+        with self.assertRaises(Refused) as caught:
+            self.get("agent:beta", keys=["voice_on"], after_version=start["version"], timeout_s=20)
+        self.assertEqual((caught.exception.status, caught.exception.code), (403, "denied"))
+        self.assertIn("hud.monitor", str(caught.exception))
+
     def test_settings_get_is_checked_as_describe_on_each_node_it_reads(self):
         """The permission engine in place of the overlay's settings scope: tool:describe on store.settings, the
         setting and the node its value sits on, strictest wins; an ask reads nothing until the owner's grant."""
