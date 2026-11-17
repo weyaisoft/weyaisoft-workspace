@@ -1,0 +1,97 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.now.pile",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888104951
+ },
+ "text": {
+  "title_key": "blank.now.pile.title",
+  "intent": "How many books are waiting to be read.",
+  "description": "A figure card: how many books are waiting to be read."
+ },
+ "home": {
+  "capsule": "blank.now.figures",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      24,
+      20,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "waiting",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "waiting",
+   "source": {
+    "kind": "output",
+    "ref": "blank.year-figures/waiting"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.now.pile.body"
+  }
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.finish-months",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887187493
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.finish-months.title",
+  "intent": "Pages by month with the finished book's last pages, when one was chosen.",
+  "description": "Pages by month with the finished book's last pages, when one was chosen. Otherwise it keeps what is there."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.pages-by-month"
+   }
+  }
+ ]
+}

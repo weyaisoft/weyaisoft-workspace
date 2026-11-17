@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.set-last-change",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887401138
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.set-last-change.title",
+  "intent": "Sets blank.last-change to the out of blank.shelf-changes.now.",
+  "description": "A step of blank.shelf-changes. Sets blank.last-change to the out of blank.shelf-changes.now."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.last-change"
+  }
+ }
+}

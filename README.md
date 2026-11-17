@@ -115,7 +115,7 @@ again with `scripts/cas.py --world demo --export packages/demo`.
 
 ## Apps
 
-Ten apps, each built live by an agent through the [agent tool](#agent-tool) from the blank world, entirely from
+Six apps, each built live by an agent through the [agent tool](#agent-tool) from the blank world, entirely from
 capsules, then exported into `packages/apps/<name>/` (REQ-0009). Each opens in a store of its own on ports of its own,
 so any of them runs beside CAS's world and the demo:
 
@@ -133,10 +133,6 @@ temp/traceability-venv/bin/python -B scripts/cas.py --world <name>
 | [Streaks](docs/apps/streaks.md) | A habit tracker: daily check-offs, streaks and the week at a glance | `--world streaks` |
 | [Mise](docs/apps/mise.md) | Recipes and a week's meals: a recipe scales to the servings, and the week's shopping list adds itself up | `--world mise` |
 | [Lifts](docs/apps/lifts.md) | A workout log: sets, reps and weights, personal bests, progress over time and a rest timer | `--world lifts` |
-| [Desk](docs/apps/desk.md) | A small help desk: requests move from new to in progress to resolved, by priority and owner | `--world desk` |
-| [Voyage](docs/apps/voyage.md) | A trip planner: the plan day by day, a packing list, the budget against spending, and days to go | `--world voyage` |
-| [Recall](docs/apps/recall.md) | Flashcards that come back when due: decks, a review with Again, Good and Easy, and what is due next | `--world recall` |
-| [Billable](docs/apps/billable.md) | Time tracking for freelance work: a timer per client, hours by week, and an invoice saved as a CSV file | `--world billable` |
 
 An app's world is listed once its folder holds an export (`scripts/dev_store.py`, `APPS`). To change one, start it,
 set `CAS_WORLD=<name>` in `.mcp.json`'s `env` and ask an agent; export again with

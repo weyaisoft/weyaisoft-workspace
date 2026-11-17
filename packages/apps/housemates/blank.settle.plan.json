@@ -1,0 +1,161 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle.plan",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885198634
+ },
+ "text": {
+  "title_key": "blank.settle.plan.title",
+  "intent": "Tick each payment once it is made.",
+  "description": "The fewest payments that settle the house up. Ticking one records it as paid; the balances and the plan then work themselves out again."
+ },
+ "home": {
+  "capsule": "blank.settle",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 4,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "from",
+   "to",
+   "amount"
+  ],
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "paid": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "from",
+      "to",
+      "amount",
+      "paid"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.settle-plan/payments"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "from": "blank.settle.plan.label.from",
+    "to": "blank.settle.plan.label.to",
+    "amount": "blank.settle.plan.label.amount",
+    "paid": "blank.settle.plan.label.paid"
+   },
+   "tones": {
+    "priya": "loss",
+    "tom": "accent",
+    "sam": "gain",
+    "jess": "warning"
+   },
+   "key": "id",
+   "checks": "paid"
+  }
+ }
+}

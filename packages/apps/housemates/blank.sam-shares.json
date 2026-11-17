@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.sam-shares",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885596863
+ },
+ "text": {
+  "title_key": "blank.sam-shares.title",
+  "intent": "Whether Sam shares the bill being added.",
+  "description": "On while Sam pays a share of the bill being added; the Shared by switches set it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "bool"
+   },
+   "value": true,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

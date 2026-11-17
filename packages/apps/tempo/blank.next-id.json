@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.next-id",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880356189
+ },
+ "text": {
+  "title_key": "blank.next-id.title",
+  "intent": "The number the next logged session takes.",
+  "description": "One more than the highest session number in the log, so each logged session has its own number."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   },
+   "value": 105,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.cards",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886705244
+ },
+ "text": {
+  "title_key": "blank.week.cards.title",
+  "intent": "Lay the week's four figures side by side.",
+  "description": "Four cards: the last 7 days, the best day, the days at goal and today."
+ },
+ "home": {
+  "capsule": "blank.week",
+  "host": "main"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 3,
+  "layout.columns": 4,
+  "layout.child_gap": 16,
+  "layout.gap_before": 16
+ }
+}

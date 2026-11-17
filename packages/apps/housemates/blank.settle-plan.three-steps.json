@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-plan.three-steps",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884926489
+ },
+ "text": {
+  "title_key": "blank.settle-plan.three-steps.title",
+  "intent": "At most three payments settle four housemates.",
+  "description": "The constant [1, 2, 3] this program uses: at most three payments settle four housemates."
+ },
+ "home": {
+  "capsule": "blank.settle-plan",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "int",
+     "min": 1,
+     "max": 100000,
+     "unit": "count"
+    },
+    "max_items": 8
+   },
+   "value": [
+    1,
+    2,
+    3
+   ]
+  }
+ }
+}

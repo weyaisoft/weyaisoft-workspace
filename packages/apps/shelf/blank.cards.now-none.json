@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.cards.now-none",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886453867
+ },
+ "text": {
+  "title_key": "blank.cards.now-none.title",
+  "intent": "True when no Reading book is chosen.",
+  "description": "Not found: the Reading card shows its empty line instead."
+ },
+ "home": {
+  "capsule": "blank.cards",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ }
+}

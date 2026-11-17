@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.settle",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885116195
+ },
+ "text": {
+  "title_key": "blank.house.settle.title",
+  "intent": "Show how the house settles up.",
+  "description": "The fewest payments that settle everyone up, with a line saying how many; the Settle up page records them."
+ },
+ "home": {
+  "capsule": "blank.house.lower",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "layout.child_gap": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 17,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

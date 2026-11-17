@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.latest-or-empty",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880858227
+ },
+ "text": {
+  "title_key": "blank.face.latest-or-empty.title",
+  "intent": "The latest day's record, or the empty day.",
+  "description": "The latest record of Days, or the empty day when Days is empty."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "focus": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "sessions": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "day",
+      "focus",
+      "sessions"
+     ]
+    }
+   }
+  }
+ }
+}

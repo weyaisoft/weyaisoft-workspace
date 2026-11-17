@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.choose-category.set-bill-category",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886447017
+ },
+ "text": {
+  "title_key": "blank.choose-category.set-bill-category.title",
+  "intent": "Sets blank.bill-category to the value of blank.choose-category.on-blank-bills-category.",
+  "description": "A step of blank.choose-category. Sets blank.bill-category to the value of blank.choose-category.on-blank-bills-category."
+ },
+ "home": {
+  "capsule": "blank.choose-category",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.bill-category"
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.balance-words.tom-args",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884312766
+ },
+ "text": {
+  "title_key": "blank.balance-words.tom-args.title",
+  "intent": "The amount for Tom's money line.",
+  "description": "Builds a record from its field inputs: the amount for Tom's money line."
+ },
+ "home": {
+  "capsule": "blank.balance-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "amount": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "amount"
+    ]
+   }
+  }
+ }
+}

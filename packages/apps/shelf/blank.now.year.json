@@ -1,0 +1,114 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.now.year",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888075437
+ },
+ "text": {
+  "title_key": "blank.now.year.title",
+  "intent": "How many books have been finished this year against the goal.",
+  "description": "A figure card: how many books have been finished this year against the goal."
+ },
+ "home": {
+  "capsule": "blank.now.figures",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      24,
+      20,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "books",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "goal",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "books",
+   "source": {
+    "kind": "output",
+    "ref": "blank.year-figures/books_year"
+   }
+  },
+  {
+   "port": "goal",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.yearly-goal"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.now.year.body"
+  }
+ }
+}

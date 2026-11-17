@@ -1,0 +1,112 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year.chart",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888257616
+ },
+ "text": {
+  "title_key": "blank.year.chart.title",
+  "intent": "Shows the pages read in each of the last twelve months.",
+  "description": "A bar for each month's pages read, the last twelve months, this month on the right."
+ },
+ "home": {
+  "capsule": "blank.year.body",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "content.chart.height": 260,
+  "content.chart.range": "all",
+  "content.chart.legend": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      24,
+      16,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "bar",
+   "x": "month",
+   "y": [
+    "pages"
+   ],
+   "label_keys": {
+    "month": "blank.year.chart.label.month",
+    "pages": "blank.year.chart.label.pages"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.pages-by-month"
+   }
+  }
+ ]
+}

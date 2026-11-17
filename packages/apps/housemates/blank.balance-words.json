@@ -1,0 +1,815 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.balance-words",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884207186
+ },
+ "text": {
+  "title_key": "blank.balance-words.title",
+  "intent": "Say each housemate's balance in words and money.",
+  "description": "Uses the Ledger and, for each housemate, gives their balance as money (always above zero) and whether that is to get back, to pay in, or all square."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.balance-words.no-amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.owed-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.no-amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.owes-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.no-amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.square-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-size",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-size",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-pence",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-pence",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-args",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-money",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-is-owed",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-is-owed",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-owes",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-owes",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.square-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-owes-or-square",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owes-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-owes-or-square",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-owes-or-square",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-owes-or-square",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-line",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owed-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-line",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-is-owed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.priya-line",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-money",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "priya_money"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.priya-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "priya_line"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-size",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-size",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-pence",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-pence",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-args",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-money",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-is-owed",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-is-owed",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-owes",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-owes",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.square-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-owes-or-square",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owes-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-owes-or-square",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-owes-or-square",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-owes-or-square",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-line",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owed-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-line",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-is-owed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.tom-line",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-money",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "tom_money"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.tom-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "tom_line"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-size",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-size",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-pence",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-pence",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-args",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-money",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-is-owed",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-is-owed",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-owes",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-owes",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.square-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-owes-or-square",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owes-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-owes-or-square",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-owes-or-square",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-owes-or-square",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-line",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owed-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-line",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-is-owed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.sam-line",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-money",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "sam_money"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.sam-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "sam_line"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.ledger",
+    "port": "balances"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-balance",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-size",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-size",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-pence",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-pence",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-args",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-money",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-is-owed",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-is-owed",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-balance",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-owes",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-owes",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.square-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-owes-or-square",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owes-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-owes-or-square",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-owes-or-square",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-owes-or-square",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-line",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.owed-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-line",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-is-owed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words.jess-line",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-money",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "jess_money"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.balance-words.jess-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.balance-words",
+    "port": "jess_line"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "priya_money",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "priya_line",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "tom_money",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "tom_line",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "sam_money",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "sam_line",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "jess_money",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "jess_line",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

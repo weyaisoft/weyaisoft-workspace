@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step.not-yet-paid",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884776994
+ },
+ "text": {
+  "title_key": "blank.settle-step.not-yet-paid.title",
+  "intent": "A planned payment starts unpaid.",
+  "description": "The constant false this program uses: a planned payment starts unpaid."
+ },
+ "home": {
+  "capsule": "blank.settle-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "bool"
+   },
+   "value": false
+  }
+ }
+}
