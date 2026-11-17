@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.back.back-one",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896320176
+ },
+ "text": {
+  "title_key": "blank.back.back-one.title",
+  "intent": "A day back.",
+  "description": "A day back. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.back",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   },
+   "value": -1
+  }
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.habits-added",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901163821
+ },
+ "text": {
+  "title_key": "blank.changes.habits-added.title",
+  "intent": "Every habit with the new one, or as they were when it is not added.",
+  "description": "Every habit with the new one, or as they were when it is not added. Worked out with select from not-added into when, with-new-habit into else, reading blank.habit-list."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "then",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.habit-list"
+   }
+  }
+ ]
+}

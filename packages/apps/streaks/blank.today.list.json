@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.list",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896849314
+ },
+ "text": {
+  "title_key": "blank.today.list.title",
+  "intent": "Today’s habits, each with a box to tick once it’s done.",
+  "description": "Every habit with a box to tick for today, the part of the day it belongs to, its current streak and its best. Ticking a box marks the habit done today; ticking it again takes that back."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "layout.gap_before": 18,
+  "layout.child_gap": 8,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffffff",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      22,
+      26,
+      16,
+      26
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 20,
+     "font_weight": 800,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ }
+}

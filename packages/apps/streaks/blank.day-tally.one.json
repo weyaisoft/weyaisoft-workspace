@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-tally.one",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898869248
+ },
+ "text": {
+  "title_key": "blank.day-tally.one.title",
+  "intent": "One more habit.",
+  "description": "One more habit. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.day-tally",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   },
+   "value": 1
+  }
+ }
+}

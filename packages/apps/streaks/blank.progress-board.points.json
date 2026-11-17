@@ -1,0 +1,47 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board.points",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899188159
+ },
+ "text": {
+  "title_key": "blank.progress-board.points.title",
+  "intent": "Each of the last 30 days’ share of habits done.",
+  "description": "Each of the last 30 days’ share of habits done. Worked out with map from offsets into items."
+ },
+ "home": {
+  "capsule": "blank.progress-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "map",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "int",
+     "min": -400,
+     "max": 400,
+     "unit": "count"
+    },
+    "min_items": 0,
+    "max_items": 30
+   },
+   "component": "blank.day-rate",
+   "revision": 1
+  }
+ }
+}

@@ -1,0 +1,383 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-sums",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899020930
+ },
+ "text": {
+  "title_key": "blank.month-sums.title",
+  "intent": "Adds one day into the last 30 days’ totals.",
+  "description": "Run by a reduce over the last 30 days: adds the day’s habits done and kept into the totals, and counts the day as perfect when every habit kept was done."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "day": {
+      "kind": "date"
+     },
+     "rate": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "percent"
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "day",
+     "rate",
+     "done",
+     "active"
+    ]
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "perfect": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "done",
+     "active",
+     "perfect"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "active": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     },
+     "perfect": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "none"
+     }
+    },
+    "required": [
+     "done",
+     "active",
+     "perfect"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.month-sums",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.month-sums.done-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.month-sums.active-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.month-sums.done",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.month-sums.active",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.all-done",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.all-done",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.any-kept",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.any-kept",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.all-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.any-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect-add",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect-add",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.perfect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.perfect-add",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.done-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.new-done",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.new-done",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.active-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.new-active",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.new-active",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.perfect-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.new-perfect",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.perfect-add",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.new-perfect",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.new-active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.step",
+    "port": "active"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.new-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.step",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.new-perfect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums.step",
+    "port": "perfect"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-sums.step",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-sums",
+    "port": "out"
+   }
+  }
+ ]
+}

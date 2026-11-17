@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-rate.one",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898977112
+ },
+ "text": {
+  "title_key": "blank.day-rate.one.title",
+  "intent": "At least one, so a day with no habits divides safely.",
+  "description": "At least one, so a day with no habits divides safely. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.day-rate",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   },
+   "value": 1
+  }
+ }
+}

@@ -1,0 +1,304 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899174291
+ },
+ "text": {
+  "title_key": "blank.progress-board.title",
+  "intent": "The last 30 days’ chart and totals, for the Progress page.",
+  "description": "Works out each of the last 30 days’ share of habits done, the share over the whole 30 days, the perfect days among them and every tick ever made, again whenever a habit is ticked or the day changes."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.progress-board.offsets",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.points",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.start",
+    "port": "active"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.start",
+    "port": "done"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.start",
+    "port": "perfect"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.sums",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.points",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.sums",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.sums",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.done",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.sums",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.active",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.sums",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.perfect",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.active",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.out-of",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.out-of",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.done-hundreds",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.hundred",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.done-hundreds",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.done-hundreds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.rate",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.out-of",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.rate",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.points",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board",
+    "port": "points"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.rate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board",
+    "port": "rate"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.perfect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board",
+    "port": "perfect"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.ticks-each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.every-tick",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.every-tick",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board",
+    "port": "ticks"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "points",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "rate": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "percent"
+      },
+      "done": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "none"
+      },
+      "active": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "rate",
+      "done",
+      "active"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 30
+   }
+  },
+  {
+   "name": "rate",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "percent"
+   }
+  },
+  {
+   "name": "perfect",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   }
+  },
+  {
+   "name": "ticks",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 4800,
+    "unit": "count"
+   }
+  }
+ ]
+}

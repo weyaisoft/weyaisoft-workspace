@@ -1,0 +1,102 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habits.when",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899815252
+ },
+ "text": {
+  "title_key": "blank.habits.when.title",
+  "intent": "The part of the day the new habit belongs to.",
+  "description": "Choose morning, daytime or evening for the new habit; the choice is kept until it is changed."
+ },
+ "home": {
+  "capsule": "blank.habits.add",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#1d1442"
+    }
+   },
+   "value": {
+    "base": {
+     "background": "#ffffff",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 12,
+     "padding": [
+      9,
+      12,
+      9,
+      12
+     ],
+     "font_size": 15,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "choice",
+   "choices": [
+    {
+     "value": "morning",
+     "label_key": "blank.habits.when.morning"
+    },
+    {
+     "value": "daytime",
+     "label_key": "blank.habits.when.daytime"
+    },
+    {
+     "value": "evening",
+     "label_key": "blank.habits.when.evening"
+    }
+   ]
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.new-habit-time"
+   }
+  }
+ ]
+}

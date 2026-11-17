@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.today",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896937199
+ },
+ "text": {
+  "title_key": "blank.changes.today.title",
+  "intent": "Today’s date where the person is.",
+  "description": "Today’s date where the person is. Worked out with time_parts from now into at, zone into zone."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "time_parts"
+  }
+ }
+}

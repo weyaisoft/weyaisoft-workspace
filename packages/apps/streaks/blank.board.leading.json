@@ -1,0 +1,95 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board.leading",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896580265
+ },
+ "text": {
+  "title_key": "blank.board.leading.title",
+  "intent": "The habit with the longest streak going, or the blank one.",
+  "description": "The habit with the longest streak going, or the blank one. Worked out with optional_read from leader.out into value, nobody into fallback."
+ },
+ "home": {
+  "capsule": "blank.board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    }
+   }
+  }
+ }
+}

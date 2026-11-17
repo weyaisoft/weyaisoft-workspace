@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.newest-400",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794897525148
+ },
+ "text": {
+  "title_key": "blank.changes.newest-400.title",
+  "intent": "The newest 399 days at most, before today is added.",
+  "description": "The newest 399 days at most, before today is added, so the habit keeps its newest 400 days with today. Worked out with list from newest-first into items, first into start, kept-before-today into end."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "slice",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "date"
+    },
+    "min_items": 0,
+    "max_items": 400
+   }
+  }
+ }
+}

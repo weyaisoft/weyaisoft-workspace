@@ -1,0 +1,44 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.without-today",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896945590
+ },
+ "text": {
+  "title_key": "blank.changes.without-today.title",
+  "intent": "The days done with today taken away.",
+  "description": "The days done with today taken away. Worked out with filter from days into items."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "filter",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "date"
+    },
+    "min_items": 0,
+    "max_items": 400
+   },
+   "component": "blank.not-today",
+   "revision": 1
+  }
+ }
+}

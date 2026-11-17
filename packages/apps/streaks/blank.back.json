@@ -1,0 +1,322 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.back",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896289782
+ },
+ "text": {
+  "title_key": "blank.back.title",
+  "intent": "One step of counting a streak back from today, day by day.",
+  "description": "Run by a reduce over a habit’s days, newest first: while each day is the one expected, the run grows by one and the expected day moves a day back; the first gap ends it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "accumulator",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "expect": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "open": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "expect",
+     "run",
+     "open"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.back",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.back.expect",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.back.run",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back",
+    "port": "accumulator"
+   },
+   "to": {
+    "capsule": "blank.back.open",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.back.hit",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.expect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.hit",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.goes-on",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.hit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.goes-on",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.open",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.goes-on",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.longer",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.longer",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.expect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.day-before",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.back-one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.day-before",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.day-before",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.new-run",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.longer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.new-run",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.goes-on",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.new-run",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.expect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.new-expect",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.day-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.new-expect",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.goes-on",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.new-expect",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.new-expect",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.step",
+    "port": "expect"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.goes-on",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.step",
+    "port": "open"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.new-run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back.step",
+    "port": "run"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.back.step",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.back",
+    "port": "out"
+   }
+  }
+ ]
+}

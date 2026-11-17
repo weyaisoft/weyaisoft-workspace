@@ -491,10 +491,10 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .map-canvas-type { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 6px;
   color: var(--canvas-type, var(--theme-text_2)); background: color-mix(in srgb, var(--canvas-type, var(--theme-text_2)) 15%, transparent); }
 .map-canvas-type .map-canvas-glyph { width: 14px; height: 14px; }
-.map-canvas-box[data-type="app"] { --canvas-type: var(--theme-accent); }
-.map-canvas-box[data-type="program"] { --canvas-type: var(--theme-gain); }
-.map-canvas-box[data-type="script"] { --canvas-type: var(--theme-warning); }
-.map-canvas-box[data-type="text"] { --canvas-type: var(--canvas-part); }
+.map-canvas [data-type="app"] { --canvas-type: var(--theme-accent); }
+.map-canvas [data-type="program"] { --canvas-type: var(--theme-gain); }
+.map-canvas [data-type="script"] { --canvas-type: var(--theme-warning); }
+.map-canvas [data-type="text"] { --canvas-type: var(--canvas-part); }
 .map-canvas-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
 .map-canvas-kind { margin-left: auto; flex: none; font-size: 11px; color: var(--theme-text_2); }
 .map-canvas-run, .map-canvas-ex { position: absolute; top: 50%; margin-top: -6px; width: 9px; height: 12px;
@@ -526,6 +526,78 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .map-canvas-actions > button:hover { background: color-mix(in srgb, var(--theme-text) 8%, transparent); }
 .map-canvas-actions .map-canvas-glyph { width: 14px; height: 14px; color: var(--theme-text_2); }
 .map-canvas-path button:focus-visible, .map-canvas-link:focus-visible, .map-canvas-actions > button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
+/* IMP-0013: building on the canvas. New capsule is a small bordered tool on the toolbar; the selected box's bar adds Move
+   and Delete; New capsule's card opens under a dashed ghost of the box it makes, Move's list under the bar, and the side
+   card sits at the canvas's top right. Every control is compact (small chips, segmented rows, one small Create). */
+.map-canvas-chiptool { display: flex; align-items: center; gap: 6px; padding: 4px 9px; font: inherit; font-size: 13px; white-space: nowrap;
+  color: var(--theme-text); background: var(--theme-surface_2); border: 1px solid var(--theme-line_2); border-radius: 6px; cursor: pointer; }
+.map-canvas-chiptool .map-canvas-glyph { width: 14px; height: 14px; color: var(--theme-text_2); }
+.map-canvas-chiptool[aria-pressed="true"] { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 16%, var(--theme-surface)); }
+.map-canvas-chiptool[aria-pressed="true"] .map-canvas-glyph { color: var(--theme-accent); }
+.map-canvas-rule { width: 1px; height: 22px; background: var(--theme-line_2); }
+.map-canvas-stage { position: relative; display: flex; align-items: flex-start; }
+.map-canvas-stage > .map-canvas-area { flex: 1; min-width: 0; }
+.map-canvas-stage > .map-canvas-area:not(:last-child) { border-right: 1px solid var(--theme-line_2); }
+.map-canvas-box[data-pending] { border-style: dashed; }
+.map-canvas-actions > button:disabled { color: var(--theme-text_2); cursor: default; background: none; }
+.map-canvas-actions > .map-canvas-delete { color: color-mix(in srgb, var(--theme-loss) 70%, var(--theme-text)); }
+.map-canvas-actions > .map-canvas-delete .map-canvas-glyph { color: var(--theme-loss); }
+.map-canvas-actions > button[aria-expanded="true"] { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); }
+.map-canvas-ghost { position: absolute; z-index: 1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12.5px; color: var(--theme-accent); border: 1.5px dashed var(--theme-accent); border-radius: 9px;
+  background: color-mix(in srgb, var(--theme-accent) 6%, transparent); pointer-events: none; }
+.map-canvas-ghost .map-canvas-glyph { width: 14px; height: 14px; }
+.map-canvas-pop { position: absolute; z-index: 6; box-sizing: border-box; padding: 10px 12px 12px; font-size: 13px; color: var(--theme-text);
+  background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: 10px;
+  box-shadow: 0 12px 30px color-mix(in srgb, black 50%, transparent); cursor: default; }
+.map-canvas-pop h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-canvas-pop h3 small { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--theme-text_2); }
+.map-canvas-types { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.map-canvas-types > button { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 4px 6px; font: inherit; font-size: 12.5px;
+  color: var(--theme-text); background: none; border: 1px solid var(--theme-line_2); border-radius: 6px; cursor: pointer; }
+.map-canvas-types > button > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-canvas-types > button[aria-checked="true"] { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 16%, transparent); }
+.map-canvas-types .map-canvas-type, .map-canvas-moves .map-canvas-type, .map-canvas-side-head .map-canvas-type { width: 18px; height: 18px; border-radius: 4px; }
+.map-canvas-types .map-canvas-glyph, .map-canvas-moves .map-canvas-glyph, .map-canvas-side-head .map-canvas-glyph { width: 12px; height: 12px; }
+.map-canvas-types > .map-canvas-more { justify-content: flex-start; color: var(--theme-text_2); border-style: dashed; }
+.map-canvas-more .map-canvas-glyph { width: 12px; height: 12px; }
+.map-canvas-field { box-sizing: border-box; width: 100%; height: 30px; padding: 0 9px; font: inherit; font-size: 13px; color: var(--theme-text);
+  background: var(--theme-surface_2); border: 1px solid var(--theme-line_2); border-radius: 6px; }
+.map-canvas-pop .map-canvas-field + .map-canvas-field, .map-canvas-pop .map-canvas-segments + .map-canvas-field,
+  .map-canvas-pop .map-canvas-field + .map-canvas-segments { margin-top: 8px; }
+textarea.map-canvas-field { height: auto; padding: 6px 9px; resize: vertical; line-height: 1.4; }
+.map-canvas-field:focus-visible { outline: none; border-color: var(--theme-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 30%, transparent); }
+.map-canvas-field[readonly] { color: var(--theme-text_2); }
+.map-canvas-segments { display: flex; padding: 2px; background: var(--theme-surface_2); border: 1px solid var(--theme-line_2); border-radius: 7px; }
+.map-canvas-segments > button { flex: auto; padding: 3px 8px; white-space: nowrap; font: inherit; font-size: 12.5px; color: var(--theme-text_2); background: none; border: 0; border-radius: 5px; cursor: pointer; }
+.map-canvas-segments > button[aria-checked="true"] { color: var(--theme-text); background: color-mix(in srgb, var(--theme-text) 10%, var(--theme-surface)); }
+.map-canvas-problem { margin: 8px 0 0; font-size: 12.5px; color: var(--theme-loss); }
+.map-canvas-pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--theme-text_2); white-space: nowrap; }
+.map-canvas-pop-foot kbd { margin: 0 3px; padding: 0 4px; font: inherit; font-size: 11px; border: 1px solid var(--theme-line_2); border-radius: 4px; }
+.map-canvas-create { flex: none; padding: 4px 10px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--theme-surface);
+  background: var(--theme-accent); border: 0; border-radius: 6px; cursor: pointer; }
+.map-canvas-moves ul { display: grid; gap: 2px; max-height: 240px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.map-canvas-moves button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 6px; font: inherit; font-size: 13px; text-align: left;
+  color: var(--theme-text); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.map-canvas-moves button:hover { background: color-mix(in srgb, var(--theme-text) 8%, transparent); }
+.map-canvas-into-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-canvas-moves small { margin-left: auto; flex: none; font-size: 11.5px; color: var(--theme-text_2); }
+.map-canvas-moves p { margin: 0; color: var(--theme-text_2); }
+.map-canvas-side { flex: none; box-sizing: border-box; width: 280px; max-height: calc(clamp(420px, calc(100vh - 230px), 760px) - 28px); margin: 14px;
+  overflow: auto; padding: 12px; font-size: 13px;
+  color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: 10px;
+  box-shadow: 0 10px 26px color-mix(in srgb, black 45%, transparent); }
+.map-canvas-side-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.map-canvas-side-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.map-canvas-side-head small { flex: none; margin-left: auto; font-size: 12px; color: var(--theme-text_2); }
+.map-canvas-side dl { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 6px 8px; align-items: center; margin: 0; }
+.map-canvas-side dt { color: var(--theme-text_2); }
+.map-canvas-side dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.map-canvas-side dt:nth-of-type(n+4) { align-self: start; padding-top: 6px; }
+.map-canvas-side textarea.map-canvas-field { resize: none; field-sizing: content; max-height: 200px; }
+.map-canvas-side p { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--theme-text_2); }
+.map-canvas-chiptool:focus-visible, .map-canvas-types > button:focus-visible, .map-canvas-segments > button:focus-visible, .map-canvas-create:focus-visible,
+  .map-canvas-moves button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
 /* Goal 28f (src/launcher.tsx): the store's apps as tiles. Each mark is drawn in its own app's colours (--app-*), so the
    launcher previews every app's look; the rest of the tile is in the launcher's own theme. The app open now isn't a link. */
 .launcher { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }

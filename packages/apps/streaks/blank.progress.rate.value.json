@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.rate.value",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899363278
+ },
+ "text": {
+  "title_key": "blank.progress.rate.value.title",
+  "intent": "The 30-day share of habits done.",
+  "description": "The 30-day share of habits done. It shows: {rate}"
+ },
+ "home": {
+  "capsule": "blank.progress.rate",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 46,
+     "font_weight": 800,
+     "text_colour": "#1d1442",
+     "letter_spacing": -2
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rate",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "percent"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rate",
+   "source": {
+    "kind": "output",
+    "ref": "blank.progress-board/rate"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.progress.rate.value.body"
+  }
+ }
+}
