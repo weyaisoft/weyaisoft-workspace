@@ -284,6 +284,27 @@ class SceneTests(unittest.TestCase):
         self.assertFalse(host.capturable(False, 2, 3))
         self.assertEqual(self.win.aff[100], OUT)
 
+    def test_a_stuck_window_thread_gets_one_restore_queued_however_often_it_is_tried(self):
+        """PR 284 review A loop 5: each try after lift_max_s handed a stuck window thread another restore, so they
+        piled up without bound for as long as it stayed stuck. The one waiting is waited for instead; when the thread
+        comes free it keeps the window out, and the next try queues a new one only once that has run."""
+        host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        w = host.windows["hud.control"]
+        host.capturable(True, 2, 3)
+        busy = []
+        w.on_thread = busy.append  # Its thread is stuck.
+        self.assertEqual(host.capturable(False, 0, 3), ["hud.control"])
+        for _ in range(3):
+            self.assertEqual(self.timers.made[-1].fn(), None)
+        self.assertEqual(len(busy), 1)
+        self.assertEqual(len(self.timers.made), 5)  # The lift's end, then a try after each refused restore.
+        busy.pop()()  # The thread comes free: the restore it held lands, and it runs what it is handed at once.
+        w.on_thread = lambda fn: fn()
+        self.assertEqual(self.win.aff[100], OUT)
+        self.assertFalse(w.let_in)
+        self.timers.made[-1].fn()
+        self.assertEqual(len(self.timers.made), 5)  # Kept out: no more tries.
+
     def test_the_host_keeps_them_out_by_itself_after_lift_max_s_when_the_picture_hangs(self):
         host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
         hang, grabbing = threading.Event(), threading.Event()

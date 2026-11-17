@@ -343,6 +343,7 @@ class Window:
         self.leaving = None  # While its closing motion plays: when it ends (monotonic s).
         self.click_through = False
         self.let_in = False  # scene_capture: let into captures and not yet read back as kept out (Host._capture_switch).
+        self.capture_job = None  # scene_capture: (done, box) of the last switch handed to its thread (Host._capture_switch).
         self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
         self.turns, self.turn = threading.Condition(), 0  # Page messages handled in the page's order (Turn).
@@ -1469,6 +1470,10 @@ class Host:
         not read back as asked. A change that runs late sets what capture_on says then, never an older ask."""
         jobs = []
         for key, w in self.scene_windows():
+            pending = getattr(w, "capture_job", None)
+            if pending and not pending[0].is_set():  # Its thread has not run the last change yet, which sets what
+                jobs.append((key, *pending))  # capture_on says when it runs: waited for, not queued again, so the
+                continue  # host's tries never pile up behind a stuck thread (PR 284 review A loop 5).
             done, box = threading.Event(), {}
 
             def change(w=w, done=done, box=box):
@@ -1482,6 +1487,7 @@ class Host:
                         self.dirty.set([w.node_id])  # switch gave up on it: its held click-through at the redraw.
                 finally:
                     done.set()
+            w.capture_job = (done, box)
             try:
                 w.on_thread(change)
             except Exception as e:  # noqa: BLE001 - that window is named; the others still change.
