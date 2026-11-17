@@ -20,9 +20,18 @@
 // IMP-0014 (ARC-0005 point 3): the person joins on it. A drag from an out port or a step's exit draws a dashed line to the
 // pointer and letting go on an in port (or a step) runs wire, bind or order as the person; what they joined is held the
 // same way. A step shows every exit its op leaves by (stepExits), so one with no line yet can be joined.
+// IMP-0015 (ARC-0005 points 2 and 3): the person links capsules on it, the plan of ideas. Link in the toolbar (press the
+// box a link starts from, then the one it goes to) or a drag from a box's edge to another box asks how they relate (the
+// relations structure.link_relation's catalogue entry lists) and makes a link text capsule in the viewed capsule with
+// structure.link_from, structure.link_to and structure.link_relation (create), drawn at once as a labelled curve and held
+// like a box. Selecting a link (its label or its curve) shows its side card with From, To and Relation; Relation changes
+// it (set_setting) and Delete removes it (delete), each held until the image of its change and undone at once by Undo. A
+// box's side card has a Shown switch (set_setting placement.shown, memory topic map-plan-home), so a plan's group can be
+// kept off the app's pages while the canvas still draws it.
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as Press, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import core from '../../capsuleer-schemas/catalogue/core.json'
+import settingsCatalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { diagramColumns, mapZoom, type MapLine } from './app-map'
 import { glyphFor } from './forms'
 import { setting, type AppImage, type Capsule, type Fields } from './image'
@@ -37,6 +46,11 @@ export const MAP_POSITION = 'placement.map_position'
 export const LINK_FROM = 'structure.link_from', LINK_TO = 'structure.link_to', LINK_RELATION = 'structure.link_relation'
 // A position's bounds, as placement.map_position's value type gives them (setting catalogue 14).
 const MOST = 10000
+// The relations a link may give, as structure.link_relation's value type lists them, its default first.
+const RELATION_SETTING = (settingsCatalogue as unknown as { settings: { id: string; default?: unknown; value_type: { values?: string[] } }[] }).settings
+  .find(each => each.id === LINK_RELATION)
+export const RELATIONS: readonly string[] = RELATION_SETTING?.value_type.values ?? []
+const FIRST_RELATION = typeof RELATION_SETTING?.default === 'string' ? RELATION_SETTING.default : RELATIONS[0]
 
 export interface CanvasPort { name: string; kind?: string; wired: boolean }
 // One drawn box: its capsule's title, type and type's name, its ports in and out, the running-order exits leaving it and
@@ -251,10 +265,12 @@ export function lastOwnChange(entries: readonly HistoryEntry[], person: string):
 }
 
 const clamp = (value: number) => Math.max(0, Math.min(MOST, Math.round(value)))
+// How near a box's border, in canvas px, a press starts a link rather than a move.
+const EDGE = 8
 type Point = { x: number; y: number }
 
 // The core types as the shipped catalogue gives them, as the app reads every type's hosts (src/image.ts hostsFor).
-type CoreType = { id: string; renderer?: string | null; hosts?: { name: string; accepts?: string[] }[] }
+type CoreType = { id: string; renderer?: string | null; hosts?: { name: string; accepts?: string[] }[]; policy?: Record<string, string> }
 const TYPES = core.types as unknown as CoreType[]
 const typeOf = (id: string) => TYPES.find(type => type.id === id)
 /** The operation a capsule of a type is made by on the canvas (ARC-0005 point 3). */
@@ -313,15 +329,24 @@ const PENDING = 'pending:'
 // its change made, or a newer one, is drawn. revision is that world's once the store has taken the change; a held
 // capsule keeps what it was, so an Undo of its change shows at once too.
 export interface Made { key: string; id?: string; parent?: string; box: CanvasBox; intent: string; description: string; revision?: number; mark?: object }
-export interface Gone { box?: CanvasBox; parent?: string; intent: string; description: string; revision?: number; mark?: object }
+// A box or link gone: a box keeps what it was, a link its ends and relation, so an Undo brings either back at once.
+export interface Gone { box?: CanvasBox; link?: CanvasLink; parent?: string; intent: string; description: string; revision?: number; mark?: object }
 // What one of the person's changes on this canvas did, by the revision it made, so an Undo of it shows at once: the
-// capsule it made, the boxes it took away, and the boxes it placed with where each was before (none: laid out).
-interface Done { made?: Made; gone?: [string, Gone][]; placed?: [string, Point | undefined][]; joined?: { wire: CanvasWire; parent?: string; replaced: CanvasWire[] } }
+// capsule it made, the boxes it took away, and the boxes it placed with where each was before (none: laid out); the
+// line it joined, the link it made, or the relation a link had before it changed it.
+interface Done {
+  made?: Made; gone?: [string, Gone][]; placed?: [string, Point | undefined][]; joined?: { wire: CanvasWire; parent?: string; replaced: CanvasWire[] }
+  linked?: { link: CanvasLink; parent?: string }; related?: [string, string]
+}
 // A wire or running-order line the person joined on the canvas at zoom parent (IMP-0014), or with cut one held away (an
 // Undo of a join shows at once).
 export interface Joined { wire: CanvasWire; parent?: string; cut?: boolean; revision?: number; mark?: object }
-export interface Held { made: readonly Made[]; gone: ReadonlyMap<string, Gone>; joined: readonly Joined[] }
-const NOTHING_HELD: Held = { made: [], gone: new Map(), joined: [] }
+// A link the person made on the canvas at zoom parent (IMP-0015), or with cut one held away; and a link's relation as
+// they set it from its side card.
+export interface Linked { link: CanvasLink; parent?: string; cut?: boolean; revision?: number; mark?: object }
+export interface Related { relation: string; revision?: number; mark?: object }
+export interface Held { made: readonly Made[]; gone: ReadonlyMap<string, Gone>; joined: readonly Joined[]; linked: readonly Linked[]; related: ReadonlyMap<string, Related> }
+const NOTHING_HELD: Held = { made: [], gone: new Map(), joined: [], linked: [], related: new Map() }
 const sameWire = (a: CanvasWire, b: CanvasWire) => a.kind === b.kind && a.from === b.from && a.to === b.to && a.port === b.port && a.into === b.into && a.exit === b.exit
 /** Whether wire a gives way to b: it is b, or b takes its place, since an in port takes one wire or binding (wire's rewire,
  * bind) and a step's exit leads to one step (order). */
@@ -332,17 +357,24 @@ export const givesWay = (a: CanvasWire, b: CanvasWire) => sameWire(a, b) || a.ki
  * they made here that the image doesn't hold yet, and each wire or line they joined here (in place of the one it
  * replaces) or took away by an Undo. */
 export function withHeld(level: CanvasLevel, held: Held, zoom: string | undefined): CanvasLevel {
-  if (!held.made.length && !held.gone.size && !held.joined.length) return level
+  if (!held.made.length && !held.gone.size && !held.joined.length && !held.linked.length && !held.related.size) return level
   const boxes = level.boxes.filter(box => !held.gone.has(box.id)), present = new Set(boxes.map(box => box.id))
   for (const made of held.made) {
     const id = made.id ?? made.key
     if (made.parent === zoom && !present.has(id) && !held.gone.has(id)) { boxes.push({ ...made.box, id }); present.add(id) }
   }
   const kept = (join: { from: string; to: string }) => present.has(join.from) && present.has(join.to)
-  const links = level.links.filter(link => kept(link) && !held.gone.has(link.id))
+  let links = level.links.filter(link => kept(link) && !held.gone.has(link.id))
+  // Each link made here (in place of the image's own, by id) or held away by an Undo, then each relation set here.
+  const linked = held.linked.filter(each => each.parent === zoom)
+  for (const each of linked) {
+    links = links.filter(link => link.id !== each.link.id)
+    if (!each.cut && kept(each.link) && !held.gone.has(each.link.id)) links.push(each.link)
+  }
+  if (held.related.size) links = links.map(link => held.related.has(link.id) ? { ...link, relation: held.related.get(link.id)!.relation } : link)
   let wires = level.wires.filter(kept)
   const joined = held.joined.filter(each => each.parent === zoom)
-  if (!joined.length) return { ...level, boxes, wires, lines: level.lines.filter(kept), links }
+  if (!joined.length) return { ...level, boxes, wires, lines: linked.length ? linesOf(wires, links) : level.lines.filter(kept), links }
   for (const each of joined) {
     wires = wires.filter(wire => !(each.cut ? sameWire(wire, each.wire) : givesWay(wire, each.wire)))
     if (!each.cut && kept(each.wire)) wires.push(each.wire)
@@ -399,6 +431,20 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   const [moving, setMoving] = useState<string>()
   // A wire or running-order line the person is drawing from a port or exit, to the pointer (IMP-0014).
   const [wiring, setWiring] = useState<Wiring>()
+  // Linking (IMP-0015): whether the toolbar's Link is on, the box a link starts from once pressed with it on, a link
+  // being drawn from a box to the pointer, and the two boxes a link is about to join while the person picks how they
+  // relate. Then each box's Shown as set from its side card, while its change is out.
+  const [linking, setLinking] = useState(false)
+  const [linkFrom, setLinkFrom] = useState<string>()
+  const [drawingLink, setDrawingLink] = useState<{ from: string; start: Point; at: Point }>()
+  const [relating, setRelating] = useState<{ from: string; to: string; at: Point }>()
+  const [shownEdits, setShownEdits] = useState<ReadonlyMap<string, { value: boolean; revision?: number }>>(new Map())
+  // The name each link made here was given, for its side card before the image holds its title.
+  const [linkTitles, setLinkTitles] = useState<ReadonlyMap<string, string>>(new Map())
+  // The box whose edge the pointer is over, where a press starts a link.
+  const [edgeBox, setEdgeBox] = useState<string>()
+  const linkFromRef = useRef(linkFrom)
+  linkFromRef.current = linkFrom
   const framesRef = useRef(new Map<string, Frame>())
   const root = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLDivElement>(null)
@@ -430,16 +476,25 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     })
     setHeld(previous => {
       const made = previous.made.filter(each => !due(each)), gone = new Map([...previous.gone].filter(([, each]) => !due(each)))
-      const joined = previous.joined.filter(each => !due(each))
-      return made.length === previous.made.length && gone.size === previous.gone.size && joined.length === previous.joined.length ? previous : { made, gone, joined }
+      const joined = previous.joined.filter(each => !due(each)), linked = previous.linked.filter(each => !due(each))
+      const related = new Map([...previous.related].filter(([, each]) => !due(each)))
+      return made.length === previous.made.length && gone.size === previous.gone.size && joined.length === previous.joined.length
+        && linked.length === previous.linked.length && related.size === previous.related.size ? previous : { made, gone, joined, linked, related }
     })
     setEdits(previous => {
       const kept = new Map([...previous].filter(([, each]) => !due(each)))
       return kept.size === previous.size ? previous : kept
     })
-  }, [level, drawn, placed, held, edits])
+    setShownEdits(previous => {
+      const kept = new Map([...previous].filter(([, each]) => !due(each)))
+      return kept.size === previous.size ? previous : kept
+    })
+  }, [level, drawn, placed, held, edits, shownEdits])
   // A level the person zooms to starts with nothing selected, no card open and no message from the one before.
-  useEffect(() => { setSelected(undefined); setAlert(undefined); setMaking(undefined); setMoving(undefined) }, [zoom])
+  useEffect(() => {
+    setSelected(undefined); setAlert(undefined); setMaking(undefined); setMoving(undefined)
+    setLinking(false); setLinkFrom(undefined); setRelating(undefined)
+  }, [zoom])
   useEffect(() => { setMoving(undefined) }, [selected])
   // A selected box where the side card's column now takes the area's right edge is scrolled back into view: a box made
   // here at once, and a pressed one once it is let go (not while it may be dragged).
@@ -456,19 +511,21 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   }, [address, revision])
   // A drag ends with the page it started on: a box left mid-air on a zoom away saves nothing.
   useEffect(() => () => drag.current?.stop(), [zoom])
-  // Escape closes an open card, before the keymap (which listens on the document) takes it to zoom out.
+  // Escape closes an open card, or the link being made and then Link, before the keymap (which listens on the document)
+  // takes it to zoom out.
   useEffect(() => {
-    if (!making && !moving) return
+    if (!making && !moving && !relating && !linking) return
     const close = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopImmediatePropagation()
       setMaking(undefined)
       setMoving(undefined)
+      if (relating || linkFromRef.current !== undefined) { setRelating(undefined); setLinkFrom(undefined) } else setLinking(false)
     }
     window.addEventListener('keydown', close, { capture: true })
     return () => window.removeEventListener('keydown', close, { capture: true })
-  }, [making, moving])
+  }, [making, moving, relating, linking])
   // A made card scrolls into view where it opened.
   useEffect(() => { area.current?.querySelector<HTMLElement>('[data-map-canvas-new]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }) }, [making?.at])
 
@@ -547,13 +604,19 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       const joined = previous.joined.filter(kept)
       if (change.joined) joined.push({ wire: change.joined.wire, parent: change.joined.parent, cut: true, mark },
         ...change.joined.replaced.map(wire => ({ wire, parent: change.joined!.parent, mark })))
+      // A link made goes at once; a link deleted comes back; a relation changed goes back to what it was.
+      const linked = previous.linked.filter(kept), related = new Map([...previous.related].filter(([, each]) => kept(each)))
+      if (change.linked) linked.push({ link: change.linked.link, parent: change.linked.parent, cut: true, mark })
+      if (change.related) related.set(change.related[0], { relation: change.related[1], mark })
       if (change.made?.id !== undefined) gone.set(change.made.id, { box: change.made.box, parent: change.made.parent, intent: change.made.intent,
         description: change.made.description, mark })
-      for (const [id, each] of change.gone ?? []) if (each.box) {
+      for (const [id, each] of change.gone ?? []) {
+        if (each.box) made.push({ key: id, id, parent: each.parent, box: each.box, intent: each.intent, description: each.description, mark })
+        else if (each.link) linked.push({ link: each.link, parent: each.parent, mark })
+        else continue
         gone.delete(id)
-        made.push({ key: id, id, parent: each.parent, box: each.box, intent: each.intent, description: each.description, mark })
       }
-      return { made, gone, joined }
+      return { made, gone, joined, linked, related }
     })
     setPlaced(previous => {
       const next = new Map([...previous].filter(([, each]) => kept(each)))
@@ -565,13 +628,16 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       settle: (at: number) => {
         const settled = <T extends { mark?: object; revision?: number }>(each: T): T => marked(each) ? { ...each, mark: undefined, revision: at } : each
         setHeld(previous => ({ made: previous.made.map(settled), gone: new Map([...previous.gone].map(([id, each]) => [id, settled(each)])),
-          joined: previous.joined.map(settled) }))
+          joined: previous.joined.map(settled), linked: previous.linked.map(settled),
+          related: new Map([...previous.related].map(([id, each]) => [id, settled(each)])) }))
         setPlaced(previous => new Map([...previous].map(([id, each]) => [id, settled(each)])))
       },
       cancel: () => {
         setHeld(previous => ({ made: [...previous.made.filter(each => !marked(each)), ...before.made.filter(each => !kept(each))],
           gone: new Map([...[...previous.gone].filter(([, each]) => !marked(each)), ...[...before.gone].filter(([, each]) => !kept(each))]),
-          joined: [...previous.joined.filter(each => !marked(each)), ...before.joined.filter(each => !kept(each))] }))
+          joined: [...previous.joined.filter(each => !marked(each)), ...before.joined.filter(each => !kept(each))],
+          linked: [...previous.linked.filter(each => !marked(each)), ...before.linked.filter(each => !kept(each))],
+          related: new Map([...[...previous.related].filter(([, each]) => !marked(each)), ...[...before.related].filter(([, each]) => !kept(each))]) }))
         setPlaced(previous => new Map([...[...previous].filter(([, each]) => !marked(each)), ...[...placedBefore].filter(([, each]) => !kept(each))]))
       },
     }
@@ -691,15 +757,20 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       const result = await runOperation(store.address, action, args(id), image, locale)
       if (result.isError) return refused(id, result.content[0].text)
       const { revision: made, deleted = [] } = answer(result.content[0].text)
+      // A delete takes what is inside the box and the links naming it: a link drawn here goes with it, and keeps its ends
+      // and relation so an Undo brings it back at once.
+      const taken = (each: string): Gone => {
+        const link = level.links.find(drawn => drawn.id === each)
+        return { intent: '', description: '', ...link && { link, parent: zoom } }
+      }
       setHeld(previous => {
         const gone = new Map(previous.gone)
         if (gone.get(id) === before) gone.set(id, { ...before, revision: made })
-        // A delete takes what is inside the box and the links naming it: a link drawn here goes with it.
-        for (const each of deleted) if (each !== id && !gone.has(each)) gone.set(each, { intent: '', description: '', revision: made })
+        for (const each of deleted) if (each !== id && !gone.has(each)) gone.set(each, { ...taken(each), revision: made })
         return { ...previous, gone }
       })
       if (made !== undefined) done.current.set(made, { gone: [[id, { ...before, box: before.box && { ...before.box, id } }],
-        ...deleted.filter(each => each !== id).map(each => [each, { intent: '', description: '' }] as [string, Gone])] })
+        ...deleted.filter(each => each !== id).map(each => [each, taken(each)] as [string, Gone])] })
       await refreshed()
     } catch (error) { refused(id, failed(error)) }
   }
@@ -802,6 +873,179 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     addEventListener('pointercancel', release)
     drag.current = { id: box.id, pointer, start: origin, from: start, moved: false, stop: () => { stop(); setWiring(undefined) } }
   }
+  // Linking (IMP-0015, ARC-0005 point 3): a link is a text capsule made in the viewed capsule, so links are made where
+  // it takes a text capsule by create. With Link on a press on a box picks where the link starts and a press on another
+  // picks where it goes; with it off a press within EDGE px of a box's border starts one. Either way a drag to another
+  // box ends it there. Then the person picks how the two relate, and the link is made.
+  const canLink = !!store && zoom !== undefined && makes.some(each => each.type === 'text' && each.op === 'create')
+  const atEdge = (box: CanvasBox, at: Point) => {
+    const frame = framesRef.current.get(box.id)
+    if (!frame) return false
+    const dx = at.x - frame.x, dy = at.y - frame.y
+    return dx >= 0 && dy >= 0 && dx <= SIZE.width && dy <= frame.height && Math.min(dx, dy, SIZE.width - dx, frame.height - dy) < EDGE
+  }
+  const boxAt = (at: Point) => [...framesRef.current.values()].reverse()
+    .find(frame => at.x >= frame.x && at.x <= frame.x + SIZE.width && at.y >= frame.y && at.y <= frame.y + frame.height)?.box
+  const linkable = (box: CanvasBox) => !box.id.startsWith(PENDING) && Object.hasOwn(image.capsules, box.id)
+  // A press on a box that starts or ends a link: true when it is the link's, so the box is neither selected nor dragged.
+  const startLink = (box: CanvasBox, event: Press<HTMLElement>) => {
+    if (event.button !== 0 || !canLink || (event.target as HTMLElement).closest('button')) return false
+    const from = sheetPoint(event)
+    if (!linking && !atEdge(box, from)) return false
+    event.preventDefault()
+    drag.current?.stop()
+    if (!linkable(box)) return true
+    setMoving(undefined)
+    setRelating(undefined)
+    setAlert(undefined)
+    const pointer = event.pointerId, origin = { x: event.clientX, y: event.clientY }
+    let moved = false
+    const follow = (move: PointerEvent) => {
+      if (move.pointerId !== pointer) return
+      if (!moved && Math.hypot(move.clientX - origin.x, move.clientY - origin.y) < 4) return
+      moved = true
+      setDrawingLink({ from: box.id, start: from, at: sheetPoint(move) })
+    }
+    const release = (up: PointerEvent) => {
+      if (up.pointerId !== pointer) return
+      stop()
+      setDrawingLink(undefined)
+      if (up.type !== 'pointerup') return
+      const at = sheetPoint(up), picked = linkFromRef.current
+      if (moved) {
+        const to = boxAt(at)
+        if (!to || to.id === box.id || !linkable(to)) return setAlert(say('cas.map.canvas.link.nowhere', { title: box.title }))
+        setLinkFrom(undefined)
+        return setRelating({ from: box.id, to: to.id, at })
+      }
+      if (!linking) { setSelected(box.id); return reveal(box.id) }
+      if (picked === undefined || picked === box.id) return setLinkFrom(picked === box.id ? undefined : box.id)
+      setLinkFrom(undefined)
+      setRelating({ from: picked, to: box.id, at })
+    }
+    const stop = () => {
+      removeEventListener('pointermove', follow)
+      removeEventListener('pointerup', release)
+      removeEventListener('pointercancel', release)
+      drag.current = undefined
+    }
+    addEventListener('pointermove', follow)
+    addEventListener('pointerup', release)
+    addEventListener('pointercancel', release)
+    drag.current = { id: box.id, pointer, start: origin, from, moved: false, stop: () => { stop(); setDrawingLink(undefined) } }
+    return true
+  }
+  // The link a person made: a text capsule here, named by its two ends and how they relate, with the three link settings;
+  // drawn at once, selected, under a key until the store gives its id, and held until the image of its revision.
+  const makeLink = async (from: string, to: string, relation: string) => {
+    if (!store || zoom === undefined) return
+    setRelating(undefined)
+    setAlert(undefined)
+    const names = { from: titleOf(image, locale, from), to: titleOf(image, locale, to), relation: relationWord(relation), parent: titleOf(image, locale, zoom) }
+    const name = say('cas.map.canvas.link.name', names)
+    const intent = say('cas.map.canvas.link.intent', names).slice(0, 160), description = say('cas.map.canvas.link.description', names).slice(0, 1000)
+    const key = `${PENDING}${++counter.current}`, link: CanvasLink = { id: key, from, to, relation }
+    let given: (id: string | undefined) => void = () => {}
+    creations.current.set(key, new Promise(resolve => { given = resolve }))
+    const entry: Linked = { link, parent: zoom }
+    setHeld(previous => ({ ...previous, linked: [...previous.linked, entry] }))
+    setLinkTitles(previous => new Map(previous).set(key, name))
+    setSelected(key)
+    const refused = (reason: string) => {
+      given(undefined)
+      setHeld(previous => ({ ...previous, linked: previous.linked.filter(each => each.link.id !== key) }))
+      setSelected(current => current === key ? undefined : current)
+      setAlert(say('cas.map.canvas.link.failed', { ...names, reason }))
+    }
+    try {
+      const result = await runOperation(store.address, 'create', { type: 'text', parent: zoom, name, intent, description,
+        settings: { [LINK_FROM]: from, [LINK_TO]: to, [LINK_RELATION]: relation } }, image, locale)
+      if (result.isError) return refused(result.content[0].text)
+      const { id, revision: made } = answer(result.content[0].text)
+      if (id === undefined) return refused('')
+      const real = { ...link, id }
+      setHeld(previous => ({ ...previous, linked: previous.linked.map(each => each.link.id === key ? { ...each, link: real, revision: made } : each),
+        gone: new Map([...previous.gone].map(([each, what]) => [each === key ? id : each, what])) }))
+      setLinkTitles(previous => new Map(previous).set(id, name))
+      setSelected(current => current === key ? id : current)
+      if (made !== undefined) done.current.set(made, { linked: { link: real, parent: zoom } })
+      given(id)
+      await refreshed()
+    } catch (error) { refused(failed(error)) }
+  }
+  // A link's relation, changed from its side card (set_setting), shown at once and held until the image of its change.
+  const relate = async (link: CanvasLink, relation: string) => {
+    if (!store || link.id.startsWith(PENDING) || relation === link.relation) return
+    const was = link.relation, entry: Related = { relation }
+    setHeld(previous => ({ ...previous, related: new Map(previous.related).set(link.id, entry) }))
+    setAlert(undefined)
+    const refused = (reason: string) => {
+      setHeld(previous => previous.related.get(link.id) !== entry ? previous
+        : { ...previous, related: new Map([...previous.related].filter(([id]) => id !== link.id)) })
+      setAlert(say('cas.map.canvas.link.not_changed', { title: linkTitle(link), reason }))
+    }
+    try {
+      const result = await runOperation(store.address, 'set_setting', { capsule: link.id, setting: LINK_RELATION, value: relation }, image, locale)
+      if (result.isError) return refused(result.content[0].text)
+      const made = answer(result.content[0].text).revision
+      setHeld(previous => previous.related.get(link.id) !== entry ? previous
+        : { ...previous, related: new Map(previous.related).set(link.id, { ...entry, revision: made }) })
+      if (made !== undefined) done.current.set(made, { related: [link.id, was] })
+      await refreshed()
+    } catch (error) { refused(failed(error)) }
+  }
+  // A link deleted from its side card goes at once and is held gone until the image of its delete.
+  const unlink = async (link: CanvasLink) => {
+    if (!store) return
+    const before: Gone = { link, parent: zoom, intent: '', description: '' }, title = linkTitle(link)
+    setHeld(previous => ({ ...previous, gone: new Map(previous.gone).set(link.id, before) }))
+    setSelected(undefined)
+    setAlert(undefined)
+    const refused = (id: string, reason: string) => {
+      setHeld(previous => ({ ...previous, gone: new Map([...previous.gone].filter(([each, what]) => !(what === before && (each === id || each === link.id)))) }))
+      setAlert(say('cas.map.canvas.delete_failed', { title, reason }))
+    }
+    const id = link.id.startsWith(PENDING) ? await creations.current.get(link.id) : link.id
+    if (id === undefined) return
+    try {
+      const result = await runOperation(store.address, 'delete', { capsule: id }, image, locale)
+      if (result.isError) return refused(id, result.content[0].text)
+      const made = answer(result.content[0].text).revision
+      setHeld(previous => {
+        const gone = new Map(previous.gone)
+        gone.delete(link.id)
+        return { ...previous, gone: gone.set(id, { ...before, revision: made }) }
+      })
+      if (made !== undefined) done.current.set(made, { gone: [[id, { ...before, link: { ...link, id } }]] })
+      await refreshed()
+    } catch (error) { refused(id, failed(error)) }
+  }
+  // Each box's Shown, switched from its side card (set_setting placement.shown, shared): the canvas still draws it, and
+  // the app's pages leave it out. A box can be switched when its type lets the setting be set and its renderer draws it
+  // on a page (not a logic capsule).
+  const switchable = (box: CanvasBox) => {
+    const capsule = image.capsules[box.id], type = capsule && typeOf(capsule.declaration.type.id), policy = type?.policy ?? {}
+    return !!type && !['logic_node', 'logic_graph'].includes(capsule.renderer ?? '')
+      && (policy[SHOWN] ?? policy['group:placement'] ?? policy['*'] ?? 'on') === 'on'
+  }
+  const isShown = (id: string) => shownEdits.get(id)?.value ?? (image.capsules[id] === undefined || setting(image.capsules[id], SHOWN) !== false)
+  const toggleShown = async (box: CanvasBox) => {
+    if (!store || box.id.startsWith(PENDING)) return
+    const value = !isShown(box.id), edit = { value }
+    setShownEdits(previous => new Map(previous).set(box.id, edit))
+    setAlert(undefined)
+    const refused = (reason: string) => {
+      setShownEdits(previous => { if (previous.get(box.id) !== edit) return previous; const next = new Map(previous); next.delete(box.id); return next })
+      setAlert(say('cas.map.canvas.side.shown_failed', { title: box.title, reason }))
+    }
+    try {
+      const result = await runOperation(store.address, 'set_setting', { capsule: box.id, setting: SHOWN, value }, image, locale)
+      if (result.isError) return refused(result.content[0].text)
+      const made = answer(result.content[0].text).revision
+      setShownEdits(previous => previous.get(box.id) === edit ? new Map(previous).set(box.id, { ...edit, revision: made }) : previous)
+      await refreshed()
+    } catch (error) { refused(failed(error)) }
+  }
   // Where the selected box can go: each box here, or the capsule above this level, whose type has a host that takes it.
   const takes = (holder: string, type: string) => {
     const capsule = image.capsules[holder]
@@ -888,8 +1132,11 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     : aim.port !== undefined && takesFrom(aim.wiring, aim.box) ? say('cas.map.canvas.join.unlike', { to: aim.port,
       takes: portType(aim.box.id, aim.port, 'in')?.kind ?? '', gives: portType(aim.wiring.from, aim.wiring.port, 'out')?.kind ?? '' }) : undefined
   const POP = { width: 320, height: 300, ghost: 64, gap: 12, lead: 34 }
-  const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0, 0) + SIZE.margin
-  const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0, 0) + SIZE.margin
+  const RELATE_WIDTH = 260, RELATE_HEIGHT = 96
+  const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0,
+    relating ? relating.at.x + RELATE_WIDTH : 0, 0) + SIZE.margin
+  const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0,
+    relating ? relating.at.y + POP.gap + RELATE_HEIGHT : 0, 0) + SIZE.margin
   const portY = (y: number, row: number) => y + 1 + SIZE.head + SIZE.pad + row * SIZE.row + SIZE.row / 2
   const curve = (a: Point, b: Point) => {
     const bend = Math.max(50, Math.abs(b.x - a.x) / 2)
@@ -930,11 +1177,25 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     return { d: `M ${p.x} ${p.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${q.x} ${q.y}`,
       mid: { x: (p.x + 3 * c1.x + 3 * c2.x + q.x) / 8, y: (p.y + 3 * c1.y + 3 * c2.y + q.y) / 8 } }
   }
-  const relationWord = (relation: string) => {
+  function relationWord(relation: string) {
     const key = `cas.map.canvas.relation.${relation}`
     return image.text[locale]?.[key]?.text || known(key) ? say(key) : relation
   }
+  // A link's name: its capsule's title, or the name it was made with while the image doesn't hold it.
+  function linkTitle(link: CanvasLink) {
+    return Object.hasOwn(image.capsules, link.id) ? titleOf(image, locale, link.id) : linkTitles.get(link.id) ?? relationWord(link.relation)
+  }
   const chosen = selected === undefined ? undefined : frames.get(selected)
+  const chosenLink = selected === undefined || chosen ? undefined : level.links.find(link => link.id === selected)
+  // The two ends a link being made or the chosen link joins, each marked From or To on its box.
+  const linkEnds = new Map<string, 'from' | 'to'>()
+  if (chosenLink) linkEnds.set(chosenLink.from, 'from').set(chosenLink.to, 'to')
+  else if (relating) linkEnds.set(relating.from, 'from').set(relating.to, 'to')
+  else if (drawingLink) {
+    linkEnds.set(drawingLink.from, 'from')
+    const to = boxAt(drawingLink.at)
+    if (to && to.id !== drawingLink.from && linkable(to)) linkEnds.set(to.id, 'to')
+  } else if (linkFrom !== undefined) linkEnds.set(linkFrom, 'from')
   const here = level.id === undefined ? say('cas.map.all') : titleOf(image, locale, level.id)
   const typeChip = (type: string) => <span className="map-canvas-type" data-type={type}><Glyph>{glyphOf(type)}</Glyph></span>
 
@@ -1007,8 +1268,9 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
           else if (event.key === 'Enter' && name === 'intent') { event.preventDefault(); event.currentTarget.blur() }
         } }
       const kept = `${box.id}:${name}:${value}`
-      return <><dt>{label}</dt><dd><textarea key={kept} {...props} rows={name === 'intent' ? 2 : 4} maxLength={name === 'intent' ? 160 : 1000} /></dd></>
+      return <><dt className="map-canvas-side-text">{label}</dt><dd><textarea key={kept} {...props} rows={name === 'intent' ? 2 : 4} maxLength={name === 'intent' ? 160 : 1000} /></dd></>
     }
+    const shown = isShown(box.id)
     // The card is a column of its own at the canvas's right, beside the area the boxes scroll in, so it covers no box and
     // no other card.
     return <aside className="map-canvas-side" aria-label={say('cas.map.canvas.side', { title: box.title })} data-map-canvas-side={box.id}
@@ -1019,11 +1281,58 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         <dd data-map-canvas-position="">{fixed ? say('cas.map.canvas.side.at', { x: fixed.x, y: fixed.y }) : say('cas.map.canvas.side.laid_out')}</dd>
         <dt>{say('cas.map.canvas.side.in')}</dt><dd>{ports(box.ins)}</dd>
         <dt>{say('cas.map.canvas.side.out')}</dt><dd>{ports(box.outs)}</dd>
+        {switchable(box) && <><dt>{say('cas.map.canvas.side.shown')}</dt><dd className="map-canvas-shown">
+          <button type="button" role="switch" className="map-canvas-switch" data-map-canvas-shown="" data-focus-stop="" aria-checked={shown}
+            aria-label={say('cas.map.canvas.side.shown')} disabled={!editable} onClick={() => { void toggleShown(box) }}><i /></button>
+          <span>{say(shown ? 'cas.map.canvas.side.shown.on' : 'cas.map.canvas.side.shown.off')}</span></dd></>}
         {field('intent')}
         {field('description')}
       </dl>
       <p>{say('cas.map.canvas.side.help')}</p>
     </aside>
+  }
+  // A link's side card, in the same column: its relation, its two ends, Relation to change it, and Open and Delete.
+  const linkCard = (link: CanvasLink) => {
+    const editable = !!store && !link.id.startsWith(PENDING), title = linkTitle(link)
+    const end = (id: string) => {
+      const type = image.capsules[id]?.declaration.type.id ?? 'text'
+      return <span className="map-canvas-ref">{typeChip(type)}<span>{titleOf(image, locale, id)}</span></span>
+    }
+    return <aside className="map-canvas-side" aria-label={say('cas.map.canvas.side', { title })} data-map-canvas-side={link.id}
+      onPointerDown={event => event.stopPropagation()}>
+      <div className="map-canvas-side-head"><span className="map-canvas-type" data-type="link"><Glyph>{LINK}</Glyph></span>
+        <b>{relationWord(link.relation)}</b><small>{say('cas.map.canvas.link.kind', { type: typeWord(image, locale, 'text') })}</small></div>
+      <dl>
+        <dt>{say('cas.map.canvas.link.from')}</dt><dd data-map-canvas-link-from="">{end(link.from)}</dd>
+        <dt>{say('cas.map.canvas.link.to')}</dt><dd data-map-canvas-link-to="">{end(link.to)}</dd>
+        <dt>{say('cas.map.canvas.link.relation')}</dt>
+        <dd><select className="map-canvas-field" data-focus-stop="" aria-label={say('cas.map.canvas.link.relation')} value={link.relation} disabled={!editable}
+          onChange={event => { void relate(link, event.target.value) }}>
+          {[...RELATIONS, ...RELATIONS.includes(link.relation) ? [] : [link.relation]].map(each =>
+            <option key={each} value={each}>{relationWord(each)}</option>)}</select></dd>
+      </dl>
+      <p>{say('cas.map.canvas.link.help')}</p>
+      <div className="map-canvas-side-actions">
+        <button type="button" data-focus-stop="" data-map-canvas-open="" disabled={!opens(link.id)} onClick={() => go(link.id)}><Glyph>{OPEN}</Glyph>
+          {say('cas.map.canvas.open')}</button>
+        {store && <button type="button" className="map-canvas-delete" data-focus-stop="" data-map-canvas-delete="" onClick={() => { void unlink(link) }}>
+          <Glyph>{TRASH}</Glyph>{say('cas.map.canvas.delete')}</button>}
+      </div>
+    </aside>
+  }
+  // How two boxes about to be joined relate: one press on a relation makes the link.
+  const relateCard = () => {
+    if (!relating) return null
+    const names = { from: titleOf(image, locale, relating.from), to: titleOf(image, locale, relating.to) }
+    return <div className="map-canvas-pop map-canvas-relate" role="dialog" aria-label={say('cas.map.canvas.link.title', names)} data-map-canvas-relate=""
+      style={{ left: relating.at.x, top: relating.at.y + POP.gap, width: RELATE_WIDTH }} onPointerDown={event => event.stopPropagation()}>
+      <h3>{say('cas.map.canvas.link.title', names)}</h3>
+      <div className="map-canvas-relations" role="group" aria-label={say('cas.map.canvas.link.relation')}>
+        {RELATIONS.map(each => <button key={each} type="button" data-focus-stop="" data-map-canvas-relation={each} className={`map-canvas-${each}`}
+          autoFocus={each === FIRST_RELATION} onClick={() => { void makeLink(relating.from, relating.to, each) }}>
+          <svg className="map-canvas-sample" viewBox="0 0 28 10" aria-hidden="true" focusable="false"><path d="M1 5h26" /></svg>{relationWord(each)}</button>)}
+      </div>
+    </div>
   }
 
   return <div ref={root} className="map-canvas" data-map-canvas="">
@@ -1036,6 +1345,8 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       </ol></nav>
       {canMake && <button type="button" className="map-canvas-chiptool" data-focus-stop="" data-map-canvas-new-tool="" aria-pressed={!!making}
         onClick={() => making ? setMaking(undefined) : startMaking(clearPoint())}><Glyph>{PLUS}</Glyph>{say('cas.map.canvas.new')}</button>}
+      {canLink && <button type="button" className="map-canvas-chiptool" data-focus-stop="" data-map-canvas-link-tool="" aria-pressed={linking}
+        onClick={() => { setLinking(!linking); setLinkFrom(undefined); setRelating(undefined); setMaking(undefined) }}><Glyph>{LINK}</Glyph>{say('cas.map.canvas.link.tool')}</button>}
       {canMake && <span className="map-canvas-rule" aria-hidden="true" />}
       {store && <span className="map-canvas-tool" data-map-canvas-undo="">
         <Glyph>{UNDO}</Glyph><button type="button" className="map-canvas-link" data-focus-stop="" onClick={() => { void undo() }}>
@@ -1056,25 +1367,35 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         onPointerDown={event => { if (event.target === event.currentTarget || onEmpty(event.target)) { setMaking(undefined); setMoving(undefined) } }}
         onDoubleClick={event => { if (onEmpty(event.target)) startMaking(sheetPoint(event)) }}>
         <svg className="map-canvas-wires" width={width} height={height} aria-hidden="true" focusable="false">
-          <defs>{['depends_on', 'part_of'].map(relation => <marker key={relation} id={`map-canvas-arrow-${relation}`} viewBox="0 0 10 10"
+          <defs>{['depends_on', 'part_of', 'selected'].map(relation => <marker key={relation} id={`map-canvas-arrow-${relation}`} viewBox="0 0 10 10"
             refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className={`map-canvas-arrow-${relation}`} /></marker>)}</defs>
           {level.wires.map((wire, index) => <path key={index} d={wirePath(wire)} className={`map-canvas-${wire.kind}`}
             data-map-canvas-wire={wire.kind} data-map-from={wire.from} data-map-to={wire.to} />)}
           {level.links.map(link => <path key={link.id} d={linkPath(link).d} className={`map-canvas-link-line map-canvas-${link.relation}`}
-            markerEnd={`url(#map-canvas-arrow-${link.relation === 'part_of' ? 'part_of' : 'depends_on'})`} data-map-canvas-link={link.id} />)}
+            data-selected={link.id === selected ? '' : undefined}
+            markerEnd={`url(#map-canvas-arrow-${link.id === selected ? 'selected' : link.relation === 'part_of' ? 'part_of' : 'depends_on'})`} data-map-canvas-link={link.id} />)}
+          {/* A wider line along each link, unseen, that a press selects it by. */}
+          {level.links.map(link => <path key={`hit:${link.id}`} d={linkPath(link).d} className="map-canvas-link-hit" data-map-canvas-link-hit={link.id}
+            onPointerDown={event => { if (event.button === 0) { setSelected(link.id); setMaking(undefined); setMoving(undefined) } }} />)}
         </svg>
         {/* The line being drawn goes over the boxes, so it stays in sight wherever the pointer takes it; the tip sits right of
             the pointer, or left of it in the right part of what shows, so the canvas's edge never cuts it. */}
         {wiring && <svg className="map-canvas-wires map-canvas-drawn" width={width} height={height} aria-hidden="true" focusable="false">
           <path d={curve(wiring.start, wiring.at)} className={`map-canvas-drawing map-canvas-drawing-${wiring.kind === 'order' ? 'order' : 'value'}`}
             data-map-canvas-drawing={wiring.kind} /></svg>}
+        {drawingLink && <svg className="map-canvas-wires map-canvas-drawn" width={width} height={height} aria-hidden="true" focusable="false">
+          <path d={`M ${drawingLink.start.x} ${drawingLink.start.y} L ${drawingLink.at.x} ${drawingLink.at.y}`} className="map-canvas-drawing map-canvas-drawing-link"
+            data-map-canvas-drawing="link" /></svg>}
         {wiring && tip !== undefined && <span className="map-canvas-tip" data-map-canvas-tip=""
           data-side={area.current && wiring.at.x > area.current.scrollLeft + area.current.clientWidth / 2 ? 'left' : 'right'}
           style={{ left: wiring.at.x, top: wiring.at.y + 22 }}>{tip}</span>}
         {level.links.map(link => { const { mid } = linkPath(link)
-          return <span key={link.id} className={`map-canvas-chip map-canvas-${link.relation}`} data-map-canvas-chip={link.id}
-            style={{ left: mid.x, top: mid.y }}><Glyph>{LINK}</Glyph>{relationWord(link.relation)}</span> })}
+          return <button key={link.id} type="button" className={`map-canvas-chip map-canvas-${link.relation}`} data-map-canvas-chip={link.id}
+            data-focus-stop="" aria-label={linkTitle(link)} aria-pressed={link.id === selected} data-selected={link.id === selected ? '' : undefined}
+            data-pending={link.id.startsWith(PENDING) ? '' : undefined} style={{ left: mid.x, top: mid.y }}
+            onPointerDown={event => event.stopPropagation()}
+            onClick={() => { setSelected(link.id); setMaking(undefined); setMoving(undefined) }}><Glyph>{LINK}</Glyph>{relationWord(link.relation)}</button> })}
         {level.boxes.map(box => {
           const at = frames.get(box.id)!
           const outRows: { name: string; kind?: string; wired: boolean; order?: true }[] = [...box.exits.map(exit => ({ name: exit, wired: true, order: true as const })), ...box.outs]
@@ -1082,11 +1403,15 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
             data-dragging={dragging?.id === box.id ? '' : undefined} data-selected={box.id === selected ? '' : undefined}
             data-pending={box.id.startsWith(PENDING) || !opens(box.id) ? '' : undefined}
             data-aim={wiring?.kind === 'order' && aim?.box.id === box.id && aim.fit ? 'target' : undefined}
+            data-link-end={linkEnds.get(box.id)} data-edge={edgeBox === box.id || (linking && linkable(box)) ? '' : undefined}
             role="button" aria-label={box.title} aria-roledescription={box.typeName}
             tabIndex={box.id === current ? 0 : -1} {...(box.id === current && { 'data-focus-stop': '' })}
             style={{ left: at.x, top: at.y, ...store && { cursor: 'grab' } }}
-            onPointerDown={event => { setSelected(box.id); setMaking(undefined); grab(box, event) }} onFocus={() => setSelected(box.id)}
+            onPointerMove={event => { if (canLink && !drag.current) { const edge = atEdge(box, sheetPoint(event)) ? box.id : undefined; if (edge !== edgeBox) setEdgeBox(edge) } }}
+            onPointerLeave={() => { if (edgeBox === box.id) setEdgeBox(undefined) }}
+            onPointerDown={event => { setMaking(undefined); if (startLink(box, event)) return; setSelected(box.id); grab(box, event) }} onFocus={() => setSelected(box.id)}
             onDoubleClick={event => { if (!(event.target as HTMLElement).closest('button') && opens(box.id)) go(box.id) }} onKeyDown={event => keys(box, event)}>
+            {linkEnds.has(box.id) && <span className="map-canvas-end">{say(`cas.map.canvas.link.${linkEnds.get(box.id)}`)}</span>}
             <div className="map-canvas-head">
               {box.runs && <i className="map-canvas-run" />}
               <span className="map-canvas-type"><Glyph>{glyphOf(box.type)}</Glyph></span>
@@ -1123,9 +1448,17 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         </div>}
         {chosen && !dragging && moving === chosen.box.id && moveCard(chosen)}
         {newCard()}
+        {relateCard()}
       </div>
     </div>
     {chosen && !dragging && sideCard(chosen)}
+    {chosenLink && linkCard(chosenLink)}
+    {(canLink || level.links.length > 0) && <div className="map-canvas-legend" role="note" aria-label={say('cas.map.canvas.link.legend')} data-map-canvas-legend="">
+      {RELATIONS.map(each => <span key={each} className={`map-canvas-${each}`}><svg className="map-canvas-sample" viewBox="0 0 28 10" aria-hidden="true" focusable="false">
+        <path d="M1 5h26" /></svg>{relationWord(each)}</span>)}
+      {canLink && <span data-map-canvas-link-hint="">{!linking ? say('cas.map.canvas.link.edge') : linkFrom === undefined ? say('cas.map.canvas.link.pick_from')
+        : say('cas.map.canvas.link.pick_to', { title: titleOf(image, locale, linkFrom) })}</span>}
+    </div>}
     </div>
   </div>
 }
