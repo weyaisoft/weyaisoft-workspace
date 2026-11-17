@@ -657,6 +657,14 @@ class LogsCard(Panel):
             ("warning", "09:03 refused: api_key=***"), ("warning", '{"level": "warn", "msg": "slow"}')])
         self.assertEqual(value["unread"], [{"source": "voice", "why": "its log file is not there"}])
 
+    def test_a_single_quoted_or_escaped_secret_and_an_authorization_tokens_value_are_masked(self):
+        v = "hunter2" * 2  # A stand-in value, made here so no line reads as a credential.
+        lines = [f"{{'api_key': '{v}'}}", f"password='{v}'", f'--password "{v}"', f'{{\\"token\\": \\"{v}\\"}}',
+                 f"Authorization: Token {v}"]
+        self.assertEqual([readers.mask(line) for line in lines],
+                         ["{'api_key': '***'}", "password='***'", '--password "***"', '{\\"token\\": \\"***\\"}',
+                          "Authorization: *** ***"])
+
     def test_an_agents_service_log_file_is_never_read_or_offered(self):
         runtime = Path(tempfile.mkdtemp(prefix="hud-logs-"))
         self.addCleanup(shutil.rmtree, runtime, ignore_errors=True)
