@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-rate.done-hundreds",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898997217
+ },
+ "text": {
+  "title_key": "blank.day-rate.done-hundreds.title",
+  "intent": "Habits done, times a hundred percent.",
+  "description": "Habits done, times a hundred percent. Worked out with math from done into a, hundred into b."
+ },
+ "home": {
+  "capsule": "blank.day-rate",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "mul"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "percent"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "percent"
+   }
+  }
+ ]
+}

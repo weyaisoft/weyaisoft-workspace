@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-sums.perfect-add",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899105967
+ },
+ "text": {
+  "title_key": "blank.month-sums.perfect-add.title",
+  "intent": "1 for a perfect day, else 0.",
+  "description": "1 for a perfect day, else 0. Worked out with select from perfect into when, one into then, zero into else."
+ },
+ "home": {
+  "capsule": "blank.month-sums",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100000,
+    "unit": "none"
+   }
+  }
+ ]
+}

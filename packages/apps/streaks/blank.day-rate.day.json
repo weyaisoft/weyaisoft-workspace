@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.day-rate.day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898940248
+ },
+ "text": {
+  "title_key": "blank.day-rate.day.title",
+  "intent": "The day this point is for.",
+  "description": "The day this point is for. Worked out with date_add from today.date into date, item into days, zone into zone."
+ },
+ "home": {
+  "capsule": "blank.day-rate",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "date_add"
+  }
+ },
+ "ports": [
+  {
+   "name": "date",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "zone",
+   "direction": "in",
+   "value_type": {
+    "kind": "zone"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ]
+}

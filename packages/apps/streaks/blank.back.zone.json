@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.back.zone",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896322981
+ },
+ "text": {
+  "title_key": "blank.back.zone.title",
+  "intent": "The zone days are counted in.",
+  "description": "The zone days are counted in. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.back",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "zone"
+   },
+   "value": "Europe/London"
+  }
+ }
+}

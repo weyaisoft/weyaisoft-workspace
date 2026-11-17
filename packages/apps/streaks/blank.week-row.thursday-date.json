@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-row.thursday-date",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794897982848
+ },
+ "text": {
+  "title_key": "blank.week-row.thursday-date.title",
+  "intent": "Thursday’s date this week.",
+  "description": "Thursday’s date this week. Worked out with date_add from today.date into date, thursday-offset into days, zone into zone."
+ },
+ "home": {
+  "capsule": "blank.week-row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "date_add"
+  }
+ },
+ "ports": [
+  {
+   "name": "date",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "days",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": -400,
+    "max": 400,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "zone",
+   "direction": "in",
+   "value_type": {
+    "kind": "zone"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ]
+}

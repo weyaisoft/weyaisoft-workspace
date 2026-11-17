@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.leader",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896776971
+ },
+ "text": {
+  "title_key": "blank.today.leader.title",
+  "intent": "The habit with the longest streak going.",
+  "description": "A mint card with the longest current streak in days and the habit that holds it."
+ },
+ "home": {
+  "capsule": "blank.today.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "appearance.show_title": true,
+  "layout.child_gap": 4,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#8ce99a",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      20,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ }
+}

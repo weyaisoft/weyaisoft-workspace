@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-habit-list-2",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901191786
+ },
+ "text": {
+  "title_key": "blank.changes.set-habit-list-2.title",
+  "intent": "Sets blank.habit-list to the out of blank.changes.habits-added.",
+  "description": "A step of blank.changes. Sets blank.habit-list to the out of blank.changes.habits-added."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.habit-list"
+  }
+ }
+}

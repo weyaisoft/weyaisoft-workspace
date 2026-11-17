@@ -1,0 +1,98 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.without-chosen",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901170742
+ },
+ "text": {
+  "title_key": "blank.changes.without-chosen.title",
+  "intent": "Every habit but the chosen one.",
+  "description": "Every habit but the chosen one. Worked out with records_remove, reading blank.habit-list, blank.chosen-habit."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_remove",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "started": {
+       "kind": "date"
+      },
+      "days": {
+       "kind": "list",
+       "item": {
+        "kind": "date"
+       },
+       "min_items": 0,
+       "max_items": 400
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "started",
+      "days"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.habit-list"
+   }
+  },
+  {
+   "port": "key",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.chosen-habit"
+   }
+  }
+ ]
+}

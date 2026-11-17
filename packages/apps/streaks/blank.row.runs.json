@@ -1,0 +1,69 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.row.runs",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896461961
+ },
+ "text": {
+  "title_key": "blank.row.runs.title",
+  "intent": "The runs found over the days done.",
+  "description": "The runs found over the days done. Worked out with reduce from oldest-first into items, start-best into initial."
+ },
+ "home": {
+  "capsule": "blank.row",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "reduce",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "date"
+    },
+    "min_items": 0,
+    "max_items": 400
+   },
+   "component": "blank.best",
+   "revision": 1,
+   "result_type": {
+    "kind": "object",
+    "fields": {
+     "prev": {
+      "kind": "date"
+     },
+     "run": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "best": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "prev",
+     "run",
+     "best"
+    ]
+   }
+  }
+ }
+}

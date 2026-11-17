@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.on-blank-habits-when",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900444421
+ },
+ "text": {
+  "title_key": "blank.changes.on-blank-habits-when.title",
+  "intent": "Starts blank.changes on input.choice from When.",
+  "description": "The trigger step of blank.changes: input.choice from When starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.choice",
+   "from": [
+    "blank.habits.when"
+   ]
+  }
+ }
+}

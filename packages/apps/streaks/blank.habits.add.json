@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habits.add",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899795478
+ },
+ "text": {
+  "title_key": "blank.habits.add.title",
+  "intent": "The form that adds a habit.",
+  "description": "A sunflower card with the new habit’s name and the part of the day it belongs to, and the Add habit button. A new habit starts today with no days done."
+ },
+ "home": {
+  "capsule": "blank.habits.body",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.weight": 1,
+  "behaviour.foldable": false,
+  "layout.child_gap": 18,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": "#ffd43b",
+     "border_width": 2,
+     "border_style": "solid",
+     "border_colour": "#1d1442",
+     "radius": 22,
+     "padding": [
+      18,
+      26,
+      20,
+      26
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 20,
+     "font_weight": 800,
+     "text_colour": "#1d1442"
+    }
+   }
+  },
+  "layout.columns": 2
+ }
+}

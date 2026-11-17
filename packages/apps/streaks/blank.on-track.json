@@ -1,0 +1,555 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.on-track",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794898353445
+ },
+ "text": {
+  "title_key": "blank.on-track.title",
+  "intent": "Whether a habit has missed no day this week.",
+  "description": "Run once per habit’s week by the Week board: true when no day of this week so far is marked missed; today is not missed while it is still open."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "mon": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "tue": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "wed": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "thu": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "fri": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "sat": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "sun": {
+      "kind": "choice",
+      "values": [
+       "done",
+       "missed",
+       "today",
+       "later",
+       "not_started"
+      ]
+     },
+     "done": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "possible": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri",
+     "sat",
+     "sun",
+     "done",
+     "possible"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.mon-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.mon-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.mon-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.mon-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.tue-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.tue-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.tue-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.tue-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.wed-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.wed-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.wed-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.wed-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.thu-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.thu-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.thu-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.thu-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.fri-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fri-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fri-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fri-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.sat-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.sat-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.sat-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.sat-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.on-track.sun-mark",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.sun-mark",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.sun-fine",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.missed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.sun-fine",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-tue",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.tue-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-tue",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.mon-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-tue",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-wed",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.wed-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-wed",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fine-to-tue",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-wed",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-thu",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.thu-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-thu",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fine-to-wed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-thu",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-fri",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fri-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-fri",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fine-to-thu",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-fri",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-sat",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.sat-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-sat",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fine-to-fri",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-sat",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-sun",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.sun-fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-sun",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fine-to-sat",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track.fine-to-sun",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.on-track.fine-to-sun",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.on-track",
+    "port": "out"
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav.progress",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896262424
+ },
+ "text": {
+  "title_key": "blank.nav.progress.title",
+  "intent": "The tab that shows the Progress page.",
+  "description": "A tab in the left bar; pressing it shows the Progress page, and it is drawn as chosen while that page shows."
+ },
+ "home": {
+  "capsule": "blank.nav",
+  "host": "body"
+ },
+ "values": {
+  "placement.order": 3,
+  "design.parts": {
+   "tab": {
+    "base": {
+     "padding": [
+      2,
+      0,
+      2,
+      0
+     ]
+    }
+   },
+   "label": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 700,
+     "text_colour": "#cfc6ff",
+     "padding": [
+      11,
+      18,
+      11,
+      18
+     ],
+     "radius": 14
+    },
+    "hover": {
+     "text_colour": "#ffffff",
+     "background": "#2e2363"
+    },
+    "selected": {
+     "text_colour": "#1d1442",
+     "background": "#ffd43b"
+    }
+   }
+  }
+ },
+ "family": {
+  "of": "blank.nav",
+  "binding": {
+   "kind": "record",
+   "key": "blank.progress"
+  }
+ }
+}

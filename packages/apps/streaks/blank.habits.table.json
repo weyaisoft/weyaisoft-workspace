@@ -1,0 +1,167 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habits.table",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899701597
+ },
+ "text": {
+  "title_key": "blank.habits.table.title",
+  "intent": "One row per habit; pressing one chooses it.",
+  "description": "Each habit’s name, when in the day, the day it started, the days done and its best streak. Pressing a row chooses that habit for the Remove habit button."
+ },
+ "home": {
+  "capsule": "blank.habits.list",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "name",
+   "when",
+   "started",
+   "total",
+   "best"
+  ],
+  "design.parts": {
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 600,
+     "text_colour": "#1d1442",
+     "padding": [
+      7,
+      12,
+      7,
+      12
+     ]
+    }
+   },
+   "chip": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/rows"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "key": "id",
+   "label_keys": {
+    "name": "blank.habits.table.label.name",
+    "when": "blank.habits.table.label.when",
+    "started": "blank.habits.table.label.started",
+    "total": "blank.habits.table.label.total",
+    "best": "blank.habits.table.label.best"
+   },
+   "tones": {
+    "morning": "warning",
+    "daytime": "gain",
+    "evening": "accent"
+   }
+  }
+ }
+}

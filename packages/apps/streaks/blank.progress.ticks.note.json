@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.ticks.note",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899494531
+ },
+ "text": {
+  "title_key": "blank.progress.ticks.note.title",
+  "intent": "What the count is.",
+  "description": "What the count is. It shows: ticks since the first habit began"
+ },
+ "home": {
+  "capsule": "blank.progress.ticks",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.progress.ticks.note.body"
+  }
+ }
+}

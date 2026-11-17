@@ -1,0 +1,122 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.month.chart",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899526556
+ },
+ "text": {
+  "title_key": "blank.progress.month.chart.title",
+  "intent": "Bars of each day’s share of habits done.",
+  "description": "One bar per day for the last 30 days, oldest on the left; each bar is the share of habits kept that day which were done, in percent."
+ },
+ "home": {
+  "capsule": "blank.progress.month",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "content.chart.height": 260,
+  "design.parts": {
+   "series": {
+    "base": {
+     "radius": 6
+    }
+   },
+   "axis": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "legend": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "bar",
+   "x": "day",
+   "y": [
+    "rate"
+   ],
+   "label_keys": {
+    "rate": "blank.progress.month.chart.label.rate"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "rate": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "percent"
+      },
+      "done": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "none"
+      },
+      "active": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "rate",
+      "done",
+      "active"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 30
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.progress-board/points"
+   }
+  }
+ ]
+}
