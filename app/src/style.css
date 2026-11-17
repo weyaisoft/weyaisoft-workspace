@@ -684,6 +684,8 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
   background: var(--theme-surface); overflow: hidden; }
 .control-value-box > input { width: 5ch; min-width: 0; padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit;
   font-variant-numeric: tabular-nums; text-align: center; }
+/* A duration shows as a time, up to 10:00:00. */
+.control-value-box > input[data-timed] { width: 9ch; }
 .control-step { width: 28px; border: 0; background: none; color: var(--theme-text_2); font-size: 16px; line-height: 1; }
 .control-step:hover { color: var(--theme-text); background: var(--theme-surface_2); }
 .control-chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 12px; border-radius: 16px; background: var(--theme-surface_2);
