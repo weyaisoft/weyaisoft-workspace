@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 147,
+  "revision": 151,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1370,11 +1370,11 @@
     },
     {
       "id": "IMP-0021",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Streaks, an app built by an agent: a habit tracker",
       "description": "Build Streaks, a habit tracker: habits checked off each day, current and best streaks, and the week at a glance, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/streaks/ and write docs/apps/streaks.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world streaks). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world streaks opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0121",
@@ -1407,17 +1407,31 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Streaks is built and merged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/apps/streaks.md",
+          "check": "PR 945 merged 17 Nov (5e5bfe67). The builder followed the page's how-to live on a freshly seeded --world streaks (tick, week, progress, add and remove a habit, a reload keeping all), and after Codex's three findings were fixed (Board's step budget, the tick total past 1,024, a tick at 400 days) checked a world of 12 habits by 400 days live. apps-world.test.ts passed for Streaks on head 21c587cb, run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0022",
-      "revision": 2,
+      "revision": 4,
       "kind": "task",
       "title": "Mise, an app built by an agent: recipes and a week's meals",
       "description": "Build Mise, recipes and a week's meals: a recipe scaled to the servings wanted, a week's plan, and the shopping list it adds up to, live through the agent tool from the blank world on the server host, entirely from capsules, with a theme of its own and data that stays; export it into packages/apps/mise/ and write docs/apps/mise.md (what it is for, how to use it step by step, screenshots at 1440 by 900 from a freshly seeded --world mise). A platform gap it meets is fixed in the platform with a failure log entry. Done when: scripts/cas.py --world mise opens it seeded from the package, every step of its page's how-to works there as written, a reload keeps what was changed, and app/convex/apps-world.test.ts passes for it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0121",
@@ -1450,9 +1464,23 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: The owner's cut."
+        },
+        {
+          "revision": 3,
+          "summary": "Built, proven live and merged (evidence)."
+        },
+        {
+          "revision": 4,
+          "summary": "Mise is built and merged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/apps/mise.md",
+          "check": "PR 940 merged 17 Nov (8df6925b). The builder followed the page's how-to live on a freshly seeded --world mise (servings scaled, the week's plan, the shopping list worked out from it and ticked, a reload keeping all). apps-world.test.ts passed for Mise on head 21c587cb (main after PR 940), run by the orchestrator.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0023",
