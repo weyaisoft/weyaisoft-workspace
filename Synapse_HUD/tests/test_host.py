@@ -504,6 +504,47 @@ class PageScale(unittest.TestCase):
             self.assertTrue(window.draw(model))
             self.assertFalse(host.watch_display())
 
+    def test_windows_text_size_grows_the_text_and_leaves_the_page_at_the_windows_scale(self):
+        """Issue 171: the overlay's text follows Windows' text size (110% on the owner's PC) and the HUD's did not. The
+        host reads it (win32.text_scale) at start and every tick, as it looks at the display; a change draws every dock
+        again with its text values times it, while the page stays pinned to the window's scale (1.5 here), so docks
+        keep their windows and clicks land where the host looks (decision window-host-page-scale)."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        import clr  # noqa: F401 - pythonnet, loaded by pywebview in the host, for follow_scale's System.Action.
+
+        from synapse_hud.host import host as host_module
+        tmp = Path(tempfile.mkdtemp(prefix="hud-host-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(store.close)
+        store.load_seed()
+        perms = Permissions(store)
+        services = Services(store)
+        self.addCleanup(services.close)
+        hud = Behaviours(store, perms, framework_registry(System(), services))
+        text = [110]
+        with mock.patch.object(host_module.win32, "text_scale", side_effect=lambda: text[0]), \
+                mock.patch.object(host_module.win32, "scale", side_effect=lambda hwnd: 1.5), \
+                mock.patch.object(host_module.win32, "monitors", side_effect=lambda: MONITORS), \
+                mock.patch.object(host_module, "_controller",
+                                  return_value=SimpleNamespace(RasterizationScale=1.65,
+                                                               ShouldDetectMonitorScaleChanges=True)) as made:
+            host = host_module.Host(store, perms, hud, Answers(perms))
+            window = host.windows["hud.control"] = host_module.Window(host, "hud.control")
+            self.addCleanup(window.close)
+            window.hwnd = 7
+            window.form = SimpleNamespace(BeginInvoke=lambda action: action.Invoke())
+            window.pin_scale(object())
+            size = lambda: host.model_for(window)["vars"]["--m-text"]  # noqa: E731
+            self.assertEqual((host.watch_display(), size()), (False, "17.6px"))  # 16 px at 110% from the start.
+            text[0] = 100  # the owner sets Text size back to 100%.
+            self.assertEqual((host.watch_display(), size()), (True, "16px"))
+            self.assertFalse(host.watch_display())
+            self.assertEqual((made.return_value.RasterizationScale, made.return_value.ShouldDetectMonitorScaleChanges),
+                             (1.5, False))
+
     def test_the_page_draws_again_when_its_device_pixel_ratio_changes(self):
         """When the host sets the page's scale to the window's new one, the page draws again and its drawn message
         carries the new ratio, so the host places the dock at its new size on whole device pixels. Runs the page

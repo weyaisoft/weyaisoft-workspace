@@ -246,6 +246,24 @@ class Drawing(unittest.TestCase):
         self.assertIn('grid.cell + grid.frame + grid.gap + "px"', js)
         self.assertIn('span * (g.cell + g.frame) + (span - 1) * g.gap + "px"', js)
 
+    def test_text_is_the_overlays_and_follows_windows_text_size_while_docks_keep_their_size(self):
+        """Issue 171 (docs/evidence/dock-size): menu and Settings text was about 1.38 times smaller than the overlay's.
+        The overlay's body text is 16 px and its labels, captions, values and code 0.85 of that (look.js roles,
+        panel.html --fs), and WebView2 multiplies it by Windows' text size. The HUD's text values are those sizes,
+        times the Text size setting and Windows' text size (the host's text_scale); key and dock sizes stay as they
+        are, since each page is pinned to its window's scale. The tooltip keeps Windows' own tooltip size (12 px)."""
+        plain = drawing.model(self.store, "hud.control")["vars"]
+        texts = ("--m-text", "--m-head-text", "--s-body", "--s-caption", "--s-heading", "--c-text", "--b-tip-text")
+        self.assertEqual([plain[k] for k in texts], ["16px", "13.6px", "16px", "13.6px", "16px", "16px", "12px"])
+        big = drawing.model(self.store, "hud.control", {"text_scale": 110})["vars"]
+        self.assertEqual([big[k] for k in texts], ["17.6px", "14.96px", "17.6px", "14.96px", "17.6px", "17.6px",
+                                                   "13.2px"])
+        self.assertEqual({k: big[k] for k in ("--d-key", "--m-width", "--m-pad")},
+                         {k: plain[k] for k in ("--d-key", "--m-width", "--m-pad")})
+        models = drawing.Models(self.store)  # A change of Windows' text size builds the dock's model again.
+        self.assertEqual(models.model("hud.control", {"text_scale": 100})["vars"]["--m-text"], "16px")
+        self.assertEqual(models.model("hud.control", {"text_scale": 125})["vars"]["--m-text"], "20px")
+
     def test_a_docks_model_is_built_again_only_when_what_it_is_built_from_changed(self):
         """the owner: the HUD built every shown dock's model again on any change (about 100 ms each for Control and
         Programs on his store), where Synapse_Overlay draws a part again only when it changed. A kept model is handed

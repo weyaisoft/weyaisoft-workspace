@@ -24,21 +24,21 @@
       },
       "a-radius": 0.5,
       "a-title-text": {
-        "text": 12.5
+        "text": 16
       },
       "a-title-weight": 600,
       "a-meta-text": {
-        "text": 11
+        "text": 13.6
       },
       "a-head-text": {
-        "text": 11
+        "text": 13.6
       },
       "a-chip-pad": "1px 7px",
       "a-chip-text": {
-        "text": 10.5
+        "text": 13.6
       },
       "a-body-text": {
-        "text": 12.5
+        "text": 16
       },
       "a-mock-height": {
         "px": 260
