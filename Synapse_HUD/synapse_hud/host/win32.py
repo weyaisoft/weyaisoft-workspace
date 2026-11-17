@@ -56,13 +56,24 @@ class RAWMOUSE(ctypes.Structure):  # noqa: N801 - usButtonFlags sits in a 4-byte
                 ("ulRawButtons", wt.ULONG), ("lLastX", wt.LONG), ("lLastY", wt.LONG), ("ulExtraInformation", wt.ULONG)]
 
 
-class RAWINPUT(ctypes.Structure):  # noqa: N801 - mouse only: the only device registered.
+class RAWINPUT(ctypes.Structure):  # noqa: N801 - a mouse report (Clicks registers only the mouse).
     _fields_ = [("header", RAWINPUTHEADER), ("mouse", RAWMOUSE)]
 
 
+class RAWKEYBOARD(ctypes.Structure):  # noqa: N801
+    _fields_ = [("MakeCode", wt.USHORT), ("Flags", wt.USHORT), ("Reserved", wt.USHORT), ("VKey", wt.USHORT),
+                ("Message", wt.UINT), ("ExtraInformation", wt.ULONG)]
+
+
+class RAWKEYS(ctypes.Structure):  # A keyboard report (RAWINPUT's keyboard arm: Hotkeys registers only the keyboard).
+    _fields_ = [("header", RAWINPUTHEADER), ("keyboard", RAWKEYBOARD)]
+
+
 MONITORENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, H, wt.HDC, ctypes.POINTER(wt.RECT), wt.LPARAM)
+WINEVENTPROC = ctypes.WINFUNCTYPE(None, H, wt.DWORD, H, wt.LONG, wt.LONG, wt.DWORD, wt.DWORD)
 WM_QUIT, WM_INPUT, RID_INPUT, RIM_TYPEMOUSE = 0x0012, 0x00FF, 0x10000003, 0
 RIDEV_REMOVE, RIDEV_INPUTSINK = 0x1, 0x100
+RIM_TYPEKEYBOARD, RI_KEY_BREAK, PM_REMOVE = 1, 0x1, 0x1
 HWND_MESSAGE = H(-3)
 # RAWMOUSE.usButtonFlags for the device's own left and right buttons (with SM_SWAPBUTTON set, Windows makes the right
 # one the primary button).
@@ -70,6 +81,9 @@ LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP = 0x1, 0x2, 0x4, 0x8
 MOUSE_MOVE_ABSOLUTE, MOUSE_VIRTUAL_DESKTOP = 0x1, 0x2  # RAWMOUSE.usFlags: a position (over the virtual desktop).
 KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
 GA_ROOT = 2
+WM_TIMER, WM_HOTKEY, WM_APP_KEYS = 0x0113, 0x0312, 0x8001  # WM_APP_KEYS: the keys to hold changed (Hotkeys).
+MOD_NOREPEAT = 0x4000  # A key held down sends one WM_HOTKEY, not one per repeat (Synapse_Overlay's host).
+EVENT_SYSTEM_DESKTOPSWITCH, WINEVENT_OUTOFCONTEXT = 0x0020, 0x0  # "The active desktop has been switched."
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -99,6 +113,13 @@ for _name, _res, _args in [
     ("GetMessageW", wt.BOOL, [ctypes.POINTER(wt.MSG), H, wt.UINT, wt.UINT]),
     ("DispatchMessageW", wt.LPARAM, [ctypes.POINTER(wt.MSG)]),
     ("PostThreadMessageW", wt.BOOL, [wt.DWORD, wt.UINT, wt.WPARAM, wt.LPARAM]),
+    ("PeekMessageW", wt.BOOL, [ctypes.POINTER(wt.MSG), H, wt.UINT, wt.UINT, wt.UINT]),
+    ("RegisterHotKey", wt.BOOL, [H, ctypes.c_int, wt.UINT, wt.UINT]),
+    ("UnregisterHotKey", wt.BOOL, [H, ctypes.c_int]),
+    ("SetTimer", ctypes.c_size_t, [H, ctypes.c_size_t, wt.UINT, ctypes.c_void_p]),
+    ("KillTimer", wt.BOOL, [H, ctypes.c_size_t]),
+    ("SetWinEventHook", H, [wt.DWORD, wt.DWORD, H, WINEVENTPROC, wt.DWORD, wt.DWORD, wt.DWORD]),
+    ("UnhookWinEvent", wt.BOOL, [H]),
 ]:
     _f = getattr(user32, _name)
     _f.restype, _f.argtypes = _res, _args
@@ -429,3 +450,200 @@ class Clicks:
             if hwnd:
                 user32.DestroyWindow(hwnd)
             self.on, self.thread_id = False, 0
+
+
+def register_hotkey(ident, bits, vk):
+    """Hold a global key for the calling thread (its WM_HOTKEY comes to that thread's queue), with MOD_NOREPEAT. False
+    when Windows refuses it (another program holds it). Only the Hotkeys thread calls it; tests pass their own."""
+    return bool(user32.RegisterHotKey(None, ident, bits | MOD_NOREPEAT, vk))
+
+
+def unregister_hotkey(ident):
+    user32.UnregisterHotKey(None, ident)
+
+
+def key_report(handle):
+    """One raw keyboard report (WM_INPUT's lParam) as (virtual key, down, injected), or None if it is not one.
+    Injected means it came with no device handle, as buttons() reads a mouse report: a key a program makes up with
+    SendInput or keybd_event has none, so it fails closed and never counts as the owner's hand on his keyboard."""
+    raw, size = RAWKEYS(), wt.UINT(ctypes.sizeof(RAWKEYS))
+    got = user32.GetRawInputData(H(handle), RID_INPUT, ctypes.byref(raw), ctypes.byref(size),
+                                 ctypes.sizeof(RAWINPUTHEADER))
+    if got in (0, 0xFFFFFFFF) or raw.header.dwType != RIM_TYPEKEYBOARD:
+        return None
+    return raw.keyboard.VKey, not raw.keyboard.Flags & RI_KEY_BREAK, not raw.header.hDevice
+
+
+def watch_keyboard(hwnd, on):
+    """Raw Input from every keyboard to hwnd (RIDEV_INPUTSINK: even with no HUD window in front), or no longer. Only
+    the Hotkeys thread calls it; tests pass their own."""
+    keyboard = RAWINPUTDEVICE(1, 6, RIDEV_INPUTSINK, hwnd) if on else RAWINPUTDEVICE(1, 6, RIDEV_REMOVE, None)
+    return bool(user32.RegisterRawInputDevices(ctypes.byref(keyboard), 1, ctypes.sizeof(RAWINPUTDEVICE)))
+
+
+def watch_desktops(on_switch):
+    """on_switch() each time Windows switches the active desktop (EVENT_SYSTEM_DESKTOPSWITCH), on the calling thread
+    (an out-of-context WinEvent hook is called on the thread that set it, from its message loop): Ctrl+Alt+Del, Win+L
+    and a UAC prompt switch to Winlogon's secure desktop, where no Raw Input reaches the HUD, so a key let go there never
+    sends its key-up here. Returns the call that unhooks it, or None if Windows refused the hook. Only the Hotkeys
+    thread calls it; tests pass their own."""
+    proc = WINEVENTPROC(lambda *_: on_switch())
+    hook = user32.SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_DESKTOPSWITCH, None, proc, 0, 0,
+                                  WINEVENT_OUTOFCONTEXT)
+    if not hook:
+        return None
+    return lambda: (user32.UnhookWinEvent(hook), proc)  # proc kept alive with the hook.
+
+
+class Hotkeys:
+    """Synapse's own hotkeys held on a thread of its own (REQ-0032), as Synapse_Overlay's host holds its own on its
+    hotkey thread (host.py:2104-2138): Windows posts WM_HOTKEY to the thread that registered the key, so registering,
+    letting go and the presses all happen on this one. holder (core/hotkeys.Holder) decides which keys, through the
+    register and unregister it was given; this thread runs it on want() and pause() (WM_APP_KEYS), every retry_s
+    (a thread timer: a key another program held, or Synapse_Overlay's mutex, looked at again) and hands each press to
+    on_press(action) on a thread of its own, so a slow action never holds up the keys. Every key is let go when it
+    stops.
+
+    Windows sends WM_HOTKEY for a key a program makes up (SendInput) as well as a real one, and the action runs as
+    the owner. So this thread also watches the keyboard through Raw Input (watch: watch_keyboard, on a hidden
+    message-only window, as Clicks watches the mouse; read: key_report) and a press counts only when every modifier
+    its key needs is held on a keyboard device as WM_HOTKEY is handled (press()): held from a key-down that came with
+    a device handle until its key-up from any source. Windows sends no Raw Input report for the key-down that makes a
+    hotkey (docs/evidence/hotkeys/raw-input-probe.md), so the modifiers are what can be checked. A press without them
+    does nothing and is logged, once until that action is pressed for real again. Every modifier held is let go when
+    Windows switches the active desktop (watch_desktops): Ctrl+Alt+Del, Win+L and a UAC prompt take the keyboard to the
+    secure desktop, the key-ups of the keys let go there never come here, and a press a program makes up afterwards
+    must not count on them. If the keyboard or the desktop switches cannot be watched, no press counts (said once)."""
+
+    def __init__(self, holder, on_press, retry_s, watch=watch_keyboard, read=key_report, desktops=watch_desktops):
+        self.holder, self.on_press, self.retry_ms = holder, on_press, max(1000, int(retry_s * 1000))
+        self.watch, self.read = watch, read  # The Raw Input boundary (tests pass their own).
+        self.desktops = desktops  # The desktop switch boundary (tests pass their own).
+        self.life = threading.Lock()
+        self.thread, self.thread_id, self.on, self.keys_on = None, 0, False, False
+        self.held = set()  # Modifiers (the record's names) held down on a keyboard device now.
+        self.faked = set()  # Actions whose made-up press is logged, until they are pressed for real.
+
+    def start(self):
+        with self.life:
+            if self.thread is not None and self.thread.is_alive():
+                return self.on
+            ready = threading.Event()
+            self.thread = threading.Thread(target=self._run, args=(ready,), daemon=True, name="hotkeys")
+            self.thread.start()
+            ready.wait(5)
+            return self.on
+
+    def stop(self):
+        with self.life:
+            thread, tid = self.thread, self.thread_id
+            if thread is not None and thread.is_alive() and tid:
+                user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)
+                thread.join(5)
+
+    def want(self, keys):
+        """the owner's keys as the setting has them now: held without a restart if they changed."""
+        if self.holder.set_want(keys):
+            self._wake()
+
+    def pause(self, owner, on):
+        """A Settings window waits on a key (on): every key is let go so the press reaches it; held again when it no
+        longer waits."""
+        if self.holder.pause(owner, on):
+            self._wake()
+
+    def _wake(self):
+        tid = self.thread_id
+        if tid:
+            user32.PostThreadMessageW(tid, WM_APP_KEYS, 0, 0)
+
+    def key(self, vk, down, injected):
+        """One raw keyboard report: a modifier is held from its key-down on a keyboard device (one with no device,
+        SendInput's, never counts) until its key-up from any source. Other keys are not kept."""
+        name = self.holder.rules.modifier_vks.get(vk)
+        if name is None:
+            return
+        if not down:
+            self.held.discard(name)
+        elif not injected:
+            self.held.add(name)
+
+    def switched(self):
+        """Windows switched the active desktop: nothing held before counts (a key let go on the secure desktop sends no
+        key-up here). A modifier still held down is held again by its next key-down repeat from the keyboard."""
+        self.held.clear()
+
+    def press(self, action, bits):
+        """Whether a WM_HOTKEY for action, its key's modifier bits as WM_HOTKEY gives them, is the owner's: every
+        modifier those bits name is held on a keyboard device now. Bits that name no modifier never count."""
+        rules = self.holder.rules
+        need = rules.modifiers_of(bits)
+        missing = [m for m in need if m not in self.held] if need else list(rules.modifiers)
+        if self.keys_on and not missing:
+            self.faked.discard(action)
+            return True
+        if self.keys_on and action not in self.faked:
+            self.faked.add(action)
+            self.holder.log(rules.word("faked", action=action, modifiers=" and ".join(missing)))
+        return False
+
+    def _input(self, handle):
+        report = self.read(handle)
+        if report is not None:
+            self.key(*report)
+
+    def _drain(self, msg):
+        """The keyboard reports already waiting, read before a WM_HOTKEY is judged: GetMessage hands out posted
+        messages (WM_HOTKEY) before input ones (WM_INPUT), so the keys behind the press (SendInput's) may still be
+        queued, and a key-up among them lets go of its modifier first."""
+        while user32.PeekMessageW(ctypes.byref(msg), None, WM_INPUT, WM_INPUT, PM_REMOVE):
+            self._input(msg.lParam)
+            user32.DispatchMessageW(ctypes.byref(msg))  # DefWindowProc frees the raw input.
+
+    def _run(self, ready):
+        msg, waiting = wt.MSG(), wt.MSG()
+        user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)  # This thread's message queue, before any key.
+        self.thread_id = kernel32.GetCurrentThreadId()
+        timer = 0
+        hwnd = user32.CreateWindowExW(0, "STATIC", "Synapse HUD keys", 0, 0, 0, 0, 0, HWND_MESSAGE, None, None, None)
+        self.held, self.faked = set(), set()
+        watching = bool(hwnd and self.watch(hwnd, True))
+        unhook = self.desktops(self.switched)
+        self.keys_on = watching and unhook is not None
+        if not self.keys_on:
+            self.holder.log(self.holder.rules.word("unwatched"))
+        try:
+            self.holder.apply()
+            timer = user32.SetTimer(None, 0, self.retry_ms, None)  # WM_TIMER in this thread's queue.
+            self.on = True
+            ready.set()
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                try:
+                    if msg.message == WM_INPUT:
+                        self._input(msg.lParam)
+                        user32.DispatchMessageW(ctypes.byref(msg))  # DefWindowProc frees the raw input.
+                    elif msg.message == WM_HOTKEY:
+                        ident, bits = int(msg.wParam), int(msg.lParam) & 0xFFFF
+                        self._drain(waiting)
+                        action = self.holder.action(ident)
+                        if action is not None and self.press(action, bits):
+                            threading.Thread(target=self.on_press, args=(action,), daemon=True,
+                                             name="hotkey-press").start()
+                    elif msg.message == WM_APP_KEYS:
+                        self.holder.apply()
+                    elif msg.message == WM_TIMER:
+                        self.holder.retry()
+                except Exception as e:  # noqa: BLE001 - logged; the keys already held keep working.
+                    self.holder.log(f"hotkeys: {type(e).__name__}: {e}")
+        finally:
+            ready.set()
+            if timer:
+                user32.KillTimer(None, timer)
+            self.holder.release()
+            if unhook is not None:
+                unhook()
+            if watching:
+                self.watch(None, False)
+            if hwnd:
+                user32.DestroyWindow(hwnd)
+            self.on, self.keys_on, self.thread_id = False, False, 0

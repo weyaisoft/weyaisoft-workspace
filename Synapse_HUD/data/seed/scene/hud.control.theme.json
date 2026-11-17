@@ -11,7 +11,7 @@
     "label": "Theme",
     "icon": "icon.theme",
     "tooltip": null,
-    "hotkey": "Ctrl+Alt+T",
+    "hotkey": null,
     "behaviour": "hud.control.theme.press",
     "does": "Opens the theme picker. The theme you pick redraws every dock and window."
   },

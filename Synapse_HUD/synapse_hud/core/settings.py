@@ -38,6 +38,7 @@ import threading
 import time
 from pathlib import Path
 
+from . import hotkeys
 from .permissions import OWNER
 from .store import RecordInvalid, StaleRevision, StoreError
 from .tree import Tree
@@ -176,6 +177,7 @@ class Registry:
         self.extras = {}
         self.acts = {}  # setting id -> callable(index, label, act) -> its status words (op run; None, None for a setting)
         self.row_checks = {}  # setting id -> callable(old record or None, new fields or None) -> why not, or None
+        self.typed = None  # key name -> the character it types on this PC (hotkeys.types_character; a test's own)
 
     # Reading ------------------------------------------------------------------------------------------------------
 
@@ -421,15 +423,18 @@ class Registry:
             if value is not None and value not in [o["id"] for o in options]:
                 options.append({"id": value, "label": f"{value} (disconnected)"})  # cog.py:445-448
             row.update(value=value, options=options or [{"id": "none-yet", "label": "No options"}])
-        else:
+        else:  # value, and hotkey: a key's name (REQ-0032), drawn as a keycap that waits for the key pressed.
             row["value"] = "" if value is None else str(value)
             if words.get("placeholder"):
                 row["placeholder"] = words["placeholder"]
         return row
 
-    def page(self, notice=None):
+    def page(self, notice=None, notes=None):
         """Everything the window draws: warnings (entries not valid, the last change refused) and each group with its
-        rows, its one-line summary and its status chip; a group with no rows is left out (cog.py:196-243)."""
+        rows, its one-line summary and its status chip; a group with no rows is left out (cog.py:196-243). notes:
+        {group id: a line under that group} from code (the hotkeys' note when another program holds a key,
+        Synapse_Overlay cog.notes). With a hotkey row, the key names, modifiers and words its keycap reads (the hotkeys
+        record's)."""
         bad, groups = [], []
         if self.store.get(STORE) is None:
             return {"groups": [], "warnings": [f"no {STORE}"], "settings": []}
@@ -453,13 +458,33 @@ class Registry:
                 group["reset"] = {"label": gf["reset"]["label"],
                                   "tip": gf["reset"]["tip"].replace("{group}", gf["title"])}
                 drawn.append(g["id"])
+            if (notes or {}).get(g["id"]):
+                group["note"] = str(notes[g["id"]])
             groups.append(group)
         warnings = []
         if bad:
             warnings.append({"kind": "bad", "reasons": "; ".join(bad)})
         if notice:
             warnings.append({"kind": "refused", "reason": notice})
-        return {"groups": groups, "warnings": warnings, "settings": drawn}
+        out = {"groups": groups, "warnings": warnings, "settings": drawn}
+        if any(r["kind"] == "hotkey" for g in groups for r in g["rows"]):
+            rules = hotkeys.Rules.load(self.store)
+            if rules is not None:
+                out["hotkeys"] = {"codes": dict(rules.codes), "modifiers": [list(m) for m in rules.events],
+                                  "needs": [m for m in rules.modifiers if m in rules.needs],
+                                  "words": {k: rules.words[k] for k in ("press", "not_supported", "add_modifier")}}
+        return out
+
+    def hotkey_problem(self, setting, value):
+        """Why value cannot be what a setting with hotkey fields holds, or None: the hotkeys record's rules
+        (Synapse_Overlay Registry.problem, settings.py:2303-2309), keys typed on this PC's layouts included."""
+        f = setting["fields"]
+        if not any((w or {}).get("hotkey") for w in (f.get("fields") or {}).values()):
+            return None
+        rules = hotkeys.Rules.load(self.store)
+        if rules is None or rules.setting != setting["id"]:
+            return None
+        return rules.problem(value, hotkeys.dock_keys(self.store, rules), typed=self.typed)
 
     # the owner's changes ---------------------------------------------------------------------------------------------
 
@@ -480,10 +505,14 @@ class Registry:
         if node["kind"] == "setting_group":
             if op != "reset" or not node["fields"].get("reset"):
                 raise SettingsError(f"{node['fields']['title']}: only reset applies to a group")
-            for s in self.entries(node["id"]):
-                if not self.problem(s) and not s["fields"].get("secret") and \
-                        kind_of(self._setting_schema(s["fields"]), s["fields"]) != "list":
-                    self._write(s, None, clear=True)
+            entries = [s for s in self.entries(node["id"]) if not self.problem(s) and not s["fields"].get("secret")
+                       and kind_of(self._setting_schema(s["fields"]), s["fields"]) != "list"]
+            for s in entries:  # Every default checked before any is written (the overlay's reset goes through _check).
+                why = self.hotkey_problem(s, self._default(s["fields"]["path"]))
+                if why:
+                    raise SettingsError(f"{s['fields']['title']}: {why}")
+            for s in entries:
+                self._write(s, None, clear=True)
             return "saved"
         why = self.problem(node)
         title = node["fields"]["title"]
@@ -537,12 +566,19 @@ class Registry:
                 sub, words, dotted = schema["properties"][field], (f.get("fields") or {}).get(field) or {}, \
                     f"{f['path']}.{field}"
             value = message.get("value")
+            if words.get("hotkey"):  # The whole set of keys as it would be, held to the hotkeys record's rules.
+                why = self.hotkey_problem(node, {**(self.value(node) or {}), field: value})
+                if why:
+                    raise SettingsError(f"{title}: {why}")
             if ("options_from" in words or "options_live" in words) and                     value not in [o["id"] for o in self.options(sub, words)]:
                 raise SettingsError(f"{words.get('title') or title}: {str(value)[:64]} is not one of its options now")
             self._write(node, value, path=dotted)
         elif op == "reset":
             if kind == "list":
                 raise SettingsError(f"{title} has no default to go back to")
+            why = self.hotkey_problem(node, self._default(f["path"]))
+            if why:
+                raise SettingsError(f"{title}: {why}")
             self._write(node, None, clear=True)
         elif op in ("add", "edit", "remove"):
             if kind != "list":
@@ -932,6 +968,8 @@ def kind_of(schema, words=None):
         return "secret"
     if words.get("args"):
         return "value"
+    if words.get("hotkey"):
+        return "hotkey"
     if words.get("options_from") or words.get("options_live"):
         return "choice"
     t = schema.get("type")

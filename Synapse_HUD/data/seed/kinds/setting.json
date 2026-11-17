@@ -103,6 +103,10 @@
                 "minLength": 1,
                 "maxLength": 80
               },
+              "hotkey": {
+                "type": "boolean",
+                "description": "An object setting's field that is one of Synapse's hotkeys (REQ-0032): drawn as a keycap that waits for the key pressed, checked by config.hotkeys's rules (Synapse_Overlay x-hotkey)."
+              },
               "secret": {
                 "type": "boolean",
                 "description": "A list's row field kept sealed for this Windows user under <setting id>/<row label>/<field>, never in the row; shown only as set or not set."
@@ -638,6 +642,43 @@
       "voice_on": {
         "type": "boolean"
       },
+      "hotkeys": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hide",
+          "edit",
+          "launcher",
+          "themes"
+        ],
+        "properties": {
+          "hide": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?:(?:Ctrl\\+(?:Alt\\+)?|Alt\\+)(?:Shift\\+)?(?:Win\\+)?|(?:Shift\\+)?Win\\+)(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Backspace|Tab|Enter|Space|PageUp|PageDown|End|Home|Left|Up|Right|Down|Insert|Delete)$"
+          },
+          "edit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?:(?:Ctrl\\+(?:Alt\\+)?|Alt\\+)(?:Shift\\+)?(?:Win\\+)?|(?:Shift\\+)?Win\\+)(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Backspace|Tab|Enter|Space|PageUp|PageDown|End|Home|Left|Up|Right|Down|Insert|Delete)$"
+          },
+          "launcher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?:(?:Ctrl\\+(?:Alt\\+)?|Alt\\+)(?:Shift\\+)?(?:Win\\+)?|(?:Shift\\+)?Win\\+)(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Backspace|Tab|Enter|Space|PageUp|PageDown|End|Home|Left|Up|Right|Down|Insert|Delete)$"
+          },
+          "themes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^(?:(?:Ctrl\\+(?:Alt\\+)?|Alt\\+)(?:Shift\\+)?(?:Win\\+)?|(?:Shift\\+)?Win\\+)(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|Backspace|Tab|Enter|Space|PageUp|PageDown|End|Home|Left|Up|Right|Down|Insert|Delete)$"
+          }
+        },
+        "description": "Synapse's own hotkeys (REQ-0032), one key per action: modifiers in the order Ctrl, Alt, Shift, Win, then one key, joined by +. The rules beyond this shape are config.hotkeys's (synapse_hud/core/hotkeys.py)."
+      },
       "voice_voice": {
         "type": "array",
         "minItems": 1,
@@ -912,6 +953,12 @@
       "bell_hide_after": 0,
       "bell_back_every": 0,
       "voice_on": true,
+      "hotkeys": {
+        "hide": "Ctrl+Alt+Backspace",
+        "edit": "Ctrl+Alt+Enter",
+        "launcher": "Ctrl+Alt+L",
+        "themes": "Ctrl+Alt+T"
+      },
       "voice_voice": [
         {
           "voice": "voice.bf_isabella",

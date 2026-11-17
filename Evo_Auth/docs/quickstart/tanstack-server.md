@@ -98,7 +98,7 @@ pnpm dev
 
 ### 9. Sign up
 
-Open `http://localhost:3000/sign-up`. Enter an email address and a password of at least 15 characters (the form shows the rule), and submit. The page asks for a code and stays on the same page: leave it open. The server's terminal from step 7 has printed a message with the code: type it in on that page. The page then says **You are signed in**.
+Open `http://localhost:3000/sign-up`. Enter an email address and a password of at least 15 characters that is not a well-known phrase (the form shows both rules: it refuses a password found in a known data breach), and press **Create account**. The page asks for a code and stays on the same page: leave it open. The server's terminal from step 7 has printed a message with the code: type it in on that page and press **Create account** again. The page then says **You are signed in**.
 
 ## If something goes wrong
 

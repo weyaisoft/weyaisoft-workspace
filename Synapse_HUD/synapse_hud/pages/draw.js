@@ -841,6 +841,14 @@
       var sl = el("div", "srow s-edit"); sl.appendChild(sf);
       sl.appendChild(op(ib(ctx, ic.save, words(n, "save", {label: r.label}), {sread: sf.dataset.fid}), r, "secret"));
       box.appendChild(sl);
+    } else if (r.kind === "hotkey") {  // A key (REQ-0032): a keycap; clicked, it waits for the key pressed (hud.js
+      // hotkeyKey), which shows on it; its check icon saves it, as a text value saves (keys alone act as nobody).
+      var hk = el("input", "fld s-fld s-kbd"); hk.type = "text"; hk.readOnly = true; hk.autocomplete = "off";
+      hk.spellcheck = false; hk.dataset.fid = fid(r); hk.dataset.hotkey = "1"; hk.dataset.was = r.value;
+      hk.value = draft(ctx, hk.dataset.fid, r.value); hk.setAttribute("aria-label", r.label);
+      var hl = el("div", "srow s-edit"); hl.appendChild(hk);
+      hl.appendChild(op(ib(ctx, ic.save, words(n, "save", {label: r.label}), {sread: hk.dataset.fid}), r, "set"));
+      box.appendChild(hl);
     } else {  // value: a text field, saved by its check icon (keys alone act as nobody on the HUD).
       var f = el("input", "fld s-fld"); f.type = "text"; f.autocomplete = "off"; f.spellcheck = false;
       f.maxLength = o.field_max || 2000; f.dataset.fid = fid(r); f.value = draft(ctx, f.dataset.fid, r.value);
@@ -936,6 +944,11 @@
       row.dataset.text = (g.label + " " + r.label + " " + (r.help || "")).toLowerCase();
       out.push(row);
     });
+    if (g.note) {  // A line code says under the group (the hotkeys' note: another program holds a key).
+      var gn = el("div", "sg-note", g.note); gn.setAttribute("role", "status");
+      gn.dataset.text = (g.label + " " + g.note).toLowerCase();
+      out.push(gn);
+    }
     if (g.reset) {  // Back to the defaults, asked once (the overlay's hotkeys foot, panel.html:2971-2981).
       var foot = el("div", "sr"), line = el("div", "srow"), ic = style(ctx, "settings_view").options.icons || {};
       line.appendChild(el("span", "lbl", g.reset.label));
@@ -1397,6 +1410,16 @@
     return reduced(look || {}) ? Math.min(m.duration_ms, 100) : m.duration_ms;
   }
 
-  window.SynapseDraw = {draw: draw, tip: tip, menu: menu, morph: morph, render: RENDER, motionMs: motionMs,
+  // A key pressed, named as the hotkeys record names keys (settings page hotkeys: codes, modifiers in written order,
+  // needs): "Ctrl+Alt+K"; "" without one of the modifiers a key needs; null for a key a hotkey cannot end in
+  // (Synapse_Overlay panel.html keyName).
+  function keyName(e, k) {
+    var key = Object.prototype.hasOwnProperty.call(k.codes || {}, e.code) ? k.codes[e.code] : null;
+    if (!key) return null;
+    var mods = (k.modifiers || []).filter(function (m) { return !!e[m[1]]; }).map(function (m) { return m[0]; });
+    if (!mods.some(function (m) { return (k.needs || []).indexOf(m) >= 0; })) return "";
+    return mods.concat([key]).join("+");
+  }
+  window.SynapseDraw = {draw: draw, keyName: keyName, tip: tip, menu: menu, morph: morph, render: RENDER, motionMs: motionMs,
                         warningOf: warningOf, pickerOf: pickerOf};
 })();
