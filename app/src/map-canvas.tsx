@@ -39,7 +39,7 @@ import { runOperation } from './map-operations'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { HISTORY_LIMIT, loadHistory, type HistoryEntry } from './store'
-import { isTransient, SHOWN } from './shown'
+import { isTransient, REMOVABLE, SHOWN } from './shown'
 import { known, word, type Fills } from './words'
 
 export const MAP_POSITION = 'placement.map_position'
@@ -1029,10 +1029,12 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       && (policy[SHOWN] ?? policy['group:placement'] ?? policy['*'] ?? 'on') === 'on'
   }
   // A capsule Hide refuses to hide because it is protected (src/shown.ts; the Map's own tabs are, so the Map can't be lost)
-  // or that hidden is gone for the person (transient) is never switched off here; one already off can still be switched on.
+  // or its lifecycle.removable resolves false, or that hidden is gone for the person (transient), is never switched off
+  // here; one already off can still be switched on.
   const keptOn = (id: string) => {
     const capsule = image.capsules[id]
-    return !!capsule && (resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true || isTransient(image, capsule))
+    return !!capsule && (resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true
+      || resolvedSetting(image, capsule, REMOVABLE)?.value === false || isTransient(image, capsule))
   }
   const isShown = (id: string) => shownEdits.get(id)?.value ?? (image.capsules[id] === undefined || setting(image.capsules[id], SHOWN) !== false)
   const toggleShown = async (box: CanvasBox) => {
