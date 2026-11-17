@@ -237,6 +237,11 @@ a.launcher-tile:hover { border-color: var(--theme-accent); }
 /* With those grips hidden, the room style.css keeps beside them for the grip goes too, so nothing narrows in edit mode. */
 :is([data-edge="left"], [data-edge="right"]) [data-capsule-id][data-renderer]:has(> [data-docked-grip]):not([data-form="icon"]) { padding-right: 0; }
 [data-edge="left"] [data-capsule-id][data-renderer]:has(> [data-docked-grip]) > .capsule-heading { padding-right: calc(var(--theme-title_size) * 0.67); }
+/* A plain capsule holding others on a page (a row of panels) has no frame and no outline, so its handle, in the room
+   style.css keeps for it, sat beside its last panel's corner as that panel's second handle. It keeps its handle out of
+   sight, and that room, as the edges do; it still moves from its menu (PR 673 review). */
+.host-main [data-capsule-id][data-form="plain"]:has([data-capsule-id]) > [data-docked-grip] { display: none; }
+.host-main [data-capsule-id][data-form="plain"]:has([data-capsule-id]):has(> [data-docked-grip]) { padding-right: 0; }
 [data-editing] [data-docked-grip] { border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-line_2)); color: var(--theme-accent); }
 
 /* A setting field drawn as a toolbar (the shell's "Editing the layout" capsule) is a bar at the foot of the screen while

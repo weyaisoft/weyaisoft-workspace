@@ -91,3 +91,21 @@ for (const width of [1440]) for (const pageId of ['cas.pages.home', 'cas.pages.s
     } finally { await page.close() }
   })
 }
+
+// PR 673 review: in edit mode on Wholesale, a row of panels (cas.pages.wholesale.top, a plain group) drew its handle in
+// the room beside its last panel, just outside Revenue by channel's corner, so that panel showed two handles. Each
+// handle a page shows now lies inside its own capsule's dashed outline: a handle with no outline round it is out of sight.
+test('at 1440 px on Wholesale in edit mode, every move handle on the page lies inside its own capsule\'s outline', async () => {
+  const { page, errors } = await open(1440, 'cas.pages.wholesale')
+  try {
+    const shown = await page.evaluate(() => [...document.querySelectorAll('[data-capsule-id="cas.pages.wholesale"] [data-docked-grip]')]
+      .filter(grip => getComputedStyle(grip).display !== 'none' && grip.getClientRects().length > 0).map(grip => {
+        const capsule = grip.parentElement, style = getComputedStyle(capsule)
+        return { id: capsule.dataset.capsuleId, outlined: style.outlineStyle === 'dashed' }
+      }))
+    expect(shown.map(one => one.id), 'the panels draw their handles').toEqual(expect.arrayContaining(['cas.pages.wholesale.channels',
+      'cas.pages.wholesale.summary']))
+    expect(shown.filter(one => !one.outlined).map(one => one.id), 'handles with no outline of their own').toEqual([])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})

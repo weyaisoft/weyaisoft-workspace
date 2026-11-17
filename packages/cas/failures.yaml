@@ -1097,3 +1097,11 @@ failures:
     status: closed
     fix: 'PR 673: an app a shell frames takes its lock from that shell alone, so Edit layout unlocks whatever the person stored on the app; an app no shell frames keeps its own lock'
     test: {file: app/src/layout-lock.test.tsx, name: 'issue #975: a lock left on cas.app by main''s Layout lock doesn''t hold the layout once Edit layout unlocks the shell'}
+  - id: FAIL-0138
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'In edit mode on Wholesale (PR 673 review), the Revenue by channel panel showed two move handles: its own at its corner and one just outside it. The second was the handle of the row holding it (cas.pages.wholesale.top, a plain group), drawn in the room style.css keeps beside a plain capsule''s handle; the Workbench look outlines every movable capsule in edit mode except plain ones (app/src/workbench.css), so that handle had no outline of its own and read as the panel''s.'
+    concerns: {code: app/src/workbench.css}
+    status: closed
+    fix: 'PR 673: in the Workbench look a plain capsule holding other capsules on a page keeps its handle, and the room for it, out of sight, as the side bar and the rail do; it still moves from its menu'
+    test: {file: app/grip-overlap-browser.test.mjs, name: 'at 1440 px on Wholesale in edit mode, every move handle on the page lies inside its own capsule''s outline'}
