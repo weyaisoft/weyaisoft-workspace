@@ -1,0 +1,55 @@
+2026-11-16 18:27:03 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 18:27:03 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+2026-11-16 18:27:03 hud.ask: window 0x3001a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:27:03 hud.tip: window 0x200ce blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 18:27:03 hud.menu: window 0x10298 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:27:03 hud.notifications: window 0x102a0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:27:03 hud.control: window 0x102a8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:27:03 hud.programs: window 0x102b0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:27:03 hud.test: window 0x102b8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:27:03 hud.test.ct: window 0x102c0 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 18:27:06 hud.programs: shown at [490, 638, 300, 66]; foreground 0x40074
+2026-11-16 18:27:06 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x40074
+2026-11-16 18:27:06 hud.test: shown at [90, 270, 447, 72]; foreground 0x40074
+2026-11-16 18:27:06 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x40074
+2026-11-16 18:27:06 hud.control: shown at [494, 18, 768, 66]; foreground 0x40074
+2026-11-16 18:27:06 raw mouse input on
+2026-11-16 18:29:24 full-screen video on [[0, 0, 1280, 800]]; bell back: False
+2026-11-16 18:30:06 full-screen video on []; bell back: False
+2026-11-16 18:30:06 hud.notifications: shown again at [260, 18, 222, 66]
+2026-11-16 18:30:06 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 18:30:06 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 18:30:06 hud.test: shown again at [90, 270, 447, 72]
+2026-11-16 18:30:06 hud.test.ct: shown again at [90, 570, 447, 87]
+2026-11-16 18:30:06 raw mouse input on
+2026-11-16 18:30:29 full-screen video on [[0, 0, 1280, 800]]; bell back: False
+2026-11-16 18:30:43 full-screen video on []; bell back: False
+2026-11-16 18:30:43 hud.notifications: shown again at [260, 18, 222, 66]
+2026-11-16 18:30:43 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 18:30:43 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 18:30:43 hud.test: shown again at [90, 270, 447, 72]
+2026-11-16 18:30:43 hud.test.ct: shown again at [90, 570, 447, 87]
+2026-11-16 18:30:43 raw mouse input on
+2026-11-16 18:31:08 full-screen video on [[0, 0, 1280, 800]]; bell back: False
+2026-11-16 18:31:14 full-screen video on [[0, 0, 1280, 800]]; bell back: True
+2026-11-16 18:31:14 hud.notifications: hud.notifications.bell kept at [423, 25]
+2026-11-16 18:31:14 hud.notifications: shown again at [416, 18, 66, 66]
+2026-11-16 18:31:15 raw mouse input on
+2026-11-16 18:31:30 hud.notifications: pressed hud.notifications.bell: done
+2026-11-16 18:31:30 hud.attention: window 0x70352 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 18:31:30 hud.attention: drawn 172 ms after the owner's press on hud.notifications
+2026-11-16 18:31:30 hud.attention: shown at [0, 96, 645, 213]; foreground 0x20344
+2026-11-16 18:31:47 hud.attention: drawn 109 ms after the owner's press on hud.attention
+2026-11-16 18:32:04 hud.attention: dismiss e2f40c390e221140: answered dismissed
+2026-11-16 18:32:04 hud.notifications: drawn 156 ms after the owner's press on hud.attention
+2026-11-16 18:32:04 hud.attention: drawn 156 ms after the owner's press on hud.attention
+2026-11-16 18:32:05 full-screen video on [[0, 0, 1280, 800]]; bell back: False
+2026-11-16 18:32:37 full-screen video on []; bell back: False
+2026-11-16 18:32:37 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 18:32:37 hud.notifications: shown again at [260, 18, 222, 66]
+2026-11-16 18:32:37 hud.notifications: shown again at [260, 18, 222, 66]
+2026-11-16 18:32:37 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 18:32:37 hud.test: shown again at [90, 270, 447, 72]
+2026-11-16 18:32:37 hud.test.ct: shown again at [90, 570, 447, 87]
+2026-11-16 18:32:37 raw mouse input on
+2026-11-16 18:32:37 hud.attention: shown again at [0, 96, 645, 146]
