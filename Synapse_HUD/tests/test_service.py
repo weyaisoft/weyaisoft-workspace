@@ -258,6 +258,21 @@ class ServiceTests(unittest.TestCase):
         status, asked = self.tool("move", {"node": "button.ping", "parent_id": "dock.control", "order": 3}, self.alpha)
         self.assertEqual((status, asked["answer"]), (202, "ask"))  # A move the store takes still asks.
 
+    def test_a_shipped_records_id_owner_removed_is_never_taken_by_a_create(self):
+        # PR 304 rounds 2-4: an agent's approved create took a removed shipped record's id (a template, a menu entry,
+        # the configured dock) and code that still named it then followed the agent's record.
+        shipped = self.store.get("hud.cameras.list.close")
+        self.store.delete(shipped["id"], shipped["revision"])
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+        record = {k: v for k, v in node("hud.cameras.list.close", "button", "dock.control",
+                                        {"label": "Mine", "does": "Mine."}).items() if k != "owner"}
+        status, reply = self.tool("create", {"record": record}, self.alpha)
+        self.assertEqual((status, reply["error"].split(":")[0]), (403, "refused"), reply)
+        self.assertIsNone(self.store.get("hud.cameras.list.close"))
+        self.assertEqual(self.perms.pending(), {})  # Nothing reached the owner's ask surface.
+        record["id"] = "button.fresh"  # Any other id is created as before.
+        self.assertEqual(self.tool("create", {"record": record}, self.alpha)[0], 200)
+
     def test_agent_cannot_point_a_service_at_a_secret_or_take_over_owner_service(self):
         self.store.create(node("service.hud", "service", "store.services",
                                {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",

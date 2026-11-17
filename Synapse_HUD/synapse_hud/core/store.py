@@ -332,6 +332,12 @@ class Store:
             row = self.db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
             return _row_record(row) if row else None
 
+    def shipped_removed(self, node_id):
+        """Whether node_id is a shipped record the owner removed (seed_removed): its id stays reserved, so no tool call
+        can take it and stand in where code or his records still name it."""
+        with self.lock:
+            return self.db.execute("SELECT 1 FROM seed_removed WHERE id = ?", (node_id,)).fetchone() is not None
+
     def children(self, parent_id):
         with self.lock:
             rows = self.db.execute('SELECT * FROM nodes WHERE parent_id IS ? ORDER BY "order", id', (parent_id,))

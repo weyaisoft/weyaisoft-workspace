@@ -892,6 +892,9 @@ class Tools:
         kind = self.store.kinds.by_name.get(record["kind"])
         if kind is None:
             raise Refused(400, "refused", "record.kind: there is no kind of that name")
+        if self.store.shipped_removed(record.get("id")):  # Code and the owner's records may still name it (PR 304).
+            raise Refused(403, "refused", f"{record['id']} is a shipped record the owner removed: its id is never taken "
+                                          "by another record")
         self.kind_allows(call, record)
         self.guard(call.caller, None, record)
         errors = self.store.kinds.errors(record, quote=False)
