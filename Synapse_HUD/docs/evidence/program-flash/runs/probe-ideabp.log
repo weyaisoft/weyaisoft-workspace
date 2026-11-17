@@ -1,0 +1,600 @@
+2026-11-16 18:48:16 PROBE 23.3 cause the owner's press on hud.control
+2026-11-16 18:48:16 PROBE 26.6 loop woke only=None
+2026-11-16 18:48:16 PROBE 30.1 sync began
+2026-11-16 18:48:16 PROBE 34.3 sync view built
+2026-11-16 18:48:16 PROBE 36.1 hud.notifications presented
+2026-11-16 18:48:16 PROBE 41.8 hud.control presented
+2026-11-16 18:48:16 PROBE 44.5 hud.control script start seq 4
+2026-11-16 18:48:16 PROBE 50.9 hud.notifications script start seq 5
+2026-11-16 18:48:16 PROBE 55.1 hud.control drawn seq 4 page 7 in 50.3 out 57.4
+2026-11-16 18:48:16 PROBE 56.7 hud.control fit: new frame, drawn again
+2026-11-16 18:48:16 PROBE 58.3 hud.programs presented
+2026-11-16 18:48:16 PROBE 58.7 hud.control script end seq 4
+2026-11-16 18:48:16 PROBE 59.4 hud.programs script start seq 3
+2026-11-16 18:48:16 PROBE 70.9 hud.test presented
+2026-11-16 18:48:16 PROBE 73.6 hud.test script start seq 4
+2026-11-16 18:48:16 PROBE 74.0 hud.notifications drawn seq 5 page 7 in 58.8 out 65.3
+2026-11-16 18:48:16 PROBE 89.5 hud.notifications fit: new frame, drawn again
+2026-11-16 18:48:16 PROBE 81.2 hud.test.ct presented
+2026-11-16 18:48:16 PROBE 79.8 hud.control script start seq 5
+2026-11-16 18:48:16 PROBE 80.0 hud.notifications script end seq 5
+2026-11-16 18:48:16 PROBE 100.5 hud.notifications script start seq 6
+2026-11-16 18:48:16 PROBE 81.2 hud.test.ct script start seq 3
+2026-11-16 18:48:16 PROBE 99.2 hud.programs drawn seq 3 page 12 in 78.9 out 90.4
+2026-11-16 18:48:16 PROBE 108.0 hud.programs fit: new frame, drawn again
+2026-11-16 18:48:16 PROBE 106.1 hud.test drawn seq 4 page 5 in 86.0 out 90.8
+2026-11-16 18:48:16 PROBE 117.8 hud.test fit: new frame, drawn again
+2026-11-16 18:48:16 PROBE 114.6 hud.programs script end seq 3
+2026-11-16 18:48:16 PROBE 123.2 hud.programs script start seq 4
+2026-11-16 18:48:16 PROBE 115.1 hud.control drawn seq 5 page 3 in 102.9 out 106.2
+2026-11-16 18:48:16 PROBE 130.6 hud.control placed
+2026-11-16 18:48:16 PROBE 122.0 hud.notifications drawn seq 6 page 3 in 110.1 out 112.7
+2026-11-16 18:48:16 PROBE 123.4 hud.notifications script end seq 6
+2026-11-16 18:48:16 PROBE 114.7 hud.test script end seq 4
+2026-11-16 18:48:16 PROBE 137.4 hud.test script start seq 5
+2026-11-16 18:48:16 PROBE 139.9 hud.programs script end seq 4
+2026-11-16 18:48:16 PROBE 131.1 hud.test.ct script end seq 3
+2026-11-16 18:48:16 PROBE 136.9 hud.notifications placed
+2026-11-16 18:48:16 PROBE 137.0 hud.programs drawn seq 4 page 4 in 131.4 out 134.9
+2026-11-16 18:48:16 PROBE 147.1 hud.programs placed
+2026-11-16 18:48:16 PROBE 120.2 hud.control script end seq 5
+2026-11-16 18:48:16 PROBE 127.7 hud.test.ct drawn seq 3 page 6 in 118.8 out 124.7
+2026-11-16 18:48:16 PROBE 151.2 hud.test script end seq 5
+2026-11-16 18:48:16 PROBE 150.8 hud.test drawn seq 5 page 3 in 142.7 out 145.5
+2026-11-16 18:48:16 PROBE 153.8 hud.test.ct fit: new frame, drawn again
+2026-11-16 18:48:16 PROBE 158.6 hud.test placed
+2026-11-16 18:48:16 PROBE 180.3 hud.test.ct script start seq 4
+2026-11-16 18:48:16 PROBE 186.1 hud.test.ct drawn seq 4 page 3 in 185.4 out 188.5
+2026-11-16 18:48:16 PROBE 186.3 hud.test.ct script end seq 4
+2026-11-16 18:48:16 PROBE 190.7 hud.test.ct placed
+2026-11-16 18:48:21 PROBE 82.1 cause the owner's press on hud.control
+2026-11-16 18:48:21 PROBE 91.2 loop woke only=None
+2026-11-16 18:48:21 PROBE 94.9 sync began
+2026-11-16 18:48:21 PROBE 98.7 sync view built
+2026-11-16 18:48:21 PROBE 100.4 hud.notifications presented
+2026-11-16 18:48:21 PROBE 102.6 hud.control presented
+2026-11-16 18:48:21 PROBE 104.1 hud.programs presented
+2026-11-16 18:48:21 PROBE 105.0 hud.test presented
+2026-11-16 18:48:21 PROBE 105.3 hud.notifications script start seq 7
+2026-11-16 18:48:21 PROBE 106.5 hud.test.ct presented
+2026-11-16 18:48:21 PROBE 116.0 hud.control script start seq 6
+2026-11-16 18:48:21 PROBE 118.1 hud.programs script start seq 5
+2026-11-16 18:48:21 PROBE 119.4 hud.test script start seq 6
+2026-11-16 18:48:21 PROBE 120.3 hud.test.ct script start seq 5
+2026-11-16 18:48:21 PROBE 121.8 hud.notifications drawn seq 7 page 2 in 108.3 out 110.3
+2026-11-16 18:48:21 PROBE 132.4 hud.notifications script end seq 7
+2026-11-16 18:48:21 PROBE 144.5 hud.notifications placed
+2026-11-16 18:48:21 PROBE 144.8 hud.control script end seq 6
+2026-11-16 18:48:21 PROBE 134.1 hud.control drawn seq 6 page 3 in 122.3 out 125.3
+2026-11-16 18:48:21 PROBE 146.9 hud.control placed
+2026-11-16 18:48:21 PROBE 147.2 hud.programs drawn seq 5 page 2 in 134.6 out 136.9
+2026-11-16 18:48:21 PROBE 148.5 hud.programs placed
+2026-11-16 18:48:21 PROBE 148.9 hud.test drawn seq 6 page 2 in 136.1 out 137.7
+2026-11-16 18:48:21 PROBE 151.6 hud.test placed
+2026-11-16 18:48:21 PROBE 152.9 hud.test script end seq 6
+2026-11-16 18:48:21 PROBE 153.0 hud.programs script end seq 5
+2026-11-16 18:48:21 PROBE 153.7 hud.test.ct drawn seq 5 page 2 in 140.6 out 142.2
+2026-11-16 18:48:21 PROBE 153.8 hud.test.ct script end seq 5
+2026-11-16 18:48:21 PROBE 166.9 hud.test.ct placed
+2026-11-16 18:48:24 PROBE 3.5 cause the owner's press on hud.control
+2026-11-16 18:48:24 PROBE 17.7 loop woke only=None
+2026-11-16 18:48:24 PROBE 26.6 sync began
+2026-11-16 18:48:24 PROBE 32.4 sync view built
+2026-11-16 18:48:24 PROBE 35.2 hud.notifications presented
+2026-11-16 18:48:24 PROBE 35.3 hud.notifications script start seq 8
+2026-11-16 18:48:24 PROBE 41.3 hud.control presented
+2026-11-16 18:48:24 PROBE 42.1 hud.control script start seq 7
+2026-11-16 18:48:24 PROBE 49.7 hud.programs presented
+2026-11-16 18:48:24 PROBE 55.0 hud.programs script start seq 6
+2026-11-16 18:48:24 PROBE 61.4 hud.test presented
+2026-11-16 18:48:24 PROBE 70.8 hud.test.ct presented
+2026-11-16 18:48:24 PROBE 73.6 hud.notifications script end seq 8
+2026-11-16 18:48:24 PROBE 61.4 hud.test script start seq 7
+2026-11-16 18:48:24 PROBE 79.3 hud.test.ct script start seq 6
+2026-11-16 18:48:24 PROBE 65.6 hud.notifications drawn seq 8 page 4 in 43.1 out 47.1
+2026-11-16 18:48:24 PROBE 93.2 hud.notifications placed
+2026-11-16 18:48:24 PROBE 93.4 hud.control drawn seq 7 page 10 in 66.7 out 76.6
+2026-11-16 18:48:24 PROBE 102.4 hud.control placed
+2026-11-16 18:48:24 PROBE 102.9 hud.programs drawn seq 6 page 6 in 74.7 out 81.1
+2026-11-16 18:48:24 PROBE 106.0 hud.control script end seq 7
+2026-11-16 18:48:24 PROBE 112.0 hud.programs script end seq 6
+2026-11-16 18:48:24 PROBE 126.3 hud.test script end seq 7
+2026-11-16 18:48:24 PROBE 114.3 hud.test drawn seq 7 page 4 in 96.7 out 100.2
+2026-11-16 18:48:24 PROBE 129.2 hud.programs placed
+2026-11-16 18:48:24 PROBE 130.2 hud.test.ct script end seq 6
+2026-11-16 18:48:24 PROBE 129.4 hud.test.ct drawn seq 6 page 4 in 109.3 out 113.3
+2026-11-16 18:48:24 PROBE 135.4 hud.test placed
+2026-11-16 18:48:24 PROBE 137.8 hud.test.ct placed
+2026-11-16 18:48:29 PROBE 85.3 cause the owner's press on hud.control
+2026-11-16 18:48:29 PROBE 97.8 loop woke only=None
+2026-11-16 18:48:29 PROBE 105.5 sync began
+2026-11-16 18:48:29 PROBE 110.7 sync view built
+2026-11-16 18:48:29 PROBE 112.8 hud.notifications presented
+2026-11-16 18:48:29 PROBE 112.8 hud.notifications script start seq 9
+2026-11-16 18:48:29 PROBE 116.3 hud.control presented
+2026-11-16 18:48:29 PROBE 121.6 hud.programs presented
+2026-11-16 18:48:29 PROBE 116.3 hud.control script start seq 8
+2026-11-16 18:48:29 PROBE 123.5 hud.test presented
+2026-11-16 18:48:29 PROBE 126.6 hud.programs script start seq 7
+2026-11-16 18:48:29 PROBE 123.5 hud.test script start seq 8
+2026-11-16 18:48:29 PROBE 128.8 hud.notifications drawn seq 9 page 3 in 119.5 out 122.5
+2026-11-16 18:48:29 PROBE 138.8 hud.test.ct presented
+2026-11-16 18:48:29 PROBE 141.4 hud.notifications placed
+2026-11-16 18:48:29 PROBE 138.9 hud.test.ct script start seq 7
+2026-11-16 18:48:29 PROBE 139.3 hud.notifications script end seq 9
+2026-11-16 18:48:29 PROBE 143.5 hud.control drawn seq 8 page 5 in 130.1 out 134.6
+2026-11-16 18:48:29 PROBE 155.8 hud.control placed
+2026-11-16 18:48:29 PROBE 156.2 hud.programs drawn seq 7 page 4 in 144.9 out 149.1
+2026-11-16 18:48:29 PROBE 156.8 hud.test drawn seq 8 page 3 in 148.5 out 151.2
+2026-11-16 18:48:29 PROBE 162.3 hud.test.ct script end seq 7
+2026-11-16 18:48:29 PROBE 161.8 hud.programs script end seq 7
+2026-11-16 18:48:29 PROBE 161.9 hud.test script end seq 8
+2026-11-16 18:48:29 PROBE 162.1 hud.test.ct drawn seq 7 page 3 in 158.0 out 160.9
+2026-11-16 18:48:29 PROBE 161.8 hud.control script end seq 8
+2026-11-16 18:48:29 PROBE 163.5 hud.programs placed
+2026-11-16 18:48:29 PROBE 165.1 hud.test placed
+2026-11-16 18:48:29 PROBE 171.4 hud.test.ct placed
+2026-11-16 18:48:31 PROBE 5.8 cause the owner's press on hud.control
+2026-11-16 18:48:31 PROBE 13.1 loop woke only=None
+2026-11-16 18:48:31 PROBE 21.1 sync began
+2026-11-16 18:48:31 PROBE 26.8 sync view built
+2026-11-16 18:48:31 PROBE 28.7 hud.notifications presented
+2026-11-16 18:48:31 PROBE 31.9 hud.control presented
+2026-11-16 18:48:31 PROBE 37.7 hud.programs presented
+2026-11-16 18:48:31 PROBE 37.7 hud.control script start seq 9
+2026-11-16 18:48:32 PROBE 37.8 hud.notifications script start seq 10
+2026-11-16 18:48:32 PROBE 37.8 hud.programs script start seq 8
+2026-11-16 18:48:32 PROBE 39.3 hud.test presented
+2026-11-16 18:48:32 PROBE 59.8 hud.test.ct presented
+2026-11-16 18:48:32 PROBE 39.5 hud.test script start seq 9
+2026-11-16 18:48:32 PROBE 83.9 hud.test.ct script start seq 8
+2026-11-16 18:48:32 PROBE 96.6 hud.control drawn seq 9 page 11 in 59.1 out 69.9
+2026-11-16 18:48:32 PROBE 102.4 hud.control placed
+2026-11-16 18:48:32 PROBE 103.4 hud.notifications drawn seq 10 page 5 in 70.3 out 75.6
+2026-11-16 18:48:32 PROBE 105.9 hud.control script end seq 9
+2026-11-16 18:48:32 PROBE 105.9 hud.notifications script end seq 10
+2026-11-16 18:48:32 PROBE 110.6 hud.notifications placed
+2026-11-16 18:48:32 PROBE 110.7 hud.test drawn seq 9 page 4 in 87.7 out 91.4
+2026-11-16 18:48:32 PROBE 111.4 hud.programs drawn seq 8 page 7 in 86.4 out 93.8
+2026-11-16 18:48:32 PROBE 113.7 hud.test script end seq 9
+2026-11-16 18:48:32 PROBE 119.0 hud.test.ct drawn seq 8 page 6 in 105.8 out 111.7
+2026-11-16 18:48:32 PROBE 118.6 hud.programs placed
+2026-11-16 18:48:32 PROBE 113.8 hud.programs script end seq 8
+2026-11-16 18:48:32 PROBE 115.0 hud.test placed
+2026-11-16 18:48:32 PROBE 121.9 hud.test.ct placed
+2026-11-16 18:48:32 PROBE 136.0 hud.test.ct script end seq 8
+2026-11-16 18:48:36 PROBE 93.1 cause the owner's press on hud.control
+2026-11-16 18:48:36 PROBE 102.7 loop woke only=None
+2026-11-16 18:48:36 PROBE 107.7 sync began
+2026-11-16 18:48:36 PROBE 111.2 sync view built
+2026-11-16 18:48:36 PROBE 112.6 hud.notifications presented
+2026-11-16 18:48:36 PROBE 114.9 hud.control presented
+2026-11-16 18:48:36 PROBE 116.4 hud.programs presented
+2026-11-16 18:48:36 PROBE 117.3 hud.test presented
+2026-11-16 18:48:36 PROBE 118.8 hud.test.ct presented
+2026-11-16 18:48:36 PROBE 121.7 hud.control script start seq 10
+2026-11-16 18:48:36 PROBE 134.8 hud.notifications script start seq 11
+2026-11-16 18:48:36 PROBE 136.5 hud.programs script start seq 9
+2026-11-16 18:48:36 PROBE 136.7 hud.test script start seq 10
+2026-11-16 18:48:36 PROBE 136.7 hud.test.ct script start seq 9
+2026-11-16 18:48:36 PROBE 142.0 hud.control drawn seq 10 page 3 in 124.3 out 127.3
+2026-11-16 18:48:36 PROBE 149.2 hud.control script end seq 10
+2026-11-16 18:48:36 PROBE 151.2 hud.control placed
+2026-11-16 18:48:36 PROBE 151.6 hud.notifications drawn seq 11 page 2 in 142.6 out 144.5
+2026-11-16 18:48:36 PROBE 160.0 hud.notifications script end seq 11
+2026-11-16 18:48:36 PROBE 163.6 hud.programs drawn seq 9 page 2 in 152.4 out 154.4
+2026-11-16 18:48:36 PROBE 167.5 hud.programs placed
+2026-11-16 18:48:36 PROBE 167.7 hud.test.ct drawn seq 9 page 2 in 154.9 out 156.4
+2026-11-16 18:48:37 PROBE 165.3 hud.test drawn seq 10 page 2 in 153.9 out 155.5
+2026-11-16 18:48:37 PROBE 180.5 hud.test placed
+2026-11-16 18:48:37 PROBE 168.7 hud.programs script end seq 9
+2026-11-16 18:48:37 PROBE 169.6 hud.test.ct script end seq 9
+2026-11-16 18:48:37 PROBE 169.7 hud.test script end seq 10
+2026-11-16 18:48:37 PROBE 172.0 hud.test.ct placed
+2026-11-16 18:48:37 PROBE 166.5 hud.notifications placed
+2026-11-16 18:48:39 PROBE 2.9 cause the owner's press on hud.control
+2026-11-16 18:48:39 PROBE 4.3 loop woke only=None
+2026-11-16 18:48:39 PROBE 13.1 sync began
+2026-11-16 18:48:39 PROBE 16.1 sync view built
+2026-11-16 18:48:39 PROBE 18.1 hud.notifications presented
+2026-11-16 18:48:39 PROBE 20.3 hud.control presented
+2026-11-16 18:48:39 PROBE 22.1 hud.programs presented
+2026-11-16 18:48:39 PROBE 23.2 hud.test presented
+2026-11-16 18:48:39 PROBE 24.8 hud.test.ct presented
+2026-11-16 18:48:39 PROBE 25.0 hud.notifications script start seq 12
+2026-11-16 18:48:39 PROBE 27.1 hud.control script start seq 11
+2026-11-16 18:48:39 PROBE 34.5 hud.programs script start seq 10
+2026-11-16 18:48:39 PROBE 34.6 hud.test script start seq 11
+2026-11-16 18:48:39 PROBE 34.6 hud.test.ct script start seq 10
+2026-11-16 18:48:39 PROBE 44.7 hud.notifications drawn seq 12 page 3 in 28.7 out 31.9
+2026-11-16 18:48:39 PROBE 58.6 hud.notifications script end seq 12
+2026-11-16 18:48:39 PROBE 60.2 hud.notifications placed
+2026-11-16 18:48:39 PROBE 60.6 hud.control drawn seq 11 page 3 in 46.3 out 49.5
+2026-11-16 18:48:39 PROBE 65.5 hud.control placed
+2026-11-16 18:48:39 PROBE 66.1 hud.programs drawn seq 10 page 2 in 47.7 out 49.7
+2026-11-16 18:48:39 PROBE 68.2 hud.programs placed
+2026-11-16 18:48:39 PROBE 66.7 hud.test drawn seq 11 page 2 in 48.5 out 50.8
+2026-11-16 18:48:39 PROBE 76.2 hud.control script end seq 11
+2026-11-16 18:48:39 PROBE 76.2 hud.programs script end seq 10
+2026-11-16 18:48:39 PROBE 76.2 hud.test script end seq 11
+2026-11-16 18:48:39 PROBE 77.1 hud.test.ct drawn seq 10 page 3 in 55.9 out 58.9
+2026-11-16 18:48:39 PROBE 80.8 hud.test placed
+2026-11-16 18:48:39 PROBE 81.7 hud.test.ct script end seq 10
+2026-11-16 18:48:39 PROBE 96.4 hud.test.ct placed
+2026-11-16 18:48:44 PROBE 84.4 cause the owner's press on hud.control
+2026-11-16 18:48:44 PROBE 91.6 loop woke only=None
+2026-11-16 18:48:44 PROBE 97.0 sync began
+2026-11-16 18:48:44 PROBE 101.6 sync view built
+2026-11-16 18:48:44 PROBE 103.0 hud.notifications presented
+2026-11-16 18:48:44 PROBE 103.0 hud.notifications script start seq 13
+2026-11-16 18:48:44 PROBE 105.3 hud.control presented
+2026-11-16 18:48:44 PROBE 109.7 hud.programs presented
+2026-11-16 18:48:44 PROBE 111.1 hud.test presented
+2026-11-16 18:48:44 PROBE 105.3 hud.control script start seq 12
+2026-11-16 18:48:44 PROBE 113.2 hud.programs script start seq 11
+2026-11-16 18:48:44 PROBE 114.8 hud.test script start seq 12
+2026-11-16 18:48:44 PROBE 114.8 hud.notifications drawn seq 13 page 2 in 107.1 out 108.9
+2026-11-16 18:48:44 PROBE 117.9 hud.test.ct presented
+2026-11-16 18:48:44 PROBE 121.5 hud.notifications script end seq 13
+2026-11-16 18:48:44 PROBE 121.8 hud.test.ct script start seq 11
+2026-11-16 18:48:44 PROBE 123.7 hud.notifications placed
+2026-11-16 18:48:44 PROBE 124.4 hud.control drawn seq 12 page 3 in 115.3 out 118.2
+2026-11-16 18:48:44 PROBE 137.1 hud.control placed
+2026-11-16 18:48:44 PROBE 138.3 hud.programs drawn seq 11 page 2 in 125.0 out 127.3
+2026-11-16 18:48:44 PROBE 138.8 hud.test drawn seq 12 page 2 in 126.0 out 128.1
+2026-11-16 18:48:44 PROBE 144.0 hud.programs placed
+2026-11-16 18:48:44 PROBE 144.1 hud.control script end seq 12
+2026-11-16 18:48:44 PROBE 144.1 hud.programs script end seq 11
+2026-11-16 18:48:44 PROBE 144.1 hud.test script end seq 12
+2026-11-16 18:48:44 PROBE 144.9 hud.test placed
+2026-11-16 18:48:44 PROBE 145.0 hud.test.ct drawn seq 11 page 2 in 139.2 out 140.8
+2026-11-16 18:48:44 PROBE 145.1 hud.test.ct script end seq 11
+2026-11-16 18:48:44 PROBE 159.7 hud.test.ct placed
+2026-11-16 18:48:47 PROBE 2.9 cause the owner's press on hud.control
+2026-11-16 18:48:47 PROBE 4.4 loop woke only=None
+2026-11-16 18:48:47 PROBE 7.6 sync began
+2026-11-16 18:48:47 PROBE 10.7 sync view built
+2026-11-16 18:48:47 PROBE 12.8 hud.notifications presented
+2026-11-16 18:48:47 PROBE 14.9 hud.control presented
+2026-11-16 18:48:47 PROBE 16.4 hud.programs presented
+2026-11-16 18:48:47 PROBE 17.8 hud.test presented
+2026-11-16 18:48:47 PROBE 18.1 hud.notifications script start seq 14
+2026-11-16 18:48:47 PROBE 19.1 hud.test.ct presented
+2026-11-16 18:48:47 PROBE 20.8 hud.test.ct script start seq 12
+2026-11-16 18:48:47 PROBE 19.1 hud.control script start seq 13
+2026-11-16 18:48:47 PROBE 19.2 hud.programs script start seq 12
+2026-11-16 18:48:47 PROBE 19.2 hud.test script start seq 13
+2026-11-16 18:48:47 PROBE 30.2 hud.notifications drawn seq 14 page 2 in 21.3 out 23.5
+2026-11-16 18:48:47 PROBE 43.5 hud.notifications placed
+2026-11-16 18:48:47 PROBE 44.1 hud.test.ct drawn seq 12 page 2 in 30.6 out 32.5
+2026-11-16 18:48:47 PROBE 54.0 hud.test.ct placed
+2026-11-16 18:48:47 PROBE 54.3 hud.notifications script end seq 14
+2026-11-16 18:48:47 PROBE 54.7 hud.control drawn seq 13 page 3 in 32.6 out 35.7
+2026-11-16 18:48:47 PROBE 59.4 hud.test.ct script end seq 12
+2026-11-16 18:48:47 PROBE 59.4 hud.control script end seq 13
+2026-11-16 18:48:47 PROBE 62.0 hud.control placed
+2026-11-16 18:48:47 PROBE 62.9 hud.test drawn seq 13 page 2 in 46.5 out 48.3
+2026-11-16 18:48:47 PROBE 64.2 hud.test placed
+2026-11-16 18:48:47 PROBE 64.6 hud.programs drawn seq 12 page 4 in 44.9 out 48.5
+2026-11-16 18:48:47 PROBE 85.5 hud.test script end seq 13
+2026-11-16 18:48:47 PROBE 85.5 hud.programs script end seq 12
+2026-11-16 18:48:47 PROBE 88.9 hud.programs placed
+2026-11-16 18:48:52 PROBE 99.1 cause the owner's press on hud.control
+2026-11-16 18:48:52 PROBE 111.7 loop woke only=None
+2026-11-16 18:48:52 PROBE 125.1 sync began
+2026-11-16 18:48:52 PROBE 131.0 sync view built
+2026-11-16 18:48:52 PROBE 133.0 hud.notifications presented
+2026-11-16 18:48:52 PROBE 136.5 hud.control presented
+2026-11-16 18:48:52 PROBE 138.9 hud.programs presented
+2026-11-16 18:48:52 PROBE 140.4 hud.test presented
+2026-11-16 18:48:52 PROBE 140.8 hud.programs script start seq 13
+2026-11-16 18:48:52 PROBE 142.7 hud.test.ct presented
+2026-11-16 18:48:52 PROBE 151.8 hud.notifications script start seq 15
+2026-11-16 18:48:52 PROBE 153.8 hud.control script start seq 14
+2026-11-16 18:48:52 PROBE 156.6 hud.test script start seq 14
+2026-11-16 18:48:52 PROBE 167.8 hud.test.ct script start seq 13
+2026-11-16 18:48:52 PROBE 174.3 hud.programs drawn seq 13 page 3 in 149.1 out 152.1
+2026-11-16 18:48:52 PROBE 183.8 hud.programs placed
+2026-11-16 18:48:52 PROBE 184.8 hud.notifications drawn seq 15 page 2 in 158.8 out 160.7
+2026-11-16 18:48:52 PROBE 186.2 hud.notifications placed
+2026-11-16 18:48:52 PROBE 186.5 hud.control drawn seq 14 page 3 in 159.9 out 163.1
+2026-11-16 18:48:52 PROBE 188.6 hud.control placed
+2026-11-16 18:48:52 PROBE 188.9 hud.test drawn seq 14 page 3 in 171.0 out 173.8
+2026-11-16 18:48:52 PROBE 192.9 hud.test placed
+2026-11-16 18:48:52 PROBE 198.2 hud.programs script end seq 13
+2026-11-16 18:48:52 PROBE 198.3 hud.notifications script end seq 15
+2026-11-16 18:48:52 PROBE 198.3 hud.control script end seq 14
+2026-11-16 18:48:52 PROBE 198.3 hud.test script end seq 14
+2026-11-16 18:48:52 PROBE 204.2 hud.test.ct drawn seq 13 page 2 in 174.7 out 177.0
+2026-11-16 18:48:52 PROBE 204.5 hud.test.ct script end seq 13
+2026-11-16 18:48:52 PROBE 206.1 hud.test.ct placed
+2026-11-16 18:48:55 PROBE 28.8 cause the owner's press on hud.control
+2026-11-16 18:48:55 PROBE 42.0 loop woke only=None
+2026-11-16 18:48:55 PROBE 46.1 sync began
+2026-11-16 18:48:55 PROBE 51.9 sync view built
+2026-11-16 18:48:55 PROBE 54.3 hud.notifications presented
+2026-11-16 18:48:55 PROBE 57.8 hud.control presented
+2026-11-16 18:48:55 PROBE 60.4 hud.programs presented
+2026-11-16 18:48:55 PROBE 61.8 hud.test presented
+2026-11-16 18:48:55 PROBE 62.3 hud.programs script start seq 14
+2026-11-16 18:48:55 PROBE 66.6 hud.test.ct presented
+2026-11-16 18:48:55 PROBE 69.6 hud.notifications script start seq 16
+2026-11-16 18:48:55 PROBE 70.9 hud.control script start seq 15
+2026-11-16 18:48:55 PROBE 72.7 hud.test script start seq 15
+2026-11-16 18:48:55 PROBE 73.6 hud.test.ct script start seq 14
+2026-11-16 18:48:55 PROBE 75.4 hud.programs drawn seq 14 page 3 in 65.9 out 69.0
+2026-11-16 18:48:55 PROBE 90.8 hud.programs script end seq 14
+2026-11-16 18:48:55 PROBE 93.4 hud.notifications script end seq 16
+2026-11-16 18:48:55 PROBE 93.0 hud.notifications drawn seq 16 page 2 in 77.4 out 79.4
+2026-11-16 18:48:55 PROBE 98.5 hud.notifications placed
+2026-11-16 18:48:55 PROBE 99.8 hud.programs placed
+2026-11-16 18:48:55 PROBE 103.3 hud.control drawn seq 15 page 3 in 83.6 out 86.6
+2026-11-16 18:48:55 PROBE 105.8 hud.control placed
+2026-11-16 18:48:55 PROBE 106.4 hud.test drawn seq 15 page 2 in 85.4 out 87.0
+2026-11-16 18:48:55 PROBE 107.0 hud.test.ct drawn seq 14 page 2 in 90.7 out 92.8
+2026-11-16 18:48:55 PROBE 107.7 hud.test placed
+2026-11-16 18:48:55 PROBE 109.1 hud.test.ct placed
+2026-11-16 18:48:55 PROBE 137.3 hud.test.ct script end seq 14
+2026-11-16 18:48:55 PROBE 138.1 hud.control script end seq 15
+2026-11-16 18:48:55 PROBE 138.1 hud.test script end seq 15
+2026-11-16 18:48:59 PROBE 93.1 cause the owner's press on hud.control
+2026-11-16 18:49:00 PROBE 110.7 loop woke only=None
+2026-11-16 18:49:00 PROBE 120.4 sync began
+2026-11-16 18:49:00 PROBE 133.3 sync view built
+2026-11-16 18:49:00 PROBE 134.8 hud.notifications presented
+2026-11-16 18:49:00 PROBE 137.7 hud.control presented
+2026-11-16 18:49:00 PROBE 139.4 hud.programs presented
+2026-11-16 18:49:00 PROBE 140.4 hud.test presented
+2026-11-16 18:49:00 PROBE 140.8 hud.notifications script start seq 17
+2026-11-16 18:49:00 PROBE 145.5 hud.test.ct presented
+2026-11-16 18:49:00 PROBE 154.6 hud.programs script start seq 15
+2026-11-16 18:49:00 PROBE 147.2 hud.control script start seq 16
+2026-11-16 18:49:00 PROBE 147.2 hud.test.ct script start seq 15
+2026-11-16 18:49:00 PROBE 154.8 hud.test script start seq 16
+2026-11-16 18:49:00 PROBE 159.8 hud.notifications drawn seq 17 page 2 in 148.5 out 150.3
+2026-11-16 18:49:00 PROBE 174.7 hud.notifications script end seq 17
+2026-11-16 18:49:00 PROBE 182.4 hud.notifications placed
+2026-11-16 18:49:00 PROBE 183.6 hud.programs drawn seq 15 page 3 in 161.2 out 163.7
+2026-11-16 18:49:00 PROBE 185.2 hud.programs placed
+2026-11-16 18:49:00 PROBE 186.3 hud.control drawn seq 16 page 3 in 163.0 out 165.6
+2026-11-16 18:49:00 PROBE 188.0 hud.control placed
+2026-11-16 18:49:00 PROBE 188.2 hud.test.ct drawn seq 15 page 2 in 167.0 out 168.6
+2026-11-16 18:49:00 PROBE 189.3 hud.test.ct placed
+2026-11-16 18:49:00 PROBE 189.3 hud.test drawn seq 16 page 2 in 169.2 out 171.5
+2026-11-16 18:49:00 PROBE 192.6 hud.test placed
+2026-11-16 18:49:00 PROBE 194.2 hud.test script end seq 16
+2026-11-16 18:49:00 PROBE 194.2 hud.control script end seq 16
+2026-11-16 18:49:00 PROBE 194.3 hud.test.ct script end seq 15
+2026-11-16 18:49:00 PROBE 194.3 hud.programs script end seq 15
+2026-11-16 18:49:02 PROBE 4.9 cause the owner's press on hud.control
+2026-11-16 18:49:02 PROBE 12.2 loop woke only=None
+2026-11-16 18:49:02 PROBE 15.6 sync began
+2026-11-16 18:49:02 PROBE 19.2 sync view built
+2026-11-16 18:49:02 PROBE 20.9 hud.notifications presented
+2026-11-16 18:49:02 PROBE 23.0 hud.control presented
+2026-11-16 18:49:02 PROBE 24.8 hud.programs presented
+2026-11-16 18:49:02 PROBE 25.8 hud.test presented
+2026-11-16 18:49:02 PROBE 26.3 hud.programs script start seq 16
+2026-11-16 18:49:02 PROBE 27.1 hud.test.ct presented
+2026-11-16 18:49:02 PROBE 28.8 hud.test.ct script start seq 16
+2026-11-16 18:49:02 PROBE 27.1 hud.control script start seq 17
+2026-11-16 18:49:02 PROBE 27.1 hud.test script start seq 17
+2026-11-16 18:49:02 PROBE 27.1 hud.notifications script start seq 18
+2026-11-16 18:49:02 PROBE 43.2 hud.programs drawn seq 16 page 2 in 30.7 out 32.9
+2026-11-16 18:49:02 PROBE 46.0 hud.programs placed
+2026-11-16 18:49:02 PROBE 46.8 hud.test.ct drawn seq 16 page 2 in 33.0 out 35.1
+2026-11-16 18:49:02 PROBE 47.1 hud.test.ct script end seq 16
+2026-11-16 18:49:02 PROBE 59.4 hud.programs script end seq 16
+2026-11-16 18:49:02 PROBE 60.6 hud.test.ct placed
+2026-11-16 18:49:02 PROBE 61.3 hud.control drawn seq 17 page 3 in 44.8 out 48.0
+2026-11-16 18:49:02 PROBE 61.5 hud.control script end seq 17
+2026-11-16 18:49:02 PROBE 63.5 hud.control placed
+2026-11-16 18:49:02 PROBE 63.8 hud.test drawn seq 17 page 3 in 49.0 out 51.5
+2026-11-16 18:49:02 PROBE 65.4 hud.test placed
+2026-11-16 18:49:02 PROBE 67.6 hud.notifications drawn seq 18 page 2 in 49.6 out 51.9
+2026-11-16 18:49:02 PROBE 73.4 hud.notifications script end seq 18
+2026-11-16 18:49:02 PROBE 73.9 hud.test script end seq 17
+2026-11-16 18:49:02 PROBE 77.7 hud.notifications placed
+2026-11-16 18:49:07 PROBE 92.5 cause the owner's press on hud.control
+2026-11-16 18:49:07 PROBE 100.9 loop woke only=None
+2026-11-16 18:49:07 PROBE 109.9 sync began
+2026-11-16 18:49:07 PROBE 118.8 sync view built
+2026-11-16 18:49:07 PROBE 120.0 hud.notifications presented
+2026-11-16 18:49:07 PROBE 122.0 hud.control presented
+2026-11-16 18:49:07 PROBE 123.4 hud.programs presented
+2026-11-16 18:49:07 PROBE 124.2 hud.test presented
+2026-11-16 18:49:07 PROBE 124.6 hud.programs script start seq 17
+2026-11-16 18:49:07 PROBE 125.8 hud.test.ct presented
+2026-11-16 18:49:07 PROBE 130.7 hud.test script start seq 18
+2026-11-16 18:49:07 PROBE 130.7 hud.notifications script start seq 19
+2026-11-16 18:49:07 PROBE 130.7 hud.control script start seq 18
+2026-11-16 18:49:07 PROBE 130.8 hud.test.ct script start seq 17
+2026-11-16 18:49:07 PROBE 148.7 hud.programs drawn seq 17 page 2 in 141.1 out 143.0
+2026-11-16 18:49:07 PROBE 162.1 hud.programs placed
+2026-11-16 18:49:07 PROBE 162.6 hud.test drawn seq 18 page 2 in 149.3 out 151.0
+2026-11-16 18:49:07 PROBE 165.2 hud.test placed
+2026-11-16 18:49:07 PROBE 165.5 hud.notifications drawn seq 19 page 2 in 150.3 out 152.0
+2026-11-16 18:49:07 PROBE 173.1 hud.programs script end seq 17
+2026-11-16 18:49:07 PROBE 173.8 hud.test script end seq 18
+2026-11-16 18:49:07 PROBE 174.1 hud.notifications script end seq 19
+2026-11-16 18:49:07 PROBE 175.5 hud.notifications placed
+2026-11-16 18:49:07 PROBE 175.9 hud.control drawn seq 18 page 3 in 170.0 out 172.8
+2026-11-16 18:49:07 PROBE 176.2 hud.control script end seq 18
+2026-11-16 18:49:07 PROBE 178.4 hud.control placed
+2026-11-16 18:49:07 PROBE 178.7 hud.test.ct drawn seq 17 page 1 in 172.3 out 173.6
+2026-11-16 18:49:07 PROBE 185.3 hud.test.ct script end seq 17
+2026-11-16 18:49:07 PROBE 188.6 hud.test.ct placed
+2026-11-16 18:49:10 PROBE 3.0 cause the owner's press on hud.control
+2026-11-16 18:49:10 PROBE 7.1 loop woke only=None
+2026-11-16 18:49:10 PROBE 10.4 sync began
+2026-11-16 18:49:10 PROBE 14.3 sync view built
+2026-11-16 18:49:10 PROBE 15.6 hud.notifications presented
+2026-11-16 18:49:10 PROBE 18.1 hud.control presented
+2026-11-16 18:49:10 PROBE 19.6 hud.programs presented
+2026-11-16 18:49:10 PROBE 20.5 hud.test presented
+2026-11-16 18:49:10 PROBE 20.8 hud.notifications script start seq 20
+2026-11-16 18:49:10 PROBE 21.8 hud.test.ct presented
+2026-11-16 18:49:10 PROBE 21.8 hud.test.ct script start seq 18
+2026-11-16 18:49:10 PROBE 21.8 hud.control script start seq 19
+2026-11-16 18:49:10 PROBE 21.8 hud.programs script start seq 18
+2026-11-16 18:49:10 PROBE 21.8 hud.test script start seq 19
+2026-11-16 18:49:10 PROBE 38.6 hud.notifications drawn seq 20 page 2 in 23.8 out 26.1
+2026-11-16 18:49:10 PROBE 51.6 hud.notifications placed
+2026-11-16 18:49:10 PROBE 52.1 hud.test.ct drawn seq 18 page 2 in 39.2 out 41.2
+2026-11-16 18:49:10 PROBE 53.2 hud.test.ct placed
+2026-11-16 18:49:10 PROBE 53.5 hud.control drawn seq 19 page 3 in 40.4 out 43.1
+2026-11-16 18:49:10 PROBE 57.3 hud.control placed
+2026-11-16 18:49:10 PROBE 72.5 hud.notifications script end seq 20
+2026-11-16 18:49:10 PROBE 72.6 hud.test.ct script end seq 18
+2026-11-16 18:49:10 PROBE 72.6 hud.control script end seq 19
+2026-11-16 18:49:10 PROBE 73.0 hud.programs drawn seq 18 page 2 in 61.9 out 64.2
+2026-11-16 18:49:10 PROBE 73.7 hud.programs script end seq 18
+2026-11-16 18:49:10 PROBE 73.7 hud.test script end seq 19
+2026-11-16 18:49:10 PROBE 73.5 hud.test drawn seq 19 page 2 in 63.2 out 65.0
+2026-11-16 18:49:10 PROBE 74.9 hud.programs placed
+2026-11-16 18:49:10 PROBE 76.5 hud.test placed
+2026-11-16 18:49:15 PROBE 85.3 cause the owner's press on hud.control
+2026-11-16 18:49:15 PROBE 90.8 loop woke only=None
+2026-11-16 18:49:15 PROBE 110.1 sync began
+2026-11-16 18:49:15 PROBE 125.4 sync view built
+2026-11-16 18:49:15 PROBE 128.4 hud.notifications presented
+2026-11-16 18:49:15 PROBE 128.5 hud.notifications script start seq 21
+2026-11-16 18:49:15 PROBE 140.5 hud.control script start seq 20
+2026-11-16 18:49:15 PROBE 134.7 hud.control presented
+2026-11-16 18:49:15 PROBE 164.3 hud.programs presented
+2026-11-16 18:49:15 PROBE 170.9 hud.programs script start seq 19
+2026-11-16 18:49:15 PROBE 178.6 hud.test presented
+2026-11-16 18:49:15 PROBE 180.2 hud.test script start seq 20
+2026-11-16 18:49:15 PROBE 180.4 hud.notifications drawn seq 21 page 4 in 145.9 out 149.4
+2026-11-16 18:49:15 PROBE 188.7 hud.test.ct presented
+2026-11-16 18:49:15 PROBE 217.4 hud.test drawn seq 20 page 3 in 195.3 out 197.8
+2026-11-16 18:49:15 PROBE 189.0 hud.notifications script end seq 21
+2026-11-16 18:49:15 PROBE 216.7 hud.notifications placed
+2026-11-16 18:49:15 PROBE 214.5 hud.test.ct script start seq 19
+2026-11-16 18:49:15 PROBE 226.1 hud.programs drawn seq 19 page 7 in 194.7 out 201.3
+2026-11-16 18:49:15 PROBE 247.1 hud.test placed
+2026-11-16 18:49:15 PROBE 247.4 hud.programs script end seq 19
+2026-11-16 18:49:15 PROBE 245.7 hud.test script end seq 20
+2026-11-16 18:49:15 PROBE 245.8 hud.control drawn seq 20 page 12 in 191.7 out 203.3
+2026-11-16 18:49:15 PROBE 245.1 hud.programs placed
+2026-11-16 18:49:15 PROBE 259.2 hud.control placed
+2026-11-16 18:49:15 PROBE 280.4 hud.control script end seq 20
+2026-11-16 18:49:15 PROBE 292.8 hud.test.ct drawn seq 19 page 3 in 262.7 out 265.4
+2026-11-16 18:49:15 PROBE 300.3 hud.test.ct script end seq 19
+2026-11-16 18:49:15 PROBE 306.0 hud.test.ct placed
+2026-11-16 18:49:18 PROBE 6.1 cause the owner's press on hud.control
+2026-11-16 18:49:18 PROBE 9.4 loop woke only=None
+2026-11-16 18:49:18 PROBE 13.2 sync began
+2026-11-16 18:49:18 PROBE 16.3 sync view built
+2026-11-16 18:49:18 PROBE 17.9 hud.notifications presented
+2026-11-16 18:49:18 PROBE 21.7 hud.control presented
+2026-11-16 18:49:18 PROBE 23.5 hud.programs presented
+2026-11-16 18:49:18 PROBE 24.5 hud.test presented
+2026-11-16 18:49:18 PROBE 26.4 hud.test.ct presented
+2026-11-16 18:49:18 PROBE 26.7 hud.test.ct script start seq 20
+2026-11-16 18:49:18 PROBE 26.7 hud.notifications script start seq 22
+2026-11-16 18:49:18 PROBE 26.7 hud.control script start seq 21
+2026-11-16 18:49:18 PROBE 26.7 hud.programs script start seq 20
+2026-11-16 18:49:18 PROBE 26.8 hud.test script start seq 21
+2026-11-16 18:49:18 PROBE 43.5 hud.test.ct drawn seq 20 page 3 in 30.7 out 34.1
+2026-11-16 18:49:18 PROBE 44.0 hud.notifications drawn seq 22 page 3 in 33.2 out 35.9
+2026-11-16 18:49:18 PROBE 45.6 hud.notifications placed
+2026-11-16 18:49:18 PROBE 47.0 hud.test.ct placed
+2026-11-16 18:49:18 PROBE 57.8 hud.test.ct script end seq 20
+2026-11-16 18:49:18 PROBE 58.7 hud.control drawn seq 21 page 3 in 46.7 out 49.5
+2026-11-16 18:49:18 PROBE 62.5 hud.notifications script end seq 22
+2026-11-16 18:49:18 PROBE 69.0 hud.control placed
+2026-11-16 18:49:18 PROBE 69.5 hud.test drawn seq 21 page 2 in 62.0 out 63.9
+2026-11-16 18:49:18 PROBE 70.9 hud.test placed
+2026-11-16 18:49:18 PROBE 71.4 hud.programs drawn seq 20 page 2 in 61.7 out 63.8
+2026-11-16 18:49:18 PROBE 74.0 hud.programs placed
+2026-11-16 18:49:18 PROBE 77.0 hud.control script end seq 21
+2026-11-16 18:49:18 PROBE 77.1 hud.programs script end seq 20
+2026-11-16 18:49:18 PROBE 77.1 hud.test script end seq 21
+2026-11-16 18:49:23 PROBE 92.6 cause the owner's press on hud.control
+2026-11-16 18:49:23 PROBE 100.1 loop woke only=None
+2026-11-16 18:49:23 PROBE 109.3 sync began
+2026-11-16 18:49:23 PROBE 117.9 sync view built
+2026-11-16 18:49:23 PROBE 119.2 hud.notifications presented
+2026-11-16 18:49:23 PROBE 121.2 hud.control presented
+2026-11-16 18:49:23 PROBE 122.6 hud.programs presented
+2026-11-16 18:49:23 PROBE 123.4 hud.test presented
+2026-11-16 18:49:23 PROBE 123.7 hud.control script start seq 22
+2026-11-16 18:49:23 PROBE 125.4 hud.test.ct presented
+2026-11-16 18:49:23 PROBE 137.2 hud.programs script start seq 21
+2026-11-16 18:49:23 PROBE 138.9 hud.test script start seq 22
+2026-11-16 18:49:23 PROBE 140.0 hud.notifications script start seq 23
+2026-11-16 18:49:23 PROBE 141.1 hud.test.ct script start seq 21
+2026-11-16 18:49:23 PROBE 142.2 hud.control drawn seq 22 page 4 in 127.9 out 131.8
+2026-11-16 18:49:23 PROBE 147.9 hud.control script end seq 22
+2026-11-16 18:49:23 PROBE 151.9 hud.control placed
+2026-11-16 18:49:23 PROBE 153.0 hud.programs drawn seq 21 page 2 in 142.9 out 144.9
+2026-11-16 18:49:23 PROBE 172.9 hud.programs placed
+2026-11-16 18:49:23 PROBE 173.3 hud.programs script end seq 21
+2026-11-16 18:49:23 PROBE 173.7 hud.test drawn seq 22 page 2 in 153.6 out 155.3
+2026-11-16 18:49:23 PROBE 175.4 hud.test placed
+2026-11-16 18:49:23 PROBE 175.7 hud.notifications drawn seq 23 page 2 in 154.9 out 156.5
+2026-11-16 18:49:23 PROBE 178.1 hud.notifications placed
+2026-11-16 18:49:23 PROBE 180.5 hud.test.ct drawn seq 21 page 2 in 158.9 out 160.4
+2026-11-16 18:49:23 PROBE 187.7 hud.test.ct script end seq 21
+2026-11-16 18:49:23 PROBE 199.1 hud.test.ct placed
+2026-11-16 18:49:23 PROBE 187.8 hud.notifications script end seq 23
+2026-11-16 18:49:23 PROBE 187.8 hud.test script end seq 22
+2026-11-16 18:49:25 PROBE 3.0 cause the owner's press on hud.control
+2026-11-16 18:49:25 PROBE 4.3 loop woke only=None
+2026-11-16 18:49:25 PROBE 7.6 sync began
+2026-11-16 18:49:25 PROBE 10.7 sync view built
+2026-11-16 18:49:25 PROBE 12.0 hud.notifications presented
+2026-11-16 18:49:25 PROBE 14.0 hud.control presented
+2026-11-16 18:49:25 PROBE 16.1 hud.programs presented
+2026-11-16 18:49:25 PROBE 17.6 hud.test presented
+2026-11-16 18:49:25 PROBE 16.3 hud.notifications script start seq 24
+2026-11-16 18:49:25 PROBE 22.5 hud.test script start seq 23
+2026-11-16 18:49:25 PROBE 19.3 hud.test.ct presented
+2026-11-16 18:49:25 PROBE 24.0 hud.test.ct script start seq 22
+2026-11-16 18:49:25 PROBE 16.3 hud.control script start seq 23
+2026-11-16 18:49:25 PROBE 16.3 hud.programs script start seq 22
+2026-11-16 18:49:25 PROBE 29.5 hud.notifications drawn seq 24 page 2 in 21.7 out 24.1
+2026-11-16 18:49:25 PROBE 32.0 hud.notifications placed
+2026-11-16 18:49:25 PROBE 46.1 hud.test drawn seq 23 page 2 in 30.2 out 32.4
+2026-11-16 18:49:25 PROBE 48.1 hud.test placed
+2026-11-16 18:49:25 PROBE 48.5 hud.test.ct drawn seq 22 page 2 in 30.5 out 32.4
+2026-11-16 18:49:25 PROBE 62.6 hud.test.ct placed
+2026-11-16 18:49:25 PROBE 62.8 hud.notifications script end seq 24
+2026-11-16 18:49:25 PROBE 62.9 hud.test script end seq 23
+2026-11-16 18:49:25 PROBE 63.1 hud.test.ct script end seq 22
+2026-11-16 18:49:25 PROBE 63.5 hud.control drawn seq 23 page 4 in 49.1 out 52.6
+2026-11-16 18:49:25 PROBE 67.4 hud.control placed
+2026-11-16 18:49:25 PROBE 67.6 hud.programs drawn seq 22 page 3 in 51.0 out 54.0
+2026-11-16 18:49:25 PROBE 68.4 hud.programs script end seq 22
+2026-11-16 18:49:25 PROBE 68.0 hud.control script end seq 23
+2026-11-16 18:49:25 PROBE 71.8 hud.programs placed
+2026-11-16 18:49:30 PROBE 92.2 cause the owner's press on hud.control
+2026-11-16 18:49:30 PROBE 100.8 loop woke only=None
+2026-11-16 18:49:30 PROBE 110.4 sync began
+2026-11-16 18:49:30 PROBE 114.3 sync view built
+2026-11-16 18:49:30 PROBE 115.7 hud.notifications presented
+2026-11-16 18:49:30 PROBE 117.7 hud.control presented
+2026-11-16 18:49:30 PROBE 119.1 hud.programs presented
+2026-11-16 18:49:30 PROBE 120.1 hud.test presented
+2026-11-16 18:49:30 PROBE 120.5 hud.test script start seq 24
+2026-11-16 18:49:30 PROBE 121.6 hud.test.ct presented
+2026-11-16 18:49:30 PROBE 137.9 hud.notifications script start seq 25
+2026-11-16 18:49:30 PROBE 140.0 hud.control script start seq 24
+2026-11-16 18:49:30 PROBE 141.7 hud.programs script start seq 23
+2026-11-16 18:49:30 PROBE 143.0 hud.test.ct script start seq 23
+2026-11-16 18:49:30 PROBE 144.1 hud.test drawn seq 24 page 2 in 123.6 out 125.3
+2026-11-16 18:49:30 PROBE 158.8 hud.test script end seq 24
+2026-11-16 18:49:30 PROBE 163.5 hud.test placed
+2026-11-16 18:49:30 PROBE 164.2 hud.notifications drawn seq 25 page 2 in 144.8 out 147.2
+2026-11-16 18:49:30 PROBE 165.6 hud.notifications placed
+2026-11-16 18:49:30 PROBE 166.2 hud.control drawn seq 24 page 3 in 147.6 out 150.1
+2026-11-16 18:49:30 PROBE 168.0 hud.control placed
+2026-11-16 18:49:30 PROBE 168.0 hud.programs drawn seq 23 page 2 in 154.5 out 156.5
+2026-11-16 18:49:30 PROBE 168.3 hud.test.ct drawn seq 23 page 1 in 157.0 out 158.4
+2026-11-16 18:49:30 PROBE 170.3 hud.test.ct placed
+2026-11-16 18:49:30 PROBE 171.5 hud.programs placed
+2026-11-16 18:49:30 PROBE 173.1 hud.notifications script end seq 25
+2026-11-16 18:49:30 PROBE 173.1 hud.test.ct script end seq 23
+2026-11-16 18:49:30 PROBE 173.1 hud.control script end seq 24
+2026-11-16 18:49:30 PROBE 173.2 hud.programs script end seq 23
