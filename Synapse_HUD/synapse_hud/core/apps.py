@@ -32,7 +32,7 @@ from contextlib import contextmanager
 from ctypes import HRESULT, POINTER, WINFUNCTYPE, byref, c_void_p, c_wchar_p, wintypes
 from pathlib import Path
 
-from .capabilities import NODE_ID, Capability, _unlocked
+from .capabilities import NODE_ID, Capability, CapabilityError, _unlocked
 from .programs import APP_ID
 
 USERASSIST = r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist"
@@ -260,6 +260,30 @@ def resolve_link(path):
             _release(item2)
 
 
+def app_from_file(path, split=split_args, link=resolve_link, gui=subsystem):
+    """Browse's pick (Synapse_Overlay apps.app_from_file): an existing .exe, or a shortcut to one, as an app;
+    AppsError says why another file cannot be one."""
+    p = Path(str(path))
+    if not p.is_absolute() or not p.is_file():
+        raise AppsError(f"{str(path)[:200]} is not there")
+    kind, target = p.suffix.lower(), None
+    if kind == ".exe":
+        app = app_record(str(p), p.stem, str(p), "", None, split, gui)
+    elif kind == ".lnk":
+        target, args, aumid = link(str(p))
+        packaged = bool(aumid and "!" in aumid and not target)
+        app = app_record(str(p), p.stem, None if packaged else target, args, aumid if packaged else None, split, gui)
+    else:
+        raise AppsError("pick a program (.exe) or a shortcut to one (.lnk)")
+    if app is None:
+        exe = str(p) if kind == ".exe" else target
+        if exe and str(exe).lower().endswith(".exe") and Path(exe).is_file() and gui(exe) != WINDOWS_GUI:
+            raise AppsError(f"{p.name[:120]} is a console program: a dock starts programs hidden, so it would show "
+                            "nothing")
+        raise AppsError(f"{p.name[:120]} does not start a program the dock can start without the shell")
+    return app
+
+
 def _png(width, height, rgba):
     """RGBA bytes (rows top first) as a PNG file."""
     def chunk(tag, data):
@@ -446,10 +470,25 @@ class Windows:
     def icon(self, app):
         return icon_png(app)
 
+    def start_apps(self):
+        return start_apps()
 
-# The capability -------------------------------------------------------------------------------------------------
+    def app_from_file(self, path):
+        return app_from_file(path)
+
+
+# The capabilities -----------------------------------------------------------------------------------------------
 FILL_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["template", "count"],
-               "properties": {"template": NODE_ID, "count": {"type": "integer", "minimum": 1, "maximum": 50}}}
+               "properties": {"target": NODE_ID, "template": NODE_ID,
+                              "count": {"type": "integer", "minimum": 1, "maximum": 50}}}
+ADD_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["target", "template"],
+              "properties": {"target": NODE_ID, "template": NODE_ID,
+                             "app": {"type": "string", "minLength": 1, "maxLength": PATH_MAX * 2},
+                             "program": {"type": "string", "minLength": 1, "maxLength": PATH_MAX}}}
+ALL_HELD = "Your most used apps are all on this dock already"
+CANNOT_ADD = "That app cannot be added to a dock"
+GONE = "That app is no longer in the Start menu"
+LOCKED_MEANWHILE = "The dock was locked before the apps could be added"
 _SLUG = re.compile(r"[^a-z0-9]+")
 
 
@@ -505,26 +544,80 @@ class Fill:
             return [f"inputs.template: {ctx.inputs['template']} is not a button template"]
         return []
 
+    @staticmethod
+    def dock(ctx):
+        """The dock filled or added to: inputs.target (a dock menu's entry names the dock it was opened for), else the
+        element running it (the Programs dock's own fill at the first start)."""
+        target = ctx.inputs.get("target")
+        dock = ctx.store.get(target) if target else ctx.element
+        if dock is None or dock["kind"] != "dock":
+            raise CapabilityError(f"{target} is not a dock")
+        return dock
+
     def run(self, ctx):
-        _unlocked(ctx.store, ctx.element["id"], "fill it")  # A locked dock is not added to; the fill waits for unlock.
+        dock = self.dock(ctx)
+        _unlocked(ctx.store, dock["id"], "fill it")  # A locked dock is not added to; the fill waits for unlock.
 
         def work():
-            self._own_icons(ctx, ctx.element)
-            chosen = self.windows.most_used(ctx.inputs["count"])
+            self._own_icons(ctx, dock)
+            try:
+                chosen = self.windows.most_used(ctx.inputs["count"])
+            except (AppsError, OSError) as e:
+                ctx.report("failed", error=f"Your most used apps could not be read ({e})")
+                return
             if not chosen:  # UserAssist is empty or holds no app Windows can start.
                 ctx.report("failed", error=NO_RECORD)
                 return
-            dock = ctx.element
             held = _held(ctx.store, dock["id"])
             chosen = [a for a in chosen if _key(a) not in held
                       and (not a.get("app_id") or re.match(APP_ID, a["app_id"]))]  # program.start's own rule
+            if not chosen:  # Done, with nothing to add: said on a dock menu's note line (Synapse_Overlay docks._fill).
+                ctx.report("done", result={"added": [], "said": ALL_HELD})
+                return
             icons = {}
             for app in chosen:
                 png = self._png(app)
                 if png:
                     icons[app["id"]] = ctx.store.add_file(png)
-            added = self._add(ctx, dock, chosen, icons)
+            self._report(ctx, self._add(ctx, dock, chosen, icons))
+        ctx.spawn(work)
+
+    @staticmethod
+    def _report(ctx, added):
+        """Done with the apps added, or failed when the dock was locked before they could be (_add gives None)."""
+        if added is None:
+            ctx.report("failed", error=LOCKED_MEANWHILE)
+        else:
             ctx.report("done", result={"added": added})
+
+    def add(self, ctx):
+        """dock.add_app (Synapse_Overlay docks.py op pick and browse, _add): the app picked from the Start menu's list
+        (app: its id, read again from the Start menu now) or the file the owner browsed to (program: an .exe or a shortcut
+        to one), made a button from the template with its own icon at the dock's end. Adding never starts it."""
+        dock = self.dock(ctx)
+        app_id, program = ctx.inputs.get("app"), ctx.inputs.get("program")
+        if (app_id is None) == (program is None):
+            raise CapabilityError("give the app picked (app) or the file browsed to (program), one of them")
+        _unlocked(ctx.store, dock["id"], "add to it")
+
+        def work():
+            try:
+                if app_id is not None:
+                    app = next((a for a in self.windows.start_apps() if a["id"] == app_id), None)
+                    if app is None:
+                        ctx.report("failed", error=GONE)
+                        return
+                else:
+                    app = self.windows.app_from_file(program)
+            except (AppsError, OSError) as e:
+                ctx.report("failed", error=f"Browse: {e}" if program is not None else str(e))
+                return
+            if app.get("app_id") and not re.match(APP_ID, app["app_id"]):  # program.start's own rule
+                ctx.report("failed", error=CANNOT_ADD)
+                return
+            png = self._png(app)
+            icons = {app["id"]: ctx.store.add_file(png)} if png else {}
+            self._report(ctx, self._add(ctx, dock, [app], icons))
         ctx.spawn(work)
 
     def _png(self, app):
@@ -591,9 +684,18 @@ class Fill:
         ctx.spawn(work)
 
     def _add(self, ctx, dock, chosen, icons):
+        """The chosen apps made buttons at the dock's end, once Windows has answered (icons read): the dock is looked
+        at again in the same transaction as the write, which the lock toggle's write waits on (Synapse_Overlay
+        docks._add, under hub.lock). Removed meanwhile raises; locked meanwhile adds nothing and gives None."""
         from .tree import Tree
         store, tree, added = ctx.store, Tree(ctx.store), []
         with store.tx():
+            now = store.get(dock["id"])
+            if now is None:
+                raise CapabilityError(f"{dock['label'] or dock['id']} was removed")
+            if tree.locked(dock["id"]):
+                return None
+            dock = now
             siblings = store.children(dock["id"])
             order = max((n["order"] for n in siblings), default=-1) + 1
             for app in chosen:
@@ -634,6 +736,11 @@ def capabilities(windows=None):
     return [Capability("dock.own_icons", "Gives each program button on the dock its program's own icon from Windows, "
                        "and takes again any app icon taken smaller than the size it is kept at.",
                        {"type": "object", "additionalProperties": False, "properties": {}}, fill.icons),
-            Capability("dock.fill_most_used", "Fills the dock with the apps Windows has recorded the owner using most "
-                       "(UserAssist), less those already on it, each a button made from the template with the app's "
-                       "own icon.", FILL_SCHEMA, fill.run, prepare=fill.prepare)]
+            Capability("dock.fill_most_used", "Fills the dock (target, else the element) with the apps Windows has "
+                       "recorded the owner using most (UserAssist), less those already on it, each a button made from the "
+                       "template with the app's own icon.", FILL_SCHEMA, fill.run, prepare=fill.prepare,
+                       targets=lambda inputs, element: [inputs.get("target") or element["id"]]),
+            Capability("dock.add_app", "Adds one app to the dock (target) as a button made from the template with its "
+                       "own icon: app, the id of one of the Start menu's apps, or program, an .exe or a shortcut to "
+                       "one; never starts it.", ADD_SCHEMA, fill.add, prepare=fill.prepare,
+                       targets=lambda inputs, element: [inputs["target"]])]

@@ -2150,8 +2150,9 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                          ["hud.programs.t3code.menu.layout", "hud.programs.t3code.menu.remove",
                           "hud.programs.t3code.menu.start", "menu.button.move"])  # Layout: unlocked only (docks.py).
         self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
-        self.assertEqual(self._entries(model, "hud.programs"),
-                         ["menu.dock.show_as", "menu.dock.opacity", "menu.dock.click_through"])  # No Reset.
+        self.assertEqual(self._entries(model, "hud.programs"),  # No Add an app, Browse, Fill, Remove or Reset.
+                         ["menu.dock.show_as", "hud.programs.menu.rename", "hud.programs.menu.close",
+                          "menu.dock.opacity", "menu.dock.click_through"])
         self._click(host, now, 105.0, self._in_menu(host, window, t3))
         host.on_message(host.menu_window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.remove",
                                  "pointer": True, "x": 100, "y": 50})
@@ -2176,7 +2177,10 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
         menu = host.model_for(window)["menus"]["hud.programs"]
         self.assertEqual([(s["id"], s["label"], [e["id"] for e in s["entries"]]) for s in menu["sections"]],
-                         [("dock", "Dock", ["menu.dock.show_as"]),
+                         [("dock", "Dock", ["menu.dock.show_as", "hud.programs.menu.add_app",
+                                            "hud.programs.menu.browse", "hud.programs.menu.rename",
+                                            "hud.programs.menu.fill", "hud.programs.menu.remove",
+                                            "hud.programs.menu.close"]),
                           ("window", "Window", ["menu.dock.opacity", "menu.dock.click_through", "menu.dock.reset"])])
         self.assertIsNone(self.store.get("menu.dock.lock"))
         shipped = self.store.get("hud.programs")["settings"]
@@ -2192,6 +2196,104 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual(self.store.get("hud.programs")["settings"], shipped, logged)
         self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit", "span": None})
         self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
+
+    @staticmethod
+    def _until(test, what):
+        import time as clock
+        end = clock.monotonic() + 10
+        while not test():
+            if clock.monotonic() > end:
+                raise AssertionError(f"waited for {what}")
+            clock.sleep(0.01)
+
+    def test_rename_saves_by_its_check_icon_on_owner_click_only(self):
+        """dock-menus.md Rename: the field's text is saved by its check icon (keys on a dock act as nobody, decision
+        settings-window), only on the owner's real click there, and only text the field takes (40 characters)."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        rename = "hud.programs.menu.rename"
+        self._choose(host, now, window, "hud.programs", rename, real=False, value="Injected")
+        self._choose(host, now, window, "hud.programs", rename, value="x" * 41)
+        self.assertEqual(self.store.get("hud.programs")["label"], "Programs", logged)
+        self._choose(host, now, window, "hud.programs", rename, value="Work")
+        self.assertEqual((self.store.get("hud.programs")["label"], host.model_for(window)["menus"]["hud.programs"]
+                          ["title"]), ("Work", "Work"), logged)
+
+    def test_add_an_app_lists_the_start_menu_when_it_opens_and_adds_the_app_picked(self):
+        """dock-menus.md Add an app: the Start menu's apps are read when the list opens (loading until then), let go
+        when it shuts, and the app the owner picks from the list drawn is added; one not in that list runs nothing."""
+        from unittest import mock
+
+        from synapse_hud.core import apps
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        calc = {"id": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "name": "Calculator",
+                "app_id": "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"}
+        host.start_apps = lambda: [calc]
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        add = "hud.programs.menu.add_app"
+        listed = lambda: {e["id"]: e for s in host.model_for(window)["menus"]["hud.programs"]["sections"]  # noqa: E731
+                          for e in s["entries"]}[add]
+        self.assertEqual(listed()["options"], [])
+        host.want_apps(("hud.programs", "hud.programs", add))
+        self._until(lambda: (host.apps_list or {}).get("state") == "ready", "the Start menu's apps")
+        self.assertEqual(listed()["options"], [{"id": calc["id"], "label": "Calculator"}])
+        with mock.patch.object(apps.Windows, "start_apps", return_value=[calc]), \
+                mock.patch.object(apps.Windows, "icon", return_value=None):
+            self._choose(host, now, window, "hud.programs", add, option="Not.Listed_1!App")
+            self._choose(host, now, window, "hud.programs", add, option=calc["id"])
+            self._until(lambda: self.store.get("hud.programs.calculator") is not None, "Calculator's button")
+        self.assertEqual([b["label"] for b in self.store.children("hud.programs") if b["kind"] == "button"],
+                         ["T3 Code", "Calculator"], logged)
+        host.want_apps(None)
+        self.assertIsNone(host.apps_list)
+
+    def test_browse_asks_for_a_file_on_owner_click_and_adds_it(self):
+        """dock-menus.md Browse: Windows' open-file dialog with the entry's title and file types, opened only by
+        the owner's real click; the file picked is added; cancelling adds nothing."""
+        from unittest import mock
+
+        from synapse_hud.core import apps
+        now, logged, asked = [100.0], [], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        picks = [None, "D:\\Apps\\paint.lnk"]
+        host.browse_file = lambda title, filters, owner: asked.append((title, filters)) or picks.pop(0)
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        paint = {"id": "D:\\Apps\\paint.lnk", "name": "Paint", "program": "D:\\Apps\\paint.exe", "args": [],
+                 "folder": "D:\\Apps"}
+        with mock.patch.object(apps.Windows, "app_from_file", return_value=paint), \
+                mock.patch.object(apps.Windows, "icon", return_value=None):
+            self._choose(host, now, window, "hud.programs", "hud.programs.menu.browse", real=False)
+            self.assertEqual(asked, [])  # Not his click: no dialog.
+            self._choose(host, now, window, "hud.programs", "hud.programs.menu.browse")
+            self._until(lambda: not host.browsing and len(asked) == 1, "the cancelled dialog")
+            self._choose(host, now, window, "hud.programs", "hud.programs.menu.browse")
+            self._until(lambda: self.store.get("hud.programs.paint") is not None, "Paint's button")
+        self.assertEqual(asked[0], ("Add a program to the dock",
+                                    [{"label": "Programs and shortcuts", "patterns": ["*.exe", "*.lnk"]}]))
+        self.assertEqual(len(asked), 2, logged)
+
+    def test_fill_says_what_it_did_on_the_menus_note_line_until_the_next_choice(self):
+        """dock-menus.md Fill with most used: what the run says (Windows' answer) shows on the dock menu's note line,
+        as Synapse_Overlay's dock note, until the owner's next choice on that menu."""
+        from unittest import mock
+
+        from synapse_hud.core import apps
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        with mock.patch.object(apps.Windows, "most_used", return_value=[]), \
+                mock.patch.object(apps.Windows, "icon", return_value=None):
+            self._choose(host, now, window, "hud.programs", "hud.programs.menu.fill")
+            self._until(lambda: host.menu_notes.get("hud.programs") == apps.NO_RECORD, "the fill's answer")
+        self.assertEqual(host.model_for(window)["menus"]["hud.programs"]["note"], apps.NO_RECORD)
+        self._choose(host, now, window, "hud.programs", "menu.dock.opacity", value=0.5)
+        self.assertNotIn("note", host.model_for(window)["menus"]["hud.programs"], logged)
 
     def test_a_button_whose_feature_is_not_built_says_so_never_done(self):
         """fix/dock-controls item 7: Cameras, Layout and the other buttons not built yet logged "done" on the owner's

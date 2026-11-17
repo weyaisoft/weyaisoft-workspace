@@ -39,6 +39,7 @@ the owner's own docks (parts keyed `programs-dock-<id>`):
 |---|---|---|
 | A program slot | [program-slot.md](program-slot.md) | Click starts or fronts the program; right-click run menu; open state; close warning; restart |
 | A dock's ⋯ menu | [dock-menu.md](dock-menu.md) | Add an app, Rename, Fill with most used, Remove this dock, Close this dock, Opacity, Clicks pass through, Reset |
+| Every dock's menus | [dock-menus.md](dock-menus.md) | Each part's ⋯ and right-click menus and each key's, entry by entry, with what the HUD has |
 
 Features behind more than one button:
 

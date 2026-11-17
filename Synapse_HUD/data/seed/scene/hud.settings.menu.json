@@ -1,0 +1,19 @@
+{
+  "id": "hud.settings.menu",
+  "parent_id": "hud.settings",
+  "kind": "menu",
+  "label": "Settings window menu",
+  "description": "The panel's ... menu: Opacity, Clicks pass through and Reset, as Synapse_Overlay's framed windows (Show as left out).",
+  "order": 50,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": [
+      "menu.dock.show_as"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}
