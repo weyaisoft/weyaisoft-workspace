@@ -921,3 +921,11 @@ failures:
     status: closed
     fix: 'PR 920: as_of takes by, day (absent), month or year (core 32); with month or year Image::starting moves every date and timestamp by the whole calendar months or years from as_of''s month or year to the one it is read in, keeping its day of the month (the month''s last when it has fewer); change_variable takes it'
     test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day}
+  - id: FAIL-0119
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'scripts/dev_store.py world_package (scripts/cas.py --export) writes every capsule it exports at revision 1, but left a list op''s pin to the program it runs per item at the revision that program reached while being built. Tempo (IMP-0018) exported its Week program with filters, reduces and a count pinning revisions 5, 6 and 9, and a world seeded from the export refused each one: R_COMPONENT_REVISION, "filter pins a future component revision" (app/convex/apps-world.test.ts).'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'f2448f75c762a3a2e1cb882dc637cdb677244548: world_package puts a list op''s revision back to 1 when the program it names is in the export too; a pin to a program the export leaves out (the Agent''s) is kept'
+    test: {file: scripts/tests/test_dev_store.py, name: test_an_exported_list_op_pins_the_revision_its_exported_program_is_written_at}
