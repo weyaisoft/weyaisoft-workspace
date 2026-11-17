@@ -562,6 +562,7 @@
 .mo-rw .tx { flex: 1; min-width: 0; }
 .mo-rw .nm { color: var(--t-ink); overflow-wrap: anywhere; }
 .mo-rw .sb { color: var(--t-muted); font-size: var(--mo-caption); overflow-wrap: anywhere; }
+.mo-rw.t-warning .sb { color: var(--t-alert); }  /* A warning row's line under its name too (Synapse_Overlay panel.html 367). */
 .mo-rw .chip { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: var(--mo-chip-top) var(--mo-sp2);
   border-radius: var(--d-pill); background: var(--mo-chip); color: var(--t-muted); font-size: var(--mo-caption); }
 .mo-rw .chip.t-success { background: var(--mo-chip-ok); color: var(--t-ok); }
