@@ -160,6 +160,16 @@
       "who": "provider:*",
       "what": "action:lights_set",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:voice_set",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:voice_set",
+      "answer": "allow"
     }
   ]
 }

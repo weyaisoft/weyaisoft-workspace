@@ -1,0 +1,21 @@
+{
+  "id": "voice.zm_yunxia",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Yunxia (Mandarin, male, D)",
+  "description": "Kokoro's Yunxia: Mandarin, male, grade D.",
+  "order": 39,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zm_yunxia",
+    "name": "Yunxia",
+    "gender": "male",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

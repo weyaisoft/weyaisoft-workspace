@@ -10,7 +10,13 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud"), waiting = [], model = null;
-  function api() { return window.pywebview && window.pywebview.api && window.pywebview.api.page_message ? window.pywebview.api : null; }
+  // In WebView2 a page message is posted straight to the host in the form pywebview's js_api posts it, with no reply
+  // id: the host answers nothing (host.py _script_notify), so a message costs the windows' one UI thread no reply.
+  function api() {
+    var w = window.chrome && window.chrome.webview;
+    if (w && w.postMessage) return {page_message: function (m) { w.postMessage(["page_message", JSON.stringify([m]), null]); }};
+    return window.pywebview && window.pywebview.api && window.pywebview.api.page_message ? window.pywebview.api : null;
+  }
   function post(msg) {
     var a = api();
     if (!a) { waiting.push(msg); return; }

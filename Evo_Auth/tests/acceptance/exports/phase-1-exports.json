@@ -562,6 +562,25 @@
         "useSessions",
         "useUser"
       ]
+    },
+    "@evo-auth/react-router": {
+      ".": [
+        "ActionAuthResult",
+        "DocumentSetup",
+        "EvoAuth",
+        "EvoAuthArgs",
+        "EvoAuthContext",
+        "EvoAuthOptions",
+        "EvoAuthRouteFunction",
+        "EvoAuthSecrets",
+        "clientAddressContext",
+        "createEvoAuth"
+      ],
+      "./client": [
+        "AuthRefresh",
+        "documentNonce",
+        "useFreshFetcher"
+      ]
     }
   }
 }

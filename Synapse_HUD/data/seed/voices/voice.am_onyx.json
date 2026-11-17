@@ -1,0 +1,21 @@
+{
+  "id": "voice.am_onyx",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Onyx (American, male, D)",
+  "description": "Kokoro's Onyx: American English, male, grade D.",
+  "order": 25,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "am_onyx",
+    "name": "Onyx",
+    "gender": "male",
+    "grade": "D",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

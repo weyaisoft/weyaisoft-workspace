@@ -1,0 +1,21 @@
+{
+  "id": "voice.jm_kumo",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Kumo (Japanese, male, C-)",
+  "description": "Kokoro's Kumo: Japanese, male, grade C-.",
+  "order": 32,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "jm_kumo",
+    "name": "Kumo",
+    "gender": "male",
+    "grade": "C-",
+    "language": "Japanese",
+    "lang": "ja",
+    "accent": "Japanese"
+  },
+  "settings": {},
+  "permissions": []
+}

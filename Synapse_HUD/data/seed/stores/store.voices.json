@@ -1,0 +1,21 @@
+{
+  "id": "store.voices",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Voices",
+  "description": "Kokoro's voices, its model files and the voices file, each pinned by size and SHA-256 (REQ-0044).",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "voice",
+      "voice_model",
+      "voice_pack"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

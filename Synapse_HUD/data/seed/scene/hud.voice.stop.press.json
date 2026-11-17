@@ -1,0 +1,16 @@
+{
+  "id": "hud.voice.stop.press",
+  "parent_id": "hud.voice.stop",
+  "kind": "behaviour",
+  "label": "Stop speaking",
+  "description": "Stops all speech at once (voice.stop).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "voice.stop",
+    "inputs": {}
+  },
+  "settings": {},
+  "permissions": []
+}

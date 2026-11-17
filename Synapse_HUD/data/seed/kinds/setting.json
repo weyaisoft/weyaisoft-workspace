@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "setting",
-  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide settings set on store.settings: REQ-0031's look settings, the bell's (REQ-0019) and Speak (REQ-0044's voice_on).",
+  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide settings set on store.settings: REQ-0031's look settings, the bell's (REQ-0019) and the Voice group's (REQ-0044: voice_on and every voice_* setting).",
   "order": 41,
   "owner": "synapse",
   "lifetime": null,
@@ -133,6 +133,71 @@
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9_]{0,47}$",
                 "description": "A records list's secret field: the record field that names where it is sealed (<setting id>/<row name>/<field>) while it is set, else null."
+              },
+              "options_from": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "under"
+                ],
+                "properties": {
+                  "kind": {
+                    "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+                  },
+                  "under": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "first": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      }
+                    },
+                    "description": "Options shown before the nodes (Programs with no layout's Stay on the last layout)."
+                  },
+                  "match": {
+                    "type": "object",
+                    "maxProperties": 4,
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                    },
+                    "additionalProperties": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    "description": "Only the nodes whose field holds one of these values (the voice picker's English voices)."
+                  }
+                },
+                "description": "A choice whose options are the nodes of a kind under a store, after any first options."
+              },
+              "options_live": {
+                "enum": [
+                  "displays",
+                  "speakers"
+                ],
+                "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers."
               }
             }
           },
@@ -140,9 +205,10 @@
         },
         "options_live": {
           "enum": [
-            "displays"
+            "displays",
+            "speakers"
           ],
-          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors."
+          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers."
         },
         "options_from": {
           "type": "object",
@@ -181,6 +247,23 @@
                 }
               },
               "description": "Options shown before the nodes (Programs with no layout's Stay on the last layout)."
+            },
+            "match": {
+              "type": "object",
+              "maxProperties": 4,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              },
+              "description": "Only the nodes whose field holds one of these values (the voice picker's English voices)."
             }
           },
           "description": "A choice whose options are the nodes of a kind under a store, after any first options."
@@ -592,6 +675,244 @@
           }
         },
         "description": "Synapse's own hotkeys (REQ-0032), one key per action: modifiers in the order Ctrl, Alt, Shift, Win, then one key, joined by +. The rules beyond this shape are config.hotkeys's (synapse_hud/core/hotkeys.py)."
+      },
+      "voice_voice": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "voice": {
+              "type": "string",
+              "pattern": "^voice\\.[abjzefhip][fm]_[a-z]{1,20}$"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 100,
+              "multipleOf": 5
+            }
+          },
+          "required": [
+            "voice"
+          ]
+        },
+        "description": "One voice, or a blend of up to four by share (store.voices records)."
+      },
+      "voice_language": {
+        "enum": [
+          "en-gb",
+          "en-us"
+        ]
+      },
+      "voice_speed": {
+        "type": "number",
+        "minimum": 0.5,
+        "maximum": 2.0,
+        "multipleOf": 0.05
+      },
+      "voice_volume": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 150,
+        "multipleOf": 5
+      },
+      "voice_pauses": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sentence_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2,
+            "multipleOf": 0.05
+          },
+          "clause_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "multipleOf": 0.05
+          },
+          "between_entries_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5,
+            "multipleOf": 0.25
+          }
+        }
+      },
+      "voice_flow": {
+        "type": "boolean"
+      },
+      "voice_model": {
+        "type": "string",
+        "pattern": "^voice_model\\.[a-z0-9_]{1,40}$",
+        "description": "A voice_model record in store.voices."
+      },
+      "voice_reading": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fallback_sentences": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "multipleOf": 1
+          },
+          "skip": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^$|^(code|links|paths|tables|ids|emoji)(,(code|links|paths|tables|ids|emoji))*$"
+          },
+          "say_skipped": {
+            "type": "boolean"
+          },
+          "normalise": {
+            "type": "boolean"
+          }
+        }
+      },
+      "voice_pronunciation": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60,
+              "pattern": "^[^\\s\\x00-\\x1f\\x7f]+$"
+            },
+            "say_as": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "phonemes": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "match_case": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "word"
+          ]
+        }
+      },
+      "voice_karaoke": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "word",
+              "sentence",
+              "off"
+            ]
+          },
+          "style": {
+            "enum": [
+              "light_up",
+              "underline",
+              "marker"
+            ]
+          },
+          "follow": {
+            "type": "boolean"
+          }
+        }
+      },
+      "voice_speakers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "speaker": {
+              "type": "string",
+              "maxLength": 107,
+              "pattern": "^(pc-default|device:[^\\x00-\\x20\\x7f][^\\x00-\\x1f\\x7f]*|screen:[a-z0-9-]+)$"
+            },
+            "lead_first_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "multipleOf": 50
+            },
+            "lead_next_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "multipleOf": 50
+            },
+            "volume": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 150,
+              "multipleOf": 5
+            },
+            "sync_ms": {
+              "type": "integer",
+              "minimum": -1000,
+              "maximum": 1000,
+              "multipleOf": 10
+            }
+          },
+          "required": [
+            "speaker"
+          ]
+        },
+        "description": "Speakers not listed use the first row's settings."
+      },
+      "voice_runtime": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "threads": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "multipleOf": 1
+          },
+          "pronouncer": {
+            "enum": [
+              "misaki",
+              "espeak"
+            ]
+          }
+        }
+      },
+      "voice_try": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sentence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+          },
+          "speaker": {
+            "type": "string",
+            "maxLength": 107,
+            "pattern": "^(pc-default|device:[^\\x00-\\x20\\x7f][^\\x00-\\x1f\\x7f]*|screen:[a-z0-9-]+)$"
+          }
+        }
+      },
+      "voice_test": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "pattern": "^[^\\x00-\\x1f\\x7f]*$"
       }
     },
     "default_settings": {
@@ -633,7 +954,66 @@
         "edit": "Ctrl+Alt+Enter",
         "launcher": "Ctrl+Alt+L",
         "themes": "Ctrl+Alt+T"
-      }
+      },
+      "voice_voice": [
+        {
+          "voice": "voice.bf_isabella",
+          "weight": 100
+        }
+      ],
+      "voice_language": "en-gb",
+      "voice_speed": 1.0,
+      "voice_volume": 80,
+      "voice_pauses": {
+        "sentence_s": 0.25,
+        "clause_s": 0.1,
+        "between_entries_s": 0.75
+      },
+      "voice_flow": false,
+      "voice_model": "voice_model.fp32",
+      "voice_reading": {
+        "fallback_sentences": 2,
+        "skip": "code,links,paths,tables,ids,emoji",
+        "say_skipped": true,
+        "normalise": true
+      },
+      "voice_pronunciation": [
+        {
+          "word": "Synapse",
+          "say_as": "SIGH-naps",
+          "phonemes": "",
+          "match_case": false
+        },
+        {
+          "word": "T3",
+          "say_as": "tee three",
+          "phonemes": "",
+          "match_case": false
+        }
+      ],
+      "voice_karaoke": {
+        "mode": "word",
+        "style": "light_up",
+        "follow": true
+      },
+      "voice_speakers": [
+        {
+          "speaker": "pc-default",
+          "lead_first_ms": 150,
+          "lead_next_ms": 0,
+          "volume": 100,
+          "sync_ms": 0
+        }
+      ],
+      "voice_runtime": {
+        "threads": 8,
+        "pronouncer": "misaki"
+      },
+      "voice_try": {
+        "sentence": "Morning. The build finished and two tests need a look.",
+        "speaker": "pc-default"
+      },
+      "voice_test": "Testing this speaker: one, two, three, four, five."
     },
     "sits_under": [
       "setting_group"

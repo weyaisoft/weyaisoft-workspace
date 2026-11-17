@@ -1,0 +1,16 @@
+{
+  "id": "hud.voice.said",
+  "parent_id": "hud.voice",
+  "kind": "text",
+  "label": "Said",
+  "description": "The sentence being said.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Said",
+    "text": "{value}"
+  },
+  "settings": {},
+  "permissions": []
+}

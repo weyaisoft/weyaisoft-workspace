@@ -49,9 +49,18 @@ function codeTheme(name: string, type: "light" | "dark", c: Code) {
 
 const page = (text: string, link: string): DefaultTheme.SidebarItem => ({ text, link });
 
-// A3's groups, built from the guides that exist. The quickstart and Next.js are added when their pages are written.
+// A3's groups, built from the guides that exist. The Start group holds the quickstart of each stack (A4).
 const sidebar: DefaultTheme.SidebarItem[] = [
-  { text: "Start", items: [page("Supported versions", "/supported-versions"), page("Register a GitHub OAuth app", "/github-oauth-app")] },
+  {
+    text: "Start",
+    items: [
+      page("Quickstart: TanStack Start with the server", "/quickstart/tanstack-server"),
+      page("Quickstart: TanStack Start with Convex", "/quickstart/tanstack-convex"),
+      page("Quickstart: Next.js with the server", "/quickstart/nextjs-server"),
+      page("Supported versions", "/supported-versions"),
+      page("Register a GitHub OAuth app", "/github-oauth-app"),
+    ],
+  },
   {
     text: "Guides by stack",
     items: [

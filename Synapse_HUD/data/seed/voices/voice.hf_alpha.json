@@ -1,0 +1,21 @@
+{
+  "id": "voice.hf_alpha",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Alpha (Hindi, female, C)",
+  "description": "Kokoro's Alpha: Hindi, female, grade C.",
+  "order": 45,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "hf_alpha",
+    "name": "Alpha",
+    "gender": "female",
+    "grade": "C",
+    "language": "Hindi",
+    "lang": "hi",
+    "accent": "Hindi"
+  },
+  "settings": {},
+  "permissions": []
+}

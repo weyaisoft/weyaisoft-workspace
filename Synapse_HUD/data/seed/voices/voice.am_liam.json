@@ -1,0 +1,21 @@
+{
+  "id": "voice.am_liam",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Liam (American, male, D)",
+  "description": "Kokoro's Liam: American English, male, grade D.",
+  "order": 24,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "am_liam",
+    "name": "Liam",
+    "gender": "male",
+    "grade": "D",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

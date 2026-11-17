@@ -24,7 +24,8 @@ page, or has had it (page_shown, set at the am start or at its first poll), is n
 The page's token is an HMAC of the serial under a key sealed with DPAPI, so it is the same across restarts and names
 one screen. state() carries only what the parts turned on show, and act() checks each tap against them when it arrives:
 Theme (or Deck) puts a theme in use for everything; A- and A+ change the screen's own text size; Approvals only shows
-what waits (answered on the PC); Capture and the Feed's voice are refused (the HUD has no capture modes or voice yet).
+what waits (answered on the PC); Capture is refused (the HUD has no capture modes yet); the Feed's voice_stop stops all speech (REQ-0044), its Read
+aloud and remote keys are refused until the Feed has entries (REQ-0042, REQ-0045).
 pages.py serves them over the tool server's loopback port; screens reach it only through adb reverse.
 
 adb is the pinned platform-tools in runtime/tools (scripts/get_screen_tools.py fetches and checks it). Without it the
@@ -133,6 +134,7 @@ class Screens:
         rows = self._rows()
         self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
         self.camera = None  # cameras.Cameras.screen_view(serial, token)
+        self.voice = None  # The speech queue (core/voice/speech.py): the Feed's Stop stops all speech.
         self.panel_closed = set()  # (serial, panel) the owner closed with its x, until the screen's camera setting changes
         self.camera_shown = {r["serial"]: bool(r.get("show_camera")) for r in rows}
         self.full_on = {r["serial"]: bool(r.get("full_screen")) for r in rows}
@@ -707,7 +709,9 @@ class Screens:
             elif action in ("voice_stop", "voice_read", "voice_pause", "voice_seek"):
                 if "feed" not in tabs:
                     raise Refused(403, "the feed is not shown on this screen")
-                raise Refused(409, "the voice is off")
+                if action != "voice_stop" or self.voice is None:  # Read aloud and the remote need the feed's entries.
+                    raise Refused(409, "the voice is off" if self.voice is None else "not here yet")
+                self.voice.stop(f"screen {self._name(serial)}")  # Stops all speech, here and everywhere.
             elif action == "overlay_close":  # A panel's x: not shown again until the camera switch changes.
                 panel = body.get("panel")
                 if not isinstance(panel, str) or not PANEL.fullmatch(panel):

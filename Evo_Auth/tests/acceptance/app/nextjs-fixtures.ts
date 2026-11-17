@@ -8,6 +8,7 @@
 
 import { type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page, test as base, expect } from "@playwright/test";
 import { type FakeUser, type Guard, clickWhenHydrated, instrument, settle } from "./fixtures.js";
+import { type NextExample, startNextConvexStack } from "./nextjs-convex-stack.js";
 import { type NextSetup, type NextStack, startNextStack } from "./nextjs-stack.js";
 import { AVATAR_URL, PORT_WAIT_LIMIT_MS } from "./stack.js";
 
@@ -22,6 +23,8 @@ interface TestFixtures {
 
 interface WorkerFixtures {
   next: NextStack;
+  /** Which Next.js example the worker's stack runs: the standalone-server example, or the Convex one. */
+  nextExample: NextExample;
 }
 
 /**
@@ -40,20 +43,20 @@ export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
   try {
     const development = next.current().includes("dev");
     for (let pass = 0; pass < 2; pass++) {
-      for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", ...(development ? ["/mailbox"] : [])]) {
+      for (const path of [...next.warmPages, ...(development ? ["/mailbox"] : [])]) {
         const page = await context.newPage();
         await page.goto(`${next.origin}${path}`, { waitUntil: "networkidle", timeout: 180_000 });
         await page.close();
       }
     }
-    // Any status will do (401: no session; the receiver refuses an unsigned delivery); each request only has its route
-    // compiled.
+    // Any status will do (401: no session; the receiver refuses an unsigned delivery; 400: not a message); each request only
+    // has its route compiled. The standalone-server example's development mailbox takes each email on /dev/mailbox,
+    // compiled before a sign-up by email sends the first one; compiled then, webpack's rebuild reloads the sign-up page
+    // that is waiting for its code.
     if (development) {
-      await context.request.post(`${next.origin}/auth/token`, { maxRedirects: 0, timeout: 180_000 });
-      await context.request.post(`${next.origin}/webhooks/evo-auth`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
-      // The route the development mailbox takes each email on (400: not a message), compiled before a sign-up by email
-      // sends the first one; compiled then, webpack's rebuild reloads the sign-up page that is waiting for its code.
-      await context.request.post(`${next.origin}/dev/mailbox`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
+      for (const { path, data } of next.warmPosts) {
+        await context.request.post(`${next.origin}${path}`, { ...(data === undefined ? {} : { data }), maxRedirects: 0, timeout: 180_000 });
+      }
     }
   } finally {
     await context.close();
@@ -61,9 +64,11 @@ export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  nextExample: ["server", { option: true, scope: "worker" }],
+
   next: [
-    async ({ browser }, use) => {
-      const next = await startNextStack();
+    async ({ browser, nextExample }, use) => {
+      const next = nextExample === "convex" ? await startNextConvexStack() : await startNextStack();
       try {
         await warmUp(browser, next);
         console.log(`Next.js stack: started in ${JSON.stringify(next.timings)} s; ${next.bindCheck}`);

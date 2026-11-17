@@ -1,0 +1,19 @@
+{
+  "id": "setting.voice_test",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Test sentence",
+  "description": "The Test sentence setting (Settings, Voice; REQ-0044).",
+  "order": 31,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_test",
+    "title": "Test sentence",
+    "help": "Play a speaker above, then tune its silence and timing until the first word is clear and the highlight keeps up.",
+    "placeholder": "Testing this speaker: one, two, three, four, five."
+  },
+  "settings": {},
+  "permissions": []
+}

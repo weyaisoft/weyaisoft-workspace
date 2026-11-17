@@ -1,0 +1,73 @@
+{
+  "id": "tool.voice_set",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "voice_set",
+  "description": "Set the voice at once, as Settings, Voice does (Synapse_Overlay voice_set; the owner, 2026-11-14: \"yes you can change the settings\"): on (Speak: off reads nothing aloud anywhere and stops what is being said; screens still show everything) and volume (10 to 150 in steps of 5), one or both. Replies with set (what was asked), on and volume. Checked as act and action:voice_set on the Voice group.",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "voice_set",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "on": {
+          "type": "boolean"
+        },
+        "volume": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 150,
+          "multipleOf": 5
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "set": {
+          "type": "object"
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "volume": {
+          "type": "integer"
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "voice.set"
+  },
+  "settings": {},
+  "permissions": []
+}

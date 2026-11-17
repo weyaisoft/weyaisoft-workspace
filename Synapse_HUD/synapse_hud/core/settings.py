@@ -165,8 +165,11 @@ class Registry:
         self.tree = Tree(store)
         self.secrets = secrets or Secrets(Path(store.path).parent / "secrets")
         self.displays = list(displays or [])  # This PC's monitors now ({name, primary}): options_live displays.
-        self.extras = {}  # setting id -> callable(row) -> {"status": {state, text}, "acts": [{id, label, icon}]}
-        self.acts = {}  # setting id -> callable(index, label, act) -> its status words (op run)
+        self.speakers = lambda: []  # Windows' outputs now [(name, is the default)]: options_live speakers (REQ-0044).
+        # setting id -> callable(row) -> {"status": {state, text}, "acts": [{id, label, icon}]}: a list's row, or for
+        # any other setting callable(None), said under its first row (the Voice page's state, diagnostics, Play).
+        self.extras = {}
+        self.acts = {}  # setting id -> callable(index, label, act) -> its status words (op run; None, None for a setting)
         self.row_checks = {}  # setting id -> callable(old record or None, new fields or None) -> why not, or None
         self.typed = None  # key name -> the character it types on this PC (hotkeys.types_character; a test's own)
 
@@ -265,11 +268,17 @@ class Registry:
             words = f.get("labels") or {}
             return [{"id": None, "label": words.get("primary", "Primary")}] + [
                 {"id": d["name"], "label": d["name"].removeprefix("\\\\.\\")} for d in self.displays]
+        if f.get("options_live") == "speakers":  # Synapse_Overlay io-speakers: the default output, then each one.
+            words = f.get("labels") or {}
+            return [{"id": "pc-default", "label": words.get("pc-default", "This PC's default output")}] + [
+                {"id": f"device:{name}", "label": name} for name, _ in self.speakers()]
         if "options_from" in f:
             src = f["options_from"]
+            match = src.get("match") or {}
             return [dict(o) for o in src.get("first") or []] + [
                 {"id": n["id"], "label": n["label"] or n["id"]}
-                for n in self.store.children(src["under"]) if n["kind"] == src["kind"]]
+                for n in self.store.children(src["under"]) if n["kind"] == src["kind"]
+                and all(n["fields"].get(k) in allowed for k, allowed in match.items())]
         words = f.get("labels") or {}
         return [{"id": v, "label": words.get(str(v), str(v))} for v in schema.get("enum", [])]
 
@@ -296,7 +305,7 @@ class Registry:
                                   {"setting": setting["id"], "field": name,
                                    "label": title if said else f"{f['title']}: {title}"})
                 out.append(row)
-            return out
+            return self._extra(setting, out)
         if kind == "list":
             shape = schema.get("items") or {}
             fields = self._list_fields(setting, shape, None)
@@ -304,7 +313,7 @@ class Registry:
             for r in value or []:
                 rf = self._list_fields(setting, shape, r)
                 text = ", ".join(f"{x['label']}: {say(x)}" for x in rf if x["name"] != f["row_label"])
-                rows.append({"label": shown_label(r.get(f["row_label"], "")), "fields": rf,
+                rows.append({"label": self.row_name(setting, r), "fields": rf,
                              "text": _cut(text, f["text_max"]) if f.get("text_max") else text})  # cog.py:53, 275
                 said = extra(r) if extra is not None else None  # cog.py:272-280, _extra
                 if said and said.get("status"):
@@ -312,7 +321,29 @@ class Registry:
                 if said and said.get("acts"):
                     rows[-1]["acts"] = [dict(a) for a in said["acts"]]
             return [{**base, "kind": "list", "rows": rows, "fields": fields}]
-        return [self._field(schema, f, value, base)]
+        return self._extra(setting, [self._field(schema, f, value, base)])
+
+    def _extra(self, setting, out):
+        """A setting's own status line and controls from code (extras by setting id, called with None), said under
+        its first row: the Voice page's state and diagnostics, Try it's Play (Synapse_Overlay cog lives and acts)."""
+        extra = self.extras.get(setting["id"])
+        said = extra(None) if extra is not None and out else None
+        if said and said.get("status"):
+            out[0]["status"] = {"state": said["status"]["state"], "text": str(said["status"]["text"])}
+        if said and said.get("acts"):
+            out[0]["acts"] = [dict(a) for a in said["acts"]]
+        return out
+
+    def row_name(self, setting, row):
+        """A list row's name as the window shows it (and as edit, remove and run send it back): its row_label field,
+        said as that field's option when the field is a choice (a voice by its name, a speaker in words)."""
+        f = setting["fields"]
+        value = row.get(f["row_label"], "")
+        words = (f.get("fields") or {}).get(f["row_label"]) or {}
+        if words.get("options_from") or words.get("options_live"):
+            schema = ((self._setting_schema(f) or {}).get("items") or {}).get("properties", {}).get(f["row_label"], {})
+            value = next((o["label"] for o in self.options(schema, words) if o["id"] == value), value)
+        return shown_label(value)
 
     @staticmethod
     def secret_fields(f):
@@ -488,6 +519,11 @@ class Registry:
             return self._secret(node, op, message)
         schema = self._setting_schema(f)
         kind = kind_of(schema, f)
+        if op == "run" and kind != "list":  # A setting's own control (the Voice page's Play): its code says what.
+            act = self.acts.get(node["id"])
+            if act is None or "row" in message or "label" in message:
+                raise SettingsError(f"{title} has no controls")
+            return act(None, None, message.get("act"))
         if op in ("clear", "run"):
             if kind != "list":
                 raise SettingsError(f"{title} is not " + ("a secret" if op == "clear" else "a list"))
@@ -574,7 +610,7 @@ class Registry:
         index, label = message.get("row"), message.get("label")
         if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(rows):
             raise SettingsError(f"{title} has no row {str(index)[:12]}")
-        if shown_label(rows[index].get(f["row_label"], "")) != label:
+        if self.row_name(node, rows[index]) != label:
             raise SettingsError(f"{title}: row {index + 1} is not {str(label)[:60]} now (the list changed since "
                                 f"the window was drawn); nothing changed")
         return rows

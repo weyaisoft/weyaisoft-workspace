@@ -1,0 +1,21 @@
+{
+  "id": "voice.am_eric",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Eric (American, male, D)",
+  "description": "Kokoro's Eric: American English, male, grade D.",
+  "order": 23,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "am_eric",
+    "name": "Eric",
+    "gender": "male",
+    "grade": "D",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

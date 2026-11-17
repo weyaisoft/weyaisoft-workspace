@@ -318,6 +318,53 @@ class Patch(unittest.TestCase):
         self.assertTrue(patch.check(patch.VERSION, {**texts, "winforms.py": texts["winforms.py"].replace(
             "self.browser.webview.Focus()", "pass")}))
 
+    def test_a_hud_page_message_goes_straight_to_its_window_with_no_reply(self):
+        """Edit trailed Synapse_Overlay: every page message (each dock's drawn among them) was answered by pywebview
+        with a script run in the page through the UI thread every window shares, which held up the next dock's
+        drawing. The HUD's pages post their messages in pywebview's form with no reply id, and the host hands each to
+        that window's Api, numbered in order, with no reply; one with an id still goes through pywebview."""
+        import json
+        import shutil
+        import subprocess
+        import threading
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        pages = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages"
+        script = """
+const posted = [];
+const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, querySelectorAll: () => []};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, chrome: {webview: {postMessage: (m) => posted.push(m)}},
+  pywebview: {api: {page_message: () => { throw new Error("pywebview's api used"); }}}};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+console.log(JSON.stringify(posted));
+"""
+        for name in ("hud.js", "tip.js", "menu.js"):  # The docks', the tooltip's and the menu window's pages.
+            out = subprocess.run([node, "-e", script, str(pages / name)], capture_output=True, text=True, timeout=60,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            self.assertEqual(out.returncode, 0, (name, out.stderr))
+            posted = json.loads(out.stdout)
+            self.assertEqual([(p[0], json.loads(p[1])[0]["type"], p[2]) for p in posted],
+                             [("page_message", "ready", None)], name)
+
+        got, done = [], threading.Event()
+        window = SimpleNamespace(node_id="hud.control", host=SimpleNamespace(
+            on_message=lambda w, m: (got.append((w.node_id, m)), done.set())))
+        edge = SimpleNamespace(pywebview_window=SimpleNamespace(_js_api=host_module.Api(window)))
+        bridged = []
+        with mock.patch("webview.platforms.edgechromium.js_bridge_call", side_effect=lambda *a: bridged.append(a)):
+            host_module._script_notify(edge, None, SimpleNamespace(get_WebMessageAsJson=lambda: json.dumps(posted[0])))
+            self.assertTrue(done.wait(5))
+            host_module._script_notify(edge, None, SimpleNamespace(get_WebMessageAsJson=lambda: json.dumps(
+                ["page_message", json.dumps([{"type": "down"}]), "7"])))
+        self.assertEqual(got, [("hud.control", {"type": "ready", "_order": 1})])
+        self.assertEqual([(b[1], b[2][0], b[3]) for b in bridged], [("page_message", {"type": "down", "_order": 2}, "7")])
+
 
 class FieldFocus(unittest.TestCase):
     def test_a_field_still_under_the_pointer_after_tab_or_enter_takes_the_next_click(self):
@@ -910,6 +957,52 @@ console.log(draws);
                 host.fit(window, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, **drawn})
             self.assertEqual((window.seen, window.dock, window.frame["side"]), (row, box, side), node_id)
             self.assertEqual(rings, [(node_id,)])  # Docks beside it placed again, the ring stopping at this one.
+
+    def test_a_new_frame_is_drawn_once_when_the_page_laid_out_the_same_model_before(self):
+        """Edit trailed Synapse_Overlay (181.5 ms against 76.5): each dock was drawn, then drawn again in the frame
+        its edit-mode title bar needs before its window moved, another round trip through the page (about 40 ms in a
+        VM). A model the page has laid out and the host placed before, at the same place, is handed in the frame
+        that layout gives, so it is drawn once; the first time, or a layout that comes out otherwise, it is drawn
+        again as before."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        window = SimpleNamespace(hwnd=1, dragging=False, node_id="hud.programs", ask=False, ratio_off=None, frame=None,
+                                 dock=None, seen=None, want=True, visible=True, shown_before=True, laid={},
+                                 laid_seq=None, seq=0, model=None, follow_scale=lambda s: None)
+        sizes = {False: {"dock_width": 300, "dock_height": 44},
+                 True: {"dock_width": 300, "dock_height": 74, "bar": 30, "row_width": 200}}
+        sent, placed = [], []
+
+        def draw(model):
+            window.seq, window.model = window.seq + 1, model
+            sent.append(model)
+            return True
+        window.draw = draw
+
+        def press(edit, size=None):  # Edit pressed: the page draws each model it is handed, for the frame it holds.
+            self.hud.view.set_edit("on" if edit else "off")
+            before, was = len(sent), len(placed)
+            host.present(window, host.model_for(window))
+            for _ in range(5):  # Until the window is placed.
+                if len(placed) > was:
+                    break
+                f = sent[-1]["view"].get("frame")
+                host.fit(window, {"x": f["x"] if f else 0, "y": f["y"] if f else 0, "width": 1, "height": 1,
+                                  "frame": f, "seq": window.seq, **(size or sizes[edit])})
+            return len(sent) - before, window.frame
+
+        with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: placed.append(r)), \
+                mock.patch.object(host, "fit_beside"):
+            first_off, first_on = press(False), press(True)
+            again_off, again_on = press(False), press(True)
+            other = press(False, {"dock_width": 340, "dock_height": 44})  # Laid out otherwise: drawn again.
+        self.assertEqual((first_off[0], first_on[0], again_off[0], again_on[0], other[0]), (2, 2, 1, 1, 2))
+        self.assertEqual((again_off[1], again_on[1]), (first_off[1], first_on[1]))
+        self.assertNotEqual(first_on[1], first_off[1])
 
     def test_a_dock_dragged_from_under_its_title_bar_is_kept_by_its_own_place_and_the_drag(self):
         """Control 12 px from the top has no room for its title bar above it, so in edit mode its row is drawn under the
@@ -1659,6 +1752,72 @@ console.log(JSON.stringify([shown, same, tips()]));
             self.assertFalse(tip.visible)
             self.assertNotIn(("place", dock.hwnd), calls)
 
+    def test_a_dock_page_loaded_afresh_takes_away_its_tooltip_and_menu(self):
+        """Issue 192 item 2: a dock's page that reloads (a WebView2 crash) while its tooltip or menu shows holds none,
+        and never says the one shown has gone, so it stayed until a dock was hidden or another was asked for. The
+        page's ready puts away the tooltip and menu windows' drawing for that dock, not another dock's."""
+        import threading
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        frame = {"width": 853, "height": 506, "x": 400, "y": 0}
+        model = {"root": "d", "nodes": {"d": {"kind": "dock"}, "d.k": {"kind": "button", "fields": {}}},
+                 "menus": {"d.k": {"sections": []}}, "styles": {}, "vars": {}, "theme": {}, "look": {},
+                 "view": {"frame": frame}}
+        dock, other = (self._window(ask=False, node_id=n, model=model, frame=frame, dock=[600, 0, 450, 66], visible=True,
+                                    lock=threading.RLock(), ready=threading.Event(), sent=None, paged=None)
+                       for n in ("d", "e"))
+
+        def drawer(**fields):
+            w = self._window(ask=False, seq=0, drawn=None, visible=False, follow_scale=lambda s: None, **fields)
+            w.draw = lambda m: setattr(w, "seq", w.seq + 1) or True
+            w.hwnd = 9
+            return w
+        tip = host.tip_window = drawer(tip=True, node_id=host_module.TIP_DOCK)
+        menu = host.menu_window = drawer(menu=True, node_id=host_module.MENU_DOCK)
+        boxes = {"key": [440, 4, 36, 36], "dock": [400, 0, 300, 44], "frame": frame}
+        drawn = {"type": "drawn", "node": "d.k", "x": 1, "y": 1, "width": 9, "height": 9, "frame": frame, "seq": 1}
+        with mock.patch.multiple(host_module.win32, bring_back=lambda h, r: None, to_front=lambda h, r=None: None,
+                                 put_away=lambda h: None, show=lambda h: None):
+            host.on_message(dock, {"type": "tip", "node": "d.k", **boxes})
+            host.on_message(tip, drawn)
+            host.on_message(dock, {"type": "menu_view", "node": "d.k", "bar": None, **boxes})
+            host.on_message(menu, drawn)
+            self.assertEqual((tip.visible, menu.visible), (True, True))
+            host.on_message(other, {"type": "ready"})  # Another dock's page loaded: this dock's stay.
+            self.assertEqual((tip.visible, menu.visible), (True, True))
+            host.on_message(dock, {"type": "ready"})
+            self.assertEqual((tip.visible, menu.visible, host.tip_on, host.menu_on), (False, False, None, None))
+
+    def test_a_tooltip_or_menu_showing_is_said_again_when_the_theme_changes(self):
+        """Issue 192 item 3: a theme changed while a tooltip showed kept the old look until the pointer moved to another
+        key, since the page said the tooltip again only when the key's record, state or value changed. The tooltip and
+        menu windows draw in the dock's look (styles, vars, theme, look), so a change there is said again; a redraw
+        with the same look is not."""
+        out = self._page("""
+const box = (left, top, width, height) => () => ({left, top, width, height, right: left + width, bottom: top + height});
+const key = {dataset: {node: "n.voice"}, getBoundingClientRect: box(40, 8, 36, 36), closest: () => null};
+hud.querySelectorAll = (s) => s === ".key[data-node]" ? [key] : [];
+hud.querySelector = (s) => s === '[data-node="n.voice"]' ? key : null;
+const frame = {width: 853, height: 506, x: 50, y: 4};
+const model = (ink, seq) => window.synapseHud.draw({view: {frame, states: {"n.voice": "on"}}, root: "n",
+  nodes: {"n.voice": {kind: "button"}}, styles: {}, menus: {"n.voice": {sections: []}}, vars: {"--t-ink": ink},
+  theme: {id: ink}, look: {}}, seq);
+model("light", 2);
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: (s) => s === ".key" ? key : null}, screenX: 5, screenY: 5});
+const tips = () => posts.filter((p) => p.type === "tip" && p.node).length, tip = [tips()];
+model("light", 3); tip.push(tips());
+model("dark", 4); tip.push(tips());
+handlers.contextmenu({preventDefault() {}, target: target({"[data-node]": key})});
+const menus = () => posts.filter((p) => p.type === "menu_view" && p.node).length, menu = [menus()];
+model("dark", 5); menu.push(menus());
+model("light", 6); menu.push(menus());
+console.log(JSON.stringify({tip, menu}));
+""")
+        self.assertEqual(out, {"tip": [1, 1, 2], "menu": [1, 1, 2]})
+
     def test_an_opening_at_a_warning_shows_that_warning(self):
         """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
         Synapse_Overlay's left click on a running script shows the close warning."""
@@ -2244,6 +2403,28 @@ class DirtyFlag(unittest.TestCase):
         loops[0].join(5)
         taken.append(dirty.take())
         self.assertIn((True, {"hud.programs"}), taken)
+
+    def test_idle_only_once_the_drawing_asked_for_is_drawn_by_the_pages(self):
+        """An Edit press started a look at every process (psutil) as its docks were drawn, on the same interpreter, so
+        it slowed that drawing; the look now waits on idle (watch_programs), which a drawing asked for clears and
+        which is set again only once the loop has handed it out and the pages have drawn it, unless another was asked
+        for meanwhile."""
+        from synapse_hud.host.host import Dirty
+        dirty = Dirty()
+        self.assertTrue(dirty.idle.is_set())
+        dirty.set()
+        self.assertFalse(dirty.idle.is_set())
+        dirty.take()
+        dirty.drawn(True)  # A page drew an older model while the loop makes this one.
+        self.assertFalse(dirty.idle.is_set())
+        dirty.set(["hud.programs"])  # Asked again while the loop makes the first.
+        dirty.handed(True)
+        self.assertFalse(dirty.idle.is_set())
+        dirty.take()
+        dirty.handed(False)  # Handed out; the pages have not drawn it yet.
+        self.assertFalse(dirty.idle.is_set())
+        dirty.drawn(True)
+        self.assertTrue(dirty.idle.is_set())
 
 
 if __name__ == "__main__":

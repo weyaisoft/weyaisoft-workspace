@@ -1,0 +1,21 @@
+{
+  "id": "voice.hm_omega",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Omega (Hindi, male, C)",
+  "description": "Kokoro's Omega: Hindi, male, grade C.",
+  "order": 47,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "hm_omega",
+    "name": "Omega",
+    "gender": "male",
+    "grade": "C",
+    "language": "Hindi",
+    "lang": "hi",
+    "accent": "Hindi"
+  },
+  "settings": {},
+  "permissions": []
+}

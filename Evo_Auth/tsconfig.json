@@ -5,6 +5,7 @@
     { "path": "packages/convex" },
     { "path": "packages/react" },
     { "path": "packages/server" },
-    { "path": "packages/nextjs" }
+    { "path": "packages/nextjs" },
+    { "path": "packages/react-router" }
   ]
 }

@@ -17,6 +17,10 @@ The table is empty while that file records no run.
 
 `@evo-auth/nextjs` supports Next.js 16.4 and later with the App Router (its peer range is `next ^16.4.0`). It was built and measured on Next.js 16.4.6. Like any other version, a Next.js version gets a row in the table below only when `tested-versions.json` records it. See [the Next.js guide](nextjs.md).
 
+## React Router
+
+`@evo-auth/react-router` supports React Router 8.5 and later in framework mode, with server rendering on the Node adapter (its peer range is `react-router ^8.5.0`, measured on 8.5.1); see [the React Router guide](react-router.md).
+
 ## How a version gets added
 
 1. An entry for the version is added to `tested-versions.json`.

@@ -1,0 +1,21 @@
+{
+  "id": "voice.zm_yunjian",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Yunjian (Mandarin, male, D)",
+  "description": "Kokoro's Yunjian: Mandarin, male, grade D.",
+  "order": 37,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "zm_yunjian",
+    "name": "Yunjian",
+    "gender": "male",
+    "grade": "D",
+    "language": "Mandarin",
+    "lang": "cmn",
+    "accent": "Mandarin"
+  },
+  "settings": {},
+  "permissions": []
+}

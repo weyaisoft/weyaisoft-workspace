@@ -182,7 +182,10 @@
     if (n.fields.icon) { var i = icon(ctx, n.fields.icon); if (i) { var sp = el("span", "ic"); sp.appendChild(i); h.appendChild(sp); } }
     h.appendChild(el("span", null, n.fields.text)); c.appendChild(h); return c;
   }
-  function text(ctx, n) { var c = content(ctx, n, ""); c.appendChild(el("p", "c-text", n.fields.text)); return c; }
+  function text(ctx, n) {  // {value} in its text is the window host's value for it (the speaking panel's sentence).
+    var c = content(ctx, n, ""), v = ctx.view.values[n.id];
+    c.appendChild(el("p", "c-text", fill(n.fields.text, v))); return c;
+  }
   function list(ctx, n) {
     var c = content(ctx, n, ""), l = el(n.fields.numbered ? "ol" : "ul", "c-list");
     (n.fields.items || []).forEach(function (t) { l.appendChild(el("li", null, t)); });
@@ -854,6 +857,14 @@
       var line = el("div", "srow s-edit"); line.appendChild(f);
       line.appendChild(op(ib(ctx, ic.save, words(n, "save", {label: r.label}), {sread: f.dataset.fid}), r, "set"));
       box.appendChild(line);
+    }
+    (r.acts || []).forEach(function (a) {  // The setting's own controls (the Voice page's Play), as a list row's.
+      head.appendChild(ib(ctx, a.icon, a.label, {sact: a.id, sop: "run", setting: r.setting}));  // Not a field's.
+    });
+    if (r.status) {  // Its status line under it (the Voice page's state, diagnostics), looked as the state says.
+      var st = el("div", "rs", r.status.text); st.dataset.state = r.status.state; st.setAttribute("role", "status");
+      look(ctx, st, "settings_view", r.status.state);
+      box.appendChild(st);
     }
     if (r.help) box.appendChild(el("div", "help", r.help));
     return box;

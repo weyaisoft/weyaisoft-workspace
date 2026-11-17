@@ -187,6 +187,84 @@ describe("proxy()", () => {
   });
 });
 
+// TST-0257, the package's part (review 19 section 18 V2, V4, V10): createEvoAuth's policy.connectSrc.
+describe("policy.connectSrc", () => {
+  const SOURCES = ["https://a.convex.cloud", "wss://a.convex.cloud"];
+  const options = (policy: unknown) => ({ target: "http://127.0.0.1:3011", clientAddress, policy }) as Parameters<typeof createEvoAuth>[1];
+  const withSources = () => createEvoAuth(world.config, options({ connectSrc: SOURCES }));
+  /** The policy with the nonce taken out, split into its directives. */
+  const directives = (policy: string | null): string[] => (policy ?? "").replace(/'nonce-[^']+'/, "'nonce-N'").split("; ");
+
+  it("puts one policy string on the forwarded request and the response, with 'self' then the sources in connect-src and every other directive as without the option", async () => {
+    stubKeys();
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await withSources().proxy(new Request(`${APP}/page`, { headers: NAVIGATION }));
+    const policy = response.headers.get("content-security-policy");
+    expect(policy).not.toBeNull();
+    expect(forwarded(response, "content-security-policy")).toBe(policy);
+    expect(nonceIn(policy)).toBe(forwarded(response, "x-nonce"));
+
+    const plain = (await evoFor().proxy(new Request(`${APP}/page`, { headers: NAVIGATION }))).headers.get("content-security-policy");
+    const withOption = directives(policy);
+    const without = directives(plain);
+    expect(withOption).toHaveLength(without.length);
+    for (const [index, directive] of withOption.entries()) {
+      if (directive.startsWith("connect-src ")) expect(directive).toBe(`connect-src 'self' ${SOURCES.join(" ")}`);
+      else expect(directive).toBe(without[index]);
+    }
+  });
+
+  it("puts the same string on the handshake 307", async () => {
+    stubKeys();
+    const cookie = cookieHeader([
+      [world.names.session, await world.token({ expired: true })],
+      [world.names.uat, world.uat()],
+    ]);
+    const response = await withSources().proxy(new Request(`${APP}/protected`, { headers: { ...NAVIGATION, cookie } }));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("content-security-policy")).toContain(`connect-src 'self' ${SOURCES.join(" ")};`);
+  });
+
+  it("uses the copy taken when createEvoAuth ran: a later change to the app's list is not read", async () => {
+    stubKeys();
+    const list = [...SOURCES];
+    const evo = createEvoAuth(world.config, options({ connectSrc: list }));
+    list.push("https://*.evil.example");
+    list[0] = "*";
+    const policy = (await evo.proxy(new Request(`${APP}/page`, { headers: NAVIGATION }))).headers.get("content-security-policy") ?? "";
+    expect(policy).toContain(`connect-src 'self' ${SOURCES.join(" ")};`);
+  });
+
+  it("gives today's policy with policy left out, with {} and with an empty list", async () => {
+    stubKeys();
+    const read = async (policy: unknown): Promise<string[]> =>
+      directives((await createEvoAuth(world.config, options(policy)).proxy(new Request(`${APP}/page`, { headers: NAVIGATION }))).headers.get("content-security-policy"));
+    const today = await read(undefined);
+    expect(today).toContain("connect-src 'self'");
+    expect(await read({})).toEqual(today);
+    expect(await read({ connectSrc: [] })).toEqual(today);
+  });
+
+  it("throws a TypeError when createEvoAuth runs, without the keys, for an injected directive, another member and a policy that is not an object", () => {
+    vi.stubEnv("EVO_AUTH_PUBLIC_KEYS", undefined);
+    vi.stubEnv("EVO_AUTH_PROXY_SECRET", undefined);
+    const injected = "https://a.com; script-src 'unsafe-inline'";
+    for (const policy of [{ connectSrc: [injected] }, { connectSrc: ["https://*.convex.cloud"] }, { connectSrc: "https://a.com" }, { connectSrc: null }]) {
+      expect(() => createEvoAuth(world.config, options(policy))).toThrow(TypeError);
+    }
+    expect(() => createEvoAuth(world.config, options({ connectSrc: [injected] }))).toThrow(/connectSrc\[0\]/);
+    // The message names the position and never the value.
+    expect(() => createEvoAuth(world.config, options({ connectSrc: ["https://ok.example", injected] }))).toThrow(/connectSrc\[1\]/);
+    expect(() => createEvoAuth(world.config, options({ connectSrc: ["https://ok.example", injected] }))).not.toThrow(/unsafe-inline|a\.com/);
+    for (const policy of [{ scriptEval: true }, { inlineStyles: true }, { connectSrc: [], scriptEval: true }, { [Symbol("x")]: 1 }]) {
+      expect(() => createEvoAuth(world.config, options(policy))).toThrow(/policy takes connectSrc and nothing else/);
+    }
+    for (const policy of [null, "connect-src *", 42, [SOURCES]]) {
+      expect(() => createEvoAuth(world.config, options(policy))).toThrow(/policy must be an object/);
+    }
+  });
+});
+
 describe("the matcher the example's proxy.ts exports (REQ-0217)", () => {
   const source = readFileSync(fileURLToPath(new URL("../../../../examples/nextjs-server/proxy.ts", import.meta.url)), "utf8");
 

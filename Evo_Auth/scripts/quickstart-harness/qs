@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# qs: the terminals of one quickstart run (scripts/quickstart-harness, IMP-0132). Run it inside the VM.
+#
+#   qs open <term>                   make a terminal (a tmux session with a pseudo-terminal), in ~/qs/app
+#   qs run <term> <text>             type the text (one or more lines), wait until every line has finished, print the
+#                                    output and the exit status. Use it for a command that ends.
+#   qs start <term> <text>           type the text and return at once. Use it for a server that keeps running.
+#   qs wait <term> <regex> [secs]    wait until the output since the last `start` in that terminal matches the regex
+#                                    (default 300 s). The time it matches is when the server counts as ready.
+#   qs keys <term> <key>...          press keys (tmux names: Enter, Down, Up, Space, y, C-c), to answer a prompt
+#   qs read <term> [lines]           print the last lines on the terminal's screen (default 40)
+#   qs browser <action>...           a headless Chromium that keeps one page between calls; see qs-browser.mjs
+#   qs report <steps> [note]         write the run's report: the number of steps of the page you followed
+#   qs stop                          end every terminal and the processes in them
+#
+# Everything the terminals print goes to ~/qs/log/<term>.out; every command line, with its start and end, goes to
+# ~/qs/log/commands.tsv.
+set -u
+QS_HOME=${QS_HOME:-$HOME/qs}
+export QS_HOME
+LOG=$QS_HOME/log
+mkdir -p "$LOG" "$QS_HOME/app"
+strip() { sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\x1b\][^\x07]*\x07//g; s/\r//g'; }
+ended() { awk -F'\t' -v t="$1" '$1=="E" && $2==t' "$LOG/commands.tsv" 2>/dev/null | wc -l; }
+send() { printf '%s\n' "$2" | tmux load-buffer -b qs - && tmux paste-buffer -b qs -t "$1"; }
+need() { tmux has-session -t "$1" 2>/dev/null || { echo "qs: no terminal '$1': run qs open $1" >&2; exit 2; }; }
+size() { stat -c %s "$LOG/$1.out" 2>/dev/null || echo 0; }
+cmd=${1:-help}
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  open)
+    t=$1
+    tmux has-session -t "$t" 2>/dev/null && { echo "qs: '$t' is already open" >&2; exit 2; }
+    tmux new-session -d -s "$t" -x 180 -y 50 "env QS_TERM=$t QS_HOME=$QS_HOME bash --rcfile $QS_HOME/bin/shell.bashrc -i"
+    tmux pipe-pane -t "$t" -o "cat >> $LOG/$t.out"
+    sleep 1
+    echo "opened $t" ;;
+  run)
+    t=$1; need "$t"
+    off=$(size "$t")
+    limit=${QS_RUN_TIMEOUT:-900}; waited=0
+    # One line at a time: a line that reads its input (a create command's prompt) would otherwise swallow the lines
+    # pasted after it. Each line is typed once the one before it has ended.
+    while IFS= read -r line || [ -n "$line" ]; do
+      [ -n "$(printf '%s' "$line" | tr -d '[:space:]')" ] || continue
+      before=$(ended "$t")
+      send "$t" "$line"
+      until [ "$(ended "$t")" -gt "$before" ]; do
+        sleep 0.2; waited=$((waited + 1))
+        if [ $waited -ge $((limit * 5)) ]; then echo "qs: still running after $limit s: use qs read $t" >&2; exit 124; fi
+      done
+    done <<< "$2"
+    tail -c +$((off + 1)) "$LOG/$t.out" | strip
+    rc=$(awk -F'	' -v t="$t" '$1=="E" && $2==t {r=$4} END {print r}' "$LOG/commands.tsv")
+    echo "[exit status $rc]" ;;
+  start)
+    t=$1; need "$t"
+    size "$t" > "$LOG/$t.offset"
+    send "$t" "$2"
+    echo "started" ;;
+  wait)
+    t=$1; re=$2; secs=${3:-300}; need "$t"
+    off=$(cat "$LOG/$t.offset" 2>/dev/null || echo 0)
+    i=0
+    while [ $i -lt $((secs * 5)) ]; do
+      hit=$(tail -c +$((off + 1)) "$LOG/$t.out" | strip | grep -E -m1 -- "$re" || true)
+      if [ -n "$hit" ]; then
+        printf 'W\t%s\t%s\t\t%s\n' "$t" "$(date +%s.%N)" "$re" >> "$LOG/commands.tsv"
+        echo "$hit"; exit 0
+      fi
+      sleep 0.2; i=$((i + 1))
+    done
+    echo "qs: no match for '$re' after $secs s: use qs read $t" >&2; exit 124 ;;
+  keys)
+    t=$1; shift; need "$t"; tmux send-keys -t "$t" "$@" ;;
+  read)
+    t=$1; need "$t"; tmux capture-pane -p -t "$t" -S "-${2:-40}" | strip ;;
+  browser)
+    exec node "$QS_HOME/bin/qs-browser.mjs" "$@" ;;
+  report)
+    printf '{"steps": %s, "note": %s}\n' "$1" "$(node -e 'console.log(JSON.stringify(process.argv[1] ?? ""))' "${2:-}")" > "$LOG/report.json"
+    echo "wrote $LOG/report.json" ;;
+  stop)
+    node "$QS_HOME/bin/qs-browser.mjs" close >/dev/null 2>&1 || true
+    tmux kill-server 2>/dev/null || true; echo "stopped" ;;
+  *)
+    sed -n '2,19p' "$0" ;;
+esac
