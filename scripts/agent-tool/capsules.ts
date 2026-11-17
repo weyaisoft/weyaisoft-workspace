@@ -39,7 +39,7 @@ export interface HarnessOptions extends SightOptions { agent: string; runtime?: 
 export const JSON_TEXT: Record<string, string[]> = {
   create: ['settings'], set_setting: ['value'], add_theme: ['tokens'], add_script: ['steps'], add_step: ['step'], set_value: ['value'],
   change_logic: ['step'], add_variable: ['value_type', 'value'], change_variable: ['value', 'as_of'], add_rule: ['op', 'ports'],
-  add_output: ['value_type'],
+  add_output: ['value_type'], add_input: ['value_type'],
 }
 // The result event each read raises, with its result kept by its hash, and the picture with it for those that take one.
 const READS: Record<string, { event: string; picture?: true }> = {

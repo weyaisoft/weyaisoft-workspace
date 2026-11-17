@@ -1,5 +1,5 @@
 // trace: REQ-0009 REQ-0006
-// FAIL-0117: a value control bound to a duration showed and stepped its milliseconds (1500000, then 1500001), and a
+// FAIL-0123: a value control bound to a duration showed and stepped its milliseconds (1500000, then 1500001), and a
 // chart of a duration series labelled its y axis in milliseconds (1.5M). A focus timer's lengths and its focus time by
 // day are durations, so both are drawn as a timer face draws one: a control shows 25:00, takes minutes or a time typed
 // that way and steps by a minute; a chart's axis steps in whole minutes or hours, labelled 1:00:00, 2:00:00.

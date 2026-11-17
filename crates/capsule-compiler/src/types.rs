@@ -153,7 +153,7 @@ pub(super) fn props(
         }
     }
 }
-/// The value kinds a port of shape value takes (goal 28b): one plain value. A duration is one too (FAIL-0117): a value
+/// The value kinds a port of shape value takes (goal 28b): one plain value. A duration is one too (FAIL-0123): a value
 /// field shows and edits it as a time.
 const PLAIN: [&str; 7] = ["bool", "int", "decimal", "duration", "text", "choice", "date"];
 /// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).
@@ -445,6 +445,10 @@ pub(super) fn normalise(vt: &Value) -> Value {
         "list" => {
             if vt["unique"] == false {
                 v.as_object_mut().unwrap().remove("unique");
+            }
+            // No min_items is none: a slice, filter or distinct gives its list back with min_items 0, the same type.
+            if vt["min_items"] == 0 {
+                v.as_object_mut().unwrap().remove("min_items");
             }
             v["item"] = normalise(&vt["item"]);
         }
@@ -2944,6 +2948,16 @@ mod tests {
             &json!({"kind":"list","unique":false}),
             &json!({"kind":"list"})
         ));
+    }
+    #[test]
+    fn a_list_with_min_items_zero_is_the_same_type_as_one_with_none() {
+        // FAIL-0116: list slice (and filter, distinct) gives its list back with min_items 0, which no wire could join to
+        // a port of the list's own type, such as records_put's items.
+        let list = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500});
+        let sliced = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":0});
+        assert!(same_type(&list, &sliced));
+        assert!(same_type(&json!({"kind":"optional","of":list}), &json!({"kind":"optional","of":sliced})));
+        assert!(!same_type(&list, &json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":1})));
     }
     #[test]
     fn inherited_signature_unifies_compare_inputs_and_suggests_ports() {

@@ -821,11 +821,14 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
     // capsule alone (src/capsule-machines.ts); nothing watches a program no capsule draws.
     // So do the programs its content ports read (a chip's or a text's bound output, goal 28d): a countdown redraws as it
-    // steps.
+    // steps. And the programs its children's shown ports read: this capsule draws which children are shown (arrange), so a
+    // button shown once a countdown reaches zero appears as the clock moves on, with no script run (FAIL-0118).
     const watch = frame.machines?.watch, stamp = frame.machines?.stamp
+    const childShown = [...layout.children.get(id)?.values() ?? []].flat()
+      .map(child => boundProgram(image.capsules[child], 'shown'))
     const programs = (watch ? [...new Set([...drawsOutputs(image, capsule, form) ? [id] : [],
-      ...(capsule?.ports ?? []).filter(port => port.direction === 'in').map(port => boundProgram(capsule, port.name))
-        .filter((program): program is string => program !== undefined)])] : []).join('\n')
+      ...(capsule?.ports ?? []).filter(port => port.direction === 'in').map(port => boundProgram(capsule, port.name)), ...childShown]
+      .filter((program): program is string => program !== undefined))] : []).join('\n')
     useSyncExternalStore(useCallback((notify: () => void) => {
       const stops = watch && programs ? programs.split('\n').map(program => watch(program, notify)) : []
       return () => { for (const stop of stops) stop() }
