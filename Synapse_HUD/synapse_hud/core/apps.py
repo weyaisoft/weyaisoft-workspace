@@ -702,7 +702,8 @@ class Fill:
                 name = app["name"]
                 slug = _SLUG.sub("-", name.lower()).strip("-")[:40] or "app"
                 tail, n = slug, 2
-                while store.get(f"{dock['id']}.{tail}") is not None or store.get(f"icon.app.{tail}") is not None:
+                while any(store.get(i) is not None or store.shipped_removed(i)  # A removed shipped id stays reserved.
+                          for i in (f"{dock['id']}.{tail}", f"icon.app.{tail}")):
                     tail, n = f"{slug}-{n}", n + 1
                 new_id, icon_id = f"{dock['id']}.{tail}", None
                 if app["id"] in icons:

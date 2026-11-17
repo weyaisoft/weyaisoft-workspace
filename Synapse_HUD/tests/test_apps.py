@@ -290,6 +290,21 @@ class DockMenuTests(unittest.TestCase):
         self.assertIn("locked", locked["error"])
         self.assertEqual(self.buttons(), ["T3 Code", "Calculator", "Paint"])
 
+    def test_an_app_added_never_takes_the_id_of_a_shipped_button_owner_removed(self):
+        # PR 306 review A: the id of a shipped record the owner removed stays reserved (Store.shipped_removed). An app
+        # named Settings added to the Control dock took hud.control.settings and its .press from the template copy.
+        from synapse_hud.core.tree import Tree
+        shipped = self.store.get("hud.control.settings")
+        Tree(self.store).delete(shipped["id"], shipped["revision"])
+        self.assertTrue(self.store.shipped_removed("hud.control.settings.press"))  # The whole subtree is recorded.
+        self.windows.files["D:\\Apps\\settings.lnk"] = exe_app("Settings", "D:\\Apps\\settings.exe")
+        run = self.behaviours.run(OWNER, "hud.programs.menu.browse", subject="hud.control",
+                                  given={"program": "D:\\Apps\\settings.lnk"})
+        self.assertEqual(run["state"], "done", run)
+        self.assertIsNone(self.store.get("hud.control.settings"))
+        self.assertIsNone(self.store.get("hud.control.settings.press"))
+        self.assertEqual(self.store.get("hud.control.settings-2")["label"], "Settings")
+
     def test_rename_names_the_dock_and_empty_text_gives_back_its_shipped_name(self):
         self.lock(True)  # A locked dock is renamed too, as Synapse_Overlay's.
         run = self.run_entry("rename", given={"label": "  Work\x07 apps  "})
