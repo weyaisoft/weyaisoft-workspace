@@ -1,0 +1,661 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.need-of",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892894328
+ },
+ "text": {
+  "title_key": "blank.need-of.title",
+  "intent": "Scale one ingredient to the servings the week plans.",
+  "description": "Run once per ingredient: adds up the servings planned this week for the ingredient's recipe, then scales its quantity from the recipe's own servings, rounded up to whole items or to 5 g or 5 ml."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "item": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "per": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "fine": {
+      "kind": "bool"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "item",
+     "name",
+     "qty",
+     "unit",
+     "per",
+     "fine",
+     "shelf",
+     "aisle"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "item": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "per": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "fine": {
+      "kind": "bool"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "item",
+     "name",
+     "qty",
+     "unit",
+     "per",
+     "fine",
+     "shelf",
+     "aisle"
+    ]
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.need-of",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.need-of.recipe",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.need-of.qty",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.need-of.per",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.need-of.fine",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-monday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.monday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-monday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.monday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-tuesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.tuesday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-tuesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.tuesday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-wednesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.wednesday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-wednesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.wednesday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-thursday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.thursday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-thursday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.thursday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-friday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.friday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-friday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.friday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-saturday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.saturday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-saturday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.saturday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.on-sunday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.no-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.sunday-servings-of-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.on-sunday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.sunday-servings-of-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.monday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-tuesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.tuesday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-tuesday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.servings-to-tuesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-wednesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.wednesday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-wednesday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.servings-to-wednesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-thursday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.thursday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-thursday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.servings-to-thursday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-friday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.friday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-friday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.servings-to-friday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-saturday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.saturday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-saturday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.servings-to-saturday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-sunday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.sunday-servings-of-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.servings-to-sunday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.qty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.times-servings",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.servings-to-sunday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.times-servings",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.times-servings",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.scaled",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.per",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.scaled",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.scaled",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.up-to-5",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.scaled",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.up-to-whole",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.up-to-whole",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.amount",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.up-to-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.amount",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.fine",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.amount",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of.needed",
+    "port": "qty"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.need-of.needed",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.need-of.needed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.need-of",
+    "port": "out"
+   }
+  }
+ ]
+}

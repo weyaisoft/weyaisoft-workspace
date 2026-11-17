@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.thursday-dinner",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892771884
+ },
+ "text": {
+  "title_key": "blank.thursday-dinner.title",
+  "intent": "The recipe planned for Thursday's dinner.",
+  "description": "The key of the recipe cooked on Thursday this week, or none when nothing is planned."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   },
+   "value": "none",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  }
+ ]
+}

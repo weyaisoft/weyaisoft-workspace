@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.on-blank-shop-new",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893939255
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.on-blank-shop-new.title",
+  "intent": "Starts blank.shopping-changes on a press on Start a new shop.",
+  "description": "The trigger step of blank.shopping-changes: a press on Start a new shop starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "button",
+   "ref": "blank.shop.new"
+  }
+ }
+}

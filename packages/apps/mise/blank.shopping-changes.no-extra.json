@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.no-extra",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893969309
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.no-extra.title",
+  "intent": "Stands in if nothing was found.",
+  "description": "An empty extra, used only when the pressed one can't be found."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "id",
+     "what",
+     "got"
+    ]
+   },
+   "value": {
+    "id": 0,
+    "what": "",
+    "got": false
+   }
+  }
+ }
+}

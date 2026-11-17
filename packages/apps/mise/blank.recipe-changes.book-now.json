@@ -1,0 +1,96 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes.book-now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894992332
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.book-now.title",
+  "intent": "Put the cooked recipe back in the book.",
+  "description": "The recipes with the open one updated."
+ },
+ "home": {
+  "capsule": "blank.recipe-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_put",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   },
+   "key": "key"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.recipes"
+   }
+  }
+ ]
+}

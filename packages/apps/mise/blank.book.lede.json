@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.lede",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894600828
+ },
+ "text": {
+  "title_key": "blank.book.lede.title",
+  "intent": "Says what the page is for.",
+  "description": "One line on choosing a recipe and scaling it."
+ },
+ "home": {
+  "capsule": "blank.book.head",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.book.lede.body"
+  }
+ }
+}

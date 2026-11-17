@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.card-line.line",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894449320
+ },
+ "text": {
+  "title_key": "blank.card-line.line.title",
+  "intent": "A line of the card's ingredient list.",
+  "description": "The amount and the ingredient's name."
+ },
+ "home": {
+  "capsule": "blank.card-line",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "amount": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "amount",
+     "name"
+    ]
+   }
+  }
+ }
+}

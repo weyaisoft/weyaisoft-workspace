@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.nothing-before",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893071426
+ },
+ "text": {
+  "title_key": "blank.add-to-list.nothing-before.title",
+  "intent": "Nothing before, when this is the first ingredient for the item.",
+  "description": "A fixed value: nothing before, when this is the first ingredient for the item."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "0"
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-words.line",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896265328
+ },
+ "text": {
+  "title_key": "blank.week-words.line.title",
+  "intent": "Say what the week plans.",
+  "description": "A line such as 6 dinners planned, 24 portions in all."
+ },
+ "home": {
+  "capsule": "blank.week-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "dinners": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "portions": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "dinners",
+     "portions"
+    ]
+   },
+   "text_key": "blank.week-words.line"
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-card.scaled-parts",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894526904
+ },
+ "text": {
+  "title_key": "blank.recipe-card.scaled-parts.title",
+  "intent": "Gather the servings for the scaling line.",
+  "description": "The servings chosen and the servings it is written for."
+ },
+ "home": {
+  "capsule": "blank.recipe-card",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "for": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "serves": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "for",
+     "serves"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "for",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.cooking-for"
+   }
+  }
+ ]
+}

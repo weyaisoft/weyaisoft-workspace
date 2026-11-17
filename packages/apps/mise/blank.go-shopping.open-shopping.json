@@ -1,0 +1,47 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.go-shopping.open-shopping",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896737296
+ },
+ "text": {
+  "title_key": "blank.go-shopping.open-shopping.title",
+  "intent": "Opens blank.shop: a page is shown, any other capsule focused.",
+  "description": "A step of blank.go-shopping. Opens blank.shop: a page is shown, any other capsule focused."
+ },
+ "home": {
+  "capsule": "blank.go-shopping",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "effect",
+   "action": "open_capsule",
+   "moves_money": false,
+   "needs_approval": false
+  }
+ },
+ "ports": [
+  {
+   "name": "capsule",
+   "direction": "in",
+   "value_type": {
+    "kind": "ref",
+    "to": "capsule"
+   }
+  }
+ ]
+}

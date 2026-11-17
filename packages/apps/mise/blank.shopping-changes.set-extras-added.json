@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.set-extras-added",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894042842
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.set-extras-added.title",
+  "intent": "Sets blank.extras-added to the out of blank.shopping-changes.number.",
+  "description": "A step of blank.shopping-changes. Sets blank.extras-added to the out of blank.shopping-changes.number."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.extras-added"
+  }
+ }
+}

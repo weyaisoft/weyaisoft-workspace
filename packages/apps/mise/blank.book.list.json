@@ -1,0 +1,172 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.list",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894626520
+ },
+ "text": {
+  "title_key": "blank.book.list.title",
+  "intent": "Every recipe; choose one to open it.",
+  "description": "The household's recipes with their tag and cooking time. Choosing a row opens that recipe's card beside it."
+ },
+ "home": {
+  "capsule": "blank.book.left",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "name",
+   "tag",
+   "last"
+  ],
+  "content.table.page_size": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      18,
+      20,
+      18,
+      20
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 19,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14,
+     "padding": [
+      7,
+      10,
+      7,
+      10
+     ]
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.recipes"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "name": "blank.book.list.label.name",
+    "tag": "blank.book.list.label.tag",
+    "minutes": "blank.book.list.label.minutes",
+    "last": "blank.book.list.label.last"
+   },
+   "key": "key"
+  }
+ }
+}

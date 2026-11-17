@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.was-got",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893978489
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.was-got.title",
+  "intent": "Whether it was in the basket.",
+  "description": "The extra's got field before the press."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "what": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "got": {
+      "kind": "bool"
+     }
+    },
+    "required": [
+     "id",
+     "what",
+     "got"
+    ]
+   },
+   "field": "got"
+  }
+ }
+}

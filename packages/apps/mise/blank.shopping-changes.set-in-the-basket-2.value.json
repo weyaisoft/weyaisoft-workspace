@@ -1,0 +1,75 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.set-in-the-basket-2.value",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894047493
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.set-in-the-basket-2.value.title",
+  "intent": "The fixed value the set In the basket step takes.",
+  "description": "A constant wired into blank.shopping-changes.set-in-the-basket-2's value port: []."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key"
+     ]
+    },
+    "max_items": 400
+   },
+   "value": []
+  }
+ },
+ "ports": [
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key"
+     ]
+    },
+    "max_items": 400
+   }
+  }
+ ]
+}
