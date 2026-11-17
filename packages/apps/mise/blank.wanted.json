@@ -1,0 +1,149 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.wanted",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892999891
+ },
+ "text": {
+  "title_key": "blank.wanted.title",
+  "intent": "Keep an ingredient only when the week needs some.",
+  "description": "Run once per scaled ingredient: true when its quantity is above nothing, so recipes not planned this week drop out."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "item": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "qty": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "unit": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "per": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "fine": {
+      "kind": "bool"
+     },
+     "shelf": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "aisle": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "item",
+     "name",
+     "qty",
+     "unit",
+     "per",
+     "fine",
+     "shelf",
+     "aisle"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.wanted",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.wanted.qty",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.wanted.qty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.wanted.some",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.wanted.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.wanted.some",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.wanted.some",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.wanted",
+    "port": "out"
+   }
+  }
+ ]
+}

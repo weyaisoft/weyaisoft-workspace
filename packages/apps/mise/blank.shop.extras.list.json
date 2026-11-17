@@ -1,0 +1,120 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shop.extras.list",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893603535
+ },
+ "text": {
+  "title_key": "blank.shop.extras.list.title",
+  "intent": "The extra items, ticked off as they are bought.",
+  "description": "Each extra item typed in; ticking one marks it in the basket."
+ },
+ "home": {
+  "capsule": "blank.shop.extras",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "what"
+  ],
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "design.parts": {
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14,
+     "padding": [
+      7,
+      10,
+      7,
+      10
+     ]
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "what",
+      "got"
+     ]
+    },
+    "max_items": 200
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.also-buy"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "what": "blank.shop.extras.list.label.what",
+    "got": "blank.shop.extras.list.label.got"
+   },
+   "key": "id",
+   "checks": "got"
+  }
+ }
+}

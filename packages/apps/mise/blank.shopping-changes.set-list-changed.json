@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.set-list-changed",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894056288
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.set-list-changed.title",
+  "intent": "Sets blank.list-changed to the out of blank.shopping-changes.now.",
+  "description": "A step of blank.shopping-changes. Sets blank.list-changed to the out of blank.shopping-changes.now."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.list-changed"
+  }
+ }
+}

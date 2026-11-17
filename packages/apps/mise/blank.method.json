@@ -1,0 +1,364 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.method",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892752010
+ },
+ "text": {
+  "title_key": "blank.method.title",
+  "intent": "Each recipe's method, step by step.",
+  "description": "One row per step of a recipe's method, numbered in order."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "n": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "text": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "n",
+      "text"
+     ]
+    },
+    "max_items": 300
+   },
+   "value": [
+    {
+     "id": 1,
+     "recipe": "dal",
+     "n": 1,
+     "text": "Soften the chopped onion in a little oil for eight minutes, then add the garlic and grated ginger."
+    },
+    {
+     "id": 2,
+     "recipe": "dal",
+     "n": 2,
+     "text": "Stir in the lentils, tomatoes, coconut milk and 500 ml of water; simmer for 25 minutes, stirring now and then."
+    },
+    {
+     "id": 3,
+     "recipe": "dal",
+     "n": 3,
+     "text": "Cook the rice while the dal simmers."
+    },
+    {
+     "id": 4,
+     "recipe": "dal",
+     "n": 4,
+     "text": "Wilt the spinach into the dal, season, and scatter with coriander."
+    },
+    {
+     "id": 5,
+     "recipe": "pasta",
+     "n": 1,
+     "text": "Put the spaghetti on to boil in well-salted water."
+    },
+    {
+     "id": 6,
+     "recipe": "pasta",
+     "n": 2,
+     "text": "Melt the anchovies with the garlic and chilli in olive oil, then add the tomatoes, olives and capers."
+    },
+    {
+     "id": 7,
+     "recipe": "pasta",
+     "n": 3,
+     "text": "Simmer the sauce for ten minutes until thick."
+    },
+    {
+     "id": 8,
+     "recipe": "pasta",
+     "n": 4,
+     "text": "Toss the drained pasta through the sauce with chopped parsley."
+    },
+    {
+     "id": 9,
+     "recipe": "tacos",
+     "n": 1,
+     "text": "Shred the cabbage and dress it with the juice of one lime and a pinch of salt."
+    },
+    {
+     "id": 10,
+     "recipe": "tacos",
+     "n": 2,
+     "text": "Cut the cod into strips, dust with seasoned flour and fry until crisp, about three minutes a side."
+    },
+    {
+     "id": 11,
+     "recipe": "tacos",
+     "n": 3,
+     "text": "Warm the tortillas in a dry pan."
+    },
+    {
+     "id": 12,
+     "recipe": "tacos",
+     "n": 4,
+     "text": "Fill with cabbage, fish, soured cream, sliced chilli and coriander; serve with lime wedges."
+    },
+    {
+     "id": 13,
+     "recipe": "curry",
+     "n": 1,
+     "text": "Fry the onion until golden, then add garlic, ginger and two tablespoons of curry paste."
+    },
+    {
+     "id": 14,
+     "recipe": "curry",
+     "n": 2,
+     "text": "Add the drained chickpeas, tomatoes and coconut milk; simmer for 20 minutes."
+    },
+    {
+     "id": 15,
+     "recipe": "curry",
+     "n": 3,
+     "text": "Cook the rice."
+    },
+    {
+     "id": 16,
+     "recipe": "curry",
+     "n": 4,
+     "text": "Stir the spinach through until it wilts and finish with coriander."
+    },
+    {
+     "id": 17,
+     "recipe": "risotto",
+     "n": 1,
+     "text": "Make 1.2 litres of hot stock with the cubes."
+    },
+    {
+     "id": 18,
+     "recipe": "risotto",
+     "n": 2,
+     "text": "Fry the sliced mushrooms in half the butter until golden; set aside."
+    },
+    {
+     "id": 19,
+     "recipe": "risotto",
+     "n": 3,
+     "text": "Soften the onion and garlic, stir in the rice, then the wine."
+    },
+    {
+     "id": 20,
+     "recipe": "risotto",
+     "n": 4,
+     "text": "Add the stock a ladle at a time, stirring, for about 18 minutes."
+    },
+    {
+     "id": 21,
+     "recipe": "risotto",
+     "n": 5,
+     "text": "Beat in the mushrooms, parmesan and the rest of the butter; rest for two minutes and serve with parsley."
+    },
+    {
+     "id": 22,
+     "recipe": "roast",
+     "n": 1,
+     "text": "Heat the oven to 200°C. Stuff the chicken with halved lemons, garlic and thyme."
+    },
+    {
+     "id": 23,
+     "recipe": "roast",
+     "n": 2,
+     "text": "Rub the skin with butter and season well."
+    },
+    {
+     "id": 24,
+     "recipe": "roast",
+     "n": 3,
+     "text": "Roast for 1 hour 20 minutes with the potatoes and carrots around it."
+    },
+    {
+     "id": 25,
+     "recipe": "roast",
+     "n": 4,
+     "text": "Rest the chicken for 15 minutes before carving."
+    },
+    {
+     "id": 26,
+     "recipe": "shakshuka",
+     "n": 1,
+     "text": "Soften the sliced onion and peppers for ten minutes, then add the garlic, cumin and paprika."
+    },
+    {
+     "id": 27,
+     "recipe": "shakshuka",
+     "n": 2,
+     "text": "Pour in the tomatoes and simmer for eight minutes."
+    },
+    {
+     "id": 28,
+     "recipe": "shakshuka",
+     "n": 3,
+     "text": "Make four hollows, crack in the eggs, cover and cook for six minutes."
+    },
+    {
+     "id": 29,
+     "recipe": "shakshuka",
+     "n": 4,
+     "text": "Crumble over the feta and coriander; serve with toasted sourdough."
+    },
+    {
+     "id": 30,
+     "recipe": "stirfry",
+     "n": 1,
+     "text": "Slice the steak thinly and toss with soy sauce and grated ginger."
+    },
+    {
+     "id": 31,
+     "recipe": "stirfry",
+     "n": 2,
+     "text": "Cook the noodles and rinse them under cold water."
+    },
+    {
+     "id": 32,
+     "recipe": "stirfry",
+     "n": 3,
+     "text": "Stir-fry the beef in a very hot wok for two minutes, then the pak choi, garlic and chilli."
+    },
+    {
+     "id": 33,
+     "recipe": "stirfry",
+     "n": 4,
+     "text": "Toss in the noodles and spring onions; squeeze over the lime."
+    },
+    {
+     "id": 34,
+     "recipe": "soup",
+     "n": 1,
+     "text": "Sweat the sliced leeks and onion in the butter for ten minutes."
+    },
+    {
+     "id": 35,
+     "recipe": "soup",
+     "n": 2,
+     "text": "Add the diced potatoes and a litre of stock; simmer for 20 minutes."
+    },
+    {
+     "id": 36,
+     "recipe": "soup",
+     "n": 3,
+     "text": "Blend until smooth, stir in the cream and season."
+    },
+    {
+     "id": 37,
+     "recipe": "soup",
+     "n": 4,
+     "text": "Serve with warm sourdough."
+    },
+    {
+     "id": 38,
+     "recipe": "salmon",
+     "n": 1,
+     "text": "Heat the oven to 210°C. Roast the sweet potato wedges for 15 minutes."
+    },
+    {
+     "id": 39,
+     "recipe": "salmon",
+     "n": 2,
+     "text": "Brush the salmon with miso mixed with lime juice."
+    },
+    {
+     "id": 40,
+     "recipe": "salmon",
+     "n": 3,
+     "text": "Add the salmon and broccoli to the tray and roast for 12 minutes more."
+    },
+    {
+     "id": 41,
+     "recipe": "salmon",
+     "n": 4,
+     "text": "Scatter with sliced spring onions."
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "n": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "text": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "n",
+      "text"
+     ]
+    },
+    "max_items": 300
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.not-bought.not-yet",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893408923
+ },
+ "text": {
+  "title_key": "blank.not-bought.not-yet.title",
+  "intent": "Turn ticked into still to buy.",
+  "description": "True when the extra is not ticked off."
+ },
+ "home": {
+  "capsule": "blank.not-bought",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ },
+ "ports": [
+  {
+   "name": "in",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

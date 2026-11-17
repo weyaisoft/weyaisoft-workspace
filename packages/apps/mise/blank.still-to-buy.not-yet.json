@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.still-to-buy.not-yet",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893150760
+ },
+ "text": {
+  "title_key": "blank.still-to-buy.not-yet.title",
+  "intent": "Turn ticked into still to buy.",
+  "description": "True when the line is not ticked off."
+ },
+ "home": {
+  "capsule": "blank.still-to-buy",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ },
+ "ports": [
+  {
+   "name": "in",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

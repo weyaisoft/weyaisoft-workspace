@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plan-changes.set-plan-changed",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896846546
+ },
+ "text": {
+  "title_key": "blank.plan-changes.set-plan-changed.title",
+  "intent": "Sets blank.plan-changed to the out of blank.plan-changes.now.",
+  "description": "A step of blank.plan-changes. Sets blank.plan-changed to the out of blank.plan-changes.now."
+ },
+ "home": {
+  "capsule": "blank.plan-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.plan-changed"
+  }
+ }
+}

@@ -1,0 +1,242 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipes",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892746758
+ },
+ "text": {
+  "title_key": "blank.recipes.title",
+  "intent": "The cookbook: every recipe the household cooks.",
+  "description": "Each recipe: its key, name, how many it serves as written, minutes to cook, the day it was last cooked, how often it has been cooked, and a tag."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   },
+   "value": [
+    {
+     "key": "dal",
+     "name": "Red lentil dal",
+     "serves": "4",
+     "minutes": 40,
+     "last": "2026-11-14",
+     "times": 9,
+     "tag": "Vegan"
+    },
+    {
+     "key": "pasta",
+     "name": "Spaghetti puttanesca",
+     "serves": "2",
+     "minutes": 20,
+     "last": "2026-11-08",
+     "times": 6,
+     "tag": "Quick"
+    },
+    {
+     "key": "tacos",
+     "name": "Crispy fish tacos",
+     "serves": "4",
+     "minutes": 30,
+     "last": "2026-11-03",
+     "times": 4,
+     "tag": "Fish"
+    },
+    {
+     "key": "curry",
+     "name": "Chickpea & spinach curry",
+     "serves": "4",
+     "minutes": 35,
+     "last": "2026-11-11",
+     "times": 11,
+     "tag": "Vegan"
+    },
+    {
+     "key": "risotto",
+     "name": "Mushroom risotto",
+     "serves": "4",
+     "minutes": 45,
+     "last": "2026-10-28",
+     "times": 5,
+     "tag": "Vegetarian"
+    },
+    {
+     "key": "roast",
+     "name": "Lemon roast chicken",
+     "serves": "6",
+     "minutes": 90,
+     "last": "2026-11-10",
+     "times": 3,
+     "tag": "Sunday"
+    },
+    {
+     "key": "shakshuka",
+     "name": "Shakshuka",
+     "serves": "2",
+     "minutes": 25,
+     "last": "2026-11-15",
+     "times": 8,
+     "tag": "Brunch"
+    },
+    {
+     "key": "stirfry",
+     "name": "Ginger beef stir-fry",
+     "serves": "2",
+     "minutes": 25,
+     "last": "2026-11-06",
+     "times": 4,
+     "tag": "Quick"
+    },
+    {
+     "key": "soup",
+     "name": "Leek & potato soup",
+     "serves": "4",
+     "minutes": 50,
+     "last": "2026-10-23",
+     "times": 2,
+     "tag": "Vegetarian"
+    },
+    {
+     "key": "salmon",
+     "name": "Miso salmon traybake",
+     "serves": "2",
+     "minutes": 30,
+     "last": "2026-11-01",
+     "times": 3,
+     "tag": "Fish"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   }
+  }
+ ]
+}

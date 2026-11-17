@@ -1,0 +1,107 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.step-of-the-open-recipe",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894343623
+ },
+ "text": {
+  "title_key": "blank.step-of-the-open-recipe.title",
+  "intent": "Whether a method step belongs to the open recipe.",
+  "description": "Run once per a method step: true when its recipe is the recipe chosen on the Recipes page."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "recipe": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "n": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "text": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "recipe",
+     "n",
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.step-of-the-open-recipe",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.step-of-the-open-recipe.recipe",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.step-of-the-open-recipe.recipe",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.step-of-the-open-recipe.is-chosen",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.step-of-the-open-recipe.is-chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.step-of-the-open-recipe",
+    "port": "out"
+   }
+  }
+ ]
+}

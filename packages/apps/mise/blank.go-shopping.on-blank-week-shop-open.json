@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.go-shopping.on-blank-week-shop-open",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896737296
+ },
+ "text": {
+  "title_key": "blank.go-shopping.on-blank-week-shop-open.title",
+  "intent": "Starts blank.go-shopping on a press on Open the shopping list.",
+  "description": "The trigger step of blank.go-shopping: a press on Open the shopping list starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.go-shopping",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "button",
+   "ref": "blank.week.shop.open"
+  }
+ }
+}

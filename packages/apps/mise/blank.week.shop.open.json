@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.shop.open",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896731118
+ },
+ "text": {
+  "title_key": "blank.week.shop.open.title",
+  "intent": "Goes to the Shopping page.",
+  "description": "A button that opens the full shopping list."
+ },
+ "home": {
+  "capsule": "blank.week.shop",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 3,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "gain"
+     },
+     "text_colour": {
+      "token": "surface_2"
+     },
+     "font_size": 14,
+     "font_weight": 600,
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      8,
+      16,
+      8,
+      16
+     ]
+    },
+    "hover": {
+     "opacity": 90
+    }
+   }
+  }
+ }
+}

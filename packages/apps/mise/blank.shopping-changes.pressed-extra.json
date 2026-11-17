@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.pressed-extra",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893964799
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.pressed-extra.title",
+  "intent": "Find the extra that was pressed.",
+  "description": "The extra item whose number the press sent."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_find",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "what": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "what",
+      "got"
+     ]
+    },
+    "max_items": 200
+   },
+   "key": "id"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.also-buy"
+   }
+  }
+ ]
+}

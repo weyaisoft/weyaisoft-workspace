@@ -1,0 +1,92 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-to-list.list-now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893085375
+ },
+ "text": {
+  "title_key": "blank.add-to-list.list-now.title",
+  "intent": "Put the line on the list.",
+  "description": "Replaces the earlier line for the item, or adds the line at the end."
+ },
+ "home": {
+  "capsule": "blank.add-to-list",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "records_put",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "qty": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "unit": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "amount": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      },
+      "aisle": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "shelf": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "got": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "qty",
+      "unit",
+      "amount",
+      "aisle",
+      "shelf",
+      "got"
+     ]
+    },
+    "max_items": 400
+   },
+   "key": "key"
+  }
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.chart",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894687477
+ },
+ "text": {
+  "title_key": "blank.book.chart.title-2",
+  "intent": "Which recipes the household cooks most.",
+  "description": "A bar for each recipe: how many times it has been cooked. Cooked it today on a recipe adds one."
+ },
+ "home": {
+  "capsule": "blank.week",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "content.chart.height": 160,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      14,
+      20,
+      6,
+      20
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 17,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  },
+  "content.chart.legend": false
+ },
+ "content": {
+  "props": {
+   "kind": "bar",
+   "x": "name",
+   "y": [
+    "times"
+   ],
+   "label_keys": {
+    "times": "blank.book.chart.label.times"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "key": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "serves": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "minutes": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "last": {
+       "kind": "date"
+      },
+      "times": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "tag": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "key",
+      "name",
+      "serves",
+      "minutes",
+      "last",
+      "times",
+      "tag"
+     ]
+    },
+    "max_items": 60
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.recipes"
+   }
+  }
+ ]
+}
