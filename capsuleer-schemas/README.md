@@ -1725,6 +1725,9 @@ An input may also declare and bind a `value` port (`ports.value`, shape `value`)
 value: a choice input marks the choice it reads and a date field shows its date, from the first draw. It only shows the
 value; a script on the input's event sets it. A field with no binding clears once its value is sent.
 
+A choice input's `menu` (on or off, off by default) draws its choices as a drop-down list one line high instead of a row
+of buttons, for more choices than fit across its capsule; picking one sends it at once, as a button does.
+
 A text or number input's `submit_key` (a text key) draws a button after the field, labelled with that text, which sends
 what is typed exactly as Enter does; a choice or date input sends at once and draws none. An input whose
 `layout.place_contents` is `fill` takes its capsule's whole width instead of the field's usual 24em.

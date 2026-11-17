@@ -120,6 +120,29 @@ test('FAIL-0127: a plain table wraps a long cell instead of cutting it off; a ta
   }
 })
 
+// FAIL-0126: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
+// day of the week). With menu on it draws a drop-down list: its options in order, the bound value chosen, and a new choice
+// sent as a pressed button sends it. Without menu it is the row of buttons, as before.
+test('FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
+  const id = 'cas.pages.tally.add.ticket_type'
+  const capsule = image.capsules[id]
+  const enter = vi.fn(() => undefined)
+  const act = { press: vi.fn(), set: vi.fn(() => undefined), enter, bound: true, value: 'concession' }
+  const base = view(id, {})
+  const menu = { ...base, act, inputs: resolveProps(id, rendererContracts.input, { ...capsule.declaration.content?.props, menu: true }) }
+  const { container } = render(<renderers.input {...menu} />)
+  const select = container.querySelector('select')!
+  const labels = (capsule.declaration.content!.props!.choices as { label_key: string }[]).map(c => text(image, 'en-GB', c.label_key))
+  expect([...select.querySelectorAll('option')].map(o => o.textContent)).toEqual(labels)
+  expect(select.value).toBe('concession')
+  expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(0)
+  fireEvent.change(select, { target: { value: 'standard' } })
+  expect(enter).toHaveBeenCalledWith('standard')
+  cleanup()
+  const row = render(<renderers.input {...{ ...base, act }} />).container
+  expect([row.querySelector('select'), row.querySelectorAll('input[type="radio"]').length]).toEqual([null, labels.length])
+})
+
 // Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
 // columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
 // itself is not pressed.
