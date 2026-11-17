@@ -1,0 +1,85 @@
+{
+  "id": "kind.mode",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "capture mode",
+  "description": "A capture mode in store.modes (REQ-0046; Synapse_Overlay's overlay-mode.v1): its name, the captures it allows, its keep rules (labels the capturing services read, such as notes and todos) and whether it is locked. A copy holds its whole definition; copied_from is kept for the record only.",
+  "order": 70,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "captures",
+        "keep",
+        "locked"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]([^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "Unique among all modes, ignoring case (shipped names included). No line breaks or control characters, and no space at either end."
+        },
+        "captures": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 7,
+          "items": {
+            "enum": [
+              "mic",
+              "pc_audio",
+              "screen",
+              "region",
+              "page_watch",
+              "camera",
+              "key_input"
+            ]
+          },
+          "description": "The captures it allows; one it does not list is never on."
+        },
+        "keep": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+          },
+          "description": "What the capturing services may keep, such as notes and todos. Raw audio, video, screen images, key input and transcripts are never kept unless the override is on."
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "A locked mode is never edited, only copied. Shipped modes are locked for good."
+        },
+        "copied_from": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "description": "The mode it was copied from, for the record only."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

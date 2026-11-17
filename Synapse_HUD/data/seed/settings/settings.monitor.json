@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Monitor",
   "description": "The settings window's Monitor group.",
-  "order": 9,
+  "order": 11,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

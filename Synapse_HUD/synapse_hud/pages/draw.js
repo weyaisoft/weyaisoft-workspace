@@ -772,6 +772,10 @@
     if (r.kind === "toggle") return r.value ? "on" : "off";
     if (r.kind === "secret") return r.set ? "set" : "not set";
     if (r.kind === "list") return r.rows.length + (r.rows.length === 1 ? " row" : " rows");
+    if (r.kind === "items") {
+      var cur = (r.items || []).filter(function (x) { return x.current; })[0];
+      return cur ? cur.label : r.items.length + (r.items.length === 1 ? " line" : " lines");
+    }
     if (r.kind === "slider") return String(r.value) + (r.unit ? (r.unit === "%" ? "%" : " " + r.unit) : "");
     if (r.kind === "choice") { var o = (r.options || []).filter(function (x) { return x.id === r.value; })[0]; return o ? o.label : "none"; }
     return r.value || "none";
@@ -822,6 +826,7 @@
     var box = el("div", "sr"), head = el("div", "srow"), o = style(ctx, "settings_view").options, ic = o.icons || {};
     box.dataset.row = fid(r);
     if (r.kind === "list") return listRow(ctx, n, r, box);
+    if (r.kind === "items") return itemsRow(ctx, n, r, box);
     head.appendChild(el("span", "lbl", r.label));
     box.appendChild(head);
     if (r.kind === "toggle") {
@@ -895,6 +900,46 @@
     if (!r.rows.length) box.appendChild(el("div", "help", words(n, "none")));
     if (ui.form && ui.form.setting === r.setting && ui.form.row === null) box.appendChild(listForm(ctx, n, r, null));
     box.appendChild(ib(ctx, ic.add, words(n, "add", {label: r.label}), {sform: r.setting, srow: ""}));
+    if (r.help) box.appendChild(el("div", "help", r.help));
+    return box;
+  }
+  function itemsRow(ctx, n, r, box) {  // A live list (Modes and captures, Kept items; Synapse_Overlay settings_panel.py
+    // items): each line its name (the current one marked), its icon (a locked mode's lock) and words, its own controls
+    // as icons named by their tooltips (one marked sure asks once on itself), and a form for its fields (a name).
+    var ui = ctx.view.settings_ui || {}, o = style(ctx, "settings_view").options, ic = o.icons || {};
+    box.appendChild(el("div", "lbl", r.label));
+    r.items.forEach(function (it, i) {
+      var line = el("div", "lr li" + (it.current ? " cur" : "")), tx = el("span", "tx");
+      if (it.current) { line.setAttribute("aria-current", "true"); tx.appendChild(el("span", "cl-mark", o.current_mark || "")); }
+      tx.appendChild(document.createTextNode(it.label));
+      line.appendChild(tx);
+      if (it.icon) { var li = icSpan(ctx, it.icon); li.classList.add("li-ic"); li.title = words(n, "locked"); line.appendChild(li); }
+      line.appendChild(el("span", "val", it.text || ""));
+      (it.acts || []).forEach(function (a) {
+        var key = it.key !== undefined ? String(it.key) : String(i);  // Its own identity (a kept item's id), else its place.
+        var data = {sact: a.id, srow: String(i), slabel: it.label, stext: it.text || ""};
+        if (it.key !== undefined) data.skey = key;
+        if (it.seen !== undefined) data.sseen = String(it.seen);  // The ids its Delete covers (a kept session or All).
+        // Armed on that line, wherever it moves, and on those ids: a reload that changes them drops the arm.
+        if (a.sure) data.sure = "items:" + r.setting + ":" + (r.field || "") + ":" + key + ":" + (it.seen !== undefined ? String(it.seen) : "") + ":" + a.id;
+        var b = ib(ctx, a.icon, a.label + " " + it.label, data);
+        op(b, r, "run"); line.appendChild(b);
+      });
+      if (it.fields) line.appendChild(ib(ctx, ic.edit, words(n, "edit", {row: it.label}), {sform: r.setting, srow: String(i)}));
+      box.appendChild(line);
+      if (it.status) {  // Its last check's line (a kept delete's after-check), looked as the state says.
+        var st = el("div", "rs", it.status.text); st.dataset.state = it.status.state; st.setAttribute("role", "status");
+        look(ctx, st, "settings_view", it.status.state);
+        box.appendChild(st);
+      }
+      if (it.fields && ui.form && ui.form.setting === r.setting && ui.form.row === i)
+        box.appendChild(listForm(ctx, n, {setting: r.setting, label: r.label, rows: r.items, fields: []}, i));
+    });
+    if (r.status) {
+      var rs = el("div", "rs", r.status.text); rs.dataset.state = r.status.state; rs.setAttribute("role", "status");
+      look(ctx, rs, "settings_view", r.status.state);
+      box.appendChild(rs);
+    }
     if (r.help) box.appendChild(el("div", "help", r.help));
     return box;
   }

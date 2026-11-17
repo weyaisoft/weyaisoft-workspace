@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Lighting",
   "description": "The settings window's Lighting group.",
-  "order": 12,
+  "order": 14,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

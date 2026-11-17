@@ -1,0 +1,24 @@
+{
+  "id": "mode.note-taker",
+  "parent_id": "store.modes",
+  "kind": "mode",
+  "label": "Note-taker",
+  "description": "Mic and PC audio; keeps notes and todos.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "Note-taker",
+    "captures": [
+      "mic",
+      "pc_audio"
+    ],
+    "keep": [
+      "notes",
+      "todos"
+    ],
+    "locked": true
+  },
+  "settings": {},
+  "permissions": []
+}

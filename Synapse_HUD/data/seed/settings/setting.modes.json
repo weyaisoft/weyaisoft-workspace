@@ -1,0 +1,20 @@
+{
+  "id": "setting.modes",
+  "parent_id": "settings.modes",
+  "kind": "setting",
+  "label": "Modes",
+  "description": "The Modes line of Modes and captures: every mode with its controls (REQ-0046).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Modes",
+    "live": "modes",
+    "help": "Shipped modes are locked for good. Lock a mode of yours to keep it as it is.",
+    "live_words": {
+      "about": "Every mode, the active one marked."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

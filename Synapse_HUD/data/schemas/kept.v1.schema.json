@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:synapse-hud:kept.v1",
+  "title": "Kept items v1",
+  "description": "What Synapse sends to and accepts from a capturing service's kept_list and kept_delete tools (REQ-0046; Synapse_Overlay's overlay-kept.v1, unchanged in shape). A service whose services row has Keeps items on exposes both in its own UTCP manual; Settings, Kept items calls them as the owner. The kept items stay with the service: kept_list returns them, each tagged with the mode, a session and the time; kept_delete deletes per item, per session or all, then checks and says what is still there. A reply that does not fit is refused with the rule it broke and shown, never guessed at. These are $defs; each message is checked against its own.",
+  "examples": [
+    {
+      "items": [
+        {
+          "id": "k1",
+          "session": "s-2026-11-10-1",
+          "mode": "note-taker",
+          "time": "2026-11-10T09:15:00+00:00",
+          "kind": "transcript",
+          "label": "Stand-up transcript"
+        }
+      ]
+    },
+    {
+      "scope": "session",
+      "ids": [
+        "s-2026-11-10-1"
+      ]
+    },
+    {
+      "scope": "all",
+      "ids": []
+    },
+    {
+      "deleted": 3,
+      "checked": true,
+      "remaining": 0
+    },
+    {
+      "deleted": 1,
+      "checked": true,
+      "remaining": 1,
+      "detail": "k2 is open in another program"
+    }
+  ],
+  "oneOf": [
+    {
+      "$ref": "#/$defs/list_reply"
+    },
+    {
+      "$ref": "#/$defs/delete_inputs"
+    },
+    {
+      "$ref": "#/$defs/delete_reply"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "session",
+        "mode",
+        "time"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "description": "Unique among this service's kept items."
+        },
+        "session": {
+          "$ref": "#/$defs/id",
+          "description": "The capture session it was kept in."
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The mode it was kept under: its mode_id, or its name as mode_active gave it."
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,6})?)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+          "description": "When it was kept: ISO 8601 with Z or an offset."
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+          "description": "What it is, such as transcript, audio or screen."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+          "description": "A short name the panel shows; else its kind, else its id."
+        }
+      }
+    },
+    "list_reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "description": "Every kept item, ids used once."
+        }
+      }
+    },
+    "delete_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "ids"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "item",
+            "session",
+            "all"
+          ]
+        },
+        "ids": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Item ids for item, session ids for session, empty for all."
+        }
+      }
+    },
+    "delete_reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deleted",
+        "checked",
+        "remaining"
+      ],
+      "properties": {
+        "deleted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many items it deleted."
+        },
+        "checked": {
+          "type": "boolean",
+          "description": "Whether it looked again after deleting."
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many of those asked for are still there after the check."
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Anything more the service says about the check."
+        }
+      }
+    }
+  }
+}
