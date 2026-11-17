@@ -415,10 +415,14 @@ class WithheldTests(unittest.TestCase):
     def test_a_failed_press_never_returns_a_value_its_check_quoted(self):
         """PR 284 review B: a record check quotes the value it refuses as Python writes it ('C:\\\\private' doubles the
         backslash, a number has no quotes, a bound value is not in the inputs as written), and act cut out only the
-        strings as written, so setting.change's failed run handed them to the agent."""
+        strings as written, so setting.change's failed run handed them to the agent. PR 284 review A loop 3: cutting
+        values out of the error still let a dict's keys through (the check quotes {'private_key': 1} whole), so the
+        caller is now told fixed words and the error goes only to the button's owner, in its run event."""
+        from synapse_hud.service.tools import RUN_FAILED
         self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
         for n, (value, withheld) in enumerate([("C:\\private\\notes", "private"), (4242, "4242"),
-                                               ({"$setting": "voice_language"}, "en-gb")]):
+                                               ({"$setting": "voice_language"}, "en-gb"),
+                                               ({"private_key": 1}, "private_key")]):
             self.store.create({"id": f"hud.programs.set{n}", "parent_id": "hud.programs", "kind": "button",
                                "label": "Set", "description": "Sets.", "owner": "owner",
                                "fields": {"label": "Set", "behaviour": f"hud.programs.set{n}.run", "does": "Sets."},
@@ -431,8 +435,11 @@ class WithheldTests(unittest.TestCase):
             with self.assertRaises(Refused) as e:  # voice_on is on or off: the store refuses the value and quotes it.
                 self.tools.call("agent:alpha", "act", {"node": f"hud.programs.set{n}", "action": "press"})
             self.assertEqual(e.exception.code, "run_failed")
-            self.assertIn("is not of type 'boolean'", e.exception.detail)  # The rest is still said.
+            self.assertEqual(e.exception.detail, RUN_FAILED)
             self.assertNotIn(withheld, e.exception.detail)
+            told = [ev for ev in self.tools.behaviours.events.read("owner")
+                    if ev.get("element") == f"hud.programs.set{n}" and ev.get("state") == "failed"]
+            self.assertIn("is not of type 'boolean'", told[-1]["error"])  # Its owner is still told why.
 
     def test_a_secret_is_never_returned(self):
         registry = Registry(self.store, secrets=Secrets(self.tmp / "secrets"))

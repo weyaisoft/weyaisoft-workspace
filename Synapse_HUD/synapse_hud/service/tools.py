@@ -50,12 +50,12 @@ is answered for that caller and goes through the permission engine (core/permiss
   a saved render (only its owner or the owner removes one) and comments under it, each owned by the caller.
 - Fields a kind's schema marks writeOnly (a principal's token hash, a behaviour's inputs: a button's tool, inputs or
   program, REQ-0048) are never shown, and the entries of a sealed store are not shown to anyone but the owner. A
-  button's behaviour is described by its capability alone (what kind of thing it runs).
+  button's behaviour is described by its capability alone (what kind of thing it runs). A press (act, hide) whose run
+  failed tells the caller fixed words (RUN_FAILED); why goes only to the element's owner, in its run event.
 """
 from __future__ import annotations
 
 import json
-import re
 
 from jsonschema import Draft202012Validator
 from referencing import Registry
@@ -103,31 +103,12 @@ def _copy(value):
     return json.loads(json.dumps(value))
 
 
-def _withheld(text, *inputs):
-    """text with every string and number in inputs (a behaviour's inputs as written and as bound, writeOnly: REQ-0048,
-    and errors never carry inputs: REQ-0052) cut out, longest first, each where it stands on its own (not inside a
-    longer word). A capability's error may name what it was set with (tool.run: "there is no service <name>"), and a
-    record check quotes it as Python or JSON writes it (setting.change: "'C:\\\\x' is not of type 'boolean'"), so a
-    string is cut in those spellings too; the caller is told the rest."""
-    values = []
-
-    def walk(v):
-        if isinstance(v, bool):
-            return
-        if isinstance(v, str):
-            values.extend([v, repr(v)[1:-1], json.dumps(v)[1:-1], json.dumps(v, ensure_ascii=False)[1:-1]])
-        elif isinstance(v, (int, float)):
-            values.extend([str(v), json.dumps(v)])
-        elif isinstance(v, dict):
-            for x in v.values():
-                walk(x)
-        elif isinstance(v, (list, tuple)):
-            for x in v:
-                walk(x)
-    walk(list(inputs))
-    for v in sorted({v for v in values if v.strip()}, key=len, reverse=True):
-        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(v)}(?![A-Za-z0-9])", "***", text)
-    return text
+# What act and hide tell the caller of a press whose run failed. A run's error may name what its behaviour was set
+# with, in any spelling (a service or tool name, a path, a record check quoting a value or a dict's keys whole, cut
+# short, bound from a setting), and a behaviour's inputs are never shown (writeOnly: REQ-0048; errors never carry
+# inputs: REQ-0052). So the caller is told these words only; the error itself goes to the element's owner in its run
+# event (Runs.report).
+RUN_FAILED = "the run failed; why is told only to the button's owner, as it can name what the button runs"
 
 
 def _unique(items):
@@ -510,18 +491,8 @@ class Tools:
             return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
                     "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
         if run["state"] == "failed":
-            raise self._run_failed(run, element, behaviour)
+            raise Refused(400, "run_failed", RUN_FAILED)
         return {"answer": "allow", "run": run}
-
-    def _run_failed(self, run, element, behaviour):
-        """run_failed for a press's failed run: its error with the behaviour's inputs, as written and as bound
-        ({"$setting": ...} read now), cut out (_withheld)."""
-        inputs = behaviour["fields"].get("inputs")
-        try:
-            bound = self.behaviours.bind(element, inputs)[0]
-        except Exception:  # noqa: BLE001 - not readable now: the inputs as written are still cut out.
-            bound = None
-        return Refused(400, "run_failed", _withheld(run.get("error", "the run failed"), inputs, bound))
 
     def hide(self, call):
         """Hide everything set to hidden rather than flipped (Synapse_Overlay's overlay_hide): the Hide everything key's
@@ -540,7 +511,7 @@ class Tools:
             return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
                     "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
         if run["state"] == "failed":
-            raise self._run_failed(run, *self.behaviours.target(keys[0]))
+            raise Refused(400, "run_failed", RUN_FAILED)
         return {"answer": "allow", "run": run}
 
     def settings_open(self, call):
