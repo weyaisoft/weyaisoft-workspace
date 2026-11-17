@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.habit-total.total",
+ "id": "blank.habit-ticks.count",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,15 +15,15 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794899161689
+  "created_ms": 1794905848746
  },
  "text": {
-  "title_key": "blank.habit-total.total.title",
-  "intent": "How many days this habit was done.",
-  "description": "How many days this habit was done. Worked out with list from days into items."
+  "title_key": "blank.habit-ticks.count.title",
+  "intent": "How many days the habit was done.",
+  "description": "How many days the habit was done, up to 400. Worked out with list from days into items."
  },
  "home": {
-  "capsule": "blank.habit-total",
+  "capsule": "blank.habit-ticks",
   "host": "nodes"
  },
  "logic": {

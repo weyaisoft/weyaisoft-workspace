@@ -179,16 +179,6 @@
   },
   {
    "from": {
-    "capsule": "blank.progress-board.totals",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.progress-board.ticks",
-    "port": "items"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.progress-board.points",
     "port": "out"
    },
@@ -219,7 +209,17 @@
   },
   {
    "from": {
-    "capsule": "blank.progress-board.ticks",
+    "capsule": "blank.progress-board.ticks-each",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.progress-board.every-tick",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.progress-board.every-tick",
     "port": "out"
    },
    "to": {
@@ -296,7 +296,7 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": 4800,
     "unit": "count"
    }
   }

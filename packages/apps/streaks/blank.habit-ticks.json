@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.habit-total",
+ "id": "blank.habit-ticks",
  "type": {
   "id": "program",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794899143510
+  "created_ms": 1794905829219
  },
  "text": {
-  "title_key": "blank.habit-total.title",
-  "intent": "One habit’s days done, to add up every tick.",
-  "description": "Run once per habit by the Progress board, to add up every day any habit was done."
+  "title_key": "blank.habit-ticks.title",
+  "intent": "One habit’s days done, counted wide enough to add up every tick.",
+  "description": "Run once per habit by the Progress board: how many days the habit was done, as a count of up to 4,800, so the sum over 12 habits of 400 days each fits."
  },
  "home": {
   "capsule": "blank.app",
@@ -79,7 +79,7 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": 4800,
     "unit": "count"
    }
   }
@@ -87,31 +87,41 @@
  "wires": [
   {
    "from": {
-    "capsule": "blank.habit-total",
+    "capsule": "blank.habit-ticks",
     "port": "item"
    },
    "to": {
-    "capsule": "blank.habit-total.days",
+    "capsule": "blank.habit-ticks.days",
     "port": "record"
    }
   },
   {
    "from": {
-    "capsule": "blank.habit-total.days",
+    "capsule": "blank.habit-ticks.days",
     "port": "out"
    },
    "to": {
-    "capsule": "blank.habit-total.total",
+    "capsule": "blank.habit-ticks.count",
     "port": "items"
    }
   },
   {
    "from": {
-    "capsule": "blank.habit-total.total",
+    "capsule": "blank.habit-ticks.count",
     "port": "out"
    },
    "to": {
-    "capsule": "blank.habit-total",
+    "capsule": "blank.habit-ticks.ticks",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.habit-ticks.ticks",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.habit-ticks",
     "port": "out"
    }
   }

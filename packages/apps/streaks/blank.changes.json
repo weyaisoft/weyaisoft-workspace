@@ -197,36 +197,6 @@
   },
   {
    "from": {
-    "capsule": "blank.changes.days",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.changes.with-today",
-    "port": "items"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.changes.with-today",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.changes.newest-first",
-    "port": "items"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.changes.most-kept",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.changes.newest-400",
-    "port": "end"
-   }
-  },
-  {
-   "from": {
     "capsule": "blank.changes.newest-first",
     "port": "out"
    },
@@ -243,16 +213,6 @@
    "to": {
     "capsule": "blank.changes.newest-400",
     "port": "start"
-   }
-  },
-  {
-   "from": {
-    "capsule": "blank.changes.newest-400",
-    "port": "out"
-   },
-   "to": {
-    "capsule": "blank.changes.newest-kept",
-    "port": "items"
    }
   },
   {
@@ -663,6 +623,66 @@
    "to": {
     "capsule": "blank.changes.set-last-change",
     "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.most-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.kept-before-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.one-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.kept-before-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.kept-before-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-400",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-first",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.newest-400",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.with-today",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.with-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-kept",
+    "port": "items"
    }
   }
  ]

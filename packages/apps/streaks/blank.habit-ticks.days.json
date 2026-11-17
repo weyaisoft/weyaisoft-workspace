@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.habit-total.days",
+ "id": "blank.habit-ticks.days",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,15 +15,15 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794899155615
+  "created_ms": 1794905842180
  },
  "text": {
-  "title_key": "blank.habit-total.days.title",
-  "intent": "The days this habit was done.",
-  "description": "The days this habit was done. Worked out with record_get from item into record."
+  "title_key": "blank.habit-ticks.days.title",
+  "intent": "The days the habit was done.",
+  "description": "The days the habit was done. Worked out with record_get from item into record."
  },
  "home": {
-  "capsule": "blank.habit-total",
+  "capsule": "blank.habit-ticks",
   "host": "nodes"
  },
  "logic": {

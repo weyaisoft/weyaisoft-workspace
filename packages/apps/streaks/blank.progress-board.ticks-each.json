@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.progress-board.totals",
+ "id": "blank.progress-board.ticks-each",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794899265703
+  "created_ms": 1794905868418
  },
  "text": {
-  "title_key": "blank.progress-board.totals.title",
-  "intent": "Each habit’s days done.",
-  "description": "Each habit’s days done. Worked out with map, reading blank.habit-list."
+  "title_key": "blank.progress-board.ticks-each.title",
+  "intent": "Each habit’s days done, counted wide enough to add up.",
+  "description": "Each habit’s days done, as counts of up to 4,800. Worked out with map, reading blank.habit-list."
  },
  "home": {
   "capsule": "blank.progress-board",
@@ -76,7 +76,7 @@
     "min_items": 0,
     "max_items": 12
    },
-   "component": "blank.habit-total",
+   "component": "blank.habit-ticks",
    "revision": 1
   }
  },

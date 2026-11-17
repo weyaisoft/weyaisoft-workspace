@@ -19,8 +19,8 @@
  },
  "text": {
   "title_key": "blank.changes.newest-first.title",
-  "intent": "The days with today added, newest first.",
-  "description": "The days with today added, newest first. Worked out with sort from with-today into items."
+  "intent": "The days done so far, newest first.",
+  "description": "The days done so far, newest first. Worked out with sort from days into items."
  },
  "home": {
   "capsule": "blank.changes",

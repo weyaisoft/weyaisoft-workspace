@@ -20,7 +20,7 @@
  "text": {
   "title_key": "blank.board.title",
   "intent": "Every habit’s figures and today’s summary, for the Today and Habits pages.",
-  "description": "Works out each habit’s figures from the Habits variable (done today, current and best streak, days done), how many are done today, the longest streak going and how many streaks still wait on today, again whenever a habit is ticked or the day changes."
+  "description": "Works out each habit’s figures from the Habits variable (done today, current and best streak, days done), how many are done today, the longest streak going and how many streaks still wait on today, again whenever a habit is ticked or the day changes. Its step budget of 150,000 covers 12 habits of 400 days each, which take 125,221."
  },
  "home": {
   "capsule": "blank.app",
@@ -580,5 +580,8 @@
     "kind": "date"
    }
   }
- ]
+ ],
+ "values": {
+  "logic.step_budget": 150000
+ }
 }

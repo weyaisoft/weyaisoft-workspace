@@ -19,8 +19,8 @@
  },
  "text": {
   "title_key": "blank.changes.newest-kept.title",
-  "intent": "The days kept, oldest first again.",
-  "description": "The days kept, oldest first again. Worked out with sort from newest-400 into items."
+  "intent": "The days kept with today, oldest first again.",
+  "description": "The days kept with today, oldest first again. Worked out with sort from with-today into items."
  },
  "home": {
   "capsule": "blank.changes",

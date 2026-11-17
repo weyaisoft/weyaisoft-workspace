@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.one-day",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905726358
+ },
+ "text": {
+  "title_key": "blank.changes.one-day.title",
+  "intent": "One day, taken off the most days kept to make room for today.",
+  "description": "One day, as a count: the room a tick on a new day needs, taken off the most days kept before today is added. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 99999,
+    "unit": "count"
+   },
+   "value": 1
+  }
+ }
+}

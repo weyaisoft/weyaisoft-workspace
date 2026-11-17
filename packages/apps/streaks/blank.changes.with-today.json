@@ -19,8 +19,8 @@
  },
  "text": {
   "title_key": "blank.changes.with-today.title",
-  "intent": "The days done with today added at the end.",
-  "description": "The days done with today added at the end. Worked out with list from days into items, today.date into item."
+  "intent": "The days kept with today added at the end.",
+  "description": "The days kept with today added at the end: at most 400. Worked out with list from newest-400 into items, today.date into item."
  },
  "home": {
   "capsule": "blank.changes",

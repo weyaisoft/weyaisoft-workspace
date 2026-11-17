@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/capsule@1",
- "id": "blank.progress-board.ticks",
+ "id": "blank.progress-board.every-tick",
  "type": {
   "id": "rule",
   "version": 1
@@ -15,12 +15,12 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794899272251
+  "created_ms": 1794905875074
  },
  "text": {
-  "title_key": "blank.progress-board.ticks.title",
+  "title_key": "blank.progress-board.every-tick.title",
   "intent": "Every day any habit was done, all told.",
-  "description": "Every day any habit was done, all told. Worked out with list from totals into items."
+  "description": "Every day any habit was done, all told: up to 4,800, for 12 habits of 400 days. Worked out with list from ticks-each into items."
  },
  "home": {
   "capsule": "blank.progress-board",
@@ -35,7 +35,7 @@
     "item": {
      "kind": "int",
      "min": 0,
-     "max": 1024,
+     "max": 4800,
      "unit": "count"
     },
     "min_items": 0,

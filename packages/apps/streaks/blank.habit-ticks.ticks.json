@@ -1,0 +1,57 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habit-ticks.ticks",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905855245
+ },
+ "text": {
+  "title_key": "blank.habit-ticks.ticks.title",
+  "intent": "The days done as a count wide enough to add up.",
+  "description": "The days done as a count of up to 4,800, so every habit’s days added together fit: 12 habits of 400 days. Worked out with convert from count into value."
+ },
+ "home": {
+  "capsule": "blank.habit-ticks",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "convert",
+   "unit": "count"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 4800,
+    "unit": "count"
+   }
+  }
+ ]
+}

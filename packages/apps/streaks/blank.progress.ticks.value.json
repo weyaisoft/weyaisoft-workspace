@@ -15,10 +15,10 @@
    "kind": "agent",
    "id": "claude"
   },
-  "created_ms": 1794899468077
+  "created_ms": 1794905914563
  },
  "text": {
-  "title_key": "blank.progress.ticks.value.title",
+  "title_key": "blank.progress.ticks.value.title-2",
   "intent": "Every tick ever made.",
   "description": "Every tick ever made. It shows: {ticks}"
  },
@@ -50,7 +50,7 @@
    "value_type": {
     "kind": "int",
     "min": 0,
-    "max": 1024,
+    "max": 4800,
     "unit": "count"
    }
   }
