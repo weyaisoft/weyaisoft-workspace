@@ -1028,8 +1028,16 @@ failures:
   - id: FAIL-0129
     date: '2026-11-17'
     kind: platform_code
+    what_failed: 'A value a person changed in an app (Shelf''s yearly goal, Mise''s Servings, issue 935) was lost when the page was closed while its save was under way: the save''s call (app/src/lasting.ts through saveLasting, app/src/store.ts) was a plain fetch, which the browser cancels with the page, and the store drops a call whose client went away (its log shows the mutation as 499), so the value never reached the store. The same browser sent it again on its next open (issue 599''s unsaved list), but another browser or device never saw it, and nothing told the person. A save that meets the store''s job runner takes about 1.6 s instead of 0.44 s (write conflicts on the job table, retried by the store), which widens the window.'
+    concerns: {code: app/src/lasting.ts}
+    status: closed
+    fix: 'PR 946: a lasting save goes out with keepalive (unless its body is over the browser''s 64 KiB keepalive limit), so it reaches the store though the tab is closed or reloaded while it is under way; while any change is not yet settled the page asks before it is left (beforeunload, app/src/bar-runtime.ts), since closing the browser itself still cancels a call under way'
+    test: {file: app/src/lasting.test.ts, name: 'a save goes out with keepalive, so it is kept though the page closes while it is under way, and a leave is held until it settles (#935)'}
+  - id: FAIL-0130
+    date: '2026-11-17'
+    kind: platform_code
     what_failed: 'Lifts (IMP-0023) puts its Log set button and its plate buttons (-5, -2.5, +2.5, +5) in columns of a fixed width, but each button was drawn only as wide as its words, leaving the rest of its capsule empty: the control capsule took its column''s width (392 px for Log set, measured with the agent tool''s positions) while the button inside it kept its text''s width (app/src/style.css, .control-button). Neither layout.width nor layout.place_contents fill on the control changed the button, though a filled input already takes its capsule''s width.'
     concerns: {code: app/src/style.css}
     status: closed
     fix: 'PR 948: a button whose capsule''s layout.place_contents is fill draws as wide as its capsule ([data-place-contents="fill"] > .control-face .control-button, width 100%), as a filled input does; any other button keeps its text''s width'
-    test: {file: app/src/content.test.tsx, name: 'FAIL-0129: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width'}
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0130: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width'}

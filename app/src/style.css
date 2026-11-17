@@ -709,7 +709,7 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-field > input[aria-invalid="true"], .input-row > input[aria-invalid="true"] { border-color: var(--theme-loss); }
 /* An input whose contents fill it (layout.place_contents fill) takes its capsule's whole width, not 24em. */
 [data-place-contents="fill"] > .input-field input { max-width: none; }
-/* FAIL-0129: a button whose capsule fills draws as wide as its capsule, as a filled input does. */
+/* FAIL-0130: a button whose capsule fills draws as wide as its capsule, as a filled input does. */
 [data-place-contents="fill"] > .control-face .control-button { width: 100%; }
 /* A field's send button (submit_key) sits after it on its row, in the accent colour, as tall as the field. */
 .input-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; }

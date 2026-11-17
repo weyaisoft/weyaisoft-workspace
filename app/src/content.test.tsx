@@ -168,10 +168,10 @@ test('FAIL-0128: an app with its title hidden starts its contents at its top edg
   }
 })
 
-// FAIL-0129: Lifts' Log set and plate buttons sit in columns of a fixed width, but each was drawn only as wide as its
+// FAIL-0130: Lifts' Log set and plate buttons sit in columns of a fixed width, but each was drawn only as wide as its
 // words. A button whose capsule's layout.place_contents is fill now takes its capsule's width, as a filled input does;
 // any other button keeps its own.
-test('FAIL-0129: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width', async () => {
+test('FAIL-0130: a button whose capsule fills draws as wide as its capsule; any other button keeps its own width', async () => {
   const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
   const sheet = document.createElement('style')
   sheet.textContent = readFileSync('src/style.css', 'utf8')
