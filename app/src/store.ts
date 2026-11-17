@@ -87,8 +87,10 @@ async function call(address: StoreAddress, name: string, args: Record<string, un
   }
   const guarded = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = input instanceof Request ? input.url : String(input)
+    // The browser refuses a keepalive call whose body is over its limit, so a larger one is sent as a plain call.
+    const alive = keepalive && new TextEncoder().encode(typeof init?.body === 'string' ? init.body : '').length <= KEEPALIVE_BYTES
     let response: Response
-    try { response = await fetcher(url, { ...init, redirect: 'error', ...(keepalive ? { keepalive } : {}) }) }
+    try { response = await fetcher(url, { ...init, redirect: 'error', ...(alive ? { keepalive } : {}) }) }
     catch (error) { throw failure('cas.store.unreachable', { store: address.store, reason: (error as Error).message }) }
     if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
       throw failure('cas.store.redirected', { name, store: address.store })
@@ -128,6 +130,8 @@ function refusalMessages(text: string): string[] {
     return typeof code === 'string' && code !== '' && !message.startsWith(`${code}:`) ? `${code}: ${message}` : message
   })
 }
+// The Fetch standard's cap on the bodies of a page's keepalive calls under way (inflight keepalive bytes).
+export const KEEPALIVE_BYTES = 65536
 // A write: the store's value is nothing.
 const post = async (address: StoreAddress, name: string, args: Record<string, unknown>, fetcher: Fetcher, keepalive = false) => {
   await call(address, name, args, fetcher, keepalive)
@@ -575,7 +579,9 @@ export async function loadLasting(address: StoreAddress, fetcher: Fetcher = (inp
 // Saves lasting values for the profile: one change set whose lasting entries name the stored revision each replaces
 // (null for a first write), at the given world revision. A person value is saved as the profile's; a world value has
 // none. Person state a script's state_set wrote (goal 28c) goes in the same set, as the profile's state entries. It
-// resolves when the store accepted the whole set, and the store writes none of it on a refusal.
+// resolves when the store accepted the whole set, and the store writes none of it on a refusal. It goes out with
+// keepalive (issue #935): the store drops a call whose page went away while it was under way, so without it a value
+// changed just before the page was closed or reloaded was lost.
 export async function saveLasting(address: StoreAddress, base: number,
   entries: { variable: string; instance?: string; lifetime: 'person' | 'world'; value: unknown; replaces_revision: number | null }[],
   intent: string, fetcher: Fetcher = (input, init) => fetch(input, init),
@@ -587,7 +593,7 @@ export async function saveLasting(address: StoreAddress, base: number,
     lasting: entries.map(({ variable, instance, lifetime, value, replaces_revision }) => ({ variable,
       ...instance !== undefined && { instance }, ...lifetime === 'person' && { profile: address.profile }, value, replaces_revision })),
     ...state.length > 0 && { state: state.map(entry => ({ ...entry, profile: address.profile })) } }
-  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher, true)
 }
 
 // Saves personal setting values for the profile (ticket 1901): one change set at the given world revision whose set

@@ -200,6 +200,45 @@ test('a person value whose save had not landed when the page closed is saved by 
   expect(next.kept()).toEqual([{ variable: 'shop.items', instance: null, value: [{ id: 2 }, { id: 3 }] }])
 })
 
+test('a save goes out with keepalive, so it is kept though the page closes while it is under way, and a leave is held until it settles (#935)', async () => {
+  const { fake, read } = connect()
+  const page = new LastingHost(window.localStorage)
+  page.adopt(await read())
+  // The store answers each save only once let go, as a slow store would.
+  const saves: RequestInit[] = [], gates: (() => void)[] = []
+  vi.stubGlobal('fetch', vi.fn(async (input: string, init: RequestInit) => {
+    if (JSON.parse(init.body as string).path === 'store:apply_change_set') {
+      saves.push(init)
+      await new Promise<void>(go => gates.push(go))
+    }
+    return fake.fetch(input, init)
+  }))
+  expect(page.unsettled).toBe(false)
+  page.record([value('demo.person', 'person', 1)])
+  expect(page.unsettled).toBe(true)
+  await vi.waitFor(() => expect(saves).toHaveLength(1))
+  // Under way with keepalive: the browser delivers it past a closed tab or a reload.
+  expect(saves[0].keepalive).toBe(true)
+  expect(page.unsettled).toBe(true)
+  // A change made meanwhile waits behind it, and goes with keepalive too.
+  page.record([value('demo.person', 'person', 2)])
+  gates.shift()!()
+  await vi.waitFor(() => expect(saves).toHaveLength(2))
+  expect(saves[1].keepalive).toBe(true)
+  expect(page.unsettled).toBe(true)
+  gates.shift()!()
+  await settled(page)
+  expect(page.unsettled).toBe(false)
+  expect(fake.world.lasting).toEqual([{ variable: 'demo.person', instance: '', profile: 'ann', value: 2, revision: 2 }])
+  // A value too large for the browser's keepalive limit goes as a plain call.
+  page.record([value('demo.person', 'person', 'x'.repeat(70000))])
+  await vi.waitFor(() => expect(saves).toHaveLength(3))
+  expect(saves[2].keepalive).toBeUndefined()
+  gates.shift()!()
+  await settled(page)
+  expect(page.unsettled).toBe(false)
+})
+
 test('a page\'s settled save leaves another page\'s unsaved value over the revision that page made it over', async () => {
   const { fake, read } = connect([{ variable: 'shop.items', instance: '', profile: 'ann', value: [{ id: 1 }], revision: 1 }])
   const first = new LastingHost(window.localStorage), second = new LastingHost(window.localStorage)
