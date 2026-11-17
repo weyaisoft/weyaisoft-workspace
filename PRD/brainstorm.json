@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 22,
+  "revision": 25,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2168,11 +2168,11 @@
     },
     {
       "id": "BRN-0153",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "A 2D map where capsules are laid out and built, not only listed",
       "description": "owner, 16 Nov: CAS's map is a structure view (a tree with search, zoom diagrams of one capsule's children with their ports and wires, a minimap of rows), not a 2D map where capsules sit at positions you arrange and you build by creating and connecting them. His words: whats missing is a critical gap id say. This is the editing step of BRN-0117 (the map for reading first, then editing in the map in 2D Blueprint style, then 3D last), which was restored as a draft and never accepted, so no plan tracks it; BRN-0128's assembler preview waits on it.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0117",
         "BRN-0153"
@@ -2189,17 +2189,21 @@
         {
           "revision": 1,
           "summary": "Captured from the owner's message on 16 Nov, after he asked whether Capsuleer has a 2D map of capsules."
+        },
+        {
+          "revision": 2,
+          "summary": "Taken up by REQ-0008 (accepted, mockup approved 16 Nov); the draft is no longer open."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0154",
-      "revision": 3,
+      "revision": 4,
       "kind": "idea",
       "title": "The 2D map as a planning tool: a project map the agent builds from",
       "description": "owner, 16 Nov: ive just relised something profound. Once the 2d map is created it can be used as a planning tool and planned along with an AI. I create a capsule put an idea in it, create a second capsule and and a state linking to the first and so on and me and the agent build out the project in capsules creating a project Map. The agent/s then use this as the PRD/Spec to build out the actual app from the capsule graph we have created. owner, 16 Nov, on how two idea capsules are linked: could use capsules as links. i believe tyhats already in BRN. (It is: BRN-0112, connectors as capsules.)",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -2210,8 +2214,8 @@
         {
           "id": "BRN-0153",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs the 2D map to lay out and link the capsules."
+          "reviewed_revision": 2,
+          "review_note": "BRN-0153 only moved from draft to accepted; its content is unchanged."
         },
         {
           "id": "BRN-0112",
@@ -2232,6 +2236,10 @@
         {
           "revision": 3,
           "summary": "The owner pointed to connectors as capsules for the planning map's links"
+        },
+        {
+          "revision": 4,
+          "summary": "Taken up by REQ-0008 (accepted, mockup approved 16 Nov); the draft is no longer open."
         }
       ],
       "evidence": []

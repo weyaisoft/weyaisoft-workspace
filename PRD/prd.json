@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 10,
+  "revision": 11,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -254,14 +254,14 @@
         {
           "id": "BRN-0153",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The 2D map where capsules sit at arranged positions and are built by creating and connecting them."
+          "reviewed_revision": 2,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
         },
         {
           "id": "BRN-0154",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "The same map used as a planning tool: idea capsules joined by link capsules (BRN-0112) that agents build from."
+          "reviewed_revision": 4,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
         }
       ],
       "history": [
