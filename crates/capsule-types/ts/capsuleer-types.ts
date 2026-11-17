@@ -3470,7 +3470,7 @@ export namespace renderer_contracts {
             default: null;
           };
           y: {
-            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit.";
+            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit. Durations are drawn on an axis of hours and minutes.";
             value_type: {
               kind: "list";
               item: {
@@ -3486,7 +3486,8 @@ export namespace renderer_contracts {
             field_of: "rows";
             field_kinds: [
               "int",
-              "decimal"
+              "decimal",
+              "duration"
             ];
             default: [];
           };
@@ -3522,7 +3523,7 @@ export namespace renderer_contracts {
         };
         props: {
           kind: {
-            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number. chip - shows its value.";
+            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number or a duration (shown as a time, stepped a minute at a time). chip - shows its value.";
             value_type: {
               kind: "choice";
               values: [
@@ -3964,7 +3965,7 @@ export namespace renderer_props {
   export interface Port {
     purpose: string;
     /**
-     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
      */
     shape: PortShape;
     /**
@@ -3974,7 +3975,7 @@ export namespace renderer_props {
   }
 
   /**
-   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
    */
   export type PortShape = "records" | "value";
 
