@@ -94,6 +94,55 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
+// FAIL-0126: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
+// day of the week). With menu on it draws a drop-down list: its options in order, the bound value chosen, and a new choice
+// sent as a pressed button sends it. Without menu it is the row of buttons, as before.
+test('FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
+  const id = 'cas.pages.tally.add.ticket_type'
+  const capsule = image.capsules[id]
+  const enter = vi.fn(() => undefined)
+  const act = { press: vi.fn(), set: vi.fn(() => undefined), enter, bound: true, value: 'concession' }
+  const base = view(id, {})
+  const menu = { ...base, act, inputs: resolveProps(id, rendererContracts.input, { ...capsule.declaration.content?.props, menu: true }) }
+  const { container } = render(<renderers.input {...menu} />)
+  const select = container.querySelector('select')!
+  const labels = (capsule.declaration.content!.props!.choices as { label_key: string }[]).map(c => text(image, 'en-GB', c.label_key))
+  expect([...select.querySelectorAll('option')].map(o => o.textContent)).toEqual(labels)
+  expect(select.value).toBe('concession')
+  expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(0)
+  fireEvent.change(select, { target: { value: 'standard' } })
+  expect(enter).toHaveBeenCalledWith('standard')
+  cleanup()
+  const row = render(<renderers.input {...{ ...base, act }} />).container
+  expect([row.querySelector('select'), row.querySelectorAll('input[type="radio"]').length]).toEqual([null, labels.length])
+})
+
+// FAIL-0127: a plain table is one to read, so a long cell (a recipe's method step) wraps within its column instead of
+// running past the frame's edge, where it was cut off; a table to work in keeps one line a row.
+test('FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row', async () => {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const sheet = document.createElement('style')
+  sheet.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(sheet)
+  try {
+    const id = 'cas.pages.wholesale.table'
+    const base = view(id, { rows: variable('cas.pages.wholesale.orders') }, { 'content.table.page_size': 50 })
+    const plain = { ...base, inputs: resolveProps(id, rendererContracts.table, { ...image.capsules[id].declaration.content?.props, plain: true }) }
+    // jsdom doesn't cascade white-space, so the last rule of the sheet that matches the cell and sets it decides.
+    const cell = (v: RendererView) => {
+      const td = render(<renderers.table {...v} />).container.querySelector('tbody td')!
+      const rules = [...sheet.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && td.matches(r.selectorText))
+      const last = (property: string) => rules.map(r => r.style.getPropertyValue(property)).filter(Boolean).at(-1)
+      return [last('white-space'), last('vertical-align')]
+    }
+    expect(cell(plain)).toEqual(['normal', 'top'])
+    cleanup()
+    expect(cell(base)[0]).toBe('nowrap')
+  } finally {
+    sheet.remove()
+  }
+})
+
 // FAIL-0128: an app with its title hidden (every app the agent built) put its contents 8 px below its top edge, a host's
 // margin meant to space it from a title that isn't there, so a full-width top bar left a strip above it. With the title
 // shown the margin stays; with it hidden the contents start at the top.
@@ -190,6 +239,35 @@ test('a chart draws a line for each series up to its line count, named in its le
     expect(lines).toHaveLength(2)
     expect(lines[0].getAttribute('points')!.split(' ')).toHaveLength(12)
     expect([...drawn.querySelectorAll('.chart-axis text')].map(t => t.textContent)).toContain('Sept')
+  } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
+})
+
+// FAIL-0124 (Streaks, IMP-0021): a bar chart of habits by name drew each name whole under its bar, so names wider than
+// their bar's slot ran into each other. A name now fits its slot: whole, on two lines, or cut short with … and kept
+// whole as its tooltip.
+test('FAIL-0124: a chart fits each category label to its slot, on two lines or cut short, so names never run together', () => {
+  const names = ['Morning run', 'Meditate for 10 minutes', 'Drink 2 litres of water', 'Stretch', 'Supercalifragilistic']
+  const rows = names.map((name, n) => ({ name, days: n + 3 }))
+  const base = view('cas.pages.wholesale.channels', { rows })
+  const v: RendererView = { ...base, inputs: { kind: 'bar', x: 'name', y: ['days'], label_keys: {} },
+    ports: [{ name: 'rows', direction: 'in', value_type: { kind: 'list', max_items: 12, item: { kind: 'object',
+      fields: { name: { kind: 'text', max_bytes: 1024, format: 'plain' }, days: { kind: 'int', min: 0, max: 1024, unit: 'count' } },
+      required: ['name', 'days'] } } }] as RendererView['ports'] }
+  // 500 px wide: a plot of 432 px, five slots of 86 px, 78 px of room each, about 11 characters at the axis's 11 px.
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 500 })
+  try {
+    const { container } = render(<renderers.chart {...v} />)
+    const labels = [...container.querySelectorAll('.chart-axis text')].filter(t => !/^\d+$/.test(t.textContent!))
+    const lines = labels.map(t => [...t.querySelectorAll('tspan')].map(s => s.textContent))
+    // Names that fit are drawn whole, as before; the others on two lines, cut short where they still run over.
+    expect(labels.map(t => t.textContent)).toEqual(['Morning run', 'Meditate for 10 minutes' + 'Meditatefor 10 min…',
+      'Drink 2 litres of water' + 'Drink 2litres of…', 'Stretch', 'Supercalifragilistic' + 'Supercalif…'])
+    expect(lines).toEqual([[], ['Meditate', 'for 10 min…'], ['Drink 2', 'litres of…'], [], ['Supercalif…']])
+    // A name cut short keeps its whole self as the label's tooltip.
+    expect(labels.map(t => t.querySelector('title')?.textContent ?? null))
+      .toEqual([null, 'Meditate for 10 minutes', 'Drink 2 litres of water', null, 'Supercalifragilistic'])
+    // No label is wider than its room.
+    for (const text of lines.flat()) expect(text!.length * 6.6).toBeLessThanOrEqual(78)
   } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
 })
 

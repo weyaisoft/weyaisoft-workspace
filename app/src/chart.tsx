@@ -27,6 +27,31 @@ function ticks(lo: number, hi: number, count = 4): number[] {
   for (let at = Math.ceil(lo / step) * step; at <= hi + step * 1e-9; at += step) out.push(Number(at.toPrecision(12)))
   return out
 }
+// FAIL-0124: a label's width in the axis's font, measured on a canvas; where there is none (a test's document), about
+// 0.6 of the font size per character.
+let measurer: OffscreenCanvasRenderingContext2D | null | undefined
+function textWidth(text: string, font: string): number {
+  if (measurer === undefined) measurer = typeof OffscreenCanvas === 'undefined' ? null : new OffscreenCanvas(1, 1).getContext('2d')
+  if (measurer) { measurer.font = font; return measurer.measureText(text).width }
+  return text.length * Number(/([\d.]+)px/.exec(font)?.[1] ?? 11) * 0.6
+}
+// FAIL-0124: a category label (a name rather than a date or time) fitted to the room its point has, so names side by side
+// never run into each other: whole when it fits, else broken at spaces onto two lines, the second (or a first word
+// too long on its own) cut short with … when it still runs over.
+export function fitLabel(text: string, room: number, width: (s: string) => number): { lines: string[]; cut: boolean } {
+  if (width(text) <= room) return { lines: [text], cut: false }
+  const clip = (s: string) => {
+    if (width(s) <= room) return s
+    while (s.length > 1 && width(`${s}…`) > room) s = s.slice(0, -1).trimEnd()
+    return `${s}…`
+  }
+  const words = text.split(/\s+/)
+  if (width(words[0]) > room) return { lines: [clip(text)], cut: true }
+  let first = words[0], at = 1
+  while (at < words.length && width(`${first} ${words[at]}`) <= room) first = `${first} ${words[at++]}`
+  const second = clip(words.slice(at).join(' '))
+  return { lines: [first, second], cut: second.endsWith('…') }
+}
 // Round steps for a duration axis from lo to hi ms, about count of them: whole minutes, then hours.
 const MINUTES = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360, 480, 720, 1440]
 function timeTicks(lo: number, hi: number, count = 4): number[] {
@@ -47,6 +72,16 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   const [hover, setHover] = useState<number | undefined>(undefined)
+  // FAIL-0124: the font the axis draws its labels in, read once they are drawn, to fit category labels to their room.
+  const axis = useRef<SVGGElement>(null)
+  const [font, setFont] = useState('11px sans-serif')
+  useLayoutEffect(() => {
+    const label = axis.current?.querySelector('text')
+    if (!label) return
+    const style = getComputedStyle(label)
+    const drawnIn = style.fontSize ? `${style.fontWeight} ${style.fontSize} ${style.fontFamily}` : ''
+    if (drawnIn && drawnIn !== font) setFont(drawnIn)
+  })
   useLayoutEffect(() => {
     const element = box.current
     if (!element) return
@@ -105,8 +140,19 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   const yText = (step: number): Part[] => timed ? [{ text: clockTime(step) }]
     : [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
   lo = Math.min(lo, steps[0]); hi = Math.max(hi, steps[steps.length - 1])
-  const plotW = Math.max(0, width - PAD.left - PAD.right), plotH = Math.max(0, height - PAD.top - PAD.bottom)
+  const plotW = Math.max(0, width - PAD.left - PAD.right)
   const n = points.length, slot = n ? plotW / n : 0
+  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(plotW / 64))))
+  // FAIL-0124: a category label gets the room from its point to the next one labelled, less a gap; a name too wide for
+  // it is fitted (fitLabel), and the plot leaves room below for a second line when any label needs one.
+  const room = (kind === 'bar' ? slot : n > 1 ? plotW / (n - 1) : plotW) * every - 8
+  const fitted = points.map((p, i) => {
+    if (i % every !== 0 || xType?.kind === 'date' || xType?.kind === 'timestamp') return undefined
+    const parts = shownParts(p[x], xType, say)
+    return parts.some(part => part.word) ? undefined : fitLabel(parts.map(part => part.text).join(''), room, s => textWidth(s, font))
+  })
+  const below = fitted.some(f => f && f.lines.length > 1) ? 14 : 0
+  const plotH = Math.max(0, height - PAD.top - PAD.bottom - below)
   // Bars sit in equal slots; lines and areas run edge to edge.
   const xAt = (i: number) => PAD.left + (kind === 'bar' ? slot * (i + 0.5) : n > 1 ? plotW * i / (n - 1) : plotW / 2)
   const yAt = (v: number) => PAD.top + plotH - (hi === lo ? 0.5 : (v - lo) / (hi - lo)) * plotH
@@ -127,11 +173,14 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   // except a line's or area's last, which sits on the plot's right edge and so ends there instead of running past it.
   const xText = (i: number, at: { x: number; y: number }) => {
     const label = xLabel(i), anchor = kind !== 'bar' && n > 1 && i === n - 1 ? 'end' : 'middle'
+    const fit = fitted[i]
+    if (fit && (fit.lines.length > 1 || fit.cut)) return <text key={i} x={at.x} y={at.y} textAnchor={anchor} data-filled="">
+      {fit.cut && <title>{drawn(shownParts(points[i][x], xType, say))}</title>}
+      {fit.lines.map((line, k) => <tspan key={k} x={at.x} dy={k ? '1.25em' : 0}>{line}</tspan>)}</text>
     return 'word' in label ? <text key={i} x={at.x} y={at.y} textAnchor={anchor}>{label.word}</text>
       : <text key={i} x={at.x} y={at.y} textAnchor={anchor} data-filled="">{drawn(label.data, true)}</text>
   }
   const tipLabel = (i: number) => { const label = xLabel(i, false); return 'word' in label ? label.word : <span data-filled="">{drawn(label.data)}</span> }
-  const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(plotW / 64))))
   const line = (s: number) => values.map((row, i) => row[s] === undefined ? undefined : `${xAt(i)},${yAt(row[s]!)}`)
     .filter(Boolean).join(' ')
   const move = (event: PointerEvent<SVGSVGElement>) => {
@@ -150,7 +199,7 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
         <g className="chart-grid" {...view.part('grid')}>
           {steps.map(step => <line key={step} x1={PAD.left} x2={PAD.left + plotW} y1={yAt(step)} y2={yAt(step)} />)}
         </g>
-        <g className="chart-axis" {...view.part('axis')}>
+        <g className="chart-axis" ref={axis} {...view.part('axis')}>
           {steps.map(step => <text key={step} x={PAD.left - 8} y={yAt(step)} dy="0.32em" textAnchor="end" data-filled="">{drawn(yText(step), true)}</text>)}
           {points.map((_, i) => i % every === 0 && xText(i, { x: xAt(i), y: PAD.top + plotH + 18 }))}
         </g>
