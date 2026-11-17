@@ -155,8 +155,9 @@ macro_rules! distant {
                 "event" => ["gesture.resize", "nearestnames.eventz", "alerts.alert"],
                 "effect" if $case == "secret_effect" => ["relayuse.post_a", "relayuse.post_b", "vault.post_status"],
                 // Core 22's list_folder joined the effect names; core 29's change effects (BRN-0152) did too, and
-                // add_output and add_rule come first of every name at the same distance, by lexical order.
-                "effect" => ["nearestnames.effectz", "add_output", "add_rule"],
+                // core 32's add_input; add_input and add_output come first of every name at the same distance, by
+                // lexical order.
+                "effect" => ["nearestnames.effectz", "add_input", "add_output"],
                 "type" => ["nearestnames.typez", "acme.heatmap", "app"],
                 kind => panic!("unexpected name kind {kind}"),
             };

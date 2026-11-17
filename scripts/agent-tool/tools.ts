@@ -202,7 +202,14 @@ async function create(store: Store, options: Options, a: Json) {
     text: { title_key: titleKey, intent: text(a.intent, 'intent', 10), description: text(a.description, 'description', 20) },
     home: { capsule: parent.id, host },
   }
-  if (a.settings && Object.keys(a.settings).length) body.values = a.settings
+  // Catalogue settings go in its values; content.props.<name> entries are its renderer's inputs, as set_setting takes
+  // them, so props that only make sense together (a choice input's kind and its choices) start in one change (FAIL-0114).
+  const values: Json = {}, props: Json = {}
+  for (const [setting, value] of Object.entries((a.settings ?? {}) as Json)) {
+    if (setting.startsWith('content.props.')) props[setting.slice('content.props.'.length)] = value; else values[setting] = value
+  }
+  if (Object.keys(values).length) body.values = values
+  if (Object.keys(props).length) body.content = { props }
   // A member of the parent's family standing for a page: a tab so made is a navigation entry, choosing that page when
   // pressed and drawn as chosen while it shows (src/frame.tsx pageTab), as CAS's own navigation is made.
   if (a.stands_for !== undefined) {

@@ -460,6 +460,42 @@ class CasRefreshTests(unittest.TestCase):
         self.restart()
         self.assertEqual((host.changes, host.snapshot()), ([], before))
 
+    def test_fail_0112_a_store_that_took_the_agent_package_in_before_the_add_input_tool_gets_it_once_and_keeps_the_agents_edits(self):
+        self.loaded()
+        host = self.host
+        tool = dev_store.AGENT_ADDITIONS["add_input"]
+        mine = lambda id: id == tool or id.startswith(tool + ".")
+        # A store that took packages/agent in before the add_input tool was added to it: none of its capsules or text.
+        for id in [id for id in host.capsules if mine(id)]:
+            del host.capsules[id], host.sources[id]
+        for address in [address for address in host.text if mine(address[1])]:
+            del host.text[address]
+        # The agent has rewritten another tool's description.
+        words = "Gives a capsule a new title, the name people see, in one checked change."
+        host.capsules["agent.claude.tools.rename"]["text"]["description"] = words
+        revision = host.revision
+        output = self.restart()
+        (change,) = self.saved_changes()
+        self.assertEqual(change, dev_store.agent_addition("add_input", revision, self.package))
+        self.assertEqual((change["intent"], change["base_world_revision"], change["made_by"]),
+                         (f"Add {tool} to the agent from packages/agent", revision, {"kind": "system", "id": "dev-store"}))
+        self.assertEqual(sorted(put["capsule"]["id"] for put in change["put"]),
+                         sorted(f"{tool}{part}" for part in ("", ".start", ".do", ".end")))
+        self.assertEqual(change["text"], {"en-GB": {f"{tool}{part}.title": title for part, title in
+                                                    (("", "add_input"), (".start", "When called"), (".do", "Do it"), (".end", "Give back"))}})
+        self.assertTrue(any(row["name"].startswith(f"{dev_store.AGENT}add_input@") for row in host.documents), "a set of its own name")
+        self.assertEqual((host.capsules[tool]["home"], host.capsules[f"{tool}.do"]["logic"]["op"]["action"]),
+                         ({"capsule": "agent.claude.tools", "host": "members"}, "add_input"))
+        self.assertEqual(host.capsules["agent.claude.tools.rename"]["text"]["description"], words)
+        self.assertIn(f"CAS refresh brought in {tool} from {dev_store.AGENT}; capsules: put 4.", output)
+        # Once: the next start takes nothing in, even after the agent deleted the add_input tool's end step.
+        del host.capsules[f"{tool}.end"]
+        before = host.snapshot()
+        self.fresh()
+        host.changes.clear()
+        self.restart()
+        self.assertEqual((host.changes, host.snapshot()), ([], before))
+
     def test_2244_owner_tables_are_read_in_one_query_with_the_admin_key(self):
         self.loaded()
         self.host.requests.clear()
