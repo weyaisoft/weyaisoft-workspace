@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.to-go",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880897396
+ },
+ "text": {
+  "title_key": "blank.face.to-go.title",
+  "intent": "Focus time still needed to reach the daily goal.",
+  "description": "The daily goal less today's focus, never below zero."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "sub"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ]
+}

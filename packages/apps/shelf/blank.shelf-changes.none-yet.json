@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.none-yet",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886860964
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.none-yet.title",
+  "intent": "The fixed progress of a book just started.",
+  "description": "A constant: progress of a book just started, used by the shelf's changes."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   },
+   "value": "0%"
+  }
+ }
+}

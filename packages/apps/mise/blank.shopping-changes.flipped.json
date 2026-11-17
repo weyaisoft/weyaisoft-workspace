@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.flipped",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893983025
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.flipped.title",
+  "intent": "The other way round.",
+  "description": "In the basket if it was not, and the reverse."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ },
+ "ports": [
+  {
+   "name": "in",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.add.pages",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886089909
+ },
+ "text": {
+  "title_key": "blank.pile.add.pages.title",
+  "intent": "How many pages the new book has; adds it.",
+  "description": "A whole-number field for the new book's pages; Add to the pile puts the book on the To read shelf with the title and author kept above."
+ },
+ "home": {
+  "capsule": "blank.pile.add",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "value": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "radius": 4,
+     "padding": [
+      8,
+      12,
+      8,
+      12
+     ],
+     "font_size": 15
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "number",
+   "submit_key": "blank.pile.add.pages.submit",
+   "whole": true,
+   "min": "1",
+   "max": "5000"
+  }
+ }
+}

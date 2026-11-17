@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.spending",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794883777217
+ },
+ "text": {
+  "title_key": "blank.spending.title",
+  "intent": "Where the house's money went over the last 30 days.",
+  "description": "Spending by category and what each housemate paid against their share, over the last 30 days."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 4,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

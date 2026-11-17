@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.controls",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880524831
+ },
+ "text": {
+  "title_key": "blank.timer.controls.title",
+  "intent": "Hold the timer's buttons in one row.",
+  "description": "The row of buttons under the countdown; only the ones that apply to the timer's state are shown."
+ },
+ "home": {
+  "capsule": "blank.timer.clock",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 20,
+  "layout.child_gap": 10,
+  "layout.gap_before": 10
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.finished-kept",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887152665
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.finished-kept.title",
+  "intent": "This month's total, never below nought.",
+  "description": "The new total, no lower than 0 when a page is logged back."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "max"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

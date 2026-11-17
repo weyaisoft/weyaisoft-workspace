@@ -1,0 +1,742 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week-words",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896053947
+ },
+ "text": {
+  "title_key": "blank.week-words.title",
+  "intent": "Say how many dinners and portions the week plans.",
+  "description": "Counts the days with a recipe planned and adds up their servings, for the line under the This week title."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.monday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.monday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.monday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.monday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.monday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.monday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.monday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.monday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.tuesday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.tuesday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.tuesday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.tuesday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.tuesday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.tuesday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.tuesday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.tuesday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.wednesday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.wednesday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.wednesday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.wednesday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.wednesday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.wednesday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.wednesday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.wednesday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.thursday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.thursday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.thursday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.thursday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.thursday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.thursday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.thursday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.thursday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.friday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.friday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.friday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.friday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.friday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.friday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.friday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.friday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.saturday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.saturday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.saturday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.saturday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.saturday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.saturday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.saturday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.saturday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.nothing",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.sunday-planned",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.sunday-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.sunday-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.sunday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.sunday-counts",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.sunday-portions",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.sunday-planned",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.sunday-portions",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.monday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-tuesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.tuesday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-tuesday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.dinners-to-tuesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-wednesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.wednesday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-wednesday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.dinners-to-wednesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-thursday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.thursday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-thursday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.dinners-to-thursday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-friday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.friday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-friday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.dinners-to-friday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-saturday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.saturday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-saturday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.dinners-to-saturday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-sunday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.sunday-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.dinners-to-sunday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.monday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-tuesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.tuesday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-tuesday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.portions-to-tuesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-wednesday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.wednesday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-wednesday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.portions-to-wednesday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-thursday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.thursday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-thursday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.portions-to-thursday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-friday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.friday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-friday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.portions-to-friday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-saturday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.saturday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-saturday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.portions-to-saturday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-sunday",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.sunday-portions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.portions-to-sunday",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.dinners-to-sunday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.parts",
+    "port": "dinners"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.portions-to-sunday",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.parts",
+    "port": "portions"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.parts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words.line",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.week-words.line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.week-words",
+    "port": "line"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "line",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

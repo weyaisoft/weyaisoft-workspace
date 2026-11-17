@@ -1,0 +1,64 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.logged-months",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887138255
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.logged-months.title",
+  "intent": "Pages by month with this month's total.",
+  "description": "Replaces this month's entry, or adds it at the end in a new month."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "records_put",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "month": {
+       "kind": "date"
+      },
+      "pages": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "month",
+      "pages"
+     ]
+    },
+    "max_items": 240
+   },
+   "key": "month"
+  }
+ },
+ "bindings": [
+  {
+   "port": "items",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.pages-by-month"
+   }
+  }
+ ]
+}

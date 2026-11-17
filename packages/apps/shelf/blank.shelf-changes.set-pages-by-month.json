@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.set-pages-by-month",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887347039
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.set-pages-by-month.title",
+  "intent": "Sets blank.pages-by-month to the out of blank.shelf-changes.log-months.",
+  "description": "A step of blank.shelf-changes. Sets blank.pages-by-month to the out of blank.shelf-changes.log-months."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.pages-by-month"
+  }
+ }
+}

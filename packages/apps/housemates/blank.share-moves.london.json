@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.share-moves.london",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886868328
+ },
+ "text": {
+  "title_key": "blank.share-moves.london.title",
+  "intent": "The house's time zone.",
+  "description": "The constant \"Europe/London\" this program uses: the house's time zone."
+ },
+ "home": {
+  "capsule": "blank.share-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "zone"
+   },
+   "value": "Europe/London"
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.need-of.servings-to-saturday",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892972035
+ },
+ "text": {
+  "title_key": "blank.need-of.servings-to-saturday.title",
+  "intent": "Add up the week's servings of this recipe.",
+  "description": "The servings of this recipe planned from Monday to Saturday."
+ },
+ "home": {
+  "capsule": "blank.need-of",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

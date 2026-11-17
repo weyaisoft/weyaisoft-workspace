@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.record-payment.tom-was-paid",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885366087
+ },
+ "text": {
+  "title_key": "blank.record-payment.tom-was-paid.title",
+  "intent": "Whether Tom received this payment.",
+  "description": "True when a is eq b: whether Tom received this payment."
+ },
+ "home": {
+  "capsule": "blank.record-payment",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "compare",
+   "cmp": "eq"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

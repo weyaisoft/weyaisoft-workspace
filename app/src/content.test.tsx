@@ -94,6 +94,80 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
+// FAIL-0126: a choice input draws a row of buttons, which runs past its capsule with many choices (Mise's recipe for each
+// day of the week). With menu on it draws a drop-down list: its options in order, the bound value chosen, and a new choice
+// sent as a pressed button sends it. Without menu it is the row of buttons, as before.
+test('FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one', () => {
+  const id = 'cas.pages.tally.add.ticket_type'
+  const capsule = image.capsules[id]
+  const enter = vi.fn(() => undefined)
+  const act = { press: vi.fn(), set: vi.fn(() => undefined), enter, bound: true, value: 'concession' }
+  const base = view(id, {})
+  const menu = { ...base, act, inputs: resolveProps(id, rendererContracts.input, { ...capsule.declaration.content?.props, menu: true }) }
+  const { container } = render(<renderers.input {...menu} />)
+  const select = container.querySelector('select')!
+  const labels = (capsule.declaration.content!.props!.choices as { label_key: string }[]).map(c => text(image, 'en-GB', c.label_key))
+  expect([...select.querySelectorAll('option')].map(o => o.textContent)).toEqual(labels)
+  expect(select.value).toBe('concession')
+  expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(0)
+  fireEvent.change(select, { target: { value: 'standard' } })
+  expect(enter).toHaveBeenCalledWith('standard')
+  cleanup()
+  const row = render(<renderers.input {...{ ...base, act }} />).container
+  expect([row.querySelector('select'), row.querySelectorAll('input[type="radio"]').length]).toEqual([null, labels.length])
+})
+
+// FAIL-0127: a plain table is one to read, so a long cell (a recipe's method step) wraps within its column instead of
+// running past the frame's edge, where it was cut off; a table to work in keeps one line a row.
+test('FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row', async () => {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const sheet = document.createElement('style')
+  sheet.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(sheet)
+  try {
+    const id = 'cas.pages.wholesale.table'
+    const base = view(id, { rows: variable('cas.pages.wholesale.orders') }, { 'content.table.page_size': 50 })
+    const plain = { ...base, inputs: resolveProps(id, rendererContracts.table, { ...image.capsules[id].declaration.content?.props, plain: true }) }
+    // jsdom doesn't cascade white-space, so the last rule of the sheet that matches the cell and sets it decides.
+    const cell = (v: RendererView) => {
+      const td = render(<renderers.table {...v} />).container.querySelector('tbody td')!
+      const rules = [...sheet.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && td.matches(r.selectorText))
+      const last = (property: string) => rules.map(r => r.style.getPropertyValue(property)).filter(Boolean).at(-1)
+      return [last('white-space'), last('vertical-align')]
+    }
+    expect(cell(plain)).toEqual(['normal', 'top'])
+    cleanup()
+    expect(cell(base)[0]).toBe('nowrap')
+  } finally {
+    sheet.remove()
+  }
+})
+
+// FAIL-0128: an app with its title hidden (every app the agent built) put its contents 8 px below its top edge, a host's
+// margin meant to space it from a title that isn't there, so a full-width top bar left a strip above it. With the title
+// shown the margin stays; with it hidden the contents start at the top.
+test('FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space', async () => {
+  const { readFileSync } = await vi.importActual<{ readFileSync: (path: string, encoding: 'utf8') => string }>('node:fs')
+  const sheet = document.createElement('style')
+  sheet.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(sheet)
+  try {
+    // jsdom doesn't cascade margins, so the last rule of the sheet that matches the host and sets its top margin decides.
+    const top = (shown: boolean) => {
+      const v = { ...view('cas.app', {}, { 'appearance.show_title': shown }), hosts: { contents: <div className="capsule-host host-contents" /> } }
+      const host = render(<section data-renderer="app"><renderers.app {...v} /></section>).container.querySelector('.capsule-host')!
+      const rules = [...sheet.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && host.matches(r.selectorText))
+      const margin = rules.map(r => r.style.getPropertyValue('margin-top')).filter(Boolean).at(-1)
+      cleanup()
+      return margin
+    }
+    expect(top(false)).toBe('0')
+    expect(top(true)).toBe('8px')
+  } finally {
+    sheet.remove()
+  }
+})
+
 // Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
 // columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
 // itself is not pressed.

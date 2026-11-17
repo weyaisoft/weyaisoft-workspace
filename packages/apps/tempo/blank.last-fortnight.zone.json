@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.last-fortnight.zone",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886318759
+ },
+ "text": {
+  "title_key": "blank.last-fortnight.zone.title",
+  "intent": "The time zone days are counted in.",
+  "description": "The time zone days are counted in. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.last-fortnight",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "zone"
+   },
+   "value": "Europe/London"
+  }
+ }
+}

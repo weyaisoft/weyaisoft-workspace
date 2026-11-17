@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.on-blank-shop-extras-list",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893929206
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.on-blank-shop-extras-list.title",
+  "intent": "Starts blank.shopping-changes on table.row_selected from Extras.",
+  "description": "The trigger step of blank.shopping-changes: table.row_selected from Extras starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "table.row_selected",
+   "from": [
+    "blank.shop.extras.list"
+   ]
+  }
+ }
+}

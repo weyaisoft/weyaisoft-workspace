@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes.london",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894975605
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.london.title",
+  "intent": "Days are counted in UK time.",
+  "description": "The time zone today is read in."
+ },
+ "home": {
+  "capsule": "blank.recipe-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "zone"
+   },
+   "value": "Europe/London"
+  }
+ }
+}

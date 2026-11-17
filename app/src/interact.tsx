@@ -204,6 +204,18 @@ export function InputRenderer(v: RendererView) {
   if (kind === 'choice') {
     // A bound choice input marks the value it reads; one with no binding marks the last choice it sent.
     const on = act.bound ? current : picked
+    // FAIL-0126: menu draws the choices as a drop-down list, for more than fit across the capsule as a row of buttons.
+    if (v.inputs.menu === true)
+      return <label className="input-field input-menu" {...v.part('field')}>
+        <span hidden={!titled} {...v.part('label')}>{v.title}</span>
+        <select value={on ?? ''} data-focus-stop="" aria-label={titled ? undefined : v.title} {...v.part('value')}
+          aria-invalid={refusal ? true : undefined} aria-describedby={refusal ? `${id}-refusal` : undefined}
+          onChange={event => { const value = event.currentTarget.value; if (enter(value)) setPicked(value) }}>
+          {on === undefined || on === '' ? <option value="" disabled hidden /> : null}
+          {choices.map(choice => <option key={String(choice.value)} value={String(choice.value)}>{v.word(String(choice.label_key))}</option>)}
+        </select>
+        {refused}
+      </label>
     return <fieldset className="input-field input-choice" aria-label={titled ? undefined : v.title} {...v.part('field')} aria-describedby={refusal ? `${id}-refusal` : undefined}>
       <legend hidden={!titled} {...v.part('label')}>{v.title}</legend>
       <span className="input-choices" {...v.part('value')}>

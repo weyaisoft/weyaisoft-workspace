@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.cooking-for",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794892797209
+ },
+ "text": {
+  "title_key": "blank.cooking-for.title",
+  "intent": "How many the open recipe is scaled to.",
+  "description": "The servings the recipe card scales its ingredients to; less and more change it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "4",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ]
+}

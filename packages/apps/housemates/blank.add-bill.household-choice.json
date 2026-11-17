@@ -1,0 +1,45 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.household-choice",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886106681
+ },
+ "text": {
+  "title_key": "blank.add-bill.household-choice.title",
+  "intent": "Household, as the bill keeps it.",
+  "description": "The constant \"household\" this script uses: household, as the bill keeps it."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   },
+   "value": "household"
+  }
+ }
+}

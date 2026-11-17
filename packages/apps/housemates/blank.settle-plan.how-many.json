@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-plan.how-many",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884952030
+ },
+ "text": {
+  "title_key": "blank.settle-plan.how-many.title",
+  "intent": "Count the payments.",
+  "description": "How many payments settle the house up."
+ },
+ "home": {
+  "capsule": "blank.settle-plan",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "length",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "from": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "to": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "amount": {
+       "kind": "decimal",
+       "unit": "none"
+      },
+      "paid": {
+       "kind": "bool"
+      }
+     },
+     "required": [
+      "id",
+      "from",
+      "to",
+      "amount",
+      "paid"
+     ]
+    },
+    "max_items": 8
+   }
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves.totals",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886829435
+ },
+ "text": {
+  "title_key": "blank.category-moves.totals.title",
+  "intent": "Every category's total after this bill.",
+  "description": "Builds a record from its field inputs: every category's total after this bill."
+ },
+ "home": {
+  "capsule": "blank.category-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "rent": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "utilities": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "groceries": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "household": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "eating_out": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   }
+  }
+ }
+}

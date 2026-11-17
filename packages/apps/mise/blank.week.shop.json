@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.shop",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896660181
+ },
+ "text": {
+  "title_key": "blank.week.shop.title",
+  "intent": "What is still to buy for the week, at a glance.",
+  "description": "How much of the shopping list is left, the first few things in aisle order, and a way to the full list."
+ },
+ "home": {
+  "capsule": "blank.week.days",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 8,
+  "behaviour.foldable": false,
+  "layout.child_gap": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      14,
+      18,
+      14,
+      18
+     ],
+     "border_width": [
+      4,
+      0,
+      0,
+      0
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "gain"
+     }
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ }
+}

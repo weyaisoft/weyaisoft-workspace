@@ -3646,6 +3646,14 @@ export namespace renderer_contracts {
             required: false;
             default: [];
           };
+          menu: {
+            purpose: "A choice input that draws its choices as a drop-down list, one line high, instead of a row of buttons: for more choices than fit across its capsule, such as a recipe for each day of a week. Only a choice input takes it.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
           whole: {
             purpose: "A number input that takes whole numbers only: a number with a fraction is refused before it is sent. Only a number input takes it.";
             value_type: {

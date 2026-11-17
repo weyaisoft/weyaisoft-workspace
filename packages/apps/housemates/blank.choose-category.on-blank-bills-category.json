@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.choose-category.on-blank-bills-category",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886441100
+ },
+ "text": {
+  "title_key": "blank.choose-category.on-blank-bills-category.title",
+  "intent": "Starts blank.choose-category on input.choice from Category.",
+  "description": "The trigger step of blank.choose-category: input.choice from Category starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.choose-category",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.choice",
+   "from": [
+    "blank.bills.category"
+   ]
+  }
+ }
+}

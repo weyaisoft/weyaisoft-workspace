@@ -1001,3 +1001,27 @@ failures:
     status: closed
     fix: 'PR 934: style.css gives a table row''s check box the theme''s accent (accent-color) and 18 px, so it is drawn in the app''s theme like the rest of the table'
     test: {file: app/table-check-browser.test.mjs, name: 'FAIL-0125: a table row''s check box takes the theme''s accent and a size of its own'}
+  - id: FAIL-0126
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'Mise (IMP-0022) plans each day''s dinner with a choice input over every recipe in the book (eleven choices). A choice input draws its choices only as one row of buttons (app/src/interact.tsx, .input-choices inline-flex, nowrap), and the input contract had no other form, so in a day''s card the row ran far past the capsule and over the next days'' cards, every label overlapping.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 936: the input contract gains menu; a choice input with menu on draws its choices as a drop-down list as wide as its capsule, marking the bound value and sending a new choice at once'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one'}
+  - id: FAIL-0127
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) shows a recipe''s method as a plain table of numbered steps, each a sentence or two. The renderer draws every table cell on one line (app/src/style.css, .table-grid td white-space nowrap), so a step longer than its column ran past the frame''s edge and was cut off mid-word, with no way to read the rest; a plain table is one to read (content.props.plain), not to work in.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 932: a plain table''s cells wrap within their column (white-space normal, overflow-wrap anywhere, aligned to the top); a table to work in keeps one line a row'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row'}
+  - id: FAIL-0128
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) has a full-width beetroot top bar and its app''s padding set to 0, but an 8 px strip of the page''s background showed above the bar on every page. The app capsule hides its title (appearance.show_title false, as every app the agent built does), yet its contents host kept the 8 px top margin that spaces a host from its capsule''s title (app/src/style.css, .capsule-host margin-top), so nothing an app sets could bring a top bar to the window''s top edge.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 939: an app with its title hidden starts its contents at its top edge ([data-renderer="app"] > .capsule-heading[hidden] + .capsule-host, margin-top 0), so a full-width top bar reaches the window''s top; with the title shown, and in every other capsule, the host keeps its margin'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space'}

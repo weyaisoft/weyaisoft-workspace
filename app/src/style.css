@@ -105,6 +105,9 @@ body { margin: 0; }
 .drop-outline { position: fixed; pointer-events: none; z-index: 2147483647; outline: 3px dashed Highlight; outline-offset: -3px; }
 .drop-outline[data-drop-over] { outline-style: solid; }
 .capsule-host { display: grid; gap: var(--child-gap, 16px); margin-top: 8px; min-width: 0; }
+/* FAIL-0128: a host's 8 px top margin spaces it from its capsule's title; an app with its title hidden has none above
+   its contents, so they start at its top edge as at its sides (its padding), and a top bar can reach the window's top. */
+[data-renderer="app"] > .capsule-heading[hidden] + .capsule-host { margin-top: 0; }
 /* layout.place_contents centre: what the capsule holds sits in its middle, both ways, at its own width. */
 [data-place-contents="centre"] { display: flex; flex-direction: column; }
 [data-place-contents="centre"] > .capsule-host { flex: 1; justify-content: center; align-content: center; }
@@ -174,6 +177,9 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .table-sort-mark:not([data-sort="none"]) { opacity: 1; color: var(--theme-accent); }
 .table-sort-mark[data-sort="ascending"] path:last-child, .table-sort-mark[data-sort="descending"] path:first-child { opacity: 0; }
 .table-grid td { padding: 9px 12px; border-bottom: 1px solid var(--theme-line_2); white-space: nowrap; }
+/* A plain table is one to read (src/table.tsx, data-plain), so a long cell, such as a recipe's method step, wraps
+   within its column rather than running past the frame's edge (FAIL-0127). A table to work in keeps one line a row. */
+.table-grid[data-plain] td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 .table-grid tbody tr { cursor: pointer; }
 /* FAIL-0125: a row's check box takes the theme's accent and a size that reads as the row's control, not the browser's own. */
 .table-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--theme-accent); cursor: pointer; }
@@ -712,6 +718,11 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-choices { display: inline-flex; width: fit-content; padding: 2px; gap: 2px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); }
 .input-choice-option { position: relative; display: inline-flex; }
+/* A choice input with menu on (FAIL-0126): a drop-down list as wide as its capsule, drawn like the text field. */
+.input-menu { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.input-menu > select { width: 100%; min-width: 0; padding: 6px 10px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
+  background: var(--theme-surface); color: var(--theme-text); font: inherit; text-overflow: ellipsis; cursor: pointer; }
+.input-menu > select:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .input-choice-option > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .input-choice-option > span { padding: 4px 12px; border-radius: calc(var(--theme-radius) - 2px); color: var(--theme-text_2); white-space: nowrap; }
 .input-choice-option > input:checked + span { background: var(--theme-accent); color: var(--theme-surface); font-weight: 600; }

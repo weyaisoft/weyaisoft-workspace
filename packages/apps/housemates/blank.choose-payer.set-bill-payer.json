@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.choose-payer.set-bill-payer",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886435042
+ },
+ "text": {
+  "title_key": "blank.choose-payer.set-bill-payer.title",
+  "intent": "Sets blank.bill-payer to the value of blank.choose-payer.on-blank-bills-payer.",
+  "description": "A step of blank.choose-payer. Sets blank.bill-payer to the value of blank.choose-payer.on-blank-bills-payer."
+ },
+ "home": {
+  "capsule": "blank.choose-payer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.bill-payer"
+  }
+ }
+}

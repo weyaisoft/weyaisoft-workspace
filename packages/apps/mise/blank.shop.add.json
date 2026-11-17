@@ -1,0 +1,49 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shop.add",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893590906
+ },
+ "text": {
+  "title_key": "blank.shop.add.title",
+  "intent": "Type an extra item to buy.",
+  "description": "A text field: type what else to buy and press Add or Enter to put it on the extras list."
+ },
+ "home": {
+  "capsule": "blank.shop.extras",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "submit_key": "blank.shop.add.submit"
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plan-changes.on-blank-week-tue-dish",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896756915
+ },
+ "text": {
+  "title_key": "blank.plan-changes.on-blank-week-tue-dish.title",
+  "intent": "Starts blank.plan-changes on input.choice from Dinner.",
+  "description": "The trigger step of blank.plan-changes: input.choice from Dinner starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.plan-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.choice",
+   "from": [
+    "blank.week.tue.dish"
+   ]
+  }
+ }
+}

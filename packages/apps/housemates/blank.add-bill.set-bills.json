@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.set-bills",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886410978
+ },
+ "text": {
+  "title_key": "blank.add-bill.set-bills.title",
+  "intent": "Sets blank.bills-2 to the out of blank.add-bill.bills-now.",
+  "description": "A step of blank.add-bill. Sets blank.bills-2 to the out of blank.add-bill.bills-now."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.bills-2"
+  }
+ }
+}

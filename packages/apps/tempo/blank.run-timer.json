@@ -1,0 +1,1469 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881317633
+ },
+ "text": {
+  "title_key": "blank.run-timer.title",
+  "intent": "Start, pause, resume, finish and reset sessions, logging each one that ends.",
+  "description": "The timer's one script: every button on the clock card starts it. It works out the timer's next state from the button pressed and the clock: Start and Resume set when the session ends, Pause keeps the time left, Start break and Start focus log the session that reached zero and start the next, Finish early logs the session as cut short and moves on, Reset sets the clock back without logging. A logged focus session also adds to the day's focus time."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.run-timer.on-blank-timer-pause",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-reset",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-resume",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-skip",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-start-break",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-start-focus",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.on-blank-timer-start",
+   "exit": "next",
+   "to": "blank.run-timer.set-sessions"
+  },
+  {
+   "from": "blank.run-timer.set-sessions",
+   "exit": "next",
+   "to": "blank.run-timer.set-days"
+  },
+  {
+   "from": "blank.run-timer.set-days",
+   "exit": "next",
+   "to": "blank.run-timer.set-next-id"
+  },
+  {
+   "from": "blank.run-timer.set-next-id",
+   "exit": "next",
+   "to": "blank.run-timer.set-cycle"
+  },
+  {
+   "from": "blank.run-timer.set-cycle",
+   "exit": "next",
+   "to": "blank.run-timer.set-phase"
+  },
+  {
+   "from": "blank.run-timer.set-phase",
+   "exit": "next",
+   "to": "blank.run-timer.set-state"
+  },
+  {
+   "from": "blank.run-timer.set-state",
+   "exit": "next",
+   "to": "blank.run-timer.set-ends-at"
+  },
+  {
+   "from": "blank.run-timer.set-ends-at",
+   "exit": "next",
+   "to": "blank.run-timer.set-left"
+  },
+  {
+   "from": "blank.run-timer.set-left",
+   "exit": "next",
+   "to": "blank.run-timer.set-started-at"
+  },
+  {
+   "from": "blank.run-timer.set-started-at",
+   "exit": "next",
+   "to": "blank.run-timer.set-session-length"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.break-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.break-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.phase-length",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.phase-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.until-end",
+    "port": "from"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.past-end",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.over",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.past-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.over",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.over",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.on-blank-timer-skip",
+    "port": "capsule"
+   },
+   "to": {
+    "capsule": "blank.run-timer.finish-early-pressed",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.on-blank-timer-reset",
+    "port": "capsule"
+   },
+   "to": {
+    "capsule": "blank.run-timer.reset-pressed",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.reset-pressed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.halt",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.finish-early-pressed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.halt",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.finish-early-pressed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.halt",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.until-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.remaining",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.remaining",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.remaining",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.time-run",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.finish-early-pressed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.cut-short",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.outcome",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.completed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.outcome",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.outcome",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.time-run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.session",
+    "port": "length"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.outcome",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.session",
+    "port": "outcome"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-log",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.next-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.number-after",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.number-after",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-number",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-number",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-focus",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-focus",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-focus",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.run-timer.empty-day",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.no-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.empty-day",
+    "port": "focus"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.no-sessions",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.empty-day",
+    "port": "sessions"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-day",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.days-newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-day",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.empty-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-or-empty",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.latest-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-or-empty",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.latest-or-empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-date",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.latest-date",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-is-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.run-timer.latest-is-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.empty-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.today-s-record",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.latest-or-empty",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.today-s-record",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.latest-is-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.today-s-record",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.today-s-record",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.focus-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.today-s-record",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.sessions-so-far",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.focus-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.focus-with-session",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.time-run",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.focus-with-session",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.sessions-so-far",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.sessions-with-session",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.one-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.sessions-with-session",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.focus-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.day-with-session",
+    "port": "focus"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.today-s-record",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.day-with-session",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.sessions-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.day-with-session",
+    "port": "sessions"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-days",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.round-with-session",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.round-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.long-break-due",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.round-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.long-break-due",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.short-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.after-focus",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.after-focus",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.long-break-due",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.after-focus",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.next-phase",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.after-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.next-phase",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.next-phase",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.next-phase",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-phase",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-phase",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-long-break",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-long-break",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-it",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-long-break",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.round-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.round-after-break",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.round-after-break",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.round-after-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-round-count",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.round-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-round-count",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-round-count",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-phase",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-is-focus",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-phase",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-is-long-break",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-is-long-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-break-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-break-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-length",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-is-focus",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.toggled",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.toggled",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.toggled",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.toggled",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.halted",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.ready",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.halted",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.halt",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.halted",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.halted",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-state",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-state",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-state",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-state",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.now-running",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-state",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.now-paused",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.phase-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.run-for",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.run-for",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.run-for",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.start-length",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.start-length",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.over",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.start-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.ends-then",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.start-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.ends-then",
+    "port": "duration"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.ends-then",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.ends-then",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-end",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-end",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.until-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-left",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now-paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-left",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.is-paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.was-not-paused",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.fresh-start",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.was-not-paused",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.fresh-start",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now-running",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.fresh-start",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-start",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.fresh-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-start",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-log",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-sessions",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-days",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-next-id",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-round-count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-cycle",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-phase",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-phase",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-state",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-state",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-ends-at",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-left",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-left",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-started-at",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.sessions-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-kept",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-kept",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.log-kept",
+    "port": "start"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.log-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.kept-log-with-session",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.kept-log-with-session",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.days-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.days-kept-list",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.days-newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.days-kept-list",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.days-kept-list",
+    "port": "start"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.days-kept-list",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.kept-days-with-session",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.day-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.kept-days-with-session",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.kept-log-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-log",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.kept-days-with-session",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-days",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.start-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-session-length",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.fresh-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.new-session-length",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.new-session-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.set-session-length",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.remaining",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.full-length",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.run-timer.full-length",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.run-timer.time-run",
+    "port": "a"
+   }
+  }
+ ]
+}

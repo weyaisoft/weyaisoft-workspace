@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.long-break-every",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880376232
+ },
+ "text": {
+  "title_key": "blank.long-break-every.title",
+  "intent": "How many focus sessions come before a long break.",
+  "description": "After this many focus sessions the break is a long one; 4 to start with, set on the Settings page."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 8,
+    "unit": "count"
+   },
+   "value": 4,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 8,
+    "unit": "count"
+   }
+  }
+ ]
+}
