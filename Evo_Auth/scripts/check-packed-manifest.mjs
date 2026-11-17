@@ -106,6 +106,7 @@ const FIXTURES = [
   ["missing-core-peer-react", "missing-core-peer"],
   ["missing-core-peer-server", "missing-core-peer"],
   ["missing-core-peer-nextjs", "missing-core-peer"],
+  ["missing-core-peer-react-router", "missing-core-peer"],
   ["script-prepare", "install-script: scripts.prepare"],
   ["script-preinstall", "install-script: scripts.preinstall"],
   ["script-install", "install-script: scripts.install"],
