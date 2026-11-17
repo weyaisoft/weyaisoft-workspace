@@ -985,3 +985,10 @@ failures:
     status: closed
     fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it as the values are written, 30:00 or 1:00:00 (chart.tsx timeTicks, clockTime); capc takes a duration on a value port and a value field (types.rs PLAIN, T_CONTROL), and the chart contract''s y takes duration fields'
     test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}
+  - id: FAIL-0128
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) has a full-width beetroot top bar and its app''s padding set to 0, but an 8 px strip of the page''s background showed above the bar on every page. The app capsule hides its title (appearance.show_title false, as every app the agent built does), yet its contents host kept the 8 px top margin that spaces a host from its capsule''s title (app/src/style.css, .capsule-host margin-top), so nothing an app sets could bring a top bar to the window''s top edge.'
+    concerns: {code: app/src/style.css}
+    status: open
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space'}
