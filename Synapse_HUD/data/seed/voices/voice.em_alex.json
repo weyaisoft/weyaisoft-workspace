@@ -1,0 +1,21 @@
+{
+  "id": "voice.em_alex",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Alex (Spanish, male)",
+  "description": "Kokoro's Alex: Spanish, male, not graded.",
+  "order": 42,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "em_alex",
+    "name": "Alex",
+    "gender": "male",
+    "grade": "",
+    "language": "Spanish",
+    "lang": "es",
+    "accent": "Spanish"
+  },
+  "settings": {},
+  "permissions": []
+}

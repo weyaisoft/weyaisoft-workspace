@@ -1,0 +1,21 @@
+{
+  "id": "voice.im_nicola",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Nicola (Italian, male, C)",
+  "description": "Kokoro's Nicola: Italian, male, grade C.",
+  "order": 50,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "im_nicola",
+    "name": "Nicola",
+    "gender": "male",
+    "grade": "C",
+    "language": "Italian",
+    "lang": "it",
+    "accent": "Italian"
+  },
+  "settings": {},
+  "permissions": []
+}

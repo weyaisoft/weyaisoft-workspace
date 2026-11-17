@@ -1,0 +1,21 @@
+{
+  "id": "voice.am_echo",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Echo (American, male, D)",
+  "description": "Kokoro's Echo: American English, male, grade D.",
+  "order": 22,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "am_echo",
+    "name": "Echo",
+    "gender": "male",
+    "grade": "D",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,21 @@
+{
+  "id": "voice.bm_daniel",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Daniel (British, male, D)",
+  "description": "Kokoro's Daniel: British English, male, grade D.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bm_daniel",
+    "name": "Daniel",
+    "gender": "male",
+    "grade": "D",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

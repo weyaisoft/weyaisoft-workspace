@@ -1,0 +1,93 @@
+{
+  "id": "kind.voice",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "voice",
+  "description": "One of Kokoro's voices in the voices store (REQ-0044, Synapse_Overlay voices.json): its Kokoro id, name, gender, quality grade and language, accent and language code; the Voice page lists them.",
+  "order": 61,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "voice",
+        "name",
+        "gender",
+        "grade",
+        "language",
+        "lang",
+        "accent"
+      ],
+      "properties": {
+        "voice": {
+          "type": "string",
+          "pattern": "^[abjzefhip][fm]_[a-z]{1,20}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "gender": {
+          "enum": [
+            "female",
+            "male"
+          ]
+        },
+        "grade": {
+          "enum": [
+            "A",
+            "A-",
+            "B+",
+            "B",
+            "B-",
+            "C+",
+            "C",
+            "C-",
+            "D+",
+            "D",
+            "D-",
+            "F+",
+            "F",
+            ""
+          ]
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "lang": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[a-z]{2})?$"
+        },
+        "accent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

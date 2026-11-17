@@ -1,0 +1,42 @@
+{
+  "id": "setting.voice_karaoke",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Word highlight",
+  "description": "The Word highlight setting (Settings, Voice; REQ-0044).",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_karaoke",
+    "title": "Word highlight",
+    "fields": {
+      "mode": {
+        "title": "Highlight",
+        "order": 1,
+        "labels": {
+          "word": "Each word",
+          "sentence": "Whole sentence",
+          "off": "Off"
+        }
+      },
+      "style": {
+        "title": "Style",
+        "order": 2,
+        "help": "In the theme's speech colours.",
+        "labels": {
+          "light_up": "Light up",
+          "underline": "Underline",
+          "marker": "Highlighter"
+        }
+      },
+      "follow": {
+        "title": "Keep the spoken line in view",
+        "order": 3
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

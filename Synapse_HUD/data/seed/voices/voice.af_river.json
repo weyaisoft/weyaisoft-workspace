@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_river",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "River (American, female, D)",
+  "description": "Kokoro's River: American English, female, grade D.",
+  "order": 21,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_river",
+    "name": "River",
+    "gender": "female",
+    "grade": "D",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

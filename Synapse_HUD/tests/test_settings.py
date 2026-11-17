@@ -87,7 +87,8 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([r["label"] for r in attention["rows"]],
                          ["Bell animation", "Sound", "Quiet hours", "Close FYIs after", "Default expiry",
                           "Media kept after an item closes", "Hide the bell after", "Bring the bell back every"])
-        self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]], ["Speak"])
+        self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]][:5],  # REQ-0044's Voice page.
+                         ["Speak", "Try it: Sentence", "Try it: Speaker", "Voice", "Language"])
         # Review L2: no shipped group has a Reset foot (the overlay's is on Hotkeys only); the VM's Test group has one.
         self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.vmtest"])
         self.assertIn("settings.vmtest", page["settings"])  # A group with a reset: its foot's button is drawn.
