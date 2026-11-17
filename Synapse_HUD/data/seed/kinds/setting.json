@@ -384,7 +384,6 @@
         },
         "live_words": {
           "type": "object",
-          "maxProperties": 40,
           "propertyNames": {
             "pattern": "^[a-z][a-z0-9_]{0,47}$"
           },
