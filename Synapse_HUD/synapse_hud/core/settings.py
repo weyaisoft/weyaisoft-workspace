@@ -16,7 +16,11 @@ not set. A list's row may have secret fields (its record's field words say secre
 <setting id>/<row label>/<field> as Synapse_Overlay's linked hosts' tokens (settings.py:2518-2694). Code may give a
 list's rows a status line and controls of their own (extras and acts by setting id, Synapse_Overlay cog.extras and
 cog.acts: the linked hosts' Set up, core/linked.py), and its own check on a row added, changed or removed (row_checks,
-Synapse_Overlay registry.row_checks: the services runner's).
+Synapse_Overlay registry.row_checks: the services runner's). A list value's row field its words say read_only is left
+out of the window and refused when sent, as a records list's is; a list whose record says names_ignore_case refuses two
+rows whose names differ only in case (the cameras', whose finder names them apart so, cameras.py unique_name); its
+refusals use the record's words where it has them. Code that keeps a list itself (the cameras') writes it under the
+store's lock, as a row change does, so neither undoes the other.
 
 A list may be drawn from records instead of a value (the setting record names records: the node they sit under and
 their kind, docs/reference/overlay-buttons/settings-services.md): each record is a row, its kind's schema the row's;
@@ -186,6 +190,9 @@ class Registry:
         self.typed = None  # key name -> the character it types on this PC (hotkeys.types_character; a test's own)
         self.live = {}  # live name -> its code: rows(setting) and apply(setting, message) (core/modes.py, kept.py)
         self.live_rows = None  # setting id -> its rows, as the window host worked them out (drawing.base)
+        # Called with the setting's id after each change apply() made, outside the store's lock (Synapse_Overlay
+        # Registry.on_change: the cameras' windows take a renamed camera's name, cameras.py setting_changed).
+        self.on_change = []
 
     # Reading ------------------------------------------------------------------------------------------------------
 
@@ -508,7 +515,13 @@ class Registry:
     def apply(self, setting_id, message):
         """One change from the owner's click in the window (cog.py _apply): op set, reset, secret, clear, add, edit or
         remove on a setting, or reset on a group (its foot's Back to the defaults). Each op takes only its own keys.
-        Refused with SettingsError (nothing stored); else written through Store.update."""
+        Refused with SettingsError (nothing stored); else written through Store.update, then on_change is told."""
+        out = self._apply(setting_id, message)
+        for call in list(self.on_change):
+            call(setting_id)
+        return out
+
+    def _apply(self, setting_id, message):
         op = message.get("op")
         allowed = OPS.get(op)
         if allowed is None:
@@ -647,9 +660,20 @@ class Registry:
         return rows
 
     def _row_op(self, node, schema, op, message):
-        f, title = node["fields"], node["fields"]["title"]
+        f = node["fields"]
         if "records" in f:
             return self._record_op(node, schema, op, message)
+        with self.store.lock:  # Read, changed and written as one: code that keeps the list too (the cameras' finding,
+            self._list_op(node, schema, op, message)  # cameras.py refresh) cannot write between and undo either.
+
+    def _list_op(self, node, schema, op, message):
+        """Add, Edit or Remove on a list setting's value (Synapse_Overlay settings.py row_add, row_edit, row_remove).
+        Its refusals are the record's words where it has them ({title}, {field}, {name}), else the overlay's own."""
+        f, title = node["fields"], node["fields"]["title"]
+        say, names = f.get("words") or {}, f.get("fields") or {}
+
+        def refuse(key, plain, **values):
+            raise SettingsError(_fill(say[key], title=title, **values) if key in say else plain)
         rows = self._row_at(node, message) if op in ("edit", "remove") else \
             [dict(r) for r in (self.value(node) or [])]
         secret_names, secrets, was = self.secret_fields(f), {}, None
@@ -659,10 +683,14 @@ class Registry:
             fields = message.get("fields")
             props = (schema.get("items") or {}).get("properties") or {}
             if not isinstance(fields, dict):
-                raise SettingsError(f"{title}: a row is an object of its fields")
+                refuse("not_object", f"{title}: a row is an object of its fields")
             unknown = sorted(set(fields) - set(props) - set(secret_names))
             if unknown:
-                raise SettingsError(f"{title}: no field {str(unknown[0])[:48]}")
+                refuse("no_field", f"{title}: no field {str(unknown[0])[:48]}", field=shown_label(unknown[0]))
+            fixed = sorted(k for k in fields if (names.get(k) or {}).get("read_only"))
+            if fixed:  # settings.py:2561-2564: only its own controls set it (a camera's id, device, kind, ...).
+                said = (names.get(fixed[0]) or {}).get("title") or fixed[0]
+                refuse("read_only", f"{title}: {said} is changed only by its own controls", field=said)
             row = dict(rows[message["row"]]) if op == "edit" else {}
             was = row.get(f["row_label"])
             for k, v in fields.items():
@@ -681,10 +709,12 @@ class Registry:
                 rows[message["row"]] = row
             else:
                 rows.append(row)
-            names = [r.get(f["row_label"]) for r in rows]
-            dup = next((x for x in names if names.count(x) > 1), None)
+            fold = (lambda x: x.casefold() if isinstance(x, str) else x) if f.get("names_ignore_case") else \
+                (lambda x: x)
+            labels = [fold(r.get(f["row_label"])) for r in rows]
+            dup = next((r.get(f["row_label"]) for r, x in zip(rows, labels) if labels.count(x) > 1), None)
             if dup is not None:
-                raise SettingsError(f"{title}: two rows are named {str(dup)[:LABEL_MAX]}")
+                refuse("two_rows", f"{title}: two rows are named {str(dup)[:LABEL_MAX]}", name=shown_label(dup))
         self._write(node, rows)
         self._row_secrets(node, op, was, None if op == "remove" else row.get(f["row_label"]), secrets)
 

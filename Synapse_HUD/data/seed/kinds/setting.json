@@ -273,6 +273,10 @@
           "pattern": "^[a-z][a-z0-9_]{0,47}$",
           "description": "A list's field that names its rows."
         },
+        "names_ignore_case": {
+          "type": "boolean",
+          "description": "A list's rows may not have names that differ only in case (the cameras', named apart so by their finder, cameras.py unique_name); without it two rows with one name are refused."
+        },
         "secret": {
           "type": "boolean",
           "description": "Sealed for this Windows user; shown only as set or not set."

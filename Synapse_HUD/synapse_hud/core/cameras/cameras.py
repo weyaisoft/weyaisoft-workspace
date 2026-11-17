@@ -8,7 +8,10 @@ phone's or tablet's back and front cameras as the screens' adb discovery read th
 host's cameras as the linked hosts' worker last read them (core/linked.py: "PS3 Eye on linux-host"), read through that
 host's SSH tunnel. A camera already listed keeps its name and its place and is marked here now; one not found is kept,
 marked gone; a new one is added named after its device and position (the camera list's names: "{device} back"), told
-apart from a name in use by a number. At the cameras setting's maxItems rows gone ones are dropped first, oldest first; more cameras
+apart from a name in use by a number. The owner changes a camera's name, and only its name, in Settings, Cameras
+(setting.cameras: the other fields read_only, names apart ignoring case); finding keeps it, and each camera window takes
+it as its title (setting_changed). The finding reads, merges and writes the list under the store's lock, as Settings'
+change does, so neither undoes the other. At the cameras setting's maxItems rows gone ones are dropped first, oldest first; more cameras
 than that are not listed. The setting is written only when it changes.
 
 The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
@@ -239,20 +242,22 @@ class Cameras:
         with self.lock:
             if found is not None:
                 self.found = {f["row"]["id"]: f["open"] for f in found}
-                rows, _ = self.values()
-                node = self.holder()  # None: no list to keep (nothing is listed).
-                new = rows if node is None else merge(rows, [f["row"] for f in found], node["fields"]["names"],
-                                          cameras_most(self.store))
-                if new != rows:
-                    try:
-                        changed = self._set("cameras", new)
-                    except Exception as e:  # noqa: BLE001 - said once; the list is tried again next time.
-                        said = f"the cameras list could not be kept: {e}"[:300]
+                with self.store.lock:  # Read, merged and written as one: a rename in Settings is never undone.
+                    rows, _ = self.values()
+                    node = self.holder()  # None: no list to keep (nothing is listed).
+                    new = rows if node is None else merge(rows, [f["row"] for f in found], node["fields"]["names"],
+                                                          cameras_most(self.store))
+                    if new != rows:
+                        try:
+                            changed = self._set("cameras", new)
+                        except Exception as e:  # noqa: BLE001 - said once; the list is tried again next time.
+                            said = f"the cameras list could not be kept: {e}"[:300]
                 left_out = len({f["row"]["id"] for f in found} - {r["id"] for r in new})
                 if left_out != self.left_out:
                     self.left_out, changed = left_out, True
                 if changed:
                     shut = self._list_changed()
+                    self._retitle()
         for key in shut:
             self.view.close(key)
         if said != self.said:
@@ -270,6 +275,60 @@ class Cameras:
         for key in gone:
             self.windows.pop(key, None)
         return gone
+
+    def _retitle(self):
+        """Each camera window made so far takes its camera's name now as its title (a rename, Synapse_Overlay
+        cameras.py _changed drawing each window again); its id, place and pick stay."""
+        for r in self.values()[0]:
+            for _ in range(3):
+                dock = self.store.get(window_key(r["id"]))
+                if dock is None or (dock["fields"].get("title") == r["name"] and dock["label"] == r["name"]):
+                    break
+                try:
+                    self.store.update(dock["id"], {"fields": {**dock["fields"], "title": r["name"]},
+                                                   "label": r["name"]}, dock["revision"])
+                    break
+                except StaleRevision:
+                    continue
+
+    # Settings, Cameras (Synapse_Overlay settings.py CAMERA_FIELDS and cameras.py row_view) ------------------------
+    def setting_id(self):
+        """The settings record that shows the cameras list (its target the camera list, its path cameras), or None."""
+        node = self.holder()
+        if node is None:
+            return None
+        return next((s["id"] for s in sorted(self.store.nodes("setting"), key=lambda s: s["id"])
+                     if s["fields"].get("target") == node["id"] and s["fields"].get("path") == "cameras"), None)
+
+    def row_view(self, row):
+        """A camera's status under its row in Settings (its controls are the Cameras panel's): Connected or
+        Disconnected, its window and whether it is on, in the camera list's words."""
+        node = self.holder()
+        words = (node or {}).get("fields", {}).get("words") or {}
+        if not all(k in words for k in ("connected", "disconnected", "row_stopped")):
+            return None
+        with self.lock:
+            w = self.windows.get(window_key(row["id"]))
+            on = row["id"] in self.feeds.running()
+        said = [words["connected"] if row.get("available") else words["disconnected"]]
+        if w is not None:
+            said.append(words["window_open"] + ("" if w["running"] else words["row_stopped"]))
+        if on:
+            said.append(words["camera_on"])
+        return {"status": {"state": "running" if w is not None and w["running"] else "stopped",
+                           "text": _cut(", ".join(said), STATUS_MAX)}}
+
+    def setting_changed(self, setting_id):
+        """Settings changed a setting (Registry.on_change): when it is the cameras list (a rename or a removed row),
+        each window shows its camera's name now and a window whose camera is no longer listed ends."""
+        if setting_id != self.setting_id():
+            return
+        with self.lock:
+            shut = self._list_changed()
+            self._retitle()
+        for key in shut:
+            self.view.close(key)
+        self._tell()
 
     def _cabled(self, camera_id):
         serial = (self.found.get(camera_id) or {}).get("adb")

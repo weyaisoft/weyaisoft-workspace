@@ -207,9 +207,24 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 300
+            },
+            "connected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "disconnected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "row_stopped": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
             }
           },
-          "description": "A line's words ({name}, {device}), the Not connected card's summary ({n}), a refused click's ({reason}, {act}) and an agent's camera_window ask and refusals ({name})."
+          "description": "A line's words ({name}, {device}), the Not connected card's summary ({n}), a refused click's ({reason}, {act}) and an agent's camera_window ask and refusals ({name}). connected, disconnected and row_stopped: a camera's status line under its row in Settings, Cameras (Synapse_Overlay cameras.py row_view), with window_open and camera_on."
         },
         "acts": {
           "type": "array",
@@ -339,7 +354,7 @@
             }
           }
         },
-        "description": "The cameras found, kept across restarts: a camera unplugged stays, marked not available; written only by Synapse's cameras (Synapse_Overlay's cameras setting)."
+        "description": "The cameras found, kept across restarts: a camera unplugged stays, marked not available; written by Synapse's cameras, but for each camera's name, which the owner changes in Settings, Cameras (setting.cameras), and which a finding keeps (Synapse_Overlay's cameras setting)."
       },
       "camera_pick": {
         "type": "string",

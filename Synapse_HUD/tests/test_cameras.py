@@ -446,3 +446,197 @@ class PanelClickTests(CameraBase):
         from types import SimpleNamespace
         return SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, ask=False,
                                node_id=dock, frame=None, model=None, shown_n=0)
+
+    def setting_click(self, window, change, real=True):
+        """the owner's click in the settings window: a press first, then the setting message it sends."""
+        return {**self.press(window, {}, real=real), **change}
+
+    def test_a_rename_by_owner_click_in_settings_shows_on_the_panel_and_retitles_the_window(self):
+        """Settings, Cameras through the window host: the owner's real click on Save renames the camera; the Cameras
+        panel's line and the camera window's title say the new name at once; a script's click changes nothing."""
+        self.cams.open(WEBCAM)
+        self.view.open("hud.settings", beside="hud.control.settings")
+        settings = self._window_of("hud.settings")
+        change = {"type": "setting", "node": "hud.settings.view", "setting": "setting.cameras", "op": "edit",
+                  "row": 0, "label": "HD Webcam C270", "fields": {"name": "Desk cam"}}
+        self.host.on_message(settings, self.setting_click(settings, change, real=False))
+        self.assertEqual(self.store.get(LIST)["settings"]["cameras"][0]["name"], "HD Webcam C270")
+        self.host.on_message(settings, self.setting_click(settings, change))
+        self.assertEqual(self.store.get(LIST)["settings"]["cameras"][0]["name"], "Desk cam")
+        lines = self.host.current_view()["values"][LIST]["lines"]
+        self.assertEqual(lines["items"][1]["label"], "Desk cam")
+        self.assertEqual(self.store.get(window_key(WEBCAM))["fields"]["title"], "Desk cam")
+        row = next(g for g in self.host.model_for(settings)["settings"]["groups"]
+                   if g["id"] == "settings.cameras")["rows"][0]["rows"][0]
+        self.assertEqual((row["label"], row["status"]["text"]), ("Desk cam", "Connected, window open"))
+        refused = {**change, "row": 1, "label": "PS3 Eye", "fields": {"name": "desk CAM"}}
+        self.host.on_message(settings, self.setting_click(settings, refused))
+        self.assertEqual(self.host.model_for(settings)["settings"]["warnings"],
+                         [{"kind": "refused", "reason": "Cameras: two rows are named Desk cam"}])
+
+
+class SettingsRenameTests(CameraBase):
+    """Settings, Cameras (docs/reference/overlay-buttons/cameras.md section 5, Synapse_Overlay settings.py
+    CAMERA_FIELDS, READ_ONLY and row_edit, cameras.py row_view): each camera's row, its name the one field the owner
+    changes, through the registry his clicks go through (the window host's own checks are PanelClickTests')."""
+
+    SETTING = "setting.cameras"
+
+    def setUp(self):
+        super().setUp()
+        self.reg = self.registry_for(self.cams)
+
+    def registry_for(self, cams):
+        from synapse_hud.core.settings import Registry
+        reg = Registry(self.store)
+        reg.extras[cams.setting_id()] = cams.row_view  # As the window host wires them (host.py).
+        reg.on_change.append(cams.setting_changed)
+        return reg
+
+    def rename(self, row, label, name, **more):
+        from synapse_hud.core.settings import SettingsError
+        try:
+            return self.reg.apply(self.SETTING, {"op": "edit", "row": row, "label": label,
+                                                 "fields": {"name": name, **more}})
+        except SettingsError as e:
+            return f"refused: {e}"
+
+    def rows(self):
+        return self.store.get(LIST)["settings"]["cameras"]
+
+    def settings_rows(self):
+        group = next(g for g in self.reg.page()["groups"] if g["id"] == "settings.cameras")
+        return group["rows"][0]
+
+    def test_the_cameras_setting_is_found_by_its_target_and_path(self):
+        self.assertEqual(self.cams.setting_id(), self.SETTING)
+
+    def test_each_row_offers_only_its_name_and_says_connected_or_disconnected(self):
+        block = self.settings_rows()
+        self.assertEqual([f["name"] for f in block["fields"]], ["name"])  # id, device, ... are read_only.
+        self.assertEqual([(r["label"], r["status"]["text"]) for r in block["rows"]],
+                         [("HD Webcam C270", "Connected"), ("PS3 Eye", "Connected")])
+        self.assertEqual([f["name"] for f in block["rows"][0]["fields"]], ["name"])
+        self.cams.open(WEBCAM)
+        self.found = self.found[:1]
+        self.cams.refresh()
+        self.assertEqual([r["status"] for r in self.settings_rows()["rows"]],
+                         [{"state": "running", "text": "Connected, window open"},
+                          {"state": "stopped", "text": "Disconnected"}])
+        self.cams.window_act(WEBCAM, "stop")
+        self.assertEqual(self.settings_rows()["rows"][0]["status"]["text"], "Connected, window open (stopped)")
+
+    def test_a_rename_is_saved_and_keeps_the_cameras_id_and_the_pick(self):
+        self.assertEqual(self.run_act("screen", EYE)["result"], {"status": "saved"})
+        self.assertEqual(self.rename(1, "PS3 Eye", "Desk eye"), "saved")
+        self.assertEqual([(r["id"], r["name"]) for r in self.rows()], [(WEBCAM, "HD Webcam C270"), (EYE, "Desk eye")])
+        self.assertEqual(self.store.get(LIST)["settings"]["camera_pick"], EYE)
+        self.assertEqual(self.cams.picked(), EYE)
+
+    def test_a_rename_is_kept_over_a_finding_and_a_restart(self):
+        self.run_act("screen", EYE)
+        self.rename(1, "PS3 Eye", "Desk eye")
+        self.cams.refresh()
+        self.assertEqual([r["name"] for r in self.rows()], ["HD Webcam C270", "Desk eye"])
+        self.cams.close()  # The HUD stops; its next start loads the seed over the same database and finds again.
+        self.store.close()
+        self.store = Store(self.dir / "hud.db", assets=self.dir / "assets")
+        self.store.load_seed()
+        self.view = View()
+        self.cams = Cameras(self.store, self.view, find_usb=lambda: self.found,
+                            make_reader=lambda info, sink: FakeReader(sink))
+        self.cams.refresh()
+        self.assertEqual([(r["id"], r["name"]) for r in self.rows()], [(WEBCAM, "HD Webcam C270"), (EYE, "Desk eye")])
+        self.assertEqual(self.store.get(LIST)["settings"]["camera_pick"], EYE)
+
+    def test_a_rename_shows_at_once_on_the_panel_its_window_and_to_agents(self):
+        self.cams.open(WEBCAM)
+        key = window_key(WEBCAM)
+        self.assertEqual(self.rename(0, "HD Webcam C270", "Desk cam"), "saved")
+        self.assertEqual(self.lines()["items"][1]["label"], "Desk cam")
+        self.assertEqual(self.lines()["items"][1]["text"], "Webcam, HD Webcam C270")  # Its device said apart now.
+        dock = self.store.get(key)  # No finding in between: the window took the name with the change.
+        self.assertEqual((dock["id"], dock["fields"]["title"], dock["label"]), (key, "Desk cam", "Desk cam"))
+        self.assertEqual(self.cams.window_view(self.store.get(key + ".view"))["name"], "Desk cam")
+        self.assertEqual(self.cams.window_of(WEBCAM), "running")  # The window stays open and on.
+        self.assertEqual(self.lines()["items"][0]["text"], "Showing Desk cam")
+        tools = Tools(self.store, self.permissions, self.behaviours, cameras=self.cams)
+        self.assertEqual([c["name"] for c in tools.call(AGENT, "cameras_list", {})["cameras"]],
+                         ["Desk cam", "PS3 Eye"])
+        self.assertEqual(self.settings_rows()["rows"][0]["label"], "Desk cam")
+
+    def test_a_name_another_camera_has_is_refused_ignoring_case(self):
+        said = "refused: Cameras: two rows are named HD Webcam C270"
+        self.assertEqual(self.rename(1, "PS3 Eye", "hd webcam c270"), said)
+        self.assertEqual(self.rename(1, "PS3 Eye", "HD Webcam C270"), said)
+        self.assertEqual(self.rename(1, "PS3 Eye", "ps3 EYE"), "saved")  # Its own name in another case is its own.
+        self.assertEqual([r["name"] for r in self.rows()], ["HD Webcam C270", "ps3 EYE"])
+
+    def test_an_empty_too_long_or_badly_written_name_is_refused(self):
+        before = self.rows()
+        for name in ("", "x" * 61, " Desk", "Desk ", "Desk\ncam", "Desk\x85cam"):
+            said = self.rename(0, "HD Webcam C270", name)
+            self.assertTrue(said.startswith("refused: Cameras: "), (name, said))
+        self.assertEqual(self.rows(), before)
+        self.assertEqual(self.rename(0, "HD Webcam C270", "x" * 60), "saved")  # The camera list's maxLength, 60.
+
+    def test_a_read_only_field_is_refused(self):
+        before = self.rows()
+        for field, value, title in (("id", "usb-other", "Id"), ("device", "Other", "Device"),
+                                    ("kind", "phone", "Type"), ("position", "back", "Position"),
+                                    ("available", False, "Connected")):
+            self.assertEqual(self.rename(0, "HD Webcam C270", "Desk", **{field: value}),
+                             f"refused: Cameras: {title} is changed only by its own controls")
+        self.assertEqual(self.rows(), before)
+
+    def test_a_row_that_changed_since_it_was_drawn_is_refused(self):
+        self.found = [self.found[1], self.found[0]]
+        self.store.update(LIST, {"settings": {}}, self.store.get(LIST)["revision"])
+        self.cams.refresh()  # The list now: the PS3 Eye first.
+        self.assertEqual(self.rename(0, "HD Webcam C270", "Desk"),
+                         "refused: Cameras: row 1 is not HD Webcam C270 now (the list changed since the window was "
+                         "drawn); nothing changed")
+        self.assertEqual([r["name"] for r in self.rows()], ["PS3 Eye", "HD Webcam C270"])
+
+    def test_a_finding_and_a_rename_at_once_neither_undoes_the_other(self):
+        """The finding reads, merges and writes under the store's lock, as the rename does: a rename made while a
+        finding waits for the lock is kept, and the camera the finding adds is too."""
+        import threading
+        self.found = self.found + found(("usb-new-1", "New Cam", "webcam"))
+        started, done = threading.Event(), threading.Event()
+        worker = threading.Thread(target=lambda: (started.wait(5), self.cams.refresh(), done.set()))
+        with self.store.lock:
+            worker.start()
+            started.set()
+            self.assertFalse(done.wait(0.3))  # The finding waits on the lock the rename holds.
+            self.assertEqual(self.reg._apply(self.SETTING, {"op": "edit", "row": 1, "label": "PS3 Eye",
+                                                            "fields": {"name": "Desk eye"}}), "saved")
+        worker.join(10)
+        self.assertTrue(done.is_set())
+        self.assertEqual([r["name"] for r in self.rows()], ["HD Webcam C270", "Desk eye", "New Cam"])
+
+    def test_removing_a_row_ends_its_window_and_the_next_finding_brings_it_back_by_its_devices_name(self):
+        """As the overlay's Remove on a camera row (panel.html:2125, settings.py row_remove): the row goes, its
+        window ends, and the camera, still here, is listed again by the next finding."""
+        self.rename(0, "HD Webcam C270", "Desk cam")
+        self.cams.open(WEBCAM)
+        self.assertEqual(self.reg.apply(self.SETTING, {"op": "remove", "row": 0, "label": "Desk cam"}), "saved")
+        self.assertIsNone(self.cams.windows.get(window_key(WEBCAM)))
+        self.assertFalse(self.view.is_open(window_key(WEBCAM)))
+        self.cams.refresh()
+        self.assertEqual([(r["id"], r["name"]) for r in self.rows()], [(EYE, "PS3 Eye"), (WEBCAM, "HD Webcam C270")])
+
+    def test_agents_cannot_rename_a_camera_and_read_its_name(self):
+        tools = Tools(self.store, self.permissions, self.behaviours, cameras=self.cams)
+        rows = [dict(r) for r in self.rows()]
+        rows[0]["name"] = "Agent cam"
+        for node in (LIST, self.SETTING):
+            try:
+                said = tools.call(AGENT, "act", {"node": node, "input": "cameras", "value": rows})
+            except Refused as e:
+                said = {"answer": "refused", "why": str(e)}
+            self.assertNotEqual(said.get("answer"), "allow", (node, said))
+        self.assertEqual(self.rows()[0]["name"], "HD Webcam C270")
+        self.rename(0, "HD Webcam C270", "Desk cam")
+        got = tools.call(AGENT, "settings_get", {"keys": ["cameras"]})
+        self.assertEqual([r["name"] for r in got["values"]["cameras"]], ["Desk cam", "PS3 Eye"])
