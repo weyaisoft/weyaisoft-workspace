@@ -700,7 +700,7 @@ class Fill:
                 else:
                     tail = b["id"].rsplit(".", 1)[-1]
                     icon_id, n = f"icon.app.{tail}", 2
-                    while store.get(icon_id) is not None:
+                    while store.get(icon_id) is not None or store.shipped_removed(icon_id):  # Reserved, as _add.
                         icon_id, n = f"icon.app.{tail}-{n}", n + 1
                     store.create({"id": icon_id, "parent_id": "store.assets", "kind": "asset", "label": b["label"],
                                   "description": f"{b['label']}'s own icon, as Windows shows it.",
@@ -734,7 +734,8 @@ class Fill:
                 name = app["name"]
                 slug = _SLUG.sub("-", name.lower()).strip("-")[:40] or "app"
                 tail, n = slug, 2
-                while store.get(f"{dock['id']}.{tail}") is not None or store.get(f"icon.app.{tail}") is not None:
+                while any(store.get(i) is not None or store.shipped_removed(i)  # A removed shipped id stays reserved.
+                          for i in (f"{dock['id']}.{tail}", f"icon.app.{tail}")):
                     tail, n = f"{slug}-{n}", n + 1
                 new_id, icon_id = f"{dock['id']}.{tail}", None
                 if app["id"] in icons:

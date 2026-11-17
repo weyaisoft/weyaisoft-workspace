@@ -211,10 +211,18 @@ class AgentRoutes(Base):
                            "description": "An agent's.", "order": 0, "fields": fields, "settings": settings or {},
                            "permissions": []}}
 
+    def held(self, args):
+        """A removed shipped id the create tool now refuses (PR 306, decision shipped-ids-reserved), planted as a row an
+        agent made before ids were reserved, so Make's own owner checks are still proven."""
+        from synapse_hud.service.tools import Refused
+        with self.assertRaises(Refused):
+            self.agent("create", args)
+        self.store.create({**args["record"], "owner": "agent:alpha"})
+
     def test_an_agents_dock_holding_the_removed_templates_id_is_never_copied_for_owner_new_dock(self):
         self.agent("delete", {"node": "template.new_dock"})
-        self.agent("create", self.record("template.new_dock", "store.templates", "dock",
-                                         {"title": "Mine", "numbered": {"family": "programs", "words": "Programs {n}"}}))
+        self.held(self.record("template.new_dock", "store.templates", "dock",
+                              {"title": "Mine", "numbered": {"family": "programs", "words": "Programs {n}"}}))
         before = len(self.store.children(None))
         run = self.hud.run(OWNER, NEW, subject="hud.control.docks", choice="empty")
         self.assertEqual(run["state"], "failed")
@@ -222,9 +230,9 @@ class AgentRoutes(Base):
 
     def test_an_agents_fill_entry_in_the_template_is_never_run_as_owner_by_make(self):
         self.agent("delete", {"node": "template.new_dock.menu.fill"})
-        self.agent("create", self.record("template.new_dock.menu.fill", "template.new_dock.menu", "menu_entry",
-                                         {"section": "dock", "entry_type": "action", "label": "Fill with most used",
-                                          "behaviour": "behaviour.remove_node"}))
+        self.held(self.record("template.new_dock.menu.fill", "template.new_dock.menu", "menu_entry",
+                              {"section": "dock", "entry_type": "action", "label": "Fill with most used",
+                               "behaviour": "behaviour.remove_node"}))
         before = len(self.store.children(None))
         run = self.hud.run(OWNER, NEW, subject="hud.control.docks", choice="most_used")
         self.assertEqual(run["state"], "failed")

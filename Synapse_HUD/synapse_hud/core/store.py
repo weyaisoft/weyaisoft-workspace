@@ -16,7 +16,10 @@ tools, providers, principals, renders and comments are nodes too, so adding to t
   value, a key the seed adds is added, a key the seed drops goes, and a key he changed keeps his value; a dock's
   placement is one unit (his whole if he changed any of it, else the shipped one). A merge its kind refuses leaves
   his record as it was and is named in the report's kept_whole (and host.log); the load carries on. One he
-  deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing. Each
+  deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing, and
+  its id stays reserved until a seed ships it again (seed_removed). A shipped id an agent's or provider's own row
+  holds goes to the shipped record: their rows in its subtree are removed and named in the report's replaced (and
+  host.log); the owner's and Synapse's rows under it stay. Each
   row keeps the shipped record it was last loaded from (seed_body) and its hash (seed_hash). Copies of a shipped
   template (a dock fill's program buttons) follow a change to it the same way (_upgrade_copies).
 - Asset files sit in the assets folder named by the SHA-256 of their content (add_file()).
@@ -60,6 +63,9 @@ MIGRATIONS = [  # MIGRATIONS[n] takes the schema from version n to n + 1. Append
     # seed_body: the shipped record (normalise()d, as JSON) a row was last loaded from, so a shipped change can be
     # merged key by key into the owner's changed copy. NULL on rows from before this step until load_seed fills it.
     "ALTER TABLE nodes ADD COLUMN seed_body TEXT",
+    # retired: 1 when the seed stopped shipping the record (_drop_unshipped), 0 when the owner removed it. Either way its
+    # id stays reserved (shipped_removed); a retired one is loaded again if a later seed ships it again.
+    "ALTER TABLE seed_removed ADD COLUMN retired INTEGER NOT NULL DEFAULT 0",
 ]
 
 
@@ -332,6 +338,12 @@ class Store:
             row = self.db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
             return _row_record(row) if row else None
 
+    def shipped_removed(self, node_id):
+        """Whether node_id is a shipped record the owner removed, or one the seed no longer ships (seed_removed): its id
+        stays reserved, so no tool call can take it and stand in where code or his records still name it."""
+        with self.lock:
+            return self.db.execute("SELECT 1 FROM seed_removed WHERE id = ?", (node_id,)).fetchone() is not None
+
     def children(self, parent_id):
         with self.lock:
             rows = self.db.execute('SELECT * FROM nodes WHERE parent_id IS ? ORDER BY "order", id', (parent_id,))
@@ -494,7 +506,7 @@ class Store:
                 raise RecordInvalid([f"{f.relative_to(seed).as_posix()}: id {rec.get('id')!r} shipped twice"])
             records[rec.get("id")] = rec
         report = {"added": [], "updated": [], "merged": [], "kept": [], "unchanged": [], "removed": [], "copies": [],
-                  "kept_whole": {}}
+                  "kept_whole": {}, "replaced": []}
         with self.lock:
             with self.tx() as db:
                 self._fill_seed_bodies(db, records)
@@ -506,7 +518,8 @@ class Store:
                 errors = seed_errors(records.values())  # A changed set is checked whole before any of it is loaded;
                 if errors:                              # refused, nothing of this load is kept (the tx rolls back).
                     raise RecordInvalid(errors)
-                removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
+                report["replaced"] = self._drop_held_by_agents(db, records)
+                removed = {r["id"]: r["retired"] for r in db.execute("SELECT id, retired FROM seed_removed")}
                 now, was = time.time(), {}  # was: each updated record as it stood before (copies follow it).
                 after = dict(records)  # Each record as it now stands where a merge kept the owner's keys.
                 undo = {}  # Each merged row as it was, put back whole if the merge fails its kind.
@@ -514,9 +527,11 @@ class Store:
                     shipped = content_hash(rec)
                     row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
                     if row is None:
-                        if node_id in removed:
+                        if node_id in removed and not removed[node_id]:  # the owner removed it: not brought back.
                             report["kept"].append(node_id)
                             continue
+                        if node_id in removed:  # Retired by an earlier seed and shipped again: loaded as new.
+                            db.execute("DELETE FROM seed_removed WHERE id = ?", (node_id,))
                         db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, '
                                    'lifetime, body, revision, seed_hash, seed_body, created, updated) VALUES (?, ?, '
                                    '?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)',
@@ -589,9 +604,50 @@ class Store:
             db.execute("UPDATE nodes SET seed_body = ? WHERE id = ?", (dumps(body), row["id"]))
 
     @staticmethod
+    def _drop_held_by_agents(db, records):
+        """A shipped id held by an agent's or provider's own row (made before the create tool refused shipped ids, or
+        before the record shipped) goes to the shipped record: their row and the agents' and providers' rows under it
+        are removed, and the loop then loads the shipped record as any other. A row the owner or Synapse made with the
+        id stays (kept). A row of the owner's or Synapse's under theirs stays: under the shipped record, which takes the
+        same id (also where its parent was another of theirs holding a shipped id), or, where its parent was one of
+        theirs, under its nearest ancestor that stays (revision bumped). If
+        its kind may not sit there, the load's final check refuses the whole load with the reason, as for any record
+        a load leaves broken. Anything else of theirs that names a removed id is left as it is. Returns the ids
+        removed."""
+        agents = ("agent:", "provider:")
+        # A shipped record takes its id back unless the owner removed it (then it is not brought back): the row's own id
+        # and any other shipped id in its subtree, so a row under one of those stays under it.
+        held = {r["id"] for r in db.execute("SELECT id FROM seed_removed WHERE retired = 0")}
+        back = set(records) - held
+        gone = []
+        for node_id in records:
+            row = db.execute("SELECT owner, seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()
+            if row is None or row["seed_hash"] is not None or not row["owner"].startswith(agents):
+                continue
+            rows = db.execute(
+                "WITH RECURSIVE down (id, parent_id, owner, depth) AS (SELECT id, parent_id, owner, 0 FROM nodes "
+                "WHERE id = ? UNION ALL SELECT n.id, n.parent_id, n.owner, down.depth + 1 FROM nodes n JOIN down ON "
+                "n.parent_id = down.id) SELECT * FROM down ORDER BY depth DESC", (node_id,)).fetchall()
+            parent = {r["id"]: r["parent_id"] for r in rows}
+            drop = [r["id"] for r in rows if r["owner"].startswith(agents)]
+            lost = set(drop) - back
+            for r in rows:
+                if r["id"] not in drop and r["parent_id"] in lost:
+                    up = r["parent_id"]
+                    while up in lost:
+                        up = parent[up]
+                    db.execute("UPDATE nodes SET parent_id = ?, revision = revision + 1, updated = ? WHERE id = ?",
+                               (up, time.time(), r["id"]))
+            for i in drop:  # Children first.
+                db.execute("DELETE FROM nodes WHERE id = ?", (i,))
+            gone += drop
+        return sorted(gone)
+
+    @staticmethod
     def _drop_unshipped(db, records):
         """Shipped records no longer shipped go, so a retired menu entry or behaviour is not left behind: each one
-        the owner has not changed since it was loaded and that holds nothing (children first). One he changed stays."""
+        the owner has not changed since it was loaded and that holds nothing (children first). One he changed stays.
+        Each id removed stays reserved (seed_removed, retired) until a later seed ships it again."""
         gone = []
         while True:
             rows = [r for r in db.execute("SELECT * FROM nodes WHERE seed_hash IS NOT NULL").fetchall()
@@ -601,6 +657,7 @@ class Store:
                 return sorted(gone)
             for r in rows:
                 db.execute("DELETE FROM nodes WHERE id = ?", (r["id"],))
+                db.execute("INSERT OR IGNORE INTO seed_removed (id, retired) VALUES (?, 1)", (r["id"],))
                 gone.append(r["id"])
 
     def shipped(self, node_id):

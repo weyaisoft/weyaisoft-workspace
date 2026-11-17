@@ -217,6 +217,16 @@ class FillTests(unittest.TestCase):
         self.assertEqual(again["result"], {"icons": 0})  # Sharp now: nothing taken again.
         self.assertIsNotNone(self.store.get("hud.programs.icons"))  # It stays for every start.
 
+    def test_a_program_buttons_own_icon_never_takes_a_removed_shipped_id(self):
+        # PR 306 review B: _own_icons made icon.app.<button's tail> checking only that the id was free, so a removed
+        # shipped record's id could be taken (decision shipped-ids-reserved).
+        with self.store.tx() as db:  # As if a shipped icon.app.t3code had been removed.
+            db.execute("INSERT INTO seed_removed (id) VALUES ('icon.app.t3code')")
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertEqual(runs["hud.programs.icons"]["state"], "done", runs)
+        self.assertIsNone(self.store.get("icon.app.t3code"))
+        self.assertEqual(self.store.get("hud.programs.t3code")["fields"]["icon"], "icon.app.t3code-2")
+
     def test_no_record_leaves_the_fill_for_the_next_start(self):
         self.windows.ranked = []
         runs = self.behaviours.run_at_start(OWNER)
@@ -289,6 +299,21 @@ class DockMenuTests(unittest.TestCase):
         self.assertEqual(locked["state"], "failed")
         self.assertIn("locked", locked["error"])
         self.assertEqual(self.buttons(), ["T3 Code", "Calculator", "Paint"])
+
+    def test_an_app_added_never_takes_the_id_of_a_shipped_button_owner_removed(self):
+        # PR 306 review A: the id of a shipped record the owner removed stays reserved (Store.shipped_removed). An app
+        # named Settings added to the Control dock took hud.control.settings and its .press from the template copy.
+        from synapse_hud.core.tree import Tree
+        shipped = self.store.get("hud.control.settings")
+        Tree(self.store).delete(shipped["id"], shipped["revision"])
+        self.assertTrue(self.store.shipped_removed("hud.control.settings.press"))  # The whole subtree is recorded.
+        self.windows.files["D:\\Apps\\settings.lnk"] = exe_app("Settings", "D:\\Apps\\settings.exe")
+        run = self.behaviours.run(OWNER, "hud.programs.menu.browse", subject="hud.control",
+                                  given={"program": "D:\\Apps\\settings.lnk"})
+        self.assertEqual(run["state"], "done", run)
+        self.assertIsNone(self.store.get("hud.control.settings"))
+        self.assertIsNone(self.store.get("hud.control.settings.press"))
+        self.assertEqual(self.store.get("hud.control.settings-2")["label"], "Settings")
 
     def test_rename_names_the_dock_and_empty_text_gives_back_its_shipped_name(self):
         self.lock(True)  # A locked dock is renamed too, as Synapse_Overlay's.

@@ -169,6 +169,80 @@ class StoreAndKinds(unittest.TestCase):
         self.assertIsNotNone(self.store.get("hud.control.docks.menu"))  # Holds his entry: kept.
         self.assertEqual(self.store.check(), [])
 
+    def test_a_retired_shipped_id_stays_reserved_until_the_seed_ships_it_again(self):
+        # PR 306 review B: a record the seed stopped shipping was deleted without a tombstone, so an agent's create
+        # could take its id before a later seed shipped it again (decision shipped-ids-reserved).
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        (seed / "menus" / "menu.dock.click_through.json").unlink()
+        self.assertIn("menu.dock.click_through", self.store.load_seed(seed)["removed"])
+        self.assertTrue(self.store.shipped_removed("menu.dock.click_through"))
+        self.assertIn("menu.dock.click_through", self.store.load_seed(SEED)["added"])  # Shipped again: back.
+        self.assertFalse(self.store.shipped_removed("menu.dock.click_through"))
+
+    def test_a_shipped_id_an_agent_holds_goes_to_the_shipped_record_and_owner_own_stays(self):
+        # PR 306 review B: an agent's row made with an id a later seed ships was kept as if the owner had made it, so
+        # code naming the shipped record followed the agent's. Their row and its subtree go; his row stays.
+        settings = self.store.get("hud.control.settings")
+        press = self.store.get("hud.control.settings.press")
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        for new_id in ("hud.control.agents", "hud.control.mine"):
+            (seed / "scene" / f"{new_id}.json").write_text(json.dumps(
+                {**{k: v for k, v in settings.items() if k != "revision"}, "id": new_id}), encoding="utf-8")
+        self.store.create({**{k: v for k, v in settings.items() if k != "revision"}, "id": "hud.control.agents",
+                           "label": "Agent's", "owner": "agent:x"})
+        self.store.create({**{k: v for k, v in press.items() if k != "revision"}, "id": "hud.control.agents.press",
+                           "parent_id": "hud.control.agents", "owner": "agent:x"})
+        self.store.create({**{k: v for k, v in settings.items() if k != "revision"}, "id": "hud.control.mine",
+                           "label": "Mine", "owner": "owner"})
+        report = self.store.load_seed(seed)
+        held = self.store.get("hud.control.agents")  # The shipped record in place of the agent's row.
+        self.assertEqual((held["owner"], held["label"]), ("synapse", settings["label"]))
+        self.assertIsNone(self.store.get("hud.control.agents.press"))
+        self.assertIn("hud.control.agents", report["added"])
+        self.assertEqual(report["replaced"], ["hud.control.agents", "hud.control.agents.press"])
+        self.assertIn("hud.control.mine", report["kept"])
+        self.assertEqual(self.store.get("hud.control.mine")["label"], "Mine")
+        self.assertEqual(self.store.check(), [])
+
+    def test_owner_rows_under_an_agents_row_holding_a_shipped_id_stay_under_the_shipped_record(self):
+        # PR 306 review A round 3: the agent's whole subtree went, the owner's rows placed under it with it.
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        shipped = {**DOCK, "id": "dock.shipped", "owner": "synapse", "label": "Shipped"}
+        (seed / "scene" / "dock.shipped.json").write_text(json.dumps(shipped), encoding="utf-8")
+        self.store.create({**DOCK, "id": "dock.shipped", "owner": "agent:x"})
+        self.store.create({**DOCK, "id": "dock.shipped.inner", "parent_id": "dock.shipped", "owner": "agent:x"})
+        self.store.create({**BUTTON, "id": "button.direct", "parent_id": "dock.shipped"})
+        self.store.create({**BUTTON, "id": "button.deep", "parent_id": "dock.shipped.inner"})
+        report = self.store.load_seed(seed)
+        self.assertEqual(self.store.get("dock.shipped")["owner"], "synapse")
+        self.assertIsNone(self.store.get("dock.shipped.inner"))
+        self.assertEqual(self.store.get("button.direct")["parent_id"], "dock.shipped")  # As it was.
+        deep = self.store.get("button.deep")  # Its parent was the agent's: under the nearest that stays.
+        self.assertEqual((deep["parent_id"], deep["owner"], deep["revision"]), ("dock.shipped", "owner", 2))
+        self.assertEqual(report["replaced"], ["dock.shipped", "dock.shipped.inner"])
+        self.assertEqual(self.store.check(), [])
+
+    def test_owner_row_under_a_nested_agents_row_holding_a_shipped_id_stays_under_that_shipped_record(self):
+        # PR 306 review B round 4: with an agent's row holding a shipped id inside another holding one, the outer was
+        # handled first (seed file order) and the owner's button under the inner moved to the outer, though the inner's
+        # shipped record comes back with the same id.
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        for name, rec in (("a_dock.outer", {**DOCK, "id": "dock.outer"}),
+                          ("b_dock.inner", {**DOCK, "id": "dock.inner", "parent_id": "dock.outer"})):
+            (seed / "scene" / f"{name}.json").write_text(json.dumps({**rec, "owner": "synapse"}), encoding="utf-8")
+        self.store.create({**DOCK, "id": "dock.outer", "owner": "agent:x"})
+        self.store.create({**DOCK, "id": "dock.inner", "parent_id": "dock.outer", "owner": "agent:x"})
+        self.store.create({**BUTTON, "id": "button.mine", "parent_id": "dock.inner"})
+        report = self.store.load_seed(seed)
+        self.assertEqual(report["replaced"], ["dock.inner", "dock.outer"])
+        mine = self.store.get("button.mine")
+        self.assertEqual((mine["parent_id"], mine["revision"]), ("dock.inner", 1))
+        self.assertEqual(self.store.check(), [])
+
     def test_buttons_a_fill_made_follow_their_templates_change_and_keep_owner_changes(self):
         """fix/program-buttons review: the program buttons the owner's Most used fill had made kept their old menus, so
         his live HUD showed every entry whatever the program's state. A copy of a template takes the template's
