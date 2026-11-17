@@ -45,16 +45,6 @@
  },
  "ports": [
   {
-   "name": "cycle",
-   "direction": "in",
-   "value_type": {
-    "kind": "int",
-    "min": 0,
-    "max": 12,
-    "unit": "count"
-   }
-  },
-  {
    "name": "every",
    "direction": "in",
    "value_type": {
@@ -63,21 +53,31 @@
     "max": 8,
     "unit": "count"
    }
+  },
+  {
+   "name": "cycle",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
   }
  ],
  "bindings": [
-  {
-   "port": "cycle",
-   "source": {
-    "kind": "variable",
-    "ref": "blank.cycle"
-   }
-  },
   {
    "port": "every",
    "source": {
     "kind": "variable",
     "ref": "blank.long-break-every"
+   }
+  },
+  {
+   "port": "cycle",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/round_done"
    }
   }
  ],

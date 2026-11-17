@@ -1076,6 +1076,56 @@
     "capsule": "blank.face",
     "port": "recent"
    }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.none-this-round",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.show-start-break",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.pending-in-round",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face.round-done",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.face.round-done",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.face",
+    "port": "round_done"
+   }
   }
  ],
  "ports": [
@@ -1277,6 +1327,16 @@
      ]
     },
     "max_items": 500
+   }
+  },
+  {
+   "name": "round_done",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
    }
   }
  ]
