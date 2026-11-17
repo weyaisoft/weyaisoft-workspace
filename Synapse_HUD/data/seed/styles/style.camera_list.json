@@ -24,14 +24,14 @@
       },
       "cl-line-radius": 0.5,
       "cl-name-text": {
-        "px": 12.5
+        "text": 16
       },
       "cl-name-weight": 600,
       "cl-text-text": {
-        "px": 11.5
+        "text": 13.6
       },
       "cl-status-text": {
-        "px": 11.5
+        "text": 13.6
       },
       "cl-act-gap": {
         "px": 2

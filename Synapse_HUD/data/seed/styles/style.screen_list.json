@@ -26,10 +26,10 @@
       },
       "sc-line-radius": 0.5,
       "sc-label-text": {
-        "px": 12.5
+        "text": 16
       },
       "sc-help-text": {
-        "px": 11.5
+        "text": 13.6
       },
       "sc-help-gap": {
         "px": 2

@@ -27,7 +27,7 @@
         ]
       },
       "m-text": {
-        "text": 12.5
+        "text": 16
       },
       "m-gap": {
         "px": 8
@@ -47,7 +47,7 @@
         ]
       },
       "m-chip-text": {
-        "text": 11
+        "text": 13.6
       },
       "m-rule": {
         "mix": [
@@ -60,7 +60,7 @@
       },
       "m-head-pad": "3px 8px 2px",
       "m-head-text": {
-        "text": 11.5
+        "text": 13.6
       },
       "m-icon-col": {
         "px": 16
@@ -77,7 +77,7 @@
         "px": 2
       },
       "m-val-text": {
-        "text": 12
+        "text": 13.6
       },
       "m-val-icon": {
         "px": 13

@@ -291,7 +291,7 @@
                   "maximum": 200
                 }
               },
-              "description": "A text size in pixels at 100%, scaled by the text_size look setting (all HUD text)."
+              "description": "A text size in pixels at 100%, scaled by the text_size look setting and by Windows' text size (all HUD text)."
             }
           ]
         }

@@ -24,11 +24,11 @@
       },
       "sl-line-radius": 0.5,
       "sl-name-text": {
-        "px": 12.5
+        "text": 16
       },
       "sl-name-weight": 600,
       "sl-status-text": {
-        "px": 11.5
+        "text": 13.6
       },
       "sl-act-gap": {
         "px": 2
