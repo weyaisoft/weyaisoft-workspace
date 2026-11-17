@@ -92,8 +92,10 @@
     if (cut) bar.dataset.cut = cut; else delete bar.dataset.cut;
   }
   function tabsInView(bar) {
+    // The strip keeps its scroll across draws (rescroll), so the chosen tab may be cut on either side.
     var on = bar.querySelector("[aria-selected=true]");
-    if (on && on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)
+    if (on && on.offsetLeft < bar.scrollLeft) bar.scrollLeft = on.offsetLeft;
+    else if (on && on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)
       bar.scrollLeft = on.offsetLeft + on.offsetWidth - bar.clientWidth;
     tabEdges(bar);
   }
