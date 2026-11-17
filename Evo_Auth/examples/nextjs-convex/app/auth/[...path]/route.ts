@@ -4,7 +4,4 @@
 
 import { evo } from "../../../lib/auth";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 export const { GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS } = evo.routeHandlers;

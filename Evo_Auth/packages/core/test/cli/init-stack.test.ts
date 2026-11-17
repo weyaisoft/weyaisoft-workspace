@@ -154,6 +154,27 @@ describe("evo-auth init --stack", () => {
     expect(readFileSync(join(app, "src/lib/auth.ts"), "utf8")).toContain('from "../../evo-auth.config"');
   });
 
+  it("nextjs-server: writes files that also build under cacheComponents, and prints its layout line for it (issue 265)", async () => {
+    const app = project();
+    const result = await init(app, ["--stack", "nextjs-server"]);
+    expect(result.code).toBe(0);
+    // cacheComponents refuses runtime and dynamic; a route handler is on Node and per request without them.
+    const route = readFileSync(join(app, "app/auth/[...path]/route.ts"), "utf8");
+    expect(route).not.toMatch(/^export const (runtime|dynamic)\b/m);
+    // Each page reads its search params only in a child inside <Suspense>, never in the page's own body.
+    for (const page of ["app/sign-in/page.tsx", "app/sign-up/page.tsx"]) {
+      const text = readFileSync(join(app, page), "utf8");
+      expect(text, page).toMatch(/^export default function \w+Page\(/m);
+      expect(text, page).toContain("<Suspense>");
+      expect(text.indexOf("await searchParams"), page).toBeGreaterThan(text.indexOf("</Suspense>"));
+      // instant is refused without cacheComponents, so a written file never holds it.
+      expect(text, page).not.toContain("instant");
+    }
+    expect(route).not.toContain("instant");
+    // The layout's line is printed for the developer, and only for an app with cacheComponents.
+    expect(result.out).toMatch(/In app\/layout\.tsx, if next\.config turns on cacheComponents[^\n]*:\n\s+export const instant = false;/);
+  });
+
   it("tanstack-convex: writes its files and sets each variable on the deployment on standard input only", async () => {
     const app = project();
     const calls = fakeConvex(app);
