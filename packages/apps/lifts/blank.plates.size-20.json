@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plates.size-20",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794905905873
+ },
+ "text": {
+  "title_key": "blank.plates.size-20.title",
+  "intent": "A 20 kg plate.",
+  "description": "A 20 kg plate. Worked out by plates."
+ },
+ "home": {
+  "capsule": "blank.plates",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "20"
+  }
+ }
+}

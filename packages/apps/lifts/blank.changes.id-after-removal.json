@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.id-after-removal",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903976196
+ },
+ "text": {
+  "title_key": "blank.changes.id-after-removal.title",
+  "intent": "The next id: one back when a set was removed.",
+  "description": "The next id: one back when a set was removed. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.next-set-id"
+   }
+  }
+ ]
+}

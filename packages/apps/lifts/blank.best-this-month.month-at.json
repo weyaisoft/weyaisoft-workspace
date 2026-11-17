@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.best-this-month.month-at",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901764910
+ },
+ "text": {
+  "title_key": "blank.best-this-month.month-at.title",
+  "intent": "The start of this month.",
+  "description": "The start of this month. Worked out by best this month."
+ },
+ "home": {
+  "capsule": "blank.best-this-month",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_at"
+  }
+ },
+ "bindings": [
+  {
+   "port": "date",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.this-month"
+   }
+  }
+ ]
+}

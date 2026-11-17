@@ -1,0 +1,108 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.chart",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903588717
+ },
+ "text": {
+  "title_key": "blank.progress.chart.title",
+  "intent": "The chosen lift's top weight and estimated one-rep max over time.",
+  "description": "A line for each session's top weight and one for its best estimated one-rep max, oldest on the left."
+ },
+ "home": {
+  "capsule": "blank.progress.panel",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "content.chart.height": 300,
+  "content.chart.range": "all",
+  "design.parts": {
+   "frame": {
+    "base": {
+     "border_width": 0,
+     "padding": 0
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "line",
+   "x": "day",
+   "y": [
+    "e1rm",
+    "top"
+   ],
+   "label_keys": {
+    "top": "blank.progress.chart.label.top",
+    "e1rm": "blank.progress.chart.label.e1rm"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "top": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "top",
+      "e1rm"
+     ]
+    },
+    "max_items": 512
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/progress"
+   }
+  }
+ ]
+}

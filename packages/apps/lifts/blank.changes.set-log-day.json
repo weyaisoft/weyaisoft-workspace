@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-log-day",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904241554
+ },
+ "text": {
+  "title_key": "blank.changes.set-log-day.title",
+  "intent": "Sets blank.log-day to the value of blank.changes.on-blank-log-day.",
+  "description": "A step of blank.changes. Sets blank.log-day to the value of blank.changes.on-blank-log-day."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.log-day"
+  }
+ }
+}

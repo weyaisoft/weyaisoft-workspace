@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.e1rm",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903512605
+ },
+ "text": {
+  "title_key": "blank.progress.e1rm.title",
+  "intent": "The chosen lift's estimated 1rm.",
+  "description": "A small figure: the chosen lift's estimated 1rm."
+ },
+ "home": {
+  "capsule": "blank.progress.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 24,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "e1rm",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "e1rm",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/progress_e1rm"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.progress.e1rm.body"
+  }
+ }
+}

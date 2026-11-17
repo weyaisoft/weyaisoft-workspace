@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.on-blank-progress-lifts",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903831689
+ },
+ "text": {
+  "title_key": "blank.changes.on-blank-progress-lifts.title",
+  "intent": "Starts blank.changes on table.row_selected from Lifts.",
+  "description": "The trigger step of blank.changes: table.row_selected from Lifts starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "table.row_selected",
+   "from": [
+    "blank.progress.lifts"
+   ]
+  }
+ }
+}

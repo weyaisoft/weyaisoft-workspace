@@ -1,0 +1,116 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.history",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902876449
+ },
+ "text": {
+  "title_key": "blank.train.history.title",
+  "intent": "The picked lift's last set and best set.",
+  "description": "A line with the last set of the picked lift and the day it was lifted, and its best set with the estimated one-rep max."
+ },
+ "home": {
+  "capsule": "blank.train.next",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "last",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "day",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  },
+  {
+   "name": "best",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "e1rm",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "last",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/chosen_last"
+   }
+  },
+  {
+   "port": "day",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/chosen_last_day"
+   }
+  },
+  {
+   "port": "best",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/chosen_best"
+   }
+  },
+  {
+   "port": "e1rm",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/chosen_e1rm"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.history.body"
+  }
+ }
+}

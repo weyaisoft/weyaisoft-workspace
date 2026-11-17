@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.set-figures.lift-row",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901041703
+ },
+ "text": {
+  "title_key": "blank.set-figures.lift-row.title",
+  "intent": "The lift found, or none.",
+  "description": "The lift found, or none. Worked out by set figures."
+ },
+ "home": {
+  "capsule": "blank.set-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "lift": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "lift",
+      "name"
+     ]
+    }
+   }
+  }
+ }
+}

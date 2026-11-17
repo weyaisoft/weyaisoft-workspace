@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.skip",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903123609
+ },
+ "text": {
+  "title_key": "blank.train.skip.title",
+  "intent": "Ends the rest now.",
+  "description": "Stops the rest clock at zero."
+ },
+ "home": {
+  "capsule": "blank.train.rest-buttons",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": "#262626",
+     "text_colour": "#ffffff",
+     "font_size": 14,
+     "font_weight": 700,
+     "radius": 0,
+     "padding": [
+      9,
+      0,
+      9,
+      0
+     ]
+    },
+    "hover": {
+     "background": "#3a3a3a"
+    }
+   }
+  },
+  "layout.place_contents": "fill"
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ }
+}

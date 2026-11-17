@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plate-used.count",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794906253203
+ },
+ "text": {
+  "title_key": "blank.plate-used.count.title",
+  "intent": "How many of the plate go on a side.",
+  "description": "How many of the plate go on a side. Worked out by plate used."
+ },
+ "home": {
+  "capsule": "blank.plate-used",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "plate": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "count": {
+      "kind": "decimal",
+      "unit": "none",
+      "min": "0",
+      "max": "500"
+     }
+    },
+    "required": [
+     "plate",
+     "count"
+    ]
+   },
+   "field": "count"
+  }
+ }
+}

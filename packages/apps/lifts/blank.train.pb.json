@@ -1,0 +1,125 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.pb",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902695601
+ },
+ "text": {
+  "title_key": "blank.train.pb.title",
+  "intent": "Says when the set just logged is a new personal best.",
+  "description": "A red banner shown while the newest set, lifted today, is the best on its lift by estimated one-rep max."
+ },
+ "home": {
+  "capsule": "blank.train",
+  "host": "main"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "background": "#c8231a",
+     "text_colour": "#ffffff",
+     "font_size": 17,
+     "font_weight": 700,
+     "padding": [
+      14,
+      20,
+      14,
+      20
+     ],
+     "animation": {
+      "token": "attention"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "name",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "set",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "e1rm",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  },
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "name",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/pb_name"
+   }
+  },
+  {
+   "port": "set",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/pb_set"
+   }
+  },
+  {
+   "port": "e1rm",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/pb_e1rm"
+   }
+  },
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/pb"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.train.pb.body"
+  }
+ }
+}

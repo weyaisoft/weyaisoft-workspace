@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.rest-longer",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904002459
+ },
+ "text": {
+  "title_key": "blank.changes.rest-longer.title",
+  "intent": "The rest 30 s longer.",
+  "description": "The rest 30 s longer. Worked out by changes."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "time_add",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "at",
+   "direction": "in",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  },
+  {
+   "name": "duration",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 3600000
+   }
+  },
+  {
+   "name": "zone",
+   "direction": "in",
+   "value_type": {
+    "kind": "zone"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "timestamp"
+   }
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.train.resting",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903063189
+ },
+ "text": {
+  "title_key": "blank.train.resting.title",
+  "intent": "Says the rest is going.",
+  "description": "Shown while the rest clock counts down."
+ },
+ "home": {
+  "capsule": "blank.train.rest",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "text_colour": "#b9b9b3"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.train.resting.body"
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.rest/resting"
+   }
+  }
+ ]
+}

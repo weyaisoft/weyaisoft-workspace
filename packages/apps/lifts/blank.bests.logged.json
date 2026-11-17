@@ -1,0 +1,96 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bests.logged",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903293660
+ },
+ "text": {
+  "title_key": "blank.bests.logged.title",
+  "intent": "How many sets and sessions the log holds.",
+  "description": "The number of sets in the log and the sessions they were lifted in."
+ },
+ "home": {
+  "capsule": "blank.bests.figures",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": true,
+  "appearance.frameless": false,
+  "behaviour.foldable": false,
+  "layout.padding": -1,
+  "placement.order": 3,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "padding": [
+      18,
+      22,
+      20,
+      22
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 40,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "sets",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "sets",
+   "source": {
+    "kind": "output",
+    "ref": "blank.training/sets_logged"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.bests.logged.body"
+  }
+ }
+}

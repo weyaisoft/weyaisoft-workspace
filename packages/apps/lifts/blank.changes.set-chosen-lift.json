@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.set-chosen-lift",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794904186617
+ },
+ "text": {
+  "title_key": "blank.changes.set-chosen-lift.title",
+  "intent": "Sets blank.chosen-lift to the key of blank.changes.on-blank-train-lifts.",
+  "description": "A step of blank.changes. Sets blank.chosen-lift to the key of blank.changes.on-blank-train-lifts."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.chosen-lift"
+  }
+ }
+}

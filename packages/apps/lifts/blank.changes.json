@@ -1,0 +1,789 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794903156979
+ },
+ "text": {
+  "title_key": "blank.changes.title",
+  "intent": "Every change a person makes to the training log, each from its own press.",
+  "description": "Logs a set (and starts the rest timer), removes the last set logged today, adds 30 s to the rest or skips it, picks the lift the next set is for (loading its last weight and reps), moves the weight by 2.5 kg, and picks the lift Progress shows and the day Log shows. Each press runs its own steps; the last step stamps the time of the change."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.changes.on-blank-train-go",
+   "exit": "next",
+   "to": "blank.changes.set-sets"
+  },
+  {
+   "from": "blank.changes.set-sets",
+   "exit": "next",
+   "to": "blank.changes.set-next-set-id"
+  },
+  {
+   "from": "blank.changes.set-next-set-id",
+   "exit": "next",
+   "to": "blank.changes.set-next-weights"
+  },
+  {
+   "from": "blank.changes.set-next-weights",
+   "exit": "next",
+   "to": "blank.changes.set-rest-ends-at"
+  },
+  {
+   "from": "blank.changes.set-sets-2",
+   "exit": "next",
+   "to": "blank.changes.set-next-set-id-2"
+  },
+  {
+   "from": "blank.changes.set-next-set-id-2",
+   "exit": "next",
+   "to": "blank.changes.set-rest-ends-at-2"
+  },
+  {
+   "from": "blank.changes.set-chosen-lift",
+   "exit": "next",
+   "to": "blank.changes.set-weight"
+  },
+  {
+   "from": "blank.changes.set-weight",
+   "exit": "next",
+   "to": "blank.changes.set-reps"
+  },
+  {
+   "from": "blank.changes.set-log-day",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.on-blank-train-undo",
+   "exit": "next",
+   "to": "blank.changes.set-sets-2"
+  },
+  {
+   "from": "blank.changes.on-blank-train-skip",
+   "exit": "next",
+   "to": "blank.changes.set-rest-ends-at-2"
+  },
+  {
+   "from": "blank.changes.on-blank-train-more-rest",
+   "exit": "next",
+   "to": "blank.changes.set-rest-ends-at-3"
+  },
+  {
+   "from": "blank.changes.on-blank-train-lifts",
+   "exit": "next",
+   "to": "blank.changes.set-chosen-lift"
+  },
+  {
+   "from": "blank.changes.on-blank-train-lighter",
+   "exit": "next",
+   "to": "blank.changes.set-weight-2"
+  },
+  {
+   "from": "blank.changes.on-blank-train-heavier",
+   "exit": "next",
+   "to": "blank.changes.set-weight-3"
+  },
+  {
+   "from": "blank.changes.on-blank-train-lightest",
+   "exit": "next",
+   "to": "blank.changes.set-weight-4"
+  },
+  {
+   "from": "blank.changes.on-blank-train-heaviest",
+   "exit": "next",
+   "to": "blank.changes.set-weight-5"
+  },
+  {
+   "from": "blank.changes.on-blank-progress-lifts",
+   "exit": "next",
+   "to": "blank.changes.set-progress-lift"
+  },
+  {
+   "from": "blank.changes.on-blank-log-day",
+   "exit": "next",
+   "to": "blank.changes.set-log-day"
+  },
+  {
+   "from": "blank.changes.set-rest-ends-at",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-rest-ends-at-2",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-rest-ends-at-3",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-reps",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-weight-2",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-weight-3",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-weight-4",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-weight-5",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-progress-lift",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.changes.new-set",
+    "port": "day"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.new-set",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.logged",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.next-id",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.next-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.next-weights",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-end",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-end",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest",
+    "port": "index"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-set",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.latest",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.newest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.latest",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.latest",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.latest-day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.latest-day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.latest-today",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.changes.latest-today",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.removed",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.latest-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.removed",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.id-back",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.id-back",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.id-after-removal",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.latest-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.id-after-removal",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.resting",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-base",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.resting",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-base",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.rest-base",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-longer",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.thirty-seconds",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-longer",
+    "port": "duration"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.rest-longer",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-train-lifts",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.changes.picked",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.picked-line",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.picked",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.picked-line",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.picked-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.picked-weight",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.picked-line",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.picked-reps",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.top-start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.capped",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.capped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.heavier",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.plate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.heavier",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.plate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.floored",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.floored",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.lighter",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.plate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.lighter",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.top-start-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.capped-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.capped-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.heavier-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.big-plate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.heavier-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.big-plate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.floored-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.floored-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.lighter-5",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.big-plate",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.lighter-5",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.logged",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-sets",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.next-id",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-next-set-id",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.next-weights",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-next-weights",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.rest-end",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-rest-ends-at",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.removed",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-sets-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.id-after-removal",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-next-set-id-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-rest-ends-at-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.rest-longer",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-rest-ends-at-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-train-lifts",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.changes.set-chosen-lift",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.picked-weight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-weight",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.picked-reps",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-reps",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.lighter",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-weight-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.heavier",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-weight-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.lighter-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-weight-4",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.heavier-5",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-weight-5",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-progress-lifts",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.changes.set-progress-lift",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-log-day",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.changes.set-log-day",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-last-change",
+    "port": "value"
+   }
+  }
+ ]
+}

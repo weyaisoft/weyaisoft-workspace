@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.training.progress",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794902362330
+ },
+ "text": {
+  "title_key": "blank.training.progress.title",
+  "intent": "The chosen lift's days, oldest first, for the chart.",
+  "description": "The chosen lift's days, oldest first, for the chart. Worked out by training."
+ },
+ "home": {
+  "capsule": "blank.training",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "sort",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "top": {
+       "kind": "decimal",
+       "unit": "none",
+       "min": "0",
+       "max": "500"
+      },
+      "e1rm": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "day",
+      "top",
+      "e1rm"
+     ]
+    },
+    "max_items": 512
+   },
+   "order": "asc",
+   "by": "day"
+  }
+ }
+}
