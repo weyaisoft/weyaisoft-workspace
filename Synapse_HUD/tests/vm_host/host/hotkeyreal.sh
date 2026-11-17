@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# hotkeyreal.sh VM PREFIX: a hotkey counts only when its key came from a keyboard (PR 249 review A). Hide everything's
+# hotkeyreal.sh VM PREFIX: a hotkey counts only while its modifiers are held on a keyboard (PR 249 review A). Hide everything's
 # key (Ctrl+Alt+Backspace) and Edit's (Ctrl+Alt+Enter), each pressed twice on QEMU's keyboard (a device in the guest),
 # then once faked with SendInput by a program in the guest (fakekeys.py). After each: a QEMU screendump
 # (shots/PREFIX-*.png) and the HUD's window rects in device px; at the end the HUD log's hotkey lines.

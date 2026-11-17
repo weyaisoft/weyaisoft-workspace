@@ -436,8 +436,9 @@ class RealKeys(Base):
         self.assertFalse(keys.press("hide", ctrl_alt))  # Logged again, after the real one.
         self.assertEqual(self.said(), ["hotkey hide: ignored: Ctrl and Alt not held on a keyboard (pressed by a program)",
                                        "hotkey hide: ignored: Alt not held on a keyboard (pressed by a program)"])
-        keys.keys_on = False
         keys.key(*self.ALT)
+        self.assertFalse(keys.press("edit", 0))  # Bits naming no modifier never count.
+        keys.keys_on = False
         self.assertFalse(keys.press("hide", ctrl_alt))
 
 

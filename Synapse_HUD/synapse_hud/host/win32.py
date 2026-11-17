@@ -549,9 +549,10 @@ class Hotkeys:
 
     def press(self, action, bits):
         """Whether a WM_HOTKEY for action, its key's modifier bits as WM_HOTKEY gives them, is the owner's: every
-        modifier those bits name is held on a keyboard device now."""
+        modifier those bits name is held on a keyboard device now. Bits that name no modifier never count."""
         rules = self.holder.rules
-        missing = [m for m in rules.modifiers_of(bits) if m not in self.held]
+        need = rules.modifiers_of(bits)
+        missing = [m for m in need if m not in self.held] if need else list(rules.modifiers)
         if self.keys_on and not missing:
             self.faked.discard(action)
             return True
