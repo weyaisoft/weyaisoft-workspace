@@ -72,7 +72,7 @@ temp/traceability-venv/bin/python -B scripts/cas.py --world demo
 
 (on Windows, `temp/traceability-venv/Scripts/python.exe`). It starts a store of its own (`capsuleer-demo`, data in
 `temp/cas-demo/`) on ports of its own (3499, and 5373 for the app), so it runs beside CAS's world, and prints the address
-to open; `--world demo --stop` stops it. Its four pages sit behind one navigation, the left bar:
+to open; `--world demo --stop` stops it. Its six pages sit behind one navigation, the left bar:
 
 - **Today**: a greeting for the time of day and a line saying what the plants need, three cards (plants that need
   water, plants doing well, the last watering round), the watering list as a table, and soil moisture over the last
@@ -84,6 +84,11 @@ to open; `--world demo --stop` stops it. Its four pages sit behind one navigatio
   profile, so it is still there after a reload.
 - **Preferences**: **Holiday mode** shows a notice at the top of Today; **Days between rounds** is a number with less and
   more buttons, and moves the next round's date wherever it is shown.
+- **Map**: the app map of every capsule Fernhouse is made of, with its **Structure** and **Canvas** views; on the canvas
+  Fernhouse is a box, and opening it shows its pages and capsules as boxes with their ports and wires, which can be
+  dragged to a new place and put back with the toolbar's **Undo**.
+- **History**: the changes saved to the world, newest first, with who made each; the canvas toolbar's **History** link
+  opens it.
 
 The words that follow the state (the greeting, the line under it, the doing-well count, the next round's date in the
 done note and the holiday notice) come from one program, Today words, which the runtime works out again whenever the
