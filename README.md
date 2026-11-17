@@ -157,7 +157,8 @@ Claude Code in its next session, not the running one.
 
 The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 
-- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description;
+- `create` makes a capsule of any drawable type inside a parent, with a name, an intent and a description, and the
+  settings it starts with (`content.props.<name>` among them, so a choice input starts with its kind and its choices);
   `rename`, `move` (into another capsule) and `delete` (with what it holds) change one; `set_setting` sets any
   catalogue setting (`layout.place_contents`, `layout.columns`, `layout.weight`, `placement.shown`, `design.parts`
   and so on), `text.title`, `text.help`, `text.purpose`, `content.props.<name>`, `content.props` (several props at
@@ -178,7 +179,8 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   (lifetime `person`, the default, keeps what is set in the store for the person across reloads), and with `as_of`
   (`{"date", "zone"}`, the day the starting value was written for) its dates and timestamps move to today until something
   sets it, so seeded data stays as recent as when it was written; `change_variable` changes an existing variable's
-  starting value or `as_of`; `bind` binds a
+  starting value or `as_of`, whose `"by": "month"` (or `"year"`) moves the dates by whole calendar months (or years)
+  instead of days, each keeping its day of the month, so a series of months keeps its months (core 33); `bind` binds a
   capsule's port to one (a table's or chart's `rows`, a control's or input's `value`, `shown`, or a rule's input).
   `add_rule` puts a rule in a script, any op of the logic engine (`clock`, `math`, `select`, `not`, `record_make`,
   `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its
@@ -194,7 +196,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   its other rules); `add_output` gives it an output fed by one of its rules; and `bind` with `output`
   (`<program>/<port>`) shows that output in a drawn capsule, such as a text's `{placeholder}`. The runtime works it out
   again whenever a variable it reads changes, and every second while it reads the clock. `remove_logic` removes a
-  program's rule (with the wires into and out of it) or the whole program.
+  program's rule (with the wires into and out of it) or the whole program. `add_input` gives a program an input its rules
+  read by wire (`from` the program and that port), so a list op (`map`, `filter`, `count`, `find_first`, `group`,
+  `reduce`) in another program or a script can name it as its component, pinned to its revision, and run it once per
+  item: its input `item` takes the list's item type, and for `reduce` `accumulator` the result type.
 - Look and words (`tools.ts`): `add_theme` adds a theme of the agent's own (every token the light theme has, checked for
   contrast in every theme), which `appearance.theme` on the app then uses; `create` with `stands_for` makes a tab a
   navigation entry for a page, drawn as chosen while that page shows; `set_text` adds a text entry of a capsule's own for
