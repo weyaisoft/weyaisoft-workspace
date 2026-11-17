@@ -574,30 +574,21 @@ class Fill:
             if not chosen:  # Done, with nothing to add: said on a dock menu's note line (Synapse_Overlay docks._fill).
                 ctx.report("done", result={"added": [], "said": ALL_HELD})
                 return
-            now = self._still_open(ctx, dock)
-            if now is None:
-                return
             icons = {}
             for app in chosen:
                 png = self._png(app)
                 if png:
                     icons[app["id"]] = ctx.store.add_file(png)
-            added = self._add(ctx, now, chosen, icons)
-            ctx.report("done", result={"added": added})
+            self._report(ctx, self._add(ctx, dock, chosen, icons))
         ctx.spawn(work)
 
     @staticmethod
-    def _still_open(ctx, dock):
-        """The dock as it is now, before apps are added to it once Windows has answered (Synapse_Overlay docks._add):
-        removed meanwhile raises; locked meanwhile fails the run, saying so, and gives None."""
-        from .tree import Tree
-        now = ctx.store.get(dock["id"])
-        if now is None:
-            raise CapabilityError(f"{dock['label'] or dock['id']} was removed")
-        if Tree(ctx.store).locked(dock["id"]):
+    def _report(ctx, added):
+        """Done with the apps added, or failed when the dock was locked before they could be (_add gives None)."""
+        if added is None:
             ctx.report("failed", error=LOCKED_MEANWHILE)
-            return None
-        return now
+        else:
+            ctx.report("done", result={"added": added})
 
     def add(self, ctx):
         """dock.add_app (Synapse_Overlay docks.py op pick and browse, _add): the app picked from the Start menu's list
@@ -624,12 +615,9 @@ class Fill:
             if app.get("app_id") and not re.match(APP_ID, app["app_id"]):  # program.start's own rule
                 ctx.report("failed", error=CANNOT_ADD)
                 return
-            now = self._still_open(ctx, dock)
-            if now is None:
-                return
             png = self._png(app)
             icons = {app["id"]: ctx.store.add_file(png)} if png else {}
-            ctx.report("done", result={"added": self._add(ctx, now, [app], icons)})
+            self._report(ctx, self._add(ctx, dock, [app], icons))
         ctx.spawn(work)
 
     def _png(self, app):
@@ -696,9 +684,18 @@ class Fill:
         ctx.spawn(work)
 
     def _add(self, ctx, dock, chosen, icons):
+        """The chosen apps made buttons at the dock's end, once Windows has answered (icons read): the dock is looked
+        at again in the same transaction as the write, which the lock toggle's write waits on (Synapse_Overlay
+        docks._add, under hub.lock). Removed meanwhile raises; locked meanwhile adds nothing and gives None."""
         from .tree import Tree
         store, tree, added = ctx.store, Tree(ctx.store), []
         with store.tx():
+            now = store.get(dock["id"])
+            if now is None:
+                raise CapabilityError(f"{dock['label'] or dock['id']} was removed")
+            if tree.locked(dock["id"]):
+                return None
+            dock = now
             siblings = store.children(dock["id"])
             order = max((n["order"] for n in siblings), default=-1) + 1
             for app in chosen:

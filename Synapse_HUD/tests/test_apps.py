@@ -330,6 +330,24 @@ class DockMenuTests(unittest.TestCase):
         self.assertEqual((run["state"], run.get("error")), ("failed", apps.LOCKED_MEANWHILE), run)
         self.assertEqual(self.buttons(), ["T3 Code"])
 
+    def test_fill_and_add_an_app_add_nothing_to_a_dock_locked_while_they_read_the_apps_icons(self):
+        """PR 296 review B: the lock was looked at again before the apps' icons were read from Windows, not with the
+        write, so a dock locked while the icons loaded was still added to. Synapse_Overlay's _add reads the icons
+        first, then looks at the lock and adds under the one lock."""
+        icon = self.windows.icon
+
+        def locked_meanwhile(app):
+            if app.get("name") in ("App 1", "Calculator"):  # An app being added, not T3 Code's own icon taken first.
+                self.lock(True)  # the owner's padlock, while Windows gives the app's icon.
+            return icon(app)
+        self.windows.icon = locked_meanwhile
+        run = self.run_entry("fill")
+        self.assertEqual((run["state"], run.get("error")), ("failed", apps.LOCKED_MEANWHILE), run)
+        self.lock(False)
+        run = self.run_entry("add_app", choice=CALC)
+        self.assertEqual((run["state"], run.get("error")), ("failed", apps.LOCKED_MEANWHILE), run)
+        self.assertEqual(self.buttons(), ["T3 Code"])
+
 
 class RestartTests(unittest.TestCase):
     def test_restart_closes_waits_then_starts_again_and_not_one_that_stays(self):
