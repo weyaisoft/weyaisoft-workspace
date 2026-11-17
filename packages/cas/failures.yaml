@@ -897,6 +897,54 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0112
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs each housemate''s balance worked out from the list of bills, which takes the logic engine''s list ops (map, filter, count, find_first, group, reduce): each runs a program once per item, and capc checks that program''s own ports (item in, and accumulator for reduce, then out). The agent tool could give a program only outputs (add_output), and wire refused a wire from the program''s own port ("isn''t in <program>, so a wire there can''t reach it"), so no agent could build the program a list op runs, though the compiler and runtime run one (CAS''s spending merge does, by hand).'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 912: core 32 adds the add_input effect on the change handler (program, name, value_type), logic.ts its operation (a program gains an in port in one checked change set) and lets wire take a program''s own input as its from, packages/agent its add_input tool, and scripts/dev_store.py AGENT_ADDITIONS brings it into a store that took the package in before it'
+    test: {file: app/convex/agent-logic.test.ts, name: 'FAIL-0112: an agent gives a program an input, so a list op runs it per item: map and reduce over a list of records'}
+  - id: FAIL-0113
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) shows money worked out by logic (each housemate''s balance, a bill''s share, the payments that settle up), and a decimal the runtime works out is written in its shortest form, so £12.50 showed as 12.5 and £2,400.00 as 2400, in texts, tables and charts alike. Rounding to 0.01 (the round op''s quantum) didn''t help: the runtime''s round gave the value without the quantum''s places (crates/capsule-runtime/src/ops.rs round, value.rs round_to), so no logic could show pence.'
+    concerns: {code: crates/capsule-runtime/src/ops.rs}
+    status: closed
+    fix: 'PR 917: round writes its result to its quantum''s decimal places (Decimal::written_to), so a sum rounded to 0.01 shows its pence; the value, its equality and order are unchanged'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: clamp_and_round}
+  - id: FAIL-0114
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'The agent tool could not make a choice input (found building Shelf, IMP-0020). Each set_setting is one checked change, and create put every setting it was given into the capsule''s values, refusing content.props.<name> as an unknown setting. A choice input needs its kind and its choices together: content.props.kind choice on a text input was refused (a choice input lists at least one choice) and content.props.choices before it was refused too (a text input takes no choices).'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 918: create takes content.props.<name> entries in its settings as the capsule''s content props, as set_setting takes them, so a capsule starts with props that only hold together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices'}
+  - id: FAIL-0115
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'A variable''s as_of (core 21, #742) could only move its dates by whole days, so seeded data in months could not stay current (found building Shelf, IMP-0020): a series of months written as first-of-month dates (pages read each month) moved by, say, 33 days stopped being month starts, so the chart no longer labelled months and the last entry was no longer this month; and no variable could hold "this month" or "this year" as the day it is read.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 920: as_of takes by, day (absent), month or year (core 33); with month or year Image::starting moves every date and timestamp by the whole calendar months or years from as_of''s month or year to the one it is read in, keeping its day of the month (the month''s last when it has fewer); change_variable takes it'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day}
+  - id: FAIL-0116
+    date: '2026-11-17'
+    kind: compiler_fault
+    what_failed: 'Tempo (IMP-0018) keeps its session log to its newest 499 sessions before adding one (list slice, then records_put), so a full log never refuses a session. capc refused the wire from the slice to records_put''s items with L_WIRE_TYPE ("joins different value types or units"): a slice, filter or distinct gives its list back with min_items 0 (types.rs derived, filtered_list), and same_type compared that with the same list declared without min_items as a different type, though no min_items already means none. So a slice or filter of a list could not be wired into anything typed by the list itself.'
+    concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
+    status: closed
+    fix: 'PR 921: normalise (crates/capsule-compiler/src/types.rs) drops a list''s min_items 0, its default, as it drops unique false, so same_type takes the two as one type; capsuleer-schemas/matrix/drives.json regenerated (capc matrix), where filter''s list output now joins the other ports of that list type'
+    test: {file: crates/capsule-compiler/src/types.rs, name: a_list_with_min_items_zero_is_the_same_type_as_one_with_none}
+  - id: FAIL-0118
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A capsule whose shown port is bound to a timed program''s output stayed as it was when the clock moved that output on. Building Tempo (IMP-0018), the clock card''s Start break button and its labels are shown by the face program''s outputs, which follow the clock: at zero the Today card''s texts moved on but the buttons and labels did not, so Start break never appeared until a script run changed a variable. The parent that draws a capsule decides which of its children are shown (app/src/frame.tsx arrange), but each capsule watched only the programs its own in-ports read (app/src/App.tsx Content), so no step of the program redrew the parent.'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: '44546a04a3c373e2e5539760e0a3c27442e13e25: Content also watches the programs bound to the shown ports of the children it hosts, so a step that changes a child''s shown redraws the capsule that arranges it'
+    test: {file: app/src/shown-follows-program.test.tsx, name: 'a capsule whose shown port follows a timed program shows and hides as the program steps, with no script run'}
   - id: FAIL-0119
     date: '2026-11-17'
     kind: platform_code

@@ -347,8 +347,12 @@ fn clamp_and_round() {
     assert_eq!(round("-1.5", "1", "floor"), known(json!("-2")));
     assert_eq!(round("1.01", "1", "ceil"), known(json!("2")));
     assert_eq!(round("-1.9", "1", "toward_zero"), known(json!("-1")));
-    assert_eq!(round("1.025", "0.05", "half_even"), known(json!("1")));
-    assert_eq!(round("1.075", "0.05", "half_even"), known(json!("1.1")));
+    // FAIL-0113: the result is written to the quantum's places, so a sum of money rounded to 0.01 shows its pence.
+    assert_eq!(round("1.025", "0.05", "half_even"), known(json!("1.00")));
+    assert_eq!(round("1.075", "0.05", "half_even"), known(json!("1.10")));
+    assert_eq!(round("12.5", "0.01", "half_even"), known(json!("12.50")));
+    assert_eq!(round("2400", "0.01", "half_even"), known(json!("2400.00")));
+    assert_eq!(round("-3.333", "0.01", "half_even"), known(json!("-3.33")));
     assert_eq!(code(&round("1", "0", "floor")), "refused");
 }
 
