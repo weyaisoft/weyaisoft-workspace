@@ -63,7 +63,8 @@ control.py _cameras): a click on a line's control names the line it was drawn on
 line is still there with that name (else "the list changed; try again") and the camera on it still offers that control,
 and a refusal shows at the top of the panel ("Not done: ..."). A camera window (a camera view in a dock of its own, made
 per camera) shows its camera's picture from the tool server's port and its Start or Stop in its title bar; its x ends
-it, as Close does.
+it, as Close does. Settings' Cameras rows say each camera's Connected or Disconnected status (cameras.row_view), and a
+camera renamed there retitles its window (the registry's on_change, cameras.setting_changed).
 
 The Screens panel (a screen list) is drawn from the screens' lines (core/screens/screens.py, as Synapse_Overlay's
 control.py _screens): one card per screen with its switches. A click on a switch names the card it was drawn on (its
@@ -735,6 +736,10 @@ class Host:
         self.view.listeners.append(self._view_changed)
         if cameras is not None:
             cameras.listeners.append(self.dirty.set)  # The list, the pick, a window or a running camera changed.
+            setting = cameras.setting_id()  # Settings' Cameras rows: each one's status; a rename retitles its window.
+            if setting:
+                self.registry.extras[setting] = cameras.row_view
+            self.registry.on_change.append(cameras.setting_changed)
         if screens is not None:
             screens.listeners.append(self.dirty.set)  # A screen came or went, or the screens list changed.
         if runner is not None:
