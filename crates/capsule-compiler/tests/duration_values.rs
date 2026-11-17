@@ -1,5 +1,5 @@
 // trace: REQ-0009 REQ-0006
-//! FAIL-0112: a focus timer's lengths and its focus time by day are durations. capc refused a value control bound to a
+//! FAIL-0117: a focus timer's lengths and its focus time by day are durations. capc refused a value control bound to a
 //! duration (T_PORT_SHAPE, then T_CONTROL: "a value field's value is a whole number or a decimal") and a chart whose
 //! series is a duration field (its y names fields of int or decimal only), so neither could be built. Both are accepted
 //! now, and a value control bound to a list is still refused.
