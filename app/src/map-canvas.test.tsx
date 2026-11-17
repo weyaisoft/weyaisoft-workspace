@@ -456,6 +456,24 @@ test('N opens New capsule; in a script it offers a step and a rule, and a refuse
   expect(tree().querySelector(`[data-map-crumb="${SCRIPT}"]`)).toHaveAttribute('aria-current', 'location')
 })
 
+// Review of PR 902: add_step answers with the script as well as the step, and the made box took the script's id, so a
+// Delete pressed on it before its image arrived deleted the whole script.
+test('a step made on a script\'s canvas is held as the step add_step made, not its script', async () => {
+  const step = `${SCRIPT}.show-guide`
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'add_step'
+    ? { revision: 15, intent: 'Add a step', script: SCRIPT, step } : { revision: 16, intent: 'Delete', deleted: [step] }))
+  canvas(image(), true)
+  open(TEA)
+  open(SCRIPT)
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'n' })
+  const card = within(tree()).getByRole('dialog')
+  fireEvent.change(within(card).getByRole('combobox', { name: say('cas.map.canvas.new.target') }), { target: { value: GUIDE } })
+  fireEvent.click(within(card).getByRole('button', { name: say('cas.map.canvas.new.create') }))
+  await waitFor(() => expect(box(step)).toHaveAttribute('data-selected'))
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'delete', { capsule: step }, expect.anything(), 'en-GB'))
+})
+
 test('Move puts a box into a capsule the person picks and Delete removes one, each gone at once; Undo of the delete brings it back', async () => {
   run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'move' ? { revision: 15, intent: 'Move', capsule: GUIDE }
     : action === 'delete' ? { revision: 16, intent: 'Delete', deleted: [SCRIPT] } : { undid: 16, intent: 'Delete' }))

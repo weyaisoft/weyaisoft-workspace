@@ -304,10 +304,11 @@ export function withHeld(level: CanvasLevel, held: Held, zoom: string | undefine
   return { ...level, boxes, wires: level.wires.filter(kept), lines: level.lines.filter(kept),
     links: level.links.filter(link => kept(link) && !held.gone.has(link.id)) }
 }
-// What the person's change gave back: the revision it made, and the capsule it made when it made one.
+// What the person's change gave back: the revision it made, and the capsule it made when it made one (add_step names its
+// script as well as the step it made, so the step is read first).
 const answer = (text: string): { revision?: number; id?: string; deleted?: string[]; undid?: number } => {
   const reply = JSON.parse(text) as Fields
-  const id = [reply.capsule, reply.script, reply.variable, reply.rule, reply.step].find(each => typeof each === 'string') as string | undefined
+  const id = [reply.step, reply.capsule, reply.rule, reply.variable, reply.script].find(each => typeof each === 'string') as string | undefined
   return { ...typeof reply.revision === 'number' && { revision: reply.revision }, ...id !== undefined && { id },
     ...Array.isArray(reply.deleted) && { deleted: reply.deleted.filter((each): each is string => typeof each === 'string') },
     ...typeof reply.undid === 'number' && { undid: reply.undid } }
