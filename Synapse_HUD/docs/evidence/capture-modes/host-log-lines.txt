@@ -1,0 +1,20 @@
+2026-11-16 22:00:49 hud.settings: setting.modes run: saved
+2026-11-16 22:01:02 hud.settings: setting.mode_captures set: saved
+2026-11-16 22:01:15 hud.settings: setting.mode_captures set: saved
+2026-11-16 22:01:15 ask ask-a95a75d98f64ed00 on the surface: owner capability:mode.ask on hud.modes
+2026-11-16 22:01:29 ask ask-a95a75d98f64ed00: approved by the owner's click
+2026-11-16 22:01:29 ask ask-a95a75d98f64ed00: the owner's run done
+2026-11-16 22:01:56 hud.settings: setting.override set: saved
+2026-11-16 22:01:56 ask ask-ddf4f0009f0eab9d on the surface: owner capability:mode.ask on hud.modes
+2026-11-16 22:02:10 ask ask-ddf4f0009f0eab9d: approved by the owner's click
+2026-11-16 22:02:10 override on: its standing warning shown
+2026-11-16 22:02:10 ask ask-ddf4f0009f0eab9d: the owner's run done
+2026-11-16 22:02:10 hud.override: window 0x301fa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 22:02:10 hud.override: shown at [416, 0, 447, 218]; foreground 0x10266
+2026-11-16 22:02:28 hud.override: closed by its x
+2026-11-16 22:02:28 override off: the owner closed its warning
+2026-11-16 22:02:29 hud.settings: drawn 203 ms after the owner's control on hud.override
+2026-11-16 22:02:49 hud.settings: setting.modes run: saved
+2026-11-16 22:02:49 ask ask-ab3bd2bc61e3ccb0 on the surface: owner capability:mode.ask on hud.modes
+2026-11-16 22:03:02 ask ask-ab3bd2bc61e3ccb0: approved by the owner's click
+2026-11-16 22:03:02 ask ask-ab3bd2bc61e3ccb0: the owner's run done

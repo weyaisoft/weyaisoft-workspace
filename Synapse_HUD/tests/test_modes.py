@@ -344,6 +344,14 @@ class SettingsGroup(Base):
                           ("key_input", False, True)])
         self.assertNotIn("modes", Values(self.store, self.reg).read()[1])  # Never read by settings_get.
 
+    def test_the_window_model_carries_the_icons_of_the_mode_lines_and_their_controls(self):
+        """VM run: the window drew its fallback icon for Use and Hide, as the page model left the live lines' icons
+        out."""
+        from synapse_hud.core import drawing
+        live = {s["id"]: self.reg.rows(s) for s in self.store.nodes("setting") if "live" in s["fields"]}
+        model = drawing.model(self.store, "hud.settings", {"live": live})
+        self.assertLessEqual({"icon.use", "icon.hide", "icon.lock"}, set(model["assets"]))
+
 
 class KeptItems(unittest.TestCase):
     """The service's tools are the boundary: a stand-in answers kept_list and kept_delete as a service would."""
@@ -359,9 +367,9 @@ class KeptItems(unittest.TestCase):
                            "lifetime": None, "fields": {"name": "notes", "manual_url": "http://127.0.0.1:9/utcp",
                                                         "token_variable": None, "token_secret": None, "kept": True},
                            "settings": {}, "permissions": []})
-        self.items = [{"id": "k1", "session": "s1", "mode": "mode.note-taker", "time": "2026-11-17T09:00:00+00:00",
+        self.items = [{"id": "k1", "session": "s1", "mode": "mode.note-taker", "time": "2026-11-16T09:00:00+00:00",
                        "kind": "transcript"},
-                      {"id": "k2", "session": "s1", "mode": "mode.note-taker", "time": "2026-11-17T09:05:00+00:00",
+                      {"id": "k2", "session": "s1", "mode": "mode.note-taker", "time": "2026-11-16T09:05:00+00:00",
                        "kind": "transcript"}]
         self.calls, self.forget = [], True
         test = self
