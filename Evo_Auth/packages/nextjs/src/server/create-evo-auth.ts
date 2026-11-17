@@ -35,7 +35,7 @@ import {
 } from "@evo-auth/core";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { cache } from "react";
 
 /** The secrets for each role; a role left out is read from process.env with fromEnv on first use. */
@@ -201,6 +201,11 @@ export function createEvoAuth(config: AuthConfig, options: EvoAuthOptions): EvoA
 
   // Once per request: React's cache keys it to the request a server render or a server function is serving.
   const fromHeaders = cache(async (): Promise<AuthState> => {
+    // Only for a real request: under cacheComponents, Next.js also renders a page to prerender it and, for a runtime
+    // prefetch, with the cookies but no request; connection() never resolves there, so the session is never read into a
+    // prerendered or prefetched page, and core's expiry check never reads the clock there. Without cacheComponents it
+    // marks the page dynamic, as headers() already does.
+    await connection();
     const incoming = await headers();
     const path = pathOf(incoming.get(URL_HEADER));
     const built = new Headers();

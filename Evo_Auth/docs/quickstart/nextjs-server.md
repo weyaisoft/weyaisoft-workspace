@@ -67,7 +67,15 @@ The two relative paths are for a project with `app/` at its top. With `app/` ins
 
 ### 5. Read the session
 
-In the same file, make `RootLayout` an `async` function and add this line first in its body:
+In the same file, add this line below the imports:
+
+```tsx
+export const instant = false;
+```
+
+The layout reads the session for every request, so no page is prerendered, and this line tells Next.js that is intended. Step 1's `next.config.ts` turns on `cacheComponents`, which needs it; in an app without `cacheComponents`, leave it out.
+
+Then make `RootLayout` an `async` function and add this line first in its body:
 
 ```tsx
 const auth = await evo.getAuth();
