@@ -356,11 +356,11 @@ function Control({ field, id, described, editable, inverted = false }: { field: 
 // is on (counted as its inverted prop says): its title, its hint_key line, Undo and Done. Undo undoes the person's newest
 // change set saved since the setting went on, one at a time, through the store's own undo; Done turns the setting off.
 // Without a store there is nothing to undo. CAS's shell holds one bound to its layout.locked (Editing the layout).
-const BAR_WORDS = { undo: ['cas.editing.undo', 'Undo'], done: ['cas.editing.done', 'Done'], none: ['cas.editing.none', 'Nothing to undo yet.'] } as const
+const BAR_WORDS = { undo: 'cas.editing.undo', done: 'cas.editing.done', none: 'cas.editing.none' } as const
 function SettingBar({ view, field, off }: { view: RendererView; field: BoundSetting; off: boolean }) {
   const edits = useContext(SettingEditContext)
-  const say = ([key, english]: readonly [string, string]) => { try { return view.word(key) } catch { return english } }
-  const hint = typeof view.inputs.hint_key === 'string' ? view.word(view.inputs.hint_key) : undefined
+  const say = (key: string) => { try { return view.word(key) } catch { return catalogue(key) } }
+  const hint =typeof view.inputs.hint_key === 'string' ? view.word(view.inputs.hint_key) : undefined
   const store = edits.store, saving = edits.pending.has(field.field)
   // The store's revision once the switch's own save has landed: change sets after it are the edit's.
   const [since, setSince] = useState<number>()
@@ -424,7 +424,7 @@ export function SettingField(v: RendererView) {
   // Issue #659: drawn as a toolbar (a bar at the foot of the screen), it shows only while its on or off setting is on (inverted counts the setting off as on),
   // and Done saves the value that turns it off.
   if (v.form === 'toolbar') {
-    if (field.type.kind !== 'bool') throw Error(`A setting field drawn as a toolbar needs an on or off setting, not ${field.type.kind}.`)
+    if (field.type.kind !== 'bool') throw fault('cas.field.toolbar', { kind: String(field.type.kind) })
     const now = edits.pending.has(field.field) ? edits.pending.get(field.field) : field.value
     return (inverted ? now !== true : now === true) ? <SettingBar view={v} field={field} off={inverted} /> : null
   }

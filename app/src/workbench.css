@@ -14,8 +14,6 @@
 [data-renderer="app"]:has(> .frame:not(.frame-undocked)) { padding: 0; }
 [data-renderer="app"] > .frame { min-height: 100dvh; margin-top: 0; }
 .edge-left > .bar-slot, .edge-right > .bar-slot { position: sticky; z-index: 30; top: 0; align-self: start; height: 100dvh; }
-/* The side bar's command line leaves its list of requests to the Requests panel. */
-[data-edge="left"] .command-requests { display: none; }
 .frame-main { padding: calc(var(--theme-pad) * 2.25) calc(var(--theme-pad) * 3.25) calc(var(--theme-pad) * 3.25); gap: calc(var(--theme-pad) * 1.67); }
 
 /* A page lies on the app's surface; its title is the screen's heading and its lead line says what it is for. */
@@ -171,42 +169,6 @@
 .requests-none, .requests-about { margin: 0 calc(var(--theme-pad) * 0.33); font-size: calc(var(--theme-title_size) * 0.87); line-height: 1.5; color: var(--theme-text_2); }
 .requests-inline .requests-head { min-height: 0; padding: 0 0 calc(var(--theme-pad) * 0.83); }
 .requests-inline .requests-body { padding: var(--theme-pad) 0 0; }
-
-/* A file save in the panel: a card with the file's mark and name, its preview and its actions. */
-.requests-body .file-save { display: grid; grid-template-columns: calc(var(--theme-title_size) * 2.67) minmax(0, 1fr);
-  gap: calc(var(--theme-pad) * 0.33) var(--theme-pad); margin: 0; padding: calc(var(--theme-pad) * 1.33); border: 1px solid var(--theme-line_2);
-  border-radius: var(--theme-radius); background: var(--theme-surface_2); }
-.requests-body .file-save:has(.file-save-approved) { border-color: color-mix(in srgb, var(--theme-gain) 55%, var(--theme-line_2)); }
-.file-save-mark { display: grid; place-items: center; width: calc(var(--theme-title_size) * 2.67); height: calc(var(--theme-title_size) * 2.67);
-  border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 0.9); color: var(--theme-accent); }
-.file-save-mark svg, .file-save-actions svg { width: calc(var(--theme-title_size) * 1.2); height: calc(var(--theme-title_size) * 1.2); fill: none;
-  stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.requests-body .file-save-title { display: grid; align-content: center; gap: 2px; font-size: calc(var(--theme-title_size) * 0.87); color: var(--theme-text_2); }
-.requests-body .file-save-title strong { font-size: var(--theme-title_size); color: var(--theme-text); }
-.requests-body .file-save-title .file-save-size { font-size: calc(var(--theme-title_size) * 0.83); }
-.requests-body .file-save > :not(.file-save-mark, .file-save-title) { grid-column: 1 / -1; }
-.requests-body .file-save-preview { margin-top: calc(var(--theme-pad) * 0.83); border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 0.7);
-  background: var(--theme-surface); overflow: hidden; }
-.requests-body .file-save-preview table { width: 100%; font-size: calc(var(--theme-title_size) * 0.77); table-layout: fixed; }
-.requests-body .file-save-preview th, .requests-body .file-save-preview td { padding: calc(var(--theme-pad) * 0.5) calc(var(--theme-pad) * 0.67);
-  overflow: hidden; text-overflow: ellipsis; }
-.requests-body .file-save-preview th { color: var(--theme-text_2); }
-.requests-body .file-save-preview td { border-top: 1px solid color-mix(in srgb, var(--theme-line_2) 70%, transparent); }
-.requests-body .file-save-more { margin: 0; padding: calc(var(--theme-pad) * 0.5) calc(var(--theme-pad) * 0.67); border-top: 1px solid var(--theme-line_2);
-  font-size: calc(var(--theme-title_size) * 0.77); }
-.requests-body .file-save-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad) calc(var(--theme-pad) * 0.83);
-  margin-top: var(--theme-pad); }
-.requests-body .file-save-help { flex-basis: 100%; margin: 0 !important; font-size: calc(var(--theme-title_size) * 0.87); line-height: 1.45; color: var(--theme-text_2); }
-.requests-body .file-save-actions .reset-link { display: inline-flex; align-items: center; gap: calc(var(--theme-pad) * 0.58); height: calc(var(--theme-title_size) * 2.13);
-  padding: 0 calc(var(--theme-pad) * 1.17); border-radius: calc(var(--theme-radius) * 0.7); font-weight: 600; font-size: calc(var(--theme-title_size) * 0.9);
-  text-decoration: none; cursor: pointer; }
-.requests-body .file-save-primary { border: 1px solid var(--theme-accent); background: var(--theme-accent); color: var(--theme-surface); }
-.requests-body .file-save-primary:disabled { opacity: 0.55; }
-.requests-body .file-save-secondary { border: 1px solid var(--theme-line_2); background: var(--theme-surface_2); color: var(--theme-text); }
-.file-save-approved { display: inline-flex; align-items: center; gap: calc(var(--theme-pad) * 0.5); font-weight: 600; font-size: calc(var(--theme-title_size) * 0.9);
-  color: var(--theme-gain); }
-.file-save-approved svg { width: calc(var(--theme-title_size) * 1.07); height: calc(var(--theme-title_size) * 1.07); }
-.file-save-mark ~ * .file-save-approved, .file-save-approved { margin: 0; }
 
 /* The app's notices: small notes at the foot of the screen, beside the rail (its 52 px thickness, and a gap). */
 .requests-toasts { position: fixed; z-index: 45; right: calc(52px + var(--theme-pad) * 2); bottom: calc(var(--theme-pad) * 2); display: grid;

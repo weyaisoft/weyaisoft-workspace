@@ -1392,6 +1392,7 @@
   "cas.design.sides": "{where} takes one value or four.",
   "cas.field.unbound": "This setting field has no setting binding.",
   "cas.field.kind": "A setting field binds a setting, not a {kind}.",
+  "cas.field.toolbar": "A setting field drawn as a toolbar needs an on or off setting, not {kind}.",
   "cas.field.key": "The binding {key} is not <capsule id>/<setting id>.",
   "cas.field.capsule": "The bound capsule {capsule} does not exist.",
   "cas.field.setting": "The bound setting {setting} does not exist.",
@@ -1606,6 +1607,19 @@
   "cas.operation.refused.wire_instead": "{capsule} is logic: wire the program's output into it instead.",
   "cas.operation.refused.not_bound": "The port {port} of {capsule} isn't connected.",
   "cas.operation.refused.no_op": "A rule needs to say what it works out.",
-  "cas.operation.refused.rule_ports": "Each port of a rule needs a name, a direction (in or out) and a value type."
+  "cas.operation.refused.rule_ports": "Each port of a rule needs a name, a direction (in or out) and a value type.",
+  "cas.command.placeholder": "Run a command",
+  "cas.editing.done": "Done",
+  "cas.editing.none": "Nothing to undo yet.",
+  "cas.editing.undo": "Undo",
+  "cas.launcher.look": "{theme} look",
+  "cas.launcher.store": "Capsuleer store",
+  "cas.launcher.switch": "Switch app",
+  "cas.requests.about": "Each file save from this app asks for your approval before anything is written. Its notices show at the foot of the screen.",
+  "cas.requests.approved": "{count} approved",
+  "cas.requests.close": "Close requests",
+  "cas.requests.none": "Nothing is waiting for you.",
+  "cas.requests.open": "Open requests",
+  "cas.requests.waiting": "{count} waiting"
  }
 }

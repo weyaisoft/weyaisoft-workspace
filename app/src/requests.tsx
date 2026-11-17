@@ -8,6 +8,7 @@
 import { useState, type ReactNode } from 'react'
 import { glyphFor } from './forms'
 import type { RendererView } from './renderers'
+import { said } from './words'
 
 export interface RequestsView {
   // How many saves wait for approval and how many wait for a place.
@@ -17,10 +18,10 @@ export interface RequestsView {
   notices?: ReactNode
 }
 
-// Its words are keys in the image's text table (BRN-0124: no words in app code).
+// Its words are keys: the image's, else the shipped catalogue's (src/words.ts; BRN-0124: no words in app code).
 const WORDS = { waiting: 'cas.requests.waiting', approved: 'cas.requests.approved', none: 'cas.requests.none',
   about: 'cas.requests.about', close: 'cas.requests.close', open: 'cas.requests.open' } as const
-const say = (view: RendererView, key: string) => view.word(key)
+const say = (view: RendererView, key: string) => { try { return view.word(key) } catch { return said(key) } }
 
 function List({ view, requests, close }: { view: RendererView; requests: RequestsView; close?: () => void }) {
   const counts = [requests.waiting && say(view, WORDS.waiting).replace('{count}', String(requests.waiting)),

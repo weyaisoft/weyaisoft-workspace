@@ -20603,6 +20603,7 @@
    "cas.field.refused": {"source":{"path":"/entries/cas.field.refused","text":"en-GB"},"text":"Not saved: {reason}."},
    "cas.field.setting": {"source":{"path":"/entries/cas.field.setting","text":"en-GB"},"text":"The bound setting {setting} does not exist."},
    "cas.field.theme_id": {"source":{"path":"/entries/cas.field.theme_id","text":"en-GB"},"text":"not a theme id"},
+   "cas.field.toolbar": {"source":{"path":"/entries/cas.field.toolbar","text":"en-GB"},"text":"A setting field drawn as a toolbar needs an on or off setting, not {kind}."},
    "cas.field.unbound": {"source":{"path":"/entries/cas.field.unbound","text":"en-GB"},"text":"This setting field has no setting binding."},
    "cas.files.actions.title": {"source":{"path":"/entries/cas.files.actions.title","text":"en-GB"},"text":"File save actions"},
    "cas.files.approve": {"source":{"path":"/entries/cas.files.approve","text":"en-GB"},"text":"Approve and choose where to save"},
