@@ -56,6 +56,12 @@ export class LastingHost implements LastingKeeper {
   // The runs whose values no settled save has sent yet, in the order they ran.
   private readonly runs: Run[] = []
 
+  // Issue #935: whether a person or world value this page changed is not yet settled in the store. A save under way goes
+  // with keepalive, which carries it past a closed tab or a reload, but not past the browser itself closing, and one
+  // still waiting (behind another save, a store read or the check before sending) has not gone at all; the page can't
+  // tell which way it is being left, so it asks first while this holds.
+  get unsettled() { return this.runs.length > 0 }
+
   // taken: the page's values changed outside a run (a store snapshot, read by the app or by a save here), so the session
   // on screen takes them before its next run writes its old ones back.
   constructor(private readonly storage: Storage | undefined, private readonly changed: (errors: StoredValueError[]) => void = () => {},

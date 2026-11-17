@@ -523,10 +523,10 @@ test('a delete takes every link naming what it deletes in the same revision, and
   expect([...whole.deleted].sort()).toEqual([a, b, c, ab, ca, bc, plan, outer].sort())
 })
 
-// FAIL-0129: a step deleted on the Map page's canvas was refused (R_DELETE_USED), its script's wire and running order
+// FAIL-0130: a step deleted on the Map page's canvas was refused (R_DELETE_USED), its script's wire and running order
 // still naming it, whether or not its image had arrived. A delete of a script's step takes the constant it owns and those
 // lines, passing the running order on, in the person's words.
-test("FAIL-0129: a person's delete of a step just added to a script takes its value, its wire and its place in the running order", async () => {
+test("FAIL-0130: a person's delete of a step just added to a script takes its value, its wire and its place in the running order", async () => {
   const t = await loaded()
   const store = storeOf(t)
   const run = async (name: string, args: Record<string, unknown>) => {
