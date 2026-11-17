@@ -277,6 +277,11 @@ p:not(.evo-root p) {
   margin: 0;
 }
 
+/* A line after a facts block (the protected page's "who Convex says you are") keeps the gap a paragraph gives. */
+.facts + p:not(.evo-root p) {
+  margin-block-start: 1.25rem;
+}
+
 /* ---- the protected page's export: an action of the app's own that asks for a recent confirmation ------------- */
 
 .export {
