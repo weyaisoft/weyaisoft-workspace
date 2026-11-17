@@ -385,6 +385,21 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(change["text"], {"en-GB": text})
         self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "system", "id": "dev-store"}))
 
+    def test_an_app_is_a_world_of_its_own_once_its_folder_holds_an_export(self):
+        """REQ-0009: an app in packages/apps/<name>/ starts with --world <name> as a seed world from the blank world's
+        app root, in a store of its own on its own ports, which no other world or app shares."""
+        ports = [port for pair in dev_store.APPS.values() for port in pair]
+        self.assertEqual(len(ports), len(set(ports)))
+        self.assertFalse(set(ports) & {port for world in ("cas", "demo") for pair in [dev_store.WORLD_PORTS[world]] for port in
+                                       (pair[0], pair[0] + 1, pair[1])})
+        self.assertTrue(all(store + 1 not in ports for store, _ in dev_store.APPS.values()))
+        for name, pair in dev_store.APPS.items():
+            built = (ROOT / dev_store.APPS_DIR / name).is_dir()
+            self.assertEqual(name in dev_store.WORLDS, built, name)
+            if built:
+                self.assertEqual((dev_store.WORLDS[name], dev_store.APP_ROOTS[name], dev_store.WORLD_PORTS[name]),
+                                 (((), None, f"packages/apps/{name}/"), "blank.app", pair))
+
     def test_every_world_takes_the_agent_package_in_as_a_seed_set_of_its_own_with_the_agent_in_its_app_root(self):
         """REQ-0007: packages/agent comes into each world after its own contents, the Agent group in the contents host of
         that world's app root and every other capsule where the package homes it, with the package's text."""

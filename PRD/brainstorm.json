@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 17,
+  "revision": 22,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2235,6 +2235,163 @@
         }
       ],
       "evidence": []
+    },
+    {
+      "id": "BRN-0155",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Ten real apps built from Capsuleer, each looking amazing and different from the others",
+      "description": "owner, 11 Nov: i want you to create 10 apps from capsuleer. they must all look amazing, be visually and functionally different from each other. be real useful apps and demonstrate real features and use cases. i need screenshots and instructions how to use them and what they are for. they must not be thin shims. On 17 Nov: i would like to see the 10 apps when i wake up.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0155"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's request for the ten apps, recorded in his words so REQ-0009 can trace to it."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "session 5dc25a46, owner message",
+          "checked": "2026-11-11"
+        },
+        {
+          "ref": "session 48bf393b, owner message",
+          "checked": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0156",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The ten apps come next; the agent harness waits",
+      "description": "owner, 17 Nov, on the list of what was left (1 the agent harness, 2 the ten apps): ignore 1 for now ... do whatever order makes sense, i would like to see the 10 apps when i wake up. The ten apps (BRN-0155, REQ-0009) are built now, before the agent harness (BRN-0121), which waits until he takes it up again. Replaces the order BRN-0148 set.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156"
+      ],
+      "links": [
+        {
+          "id": "BRN-0148",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Changes BRN-0148's order: the ten apps before the harness, the harness parked."
+        },
+        {
+          "id": "BRN-0155",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The ten apps this decision brings forward."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner changed the order BRN-0148 set."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "session 48bf393b, owner message",
+          "checked": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0157",
+      "revision": 1,
+      "kind": "decision",
+      "title": "CAS's move handles follow the Drag with setting",
+      "description": "owner, 17 Nov, on issue 877 (CAS draws a move handle on every capsule though the Drag with setting, default header, is read by nothing): 877 follow the settings. A capsule is dragged the way its Drag with setting says, and CAS draws a move handle only where that setting asks for one.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0157"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's answer on issue 877."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "session 48bf393b, owner message",
+          "checked": "2026-11-17"
+        },
+        {
+          "ref": "GitHub issue 877",
+          "checked": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0158",
+      "revision": 1,
+      "kind": "decision",
+      "title": "The store gives out a change's image without waiting behind the audit and the checkpoint",
+      "description": "Agent-made (orchestrator, wwud, 17 Nov; the owner said 897 wwud). Issue 897 measured a change's new image arriving about 9 s after the save on CAS's world and 2.3 s on the demo, because the audit, the checkpoint and the image each compile the whole world, one after another, image last. Fix it at that cause: the image job runs first, so a person sees a change as soon as one whole-world compile allows, and a failed image run is tried again at once rather than at the next minute's cron. Whether anything relies on the audit or checkpoint finishing first is checked in the code before the change; an incremental image is not part of this decision.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0158"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner left issue 897 to the orchestrator's judgement; the measured cause points at the job order."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "GitHub issue 897",
+          "checked": "2026-11-16"
+        },
+        {
+          "ref": "session 48bf393b, owner message",
+          "checked": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "BRN-0159",
+      "revision": 1,
+      "kind": "decision",
+      "title": "PR 673, the CAS look (Workbench), is merged",
+      "description": "owner, 17 Nov: 673 merge it. PR 673 (goal 28g, direction A Workbench: a shared shell for CAS's apps, the editing bar capsule, a tokenised look), held unmerged since 14 Nov because the owner had not approved the direction the orchestrator picked (memory topic cas-look), is brought up to date with main and merged. Its core change takes the next free core version.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0159"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "The owner's answer on PR 673."
+        }
+      ],
+      "evidence": [],
+      "sources": [
+        {
+          "ref": "session 48bf393b, owner message",
+          "checked": "2026-11-17"
+        },
+        {
+          "ref": "GitHub PR 673",
+          "checked": "2026-11-17"
+        }
+      ]
     }
   ]
 }
