@@ -2,7 +2,7 @@
 // FAIL-0117: a value control bound to a duration showed and stepped its milliseconds (1500000, then 1500001), and a
 // chart of a duration series labelled its y axis in milliseconds (1.5M). A focus timer's lengths and its focus time by
 // day are durations, so both are drawn as a timer face draws one: a control shows 25:00, takes minutes or a time typed
-// that way and steps by a minute; a chart's axis steps in whole minutes or hours, labelled 1:00, 2:00.
+// that way and steps by a minute; a chart's axis steps in whole minutes or hours, labelled 1:00:00, 2:00:00.
 import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -39,7 +39,7 @@ test('a value control bound to a duration shows it as a timer face, takes minute
   expect(container.querySelector('.control-refusal')).toHaveTextContent(said('cas.input.not_whole'))
 })
 
-test('a chart of a duration series steps its y axis in whole hours, labelled as hours and minutes', () => {
+test('a chart of a duration series steps its y axis in whole hours, labelled as its values are written', () => {
   const rows = [{ day: '2026-11-15', focus: 5_520_000 }, { day: '2026-11-16', focus: 12_000_000 }, { day: '2026-11-17', focus: 7_500_000 }]
   const ports = [{ name: 'rows', direction: 'in', value_type: { kind: 'list', item: { kind: 'object', fields: { day: { kind: 'date' }, focus: DURATION },
     required: ['day', 'focus'] }, max_items: 90 } }]
@@ -48,7 +48,7 @@ test('a chart of a duration series steps its y axis in whole hours, labelled as 
   try {
     const { container } = render(<renderers.chart {...v} />)
     const labels = [...container.querySelectorAll('.chart-axis text')].map(t => t.textContent)
-    expect(labels.slice(0, 4)).toEqual(['0:00', '1:00', '2:00', '3:00'])
+    expect(labels.slice(0, 4)).toEqual(['0:00', '1:00:00', '2:00:00', '3:00:00'])
     expect(container.querySelectorAll('.chart-bars rect')).toHaveLength(3)
   } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
 })
