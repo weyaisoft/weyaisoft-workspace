@@ -5179,6 +5179,218 @@
   },
   {
    "schema": "capsuleer/capsule@1",
+   "id": "harness.add_input",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_input.title",
+    "intent": "The agent's add_input tool, as a script.",
+    "description": "Takes the change handler's add_input effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "program",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "name",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "value_type",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "harness.add_input.start",
+     "exit": "next",
+     "to": "harness.add_input.do"
+    },
+    {
+     "from": "harness.add_input.do",
+     "exit": "next",
+     "to": "harness.add_input.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "harness.add_input",
+      "port": "program"
+     },
+     "to": {
+      "capsule": "harness.add_input.do",
+      "port": "program"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_input",
+      "port": "name"
+     },
+     "to": {
+      "capsule": "harness.add_input.do",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.add_input",
+      "port": "value_type"
+     },
+     "to": {
+      "capsule": "harness.add_input.do",
+      "port": "value_type"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_input.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_input.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "harness.add_input",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_input.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_input.do.title",
+    "intent": "Does the add_input operation through the change handler.",
+    "description": "Takes the add_input effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "add_input",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "harness.add_input",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.add_input.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.add_input.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "harness.add_input",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
    "id": "harness.list_types",
    "type": {
     "id": "script",
@@ -6475,9 +6687,13 @@
   "capsule.harness.order.do.title": "order do",
   "capsule.harness.order.end.title": "order end",
   "capsule.harness.add_output.title": "add output",
+  "capsule.harness.add_input.title": "add output",
   "capsule.harness.add_output.start.title": "add output start",
+  "capsule.harness.add_input.start.title": "add output start",
   "capsule.harness.add_output.do.title": "add output do",
+  "capsule.harness.add_input.do.title": "add output do",
   "capsule.harness.add_output.end.title": "add output end",
+  "capsule.harness.add_input.end.title": "add output end",
   "capsule.harness.list_types.title": "list types",
   "capsule.harness.list_types.start.title": "list types start",
   "capsule.harness.list_types.do.title": "list types do",
