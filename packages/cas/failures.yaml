@@ -897,7 +897,7 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
-  - id: FAIL-0117
+  - id: FAIL-0112
     date: '2026-11-17'
     kind: platform_code
     what_failed: 'Housemates (IMP-0019) needs each housemate''s balance worked out from the list of bills, which takes the logic engine''s list ops (map, filter, count, find_first, group, reduce): each runs a program once per item, and capc checks that program''s own ports (item in, and accumulator for reduce, then out). The agent tool could give a program only outputs (add_output), and wire refused a wire from the program''s own port ("isn''t in <program>, so a wire there can''t reach it"), so no agent could build the program a list op runs, though the compiler and runtime run one (CAS''s spending merge does, by hand).'
@@ -921,3 +921,11 @@ failures:
     status: closed
     fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it in hours and minutes (chart.tsx timeTicks); capc takes a duration on a value port and a value field (types.rs PLAIN, T_CONTROL), and the chart contract''s y takes duration fields'
     test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}
+  - id: FAIL-0118
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A capsule whose shown port is bound to a timed program''s output stayed as it was when the clock moved that output on. Building Tempo (IMP-0018), the clock card''s Start break button and its labels are shown by the face program''s outputs, which follow the clock: at zero the Today card''s texts moved on but the buttons and labels did not, so Start break never appeared until a script run changed a variable. The parent that draws a capsule decides which of its children are shown (app/src/frame.tsx arrange), but each capsule watched only the programs its own in-ports read (app/src/App.tsx Content), so no step of the program redrew the parent.'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: '44546a04a3c373e2e5539760e0a3c27442e13e25: Content also watches the programs bound to the shown ports of the children it hosts, so a step that changes a child''s shown redraws the capsule that arranges it'
+    test: {file: app/src/shown-follows-program.test.tsx, name: 'a capsule whose shown port follows a timed program shows and hides as the program steps, with no script run'}
