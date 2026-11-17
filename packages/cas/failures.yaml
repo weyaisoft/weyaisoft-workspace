@@ -977,3 +977,9 @@ failures:
     status: closed
     fix: 'PR 919: set_setting with content.props takes an object of props by name, set in one checked change, each null taking one away, so an input''s kind and choices change together'
     test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0122: an agent sets an input''s kind and choices together in one change, as neither alone passes'}
+  - id: FAIL-0124
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A chart drew each x label whole under its point (app/src/chart.tsx), so category labels wider than their slot ran into one another (found building Streaks, IMP-0021): the Progress page''s chart of each habit''s current and best streak, x by habit name, printed "Meditate for 10 minutes" over "Drink 2 litres of water" and its neighbours, unreadable.'
+    concerns: {code: app/src/chart.tsx}
+    status: open
