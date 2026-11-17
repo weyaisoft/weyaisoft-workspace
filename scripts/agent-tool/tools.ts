@@ -317,7 +317,7 @@ async function setSetting(store: Store, options: Options, a: Json) {
 }
 
 // The settings by which a link (a text capsule drawn as a curve on the map) names the two capsules it joins.
-const LINK_ENDS = ['structure.link_from', 'structure.link_to']
+export const LINK_ENDS = ['structure.link_from', 'structure.link_to']
 async function remove(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const c = capsule(world, a.capsule)

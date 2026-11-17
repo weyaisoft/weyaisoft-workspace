@@ -11,7 +11,7 @@
 //           or (part shown) the variable that says whether a capsule is shown;
 //   show / hide - set with part shown, true or false.
 // A step's fixed input (the capsule to open, the value to set) is a const rule capsule wired into it.
-import { capsule, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type Values, type World } from './tools.ts'
+import { capsule, LINK_ENDS, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type Values, type World } from './tools.ts'
 
 const PRESS = 'gesture.press'
 const opOf = (c: Json | undefined): Json => c?.logic?.op ?? {}
@@ -373,6 +373,17 @@ async function removeLogic(store: Store, options: Options, a: Json) {
   const draft = new Draft(world, options)
   const { c, s } = logicPart(world, a.capsule)
   const removed = c === s ? [...draft.homedIn(s.id).map(x => x.id), s.id] : [c.id, ...ownConsts(draft, s.id, c.id)]
+  // A link naming a capsule that goes (structure.link_from or structure.link_to) goes with it, with what it holds, and
+  // so does a link naming such a link, since a link to nothing is refused (ARC-0005 point 2), as delete does.
+  const held = (id: string): string[] => [...draft.homedIn(id).flatMap(x => held(x.id)), id]
+  for (let more = true; more;) {
+    more = false
+    for (const link of world.capsules.values()) {
+      if (removed.includes(link.id) || !LINK_ENDS.some(end => removed.includes(link.values?.[end]))) continue
+      removed.push(...held(link.id))
+      more = true
+    }
+  }
   for (const gone of removed) draft.drop(gone)
   // A program's wires to a rule go with it; a script's are redone from its steps.
   if (c !== s && isProgram(s)) draft.edit(s.id, next => {

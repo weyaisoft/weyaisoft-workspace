@@ -553,6 +553,13 @@ test("FAIL-0130: a person's delete of a step just added to a script takes its va
   const script = capsules.get(added.script)
   expect(script.flow).toEqual([{ from: added.trigger, exit: 'next', to: first }, { from: first, exit: 'next', to: last }])
   expect(JSON.stringify(script.wires)).not.toContain(step)
+  // A link naming a step goes with it, as a delete of any other capsule takes the links to it (PR 902 review).
+  const linked = (await run('create', { type: 'text', parent: page, name: 'Garden needs the last step', intent: 'A link: the garden needs the last step.',
+    description: 'Joins the garden page to a step of its script, drawn as a labelled curve.',
+    settings: { 'structure.link_from': page, 'structure.link_to': last, 'structure.link_relation': 'depends_on' } })).capsule
+  const unlinked = await run('delete', { capsule: last })
+  expect(unlinked.deleted).toEqual([last, `${last}.value`, linked])
+  expect((await world(t)).capsules.has(linked)).toBe(false)
 })
 
 // IMP-0016: what a person reads from the operations, a change's History line and an operation's own refusal, is in
