@@ -302,6 +302,12 @@ test('#742: an agent dates a variable\'s starting value as of a day, changes it,
   await ok('change_variable', { variable: days, as_of: null })
   expect((await op(days)).as_of).toBeUndefined()
   expect((await call('change_variable', { variable: days })).isError).toBe(true)
+  // FAIL-0115 (core 32): as_of's by moves the dates by whole calendar months (or years); the store's compiler takes it,
+  // and a by that is neither day, month nor year is refused before anything is written.
+  await ok('change_variable', { variable: days, value: ['2026-10-01', '2026-11-01'], as_of: { date: '2026-11-17', zone: 'Europe/London', by: 'month' } })
+  expect(await op(days)).toMatchObject({ value: ['2026-10-01', '2026-11-01'], as_of: { date: '2026-11-17', zone: 'Europe/London', by: 'month' } })
+  const weekly = await call('change_variable', { variable: days, as_of: { date: '2026-11-17', zone: 'Europe/London', by: 'week' } })
+  expect([weekly.isError, weekly.content[0].text]).toEqual([true, expect.stringContaining('"by": "month" or "year"')])
 })
 
 // IMP-0011 (core 30): order draws a script's running order a line at a time, as the Map page's thick lines do: one exit of

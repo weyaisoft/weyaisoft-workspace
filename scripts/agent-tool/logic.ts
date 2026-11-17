@@ -383,11 +383,14 @@ async function addVariable(store: Store, options: Options, a: Json) {
 
 // A variable's as_of (#742): the day its starting value was written for, in a zone, so the runtime moves its dates to
 // today until something sets it. The compiler checks the date and the zone.
+// Its by (core 32, FAIL-0115), day when absent, says whether its dates move by whole days or by whole calendar months or
+// years, as a series of months needs.
 const asOf = (v: unknown) => {
   const o = v as Json
-  if (!o || typeof o !== 'object' || typeof o.date !== 'string' || typeof o.zone !== 'string' || Object.keys(o).some(k => k !== 'date' && k !== 'zone'))
-    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}: the day the starting value was written for, in that zone.', 'cas.operation.refused.as_of')
-  return { date: o.date, zone: o.zone }
+  if (!o || typeof o !== 'object' || typeof o.date !== 'string' || typeof o.zone !== 'string' || Object.keys(o).some(k => !['date', 'zone', 'by'].includes(k))
+    || (o.by !== undefined && !['day', 'month', 'year'].includes(o.by)))
+    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}, with "by": "month" or "year" to move its dates by whole calendar months or years: the day the starting value was written for, in that zone.', 'cas.operation.refused.as_of')
+  return { date: o.date, zone: o.zone, ...(o.by !== undefined ? { by: o.by } : {}) }
 }
 
 // An existing variable's starting value, its as_of, or both (#742): value replaces the starting value, of the same value
