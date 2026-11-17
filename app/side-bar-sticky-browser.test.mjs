@@ -9,7 +9,8 @@ import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
 
-const NAV = 'cas.navigation', TALL = 'cas.pages.home.text'
+// Issue #659: CAS's navigation is a group in the shell's side bar, the left bar here, and the shell hides Home's text.
+const NAV = 'cas.sidebar', TALL = 'cas.pages.home.text'
 const outDir = tempFolder('side-bar-sticky-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
@@ -29,6 +30,7 @@ afterAll(async () => {
 test('a left bar stays in view, a window tall, while a page three windows long scrolls to its end', async () => {
   const image = structuredClone(cas)
   expect(image.capsules[NAV].declaration.values['layout.edge'] ?? 'left').toBe('left')
+  setFixed(image.capsules[TALL], 'placement.shown', true)
   setFixed(image.capsules[TALL], 'layout.height', 2700)
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   const errors = []

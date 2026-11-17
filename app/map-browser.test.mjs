@@ -47,12 +47,13 @@ const kept = query => {
   return out
 }
 
-async function open(width) {
+async function open(width, image) {
   const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
-  await page.goto(`${origin}/`)
+  if (image) await page.route(`${origin}/__map__.json`, route => route.fulfill({ json: image }))
+  await page.goto(image ? `${origin}/?image=/__map__.json` : `${origin}/`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   return { page, errors }
 }
@@ -205,14 +206,15 @@ for (const width of [1440]) {
       await page.setViewportSize({ width: 800, height: 900 })
       const second = await follows(TREE)
       expect(second, 'the box followed the resize').not.toBe(first)
-      // A layout change no render or resize made, while the page is scrolled: the header grows, and the tree moves down.
+      // A layout change no render or resize made, while the page is scrolled: the Map page grows above the tree, and the tree
+      // moves down (issue #659: CAS draws no header).
       await page.evaluate(() => { document.body.style.paddingBottom = '3000px'; window.scrollTo(0, 60) })
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(60)
-      await page.evaluate(() => { document.querySelector('[data-capsule-id="cas.header"]').style.paddingTop = '45px' })
+      await page.evaluate(() => { document.querySelector('[data-capsule-id="cas.pages.map"]').style.paddingTop = '45px' })
       const third = await follows(TREE)
       expect(third, 'the box followed the layout change').not.toBe(second)
       await page.evaluate(() => { document.body.style.paddingBottom = ''; window.scrollTo(0, 0)
-        document.querySelector('[data-capsule-id="cas.header"]').style.paddingTop = '' })
+        document.querySelector('[data-capsule-id="cas.pages.map"]').style.paddingTop = '' })
       // A move that changes nothing's size: the page stays as it is, and only the tree's box moves.
       const still = await follows(TREE)
       await page.evaluate(TREE => { document.querySelector(`[data-capsule-id="${TREE}"]`).style.transform = 'translate(-7px, -9px)' }, TREE)
@@ -240,7 +242,13 @@ for (const width of [1440]) {
 
 for (const width of [1440]) {
   test(`at ${width} px a layer keeps its rows, and Locate by keyboard opens the capsule's page and focuses it`, async () => {
-    const { page, errors } = await open(width)
+    // Issue #659: CAS hides its bottom bar and keeps the command line in the side bar, so nothing it ships sits in a closed
+    // bar. This copy draws the bottom bar again, closed until opened, with the command line back in it.
+    const image = structuredClone(cas)
+    image.capsules['cas.bar.bottom'].settings['placement.shown'].layers.own.value = true
+    image.capsules['cas.bar.bottom.command'].home = { capsule: 'cas.bar.bottom', host: 'body',
+      revision: image.capsules['cas.bar.bottom'].declaration.revision }
+    const { page, errors } = await open(width, image)
     try {
       await page.locator('[data-capsule-id="cas.navigation.map"]').click()
       await expect.poll(() => shown(page)).toEqual([MAP])

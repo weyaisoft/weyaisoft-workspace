@@ -16,7 +16,7 @@ import { fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
 import unlocked from './src/fixtures/cas-unlocked'
 
-const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', PERSON = 'ann'
+const NAV = 'cas.sidebar', THICKNESS = 'layout.thickness', PERSON = 'ann'
 const HISTORY = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
 const outDir = tempFolder('history-browser')
 let browser, server, origin, cas

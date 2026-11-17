@@ -120,7 +120,8 @@ for (const width of [1440]) test(`a theme tried from a file by keyboard is refus
     await expect.poll(() => fake.changeSets().length).toBe(4)
     expect(fake.changeSets()[3].set[0].value).toMatchObject({ capsule: ROOT, setting: 'appearance.theme', person: PERSON, value: 'mint' })
     await expect.poll(() => background(page, ROOT)).toBe(rgb(mint.tokens.surface.value))
-    expect(await background(page, SETTINGS), 'the page restyles in the same frame').toBe(rgb(mint.tokens.surface.value))
+    // Issue #659 (the Workbench look): the page has no background of its own and draws on the frame's surface.
+    expect(await background(page, SETTINGS), 'the page draws on the frame').toBe('rgba(0, 0, 0, 0)')
     expect(before).not.toBe(await background(page, ROOT))
     await noOverflow(page, width)
     await page.screenshot({ path: join(outDir, `try-theme-mint-${width}.png`), fullPage: true })

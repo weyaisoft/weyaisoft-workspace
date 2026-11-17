@@ -33,13 +33,13 @@ function own(image, capsule, key, value) {
 async function fixture({ value = 'Ready', show, form, width } = {}) {
   const image = structuredClone(cas)
   const panel = image.capsules[PANEL]
-  panel.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  panel.home = { capsule: 'cas.app', host: 'contents', revision: image.capsules['cas.app'].declaration.revision }
   own(image, panel, 'placement.target', 'home'); own(image, panel, 'placement.order', 90)
   if (show !== undefined) own(image, panel, 'appearance.show_status_line', show)
   if (form) own(image, panel, 'placement.display', form)
   if (width) own(image, panel, 'placement.float_width', width)
   const twin = image.capsules[TWIN]
-  twin.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  twin.home = { capsule: 'cas.app', host: 'contents', revision: image.capsules['cas.app'].declaration.revision }
   own(image, twin, 'placement.target', 'home'); own(image, twin, 'placement.order', 91)
   // The real runtime loads the image too, so the added text entry carries the source map a compiled entry has.
   image.text['en-GB']['statusline.twin.title'] = { text: 'Twin', source: { text: 'en-GB', path: '/entries/statusline.twin.title' } }

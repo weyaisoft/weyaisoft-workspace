@@ -17,6 +17,8 @@ beforeAll(async () => {
   // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
   // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
   cas = structuredClone(unlocked)
+  // Nothing here moves a capsule, so the layout stays locked: unlocked, the Editing the layout bar sits over the bottom bar.
+  cas.capsules['cas.shell'].settings['layout.locked'].layers.own.value = true
   bytes = await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },

@@ -68,7 +68,7 @@ for (const width of [1440]) {
     })
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
-    const thickness = page.locator(`[data-capsule-id="${fieldOf('cas.navigation/layout.thickness')}"]`).getByRole('spinbutton')
+    const thickness = page.locator(`[data-capsule-id="${fieldOf('cas.sidebar/layout.thickness')}"]`).getByRole('spinbutton')
     const opacity = page.locator(`[data-capsule-id="${fieldOf('cas.floating/appearance.opacity')}"]`).getByRole('spinbutton')
     const status = page.locator(`[data-capsule-id="${fieldOf('cas.app/appearance.show_status_line')}"]`).getByRole('switch')
     const read = () => fake.procedures().lastIndexOf('setting_values') > fake.procedures().lastIndexOf('apply_change_set')

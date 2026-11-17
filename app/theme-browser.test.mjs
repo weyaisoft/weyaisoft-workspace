@@ -46,13 +46,14 @@ const drawn = (p, ids) => p.evaluate(ids => Object.fromEntries(ids.map(id => {
   return [id, { background: style.backgroundColor, text: style.color, form: element.dataset.form }]
 })), ids)
 // Once the frame shows the theme, the frame, the page, the bar and (on Home) the floating note all do, in the same read:
-// the frame and pages draw on surface, other capsules on surface_2 and a bar's closed strip on line_2, all in text.
+// the frame draws on surface, other capsules on surface_2 and a bar's closed strip on line_2, all in text. A page (issue
+// #659, the Workbench look) has no background of its own: it draws on the frame's surface.
 async function drawnIn(p, theme, page) {
-  const token = name => rgb(cas.themes[theme].tokens[name].value)
+  const token = name => name === 'none' ? 'rgba(0, 0, 0, 0)' : rgb(cas.themes[theme].tokens[name].value)
   const ids = [ROOT, page, BAR, ...(page === HOME ? [NOTE] : [])]
   await expect.poll(async () => (await drawn(p, [ROOT]))[ROOT]?.background).toBe(token('surface'))
   const seen = await drawn(p, ids)
-  const surface = id => id === ROOT || id === page ? 'surface' : seen[id]?.form === 'strip' ? 'line_2' : 'surface_2'
+  const surface = id => id === ROOT ? 'surface' : id === page ? 'none' : seen[id]?.form === 'strip' ? 'line_2' : 'surface_2'
   expect(seen, `every capsule is ${theme} at once`).toEqual(Object.fromEntries(ids.map(id =>
     [id, { background: token(surface(id)), text: token('text'), form: seen[id]?.form }])))
 }
@@ -147,8 +148,9 @@ for (const width of [1440]) test(`Light from Settings restyles the whole shell a
 // is traced to the dark theme tokens (capsuleer-schemas/themes) that draw it, and the light read must be one of those
 // tokens' light values, so a colour may stay the same only where both theme files give its token the same value. A
 // colour no dark token draws must be transparent (the capsule draws none of its own) and stay so.
-const CAS_PAGES = [['cas.header.home', HOME], ['cas.header.settings', SETTINGS], ['cas.header.help', 'cas.pages.support'],
-  ['cas.header.gallery', 'cas.pages.showcase'], ['cas.header.map', 'cas.pages.map'], ['cas.header.history', 'cas.pages.revisions']]
+// Issue #659: CAS's page tabs are in the shell's side bar (the header is hidden), Help in its foot.
+const CAS_PAGES = [['cas.navigation.home', HOME], ['cas.navigation.settings', SETTINGS], ['cas.sidebar.foot.help', 'cas.pages.support'],
+  ['cas.navigation.gallery', 'cas.pages.showcase'], ['cas.navigation.map', 'cas.pages.map'], ['cas.navigation.history', 'cas.pages.revisions']]
 const themeFile = async id => JSON.parse(await readFile(new URL(`../capsuleer-schemas/themes/${id}.json`, import.meta.url), 'utf8'))
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 // Every drawn capsule (a box on screen) by id, with its computed colours.
@@ -231,7 +233,7 @@ for (const width of [1440]) test(`at ${width} px Light picked by keyboard on Set
     }
     const dark = await read('dark')
     // Light from the Settings page's theme field, by keyboard: Tab to its choice and ArrowDown to Light.
-    await showByKeyboard(page, 'cas.header.settings', SETTINGS)
+    await showByKeyboard(page, 'cas.navigation.settings', SETTINGS)
     const choice = '[data-capsule-id="cas.pages.settings.theme"] select'
     await tabUntil(page, choice, 'the theme field')
     expect(await page.locator(choice).inputValue()).toBe('dark')
