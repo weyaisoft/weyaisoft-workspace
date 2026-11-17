@@ -654,7 +654,7 @@
     look(ctx, mi, "menu", "normal");
     mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", x.label));
     var trail = el("span", "val");
-    if (x.text) trail.appendChild(el("span", null, x.text));  // What the line makes (Scripts run hidden).
+    if (x.text) trail.appendChild(el("span", "tx", x.text));  // What the line makes (Scripts run hidden).
     if (x.state) trail.appendChild(el("span", null, x.state));
     mi.appendChild(trail);
     return mi;
