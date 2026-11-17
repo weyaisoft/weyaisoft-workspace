@@ -569,6 +569,13 @@ class AsksAndEdit(unittest.TestCase):
         got = self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})
         self.assertEqual(got["answer"], "approved")
         self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "unknown")  # Once.
+        # Issue 280: the new parent asks too and was not on that ask, so it gets its own before the move goes ahead.
+        second = self.tools.call("agent:alpha", "move", {**args, "grant": got["grant"]})
+        self.assertEqual((second["answer"], self.perms.pending()[second["ask_id"]]["node_id"]), ("ask", "hud.programs"))
+        self.assertEqual(self.store.get("hud.control.theme")["parent_id"], "hud.control")
+        self.answers.give(self.perms.pending()[second["ask_id"]], second["ask_id"],
+                          self.perms.approve(second["ask_id"], by="owner"))
+        got = self.tools.call("agent:alpha", "answer", {"ask_id": second["ask_id"]})
         done = self.tools.call("agent:alpha", "move", {**args, "grant": got["grant"]})
         self.assertEqual((done["answer"], self.store.get("hud.control.theme")["parent_id"]), ("allow", "hud.programs"))
         again = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.control",

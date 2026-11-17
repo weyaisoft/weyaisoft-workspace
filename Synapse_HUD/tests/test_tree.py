@@ -166,6 +166,43 @@ class Engine(unittest.TestCase):
         with self.assertRaises(NotFound):  # An ask ends unanswered after ask_timeout_s.
             self.perms.approve(stale.ask_id, by="owner")
 
+    def test_a_chained_grant_lapses_with_the_first_approve(self):
+        # PR 286 review A: each Approve in a chain restarted the lapse, so a call went through on the first node's
+        # Approve long after grant_lapse_s (300 s by default).
+        inputs, nodes = {"node": "button.t3"}, ["button.t3", "dock.programs"]
+
+        def chain(wait_before_second_approve, wait_before_use):
+            first = self.perms.request_all("agent:t3-1", ["tool:move"], nodes, inputs)
+            grant = self.perms.approve(first.ask_id, by="owner")
+            second = self.perms.request_all("agent:t3-1", ["tool:move"], nodes, inputs, grant=grant)
+            self.assertEqual((second.answer, second.node_id), ("ask", "dock.programs"))
+            self.now += wait_before_second_approve
+            grant = self.perms.approve(second.ask_id, by="owner")
+            self.now += wait_before_use
+            return self.perms.request_all("agent:t3-1", ["tool:move"], nodes, inputs, grant=grant).answer
+
+        self.assertEqual(chain(10, 10), "allow")
+        self.assertEqual(chain(250, 60), "ask")  # 310 s after the first Approve, 60 s after the second.
+
+    def test_two_actions_on_one_node_each_get_their_own_ask_unless_its_words_say_what_the_call_does(self):
+        # PR 286 review A: the trusted surface names one action ("{caller} asks to {action}"), so an ask covering two
+        # had the owner approve an action he was not shown.
+        inputs, actions = {"node": "button.t3"}, ["tool:move", "tool:delete"]
+        grant, seen = None, []
+        for _ in actions:
+            asked = self.perms.request_all("agent:t3-1", actions, ["button.t3"], inputs, grant=grant)
+            self.assertEqual(asked.answer, "ask", seen)
+            seen.append(self.perms.pending()[asked.ask_id]["action"])  # What the trusted surface shows.
+            grant = self.perms.approve(asked.ask_id, by="owner")
+        self.assertEqual(seen, actions)
+        self.assertEqual(self.perms.request_all("agent:t3-1", actions, ["button.t3"], inputs, grant=grant).answer,
+                         "allow")
+        words = {"what": "Synapse asks", "where": "Move and delete T3 Code"}  # Its own words name the call: one ask.
+        asked = self.perms.request_all("agent:t3-1", actions, ["button.t3"], inputs, words=words)
+        grant = self.perms.approve(asked.ask_id, by="owner")
+        self.assertEqual(self.perms.request_all("agent:t3-1", actions, ["button.t3"], inputs, grant=grant,
+                                                words=words).answer, "allow")
+
     def test_bypass_is_owner_alone(self):
         with self.assertRaises(NotAllowed):
             self.perms.set_approval_mode("agent:t3-1", "bypass", by="agent:t3-1")

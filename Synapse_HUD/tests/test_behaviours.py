@@ -224,6 +224,25 @@ class BehaviourTests(unittest.TestCase):
         self.assertEqual(self.hud.events.read("agent:beta"), [])  # To the owner only.
         self.assertEqual(self.hud.run("agent:beta", "button.ping", grant=grant)["state"], "waiting")  # Spent.
 
+    def test_owner_run_on_two_asking_nodes_resumes_through_each_ask_in_turn(self):
+        # PR 286 review A: Behaviours.resume with a chained ask (issue 280). The first Approve covers dock.a only, so
+        # the run waits again on dock.b's own ask, and goes on with the second.
+        ask = [{"who": "owner", "what": "capability:show", "answer": "ask"}]
+        for dock in ("dock.a", "dock.b"):
+            self.tree.create(node(dock, "dock", None, {"title": dock}, permissions=ask))
+        self.tree.create(button("button.hide", "dock.control", "button.hide.run"))
+        self.tree.create(behaviour("button.hide.run", "button.hide", "show",
+                                   {"targets": ["dock.a", "dock.b"], "mode": "hide"}))
+        run = self.hud.run("owner", "button.hide")
+        seen = []
+        while run["state"] == "waiting":
+            seen.append(self.perms.pending()[run["ask_id"]]["node_id"])
+            self.assertTrue(self.hud.view.shown("dock.a") and self.hud.view.shown("dock.b"), seen)
+            run = self.hud.resume(run["ask_id"], self.perms.approve(run["ask_id"], by="owner"))
+            self.assertLessEqual(len(seen), 2)
+        self.assertEqual((seen, run["state"]), (["dock.a", "dock.b"], "done"))
+        self.assertFalse(self.hud.view.shown("dock.a") or self.hud.view.shown("dock.b"))
+
     def test_moved_button_takes_its_new_docks_behaviour(self):
         self.tree.create(node("dock.programs", "dock", None, {"title": "Programs"},
                               settings={"program": {"start": "front", "front_wait_s": 2}}))
