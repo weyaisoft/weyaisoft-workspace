@@ -237,7 +237,8 @@ a dock removed or closed (docks.py parts 328-345, _closed 492-494): each dock's 
   closed dock stays in the file (closed: true) and keeps its turn, so the docks after it stay where they were
 HUD: a dock beside a removed dock takes its place in the stack (Tree.delete: placed beside the dock the removed one
   sat beside, with that one's gap and direction, or at the removed dock's own place when it sat beside none), so it
-  is kept across restarts; a dock in a column beside one not placed this run (closed before the HUD started) is
+  is kept across restarts; a top-level dock moved under another node leaves the stack the same way (Tree.move); a
+  dock in a column beside one not placed this run (closed before the HUD started) is
   placed as if that dock were there, one asking dock tall (Host._beside), as the closed dock keeps its slot
 a script slot runs (docks.py script_action 187-197): .bat and .cmd as [cmd.exe, /d, /c, path] through subprocess,
   so the path is quoted only when it holds a space; seen on this PC with that line: a script under

@@ -143,11 +143,18 @@ class Tree:
 
     def move(self, node_id, parent_id, revision, order=None):
         """Put the node under parent_id (None: the top). Refused, with nothing changed, when parent_id is the node
-        itself or inside it, or when the kinds do not allow the node there."""
+        itself or inside it, or when the kinds do not allow the node there. A top-level dock moved under another node
+        leaves the stack as a removed one does (delete): the dock beside it takes its place, so none is left beside a
+        dock that may later be removed without a re-stack and its id taken by another."""
         changes = {"parent_id": parent_id}
         if order is not None:
             changes["order"] = order
-        return self.store.update(node_id, changes, revision)
+        with self.store.tx():
+            node = self.store.get(node_id)
+            if node is not None and node["kind"] == "dock" and node["parent_id"] is None and parent_id is not None \
+                    and node["revision"] == revision:
+                self._restack(node_id)
+            return self.store.update(node_id, changes, revision)
 
     def delete(self, node_id, revision):
         """Remove the node read at `revision` and everything under it. A dock that sat beside a removed top-level dock

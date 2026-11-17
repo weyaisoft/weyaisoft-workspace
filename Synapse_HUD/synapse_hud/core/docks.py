@@ -19,6 +19,7 @@ from .tree import Tree
 
 CONFIG = "config.new_dock"
 ID_HEX = 5  # Bytes of random hex in a new dock's id (10 digits, as Synapse_Overlay's "d-" ids).
+OWNS = ("synapse", OWNER)  # A record the owner's new dock follows or is copied from: shipped or his, never an agent's.
 
 
 def settings_of(store):
@@ -64,21 +65,27 @@ def _beside(store, placement):
         return made[-1]["id"]
     after = store.get(placement["after"])
     return after["id"] if after is not None and after["kind"] == "dock" and after["parent_id"] is None \
-        and after["owner"] in ("synapse", OWNER) else None
+        and after["owner"] in OWNS else None
 
 
 def make(store, behaviours, make_id, caller=OWNER):
     """Make the dock make_id names: a copy of its template, unlocked and empty, numbered, named and placed; then its
     own menu entry the line runs (Fill with most used), as the owner: his click, or his Approve of an agent's ask that
-    said so. Returns {"dock", "label", "number"} and, when an entry runs, "runs": {"entry", "run_id", "state"}."""
+    said so. The template, and the entry run, must be shipped or the owner's (OWNS), else nothing is made. Returns
+    {"dock", "label", "number"} and, when an entry runs, "runs": {"entry", "run_id", "state"}."""
     cfg = settings_of(store)
     line = spec(store, make_id)
     if caller != OWNER and not line.get("agents"):
         raise CapabilityError(f"agents may not ask for a new {make_id} dock")
     template = store.get(line["template"])
     numbered = (template or {}).get("fields", {}).get("numbered") if template else None
-    if template is None or template["kind"] != "dock" or not isinstance(numbered, dict):
+    if template is None or template["kind"] != "dock" or not isinstance(numbered, dict) \
+            or template["owner"] not in OWNS:  # An agent's dock that took a removed template's id is not it.
         raise CapabilityError(f"{line['template']} is not a dock template that names and numbers its docks")
+    if line.get("runs"):  # Run as the owner, so only the shipped entry or his: an agent's copy keeps the agent's owner.
+        held = store.get(f"{line['template']}.{line['runs']}")
+        if held is None or held["kind"] != "menu_entry" or held["owner"] not in OWNS:
+            raise CapabilityError(f"{line['template']} has no entry {line['runs']} of its own to run")
     tree = Tree(store)
     place = cfg["placement"]
     with store.tx():  # Numbered and placed in one transaction, so two Makes at once never share a number.

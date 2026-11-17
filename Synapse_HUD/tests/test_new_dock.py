@@ -188,6 +188,61 @@ class DockNew(Base):
         self.assertEqual([n for n in self.store.children(None) if n["fields"].get("numbered")], [])
 
 
+class AgentRoutes(Base):
+    """An agent's approved create, move and delete (the real tools, each ask approved) never make it the author of
+    the owner's new dock, of what Make runs as him, or of where his docks sit."""
+    approve = DockNew.approve  # Not a subclass, so DockNew's tests are not run twice.
+
+    def setUp(self):
+        super().setUp()
+        from synapse_hud.core.answers import Answers
+        from synapse_hud.service.tools import Tools
+        self.answers = Answers(self.perms)
+        self.tools = Tools(self.store, self.perms, self.hud, self.answers)
+
+    def agent(self, name, args):
+        out = self.tools.call("agent:alpha", name, args)
+        while out.get("answer") == "ask":  # One Approve per asking node, as the owner gives them.
+            out = self.tools.call("agent:alpha", name, {**args, "grant": self.approve(out)})
+        return out
+
+    def record(self, node_id, parent_id, kind, fields, settings=None):
+        return {"record": {"id": node_id, "parent_id": parent_id, "kind": kind, "label": "Mine",
+                           "description": "An agent's.", "order": 0, "fields": fields, "settings": settings or {},
+                           "permissions": []}}
+
+    def test_an_agents_dock_holding_the_removed_templates_id_is_never_copied_for_owner_new_dock(self):
+        self.agent("delete", {"node": "template.new_dock"})
+        self.agent("create", self.record("template.new_dock", "store.templates", "dock",
+                                         {"title": "Mine", "numbered": {"family": "programs", "words": "Programs {n}"}}))
+        before = len(self.store.children(None))
+        run = self.hud.run(OWNER, NEW, subject="hud.control.docks", choice="empty")
+        self.assertEqual(run["state"], "failed")
+        self.assertEqual(len(self.store.children(None)), before)  # No dock of the agent's made as his.
+
+    def test_an_agents_fill_entry_in_the_template_is_never_run_as_owner_by_make(self):
+        self.agent("delete", {"node": "template.new_dock.menu.fill"})
+        self.agent("create", self.record("template.new_dock.menu.fill", "template.new_dock.menu", "menu_entry",
+                                         {"section": "dock", "entry_type": "action", "label": "Fill with most used",
+                                          "behaviour": "behaviour.remove_node"}))
+        before = len(self.store.children(None))
+        run = self.hud.run(OWNER, NEW, subject="hud.control.docks", choice="most_used")
+        self.assertEqual(run["state"], "failed")
+        self.assertEqual(len(self.store.children(None)), before)  # Neither made nor removed again by the agent's entry.
+
+    def test_a_made_dock_moved_out_of_the_stack_gives_its_place_so_an_agents_dock_taking_its_id_never_moves_the_next(
+            self):
+        one, two = (self.make("empty")[0]["id"] for _ in range(2))
+        self.agent("move", {"node": one, "parent_id": "store.templates"})
+        self.agent("delete", {"node": one})
+        place = Tree(self.store).settings(two)["values"]["placement"]
+        self.assertEqual(place["beside"], {"dock": "hud.programs", "gap": 40, "direction": "column"})
+        self.agent("create", self.record(one, None, "dock", {"title": "Mine"},
+                                         {"placement": {"anchor": "top_left", "offset_x": 7, "offset_y": 7}}))
+        self.agent("delete", {"node": one})
+        self.assertEqual(Tree(self.store).settings(two)["values"]["placement"], place)
+
+
 class Stacking(Base):
     """New docks stack as Synapse_Overlay's do (docks.parts: each dock's place is its turn in the list): removing one
     moves the docks after it up into its place, and a closed one keeps its slot, so none lands on the Programs dock."""
