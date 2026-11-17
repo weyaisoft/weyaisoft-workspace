@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 101,
+  "revision": 113,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -72,11 +72,11 @@
     },
     {
       "id": "IMP-0002",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Blank world start",
       "description": "Add the blank start to cas.py and dev_store.py, a store baseline without examples/valid, and a package holding the app root and first capsule with its text. Prove with a screenshot of the blank world and one scoped test.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0145",
@@ -100,17 +100,31 @@
         {
           "revision": 1,
           "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's blank world start is on main; its record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/tests/test_dev_store.py",
+          "check": "PR 675 (merged 14 Nov): scripts/cas.py --blank starts a blank world in a store of its own, live at 1440x900 one centred capsule with the first capsule's words and nothing else; PR 693 seeds it as a logged change set so its first change can be undone. Rerun 17 Nov on main fc6c81d3: python -B -m unittest -f scripts.tests.test_dev_store -k blank_world, OK.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0003",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Agent tool: change operations",
       "description": "MCP server with create, rename, move, set setting, delete and undo, each one checked change set made by the agent. Prove each against a running blank world with a scoped test and screenshots.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0122",
@@ -134,25 +148,39 @@
         {
           "id": "IMP-0002",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs it first."
+          "reviewed_revision": 3,
+          "review_note": "The task it depends on gained evidence and the implemented status; nothing it relies on changed."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's change operations are on main; their record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "PR 677 (merged 14 Nov): the agent tool's change operations (create, rename, move, set_setting, delete, undo) as one checked change set each, driven over stdio on a live blank world through walkthrough steps 2 to 5 and 7 with History listing claude (agent); used since to build Fernhouse (PR 714). Rerun 17 Nov on main fc6c81d3: npm test -- --bail 1 convex/agent-tool.test.ts convex/agent-logic.test.ts src/agent-sight.test.ts, 3 files, 22 tests passed.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0004",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Agent tool: sight operations",
       "description": "Screenshot, box map and tree operations; shots.mjs gains a step that saves the page's box map. Prove on the blank world.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0122",
@@ -176,25 +204,39 @@
         {
           "id": "IMP-0002",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs it first."
+          "reviewed_revision": 3,
+          "review_note": "The task it depends on gained evidence and the implemented status; nothing it relies on changed."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's sight operations are on main; their record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/src/agent-sight.test.ts",
+          "check": "PR 682 (merged 14 Nov): screenshot, positions (CAS's own box map) and tree, checked live on a blank world (app 1 and app 2 centred across main at x 720, sizes set and read back). Rerun 17 Nov on main fc6c81d3 in the same 22-test run as IMP-0003.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0005",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Agent tool: logic operations",
       "description": "Add and change logic through the tool: a trigger on a capsule's press that runs a script with an open_capsule step, and setting values from logic. Prove with 'clicking app 1 opens its page' on the blank world.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0118",
         "BRN-0122",
@@ -218,17 +260,31 @@
         {
           "id": "IMP-0003",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs it first."
+          "reviewed_revision": 3,
+          "review_note": "The task it depends on gained evidence and the implemented status; nothing it relies on changed."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 29's logic operations are on main; their record had no evidence."
+        },
+        {
+          "revision": 3,
+          "summary": "Built and merged (PRs 675, 677, 682, 685, 693), with evidence rerun on main 17 Nov."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-logic.test.ts",
+          "check": "PR 685 (merged 14 Nov): add_script, add_trigger, add_step, set_value, change_logic and remove_logic; live on a blank world pressing app 1 or app 2 opened its own page under the same banner and tabs/nav, and undo took both scripts back. Rerun 17 Nov on main fc6c81d3 in the same 22-test run as IMP-0003.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0006",
@@ -276,10 +332,10 @@
     },
     {
       "id": "TST-0002",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "The owner's walkthrough, done by an agent",
-      "description": "The owner watches an agent build his walkthrough from a blank world.",
+      "description": "The owner watches an agent build his walkthrough from a blank world. Not yet run by the owner (17 Nov): every step was driven by agents over stdio during the builds (PRs 677, 682, 685), and Fernhouse was built the same way, but the owner has not watched an agent take his walkthrough from a blank world, so this check and the requirements it verifies (REQ-0002 to REQ-0005) stay accepted, not verified.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0118",
@@ -318,6 +374,10 @@
         {
           "revision": 1,
           "summary": "14 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "Say plainly where the check stands."
         }
       ],
       "evidence": [],

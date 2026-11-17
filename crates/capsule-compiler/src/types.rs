@@ -153,7 +153,7 @@ pub(super) fn props(
         }
     }
 }
-/// The value kinds a port of shape value takes (goal 28b): one plain value. A duration is one too (FAIL-0117): a value
+/// The value kinds a port of shape value takes (goal 28b): one plain value. A duration is one too (FAIL-0123): a value
 /// field shows and edits it as a time.
 const PLAIN: [&str; 7] = ["bool", "int", "decimal", "duration", "text", "choice", "date"];
 /// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).

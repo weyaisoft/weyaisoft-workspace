@@ -1619,7 +1619,8 @@ The renderers:
   `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
   `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
   focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
-  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, named by the row's first and key columns
+  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, in a column headed by `label_keys` for that
+  field (Chosen without one), named by the row's first and key columns
   and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
   field that turns a row's box off. A table with checks has no pressed rows. `headings_row` true takes the first
   record as the headings (a file save's preview, `cas.file_save.rows`, whose columns are the file's own): each column is

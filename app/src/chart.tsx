@@ -34,7 +34,8 @@ function timeTicks(lo: number, hi: number, count = 4): number[] {
   const step = (MINUTES.find(m => m * 60_000 >= raw) ?? Math.ceil(raw / 86_400_000) * 1440) * 60_000
   const out: number[] = []
   for (let at = Math.ceil(lo / step) * step; at <= hi; at += step) out.push(at)
-  return out
+  // A fitted range inside one step (25:10 to 25:40, or 25:00 every day) holds no whole step: the steps either side bound it.
+  return out.length ? out : [Math.floor(lo / step) * step, Math.ceil(hi / step) * step]
 }
 // An axis number, thousands and millions shortened with the text table's cas.chart.thousands and cas.chart.millions.
 const compact = (n: number, say: Say): Part[] => Math.abs(n) >= 1e6 ? [{ text: `${+(n / 1e6).toFixed(1)}` }, { text: say('cas.chart.millions'), word: true }]

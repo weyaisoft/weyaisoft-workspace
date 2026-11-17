@@ -1,5 +1,5 @@
 // trace: REQ-0009 REQ-0006
-// FAIL-0117: a value control bound to a duration showed and stepped its milliseconds (1500000, then 1500001), and a
+// FAIL-0123: a value control bound to a duration showed and stepped its milliseconds (1500000, then 1500001), and a
 // chart of a duration series labelled its y axis in milliseconds (1.5M). A focus timer's lengths and its focus time by
 // day are durations, so both are drawn as a timer face draws one: a control shows 25:00, takes minutes or a time typed
 // that way and steps by a minute; a chart's axis steps in whole minutes or hours, labelled 1:00:00, 2:00:00.
@@ -50,5 +50,19 @@ test('a chart of a duration series steps its y axis in whole hours, labelled as 
     const labels = [...container.querySelectorAll('.chart-axis text')].map(t => t.textContent)
     expect(labels.slice(0, 4)).toEqual(['0:00', '1:00:00', '2:00:00', '3:00:00'])
     expect(container.querySelectorAll('.chart-bars rect')).toHaveLength(3)
+  } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
+})
+
+test('a fitted line chart of durations inside one step still gets an axis, so its points are drawn (PR 915 review)', () => {
+  const rows = [{ day: '2026-11-15', focus: 1_500_000 }, { day: '2026-11-16', focus: 1_500_000 }]
+  const ports = [{ name: 'rows', direction: 'in', value_type: { kind: 'list', item: { kind: 'object', fields: { day: { kind: 'date' }, focus: DURATION },
+    required: ['day', 'focus'] }, max_items: 90 } }]
+  const v = view({ title: 'Focus by day', ports, values: { rows }, inputs: { kind: 'line', x: 'day', y: ['focus'], label_keys: {} },
+    readSetting: (key: string) => key === 'content.chart.range' ? 'fit' : undefined })
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
+  try {
+    const { container } = render(<renderers.chart {...v} />)
+    expect([...container.querySelectorAll('.chart-axis text')].map(t => t.textContent).slice(0, 2)).toEqual(['20:00', '30:00'])
+    expect(container.innerHTML).not.toContain('NaN')
   } finally { delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth }
 })
