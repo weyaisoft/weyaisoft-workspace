@@ -83,6 +83,15 @@
         "docs/nextjs.md",
         "docs/quickstart/nextjs-server.md"
       ]
+    },
+    {
+      "date": "2026-11-17",
+      "text": "The prepared base VM t3-9a590638-1 holds the pinned Convex local backend under the project's ignored temp/ folder. Replacing ~/w/Evo_Auth with a git archive of a branch, as the base VM pitfall says, drops it, and the Convex browser stacks then cannot start their backend.",
+      "fix": "After copying a branch into a fork and installing, run pnpm local-backend:fetch before any Convex browser case.",
+      "files": [
+        "tests/acceptance/app/react-router-convex-stack.ts",
+        "tests/acceptance/app/nextjs-convex-stack.ts"
+      ]
     }
   ]
 }
