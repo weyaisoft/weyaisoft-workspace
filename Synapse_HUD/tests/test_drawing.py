@@ -258,7 +258,7 @@ class Drawing(unittest.TestCase):
         big = drawing.model(self.store, "hud.control", {"text_scale": 110})["vars"]
         self.assertEqual([big[k] for k in texts], ["17.6px", "14.96px", "17.6px", "14.96px", "17.6px", "17.6px",
                                                    "13.2px"])
-        self.assertEqual({k: big[k] for k in ("--d-key", "--m-width", "--m-pad")},  # The menu grows with its text.
+        self.assertEqual({k: big[k] for k in ("--d-key", "--m-width", "--m-pad")},  # Not text: kept.
                          {k: plain[k] for k in ("--d-key", "--m-width", "--m-pad")})
         models = drawing.Models(self.store)  # A change of Windows' text size builds the dock's model again.
         self.assertEqual(models.model("hud.control", {"text_scale": 100})["vars"]["--m-text"], "16px")

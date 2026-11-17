@@ -224,7 +224,8 @@ def with_menus(store, kept, view=None):
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
 READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes", "text_scale")
-BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "text_scale")  # Read by the build, never handed to the page as they are.
+# Read by the build, never handed to the page as they are.
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "text_scale")
 MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
 
 
