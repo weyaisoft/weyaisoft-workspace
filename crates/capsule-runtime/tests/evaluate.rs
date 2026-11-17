@@ -867,6 +867,49 @@ fn components_run_through_use_and_the_list_ops() {
     assert_eq!(e.nodes, 6 + 6 * 2 + 3 * 2 + 3 + 3 * 5);
 }
 
+/// Issue 962: each item's run of a list op gives its values up when it returns, so logic.memory_bytes counts what is
+/// still live. A fold that appends 512 items keeps about 2 KB live (the items, the accumulator, the result); before,
+/// every item's accumulator stayed charged, about 512 squared bytes.
+#[test]
+fn a_list_ops_per_item_values_are_released_when_each_item_returns() {
+    let wide = json!({"kind": "list", "item": dec(), "max_items": 512});
+    let image = components()
+        .rule("t.app", json!({"name": "list", "value_type": wide, "fn": "append"}), &[input("items", wide.clone()), input("item", dec()), output("out", wide.clone())])
+        .program("t.fold", &[input("item", dec()), input("accumulator", wide.clone()), output("out", wide.clone())], &["t.app"], &[("t.fold", "accumulator", "t.app", "items"), ("t.fold", "item", "t.app", "item"), ("t.app", "out", "t.fold", "out")], None)
+        .rule("t.reduce", json!({"name": "reduce", "value_type": wide, "component": "t.fold", "revision": 1, "result_type": wide}), &[input("items", wide.clone()), input("initial", wide.clone()), output("out", wide.clone())])
+        .program("t.p", &[], &["t.reduce"], &[], None)
+        .image();
+    let items = json!(vec!["1"; 512]);
+    let inputs = Inputs::new().json("t.reduce", "items", items.clone()).json("t.reduce", "initial", json!([]))
+        .stored("override", "t.p", "logic.memory_bytes", json!(64 * 1024))
+        .stored("override", "t.p", "logic.step_budget", json!(2000));
+    let e = Session::new(&image, "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!(e.failure, None);
+    assert_eq!(e.value("t.reduce", "out").unwrap().to_json(), known(items));
+}
+
+/// Issue 962: a list op's item runs keep only the values a stateful node reads next time, and those still reach it:
+/// each item's peak reads its own item's doubled value from the previous evaluation.
+#[test]
+fn a_stateful_node_in_a_list_ops_component_reads_its_items_earlier_value() {
+    let items = list_of(dec());
+    let image = components()
+        .rule("t.zero", json!({"name": "const", "value_type": dec(), "value": "0"}), &[output("out", dec())])
+        .rule("t.peak", json!({"name": "peak"}), &[input("value", dec()), input("reset", signal()), output("out", dec())])
+        .rule("t.known", json!({"name": "fallback"}), &[input("value", dec()), input("otherwise", dec()), output("out", dec())])
+        .program("t.held", &[input("item", dec()), output("out", dec())], &["t.two", "t.zero", "t.mul", "t.peak", "t.known"], &[
+            ("t.held", "item", "t.mul", "a"), ("t.two", "out", "t.mul", "b"), ("t.mul", "out", "t.peak", "value"),
+            ("t.peak", "out", "t.known", "value"), ("t.zero", "out", "t.known", "otherwise"), ("t.known", "out", "t.held", "out")], None)
+        .rule("t.map", json!({"name": "map", "value_type": items, "component": "t.held", "revision": 1}), &[input("items", items.clone()), output("out", items.clone())])
+        .program("t.p", &[], &["t.map"], &[], None)
+        .image();
+    let mut session = Session::new(&image, "en-GB");
+    let mut step = |list: Json| session.evaluate("t.p", &Inputs::new().json("t.map", "items", list)).unwrap().value("t.map", "out").unwrap().to_json();
+    assert_eq!(step(json!(["1", "5"])), known(json!(["0", "0"])), "no earlier value yet");
+    assert_eq!(step(json!(["3", "1"])), known(json!(["2", "10"])));
+    assert_eq!(step(json!(["1", "1"])), known(json!(["6", "10"])));
+}
+
 #[test]
 fn a_context_binding_reads_the_program_interface_it_names() {
     // t.flip's member t.not takes its input from the interface input flag through a context binding, as the compiler
