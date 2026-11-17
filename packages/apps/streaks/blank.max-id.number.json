@@ -1,0 +1,77 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.max-id.number",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794901053670
+ },
+ "text": {
+  "title_key": "blank.max-id.number.title",
+  "intent": "This habit’s number.",
+  "description": "This habit’s number. Worked out with record_get from item into record."
+ },
+ "home": {
+  "capsule": "blank.max-id",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   },
+   "field": "id"
+  }
+ }
+}

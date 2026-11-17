@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress-board.ticks",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899272251
+ },
+ "text": {
+  "title_key": "blank.progress-board.ticks.title",
+  "intent": "Every day any habit was done, all told.",
+  "description": "Every day any habit was done, all told. Worked out with list from totals into items."
+ },
+ "home": {
+  "capsule": "blank.progress-board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "sum",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "int",
+     "min": 0,
+     "max": 1024,
+     "unit": "count"
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ }
+}

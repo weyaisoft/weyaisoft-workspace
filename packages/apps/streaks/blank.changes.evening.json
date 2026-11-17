@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.evening",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794900511629
+ },
+ "text": {
+  "title_key": "blank.changes.evening.title",
+  "intent": "Evening, as a part of the day.",
+  "description": "Evening, as a part of the day. Worked out with const."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "morning",
+     "daytime",
+     "evening"
+    ]
+   },
+   "value": "evening"
+  }
+ }
+}

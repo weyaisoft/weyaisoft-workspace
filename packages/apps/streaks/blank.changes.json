@@ -1,0 +1,669 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896910808
+ },
+ "text": {
+  "title_key": "blank.changes.title",
+  "intent": "Changes the habits: ticks today, adds and removes habits.",
+  "description": "The one script that changes the Habits variable. Ticking a habit’s box on Today adds today to its days, or takes today away when it was already ticked, so its streak follows at once."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.changes.on-blank-today-table",
+   "exit": "next",
+   "to": "blank.changes.set-habit-list"
+  },
+  {
+   "from": "blank.changes.on-blank-habits-name",
+   "exit": "next",
+   "to": "blank.changes.set-habit-list-2"
+  },
+  {
+   "from": "blank.changes.on-blank-habits-when",
+   "exit": "next",
+   "to": "blank.changes.set-new-habit-time"
+  },
+  {
+   "from": "blank.changes.on-blank-habits-table",
+   "exit": "next",
+   "to": "blank.changes.set-chosen-habit"
+  },
+  {
+   "from": "blank.changes.on-blank-habits-remove-button",
+   "exit": "next",
+   "to": "blank.changes.set-habit-list-3"
+  },
+  {
+   "from": "blank.changes.set-habit-list",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-new-habit-time",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-new-habit-name-2",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-chosen-habit",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-chosen-habit-2",
+   "exit": "next",
+   "to": "blank.changes.set-last-change"
+  },
+  {
+   "from": "blank.changes.set-habit-list-2",
+   "exit": "next",
+   "to": "blank.changes.set-new-habit-name-2"
+  },
+  {
+   "from": "blank.changes.set-habit-list-3",
+   "exit": "next",
+   "to": "blank.changes.set-chosen-habit-2"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-today-table",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.changes.habit-found",
+    "port": "key"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.habit",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.habit-found",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.habit",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.days",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.ticked-before",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.changes.ticked-before",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.without-today",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.changes.with-today",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.with-today",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.with-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-first",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.most-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-400",
+    "port": "end"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.newest-first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-400",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.first",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-400",
+    "port": "start"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.newest-400",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.newest-kept",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.newest-kept",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-days",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.without-today",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-days",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.ticked-before",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-days",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.new-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.changed-habit",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.changed-habit",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.changed-habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.habits-now",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.habits-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-habit-list",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-habits-when",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.changes.is-morning",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.morning-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.is-morning",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-habits-when",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.changes.is-evening",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.evening-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.is-evening",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.daytime",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.not-morning",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.evening",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.not-morning",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.is-evening",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.not-morning",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.not-morning",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.chosen-time",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.morning",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.chosen-time",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.is-morning",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.chosen-time",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.highest-number",
+    "port": "initial"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.highest-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-number",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.new-number",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.habit-count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.full",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.most-habits",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.full",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.yes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.not-added",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.full",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.not-added",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.with-new-habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.habits-added",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.not-added",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.habits-added",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.chosen-time",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-new-habit-time",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.habits-added",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-habit-list-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.set-new-habit-name-2.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-new-habit-name-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-habits-table",
+    "port": "key"
+   },
+   "to": {
+    "capsule": "blank.changes.set-chosen-habit",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.without-chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-habit-list-3",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.set-chosen-habit-2.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-chosen-habit-2",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.added-habit",
+    "port": "days"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.new-number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.added-habit",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-habits-name",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.changes.added-habit",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.changes.added-habit",
+    "port": "started"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.added-habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.with-new-habit",
+    "port": "item"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.on-blank-habits-name",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.changes.name-blank",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.no-name-given",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.name-blank",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.name-blank",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.not-added",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.changes.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.changes.set-last-change",
+    "port": "value"
+   }
+  }
+ ]
+}

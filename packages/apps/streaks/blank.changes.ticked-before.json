@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.changes.ticked-before",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896941001
+ },
+ "text": {
+  "title_key": "blank.changes.ticked-before.title",
+  "intent": "Whether today was already ticked for this habit.",
+  "description": "Whether today was already ticked for this habit. Worked out with list from days into items, today.date into value."
+ },
+ "home": {
+  "capsule": "blank.changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "list",
+   "fn": "contains",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "date"
+    },
+    "min_items": 0,
+    "max_items": 400
+   }
+  }
+ }
+}

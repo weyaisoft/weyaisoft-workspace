@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.done.left",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896760410
+ },
+ "text": {
+  "title_key": "blank.today.done.left.title",
+  "intent": "How many habits are still to do today.",
+  "description": "How many habits are still to do today. It shows: {message}"
+ },
+ "home": {
+  "capsule": "blank.today.done",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "message",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "message",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/done_message"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.done.left.body"
+  }
+ }
+}

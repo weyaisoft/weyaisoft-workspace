@@ -1,0 +1,56 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.board.left-words",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896610798
+ },
+ "text": {
+  "title_key": "blank.board.left-words.title",
+  "intent": "Words for habits still to do today.",
+  "description": "Words for habits still to do today. Worked out with format from words-args into args."
+ },
+ "home": {
+  "capsule": "blank.board",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "format",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "left": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "waiting": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    },
+    "required": [
+     "left",
+     "waiting"
+    ]
+   },
+   "text_key": "blank.board.msg.left"
+  }
+ }
+}

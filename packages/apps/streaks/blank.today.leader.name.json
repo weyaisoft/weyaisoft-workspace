@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.leader.name",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896798383
+ },
+ "text": {
+  "title_key": "blank.today.leader.name.title",
+  "intent": "The habit that holds the longest streak going.",
+  "description": "The habit that holds the longest streak going. It shows: {name}"
+ },
+ "home": {
+  "capsule": "blank.today.leader",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "name",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "name",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/leader"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.leader.name.body"
+  }
+ }
+}

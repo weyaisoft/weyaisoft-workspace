@@ -1,0 +1,161 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.chosen-name",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899596098
+ },
+ "text": {
+  "title_key": "blank.chosen-name.title",
+  "intent": "The name of the habit chosen on the Habits page, for its remove card.",
+  "description": "Finds the habit whose row was pressed on the Habits page by its number and gives its name, or nothing while no habit is chosen."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.chosen-name.found",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.chosen",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.chosen",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.name",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.blank-habit",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.chosen",
+    "port": "fallback"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.name",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.name-args",
+    "port": "name"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.name-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.name-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.name-args",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.none-words",
+    "port": "args"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.none-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.words",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.name-words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.words",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.found",
+    "port": "found"
+   },
+   "to": {
+    "capsule": "blank.chosen-name.words",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.chosen-name.words",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.chosen-name",
+    "port": "words"
+   }
+  }
+ ],
+ "ports": [
+  {
+   "name": "name",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  },
+  {
+   "name": "words",
+   "direction": "out",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 16384,
+    "format": "plain"
+   }
+  }
+ ]
+}

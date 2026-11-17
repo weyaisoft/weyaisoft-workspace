@@ -1,0 +1,119 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.habit-total",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899143510
+ },
+ "text": {
+  "title_key": "blank.habit-total.title",
+  "intent": "One habit’s days done, to add up every tick.",
+  "description": "Run once per habit by the Progress board, to add up every day any habit was done."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     },
+     "when": {
+      "kind": "choice",
+      "values": [
+       "morning",
+       "daytime",
+       "evening"
+      ]
+     },
+     "started": {
+      "kind": "date"
+     },
+     "days": {
+      "kind": "list",
+      "item": {
+       "kind": "date"
+      },
+      "min_items": 0,
+      "max_items": 400
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "when",
+     "started",
+     "days"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 1024,
+    "unit": "count"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.habit-total",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.habit-total.days",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.habit-total.days",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.habit-total.total",
+    "port": "items"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.habit-total.total",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.habit-total",
+    "port": "out"
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.progress.rate.note",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899389621
+ },
+ "text": {
+  "title_key": "blank.progress.rate.note.title",
+  "intent": "What the share counts.",
+  "description": "What the share counts. It shows: of the habits kept each day were done"
+ },
+ "home": {
+  "capsule": "blank.progress.rate",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.progress.rate.note.body"
+  }
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.waiting.open",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896514996
+ },
+ "text": {
+  "title_key": "blank.waiting.open.title",
+  "intent": "Whether the habit is still open today.",
+  "description": "Whether the habit is still open today. Worked out with not from done into in."
+ },
+ "home": {
+  "capsule": "blank.waiting",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ },
+ "ports": [
+  {
+   "name": "in",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ]
+}

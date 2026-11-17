@@ -1,0 +1,161 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.table",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896853025
+ },
+ "text": {
+  "title_key": "blank.today.table.title",
+  "intent": "One row per habit with its tick box for today.",
+  "description": "Each habit’s row: a tick box for today, its name, when in the day it belongs, its current streak and its best streak, in days. Ticking a box marks it done today; ticking it again takes that back."
+ },
+ "home": {
+  "capsule": "blank.today.list",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "name",
+   "when",
+   "streak",
+   "best"
+  ],
+  "design.parts": {
+   "header_cell": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 600,
+     "text_colour": "#1d1442"
+    }
+   },
+   "chip": {
+    "base": {
+     "font_size": 12,
+     "font_weight": 700
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 999,
+       "unit": "count"
+      },
+      "name": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      },
+      "when": {
+       "kind": "choice",
+       "values": [
+        "morning",
+        "daytime",
+        "evening"
+       ]
+      },
+      "done": {
+       "kind": "bool"
+      },
+      "streak": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "best": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "total": {
+       "kind": "int",
+       "min": 0,
+       "max": 1024,
+       "unit": "count"
+      },
+      "started": {
+       "kind": "date"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "when",
+      "done",
+      "streak",
+      "best",
+      "total",
+      "started"
+     ]
+    },
+    "min_items": 0,
+    "max_items": 12
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.board/rows"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "key": "id",
+   "checks": "done",
+   "plain": true,
+   "label_keys": {
+    "done": "blank.today.table.label.done",
+    "name": "blank.today.table.label.name",
+    "when": "blank.today.table.label.when",
+    "streak": "blank.today.table.label.streak",
+    "best": "blank.today.table.label.best"
+   },
+   "tones": {
+    "morning": "warning",
+    "daytime": "gain",
+    "evening": "accent"
+   }
+  }
+ }
+}
