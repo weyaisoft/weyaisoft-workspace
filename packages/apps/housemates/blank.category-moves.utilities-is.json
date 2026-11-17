@@ -1,0 +1,45 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves.utilities-is",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886697839
+ },
+ "text": {
+  "title_key": "blank.category-moves.utilities-is.title",
+  "intent": "The Utilities category.",
+  "description": "The constant \"utilities\" this program uses: the Utilities category."
+ },
+ "home": {
+  "capsule": "blank.category-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "rent",
+     "utilities",
+     "groceries",
+     "household",
+     "eating_out"
+    ]
+   },
+   "value": "utilities"
+  }
+ }
+}

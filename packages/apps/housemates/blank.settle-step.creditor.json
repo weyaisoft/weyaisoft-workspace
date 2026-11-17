@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settle-step.creditor",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884713347
+ },
+ "text": {
+  "title_key": "blank.settle-step.creditor.title",
+  "intent": "The housemate who is owed most.",
+  "description": "The entry, or a square balance if there is none."
+ },
+ "home": {
+  "capsule": "blank.settle-step",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "optional_read",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "who": {
+       "kind": "choice",
+       "values": [
+        "priya",
+        "tom",
+        "sam",
+        "jess"
+       ]
+      },
+      "bal": {
+       "kind": "decimal",
+       "unit": "none"
+      }
+     },
+     "required": [
+      "who",
+      "bal"
+     ]
+    }
+   }
+  }
+ }
+}

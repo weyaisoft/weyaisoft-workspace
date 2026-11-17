@@ -1,0 +1,79 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.face.pending-session-time",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794899298841
+ },
+ "text": {
+  "title_key": "blank.face.pending-session-time.title",
+  "intent": "The finished session's time, before it is logged.",
+  "description": "Once a focus session has reached zero and before Start break logs it, the length that session started with, counted in today's focus; else nothing."
+ },
+ "home": {
+  "capsule": "blank.face",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "then",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.session-length"
+   }
+  }
+ ]
+}

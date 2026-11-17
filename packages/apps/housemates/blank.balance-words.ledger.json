@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.balance-words.ledger",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884234251
+ },
+ "text": {
+  "title_key": "blank.balance-words.ledger.title",
+  "intent": "Read every balance from the Ledger.",
+  "description": "Runs the Ledger program and gives its balances."
+ },
+ "home": {
+  "capsule": "blank.balance-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "use",
+   "component": "blank.ledger",
+   "revision": 1
+  }
+ }
+}

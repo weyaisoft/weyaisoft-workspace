@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.tom",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884479277
+ },
+ "text": {
+  "title_key": "blank.house.tom.title",
+  "intent": "Show Tom's balance.",
+  "description": "Tom's card: how much Tom gets back or pays in to settle up with the house."
+ },
+ "home": {
+  "capsule": "blank.house.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "layout.child_gap": 2,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      18,
+      20,
+      18,
+      20
+     ],
+     "border_width": [
+      6,
+      0,
+      0,
+      0
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "accent"
+     }
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "accent"
+     }
+    }
+   }
+  }
+ }
+}

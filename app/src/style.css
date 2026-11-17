@@ -178,6 +178,9 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
    within its column rather than running past the frame's edge (FAIL-0127). A table to work in keeps one line a row. */
 .table-grid[data-plain] td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 .table-grid tbody tr { cursor: pointer; }
+/* FAIL-0125: a row's check box takes the theme's accent and a size that reads as the row's control, not the browser's own. */
+.table-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: var(--theme-accent); cursor: pointer; }
+.table-check input[type="checkbox"]:disabled { cursor: default; }
 [data-pressable="true"] { cursor: pointer; }
 .table-grid tbody tr:hover { background: var(--theme-surface); }
 .table-grid tbody tr:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -2px; }
@@ -712,6 +715,11 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-choices { display: inline-flex; width: fit-content; padding: 2px; gap: 2px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); }
 .input-choice-option { position: relative; display: inline-flex; }
+/* A choice input with menu on (FAIL-0126): a drop-down list as wide as its capsule, drawn like the text field. */
+.input-menu { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.input-menu > select { width: 100%; min-width: 0; padding: 6px 10px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
+  background: var(--theme-surface); color: var(--theme-text); font: inherit; text-overflow: ellipsis; cursor: pointer; }
+.input-menu > select:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .input-choice-option > input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .input-choice-option > span { padding: 4px 12px; border-radius: calc(var(--theme-radius) - 2px); color: var(--theme-text_2); white-space: nowrap; }
 .input-choice-option > input:checked + span { background: var(--theme-accent); color: var(--theme-surface); font-weight: 600; }

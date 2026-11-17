@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.head",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884849539
+ },
+ "text": {
+  "title_key": "blank.settings.head.title",
+  "intent": "Name the Settings page.",
+  "description": "The Settings page's heading."
+ },
+ "home": {
+  "capsule": "blank.settings",
+  "host": "main"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 28,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.settings.head.body"
+  }
+ }
+}

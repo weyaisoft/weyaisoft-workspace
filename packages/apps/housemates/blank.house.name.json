@@ -1,0 +1,53 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.name",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884424257
+ },
+ "text": {
+  "title_key": "blank.house.name.title",
+  "intent": "Say which house this is.",
+  "description": "The address of the shared house, large, at the top of the House page."
+ },
+ "home": {
+  "capsule": "blank.house.head",
+  "host": "members"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 34,
+     "font_weight": 800,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  },
+  "layout.padding": 0,
+  "placement.order": 1
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.house.name.body"
+  }
+ }
+}

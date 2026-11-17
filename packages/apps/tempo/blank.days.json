@@ -1,0 +1,174 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.days",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880362750
+ },
+ "text": {
+  "title_key": "blank.days.title",
+  "intent": "Focus time and focus sessions for each day.",
+  "description": "One record per day with the focus time logged that day and the number of focus sessions; the Week chart and the Today card read it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "focus": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "sessions": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "day",
+      "focus",
+      "sessions"
+     ]
+    },
+    "max_items": 90
+   },
+   "value": [
+    {
+     "day": "2026-11-03",
+     "focus": 12000000,
+     "sessions": 6
+    },
+    {
+     "day": "2026-11-04",
+     "focus": 8760000,
+     "sessions": 5
+    },
+    {
+     "day": "2026-11-05",
+     "focus": 8760000,
+     "sessions": 4
+    },
+    {
+     "day": "2026-11-06",
+     "focus": 10500000,
+     "sessions": 5
+    },
+    {
+     "day": "2026-11-07",
+     "focus": 3720000,
+     "sessions": 3
+    },
+    {
+     "day": "2026-11-08",
+     "focus": 3000000,
+     "sessions": 2
+    },
+    {
+     "day": "2026-11-09",
+     "focus": 10500000,
+     "sessions": 6
+    },
+    {
+     "day": "2026-11-10",
+     "focus": 8520000,
+     "sessions": 6
+    },
+    {
+     "day": "2026-11-11",
+     "focus": 4500000,
+     "sessions": 2
+    },
+    {
+     "day": "2026-11-12",
+     "focus": 9480000,
+     "sessions": 6
+    },
+    {
+     "day": "2026-11-13",
+     "focus": 6540000,
+     "sessions": 4
+    },
+    {
+     "day": "2026-11-14",
+     "focus": 4500000,
+     "sessions": 2
+    },
+    {
+     "day": "2026-11-15",
+     "focus": 5520000,
+     "sessions": 3
+    },
+    {
+     "day": "2026-11-16",
+     "focus": 7500000,
+     "sessions": 5
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared",
+   "as_of": {
+    "date": "2026-11-17",
+    "zone": "Europe/London"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "focus": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "sessions": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "day",
+      "focus",
+      "sessions"
+     ]
+    },
+    "max_items": 90
+   }
+  }
+ ]
+}

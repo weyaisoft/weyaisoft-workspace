@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.round-length",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881585734
+ },
+ "text": {
+  "title_key": "blank.run-timer.round-length.title",
+  "intent": "Long break every, as a count the round can be compared with.",
+  "description": "Long break every, widened to the round's count."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "convert",
+   "unit": "count"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 8,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 12,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.long-break-every"
+   }
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.set-cycle",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881723661
+ },
+ "text": {
+  "title_key": "blank.run-timer.set-cycle.title",
+  "intent": "Sets blank.cycle to the out of blank.run-timer.new-round-count.",
+  "description": "A step of blank.run-timer. Sets blank.cycle to the out of blank.run-timer.new-round-count."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.cycle"
+  }
+ }
+}

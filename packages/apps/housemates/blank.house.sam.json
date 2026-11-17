@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.house.sam",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884512600
+ },
+ "text": {
+  "title_key": "blank.house.sam.title",
+  "intent": "Show Sam's balance.",
+  "description": "Sam's card: how much Sam gets back or pays in to settle up with the house."
+ },
+ "home": {
+  "capsule": "blank.house.cards",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "layout.child_gap": 2,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      18,
+      20,
+      18,
+      20
+     ],
+     "border_width": [
+      6,
+      0,
+      0,
+      0
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "gain"
+     }
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 700,
+     "text_colour": {
+      "token": "gain"
+     }
+    }
+   }
+  }
+ }
+}

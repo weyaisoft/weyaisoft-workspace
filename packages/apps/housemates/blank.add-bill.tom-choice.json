@@ -1,0 +1,44 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.tom-choice",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885992960
+ },
+ "text": {
+  "title_key": "blank.add-bill.tom-choice.title",
+  "intent": "Tom, as the bill keeps it.",
+  "description": "The constant \"tom\" this script uses: tom, as the bill keeps it."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   },
+   "value": "tom"
+  }
+ }
+}

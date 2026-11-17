@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.last-fortnight.days-back",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886328346
+ },
+ "text": {
+  "title_key": "blank.last-fortnight.days-back.title",
+  "intent": "How far back the window starts: 13 days before today.",
+  "description": "How far back the window starts: 13 days before today. A fixed value."
+ },
+ "home": {
+  "capsule": "blank.last-fortnight",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": -100,
+    "max": 100,
+    "unit": "count"
+   },
+   "value": -13
+  }
+ }
+}

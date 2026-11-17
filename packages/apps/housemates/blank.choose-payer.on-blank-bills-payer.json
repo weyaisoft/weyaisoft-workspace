@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.choose-payer.on-blank-bills-payer",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886429206
+ },
+ "text": {
+  "title_key": "blank.choose-payer.on-blank-bills-payer.title",
+  "intent": "Starts blank.choose-payer on input.choice from Paid by.",
+  "description": "The trigger step of blank.choose-payer: input.choice from Paid by starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.choose-payer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.choice",
+   "from": [
+    "blank.bills.payer"
+   ]
+  }
+ }
+}
