@@ -379,10 +379,10 @@
     // A stack monitor row's control (Restart, Unload, Show, Logs): its card, the row by place and name, and which;
     // Logs also shows its tab here.
     var ma = e.target.closest("[data-mact]");
-    if (ma) {
-      if (ma.dataset.mgo) { mui.tab = ma.dataset.mgo; redraw(); }
+    if (ma) {  // Said before the page draws again: a redraw takes the clicked row out of the page.
       post(how(e, {type: "press", node: nodeOf(e), card: ma.dataset.mcard, row: Number(ma.dataset.mrow),
                    label: ma.dataset.mlabel, act: ma.dataset.mact}));
+      if (ma.dataset.mgo) { mui.tab = ma.dataset.mgo; redraw(); }
       return;
     }
     var mb = e.target.closest("[data-mback]");  // Back from a thread's detail to the list.
