@@ -5,31 +5,96 @@
 //                                     each and the packed package.json of @evo-auth/convex, report what pnpm pack does to
 //                                     workspace: in peerDependencies (BRN-0044) and prove the check fails on every fixture
 //   pnpm run check:packed <fixture>   the same build, then check only one fixture directory from scripts/fixtures/packed
+//   node scripts/check-packed-manifest.mjs --clean
+//                                     remove each package's dist folder and build record, before check:packed's build
+//
+// The packages are read from the workspace (pnpm-workspace.yaml: every member that is not private), as the release
+// script reads them, so a new package is packed and checked with no list here to change.
 //
 // Run it through pnpm: it finds pnpm from npm_execpath and starts it without a shell, and refuses to run a pack without
 // it. A fixture run packs nothing, so `node scripts/check-packed-manifest.mjs <fixture>` also works.
 // A fixture directory holds the package.json a tarball would contain. The shared built files in
-// scripts/fixtures/packed/_dist are copied beside it, so a fixture names them or not.
+// scripts/fixtures/packed/_dist are copied beside it, so a fixture names them or not. So are the shared README.md
+// (scripts/fixtures/packed/_shared) and the repository's own LICENSE, and, for @evo-auth/core, dist/TRADEMARKS.md; a file the
+// fixture holds itself wins. An optional fixture.json says { "settings": {release settings for this fixture},
+// "omit": ["README.md", ...paths left out of the package] }.
+//
+// The release rules of review 21 step 3a (IMP-0130, ARC-0164): each tarball holds README.md, the repository's LICENSE and, for
+// core, dist/TRADEMARKS.md; every README link is an absolute https address and the README's docs-links block is the one the
+// release settings (scripts/release-settings.json) give; the manifest has keywords and publishConfig.access "public"; it has
+// no repository field while the settings say the repository is private; and homepage is the docs address when one is set and
+// absent when none is.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { workspacePackages } from "../tests/acceptance/exports/surface.mjs";
+
+export const SETTINGS_FILE = "scripts/release-settings.json";
+export const DOCS_LINKS_START = "<!-- docs-links:start -->";
+export const DOCS_LINKS_END = "<!-- docs-links:end -->";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "packed");
 const CORE = "@evo-auth/core";
-const PACKAGES = [
-  ["packages/core", CORE],
-  ["packages/convex", "@evo-auth/convex"],
-  ["packages/react", "@evo-auth/react"],
-  ["packages/server", "@evo-auth/server"],
-  ["packages/nextjs", "@evo-auth/nextjs"],
-];
-const NEEDS_CORE_PEER = new Set(["@evo-auth/convex", "@evo-auth/react", "@evo-auth/server", "@evo-auth/nextjs"]);
+// Every package but core peers core.
+const needsCorePeer = (name) => name !== CORE;
 const BANNED_SCRIPTS = ["prepare", "preinstall", "install", "postinstall"];
 const REAL_RANGE = /^[~^]?\d+\.(\d+|x)(\.(\d+|x))?$/;
+
+/** The release settings: { docsUrl: string | null, repositoryPrivate: boolean }. A malformed file stops the check. */
+export function readReleaseSettings(treeRoot) {
+  let settings;
+  try {
+    settings = JSON.parse(readFileSync(join(treeRoot, SETTINGS_FILE), "utf8"));
+  } catch (error) {
+    throw new CheckError(`${SETTINGS_FILE} could not be read: ${error.message}`);
+  }
+  return checkSettings(settings);
+}
+
+export function checkSettings(settings) {
+  const { docsUrl, repositoryPrivate } = settings ?? {};
+  if (typeof repositoryPrivate !== "boolean") fail(`${SETTINGS_FILE}: repositoryPrivate must be true or false`);
+  if (docsUrl !== null) {
+    let url;
+    try {
+      url = new URL(docsUrl);
+    } catch {
+      fail(`${SETTINGS_FILE}: docsUrl must be null or an https address`);
+    }
+    if (url.protocol !== "https:" || url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") {
+      fail(`${SETTINGS_FILE}: docsUrl must be a plain https address, with no user name, password, query or fragment`);
+    }
+  }
+  return { docsUrl: docsUrl === null ? null : docsUrl.replace(/\/+$/, ""), repositoryPrivate };
+}
+
+/** What sits between the README's docs-links markers for this docs address: nothing when none is set. */
+export function docsLinksBlock(docsUrl) {
+  return docsUrl === null ? "" : `- [Documentation](${docsUrl}/)\n- [Changelog](${docsUrl}/changelog)\n`;
+}
+
+/** The text between the docs-links markers of a README, or null when it has no such block. */
+export function readDocsLinksBlock(readme) {
+  const text = readme.replaceAll("\r\n", "\n");
+  const start = text.indexOf(DOCS_LINKS_START);
+  const end = text.indexOf(DOCS_LINKS_END);
+  if (start === -1 || end === -1 || end < start) return null;
+  return text.slice(start + DOCS_LINKS_START.length, end).replace(/^\n/, "");
+}
+
+/** Every link target in a README: inline and reference links, <autolinks> and href or src attributes. */
+export function readmeLinkTargets(readme) {
+  const targets = [];
+  for (const match of readme.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]*)/g)) targets.push(match[1]);
+  for (const match of readme.matchAll(/^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?\s*$/gm)) targets.push(match[1]);
+  for (const match of readme.matchAll(/<((?:[a-z][a-z0-9+.-]*:|\/\/)[^>\s]*)>/gi)) targets.push(match[1]);
+  for (const match of readme.matchAll(/\b(?:href|src)=["']?([^"'\s>]+)/gi)) targets.push(match[1]);
+  return targets;
+}
 
 // Each fixture: directory name, and the text its failure must contain (null: it must pass).
 const FIXTURES = [
@@ -47,6 +112,21 @@ const FIXTURES = [
   ["script-postinstall", "install-script: scripts.postinstall"],
   ["missing-exports-target", "missing-target"],
   ["missing-types-file", "missing-types"],
+  ["ok-core", null],
+  ["ok-docs-configured", null],
+  ["missing-readme", "missing-readme"],
+  ["missing-license", "missing-license"],
+  ["wrong-license", "wrong-license"],
+  ["missing-trademarks-core", "missing-trademarks"],
+  ["readme-relative-link", "readme-link"],
+  ["readme-http-link", "readme-link"],
+  ["readme-docs-links-stale", "readme-docs-links"],
+  ["readme-docs-links-missing", "readme-docs-links"],
+  ["repository-while-private", "repository-private"],
+  ["homepage-unconfigured", "homepage-unconfigured"],
+  ["homepage-mismatch", "homepage-mismatch"],
+  ["missing-keywords", "missing-keywords"],
+  ["missing-publish-config", "missing-publish-config"],
 ];
 
 // A failure the check expects and explains; main() prints its message, without a stack, and exits 1.
@@ -77,7 +157,7 @@ function paxPath(data) {
   return null;
 }
 
-function readTar(buffer) {
+export function readTar(buffer) {
   const entries = [];
   let offset = 0;
   let longName = null;
@@ -180,7 +260,7 @@ function walkStrings(value, path, visit, key = "") {
 }
 
 // Returns { name, faults } for an unpacked package directory.
-function inspect(directory) {
+function inspect(directory, settings) {
   const manifestPath = join(directory, "package.json");
   if (!existsSync(manifestPath)) return { name: basename(directory), faults: ["no-manifest: package.json is missing"] };
   let manifest;
@@ -193,12 +273,13 @@ function inspect(directory) {
   const name = typeof manifest.name === "string" ? manifest.name : basename(directory);
   const faults = [];
   const files = new Set(listFiles(directory));
+  const rootLicense = readFileSync(join(root, "LICENSE"), "utf8");
 
   walkStrings(manifest, "", (value, path) => {
     if (value.includes("workspace:")) faults.push(`workspace-string: ${path} is "${value}"`);
   });
 
-  if (NEEDS_CORE_PEER.has(name)) {
+  if (needsCorePeer(name)) {
     const peer = manifest.peerDependencies?.[CORE];
     if (peer === undefined) faults.push(`missing-core-peer: peerDependencies has no ${CORE}`);
     else if (typeof peer !== "string" || !REAL_RANGE.test(peer)) faults.push(`missing-core-peer: peerDependencies["${CORE}"] is "${peer}", not a real version range`);
@@ -221,6 +302,36 @@ function inspect(directory) {
     else if (value.includes("*")) faults.push(`${code}: ${path} "${value}" is a pattern, which this check cannot verify`);
     else if (!files.has(value.slice(2))) faults.push(`${code}: ${path} "${value}" is not in the tarball`);
   }
+  if (!Array.isArray(manifest.keywords) || manifest.keywords.length === 0 || manifest.keywords.some((word) => typeof word !== "string" || word === "")) {
+    faults.push("missing-keywords: package.json has no keywords list of words");
+  }
+  if (manifest.publishConfig?.access !== "public") faults.push('missing-publish-config: publishConfig.access is not "public"');
+  if (settings.repositoryPrivate && manifest.repository !== undefined) {
+    faults.push("repository-private: package.json has a repository field while the repository is private (its link would answer 404)");
+  }
+  if (settings.docsUrl === null && manifest.homepage !== undefined) {
+    faults.push(`homepage-unconfigured: homepage is "${manifest.homepage}" but no docs address is configured`);
+  } else if (settings.docsUrl !== null && manifest.homepage !== settings.docsUrl) {
+    faults.push(`homepage-mismatch: homepage is ${JSON.stringify(manifest.homepage)}, not the configured docs address ${settings.docsUrl}`);
+  }
+
+  if (!files.has("README.md")) faults.push("missing-readme: README.md is not in the tarball");
+  else {
+    const readme = readFileSync(join(directory, "README.md"), "utf8");
+    for (const target of new Set(readmeLinkTargets(readme))) {
+      if (!/^https:\/\/[^/\s]/.test(target)) faults.push(`readme-link: README.md links to "${target}", which is not an absolute https address`);
+    }
+    const block = readDocsLinksBlock(readme);
+    if (block === null) faults.push("readme-docs-links: README.md has no docs-links block");
+    else if (block !== docsLinksBlock(settings.docsUrl)) {
+      faults.push(`readme-docs-links: README.md's docs-links block is not the one the release settings give (${settings.docsUrl === null ? "no docs address, so empty" : settings.docsUrl})`);
+    }
+  }
+  if (!files.has("LICENSE")) faults.push("missing-license: LICENSE is not in the tarball");
+  else if (readFileSync(join(directory, "LICENSE"), "utf8").replaceAll("\r\n", "\n") !== rootLicense.replaceAll("\r\n", "\n")) {
+    faults.push("wrong-license: LICENSE is not the repository's LICENSE");
+  }
+  if (name === CORE && !files.has("dist/TRADEMARKS.md")) faults.push("missing-trademarks: dist/TRADEMARKS.md is not in the tarball");
   return { name, faults, files: [...files].sort(), manifestText };
 }
 
@@ -231,13 +342,22 @@ function report({ name, faults }) {
 
 function inspectFixture(fixtureName, workDir) {
   const source = join(fixtureRoot, fixtureName);
-  if (fixtureName === "_dist" || !existsSync(join(source, "package.json"))) {
+  if (fixtureName === "_dist" || fixtureName === "_shared" || !existsSync(join(source, "package.json"))) {
     fail(`no fixture named "${fixtureName}"; the fixtures are ${FIXTURES.map(([name]) => name).join(", ")}`);
   }
   const target = mkdtempSync(join(workDir, "fixture-"));
+  const options = existsSync(join(source, "fixture.json")) ? JSON.parse(readFileSync(join(source, "fixture.json"), "utf8")) : {};
   cpSync(source, target, { recursive: true });
+  rmSync(join(target, "fixture.json"), { force: true });
   cpSync(join(fixtureRoot, "_dist"), join(target, "dist"), { recursive: true });
-  return inspect(target);
+  if (JSON.parse(readFileSync(join(target, "package.json"), "utf8")).name === CORE) {
+    cpSync(join(root, "TRADEMARKS.md"), join(target, "dist", "TRADEMARKS.md"));
+  }
+  if (!existsSync(join(target, "README.md"))) cpSync(join(fixtureRoot, "_shared", "README.md"), join(target, "README.md"));
+  if (!existsSync(join(target, "LICENSE"))) cpSync(join(root, "LICENSE"), join(target, "LICENSE"));
+  for (const path of options.omit ?? []) rmSync(join(target, path), { force: true });
+  const settings = checkSettings({ docsUrl: null, repositoryPrivate: true, ...options.settings });
+  return inspect(target, settings);
 }
 
 // BRN-0044: does pnpm pack rewrite workspace: inside peerDependencies? Pack a throwaway two-package workspace and read the result.
@@ -267,6 +387,12 @@ function probeWorkspaceRewrite(workDir) {
 
 function main() {
   const argument = process.argv.slice(2).find((value) => value !== "--");
+  if (argument === "--clean") {
+    for (const [directory] of workspacePackages(root)) {
+      for (const file of ["dist", "tsconfig.tsbuildinfo"]) rmSync(join(root, directory, file), { recursive: true, force: true });
+    }
+    return;
+  }
   const workDir = mkdtempSync(join(tmpdir(), "evo-packed-"));
   let failed = false;
   try {
@@ -295,11 +421,13 @@ function checkEverything(workDir) {
   let failed = false;
   {
     pnpmScript();
+    const settings = readReleaseSettings(root);
+    console.log(`Release settings (${SETTINGS_FILE}): docs address ${settings.docsUrl ?? "none"}, repository ${settings.repositoryPrivate ? "private" : "public"}`);
     console.log("Packed packages:");
-    for (const [directory, expectedName] of PACKAGES) {
+    for (const [directory, expectedName] of workspacePackages(root)) {
       const packageDir = join(root, directory);
       const unpacked = packAndUnpack(packageDir, mkdtempSync(join(workDir, "pack-")));
-      const result = inspect(unpacked);
+      const result = inspect(unpacked, settings);
       if (result.name !== expectedName) result.faults.push(`wrong-name: expected ${expectedName}`);
       if (report(result)) console.log(`  ok   ${result.name}`);
       else failed = true;
@@ -313,7 +441,7 @@ function checkEverything(workDir) {
     console.log("Fixtures (each broken one must fail, naming its package and fault):");
     const known = new Set(FIXTURES.map(([name]) => name));
     for (const entry of readdirSync(fixtureRoot)) {
-      if (entry !== "_dist" && !known.has(entry)) {
+      if (entry !== "_dist" && entry !== "_shared" && !known.has(entry)) {
         console.log(`  FAIL fixture ${entry} is not listed in this script`);
         failed = true;
       }
@@ -339,4 +467,5 @@ function checkEverything(workDir) {
   return failed;
 }
 
-main();
+// Run only as a script: the release script imports readTar from here.
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

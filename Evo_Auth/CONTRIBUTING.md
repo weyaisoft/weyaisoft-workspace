@@ -22,7 +22,7 @@ Run what your change touches, and these before you send it:
 
 ```
 pnpm lint            # oxlint
-pnpm test            # unit tests, all packages
+pnpm test:core test/tokens --bail 1   # the tests of what you changed: pick the package script and a folder
 pnpm check:lint      # the import boundaries between packages
 pnpm check:docs      # the generated reference pages match the code
 pnpm check:snippets  # the mount snippets in README.md and docs/ type-check

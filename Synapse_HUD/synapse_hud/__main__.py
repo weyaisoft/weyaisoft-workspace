@@ -5,7 +5,10 @@ main thread, and runs until its stop event is set.
 --runtime DIR runs on another runtime folder (the tests); --port N serves on another port (0: any free one);
 --no-windows runs the tool server alone (the tests, so no window ever opens on the owner's PC). With windows, behaviours
 marked to run once at start (the Programs dock filling itself with the apps used most) run beside the window host.
-Every enabled service Synapse runs is started at start-up and stopped at a clean stop (services_run.py). The running record
+Every enabled service Synapse runs is started at start-up and stopped at a clean stop (services_run.py); each service
+and linked host's ssh tunnel is recorded as it starts, and what a HUD that was killed left running is ended before
+this one starts its own (children.py). --watcher PID: the watcher that started it, replaced if it is killed while
+this runs (supervisor.keep_watched). The running record
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
 that cannot be taken, exits 2 with the reason in runtime/service.log (where the watcher, synapse_hud/supervisor.py,
 which starts this again after an unexpected stop, logs each restart); the window host logs to runtime/host.log, and the
@@ -36,11 +39,20 @@ def main(argv=None):
     parser.add_argument("--runtime", type=Path, default=lifecycle.RUNTIME)
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--no-windows", action="store_true")
+    parser.add_argument("--watcher", type=int, default=None, help="the pid of the watcher that started this HUD")
     args = parser.parse_args(argv)
     claim = lifecycle.Claim.take(args.runtime)
     if claim is None:
         return 0  # One copy per session: a second start finds the mutex held and exits.
     try:
+        from synapse_hud import children
+        args.runtime.mkdir(parents=True, exist_ok=True)
+        children.end_left(args.runtime, _log_file(args.runtime / "service.log"))  # What a killed HUD left running.
+        if args.watcher is not None:  # A watcher killed while this runs is replaced (supervisor.keep_watched).
+            from synapse_hud import supervisor
+            threading.Thread(target=supervisor.keep_watched, args=(args.runtime, claim, args.watcher),
+                             kwargs={"port": args.port, "windows": not args.no_windows}, daemon=True,
+                             name="keep-watched").start()
         from synapse_hud.service import build
         try:
             store, services, server, parts = build(args.runtime, port=args.port)
@@ -56,6 +68,9 @@ def main(argv=None):
         providers, runner, cameras = parts["providers"], parts["runner"], parts["cameras"]
         screens, lights = parts["screens"], parts["lights"]
         linked = parts["linked"]
+        tracked = children.Children(args.runtime)  # Recorded as each starts, so a killed HUD's are ended next start.
+        runner.popen = tracked.track(runner.popen, "a service Synapse runs")
+        linked.popen = tracked.track(linked.popen, "a linked host's ssh tunnel")
         linked.emit = _line_log(Path(args.runtime) / "linked.log")
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
         cameras.emit = cameras.feeds.emit = _line_log(Path(args.runtime) / "cameras.log")
@@ -84,6 +99,7 @@ def main(argv=None):
             server.close()
             services.close()
             store.close()
+            tracked.clear()  # Each was stopped above.
             faulthandler.disable()
             crash.close()
     finally:

@@ -1,8 +1,17 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0035 REQ-0036 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0070 REQ-0071 ARC-0002 ARC-0024 ARC-0025 ARC-0029 IMP-0024 TST-0063
-// Phase 1 export surface (TST-0063). Node built-ins only.
+// Phase 1 export surface (TST-0063) and check:api (review 21 A1 and Q10, TST-0251). Node built-ins only.
 //
 //   node tests/acceptance/exports/check-exports.mjs    check the built packages, then run every fixture under
-//                                                       scripts/fixtures/exports and require its stated outcome
+//                                                       scripts/fixtures/exports and require its stated outcome; then
+//                                                       check:api and its fixtures under scripts/fixtures/api
+//   node tests/acceptance/exports/check-exports.mjs --write-snapshot
+//                                                       write scripts/fixtures/api/released.json from the built packages
+//
+// check:api (surface.mjs says what it reads and what counts) compares the built packages' exports, each with its kind and
+// its declaration text, and the wire surface, with the release snapshot scripts/fixtures/api/released.json. Every change
+// it finds must be named in CHANGELOG.md's entry for the packages' version, or [Unreleased]: a break under
+// "### Breaking changes" with upgrade steps, a changed declaration either so or under "### Changed" marked "not
+// breaking". The snapshot is rewritten only for a release (the release script's step 7 writes the new one).
 //
 // The check reads each package's exports map and the built type declarations (dist/*.d.ts) of every entry point, lists the
 // names each entry exports, and compares them with the phase 1 list in phase-1-exports.json. It fails, naming the package,
@@ -24,14 +33,17 @@
 // The list for @evo-auth/core's main entry is checked against ARC-0002's list of names by a review; this check holds the
 // package to the list. Each fixture directory holds the same layout in miniature (phase-1.json, packages/<name>/package.json
 // and packages/<name>/dist/*.d.ts) and is checked as if it were the repository.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { compareSurface, entryFor, readApi, readSnapshot, readSurface, surfaceChangelogFaults } from "./surface.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..", "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "exports");
 const LIST_FILE = join(here, "phase-1-exports.json");
+const API_FIXTURE_ROOT = join(root, "scripts", "fixtures", "api");
+const API_SNAPSHOT = join(API_FIXTURE_ROOT, "released.json");
 
 // Names that stand for a feature phase 1 does not build. A word, in any case, as a whole word of a camel-case name.
 const LEFT_OUT = [
@@ -366,14 +378,179 @@ function checkFixtures() {
   return true;
 }
 
-function main() {
+// ---- check:api: kinds, declaration text and the wire surface against the release snapshot ----
+
+// The shared version of the packages, as the CHANGELOG entry is looked up by (the release script's own rule).
+function sharedVersion() {
+  return readJson(join(root, "packages", "core", "package.json"), "packages/core/package.json").version;
+}
+
+// The faults of the CHANGELOG rule for `problems` against the CHANGELOG text: an entry is needed only when there is one.
+function changelogFaults(text, version, problems) {
+  if (problems.length === 0) return [];
+  const entry = entryFor(text, version);
+  if (entry.fault) return [entry.fault];
+  return surfaceChangelogFaults(entry.lines, `CHANGELOG.md entry [${entry.heading}]`, problems).faults;
+}
+
+async function checkApi(current) {
+  const released = readSnapshot(API_SNAPSHOT, "scripts/fixtures/api/released.json");
+  const problems = compareSurface(released, current);
+  for (const problem of problems) console.log(`  found ${problem.line}`);
+  const faults = changelogFaults(readFileSync(join(root, "CHANGELOG.md"), "utf8"), sharedVersion(), problems);
+  if (!report("check:api", faults)) return false;
+  const exports = Object.values(current.api).flatMap((entries) => Object.values(entries)).reduce((sum, names) => sum + Object.keys(names).length, 0);
+  console.log(`  ok   ${exports} exports (kind and declaration text) and the wire surface against scripts/fixtures/api/released.json: ${problems.length === 0 ? "no change" : `${problems.length} changes, each named in CHANGELOG.md`}`);
+  return true;
+}
+
+// Each fixture under scripts/fixtures/api: directory name, the problem lines the comparison must find (exactly these), and
+// the texts the CHANGELOG rule's faults must hold (exactly one fault per text; [] when the entry names every problem). A
+// fixture holds released/ and current/ (each the layout of the repository in miniature: packages/<name>/package.json and
+// dist/*.d.ts) and CHANGELOG.md, whose entry is looked up as version 0.1.0.
+const API_FIXTURES = [
+  ["unchanged", [], []],
+  ["comments-and-spacing", [], []],
+  ["added-and-moved", [], []],
+  ["export-removed", ["export-removed: @evo-auth/core entry . no longer exports LIMIT"], ['"export-removed: @evo-auth/core entry . no longer exports LIMIT" is not listed under "### Breaking changes"']],
+  ["export-rekinded", ["export-rekinded: @evo-auth/core entry . exports Mode as value, not type"], ['"export-rekinded: @evo-auth/core entry . exports Mode as value, not type" is not listed']],
+  ["entry-removed", ["entry-removed: @evo-auth/core entry ./extra is gone"], ['"entry-removed: @evo-auth/core entry ./extra is gone" is not listed']],
+  ["declaration-changed-unlisted", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['"declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed" is not listed under "### Breaking changes" with upgrade steps, or under "### Changed" marked "not breaking"']],
+  ["declaration-changed-breaking", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], []],
+  ["declaration-changed-not-breaking", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], []],
+  ["declaration-changed-changed-unmarked", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['the declaration of ThingOptions changed" is not listed']],
+  ["hidden-helper-changed", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['the declaration of ThingOptions changed" is not listed']],
+  ["generic-default-member-changed", ["declaration-changed: @evo-auth/core entry .: the declaration of ThingOptions changed"], ['the declaration of ThingOptions changed" is not listed']],
+  ["hidden-local-changed",["declaration-changed: @evo-auth/core entry .: the declaration of createThing changed"], ['the declaration of createThing changed" is not listed']],
+  ["breaking-without-steps", ["export-removed: @evo-auth/core entry . no longer exports LIMIT"], ['breaking change "export-removed: @evo-auth/core entry . no longer exports LIMIT" is listed without upgrade steps']],
+];
+
+// The wire fixtures: the real wire surface of the built packages against a copy of it with one change of every kind the
+// release must refuse cut in (the copy stands for the previous release). Each fixture under scripts/fixtures/api is a
+// CHANGELOG.md for those changes, and the texts its faults must hold.
+const WIRE_FIXTURES = [
+  ["wire-listed", []],
+  ["wire-unlisted", ['"webhook-event-removed: the webhook event user.legacy is gone" is not listed under "### Breaking changes"']],
+];
+
+// One change of each kind, as lines the comparison must print.
+const WIRE_CUT_LINES = [
+  "cookie-changed: the evo_sid cookie changed: name evo_sid -> evo_session",
+  "cookie-changed: the evo_refresh cookie changed: prefix host -> secure",
+  "cookie-changed: the evo_uat cookie changed: Path basePath -> /",
+  "cookie-changed: the evo_oauth cookie changed: SameSite Strict -> Lax",
+  "route-removed: GET /legacy/profile is gone",
+  "route-removed: PUT /me is gone (the path no longer takes PUT)",
+  "route-changed: GET /admin/events is listed when admins, not always",
+  "error-code-removed: the error code legacy_refused is gone",
+  "error-status-changed: the error code invalid_request answers 400, not 422",
+  "setting-removed: the setting legacyOption is gone",
+  'setting-default-changed: the setting basePath\'s default changed: {"required":false,"default":"/login"} -> {"required":false,"default":"/auth"}',
+  "variable-removed: the variable EVO_AUTH_LEGACY_KEY is gone",
+  "variable-now-required: the variable EVO_AUTH_SECRET is now required by auth",
+  "email-template-removed: the email template key legacy_notice is gone",
+  "claim-removed: the access token claim amr is gone",
+  "localization-key-removed: the localization key legacyTitle is gone",
+  "admin-string-removed: the admin string key legacyAdminLabel is gone",
+  "webhook-event-removed: the webhook event user.legacy is gone",
+  "css-property-removed: the custom property --evo-legacy-gap is gone from styles.css",
+  "css-class-removed: the class evo-legacy-card is gone from styles.css",
+];
+
+// The previous release the wire fixtures stand for: the real wire surface with the changes above cut in.
+function wireWithCuts(wire) {
+  const cut = structuredClone(wire);
+  cut.cookies.session.suffix = "_sid";
+  cut.cookies.refresh.namePrefix = "host";
+  cut.cookies.uat.path = "basePath";
+  cut.cookies.oauth.sameSite = "Strict";
+  cut.routes["GET /legacy/profile"] = { name: "legacyProfile", query: false, listedWhen: "always" };
+  cut.routes["PUT /me"] = { name: "me", query: false, listedWhen: "always" };
+  cut.routes["GET /admin/events"].listedWhen = "always";
+  cut.errorCodes.legacy_refused = 403;
+  cut.errorCodes.invalid_request = 422;
+  cut.settings.legacyOption = { required: false, default: true };
+  cut.settings.basePath = { required: false, default: "/login" };
+  cut.variables.EVO_AUTH_LEGACY_KEY = { requiredIn: ["auth"] };
+  cut.variables.EVO_AUTH_SECRET = { requiredIn: [] };
+  cut.emailTemplates.push("legacy_notice");
+  cut.claims.push("amr");
+  cut.localizationKeys.push("legacyTitle");
+  cut.adminStrings.push("legacyAdminLabel");
+  cut.webhookEvents.push("user.legacy");
+  cut.css.properties.push("--evo-legacy-gap");
+  cut.css.classes.push("evo-legacy-card");
+  return cut;
+}
+
+// Compares what a fixture did with what it must do; prints one line and returns whether it held.
+function expectFixture(name, problems, faults, expectedLines, expectedFaults) {
+  const lines = problems.map((problem) => problem.line);
+  const missing = expectedLines.filter((line) => !lines.includes(line));
+  const extra = lines.filter((line) => !expectedLines.includes(line));
+  const unmatched = expectedFaults.filter((text) => faults.filter((fault) => fault.includes(text)).length !== 1);
+  const unexplained = faults.filter((fault) => !expectedFaults.some((text) => fault.includes(text)));
+  if (missing.length + extra.length + unmatched.length + unexplained.length > 0) {
+    return report(`fixture ${name} did not behave as stated`, [
+      ...missing.map((line) => `the comparison did not find: ${line}`),
+      ...extra.map((line) => `the comparison found, unexpected: ${line}`),
+      ...unmatched.map((text) => `no single fault holds: ${text}`),
+      ...unexplained.map((fault) => `unexpected fault: ${fault}`),
+    ]);
+  }
+  const outcome = faults.length === 0 ? "passes" : `refuses: ${faults[0]}`;
+  console.log(`  ok   fixture ${name}: ${lines.length} ${lines.length === 1 ? "change" : "changes"} found, ${outcome}`);
+  return true;
+}
+
+function checkApiFixtures(current) {
+  const known = new Set([...API_FIXTURES, ...WIRE_FIXTURES].map(([name]) => name));
+  let ok = true;
+  for (const entry of readdirSync(API_FIXTURE_ROOT)) {
+    if (entry !== "released.json" && !known.has(entry)) ok = report(`fixture ${entry}`, ["it is not listed in this script"]) && ok;
+  }
+  if (!ok) return false;
+  for (const [name, expectedLines, expectedFaults] of API_FIXTURES) {
+    const directory = join(API_FIXTURE_ROOT, name);
+    const released = readApi(join(directory, "released"));
+    const now = readApi(join(directory, "current"));
+    if (released.faults.length + now.faults.length > 0) return report(`fixture ${name}`, [...released.faults, ...now.faults]);
+    const problems = compareSurface({ api: released.api, wire: {} }, { api: now.api, wire: {} });
+    const faults = changelogFaults(readFileSync(join(directory, "CHANGELOG.md"), "utf8"), "0.1.0", problems);
+    if (!expectFixture(name, problems, faults, expectedLines, expectedFaults)) return false;
+  }
+  const problems = compareSurface({ api: {}, wire: wireWithCuts(current.wire) }, { api: {}, wire: current.wire });
+  for (const [name, expectedFaults] of WIRE_FIXTURES) {
+    const faults = changelogFaults(readFileSync(join(API_FIXTURE_ROOT, name, "CHANGELOG.md"), "utf8"), "0.1.0", problems);
+    if (!expectFixture(`${name} (the built wire surface against a copy with ${WIRE_CUT_LINES.length} changes cut in)`, problems, faults, WIRE_CUT_LINES, expectedFaults)) return false;
+  }
+  return true;
+}
+
+async function main() {
   const args = process.argv.slice(2).filter((value) => value !== "--");
   try {
-    if (args.length > 0) fail(`unknown argument ${args.join(" ")}; this check takes none`);
+    if (args.length === 1 && args[0] === "--write-snapshot") {
+      const current = await readSurface(root);
+      writeFileSync(API_SNAPSHOT, `${JSON.stringify(current, null, 2)}\n`);
+      console.log("check-exports: wrote scripts/fixtures/api/released.json from the built packages");
+      return 0;
+    }
+    if (args.length > 0) fail(`unknown argument ${args.join(" ")}; the only option is --write-snapshot`);
     console.log("Export surface of the built packages:");
     if (!checkRepository()) return 1;
     console.log("Fixtures (each must behave as stated):");
     if (!checkFixtures()) return 1;
+    console.log("check:api, the built packages against the release snapshot:");
+    let current;
+    try {
+      current = await readSurface(root);
+    } catch (error) {
+      return report("check:api", [error.message]) ? 0 : 1;
+    }
+    if (!(await checkApi(current))) return 1;
+    console.log("check:api fixtures (each must behave as stated):");
+    if (!checkApiFixtures(current)) return 1;
     console.log("check-exports: the packages and every fixture behaved as required");
     return 0;
   } catch (error) {
@@ -382,4 +559,4 @@ function main() {
   }
 }
 
-process.exitCode = main();
+process.exitCode = await main();

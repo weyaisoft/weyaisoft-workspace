@@ -20,13 +20,13 @@ For an app that uses Convex and a React server such as TanStack Start. You need 
 2. **Set up the files.** `init` writes `evo-auth.config.ts` and `.env.example`, and writes a new `EVO_AUTH_SECRET` into `.env.local`. It refuses unless git confirms `.env.local` is ignored, so add it to `.gitignore` first.
 
    ```
-   npx evo-auth init
+   npx @evo-auth/core init
    ```
 
 3. **Make the signing key.** This writes `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` to `.env.local`. With `--convex` it also sets them on your Convex deployment.
 
    ```
-   npx evo-auth keys generate
+   npx @evo-auth/core keys generate
    ```
 
 4. **Register a GitHub OAuth app** and put its client id and secret in `.env.local` as `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`: [Register a GitHub OAuth app](docs/github-oauth-app.md).
@@ -42,7 +42,7 @@ For an app that uses Convex and a React server such as TanStack Start. You need 
 9. **Check.** With the app running, `check` reports anything missing or weak by name without printing a value, compares your keys with the key set your app publishes at `{publicUrl}/.well-known/jwks.json`, and prints the callback URL to register with GitHub. It exits 0 when it finds no problem. Add `--convex` to compare with the Convex deployment too.
 
    ```
-   npx evo-auth check
+   npx @evo-auth/core check
    ```
 
    You can run it earlier. Its Config, Environment and Keys sections are complete without the app, and the one problem it then reports is that the JWKS could not be reached. [The command line](docs/command-line.md#evo-auth-check) shows the whole report.
@@ -78,12 +78,12 @@ EVO_AUTH is a pnpm workspace in strict TypeScript, built with `tsc -b` to ESM. P
 pnpm install
 pnpm build           # tsc -b, then copies packages/react/src/styles.css into dist
 pnpm lint
-pnpm test
+pnpm test:core test/tokens --bail 1   # one package's unit tests, narrowed to a folder
 pnpm check:packed    # builds from clean, packs each package, unpacks the tarball and checks its package.json
 pnpm check:docs      # the generated reference pages match the code
 pnpm check:snippets  # every documented mount snippet type-checks
 ```
 
-`check:packed` also runs the check on the fixture packages in `scripts/fixtures/packed`; each broken one must fail. Run one by name to see its message: `pnpm run check:packed script-prepare`. It starts pnpm without a shell and only runs under pnpm, so do not run `scripts/check-packed-manifest.mjs` with a bare `node` for a full check. Release tarballs come from `pnpm pack` in each package directory. Browser tests need Playwright's browsers once: `pnpm exec playwright install chromium firefox webkit`. Keep real secrets in `.env` or `.env.local`; both are ignored and never committed.
+`check:packed` also runs the check on the fixture packages in `scripts/fixtures/packed`; each broken one must fail. Run one by name to see its message: `pnpm run check:packed script-prepare`. It starts pnpm without a shell and only runs under pnpm, so do not run `scripts/check-packed-manifest.mjs` with a bare `node` for a full check. Release tarballs come from `pnpm pack` in each package directory. Run the tests that cover your change, by package and folder (`pnpm test:core`, `test:convex`, `test:react`, `test:server`, `test:nextjs`); browser cases run one spec file at a time, as in `pnpm exec playwright test <spec file> --project=acceptance-chromium`. Browser tests need Playwright's browsers once: `pnpm exec playwright install chromium firefox webkit`. Keep real secrets in `.env` or `.env.local`; both are ignored and never committed.
 
 The planning records are in `PRD/`; start with `PRD/README.md`.

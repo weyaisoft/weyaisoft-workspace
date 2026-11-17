@@ -207,12 +207,14 @@ class Drawing(unittest.TestCase):
     def test_a_docks_own_opacity_replaces_the_skins_so_full_is_solid(self):
         """Synapse_Overlay hub.py look: a dock's backing takes the owner's dock opacity setting instead of the skin's
         opacity for the part. The HUD multiplied the two, so at 100% a frost dock was still 92% (the owner, 16 November
-        2026: every element slightly see-through at 100%)."""
+        2026: every element slightly see-through at 100%). It then still multiplied the theme material's own opacity,
+        so at 100% a Nord dock (material 0.74) was 74% and things under it showed (the owner, 16 November 2026, 23:06):
+        the frame opacity replaces both, and only a dock with none keeps the theme's."""
         from synapse_hud.pages import PAGES
         css = re.sub(r"/\*.*?\*/", "", (PAGES / "draw.css").read_text(encoding="utf-8"), flags=re.S)
         backing = re.search(r"\.dock \{[^}]*?background: ([^;]+);", css).group(1)
-        self.assertEqual(backing, "color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * "
-                                  "var(--d-frame, var(--t-part-opacity)) * 100%), transparent)")
+        self.assertEqual(backing, "color-mix(in srgb, var(--t-paper) calc(var(--d-frame, calc(var(--t-opacity) * "
+                                  "var(--t-part-opacity))) * 100%), transparent)")
         # Menus and tooltips are solid too, as Synapse_Overlay's (#menu background var(--soft)); they were 95% and 96%.
         m = drawing.model(self.store, "hud.control")
         solid = "color-mix(in srgb, var(--t-paper) 100%, transparent)"

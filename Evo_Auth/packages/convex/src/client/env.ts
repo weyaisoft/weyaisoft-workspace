@@ -5,6 +5,10 @@
 // fromEnv reads names from it, each as env[name], so no EVO_AUTH_* variable is read here or anywhere else in this
 // package (ARC-0031). Convex's process.env answers such a read with the value, but it has no own keys, answers `in`
 // with false and gives no property descriptor, so nothing may enumerate it or ask whether it holds a name.
+//
+// One name is read here: CONVEX_CLOUD_URL, the deployment's own address, which the Convex runtime sets. localAuthSide()
+// tells core whether the auth side is local (review 21, "devConsoleSender's local rule, by host" W5), the rule the
+// development mailbox follows: a local backend's address is on a loopback host, a cloud deployment's is not.
 
 import type { SecretsEnv } from "@evo-auth/core";
 
@@ -13,4 +17,22 @@ declare const process: { readonly env: SecretsEnv };
 /** The deployment's environment variables, as fromEnv takes them. */
 export function deploymentEnv(): SecretsEnv {
   return process.env;
+}
+
+const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+
+/**
+ * True when the deployment's CONVEX_CLOUD_URL is on a loopback host (localhost, [::1] or 127.0.0.0/8): a local backend.
+ * False for any other host, an address that does not parse, or none. Read on each call, never kept.
+ */
+export function localAuthSide(): boolean {
+  const cloudUrl = process.env["CONVEX_CLOUD_URL"];
+  if (typeof cloudUrl !== "string" || cloudUrl === "") return false;
+  let hostname: string;
+  try {
+    hostname = new URL(cloudUrl).hostname;
+  } catch {
+    return false;
+  }
+  return hostname === "localhost" || hostname === "[::1]" || LOOPBACK_V4.test(hostname);
 }

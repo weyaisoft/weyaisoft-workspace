@@ -1,0 +1,8 @@
+{
+  "name": "@evo-auth/react",
+  "version": "0.1.0",
+  "type": "module",
+  "peerDependencies": {
+    "@evo-auth/core": "workspace:^"
+  }
+}

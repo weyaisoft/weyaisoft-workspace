@@ -211,7 +211,7 @@ describe("the keys derived from the master secret", () => {
 });
 
 describe("the package root", () => {
-  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, oidc, PAGE_HEADERS, hasPermission, requireRecentVerification, resealSecondFactors, the two public-key functions, the error table and class and the listUsers page, the email message types, normalizeEmail, isReservedUsername and validateRedirect bound at runtime", async () => {
+  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, oidc, PAGE_HEADERS, the page policy pieces (pagePolicy, createNonce, signInLocation, UNAUTHENTICATED), hasPermission, requireRecentVerification, resealSecondFactors, the two public-key functions, the error table and class and the listUsers page, the email message types, normalizeEmail, isReservedUsername and validateRedirect bound at runtime", async () => {
     const root = await import("../../src/index.js");
     expect(Object.keys(root).sort()).toEqual(
       [
@@ -225,6 +225,10 @@ describe("the package root", () => {
         "requireRecentVerification",
         "resealSecondFactors",
         "PAGE_HEADERS",
+        "pagePolicy",
+        "createNonce",
+        "signInLocation",
+        "UNAUTHENTICATED",
         "createAuthProxy",
         "createAuthApi",
         "publicConfig",
@@ -252,6 +256,7 @@ describe("the package root", () => {
         "x",
         "EMAIL_MESSAGE_TYPES",
         "normalizeEmail",
+        "devConsoleSender",
         "isReservedUsername",
         "validateRedirect",
       ].sort(),

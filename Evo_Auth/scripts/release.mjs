@@ -1,34 +1,76 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0006 REQ-0050 REQ-0063 REQ-0073 REQ-0074 REQ-0085 ARC-0028 ARC-0032 IMP-0027 TST-0035
-// Release script (ARC-0028, REQ-0063, REQ-0074, REQ-0085, TST-0035). Node built-ins only.
+// Release script (ARC-0028, ARC-0163, REQ-0063, REQ-0074, REQ-0085, REQ-0235; review 21 A2 with its rulings Q7 and the
+// tag ruling of 2026-11-16; TST-0035, TST-0252). Node built-ins only. It publishes, tags and uploads nothing: those are
+// the owner's acts (REQ-0239). Nothing here runs git tag or git push, and nothing sends a package to a registry.
 //
-//   pnpm run release                       dry run, the default. In order: (1) the production-cookie gate, (2) a clean build and
-//                                          the packed-manifest check (pnpm run check:packed), (3) the CHANGELOG rule, (4) pnpm
-//                                          pack of the four packages into temp/release/<version>/, (5) release-notes.md with
-//                                          one SHA-256 line per tarball. It stops there: no tag, no upload, nothing sent to npm.
-//   pnpm run release --install-proof       the dry run, then an empty scratch project under temp/ installs the four tarballs
-//                                          by file path, `evo-auth init` there prints the install command, `evo-auth check`
-//                                          runs, and a copy of the tarballs with one byte changed is shown not to match the notes
-//   pnpm run release --self-test           every fixture under scripts/fixtures/release, a run of the real check-schema.mjs on a
-//                                          schema with breaks, the tamper check on generated files and the refusals of the tag
-//                                          and upload step; it needs `pnpm build` done, and no network
-//   pnpm run release --tag-and-upload      the publishing step alone. It refuses without --go-ahead and when no git remote is
-//                                          configured; the owner gives the go-ahead for each release, so nothing here passes it
+//   pnpm run release                       the dry run, the default. In order:
+//                                          1. the production-cookie gate;
+//                                          2. a clean build and the packed-manifest check (pnpm run check:packed);
+//                                          3. check:schema and check:api against the previous release's snapshots, with the
+//                                             CHANGELOG rule;
+//                                          4. pnpm pack of every package into temp/release/<version>/, one shared version,
+//                                             and no workspace: left in any packed package.json;
+//                                          5. the release commit's files, written under temp/release/<version>/
+//                                             release-commit/: CHANGELOG.md with [Unreleased] moved to [<version>] - <date>
+//                                             and the new api and schema snapshots;
+//                                          6. release-notes.md: one SHA-256 line per tarball, the build commit and the
+//                                             tagged commit (written last, since the tagged commit is the one that holds
+//                                             step 5's files).
+//                                          It stops there. (Review 21 A2 numbered the notes 6 and the release commit's files 7.)
+//   pnpm run release --install-proof       the dry run, then an empty scratch project under temp/ installs the tarballs by
+//                                          file path, `evo-auth init` prints the install command, `evo-auth check` runs,
+//                                          and a copy of the tarballs with one byte changed is shown not to match the notes
+//   pnpm run release --verify-published <version> [--registry <url>]
+//                                          reads each package's tarball for <version> from the registry, by name, and
+//                                          compares it with the notes in temp/release/<version>/. The registry is
+//                                          https://registry.npmjs.org, named here, never the npm configuration's; --registry
+//                                          names another (the VM's local registry, to prove this mode). It only reads.
+//   pnpm run release --tag-check           reads the tagged commit from the notes of the packages' version, runs
+//                                          `git fetch origin main` and looks up the tag evo-auth/v<version> here and on
+//                                          origin. It refuses a tagged commit that is not an ancestor of origin/main and a
+//                                          tag that names another commit; otherwise it prints the owner's commands still to
+//                                          run, or reports that origin's tag names the tagged commit. It only reads.
+//   pnpm run release --self-test           every fixture under scripts/fixtures/release, a run of the real check-schema.mjs
+//                                          on a schema with breaks, and the pure decisions of step 4, the notes,
+//                                          --verify-published and --tag-check; it needs `pnpm build` done, and no network
+//   pnpm run release --apply-docs-address  writes the docs address of scripts/release-settings.json into each package: its
+//                                          homepage field and the links between the markers in its README.md (nothing when no
+//                                          address is set: no homepage, an empty block). It changes only those files, for the
+//                                          release commit, and sends nothing anywhere.
 //   --cookie-record <folder>               where the recorded production-cookie run is read from
 //                                          (default temp/acceptance/cookie-probe)
 //
-// Output goes to temp/release/<shared version>/, and temp/ is ignored by git, so no tarball or notes file is tracked.
+// --tag-and-upload is retired (review 21 A2): publishing is the owner's npm stage commands and the tag is his, made with
+// the commands --tag-check prints. Output goes to temp/release/<shared version>/, which git ignores.
 //
-// The CHANGELOG rule (REQ-0085). The entry of a release is the section headed `## [<version>]` or, while the release is
-// being prepared, `## [Unreleased]`, up to the next `## ` heading. A release is refused when the entry does not list
-// every breaking change with its upgrade steps. The breaking changes are two sets:
-//   - the component-table changes `pnpm check:schema` finds against the previous release's snapshot: the script runs the
-//     check and takes each line it fails with, in the form the check prints, `<kind>: table <table>[, field <field>] ...`
-//     with kind table-removed, field-removed, validator-changed, became-required or new-required-field, so a break cannot
-//     be left out by not writing it down. A line of any other form refuses the release as unmatched;
+// The packages are read from the workspace: every member pnpm-workspace.yaml names that is not private, core first.
+//
+// The CHANGELOG rule (REQ-0085, Q10). The entry of a release is the section headed `## [<version>]` or, while the release
+// is being prepared, `## [Unreleased]`, up to the next `## ` heading. A release is refused when the entry does not list
+// every breaking change with its upgrade steps. The breaking changes are three sets:
+//   - the component-table changes `check:schema` finds against the previous release's snapshot: the script runs the check
+//     and takes each line it fails with, `<kind>: table <table>[, field <field>] ...` with kind table-removed,
+//     field-removed, validator-changed, became-required or new-required-field. A line of any other form refuses the
+//     release as unmatched;
+//   - the changes check:api finds against the previous release's api snapshot (tests/acceptance/exports/surface.mjs): a
+//     removed or re-kinded export and every wire change are breaks; a changed declaration is either a break or listed
+//     under `### Changed` marked "not breaking";
 //   - every top-level list item the entry writes under its `### Breaking changes` heading.
 // A listed change is a top-level list item under `### Breaking changes`; a table-field break is listed when the item names
-// the table and the field. An item has its upgrade steps when its text holds `Upgrade:` followed by text, or an indented
-// numbered list. An entry with no breaking change needs neither the heading nor any steps.
+// the table and the field, an api or wire change when the item names its subject. An item has its upgrade steps when its
+// text holds `Upgrade:` followed by text, or an indented numbered list.
+//
+// The previous release's snapshots (step 3) are the files scripts/fixtures/api/released.json and
+// scripts/fixtures/schema/released.json as they are at the commit of the highest tag evo-auth/v<x.y.z> below this version,
+// when this clone has one: a snapshot rewritten between releases then cannot hide a break. With no such tag (no release
+// yet, or the tag not fetched) they are read at HEAD: the snapshots the release commit rewrites are still the committed
+// ones there.
+//
+// The two commits of the notes (A2 step 7, the tag ruling). The build commit is HEAD when the tarballs were packed, with
+// "and uncommitted changes" when the tree was not clean. The tagged commit is HEAD when HEAD is the release commit: the tree
+// is clean and each file step 5 writes is already the tree's own. Otherwise the notes say none is made yet, and once the
+// release commit is made the dry run is run again on it. The notes hold it on one line, `- Tagged commit: <hash>`, which
+// --tag-check reads.
 //
 // The production-cookie gate (ARC-0032, review 10 section 6). The script reads the recorded production runs of the cookie
 // probe (<browser>-production.json, TST-0072) and runs no browser. Each of Chromium, Firefox and WebKit needs a record whose
@@ -56,20 +98,40 @@ import {
 } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { gunzipSync } from "node:zlib";
+import {
+  breakingItems,
+  checkSnapshot,
+  compareSurface,
+  entryFor,
+  hasUpgradeSteps,
+  readSurface,
+  surfaceChangelogFaults,
+  workspacePackages,
+} from "../tests/acceptance/exports/surface.mjs";
+import {
+  checkSettings,
+  docsLinksBlock,
+  DOCS_LINKS_END,
+  DOCS_LINKS_START,
+  readDocsLinksBlock,
+  readmeLinkTargets,
+  readReleaseSettings,
+  readTar,
+} from "./check-packed-manifest.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "release");
 const tempRoot = join(root, "temp");
-const PACKAGES = [
-  ["packages/core", "@evo-auth/core"],
-  ["packages/convex", "@evo-auth/convex"],
-  ["packages/react", "@evo-auth/react"],
-  ["packages/server", "@evo-auth/server"],
-];
 const BROWSERS = ["chromium", "firefox", "webkit"];
 const NOTES_FILE = "release-notes.md";
+const RELEASE_COMMIT_FOLDER = "release-commit";
 const NON_CONFORMING_LABEL = "non-conforming-test-build";
 const DEFAULT_COOKIE_RECORD = join(tempRoot, "acceptance", "cookie-probe");
+const NPM_REGISTRY = "https://registry.npmjs.org";
+const API_SNAPSHOT = "scripts/fixtures/api/released.json";
+const SCHEMA_SNAPSHOT = "scripts/fixtures/schema/released.json";
+const TAG_PREFIX = "evo-auth/v";
 
 // A failure the script expects and explains; main() prints its message, without a stack, and exits 1.
 class ReleaseError extends Error {}
@@ -79,68 +141,46 @@ function fail(message) {
 }
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const toSlash = (path) => path.split(sep).join("/");
 
-// ---- the shared version and the tarball names ----
+// ---- the packages, the shared version and the tarball names ----
+
+function releasedPackages(treeRoot = root) {
+  try {
+    return workspacePackages(treeRoot);
+  } catch (error) {
+    return fail(`the package list could not be read from the workspace: ${error.message}`);
+  }
+}
 
 function tarballName(packageName, version) {
   return `${packageName.replace(/^@/, "").replace("/", "-")}-${version}.tgz`;
 }
 
+// The faults of one shared version over [name, version] pairs: every package the same, and a plain MAJOR.MINOR.PATCH.
+function versionFaults(versions) {
+  if (versions.length === 0) return ["the workspace has no package to release"];
+  if (new Set(versions.map(([, version]) => version)).size !== 1) return [`the packages do not share one version: ${versions.map(([name, version]) => `${name} ${version}`).join(", ")}`];
+  const [[, version]] = versions;
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) return [`the shared version "${version}" is not a plain MAJOR.MINOR.PATCH version`];
+  return [];
+}
+
 function sharedVersion() {
-  const versions = PACKAGES.map(([directory, name]) => {
-    const manifest = JSON.parse(readFileSync(join(root, directory, "package.json"), "utf8"));
-    if (manifest.name !== name) fail(`${directory}/package.json is named ${manifest.name}, expected ${name}`);
-    return manifest.version;
-  });
-  if (new Set(versions).size !== 1) fail(`the packages do not share one version: ${PACKAGES.map(([, name], i) => `${name} ${versions[i]}`).join(", ")}`);
-  if (typeof versions[0] !== "string" || !/^\d+\.\d+\.\d+$/.test(versions[0])) fail(`the shared version "${versions[0]}" is not a plain MAJOR.MINOR.PATCH version`);
-  return versions[0];
+  const versions = releasedPackages().map(([directory, name]) => [name, JSON.parse(readFileSync(join(root, directory, "package.json"), "utf8")).version]);
+  const faults = versionFaults(versions);
+  if (faults.length > 0) fail(faults[0]);
+  return versions[0][1];
 }
 
 // ---- the CHANGELOG rule ----
 
-// The entry of `version` (or [Unreleased]) as { heading, lines }, or a fault.
-function entryFor(text, version) {
-  const lines = text.split(/\r?\n/);
-  const headings = [];
-  lines.forEach((line, index) => {
-    const match = /^## \[([^\]]*)\]/.exec(line);
-    if (match) headings.push({ name: match[1], index });
-    else if (line.startsWith("## ")) headings.push({ name: null, index });
-  });
-  const named = headings.filter((heading) => heading.name === version);
-  if (named.length > 1) return { fault: `CHANGELOG.md has more than one entry headed [${version}]` };
-  const chosen = named[0] ?? headings.find((heading) => heading.name === "Unreleased");
-  if (chosen === undefined) {
-    return { fault: `CHANGELOG.md has no entry for version ${version}: it needs a "## [${version}]" heading, or "## [Unreleased]" while the release is being prepared` };
-  }
-  const next = headings.find((heading) => heading.index > chosen.index);
-  return { heading: chosen.name, lines: lines.slice(chosen.index + 1, next === undefined ? lines.length : next.index) };
-}
-
-// The top-level list items under the entry's "### Breaking changes" heading, each as its text with its indented lines.
-function breakingItems(lines) {
-  const items = [];
-  let inSection = false;
-  for (const line of lines) {
-    const heading = /^### (.*?)\s*$/.exec(line);
-    if (heading) {
-      inSection = heading[1].toLowerCase() === "breaking changes";
-      continue;
-    }
-    if (!inSection) continue;
-    if (/^[-*] /.test(line)) items.push(line);
-    else if (items.length > 0) items[items.length - 1] += `\n${line}`;
-  }
-  return items;
-}
-
-const hasUpgradeSteps = (item) => /^\s+\d+\.\s+\S/m.test(item) || /\bUpgrade:\s*\S/.test(item);
 const namesWord = (text, word) => new RegExp(`(?<![\\w])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`).test(text);
 const shorten = (text) => (text.length > 70 ? `${text.slice(0, 67)}...` : text);
 
-// Returns the faults of the CHANGELOG rule for `version`; `schemaBreaks` is the list of lines check:schema failed with.
-function changelogFaults(text, version, schemaBreaks) {
+// Returns the faults of the CHANGELOG rule for `version`; `schemaBreaks` is the list of lines check:schema failed with and
+// `surfaceProblems` the problems check:api found ({ kind, subject, line }).
+function changelogFaults(text, version, schemaBreaks, surfaceProblems = []) {
   const entry = entryFor(text, version);
   if (entry.fault) return [entry.fault];
   const label = `CHANGELOG.md entry [${entry.heading}]`;
@@ -161,6 +201,9 @@ function changelogFaults(text, version, schemaBreaks) {
       named.add(listed);
     }
   }
+  const surface = surfaceChangelogFaults(entry.lines, label, surfaceProblems);
+  faults.push(...surface.faults);
+  for (const item of surface.named) named.add(item);
   // Every other item under the heading is a declared breaking change and needs its steps too.
   for (const item of items) {
     if (!named.has(item) && !hasUpgradeSteps(item)) {
@@ -171,8 +214,7 @@ function changelogFaults(text, version, schemaBreaks) {
 }
 
 // The kinds of problem scripts/check-schema.mjs prints, each as `<kind>: table <table>` with `, field <field>` for every
-// kind but the first: `table-removed: table users is gone`, `field-removed: table users, field a is gone`,
-// `validator-changed: ...`, `became-required: ...` and `new-required-field: ...`. A line of any other form is not guessed at.
+// kind but the first. A line of any other form is not guessed at.
 const SCHEMA_KINDS = ["table-removed", "field-removed", "validator-changed", "became-required", "new-required-field"];
 
 // { table, field } of a problem line as check-schema prints it (field undefined for a removed table), or null.
@@ -189,16 +231,15 @@ function schemaProblemsIn(output) {
   return [...output.matchAll(/^ {2}FAIL packages\/convex component: (.+)$/gm)].map((match) => match[1]);
 }
 
-// Runs the check-schema script at `script` (its own folder tree is the repository it reads) and returns the problems it names.
-function runSchemaCheck(script) {
-  const result = spawnSync(process.execPath, [script], { cwd: dirname(dirname(script)), encoding: "utf8", windowsHide: true });
+// Runs the check-schema script at `script` (its own folder tree is the repository it reads), with `args`, and returns the
+// problems it names.
+function runSchemaCheck(script, args = []) {
+  const result = spawnSync(process.execPath, [script, ...args], { cwd: dirname(dirname(script)), encoding: "utf8", windowsHide: true });
   if (result.error) fail(`the schema check could not be started: ${result.error.message}`);
   const found = schemaProblemsIn(result.stdout);
   if (result.status !== 0 && found.length === 0) fail(`the schema check failed without naming a table: ${(result.stderr || result.stdout).trim().split("\n").pop()}`);
   return found;
 }
-
-const schemaBreaks = () => runSchemaCheck(join(root, "scripts", "check-schema.mjs"));
 
 // ---- the production-cookie gate ----
 
@@ -272,17 +313,123 @@ function cookieGate(folder) {
   return { faults, lines };
 }
 
+// ---- step 4: the packed manifests ----
+
+// The package.json inside a tarball, as text.
+function packedManifestText(tarball) {
+  const entry = readTar(gunzipSync(readFileSync(tarball))).find((one) => one.path === "package/package.json");
+  if (entry === undefined) fail(`${basename(tarball)} holds no package/package.json`);
+  return entry.data.toString("utf8");
+}
+
+/** The faults of the packed manifests [{ name, text }] against the shared version: the name, the version, no workspace:. Pure. */
+function packedFaults(manifests, version) {
+  const faults = [];
+  for (const { name, text } of manifests) {
+    let manifest;
+    try {
+      manifest = JSON.parse(text);
+    } catch {
+      faults.push(`the packed package.json of ${name} is not valid JSON`);
+      continue;
+    }
+    if (manifest.name !== name) faults.push(`the packed package.json of ${name} names ${JSON.stringify(manifest.name)}`);
+    if (manifest.version !== version) faults.push(`the packed package.json of ${name} has version ${JSON.stringify(manifest.version)}, not the shared ${version}`);
+    const walk = (value, path) => {
+      if (typeof value === "string") {
+        if (value.includes("workspace:")) faults.push(`the packed package.json of ${name} still holds workspace: at ${path || "the top"} ("${value}")`);
+      } else if (Array.isArray(value)) value.forEach((item, index) => walk(item, `${path}[${index}]`));
+      else if (isRecord(value)) for (const [key, inner] of Object.entries(value)) walk(inner, path ? `${path}.${key}` : key);
+    };
+    walk(manifest, "");
+  }
+  return faults;
+}
+
+// ---- the docs address: homepage and the README links (review 21 A1, Q12) ----
+
+/** The package.json and README.md text with the docs address of `settings` applied. Pure. */
+function withDocsAddress(manifestText, readmeText, settings) {
+  const manifest = JSON.parse(manifestText);
+  const next = {};
+  for (const [key, value] of Object.entries(manifest)) {
+    if (key === "homepage") continue;
+    next[key] = value;
+    if (key === "description" && settings.docsUrl !== null) next.homepage = settings.docsUrl;
+  }
+  if (settings.docsUrl !== null && next.homepage === undefined) next.homepage = settings.docsUrl;
+  const eol = manifestText.includes("\r\n") ? "\r\n" : "\n";
+  const readme = readmeText.replaceAll("\r\n", "\n");
+  if (readDocsLinksBlock(readme) === null) fail("a README.md has no docs-links block (the markers are written in the other READMEs)");
+  const start = readme.indexOf(DOCS_LINKS_START) + DOCS_LINKS_START.length;
+  const end = readme.indexOf(DOCS_LINKS_END);
+  const block = docsLinksBlock(settings.docsUrl);
+  return {
+    manifest: JSON.stringify(next, null, 2).replaceAll("\n", eol) + eol,
+    readme: `${readme.slice(0, start)}\n${block}${readme.slice(end)}`,
+  };
+}
+
+function applyDocsAddress() {
+  const settings = readReleaseSettings(root);
+  for (const [directory] of releasedPackages()) {
+    const manifestPath = join(root, directory, "package.json");
+    const readmePath = join(root, directory, "README.md");
+    if (!existsSync(readmePath)) fail(`${directory}/README.md is missing`);
+    const { manifest, readme } = withDocsAddress(readFileSync(manifestPath, "utf8"), readFileSync(readmePath, "utf8"), settings);
+    writeFileSync(manifestPath, manifest);
+    writeFileSync(readmePath, readme);
+    console.log(`  ${directory}: ${settings.docsUrl === null ? "no docs address: no homepage, empty links block" : `homepage and links ${settings.docsUrl}`}`);
+  }
+}
+
+/**
+ * The faults of a README's links: each must be an absolute https address and must resolve. `statusOf(url)` answers the
+ * HTTP status, or throws when the address cannot be reached. Nothing is asked when the README has no link. The docs
+ * address is the owner's own site; no package name is sent anywhere.
+ */
+async function readmeLinkFaults(name, readme, statusOf) {
+  const faults = [];
+  for (const target of new Set(readmeLinkTargets(readme))) {
+    if (!/^https:\/\/[^/\s]/.test(target)) {
+      faults.push(`${name}: README.md links to "${target}", which is not an absolute https address`);
+      continue;
+    }
+    try {
+      const status = await statusOf(target);
+      if (status < 200 || status >= 300) faults.push(`${name}: README.md links to ${target}, which answers ${status}`);
+    } catch (error) {
+      faults.push(`${name}: README.md links to ${target}, which could not be reached (${error.message})`);
+    }
+  }
+  return faults;
+}
+
+async function fetchStatus(url) {
+  const response = await fetch(url, { method: "GET", redirect: "follow" });
+  await response.arrayBuffer();
+  return response.status;
+}
+
 // ---- tarballs, notes and their hashes ----
 
-const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const sha256File = (path) => sha256(readFileSync(path));
 
-function notesText({ version, hashes, entry, pathCommand, urlCommand }) {
+function notesText({ version, hashes, entry, pathCommand, urlCommand, buildCommit, taggedCommit }) {
   return [
     `# EVO_AUTH ${version} release notes`,
     "",
     "## SHA-256",
     "",
     ...hashes.map(([file, hash]) => `${hash}  ${file}`),
+    "",
+    "## Commits",
+    "",
+    `- Build commit: ${buildCommit}`,
+    `- Tagged commit: ${taggedCommit}`,
+    "",
+    "The build commit is what was packed. The tagged commit is the release commit the tag evo-auth/v" + version + " names; `pnpm run release --tag-check` reads it from this file.",
     "",
     "## Install",
     "",
@@ -301,14 +448,23 @@ function notesText({ version, hashes, entry, pathCommand, urlCommand }) {
   ].join("\n");
 }
 
+/** { version, taggedCommit, hashes: Map<file, hash> } of a notes file's text; taggedCommit is null when none is named. Pure. */
+function readNotes(text) {
+  const heading = /^# EVO_AUTH (\d+\.\d+\.\d+) release notes$/m.exec(text);
+  const tagged = /^- Tagged commit: ([0-9a-f]{40}(?:[0-9a-f]{24})?)$/m.exec(text);
+  const hashes = new Map();
+  for (const match of text.matchAll(/^([0-9a-f]{64}) {2}(\S+\.tgz)$/gm)) hashes.set(match[2], hashes.has(match[2]) ? null : match[1]);
+  return { version: heading?.[1] ?? null, taggedCommit: tagged?.[1] ?? null, hashes };
+}
+
 // The faults of a folder of tarballs against its notes: each expected tarball needs exactly one hash line, and its file
 // must hash to it.
-function notesFaults(folder, version) {
+function notesFaults(folder, version, packages) {
   const notesPath = join(folder, NOTES_FILE);
   if (!existsSync(notesPath)) return [`${NOTES_FILE} is missing in ${folder}`];
   const lines = [...readFileSync(notesPath, "utf8").matchAll(/^([0-9a-f]{64}) {2}(\S+\.tgz)$/gm)].map((match) => [match[2], match[1]]);
   const faults = [];
-  for (const [, name] of PACKAGES) {
+  for (const [, name] of packages) {
     const file = tarballName(name, version);
     const matching = lines.filter(([listed]) => listed === file);
     if (matching.length !== 1) {
@@ -316,12 +472,149 @@ function notesFaults(folder, version) {
       continue;
     }
     if (!existsSync(join(folder, file))) faults.push(`${file} is missing`);
-    else if (sha256(join(folder, file)) !== matching[0][1]) faults.push(`${file} no longer matches its line in the notes: the notes say ${matching[0][1]}, the file is ${sha256(join(folder, file))}`);
+    else if (sha256File(join(folder, file)) !== matching[0][1]) faults.push(`${file} no longer matches its line in the notes: the notes say ${matching[0][1]}, the file is ${sha256File(join(folder, file))}`);
   }
   for (const [listed] of lines) {
-    if (!PACKAGES.some(([, name]) => tarballName(name, version) === listed)) faults.push(`the notes hold a hash line for ${listed}, which is not one of the release's tarballs`);
+    if (!packages.some(([, name]) => tarballName(name, version) === listed)) faults.push(`the notes hold a hash line for ${listed}, which is not one of the release's tarballs`);
   }
   return faults;
+}
+
+// ---- --verify-published ----
+
+/** The registry's tarball URL of a package version: <registry>/<name>/-/<unscoped name>-<version>.tgz, npm's own layout. */
+function registryTarballUrl(registry, name, version) {
+  const unscoped = name.includes("/") ? name.slice(name.indexOf("/") + 1) : name;
+  return `${registry}/${name}/-/${unscoped}-${version}.tgz`;
+}
+
+/**
+ * The faults of the published tarballs against the notes' hashes: each package's tarball is read with `fetchBytes(url)`
+ * (bytes, or null when the registry has none) and must hash to its line. Reads only.
+ */
+async function publishedFaults({ registry, version, packages, notes, fetchBytes }) {
+  const faults = [];
+  for (const [, name] of packages) {
+    const file = tarballName(name, version);
+    const expected = notes.hashes.get(file);
+    if (expected === undefined || expected === null) {
+      faults.push(`the notes hold ${expected === null ? "more than one" : "no"} hash line for ${file}`);
+      continue;
+    }
+    const url = registryTarballUrl(registry, name, version);
+    let bytes;
+    try {
+      bytes = await fetchBytes(url);
+    } catch (error) {
+      faults.push(`${name}@${version}: ${url} could not be read: ${error.message}`);
+      continue;
+    }
+    if (bytes === null) faults.push(`${name}@${version}: the registry has no tarball at ${url}`);
+    else if (sha256(bytes) !== expected) faults.push(`${name}@${version}: the published tarball does not match the notes: the notes say ${expected}, the registry's is ${sha256(bytes)}`);
+  }
+  return faults;
+}
+
+function checkRegistry(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return fail(`--registry needs an absolute http or https URL, not ${JSON.stringify(value)}`);
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") fail(`--registry needs an http or https URL, not ${url.protocol}`);
+  if (url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") fail("--registry takes a plain URL, with no user name, password, query or fragment");
+  return url.href.replace(/\/+$/, "");
+}
+
+async function fetchTarball(url) {
+  const response = await fetch(url, { redirect: "follow", headers: { accept: "application/octet-stream" } });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`answered ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+async function verifyPublished({ version, registry }) {
+  const folder = join(tempRoot, "release", version);
+  const notesPath = join(folder, NOTES_FILE);
+  if (!existsSync(notesPath)) fail(`--verify-published refused: ${relative(root, notesPath)} is missing; the notes of ${version} are written by the dry run`);
+  const notes = readNotes(readFileSync(notesPath, "utf8"));
+  if (notes.version !== version) fail(`--verify-published refused: ${relative(root, notesPath)} is the notes of ${notes.version ?? "no version"}, not ${version}`);
+  const packages = releasedPackages();
+  console.log(`Verify published ${version} at ${registry} (reads only)`);
+  const faults = await publishedFaults({ registry, version, packages, notes, fetchBytes: fetchTarball });
+  if (faults.length > 0) fail(`--verify-published refused:\n${faults.map((line) => `  ${line}`).join("\n")}`);
+  for (const [, name] of packages) console.log(`  ok   ${name}@${version} matches ${notes.hashes.get(tarballName(name, version))}`);
+  console.log(`every published tarball of ${version} matches the notes`);
+}
+
+// ---- --tag-check ----
+
+const TAG_COMMANDS = (version, commit) => ({
+  tag: `git tag -a ${TAG_PREFIX}${version} ${commit} -m "Evo Auth ${version}"`,
+  push: `git push origin refs/tags/${TAG_PREFIX}${version}`,
+});
+
+/**
+ * The tag check's decision (the tag ruling of 2026-11-16), over the notes' tagged commit, whether it is an ancestor of
+ * origin/main, and the commit the tag evo-auth/v<version> names here and on origin (null when there is none). Returns
+ * { refusal }, { commands } (the owner's commands still to run) or { done }. Pure.
+ */
+function tagDecision({ version, taggedCommit, isAncestor, localTag, remoteTag }) {
+  const tag = `${TAG_PREFIX}${version}`;
+  if (typeof taggedCommit !== "string" || !/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(taggedCommit)) {
+    return { refusal: `tag check refused: the notes of ${version} name no tagged commit; make the release commit and run the dry run on it first` };
+  }
+  if (!isAncestor) return { refusal: `tag check refused: the tagged commit ${taggedCommit} is not an ancestor of origin/main; merge the release commit into main first` };
+  if (localTag !== null && localTag !== taggedCommit) return { refusal: `tag check refused: the tag ${tag} here names ${localTag}, not the tagged commit ${taggedCommit}` };
+  if (remoteTag !== null && remoteTag !== taggedCommit) return { refusal: `tag check refused: the tag ${tag} on origin names ${remoteTag}, not the tagged commit ${taggedCommit}` };
+  if (remoteTag !== null) return { done: `origin's tag ${tag} resolves to the tagged commit ${taggedCommit}` };
+  const commands = TAG_COMMANDS(version, taggedCommit);
+  return { commands: localTag === null ? [commands.tag, commands.push] : [commands.push] };
+}
+
+// The commit a ls-remote listing of one tag names: the peeled line of an annotated tag, else the tag's own line.
+function remoteTagCommit(listing, tag) {
+  const lines = listing.split(/\r?\n/).map((line) => line.split("\t")).filter((parts) => parts.length === 2);
+  const peeled = lines.find(([, ref]) => ref === `refs/tags/${tag}^{}`);
+  const own = lines.find(([, ref]) => ref === `refs/tags/${tag}`);
+  return (peeled ?? own)?.[0] ?? null;
+}
+
+function tagCheck() {
+  const version = sharedVersion();
+  const notesPath = join(tempRoot, "release", version, NOTES_FILE);
+  if (!existsSync(notesPath)) fail(`tag check refused: ${relative(root, notesPath)} is missing; the dry run writes the notes`);
+  const notes = readNotes(readFileSync(notesPath, "utf8"));
+  if (notes.version !== version) fail(`tag check refused: ${relative(root, notesPath)} is the notes of ${notes.version ?? "no version"}, not ${version}`);
+  const tag = `${TAG_PREFIX}${version}`;
+  console.log(`Tag check for ${tag} (reads only: nothing is tagged or pushed)`);
+  let decision;
+  if (notes.taggedCommit === null) decision = tagDecision({ version, taggedCommit: null, isAncestor: false, localTag: null, remoteTag: null });
+  else {
+    const fetched = git(["fetch", "origin", "main"]);
+    if (fetched.status !== 0) fail(`tag check could not read origin: git fetch origin main failed: ${fetched.stderr.trim().split("\n").pop()}`);
+    const ancestry = git(["merge-base", "--is-ancestor", notes.taggedCommit, "origin/main"]);
+    if (ancestry.status !== 0 && ancestry.status !== 1) fail(`tag check could not compare the tagged commit with origin/main: ${ancestry.stderr.trim()}`);
+    const local = git(["rev-parse", "--verify", "--quiet", `refs/tags/${tag}^{commit}`]);
+    const listing = git(["ls-remote", "origin", `refs/tags/${tag}`, `refs/tags/${tag}^{}`]);
+    if (listing.status !== 0) fail(`tag check could not read origin's tags: ${listing.stderr.trim().split("\n").pop()}`);
+    decision = tagDecision({
+      version,
+      taggedCommit: notes.taggedCommit,
+      isAncestor: ancestry.status === 0,
+      localTag: local.status === 0 ? local.stdout.trim() : null,
+      remoteTag: remoteTagCommit(listing.stdout, tag),
+    });
+  }
+  if (decision.refusal) fail(decision.refusal);
+  if (decision.done) {
+    console.log(`  ok   ${decision.done}`);
+    return;
+  }
+  console.log(`  ok   the tagged commit ${notes.taggedCommit} is on origin's main, and no tag names another commit`);
+  console.log("The owner's commands still to run, from this folder:");
+  for (const command of decision.commands) console.log(`  ${command}`);
 }
 
 // ---- running pnpm and git ----
@@ -341,11 +634,45 @@ function runPnpm(args, cwd, { quiet = false } = {}) {
   return result.stdout;
 }
 
+// git, run here without a shell and without a terminal prompt. Only reading commands are given to it.
 function git(args) {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true });
+  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
   if (result.error) fail(`git could not be started: ${result.error.message}`);
   return result;
 }
+
+function gitShow(commit, path) {
+  const result = git(["show", `${commit}:./${path}`]);
+  if (result.status !== 0) fail(`${path} could not be read at ${commit}: ${result.stderr.trim()}`);
+  return result.stdout;
+}
+
+const versionParts = (version) => version.split(".").map(Number);
+const versionBelow = (a, b) => {
+  const [x, y] = [versionParts(a), versionParts(b)];
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i];
+  return false;
+};
+
+/**
+ * The previous release among the tags, for `version`: { version, commit } of the highest evo-auth/v<x.y.z> below it, or
+ * null. `lines` are git for-each-ref's "<tag name> <object> <peeled object>" (the peeled one empty for a lightweight
+ * tag). Pure.
+ */
+function previousReleaseTag(lines, version) {
+  let best = null;
+  for (const line of lines) {
+    const [name, object, peeled] = line.trim().split(/\s+/);
+    const match = /^evo-auth\/v(\d+\.\d+\.\d+)$/.exec(name ?? "");
+    if (match === null) continue;
+    const commit = peeled || object;
+    if (!/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(commit ?? "")) continue;
+    if (versionBelow(match[1], version) && (best === null || versionBelow(best.version, match[1]))) best = { version: match[1], commit };
+  }
+  return best;
+}
+
+const treeIsClean = () => git(["status", "--porcelain", "--untracked-files=all", "--", "."]).stdout.trim() === "";
 
 // ---- scratch folders ----
 
@@ -381,104 +708,143 @@ function removeScratch(directory) {
   rmSync(base, { recursive: true, force: true });
 }
 
-// ---- the tag and upload step ----
+// ---- step 5: the release commit's files ----
 
-// The reason the tag and upload step refuses, or null. Pure: the caller says whether the flag was given and which remotes exist.
-function publishRefusal({ goAhead, remotes }) {
-  if (!goAhead) return "tag and upload refused: it needs --go-ahead, which is passed only after the owner has said go for this release; every release needs a fresh go-ahead";
-  if (remotes.length === 0) return "tag and upload refused: this repository has no git remote configured; the owner provides one before a release is uploaded (REQ-0050)";
-  if (!remotes.includes("origin")) return `tag and upload refused: no remote named origin (the remotes are ${remotes.join(", ")})`;
-  return null;
-}
-
-// The faults that stop a tag: the CHANGELOG file is missing, the entry is still [Unreleased], or the versioned entry fails the
-// CHANGELOG rule. The heading is renamed between the dry run and the tag, so the rule runs again here on the entry as it now
-// is. `getSchemaBreaks` is called only when the entry is ready for the rule.
-function changelogForTag(path, version, getSchemaBreaks) {
-  if (!existsSync(path)) return [`CHANGELOG.md is missing (${relative(root, path) || path})`];
-  const text = readFileSync(path, "utf8");
+/** CHANGELOG.md with its [Unreleased] entry headed [<version>] - <date> under a new, empty [Unreleased]. Pure. */
+function releasedChangelog(text, version, date) {
   const entry = entryFor(text, version);
-  if (entry.fault) return [entry.fault];
-  if (entry.heading !== version) return [`CHANGELOG.md entry is still [${entry.heading}]: rename its heading to [${version}] before the tag`];
-  return changelogFaults(text, version, getSchemaBreaks());
+  if (entry.fault) fail(entry.fault);
+  if (entry.heading === version) return text;
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  return text.replace(/^## \[Unreleased\][^\r\n]*/m, `## [Unreleased]${eol}${eol}## [${version}] - ${date}`);
 }
 
-// The step itself. Nothing in this task calls it with the go-ahead.
-function tagAndUpload({ version, folder, cookieRecord }) {
-  const remotes = git(["remote"]).stdout.split(/\r?\n/).filter(Boolean);
-  const refusal = publishRefusal({ goAhead: true, remotes });
-  if (refusal) fail(refusal);
-  const blocked = [...cookieGate(cookieRecord).faults, ...notesFaults(folder, version), ...changelogForTag(join(root, "CHANGELOG.md"), version, schemaBreaks)];
-  if (git(["status", "--porcelain"]).stdout.trim() !== "") blocked.push("the working tree has uncommitted changes");
-  if (git(["tag", "-l", `v${version}`]).stdout.trim() !== "") blocked.push(`the tag v${version} already exists`);
-  if (blocked.length > 0) fail(`tag and upload refused:\n${blocked.map((line) => `  ${line}`).join("\n")}`);
-  const tarballs = PACKAGES.map(([, name]) => join(folder, tarballName(name, version)));
-  const steps = [
-    ["git", ["tag", "-a", `v${version}`, "-m", `EVO_AUTH ${version}`]],
-    ["git", ["push", "origin", `v${version}`]],
-    ["gh", ["release", "create", `v${version}`, ...tarballs, join(folder, NOTES_FILE), "--title", `EVO_AUTH ${version}`, "--notes-file", join(folder, NOTES_FILE)]],
-  ];
-  for (const [command, args] of steps) {
-    const result = spawnSync(command, args, { cwd: root, encoding: "utf8", windowsHide: true });
-    if (result.error || result.status !== 0) fail(`${command} ${args[0]} failed: ${result.error?.message ?? (result.stderr || result.stdout).trim()}`);
-    console.log(`  done ${command} ${args[0]}`);
-  }
+const sameText = (a, b) => a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
+
+// Writes the built component's schema snapshot to `path`, with a scratch copy of check-schema.mjs.
+function writeSchemaSnapshot(path) {
+  const result = spawnSync(process.execPath, [join(root, "scripts", "check-schema.mjs"), "--write-snapshot", path], { cwd: root, encoding: "utf8", windowsHide: true });
+  if (result.error || result.status !== 0) fail(`the schema snapshot could not be written: ${(result.error?.message ?? result.stderr ?? result.stdout).trim()}`);
 }
 
 // ---- the dry run ----
 
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
 async function dryRun({ cookieRecord, installProof }) {
+  const packages = releasedPackages();
   const version = sharedVersion();
   const folder = join(tempRoot, "release", version);
-  console.log(`Release ${version} (dry run: no tag, no upload, nothing sent to npm)`);
+  const relativeFolder = toSlash(relative(root, folder));
+  console.log(`Release ${version} of ${packages.map(([, name]) => name).join(", ")} (dry run: no tag, no upload, nothing sent to a registry)`);
 
-  console.log("1/5 production-cookie gate");
+  console.log("1/6 production-cookie gate");
   const gate = cookieGate(cookieRecord);
   if (gate.faults.length > 0) fail(`the release is blocked:\n${gate.faults.map((line) => `  ${line}`).join("\n")}`);
   for (const line of gate.lines) console.log(line);
 
-  console.log("2/5 clean build and packed-manifest check (pnpm run check:packed)");
+  console.log("2/6 README links, then a clean build and the packed-manifest check (pnpm run check:packed)");
+  readReleaseSettings(root);
+  const linkFaults = [];
+  for (const [directory, name] of packages) {
+    const readmePath = join(root, directory, "README.md");
+    if (!existsSync(readmePath)) fail(`${directory}/README.md is missing`);
+    linkFaults.push(...(await readmeLinkFaults(name, readFileSync(readmePath, "utf8"), fetchStatus)));
+  }
+  if (linkFaults.length > 0) fail(`nothing is packed: a README holds a link it cannot resolve:\n${linkFaults.map((line) => `  ${line}`).join("\n")}`);
   runPnpm(["run", "check:packed"], root, { quiet: true });
   console.log("  ok");
 
-  console.log("3/5 CHANGELOG entry");
+  console.log("3/6 check:schema and check:api against the previous release's snapshots, and the CHANGELOG entry");
+  // The previous release's snapshots: at its tag's commit when this clone has the tag, so a snapshot rewritten between
+  // releases cannot hide a break; otherwise (no release tagged yet) at HEAD.
+  const tags = git(["for-each-ref", "--format=%(refname:strip=2) %(objectname) %(*objectname)", `refs/tags/${TAG_PREFIX.slice(0, -2)}/`]);
+  if (tags.status !== 0) fail(`the release tags could not be read: ${tags.stderr.trim()}`);
+  const tagged = previousReleaseTag(tags.stdout.split(/\r?\n/), version);
+  const previous = tagged?.commit ?? git(["rev-parse", "HEAD"]).stdout.trim();
+  console.log(`  previous release's snapshots: ${tagged === null ? `no earlier release tag here, so those at HEAD ${previous.slice(0, 12)}` : `those of ${TAG_PREFIX}${tagged.version} at ${previous.slice(0, 12)}`}`);
+  const scratch = makeScratch("release-snapshots");
+  let schemaBreaks;
+  let surfaceProblems;
+  let current;
+  try {
+    const schemaFile = join(scratch, "schema-released.json");
+    writeFileSync(schemaFile, gitShow(previous, SCHEMA_SNAPSHOT));
+    schemaBreaks = runSchemaCheck(join(root, "scripts", "check-schema.mjs"), ["--against", schemaFile]);
+    let released;
+    try {
+      released = checkSnapshot(JSON.parse(gitShow(previous, API_SNAPSHOT)), `${API_SNAPSHOT} at ${previous}`);
+    } catch (error) {
+      fail(error.message);
+    }
+    current = await readSurface(root);
+    surfaceProblems = compareSurface(released, current);
+  } finally {
+    removeScratch(scratch);
+  }
   const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
-  const breaks = schemaBreaks();
-  const faults = changelogFaults(changelog, version, breaks);
+  const faults = changelogFaults(changelog, version, schemaBreaks, surfaceProblems);
   if (faults.length > 0) fail(`the release is refused:\n${faults.map((line) => `  ${line}`).join("\n")}`);
   const entry = entryFor(changelog, version);
-  console.log(`  ok   entry [${entry.heading}] lists ${breaks.length} schema breaking changes and ${breakingItems(entry.lines).length} declared ones, each with upgrade steps`);
+  console.log(`  ok   against ${previous.slice(0, 12)}: entry [${entry.heading}] names ${schemaBreaks.length} schema and ${surfaceProblems.length} api and wire changes, and its ${breakingItems(entry.lines).length} breaking items have upgrade steps`);
 
-  console.log(`4/5 pack into ${relative(root, folder).split(sep).join("/")}/ (ignored by git)`);
+  console.log(`4/6 pack into ${relativeFolder}/ (ignored by git): one shared version, no workspace: in a packed package.json`);
+  const buildClean = treeIsClean();
+  const head = git(["rev-parse", "HEAD"]).stdout.trim();
   mkdirSync(folder, { recursive: true });
-  for (const [, name] of PACKAGES) rmIfPresent(join(folder, tarballName(name, version)));
+  for (const [, name] of packages) rmIfPresent(join(folder, tarballName(name, version)));
   rmIfPresent(join(folder, NOTES_FILE));
-  for (const [directory, name] of PACKAGES) {
+  rmSync(join(folder, RELEASE_COMMIT_FOLDER), { recursive: true, force: true });
+  for (const [directory, name] of packages) {
     runPnpm(["pack", "--pack-destination", folder], join(root, directory), { quiet: true });
     if (!existsSync(join(folder, tarballName(name, version)))) fail(`pnpm pack did not make ${tarballName(name, version)} in ${directory}`);
   }
-  const unexpected = readdirSync(folder).filter((file) => file !== NOTES_FILE && !PACKAGES.some(([, name]) => tarballName(name, version) === file));
+  const packed = packedFaults(packages.map(([, name]) => ({ name, text: packedManifestText(join(folder, tarballName(name, version))) })), version);
+  if (packed.length > 0) fail(`the release is refused:\n${packed.map((line) => `  ${line}`).join("\n")}`);
+  const unexpected = readdirSync(folder).filter((file) => file !== NOTES_FILE && file !== RELEASE_COMMIT_FOLDER && !packages.some(([, name]) => tarballName(name, version) === file));
   if (unexpected.length > 0) console.log(`  note: the folder also holds ${unexpected.join(", ")}, which this run did not make`);
+  console.log(`  ok   ${packages.length} tarballs at ${version}`);
 
-  console.log(`5/5 ${NOTES_FILE}`);
-  const hashes = PACKAGES.map(([, name]) => [tarballName(name, version), sha256(join(folder, tarballName(name, version)))]);
+  console.log(`5/6 the release commit's files in ${relativeFolder}/${RELEASE_COMMIT_FOLDER}/`);
+  const releaseFiles = new Map([
+    ["CHANGELOG.md", releasedChangelog(changelog, version, today())],
+    [API_SNAPSHOT, `${JSON.stringify(current, null, 2)}\n`],
+  ]);
+  const commitFolder = join(folder, RELEASE_COMMIT_FOLDER);
+  for (const [path, text] of releaseFiles) {
+    mkdirSync(dirname(join(commitFolder, path)), { recursive: true });
+    writeFileSync(join(commitFolder, path), text);
+  }
+  mkdirSync(dirname(join(commitFolder, SCHEMA_SNAPSHOT)), { recursive: true });
+  writeSchemaSnapshot(join(commitFolder, SCHEMA_SNAPSHOT));
+  const differing = [...releaseFiles.keys(), SCHEMA_SNAPSHOT].filter((path) => !sameText(readFileSync(join(commitFolder, path), "utf8"), readFileSync(join(root, path), "utf8")));
+  for (const path of differing) console.log(`  ${path}: to copy into the tree for the release commit`);
+  const isReleaseCommit = buildClean && differing.length === 0;
+  if (isReleaseCommit) console.log(`  ok   HEAD ${head.slice(0, 12)} already holds every one of them: it is the release commit`);
+
+  console.log(`6/6 ${NOTES_FILE}: the hashes, the build commit and the tagged commit`);
+  const hashes = packages.map(([, name]) => [tarballName(name, version), sha256File(join(folder, tarballName(name, version)))]);
   // The command init prints comes from the built init's own module, so the notes cannot drift from it.
   const { installCommand, tarballNames } = await import(pathToFileURL(join(root, "packages", "core", "dist", "cli", "templates.js")).href);
-  const relativeFolder = relative(root, folder).split(sep).join("/");
   const notes = notesText({
     version,
     hashes,
     entry,
     pathCommand: installCommand(version, relativeFolder, root),
     urlCommand: `npm install ${tarballNames(version).map((file) => `<URL prefix>${file}`).join(" ")}`,
+    buildCommit: buildClean ? head : `${head} and uncommitted changes`,
+    taggedCommit: isReleaseCommit ? head : `none yet: commit the files in ${RELEASE_COMMIT_FOLDER}/${buildClean ? "" : " on a clean tree"}, then run the dry run on that commit`,
   });
   writeFileSync(join(folder, NOTES_FILE), notes);
-  const check = notesFaults(folder, version);
+  const check = notesFaults(folder, version, packages);
   if (check.length > 0) fail(`the notes do not match the tarballs just made: ${check.join("; ")}`);
   for (const [file, hash] of hashes) console.log(`  ${hash}  ${file}`);
-  console.log(`  ${relativeFolder}/${NOTES_FILE} written; each hash line matches its file`);
-  console.log("Stopped after the notes: the tag and upload step was not run.");
-  if (installProof) runInstallProof({ version, folder, hashes });
+  console.log(`  ${relativeFolder}/${NOTES_FILE} written; each hash line matches its file; tagged commit: ${isReleaseCommit ? head : "none yet"}`);
+  console.log("Stopped after the dry run: nothing was tagged, uploaded or published.");
+  if (installProof) await runInstallProof({ version, folder, hashes, packages });
 }
 
 function rmIfPresent(path) {
@@ -487,17 +853,17 @@ function rmIfPresent(path) {
 
 // ---- the install proof ----
 
-function runInstallProof({ version, folder, hashes }) {
+async function runInstallProof({ version, folder, hashes, packages }) {
   console.log("Install proof (an empty scratch project under temp/, offline)");
   const scratch = makeScratch("release-proof");
   try {
     writeFileSync(join(scratch, "package.json"), `${JSON.stringify({ name: "evo-auth-install-proof", version: "0.0.0", private: true, type: "module" }, null, 2)}\n`);
-    const tarballs = PACKAGES.map(([, name]) => join(folder, tarballName(name, version)));
+    const tarballs = packages.map(([, name]) => join(folder, tarballName(name, version)));
     // --offline: nothing is fetched (a user with a network does not need it). --ignore-workspace: the scratch project sits inside
     // this repository's checkout, so pnpm must not treat it as a member of the repository's workspace (a user's project needs
     // neither). No --ignore-scripts: the install must work with every script allowed.
     runPnpm(["add", ...tarballs, "--offline", "--ignore-workspace"], scratch, { quiet: true });
-    for (const [, name] of PACKAGES) {
+    for (const [, name] of packages) {
       const manifestPath = join(scratch, "node_modules", ...name.split("/"), "package.json");
       if (!existsSync(manifestPath)) fail(`the install left no ${name} in the scratch project`);
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
@@ -513,11 +879,11 @@ function runInstallProof({ version, folder, hashes }) {
     const command = init.stdout.split(/\r?\n/).map((line) => line.trim()).find((line) => line.startsWith("npm install "));
     if (command === undefined) fail("evo-auth init printed no install command");
     const printed = [...command.matchAll(/([^\s"\\/]+\.tgz)/g)].map((match) => match[1]);
-    // init prints the install command of a Convex app: every tarball this run made except the server's, which a Convex
-    // app does not install.
-    const server = tarballName("@evo-auth/server", version);
-    const expected = hashes.map(([file]) => file).filter((file) => file !== server);
-    if (printed.join() !== expected.join()) fail(`evo-auth init printed the tarballs ${printed.join(", ")}, not ${expected.join(", ")}`);
+    // init prints the install command of a Convex app: the tarballs its own module names for this version, each of
+    // which this run made.
+    const { tarballNames } = await import(pathToFileURL(join(root, "packages", "core", "dist", "cli", "templates.js")).href);
+    const expected = tarballNames(version);
+    if (printed.join() !== expected.join() || !expected.every((file) => hashes.some(([made]) => made === file))) fail(`evo-auth init printed the tarballs ${printed.join(", ")}, not ${expected.join(", ")}`);
     console.log(`  evo-auth init printed an install command naming ${printed.join(", ")}`);
 
     const checked = run(["check"]);
@@ -530,7 +896,7 @@ function runInstallProof({ version, folder, hashes }) {
     for (const [file] of hashes) copyFileSync(join(folder, file), join(tampered, file));
     copyFileSync(join(folder, NOTES_FILE), join(tampered, NOTES_FILE));
     flipByte(join(tampered, hashes[0][0]));
-    const found = notesFaults(tampered, version);
+    const found = notesFaults(tampered, version, packages);
     if (found.length !== 1 || !found[0].startsWith(`${hashes[0][0]} no longer matches its line in the notes`)) fail(`a tarball with one byte changed was not caught as expected: ${found.join("; ") || "no fault"}`);
     console.log(`  one byte of ${hashes[0][0]} changed: ${found[0].split(": ")[0]}`);
   } finally {
@@ -546,7 +912,8 @@ function flipByte(path) {
 
 // ---- the self-test ----
 
-// Each fixture: directory name, and the text its failure must contain (null: it must pass).
+// Each fixture: directory name, and the text its failure must contain (null: it must pass). A fixture may hold
+// schema-problems.txt (the lines check:schema stands for) and surface-problems.json (the problems check:api stands for).
 const CHANGELOG_FIXTURES = [
   ["no-breaking-changes", null],
   ["unreleased-entry", null],
@@ -562,6 +929,12 @@ const CHANGELOG_FIXTURES = [
   ["schema-break-unknown-form", "which cannot be matched to a breaking change in the entry"],
   ["no-entry-for-version", "has no entry for version 0.1.0"],
   ["two-entries-for-version", "more than one entry headed [0.1.0]"],
+  ["api-break-listed-with-steps", null],
+  ["api-break-not-listed", '"export-removed: @evo-auth/core entry . no longer exports createGetAuth" is not listed under "### Breaking changes"'],
+  ["api-declaration-not-breaking", null],
+  ["api-declaration-unmarked", '"declaration-changed: @evo-auth/core entry .: the declaration of AuthOptions changed" is not listed under "### Breaking changes" with upgrade steps, or under "### Changed" marked "not breaking"'],
+  ["wire-break-without-steps", 'breaking change "cookie-changed: the evo_session cookie changed: Path / -> basePath" is listed without upgrade steps'],
+  ["schema-and-api-breaks-listed", null],
 ];
 const COOKIE_FIXTURES = [
   ["all-gated-linux", null],
@@ -581,12 +954,24 @@ const COOKIE_FIXTURES = [
   ["wrong-browser", 'it records the browser "firefox", not chromium'],
   ["no-cases", "firefox-production.json is not a valid record: it holds no cases"],
 ];
+// Step 4's fixtures under scripts/fixtures/release/packed: one folder per case, each holding the packed package.json of
+// every package as <unscoped name>.json, all at version 0.1.0.
+const PACKED_FIXTURES = [
+  ["ok", null],
+  ["workspace-left", "the packed package.json of @evo-auth/react still holds workspace: at peerDependencies.@evo-auth/core"],
+  ["version-differs", 'the packed package.json of @evo-auth/server has version "0.1.1", not the shared 0.1.0'],
+];
+// The package list's fixtures under scripts/fixtures/release/workspace: a pnpm-workspace.yaml and its members.
+const WORKSPACE_FIXTURES = [
+  ["members", ["@evo-auth/core", "@evo-auth/convex", "@evo-auth/zeta"], null],
+  ["unread-pattern", null, 'lists "packages/**", a pattern this script does not read'],
+];
 
 // The released snapshot of the component with one break of each kind cut into it, so that comparing the built component with
 // it makes check-schema.mjs print one problem of every kind: a table and a field the component no longer has, a field it
 // retyped, a field that was optional and is required now, and a required field the snapshot did not have.
 function snapshotWithBreaks() {
-  const snapshot = JSON.parse(readFileSync(join(root, "scripts", "fixtures", "schema", "released.json"), "utf8"));
+  const snapshot = JSON.parse(readFileSync(join(root, SCHEMA_SNAPSHOT), "utf8"));
   const { tables } = snapshot;
   tables.legacyTable = { fields: { name: { validator: "string", optional: false } }, indexes: {} };
   tables.users.fields.legacyName = { validator: "string", optional: false };
@@ -596,25 +981,22 @@ function snapshotWithBreaks() {
   return snapshot;
 }
 
-// Runs a copy of check-schema.mjs against the built component and snapshotWithBreaks(), in a scratch tree that holds
-// only what the script reads, and returns the problem lines it prints.
+// Runs check-schema.mjs against the built component and snapshotWithBreaks(), as the dry run does (--against a file of
+// its own), and returns the problem lines it prints.
 function realSchemaProblems() {
   const built = join(root, "packages", "convex", "dist", "component", "schema.js");
   if (!existsSync(built)) fail("the real schema check needs the built component: run `pnpm build` first (packages/convex/dist/component/schema.js is missing)");
   const scratch = makeScratch("release-schema");
   try {
-    mkdirSync(join(scratch, "scripts", "fixtures", "schema"), { recursive: true });
-    mkdirSync(join(scratch, "packages", "convex", "dist", "component"), { recursive: true });
-    copyFileSync(join(root, "scripts", "check-schema.mjs"), join(scratch, "scripts", "check-schema.mjs"));
-    writeFileSync(join(scratch, "scripts", "fixtures", "schema", "released.json"), `${JSON.stringify(snapshotWithBreaks(), null, 2)}\n`);
-    writeFileSync(join(scratch, "packages", "convex", "dist", "component", "schema.js"), `export { default } from ${JSON.stringify(pathToFileURL(built).href)};\n`);
-    return runSchemaCheck(join(scratch, "scripts", "check-schema.mjs"));
+    const file = join(scratch, "released.json");
+    writeFileSync(file, `${JSON.stringify(snapshotWithBreaks(), null, 2)}\n`);
+    return runSchemaCheck(join(root, "scripts", "check-schema.mjs"), ["--against", file]);
   } finally {
     removeScratch(scratch);
   }
 }
 
-function selfTest() {
+async function selfTest() {
   let failed = false;
   const report = (ok, line) => {
     console.log(`  ${ok ? "ok  " : "FAIL"} ${line}`);
@@ -629,23 +1011,21 @@ function selfTest() {
   const listed = (directory, known) => {
     for (const entry of readdirSync(directory)) if (!known.some(([name]) => name === entry)) report(false, `fixture ${relative(root, join(directory, entry))} is not listed in this script`);
   };
+  const readLines = (file) => (existsSync(file) ? readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean) : []);
+  const readJsonFile = (file, fallback) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : fallback);
 
-  console.log("CHANGELOG fixtures (each lists the schema problems it stands for in schema-problems.txt):");
+  console.log("CHANGELOG fixtures (each lists the schema and api problems it stands for):");
   listed(join(fixtureRoot, "changelog"), CHANGELOG_FIXTURES);
   for (const [name, expected] of CHANGELOG_FIXTURES) {
     const directory = join(fixtureRoot, "changelog", name);
-    const problemsFile = join(directory, "schema-problems.txt");
-    const problems = existsSync(problemsFile) ? readFileSync(problemsFile, "utf8").split(/\r?\n/).filter(Boolean) : [];
-    expectOutcome(`changelog/${name}`, changelogFaults(readFileSync(join(directory, "CHANGELOG.md"), "utf8"), "0.1.0", problems), expected);
+    const faults = changelogFaults(readFileSync(join(directory, "CHANGELOG.md"), "utf8"), "0.1.0", readLines(join(directory, "schema-problems.txt")), readJsonFile(join(directory, "surface-problems.json"), []));
+    expectOutcome(`changelog/${name}`, faults, expected);
   }
 
-  console.log("The real schema check on a schema with one break of each kind (check-schema.mjs run on a scratch copy; its output is the rule's input):");
+  console.log("The real schema check on a schema with one break of each kind (check-schema.mjs --against a file; its output is the rule's input):");
   const problems = realSchemaProblems();
   const kinds = problems.map((problem) => problem.split(":")[0]);
-  report(
-    problems.length === SCHEMA_KINDS.length && SCHEMA_KINDS.every((kind) => kinds.includes(kind)),
-    `check-schema printed ${problems.length} problems, one of each kind: ${kinds.join(", ")}`,
-  );
+  report(problems.length === SCHEMA_KINDS.length && SCHEMA_KINDS.every((kind) => kinds.includes(kind)), `check-schema printed ${problems.length} problems, one of each kind: ${kinds.join(", ")}`);
   for (const problem of problems) report(parseSchemaProblem(problem) !== null, `the rule reads "${problem}"`);
   const schemaRun = (name) => readFileSync(join(fixtureRoot, "schema-run", name, "CHANGELOG.md"), "utf8");
   expectOutcome("schema-run/listed (every break listed with steps)", changelogFaults(schemaRun("listed"), "0.1.0", problems), null);
@@ -655,77 +1035,205 @@ function selfTest() {
     'breaking change "new-required-field: table accounts, field login is new and required" is not listed under "### Breaking changes"',
   );
 
+  console.log("The real api check on the built packages against their own snapshot with an export removed (check:api's comparison is the rule's input):");
+  const current = await readSurface(root);
+  const released = structuredClone(current);
+  released.api["@evo-auth/core"]["."].removedForTheSelfTest = { kind: "value", text: "function removedForTheSelfTest():void;" };
+  const apiProblems = compareSurface(released, current);
+  report(apiProblems.length === 1 && apiProblems[0].kind === "export-removed", `check:api found ${apiProblems.map((problem) => problem.line).join("; ") || "nothing"}`);
+  expectOutcome("an entry that does not list it", changelogFaults("## [0.1.0]\n\n### Added\n\n- A thing.\n", "0.1.0", [], apiProblems), '"export-removed: @evo-auth/core entry . no longer exports removedForTheSelfTest" is not listed');
+  expectOutcome("an entry that lists it with steps", changelogFaults("## [0.1.0]\n\n### Breaking changes\n\n- `removedForTheSelfTest` is gone. Upgrade: stop calling it.\n", "0.1.0", [], apiProblems), null);
+
+  console.log("Step 3's previous release, read from the tags:");
+  const [a, b, c] = ["a", "b", "c"].map((letter) => letter.repeat(40));
+  const tagLines = [`evo-auth/v0.1.0 ${"9".repeat(40)} ${a}`, `evo-auth/v0.2.0 ${b} `, `evo-auth/v0.10.0 ${c} `, `other/v0.1.5 ${c} `, "evo-auth/vnext x "];
+  report(previousReleaseTag(tagLines, "0.3.0")?.commit === b, "for 0.3.0: evo-auth/v0.2.0, a lightweight tag, at its commit");
+  report(previousReleaseTag(tagLines, "0.2.0")?.commit === a, "for 0.2.0: evo-auth/v0.1.0, an annotated tag, through to its commit");
+  report(previousReleaseTag(tagLines, "0.11.0")?.version === "0.10.0", "versions compare by number: 0.10.0 is above 0.2.0");
+  report(previousReleaseTag(tagLines, "0.1.0") === null && previousReleaseTag([], "0.1.0") === null, "no tag below the version: none, and the snapshots are read at HEAD");
+
   console.log("Production-cookie fixtures:");
   listed(join(fixtureRoot, "cookies"), COOKIE_FIXTURES);
   for (const [name, expected] of COOKIE_FIXTURES) expectOutcome(`cookies/${name}`, cookieGate(join(fixtureRoot, "cookies", name)).faults, expected);
 
-  console.log("Tarballs against the notes (one generated file per package, no real tarball):");
+  console.log("Step 4, one shared version and no workspace: in a packed package.json:");
+  report(versionFaults([["@evo-auth/core", "0.1.0"], ["@evo-auth/react", "0.1.0"]]).length === 0, "the same version in every package passes");
+  expectOutcome("a version that differs between packages", versionFaults([["@evo-auth/core", "0.1.0"], ["@evo-auth/react", "0.2.0"]]), "the packages do not share one version: @evo-auth/core 0.1.0, @evo-auth/react 0.2.0");
+  listed(join(fixtureRoot, "packed"), PACKED_FIXTURES);
+  for (const [name, expected] of PACKED_FIXTURES) {
+    const directory = join(fixtureRoot, "packed", name);
+    const manifests = readdirSync(directory).sort().map((file) => {
+      const text = readFileSync(join(directory, file), "utf8");
+      return { name: JSON.parse(text).name, text };
+    });
+    expectOutcome(`packed/${name}`, packedFaults(manifests, "0.1.0"), expected);
+  }
+
+  console.log("The package list, read from the workspace:");
+  listed(join(fixtureRoot, "workspace"), WORKSPACE_FIXTURES);
+  for (const [name, expectedNames, expectedFault] of WORKSPACE_FIXTURES) {
+    let names = null;
+    let fault = null;
+    try {
+      names = workspacePackages(join(fixtureRoot, "workspace", name)).map(([, packageName]) => packageName);
+    } catch (error) {
+      fault = error.message;
+    }
+    if (expectedFault !== null) expectOutcome(`workspace/${name}`, fault === null ? [] : [fault], expectedFault);
+    else report(fault === null && names.join() === expectedNames.join(), `workspace/${name} lists ${names?.join(", ") ?? fault}: core first, the private members left out`);
+  }
+  const realNames = releasedPackages().map(([, name]) => name);
+  report(realNames[0] === "@evo-auth/core" && realNames.length >= 5, `this workspace releases ${realNames.join(", ")}`);
+
+  console.log("Tarballs against the notes, and the notes' two commits (generated files, no real tarball):");
   const scratch = makeScratch("release-self-test");
   try {
     const version = "0.1.0";
-    const hashes = PACKAGES.map(([, name]) => {
+    const packages = releasedPackages();
+    const bytes = new Map();
+    const hashes = packages.map(([, name]) => {
       const file = tarballName(name, version);
-      writeFileSync(join(scratch, file), randomBytes(2048));
-      return [file, sha256(join(scratch, file))];
+      const data = randomBytes(2048);
+      bytes.set(file, data);
+      writeFileSync(join(scratch, file), data);
+      return [file, sha256(data)];
     });
-    writeFileSync(join(scratch, NOTES_FILE), notesText({ version, hashes, entry: { heading: version, lines: [] }, pathCommand: "npm install", urlCommand: "npm install" }));
-    expectOutcome("tarballs untouched", notesFaults(scratch, version), null);
+    const commit = "0123456789abcdef0123456789abcdef01234567";
+    const notes = notesText({ version, hashes, entry: { heading: version, lines: [] }, pathCommand: "npm install", urlCommand: "npm install", buildCommit: commit, taggedCommit: commit, run: `${commit} on 2026-11-16` });
+    writeFileSync(join(scratch, NOTES_FILE), notes);
+    expectOutcome("tarballs untouched", notesFaults(scratch, version, packages), null);
+    const parsed = readNotes(notes);
+    report(parsed.version === version && parsed.taggedCommit === commit && parsed.hashes.size === packages.length, `the notes name the tagged commit as --tag-check reads it (${parsed.taggedCommit})`);
+    report(/^- Build commit: 0123456789abcdef/m.test(notes), "the notes name the build commit apart from the tagged commit");
+    const notYet = readNotes(notesText({ version, hashes, entry: { heading: version, lines: [] }, pathCommand: "", urlCommand: "", buildCommit: `${commit} and uncommitted changes`, taggedCommit: "none yet: commit the files in release-commit/, then run the dry run on that commit", run: "" }));
+    report(notYet.taggedCommit === null, "notes that name no tagged commit give --tag-check none");
     flipByte(join(scratch, hashes[1][0]));
-    expectOutcome("one byte of the convex tarball changed", notesFaults(scratch, version), `${hashes[1][0]} no longer matches its line in the notes`);
-    const faults = notesFaults(scratch, version);
+    expectOutcome(`one byte of ${hashes[1][0]} changed`, notesFaults(scratch, version, packages), `${hashes[1][0]} no longer matches its line in the notes`);
+    const faults = notesFaults(scratch, version, packages);
     report(faults.length === 1, `only the changed tarball is named (${faults.length} faults)`);
+
+    console.log("--verify-published (a registry stood in for by a function; nothing is fetched):");
+    report(registryTarballUrl(NPM_REGISTRY, "@evo-auth/core", version) === "https://registry.npmjs.org/@evo-auth/core/-/core-0.1.0.tgz", `the tarball of @evo-auth/core is read from ${registryTarballUrl(NPM_REGISTRY, "@evo-auth/core", version)}`);
+    const served = (changed) => async (url) => {
+      const [, name] = packages.find(([, one]) => registryTarballUrl("http://registry.test", one, version) === url) ?? [];
+      if (name === undefined) return null;
+      const data = Buffer.from(bytes.get(tarballName(name, version)));
+      if (changed === name) data[7] ^= 0x01;
+      if (changed === `missing ${name}`) return null;
+      return data;
+    };
+    expectOutcome("every published tarball as packed", await publishedFaults({ registry: "http://registry.test", version, packages, notes: parsed, fetchBytes: served(null) }), null);
+    expectOutcome("one byte of the published @evo-auth/react changed", await publishedFaults({ registry: "http://registry.test", version, packages, notes: parsed, fetchBytes: served("@evo-auth/react") }), "@evo-auth/react@0.1.0: the published tarball does not match the notes");
+    expectOutcome("@evo-auth/server not published", await publishedFaults({ registry: "http://registry.test", version, packages, notes: parsed, fetchBytes: served("missing @evo-auth/server") }), "@evo-auth/server@0.1.0: the registry has no tarball at http://registry.test/@evo-auth/server/-/server-0.1.0.tgz");
   } finally {
     removeScratch(scratch);
   }
 
-  console.log("Tag and upload step (the refusals only; nothing is tagged or uploaded):");
-  expectOutcome("without --go-ahead, with a remote", [publishRefusal({ goAhead: false, remotes: ["origin"] })].filter(Boolean), "needs --go-ahead");
-  expectOutcome("without --go-ahead, with no remote", [publishRefusal({ goAhead: false, remotes: [] })].filter(Boolean), "needs --go-ahead");
-  expectOutcome("with --go-ahead and no remote", [publishRefusal({ goAhead: true, remotes: [] })].filter(Boolean), "has no git remote configured");
-  expectOutcome("with --go-ahead and a remote not named origin", [publishRefusal({ goAhead: true, remotes: ["backup"] })].filter(Boolean), "no remote named origin");
-  expectOutcome("with --go-ahead and origin", [publishRefusal({ goAhead: true, remotes: ["origin"] })].filter(Boolean), null);
-  // The CHANGELOG check of the tag step, on the entry as it is when the tag is made.
-  const changelogOf = (name) => join(fixtureRoot, "changelog", name, "CHANGELOG.md");
-  const problemsOf = (name) => readFileSync(join(fixtureRoot, "changelog", name, "schema-problems.txt"), "utf8").split(/\r?\n/).filter(Boolean);
-  const neverRead = () => fail("the schema check was run for a CHANGELOG that is not ready for it");
-  expectOutcome("CHANGELOG.md missing", changelogForTag(join(fixtureRoot, "changelog", "no-such-fixture", "CHANGELOG.md"), "0.1.0", neverRead), "CHANGELOG.md is missing");
-  expectOutcome("entry still headed [Unreleased]", changelogForTag(changelogOf("unreleased-entry"), "0.1.0", neverRead), "entry is still [Unreleased]");
-  expectOutcome("versioned entry that omits a schema break", changelogForTag(changelogOf("schema-break-not-listed"), "0.1.0", () => problemsOf("schema-break-not-listed")), 'breaking change "field-removed: table users, field displayName is gone" is not listed under');
-  expectOutcome("versioned entry that lists the break with steps", changelogForTag(changelogOf("schema-break-listed-with-steps"), "0.1.0", () => problemsOf("schema-break-listed-with-steps")), null);
+  console.log("--tag-check's decision (pure: the notes' commit, the ancestry result and the existing tags):");
+  const tagged = "1111111111111111111111111111111111111111";
+  const other = "2222222222222222222222222222222222222222";
+  const commands = TAG_COMMANDS("0.1.0", tagged);
+  const decide = (input) => tagDecision({ version: "0.1.0", taggedCommit: tagged, isAncestor: true, localTag: null, remoteTag: null, ...input });
+  expectOutcome("notes that name no tagged commit", [decide({ taggedCommit: null }).refusal].filter(Boolean), "the notes of 0.1.0 name no tagged commit");
+  expectOutcome("a tagged commit that is not an ancestor of origin/main", [decide({ isAncestor: false }).refusal].filter(Boolean), `the tagged commit ${tagged} is not an ancestor of origin/main`);
+  expectOutcome("a local tag that names another commit", [decide({ localTag: other }).refusal].filter(Boolean), `the tag evo-auth/v0.1.0 here names ${other}`);
+  expectOutcome("origin's tag that names another commit", [decide({ remoteTag: other }).refusal].filter(Boolean), `the tag evo-auth/v0.1.0 on origin names ${other}`);
+  expectOutcome("origin's tag naming another commit while the local one is right", [decide({ localTag: tagged, remoteTag: other }).refusal].filter(Boolean), "on origin names");
+  report(JSON.stringify(decide({}).commands) === JSON.stringify([commands.tag, commands.push]), `no tag yet: prints both commands: ${decide({}).commands?.join(" ; ")}`);
+  report(commands.tag === `git tag -a evo-auth/v0.1.0 ${tagged} -m "Evo Auth 0.1.0"` && commands.push === "git push origin refs/tags/evo-auth/v0.1.0", "the commands are the ruling's two, word for word");
+  report(JSON.stringify(decide({ localTag: tagged }).commands) === JSON.stringify([commands.push]), "the tag made here only: prints the push alone");
+  report(decide({ localTag: tagged, remoteTag: tagged }).done?.includes(`resolves to the tagged commit ${tagged}`) === true, "origin's tag names the tagged commit: reports it, no command");
+  report(decide({ remoteTag: tagged }).done !== undefined, "origin's tag names the tagged commit, none here: reports it");
+  report(remoteTagCommit(`${other}\trefs/tags/evo-auth/v0.1.0\n${tagged}\trefs/tags/evo-auth/v0.1.0^{}\n`, "evo-auth/v0.1.0") === tagged, "an annotated tag on origin is read through to its commit");
+  report(remoteTagCommit("", "evo-auth/v0.1.0") === null, "no tag on origin reads as none");
+
+  console.log("README links and the docs address:");
+  {
+    const served = (table) => async (url) => {
+      if (!(url in table)) throw new Error("no answer");
+      return table[url];
+    };
+    const good = "# P\n\n[Docs](https://docs.example.test/)\n";
+    report((await readmeLinkFaults("p", good, served({ "https://docs.example.test/": 200 }))).length === 0, "a link that answers 200 is accepted");
+    report((await readmeLinkFaults("p", "# P\n\nNo links.\n", served({}))).length === 0, "a README with no link asks nothing");
+    report((await readmeLinkFaults("p", good, served({ "https://docs.example.test/": 404 }))).some((line) => line.includes("answers 404")), "a link that answers 404 refuses the pack");
+    report((await readmeLinkFaults("p", good, served({}))).some((line) => line.includes("could not be reached")), "a link that cannot be reached refuses the pack");
+    report((await readmeLinkFaults("p", "[x](docs/a.md)", served({}))).some((line) => line.includes("not an absolute https address")), "a relative link refuses the pack");
+    report((await readmeLinkFaults("p", "[x](http://docs.example.test/)", served({}))).some((line) => line.includes("not an absolute https address")), "an http link refuses the pack");
+    const manifest = '{\n  "name": "@evo-auth/x",\n  "description": "d",\n  "license": "MIT"\n}\n';
+    const readme = `# X\n\n${DOCS_LINKS_START}\n${DOCS_LINKS_END}\n`;
+    const none = withDocsAddress(manifest, readme, checkSettings({ docsUrl: null, repositoryPrivate: true }));
+    report(!none.manifest.includes("homepage") && readDocsLinksBlock(none.readme) === "", "no docs address: no homepage and an empty links block");
+    const set = withDocsAddress(manifest, readme, checkSettings({ docsUrl: "https://docs.example.test/", repositoryPrivate: true }));
+    report(JSON.parse(set.manifest).homepage === "https://docs.example.test" && readDocsLinksBlock(set.readme) === docsLinksBlock("https://docs.example.test"), "a docs address gives the homepage and the two links");
+    const again = withDocsAddress(set.manifest, set.readme, checkSettings({ docsUrl: null, repositoryPrivate: true }));
+    report(!again.manifest.includes("homepage") && readDocsLinksBlock(again.readme) === "", "removing the docs address removes both");
+    let refused = false;
+    try {
+      checkSettings({ docsUrl: "http://docs.example.test", repositoryPrivate: true });
+    } catch {
+      refused = true;
+    }
+    report(refused, "an http docs address is refused");
+  }
+
+  console.log("The publishing step is gone and nothing here tags or pushes:");
+  const self = fileURLToPath(import.meta.url);
+  for (const flag of ["--tag-and-upload", "--go-ahead"]) {
+    const run = spawnSync(process.execPath, [self, flag], { cwd: root, encoding: "utf8", windowsHide: true });
+    report(run.status === 1 && run.stderr.includes(`${flag} is retired`), `${flag} is refused (exit ${run.status}): ${run.stderr.trim().split("\n")[0]}`);
+  }
+  const source = readFileSync(self, "utf8");
+  const spawnsTagOrPush = /git\(\s*\[\s*"(tag|push)"|spawnSync\(\s*"git"\s*,\s*\[\s*"(tag|push)"/.test(source);
+  report(!spawnsTagOrPush, "release.mjs gives git no tag or push command");
+
   if (failed) fail("the self-test found a fixture that did not behave as required");
   console.log("release self-test: every fixture behaved as required");
 }
 
 // ---- main ----
 
+const RETIRED = new Set(["--tag-and-upload", "--go-ahead"]);
+
 async function main() {
   const args = process.argv.slice(2).filter((value) => value !== "--");
   const flags = new Set();
   let cookieRecord = DEFAULT_COOKIE_RECORD;
+  let publishedVersion = null;
+  let registry = null;
   try {
     for (let i = 0; i < args.length; i++) {
       const arg = args[i];
-      if (arg === "--cookie-record") {
+      if (RETIRED.has(arg)) {
+        fail(`${arg} is retired (review 21 A2): publishing is the owner's npm stage commands, and the tag is his, made with the commands \`pnpm run release --tag-check\` prints`);
+      } else if (arg === "--cookie-record") {
         const value = args[++i];
         if (value === undefined || value.startsWith("--")) fail("--cookie-record needs a folder");
         cookieRecord = resolve(value);
-      } else if (["--install-proof", "--self-test", "--tag-and-upload", "--go-ahead"].includes(arg)) {
+      } else if (arg === "--verify-published") {
+        const value = args[++i];
+        if (value === undefined || !/^\d+\.\d+\.\d+$/.test(value)) fail("--verify-published needs a version, MAJOR.MINOR.PATCH");
+        publishedVersion = value;
+        flags.add(arg);
+      } else if (arg === "--registry") {
+        const value = args[++i];
+        if (value === undefined || value.startsWith("--")) fail("--registry needs a URL");
+        registry = checkRegistry(value);
+      } else if (["--install-proof", "--self-test", "--tag-check", "--apply-docs-address"].includes(arg)) {
         if (flags.has(arg)) fail(`${arg} is given more than once`);
         flags.add(arg);
       } else {
-        fail(`unknown argument ${arg}; the options are --install-proof, --self-test, --tag-and-upload, --go-ahead and --cookie-record <folder>`);
+        fail(`unknown argument ${arg}; the options are --install-proof, --self-test, --verify-published <version> [--registry <url>], --tag-check, --apply-docs-address and --cookie-record <folder>`);
       }
     }
-    if (flags.has("--go-ahead") && !flags.has("--tag-and-upload")) fail("--go-ahead goes with --tag-and-upload only");
-    if (flags.has("--self-test") && args.length !== 1) fail("--self-test takes no other option");
-    if (flags.has("--tag-and-upload")) {
-      if (flags.has("--install-proof")) fail("--tag-and-upload does not take --install-proof");
-      // The flag is checked before anything is read; tagAndUpload then checks the remote and every blocker.
-      if (!flags.has("--go-ahead")) fail(publishRefusal({ goAhead: false, remotes: [] }));
-      const version = sharedVersion();
-      return tagAndUpload({ version, folder: join(tempRoot, "release", version), cookieRecord });
-    }
-    if (flags.has("--self-test")) return selfTest();
+    const modes = ["--self-test", "--verify-published", "--tag-check", "--apply-docs-address"].filter((flag) => flags.has(flag));
+    if (modes.length > 1) fail(`${modes.join(" and ")} cannot be given together`);
+    if (registry !== null && !flags.has("--verify-published")) fail("--registry goes with --verify-published only");
+    if (modes.length === 1 && (flags.has("--install-proof") || cookieRecord !== DEFAULT_COOKIE_RECORD)) fail(`${modes[0]} takes no --install-proof or --cookie-record`);
+    if (flags.has("--self-test")) return await selfTest();
+    if (flags.has("--verify-published")) return await verifyPublished({ version: publishedVersion, registry: registry ?? NPM_REGISTRY });
+    if (flags.has("--tag-check")) return tagCheck();
+    if (flags.has("--apply-docs-address")) return applyDocsAddress();
     await dryRun({ cookieRecord, installProof: flags.has("--install-proof") });
   } catch (error) {
     console.error(error instanceof ReleaseError ? `release: ${error.message}` : (error?.stack ?? String(error)));

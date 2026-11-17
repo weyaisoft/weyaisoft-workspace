@@ -35,3 +35,6 @@ dist/
 /site/.vitepress/generated/
 /docs/index.md
 /docs/changelog.md
+
+# The build copies the root LICENSE into each package folder (scripts/copy-assets.mjs)
+/packages/*/LICENSE

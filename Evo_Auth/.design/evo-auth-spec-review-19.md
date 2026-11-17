@@ -448,3 +448,91 @@ The builder left `t3/nextjs-step-1` at `1516bb77`. The build departs from P4 in 
 - **Q2. The webpack runs stand as built.** The whole case runs in Chromium on `next-dev-webpack`; on `next-start-webpack` the spec checks that `/admin` signed out renders "Not available". Section 12 point 9 fails on whether webpack's production build resolves the client reference to a `"use client"` re-export; the admin code has no lazy or dynamic imports, so "Not available" rendering there means the entry resolved and its whole module was evaluated. Signing in as an administrator on the production build would test the panel again, not the entry. 85%.
 - **Q3. The warm-up failure is a triage note, not a merge blocker.** With `/admin` in `warmUp`, `nextjs-signin.spec.ts`'s password case failed; that line is not committed, and the committed state is clean. It can only happen under `next dev`, which compiles routes when first requested. The author's guess, not checked: compiling the new client entry triggers a development rebuild that reloads the waiting sign-up page, the mechanism of ledger L16. The check that would decide it: warm `/admin`, wait until the development server's build hash stops changing, then run the password case. Nobody adds `/admin` to `warmUp` until this is settled. 80%.
 - **Q4. One line changes in the shared helper,** committed before the review (`30a0c73c`): `refusedWith` in `usernames-cases.ts` finds `getByRole("alert")` narrowed by `[data-evo-refusal]`, because a Next.js app's route announcer is a second alert. The other bare `getByRole("alert")` locators in shared case files (`password-cases.ts:117` and `:154`, `email-cases.ts:92`, `second-factor-cases.ts:185` and `:236`) have no Next caller and are fixed in the change that first reuses them from a Next spec. `refusedWith` is called only from `usernames-admin-cases.ts`, so the two TanStack admin specs are rerun in Chromium. 85%.
+
+## 18. The page policy's other origins, ruled for IMP-0124 (2026-11-16)
+
+IMP-0124's builder stopped on a gap: `examples/nextjs-convex`'s browser talks to the Convex deployment over https and a WebSocket, and the policy `evo.proxy` makes has `connect-src 'self'` alone (`create-evo-auth.ts:161` on main `6b238ffa`). The branch (`auth/nextjs-convex`, `528f07b6`) works round it in the example: `proxy.ts` calls `evo.proxy`, then `allowConvex` in `lib/csp.ts` string-replaces `connect-src 'self'` in the response's header and throws when that text is missing; the request's copy is left as the package made it. The author read the package, core's `pagePolicy` (`packages/core/src/server/page-policy.ts`), both TanStack examples' policy files, the branch's example and guide, review 22 sections 7 to 9, the records named below, and Next.js 16.4.6's own nonce parser (`next/dist/server/app-render/get-script-nonce-from-header.js`). This section adds to sections 5 and 12 and to the table of what `createEvoAuth` returns. Where it differs from them, this section wins.
+
+- **V1. The header rewrite is not the product's answer, and the example drops it.** An example is what developers copy. The rewrite matches the package's output as text, so any change to `pagePolicy`'s wording throws on every page of every app that copied it. It leaves the request's policy and the response's policy different. It also teaches apps to edit the security header after the package has made it, where nothing checks what they put in. The product already gives the other answer: both TanStack examples pass `connectSrc` to `pagePolicy` (`examples/tanstack-convex/src/lib/csp.server.ts:44`), and `docs/security-model.md` prints `connect-src 'self' <your Convex origin> <its WebSocket origin>`.
+
+- **V2. `createEvoAuth(config, { target, clientAddress, secrets?, policy? })`.** `policy` is `{ connectSrc?: readonly string[] }` and has nothing else. Leaving it out, or passing an empty list, gives exactly today's policy.
+  - It has the same name and place as React Router's `policy` (review 22 D7 a), so the two packages give one answer.
+  - It does not take `scriptEval` or `inlineStyles`. The Next.js package sets those itself from `NODE_ENV`, and Next.js sets that variable. Letting an app set them would let it loosen `script-src` and `style-src` in production, and nothing needs that.
+  - `createEvoAuth` reads `policy` once, as it reads its other options, and keeps a frozen copy of the list. It throws a `TypeError` when `policy` is not an object, when it has any member other than `connectSrc`, or when core's check refuses an entry (V3). The check runs when `createEvoAuth` runs, not on the first request, so a bad source fails `next build` and start-up. That is not section 12 point 14's case: a bad source is a mistake in the app's code, not a missing secret.
+
+- **V3. Core's `pagePolicy` checks each `connectSrc` entry.** The check is in core, so the Next.js package, the React Router package and the TanStack examples all get the same one. An entry is accepted only when all of these hold:
+  - it is a string;
+  - its scheme is `https`, `wss`, `http` or `ws`;
+  - it equals `new URL(entry).origin`: lower case, no default port, no path, no user, nothing after the host;
+  - its host is made only of letters, digits, dots and hyphens, or is a bracketed IPv6 address.
+
+  Everything else throws a `TypeError` that gives the entry's position and never its value, and no policy is returned. That covers:
+  - keywords (`'self'`, `'unsafe-inline'`, `'none'`), nonces and hashes;
+  - `*`, scheme-only sources (`https:`, `data:`, `blob:`) and wildcard hosts (`https://*.convex.cloud`);
+  - paths, and anything holding `;`, `,` or white space;
+  - a `connectSrc` that is not an array.
+
+  The host rule is needed because `new URL` alone is not enough: measured on Node 26.3, `new URL("https://*.convex.cloud").origin` and `new URL("https://'self'").origin` each equal their input.
+
+  What an app can never do through this option: add a directive, change any directive other than `connect-src`, remove `'self'`, or add a source that matches more than one exact origin.
+
+  A wildcard is refused on purpose. The app knows its deployment's origin when it builds, and a wildcard widens where an injected script could send data. Both TanStack examples' current values pass (`URL.origin` output, the socket built from `URL.host`, and `ws://localhost:24678`).
+
+- **V4. What stays true of the rest of the policy and of the request's copy.**
+  - The sources follow `'self'` in `connect-src`, in the order given. Every other directive is byte for byte the text without the option.
+  - The proxy builds one policy string per request and sets that same string on the forwarded request, on the response, and on the handshake 307.
+  - Next.js 16.4.6 reads the nonce from the request's `content-security-policy`: it takes the first directive that starts with `script-src` (falling back to `default-src`) and the first `'nonce-…'` source in it. `connect-src` comes after `script-src` and V3 lets no directive in, so the nonce Next reads is the one in `x-nonce`.
+  - Section 5's rules (the nonce is fresh for each response, `x-nonce` and `x-evo-url` are always overwritten) are unchanged.
+
+- **V5. The example.**
+  - `proxy.ts` goes back to `export const proxy = evo.proxy;` with the matcher literal, as in `examples/nextjs-server`.
+  - `lib/csp.ts` keeps one function, `convexOrigins(url): readonly [string, string]`: the deployment's https or http origin and its wss or ws origin, checked by `checkedOrigin` as now. `allowConvex` and its pattern are deleted.
+  - `lib/auth.ts` passes `policy: { connectSrc: convexOrigins(process.env.NEXT_PUBLIC_CONVEX_URL) }`.
+  - The build already needs that variable (`components/convex-provider.tsx` reads it when its module loads), so this adds no new requirement.
+
+- **V6. The guide.** `docs/nextjs.md`'s Convex section replaces its Content-Security-Policy paragraph and the `allowConvex` snippet with:
+  - the `lib/auth.ts` snippet, from the example file and checked by `pnpm check:snippets`;
+  - one sentence on what `connectSrc` accepts and refuses (V3);
+  - one sentence saying the package puts the same policy on the request and the response;
+  - one line: "Don't edit the `Content-Security-Policy` header in `proxy.ts`; pass the origins to `createEvoAuth`."
+
+  The general nonce section gains one sentence: an app that calls another origin from the browser lists it in `policy.connectSrc`.
+
+- **V7. The release gates (IMP-0129).**
+  - `EvoAuthOptions` in `@evo-auth/nextjs` is a changed declaration (`createEvoAuth` names it).
+  - IMP-0124 adds an `[Unreleased]` line to `CHANGELOG.md` under `### Changed`, marked not breaking: "`createEvoAuth` in `@evo-auth/nextjs` takes `policy: { connectSrc }`; `pagePolicy` in `@evo-auth/core` refuses a `connectSrc` entry that is not an exact http, https, ws or wss origin." The second half is behaviour behind an unchanged declaration, which `check:api` cannot see (`docs/upgrading.md`), so it is written by hand.
+  - The policy text is in none of the wire-surface tables, so no wire snapshot changes.
+  - Whichever of IMP-0124 and IMP-0129 merges second runs `pnpm build` and `node tests/acceptance/exports/check-exports.mjs` on the joined result. (IMP-0129 merged first, as `200b2b94`, so this falls to IMP-0124.)
+
+- **V8. React Router (IMP-0126, IMP-0127) meets the same gap and has one answer with this.**
+  - The Convex slice passes the deployment's two origins in `policy.connectSrc`. The server example passes Vite's live-reload socket the same way (D5).
+  - Its `createEvoAuth` builds the policy once at construction to run V3's check, as V2 does.
+  - D7 a's `scriptEval` and `inlineStyles` are not changed here. That package cannot see Vite's development flag, so the app passes them, and its guide shows them set only from `import.meta.env.DEV`.
+
+- **V9. Who builds it.** This branch builds it, before it merges.
+  - It first joins main, which carries IMP-0125's `pagePolicy` and has dropped the package's own `csp.ts`.
+  - The files under `packages/` are reviewed at security size, because they are the security control. The example and the guide stay at normal review.
+  - The branch's lockfile already changed, so the full suite in a VM is owed once before the merge (DEC-0011), as section 15 said for step 1. This change adds no further run.
+
+- **V10. What proves it.**
+  - **Core,** `packages/core/test/server/page-policy.test.ts`. Accepted: `https://a.convex.cloud`, `wss://a.convex.cloud`, `http://127.0.0.1:3210`, `ws://localhost:24678` and `http://[::1]:3210`, in order after `'self'`, with every other directive equal to the policy made without them. Refused, each with a `TypeError` and no policy:
+    - `*`, `https:`, `data:` and `https://*.convex.cloud`;
+    - `'self'` and `'unsafe-inline'`;
+    - `https://a.com/`, `https://A.com`, `https://a.com:443` and `https://user@a.com`;
+    - a non-string, and a non-array.
+
+    The case that must fail: `https://a.com; script-src 'unsafe-inline'` is refused.
+  - **The package,** `packages/nextjs/test/proxy/proxy.test.ts`:
+    - with `connectSrc`, the forwarded request's policy, the response's policy and the handshake 307's policy are the same string;
+    - its `connect-src` is `'self'` then the two sources;
+    - every other directive equals the policy made without the option;
+    - the nonce in `script-src` equals `x-nonce`;
+    - `createEvoAuth` throws when it is called with the injected entry above, with `policy: { scriptEval: true }` and with `policy: null`.
+  - **The example,** `test/csp.test.ts` is rewritten for `convexOrigins` (http to ws, https to wss, the variable's refusals).
+  - **Browser,** no new case: the existing case where the `whoami` query answers in the browser (TST-0237) already needs the WebSocket to the deployment, and now runs with the option in place of the rewrite.
+  - **Reruns:** `examples/tanstack-convex/test/start/csp-build.test.ts`, because those values now pass through the check.
+
+**Records:** REQ-0216, REQ-0217, REQ-0222, REQ-0224, REQ-0227, ARC-0148, ARC-0153, ARC-0154, ARC-0155, ARC-0158, IMP-0124 and TST-0237 carry this section, and TST-0257 is its new test record. REQ-0223, REQ-0225, TST-0236, TST-0238, IMP-0126 and IMP-0127 need no change: IMP-0126 gets the check through core, and ARC-0158 carries V8.
+**What the author checked:** on main `6b238ffa`, `page-policy.ts` (no check on `connectSrc`), `create-evo-auth.ts` lines 129 to 178 (one policy string set on the request, the response and the 307), both TanStack examples' `csp.server.ts`, `packages/nextjs/test/proxy/proxy.test.ts`, `docs/security-model.md:193` and `CHANGELOG.md`; on the branch `528f07b6`, `proxy.ts`, `lib/csp.ts`, `lib/env.ts`, `test/csp.test.ts`, `components/convex-provider.tsx` and `docs/nextjs.md`; the installed Next.js 16.4.6 source for the nonce parser and its callers; and, on Node 26.3, a probe of `new URL(...).origin` for wildcard, quoted, upper-case, default-port, path, user and `;` inputs. Not checked: the Next.js guide online (the installed source stood in for it), and browsers' handling of repeated directives, which V3 makes moot.
+
+**Confidence:** complexity Low, 85%. What holds it down: V3's host rule refuses any real setup that needs a wildcard (none is known today), and the branch has to join main (IMP-0125) before building, which touches the package files it changes.

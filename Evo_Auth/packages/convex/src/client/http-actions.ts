@@ -74,7 +74,7 @@ import type { InvitationCreatedEvent } from "@evo-auth/core/storage";
 import { v, type Value } from "convex/values";
 import { convexClientAddress } from "./address.js";
 import { bindComponent, readOptions, requireComponent, storageSettings, type EvoAuthComponent, type EvoAuthOptions } from "./component.js";
-import { deploymentEnv } from "./env.js";
+import { deploymentEnv, localAuthSide } from "./env.js";
 import { createStorageAdapter } from "./storage-adapter.js";
 
 /** registerRoutes' third argument: the validated config, the hooks and, while an email sign-in setting is on, the email job. */
@@ -273,7 +273,11 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
         : async (message: EmailMessage, { deadline }): Promise<void> => {
             await ctx.runAction(senderAction, messageArgs(message, deadline));
           };
-    const extra = { ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }), ...(sendEmail === undefined ? {} : { sendEmail }) };
+    const extra = {
+      localAuthSide: localAuthSide(),
+      ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }),
+      ...(sendEmail === undefined ? {} : { sendEmail }),
+    };
     if (current.proxyMode) return current.auth.handler(request, { storage, ...extra });
     return current.auth.handler(request, { storage, ...extra, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
   });
@@ -306,7 +310,7 @@ export function createEmailJob(component: EvoAuthComponent, options: EmailJobOpt
           : async (message: EmailMessage, { deadline }): Promise<void> => {
               await ctx.runAction(senderAction, messageArgs(message, deadline));
             };
-      await current.auth.sendEmailChallenge(challengeId, { storage, ...(sendEmail === undefined ? {} : { sendEmail }) });
+      await current.auth.sendEmailChallenge(challengeId, { storage, localAuthSide: localAuthSide(), ...(sendEmail === undefined ? {} : { sendEmail }) });
     },
   });
 }

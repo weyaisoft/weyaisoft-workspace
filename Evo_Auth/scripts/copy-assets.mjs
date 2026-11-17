@@ -3,6 +3,7 @@
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { workspacePackages } from "../tests/acceptance/exports/surface.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const assets = [
@@ -10,6 +11,9 @@ const assets = [
   // The notice for the provider marks core carries (review 14 section 15.1) ships inside core's package.
   ["TRADEMARKS.md", "packages/core/dist/TRADEMARKS.md"],
 ];
+
+// Each published package ships the root LICENSE: the copies are git-ignored (/packages/*/LICENSE).
+for (const [directory] of workspacePackages(root)) assets.push(["LICENSE", `${directory}/LICENSE`]);
 
 for (const [from, to] of assets) {
   const source = resolve(root, from);

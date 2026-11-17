@@ -3,7 +3,7 @@
   "parent_id": "store.assets",
   "kind": "asset",
   "label": "Show",
-  "description": "Show icon: an open eye, as Synapse_Overlay's show icon (host/panel.html ICONS.show), for Show everything.",
+  "description": "Show icon: an open eye, as Synapse_Overlay's show icon (host/panel.html ICONS.show), on the Hide everything key while everything shows.",
   "order": 42,
   "owner": "synapse",
   "lifetime": null,
