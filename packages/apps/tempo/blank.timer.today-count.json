@@ -1,0 +1,73 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.today-count",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880618656
+ },
+ "text": {
+  "title_key": "blank.timer.today-count.title",
+  "intent": "How many focus sessions were logged today.",
+  "description": "The number of focus sessions logged today."
+ },
+ "home": {
+  "capsule": "blank.timer.today",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 4,
+  "layout.gap_before": 14,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "sessions",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "sessions",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/today_sessions"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.timer.today-count.body"
+  }
+ }
+}

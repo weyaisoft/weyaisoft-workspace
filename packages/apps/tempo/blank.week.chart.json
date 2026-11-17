@@ -1,0 +1,126 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.chart",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886870445
+ },
+ "text": {
+  "title_key": "blank.week.chart.title",
+  "intent": "Show how much focus each of the last 14 days got.",
+  "description": "A bar for each of the last 14 days with focus logged, its height the day's focus time; hover a bar for the day and its time."
+ },
+ "home": {
+  "capsule": "blank.week",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 4,
+  "behaviour.foldable": false,
+  "layout.gap_before": 16,
+  "content.chart.height": 320,
+  "content.chart.range": "all",
+  "content.chart.legend": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 24,
+     "padding": [
+      22,
+      28,
+      22,
+      28
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   },
+   "axis": {
+    "base": {
+     "font_size": 12,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "bar",
+   "x": "day",
+   "y": [
+    "focus"
+   ],
+   "label_keys": {
+    "day": "blank.week.chart.label.day",
+    "focus": "blank.week.chart.label.focus"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "focus": {
+       "kind": "duration",
+       "min_ms": 0,
+       "max_ms": 86400000
+      },
+      "sessions": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "count"
+      }
+     },
+     "required": [
+      "day",
+      "focus",
+      "sessions"
+     ]
+    },
+    "max_items": 90
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.week-stats/chart"
+   }
+  }
+ ]
+}
