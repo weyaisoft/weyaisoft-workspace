@@ -5,7 +5,7 @@
 # (shots/PREFIX-*.png) and the HUD's window rects in device px; at the end the HUD log's hotkey lines.
 # Push fakekeys.py and rects.py to C:/hud/ first (fork.sh does), and start the HUD (fresh.sh).
 set -u
-VM=${1:?vm}; P=${2:?prefix}
+VM=${1:?vm}; P=${2:?prefix}; export VM  # g.sh (the host.log read) takes the VM from VM.
 export PATH=$HOME/.local/bin:$PATH CUA_TELEMETRY_ENABLED=off
 cd "$(dirname "$0")" || exit 1
 mkdir -p shots
