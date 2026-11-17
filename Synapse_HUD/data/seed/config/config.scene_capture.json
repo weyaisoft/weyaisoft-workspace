@@ -3,7 +3,7 @@
   "parent_id": "store.config",
   "kind": "scene_capture",
   "label": "Scene capture",
-  "description": "Scene capture and scene snapshot (REQ-0048): Synapse_Overlay's margin, settle time, lift limit, keep counts and folder, and the words.",
+  "description": "Scene capture and scene snapshot (REQ-0048): Synapse_Overlay's margin, settle time, lift limit, keep counts and folder, the mode captures scene_capture needs (REQ-0046), and the words.",
   "order": 4,
   "owner": "synapse",
   "lifetime": null,
@@ -16,6 +16,10 @@
     "snapshot_keep": 10,
     "snapshot_wait_s": 10,
     "folder": "captures",
+    "captures": [
+      "screen",
+      "region"
+    ],
     "words": {
       "no_host": "pictures are not available in this service (it runs no windows)",
       "nothing": "nothing is on screen",
@@ -24,7 +28,11 @@
       "no_answer": "the HUD's windows could not be let into the picture (a window did not answer)",
       "grab_failed": "the picture could not be taken: {reason}",
       "no_snapshot_host": "snapshots are not available in this service (it runs no windows)",
-      "snapshot_no_answer": "no window was pictured: the window host is busy or starting"
+      "snapshot_no_answer": "no window was pictured: the window host is busy or starting",
+      "mode_off": "scene_capture is a screen capture: it runs only while the active capture mode has the {captures} capture on, and the active mode, {mode}, has {on} on. Wait on mode_active for a mode with one on, or ask for one with mode_request.",
+      "mode_unknown": "scene_capture is a screen capture and the active capture mode could not be confirmed ({reason}), so it does not run. Wait on mode_active until it answers.",
+      "no_modes": "this service keeps no capture modes",
+      "captures_sep": " or "
     },
     "hidden_why": {
       "drawing": "it is being drawn or put away",
