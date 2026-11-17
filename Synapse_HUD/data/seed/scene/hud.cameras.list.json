@@ -39,7 +39,10 @@
       "disconnected_agent": "{name} is disconnected",
       "ask_title": "Synapse asks for your approval",
       "ask_open": "Open {name} in its own window? Its camera comes on.",
-      "ask_start": "Start {name}'s window again? Its camera comes on."
+      "ask_start": "Start {name}'s window again? Its camera comes on.",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "row_stopped": " (stopped)"
     },
     "acts": [
       {
