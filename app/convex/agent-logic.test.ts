@@ -308,8 +308,7 @@ test('#742: an agent dates a variable\'s starting value as of a day, changes it,
 // a step joined to another step of the same script, replacing the line already leaving that exit. A branch step, which
 // no tool makes yet, is put in by the system here; every order is then the agent's own checked change, judged by the
 // compiler in the store.
-test('an agent joins a branch step\'s then exit to another step, replaces that line, and is refused a step outside the script', async () => {
-  const t = await loaded()
+const caller = (t: T) => {
   const store = storeOf(t)
   const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
   const ok = async (name: string, args: Record<string, unknown> = {}) => {
@@ -317,6 +316,12 @@ test('an agent joins a branch step\'s then exit to another step, replaces that l
     expect(result.isError, result.content[0].text).toBeFalsy()
     return JSON.parse(result.content[0].text)
   }
+  return { store, call, ok }
+}
+// A script the agent made (a press on the first capsule opens page 1, then page 2) with a branch step the system puts
+// first, since no tool makes one.
+async function branchScript(t: T) {
+  const { store, ok } = caller(t)
   await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
   for (const n of [1, 2]) await ok('create', { type: 'page', parent: 'blank.first', name: `page ${n}`, id: `blank.page-${n}`,
     intent: `Page ${n} of the walkthrough.`, description: `A page the script opens, number ${n}.` })
@@ -337,6 +342,13 @@ test('an agent joins a branch step\'s then exit to another step, replaces that l
     put: [capsule(check, 'step', { logic: { op: { name: 'branch' } } }), capsule(when, 'rule', { logic: { op: { name: 'const', value_type: { kind: 'bool' }, value: true } },
       ports: [{ name: 'out', direction: 'out', value_type: { kind: 'bool' } }] }), { capsule: script, replaces_revision: held.revision }],
     text: { 'en-GB': { [`${check}.title`]: 'check', [`${when}.title`]: 'check when' } } }) })
+  return { s, added, one, two, check }
+}
+
+test('an agent joins a branch step\'s then exit to another step, replaces that line, and is refused a step outside the script', async () => {
+  const t = await loaded()
+  const { store, call, ok } = caller(t)
+  const { s, added, one, two, check } = await branchScript(t)
   const lines = async () => (await world(t)).capsules.get(s).flow
 
   // The then exit joins the second open: the compiler accepts it, so the store writes it as the agent's change.
@@ -368,4 +380,44 @@ test('an agent joins a branch step\'s then exit to another step, replaces that l
   const exit = await call('order', { script: s, from: { step: check, exit: 'next' }, to: two })
   expect([exit.isError, exit.content[0].text]).toEqual([true, expect.stringMatching(/^The store refused this change; nothing was written\.\n[^]*has no next exit/)])
   expect(await revision(t)).toBe(at)
+})
+
+// Issue 886 (IMP-0014): the operations that change a script's steps keep the running order order drew. A step added last
+// follows the step whose next exit led nowhere, one added before a step takes every line into it (the branch's then line
+// too), a changed step and a new trigger leave every line, and a removed step passes the lines into it on; each change is
+// accepted by the compiler on a script holding a branch, and the then line order drew is there after every one.
+test('a script holding a branch and a line order drew keeps that line through add_step, change_logic, add_trigger and remove_logic', async () => {
+  const t = await loaded()
+  const { ok } = caller(t)
+  const { s, added, one, two, check } = await branchScript(t)
+  const flow = async () => (await world(t)).capsules.get(s).flow as { from: string; exit: string; to: string }[]
+  await ok('order', { script: s, from: { step: check, exit: 'then' }, to: two })
+  const drawn = [{ from: added.trigger, exit: 'next', to: check }, { from: check, exit: 'else', to: one }, { from: one, exit: 'next', to: two },
+    { from: check, exit: 'then', to: two }]
+  expect(await flow()).toEqual(drawn)
+
+  // Added last: the second open, whose next exit led nowhere, leads to it; the branch's lines stay.
+  const before = await revision(t)
+  const last = await ok('add_step', { script: s, step: { do: 'open', capsule: 'blank.page-1' } })
+  expect(last.revision).toBe(before + 1)
+  expect(await flow()).toEqual([...drawn, { from: two, exit: 'next', to: last.step }])
+  // Added before the second open: every line into it, the then line order drew among them, now leads to the new step.
+  const between = await ok('add_step', { script: s, step: { do: 'open', capsule: 'blank.page-2' }, before: two })
+  expect(await flow()).toEqual([{ from: added.trigger, exit: 'next', to: check }, { from: check, exit: 'else', to: one },
+    { from: one, exit: 'next', to: between.step }, { from: check, exit: 'then', to: between.step }, { from: two, exit: 'next', to: last.step },
+    { from: between.step, exit: 'next', to: two }])
+  // A changed step and a new trigger leave every line; the trigger leads where the first one does.
+  const kept = await flow()
+  await ok('change_logic', { capsule: one, step: { do: 'open', capsule: 'blank.page-2' } })
+  expect(await flow()).toEqual(kept)
+  const trigger = await ok('add_trigger', { script: s, from: 'blank.page-1' })
+  expect(await flow()).toEqual([...kept, { from: trigger.trigger, exit: 'next', to: check }])
+  // Removed: the lines into it pass on to where its next exit led, so the then line leads to the second open again.
+  await ok('remove_logic', { capsule: between.step })
+  expect(await flow()).toEqual([{ from: added.trigger, exit: 'next', to: check }, { from: check, exit: 'else', to: one },
+    { from: one, exit: 'next', to: two }, { from: check, exit: 'then', to: two }, { from: two, exit: 'next', to: last.step },
+    { from: trigger.trigger, exit: 'next', to: check }])
+  // By the compiler's count each effect step counts once for every way a run reaches it: the first open one way, the
+  // second and the last two ways (by the branch's then and else), so max_effects is 5.
+  expect((await world(t)).capsules.get(s).logic.op.max_effects).toBe(5)
 })
