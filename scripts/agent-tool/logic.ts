@@ -11,7 +11,7 @@
 //           or (part shown) the variable that says whether a capsule is shown;
 //   show / hide - set with part shown, true or false.
 // A step's fixed input (the capsule to open, the value to set) is a const rule capsule wired into it.
-import { capsule, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type World } from './tools.ts'
+import { capsule, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type Values, type World } from './tools.ts'
 
 const PRESS = 'gesture.press'
 const opOf = (c: Json | undefined): Json => c?.logic?.op ?? {}
@@ -92,7 +92,20 @@ class Draft {
   change(): Change {
     return { put: [...this.put.values()], delete: [...this.gone.values()].map(c => ({ id: c.id, revision: c.revision })), text: this.text }
   }
+  // A capsule's title as this change leaves it: a new capsule's from this change's text, any other's from the world.
+  title(id: string) {
+    const c = this.get(id) ?? { id }
+    const own = this.text[c.text?.title_key]
+    return own === undefined ? titleOf(this.world, c) : own.length > 40 ? `${own.slice(0, 39).trimEnd()}…` : own
+  }
+  // What the operation calls a capsule it makes, or says of it (IMP-0013, BRN-0124): the caller's words for a text
+  // catalogue key (cas.operation.made.*) when it has them, so a person reads a name from the catalogue, else the agent's.
+  say(key: string, values: Values, agent: string) { return say(this.options, key, values, agent) }
 }
+
+// The values a new capsule starts with, as create takes them (settings): the app gives a box it makes on the Map page's
+// canvas its placement.map_position, so it is drawn where the person made it (IMP-0013).
+const startValues = (a: Json): Json => a.settings && typeof a.settings === 'object' && Object.keys(a.settings).length ? { values: a.settings } : {}
 
 // One end of a wire: a capsule's port, as {"capsule": id, "port": name}.
 interface End { capsule: string; port: string }
@@ -132,9 +145,11 @@ function variableFor(draft: Draft, target: Json, part: string | undefined): Json
     'cas.operation.refused.no_value_port', { capsule: titleOf(draft.world, target) })
   const app = appOf(draft.world, target)
   const name = titleOf(draft.world, target)
-  const variable = draft.add(draft.freeId(`${target.id}.shown`), 'variable', { capsule: app.id, host: 'logic' }, `${name} shown`,
-    `Whether ${name} is shown; logic sets it.`.slice(0, 160),
-    `True while ${target.id} is drawn; a script's set step makes it false to hide it and true to show it again.`,
+  const variable = draft.add(draft.freeId(`${target.id}.shown`), 'variable', { capsule: app.id, host: 'logic' },
+    draft.say('cas.operation.made.shown.title', { capsule: name }, `${name} shown`),
+    draft.say('cas.operation.made.shown.intent', { capsule: name }, `Whether ${name} is shown; logic sets it.`).slice(0, 160),
+    draft.say('cas.operation.made.shown.description', { capsule: name },
+      `True while ${target.id} is drawn; a script's set step makes it false to hide it and true to show it again.`).slice(0, 1000),
     { logic: { op: { name: 'variable', value_type: BOOL, value: true, lifetime: 'device', audience: 'shared' } } })
   draft.edit(target.id, next => {
     next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== 'shown'), { name: 'shown', direction: 'in', value_type: BOOL }]
@@ -150,7 +165,7 @@ const ownConsts = (draft: Draft, scriptId: string, step: string): string[] =>
     .filter((rule: string) => rule.startsWith(`${step}.value`) && opOf(draft.get(rule)).name === 'const')
 
 // An action step in `scriptId` and the const rule wired into it, replacing step `replacing` when given.
-function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
+function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json, body: Json = {}) {
   const target = draft.get(step.capsule)
   if (!target) throw new Refused(`There is no capsule ${JSON.stringify(step.capsule)} in this world.`, 'cas.operation.refused.no_capsule', { capsule: step.capsule })
   const name = titleOf(draft.world, target)
@@ -159,16 +174,20 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
   if (step.do === 'open') {
     op = { name: 'effect', action: 'open_capsule', moves_money: false, needs_approval: false }
     port = 'capsule'; valueType = { kind: 'ref', to: 'capsule' }; value = target.id
-    title = `open ${name}`; says = `Opens ${target.id}: a page is shown, any other capsule focused.`
+    title = draft.say('cas.operation.made.step.open.title', { capsule: name }, `open ${name}`)
+    says = draft.say('cas.operation.made.step.open.intent', { capsule: name }, `Opens ${target.id}: a page is shown, any other capsule focused.`)
   } else {
     const part = step.do === 'set' ? step.part : 'shown'
     value = step.do === 'show' ? true : step.do === 'hide' ? false : step.value
     const variable = variableFor(draft, target, part)
     op = { name: 'set', variable: variable.id }
     port = 'value'; valueType = opOf(variable).value_type
-    title = step.do === 'set' ? `set ${name}` : `${step.do} ${name}`
+    title = draft.say(`cas.operation.made.step.${step.do}.title`, { capsule: name }, step.do === 'set' ? `set ${name}` : `${step.do} ${name}`)
     const to = step.from ? `the ${step.from.port} of ${step.from.capsule}` : JSON.stringify(value)
-    says = `Sets ${variable.id} to ${to}${step.do === 'set' ? '' : `, so ${target.id} is ${step.do === 'show' ? 'shown' : 'hidden'}`}.`
+    const values = { capsule: name, variable: draft.title(variable.id),
+      value: step.from ? draft.say('cas.operation.made.step.from', { port: step.from.port, capsule: draft.title(step.from.capsule) }, to) : JSON.stringify(value) }
+    says = draft.say(`cas.operation.made.step.${step.do}.intent`, values,
+      `Sets ${variable.id} to ${to}${step.do === 'set' ? '' : `, so ${target.id} is ${step.do === 'show' ? 'shown' : 'hidden'}`}.`)
   }
   const id = replacing?.id ?? draft.freeId(`${scriptId}.${slug(title)}`)
   const ports = step.do === 'open' ? [{ name: port, direction: 'in', value_type: valueType }] : undefined
@@ -183,7 +202,9 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
     // Its title says what it now does, as a new step's would.
     if (step.text?.title_key) draft.text[step.text.title_key] = title
   } else {
-    draft.add(id, 'step', home, title, says.slice(0, 160), `A step of ${scriptId}. ${says}`.slice(0, 1000), { logic: { op }, ...(ports ? { ports } : {}) })
+    draft.add(id, 'step', home, title, says.slice(0, 160),
+      draft.say('cas.operation.made.step.description', { script: draft.title(scriptId), intent: says }, `A step of ${scriptId}. ${says}`).slice(0, 1000),
+      { logic: { op }, ...(ports ? { ports } : {}), ...body })
   }
   // Fed from a port in the script: a wire, and no constant of its own.
   if (step.from) {
@@ -194,8 +215,10 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
     return id
   }
   const rule = draft.freeId(`${id}.value`)
-  draft.add(rule, 'rule', home, `${title} value`, `The fixed ${port} the ${title} step takes.`.slice(0, 160),
-    `A constant wired into ${id}'s ${port} port: ${JSON.stringify(value)}.`.slice(0, 1000),
+  const fixed = { step: title, port, value: JSON.stringify(value) }
+  draft.add(rule, 'rule', home, draft.say('cas.operation.made.value.title', fixed, `${title} value`),
+    draft.say('cas.operation.made.value.intent', fixed, `The fixed ${port} the ${title} step takes.`).slice(0, 160),
+    draft.say('cas.operation.made.value.description', fixed, `A constant wired into ${id}'s ${port} port: ${JSON.stringify(value)}.`).slice(0, 1000),
     { logic: { op: { name: 'const', value_type: valueType, value } }, ports: [{ name: 'out', direction: 'out', value_type: valueType }] })
   draft.edit(scriptId, next => {
     next.wires = [...(next.wires ?? []), { from: { capsule: rule, port: 'out' }, to: { capsule: id, port } }]
@@ -213,12 +236,19 @@ function triggerOp(world: World, from: unknown, event: unknown): Json {
 const sourceOf = (op: Json): string | undefined => op.on === 'button' ? op.ref : op.from?.[0]
 const heard = (world: World, op: Json) => op.on === 'call' ? 'a call' : op.on === 'button'
   ? `a press on ${titleOf(world, capsule(world, op.ref))}` : `${op.ref} from ${titleOf(world, capsule(world, sourceOf(op)))}`
+// What starts a trigger, in the caller's words (cas.operation.made.heard.*), else the agent's.
+const heardSaid = (draft: Draft, op: Json) => op.on === 'call' ? draft.say('cas.operation.made.heard.call', {}, heard(draft.world, op))
+  : draft.say(`cas.operation.made.heard.${op.on === 'button' ? 'press' : 'event'}`,
+    { capsule: titleOf(draft.world, capsule(draft.world, sourceOf(op))), event: String(op.ref) }, heard(draft.world, op))
 function addTrigger(draft: Draft, scriptId: string, op: Json) {
   const source = sourceOf(op)
-  const what = heard(draft.world, op)
+  const what = heardSaid(draft, op)
   const id = draft.freeId(`${scriptId}.${source === undefined ? 'start' : `on-${slug(source)}`}`)
-  draft.add(id, 'step', { capsule: scriptId, host: 'steps' }, source === undefined ? 'start' : `on ${titleOf(draft.world, capsule(draft.world, source))}`,
-    `Starts ${scriptId} on ${what}.`.slice(0, 160), `The trigger step of ${scriptId}: ${what} starts a run, which goes on to its first step.`.slice(0, 1000),
+  const from = source === undefined ? '' : titleOf(draft.world, capsule(draft.world, source)), started = { script: draft.title(scriptId), heard: what }
+  draft.add(id, 'step', { capsule: scriptId, host: 'steps' },
+    source === undefined ? draft.say('cas.operation.made.trigger.start', {}, 'start') : draft.say('cas.operation.made.trigger.on', { capsule: from }, `on ${from}`),
+    draft.say('cas.operation.made.trigger.intent', started, `Starts ${scriptId} on ${what}.`).slice(0, 160),
+    draft.say('cas.operation.made.trigger.description', started, `The trigger step of ${scriptId}: ${what} starts a run, which goes on to its first step.`).slice(0, 1000),
     { logic: { op } })
   return id
 }
@@ -266,7 +296,7 @@ async function addScript(store: Store, options: Options, a: Json) {
   const app = appOf(world, capsule(world, owner))
   const id = draft.freeId(`${app.id.split('.')[0]}.${slug(name)}`)
   draft.add(id, 'script', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
-    { logic: { op: { name: 'script', max_effects: 0 } }, flow: [] })
+    { logic: { op: { name: 'script', max_effects: 0 } }, flow: [], ...startValues(a) })
   const trigger = addTrigger(draft, id, when ? triggerOp(world, when.from, when.event) : { name: 'trigger', on: 'call' })
   const order = rejoin(draft, id, steps.map((step: Step) => addStep(draft, id, step)))
   const done = await send(store, world, options, 'add_script', say(options, 'cas.operation.intent.add_script', { name, app: titleOf(world, app) },
@@ -293,7 +323,7 @@ async function stepInto(store: Store, options: Options, a: Json, step: Step, op:
   const order = rejoin(new Draft(world, options), s.id)
   if (a.before !== undefined && !order.includes(a.before)) throw new Refused(`${JSON.stringify(a.before)} isn't one of ${s.id}'s steps; they are ${order.join(', ') || 'none yet'}.`,
     'cas.operation.refused.not_a_step_of', { step: String(a.before), script: titleOf(world, s) })
-  const id = addStep(draft, s.id, step)
+  const id = addStep(draft, s.id, step, undefined, startValues(a))
   const at = a.before === undefined ? order.length : order.indexOf(a.before)
   rejoin(draft, s.id, [...order.slice(0, at), id, ...order.slice(at)])
   const target = titleOf(world, capsule(world, step.capsule))
@@ -375,7 +405,7 @@ async function addVariable(store: Store, options: Options, a: Json) {
   draft.add(id, 'variable', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20), {
     logic: { op: { name: 'variable', value_type: type, value: a.value, lifetime: a.lifetime ?? 'person', audience: a.audience ?? 'shared',
       ...(a.as_of != null ? { as_of: asOf(a.as_of) } : {}) } },
-    ports: [{ name: 'value', direction: 'out', value_type: type }] })
+    ports: [{ name: 'value', direction: 'out', value_type: type }], ...startValues(a) })
   const done = await send(store, world, options, 'add_variable', say(options, 'cas.operation.intent.add_variable', { name, app: titleOf(world, app) },
     `Add variable "${name}" to ${titleOf(world, app)}`), draft.change())
   return { ...done, variable: id }
@@ -491,7 +521,7 @@ async function addRule(store: Store, options: Options, a: Json) {
   if (a.ports !== undefined && !(Array.isArray(a.ports) && a.ports.every((p: Json) => p && typeof p.name === 'string' && ['in', 'out'].includes(p.direction))))
     throw new Refused('ports lists each port of the rule with its value type, such as [{"name": "then", "direction": "in", "value_type": {"kind": "int"}}].', 'cas.operation.refused.rule_ports')
   draft.add(id, 'rule', { capsule: s.id, host }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
-    { logic: { op }, ...(a.ports?.length ? { ports: a.ports } : {}), ...(bindings.length ? { bindings } : {}) })
+    { logic: { op }, ...(a.ports?.length ? { ports: a.ports } : {}), ...(bindings.length ? { bindings } : {}), ...startValues(a) })
   const wires = Object.entries((a.inputs ?? {}) as Record<string, unknown>).map(([port, from]) => wired(draft, s.id, endOf(from, `inputs.${port}`), { capsule: id, port }))
   if (wires.length) draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
   const done = await send(store, world, options, 'add_rule', say(options, 'cas.operation.intent.add_rule', { name, holder: titleOf(world, s) },
