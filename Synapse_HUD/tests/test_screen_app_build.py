@@ -31,6 +31,21 @@ class PortTests(unittest.TestCase):
             self.assertEqual(build.service_port(runtime), 8851)
 
 
+class SigningKeyTests(unittest.TestCase):
+    def test_a_key_folder_beside_synapse_hud_in_the_monorepo_is_refused(self):
+        self.assertTrue((ROOT.parent / ".git").exists(), "this checkout is not the monorepo's Synapse_HUD/")
+        key_dir = ROOT.parent / "screen-key-review-test"  # In the git repository, outside Synapse_HUD/ and runtime/.
+        self.assertFalse(key_dir.exists())
+        self.addCleanup(lambda: key_dir.rmdir() if key_dir.is_dir() else None)
+
+        def keytool(argv, env=None):
+            raise AssertionError("a key was made in the repository")
+
+        with self.assertRaisesRegex(build.BuildError, "kept in runtime/"):
+            build.signing_key(key_dir, "keytool", run=keytool)
+        self.assertFalse(key_dir.exists())
+
+
 @unittest.skipUnless((TOOLS / APK).is_file() and (TOOLS / INFO).is_file(),
                      "Synapse Screen is not built in runtime/tools (python scripts/build_screen_app.py)")
 class BuiltTests(unittest.TestCase):

@@ -50,6 +50,8 @@ from synapse_hud.core.store import SEED  # noqa: E402
 CREATE_NO_WINDOW = 0x08000000
 SOURCE = ROOT / "android" / "screen"
 RUNTIME = ROOT / "runtime"
+# The git repository this folder is in: the monorepo's top, one above ROOT, so a key folder beside Synapse_HUD/ is in it.
+REPO = next((p for p in (ROOT, *ROOT.parents) if (p / ".git").exists()), ROOT)
 VERSION, VERSION_CODE = "1.0", 2
 MIN_SDK, TARGET_SDK = 26, 34
 PASS_VAR = "SYNAPSE_SCREEN_KEY_PASS"
@@ -177,11 +179,11 @@ def run(argv, env=None):
 
 def signing_key(key_dir, keytool, run=run):
     """(keystore path, password) of the signing key in key_dir, making it on the first build. BuildError when key_dir
-    is inside the repo but not under its git-ignored runtime/, or only one of the key and its sealed password is
-    there."""
+    is inside the git repository (the monorepo, not only Synapse_HUD/) but not under the git-ignored runtime/, or only
+    one of the key and its sealed password is there."""
     from synapse_hud.core.settings import _dpapi  # Windows DPAPI for this user, as Settings' secrets use.
     key_dir = Path(key_dir).resolve()
-    if (key_dir == ROOT or ROOT in key_dir.parents) and not (RUNTIME in key_dir.parents or key_dir == RUNTIME):
+    if (key_dir == REPO or REPO in key_dir.parents) and not (RUNTIME in key_dir.parents or key_dir == RUNTIME):
         raise BuildError("the signing key is kept in runtime/ (git-ignored) or outside the repo; give --key-dir one")
     store, sealed = key_dir / "signing.p12", key_dir / "signing.pass"
     if store.is_file() and sealed.is_file():
