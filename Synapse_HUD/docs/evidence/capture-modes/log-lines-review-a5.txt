@@ -1,0 +1,62 @@
+# PR 293 review A loop 5 VM check (synhud-cmodes5). The VM's own clock.
+
+## The HUD's runtime/host.log
+2026-11-17 00:05:21 hud.settings: setting.kept_items run: saved
+2026-11-17 00:06:24 hud.settings: setting.kept_items run: saved
+2026-11-17 00:06:45 hud.settings: setting.kept_items run: saved
+2026-11-17 00:07:51 hud.settings: setting.kept_items run: saved
+2026-11-17 00:08:13 hud.settings: setting.kept_items run: saved
+2026-11-17 00:09:26 hud.settings: setting.kept_items run: saved
+2026-11-17 00:10:12 hud.settings: setting.kept_items run: saved
+2026-11-17 00:10:32 hud.settings: setting.override set: saved
+2026-11-17 00:10:33 ask ask-9b53e36a7063106a on the surface: owner capability:mode.ask on hud.modes
+2026-11-17 00:10:48 ask ask-9b53e36a7063106a: approved by the owner's click
+2026-11-17 00:10:48 override on: its standing warning shown
+2026-11-17 00:10:48 ask ask-9b53e36a7063106a: the owner's run done
+2026-11-17 00:11:03 hud.notifications: pressed hud.notifications.hide: done
+2026-11-17 00:11:03 hud.notifications: hud.notifications.hide kept at [267, 25]
+2026-11-17 00:11:21 hud.notifications: pressed hud.notifications.hide: done
+2026-11-17 00:11:21 hud.control: shown again at [494, 18, 768, 66]
+2026-11-17 00:11:21 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-17 00:11:21 hud.test: shown again at [90, 270, 447, 72]
+2026-11-17 00:11:21 hud.test.ct: shown again at [90, 570, 447, 102]
+2026-11-17 00:11:21 hud.settings: shown again at [18, 96, 1244, 626]
+2026-11-17 00:11:37 override off: its standing warning shut
+2026-11-17 00:11:37 hud.settings: setting.override set: saved
+2026-11-17 00:11:58 hud.settings: setting.modes run: saved
+2026-11-17 00:12:18 hud.settings: setting.mode_captures set: saved
+2026-11-17 00:12:18 ask ask-bfd70d1512666f92 on the surface: owner capability:mode.ask on hud.modes
+2026-11-17 00:12:18 hud.ask: shown again at [416, 166, 447, 408]
+2026-11-17 00:12:36 ask ask-bfd70d1512666f92: approved by the owner's click
+2026-11-17 00:12:36 ask ask-bfd70d1512666f92: the owner's run done
+2026-11-17 00:13:47 hud.settings: setting.modes run: saved
+2026-11-17 00:13:47 ask ask-d7c4cd4a2730235f on the surface: owner capability:mode.ask on hud.modes
+2026-11-17 00:13:47 hud.ask: shown again at [416, 183, 447, 374]
+2026-11-17 00:14:04 ask ask-d7c4cd4a2730235f: approved by the owner's click
+2026-11-17 00:14:04 ask ask-d7c4cd4a2730235f: the owner's run done
+
+## The stand-in keeping service's log (tests/vm_host/services/keptsvc.py)
+00:03:55 listening on http://127.0.0.1:8771
+00:04:16 kept_list: ['k1', 'k2', 'k3', 'k4']
+00:05:12 control {"delay": 0}: now ['k1', 'k2', 'k3', 'k4'], delay 0.0
+00:05:20 control {"delay": 40}: now ['k1', 'k2', 'k3', 'k4'], delay 40.0
+00:05:29 control {"add": {"id": "k5", "session": "s2", "mode": "mode.note-taker", "time": "2026-11-17T10:10:00+00:00", "kind": "transcript", "label": "Review follow-up"}}: now ['k1', 'k2', 'k3', 'k4', 'k5'], delay 40.0
+00:06:01 kept_list: ['k1', 'k2', 'k3', 'k4', 'k5']
+00:06:23 control {"delay": 0}: now ['k1', 'k2', 'k3', 'k4', 'k5'], delay 0.0
+00:06:25 kept_list: ['k1', 'k2', 'k3', 'k4', 'k5']
+00:06:43 control {"delay": 22}: now ['k1', 'k2', 'k3', 'k4', 'k5'], delay 22.0
+00:06:51 control {"add": {"id": "k6", "session": "s2", "mode": "mode.note-taker", "time": "2026-11-17T10:12:00+00:00", "kind": "transcript", "label": "Review follow-up"}}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'], delay 22.0
+00:07:07 kept_list: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']
+00:07:30 control {"delay": 0}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'], delay 0.0
+00:07:50 control {"add": {"id": "k7", "session": "s2", "mode": "mode.note-taker", "time": "2026-11-17T10:14:00+00:00", "kind": "transcript", "label": "Review late note"}}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], delay 0.0
+00:07:51 kept_list: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7']
+00:08:11 control {"delay": 22}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], delay 22.0
+00:08:21 control {"add": {"id": "k8", "session": "s1", "mode": "mode.note-taker", "time": "2026-11-17T09:10:00+00:00", "kind": "transcript", "label": "Stand-up extra"}}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8'], delay 22.0
+00:08:35 kept_list: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8']
+00:08:43 control {"delay": 0}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8'], delay 0.0
+00:09:24 control {"delay": 22}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8'], delay 22.0
+00:09:33 control {"add": {"id": "k9", "session": "s3", "mode": "mode.note-taker", "time": "2026-11-17T11:00:00+00:00", "kind": "transcript", "label": "Planning notes"}}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9'], delay 22.0
+00:09:48 kept_list: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9']
+00:09:55 control {"delay": 0}: now ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9'], delay 0.0
+00:10:12 kept_delete scope item ids ['k3']: deleted ['k3'], left ['k1', 'k2', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9']
+00:10:12 kept_list: ['k1', 'k2', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9']
