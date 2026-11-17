@@ -322,7 +322,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             Value::Decimal { value, unit } => {
                 let quantum = Decimal::parse(param(node, "quantum")).filter(|q| *q > Decimal::from_int(0)).ok_or_else(|| refused("round's quantum is not a decimal above zero"))?;
                 let mode = Rounding::parse(param(node, "mode")).ok_or_else(|| refused("unknown rounding mode"))?;
-                known("out", Value::Decimal { value: value.round_to(quantum, mode).ok_or_else(overflow)?, unit: unit.clone() })
+                known("out", Value::Decimal { value: value.round_to(quantum, mode).ok_or_else(overflow)?.written_to(quantum), unit: unit.clone() })
             }
             v => Err(refused(format!("round needs a decimal, not {}", v.kind()))),
         },
