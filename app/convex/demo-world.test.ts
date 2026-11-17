@@ -40,7 +40,7 @@ function seed() {
     delete: [], text, themes: docs.filter(d => d.schema === 'capsuleer/theme@1') }
 }
 
-test('the demo world loads from packages/demo as the agent built it: four pages, one navigation, its logic and its theme', async () => {
+test('the demo world loads from packages/demo as the agent built it: six pages, one navigation, its logic and its theme', async () => {
   const t = convexTest(schema, modules)
   await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: baseline() }), finish: true })
   await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/demo/seed', change_set: JSON.stringify(seed()) })
@@ -49,9 +49,12 @@ test('the demo world loads from packages/demo as the agent built it: four pages,
   expect(row.revision).toBe(1)
   const image = JSON.parse(row.image) as { capsules: Record<string, { renderer?: string; family?: { binding?: { key: string } }; declaration?: Record<string, any> }> }
   const drawn = (renderer: string) => Object.keys(image.capsules).filter(id => image.capsules[id].renderer === renderer).sort()
-  expect(drawn('page')).toEqual(['blank.journal', 'blank.plants', 'blank.prefs', 'blank.today'])
+  expect(drawn('page')).toEqual(['blank.history', 'blank.journal', 'blank.map', 'blank.plants', 'blank.prefs', 'blank.today'])
   // One navigation: the bar's tabs, each standing for a page, and no other tab or dock repeating them.
-  expect(drawn('tab').map(id => image.capsules[id].family?.binding?.key)).toEqual(['blank.journal', 'blank.plants', 'blank.prefs', 'blank.today'])
+  expect(drawn('tab').map(id => image.capsules[id].family?.binding?.key)).toEqual(['blank.history', 'blank.journal', 'blank.map', 'blank.plants', 'blank.prefs', 'blank.today'])
+  // #901: the Map page holds the app map and the History page the store's history, so TST-0004 can follow them on the demo.
+  expect([drawn('app_map'), drawn('history')]).toEqual([['blank.map.view'], ['blank.history.list']])
+  expect(['blank.map.view', 'blank.history.list'].map(id => image.capsules[id].declaration?.home?.capsule)).toEqual(['blank.map', 'blank.history'])
   expect(drawn('dock')).toEqual([])
   expect(drawn('table')).toEqual(['blank.journal.list', 'blank.plants.list', 'blank.today.list'])
   expect(drawn('chart')).toEqual(['blank.today.moisture'])
