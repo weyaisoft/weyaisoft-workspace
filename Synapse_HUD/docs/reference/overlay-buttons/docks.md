@@ -1,5 +1,55 @@
 # Docks (control dock)
 
+## Read-back: what branch hud/new-dock builds
+
+The Docks menu gets the overlay's "New dock" box above "Your docks": three lines, Empty dock, Dock of most used apps
+and Scripts dock ("Scripts run hidden"), each with Make. Make makes a dock at once, unlocked and empty, numbered within
+its kind with the lowest number free and named "Programs <n>" or "Scripts <n>" until the owner renames it (Rename with
+nothing typed gives that name back). It sits above the last dock made this way (the Programs dock for the first), as
+the overlay stacks his docks one slot apart. Dock of most used apps then fills itself off the menu's thread with the
+10 apps Windows has seen him use most, its own menu's note saying "Loading your most used apps…" until Windows has
+answered. The Docks menu stays open and its "Your docks" list shows the new dock. A Scripts dock is the same dock with
+its Browse asking for a script (.ps1, .bat, .cmd or .py, "Add a script to the dock"); a script added there is a key
+that runs it hidden, as the HUD's program keys already run scripts. An agent's dock_new (kind empty or most_used, never
+scripts) is an ask on the trusted surface in the overlay's words; on Approve the dock is made as Make makes it.
+
+An empty dock of the owner's shows a single + key, out of edit mode too (today the HUD hides an empty dock until edit
+mode). Unlocked: out of edit mode the + turns edit mode on, then opens the dock's menu at Add an app; in edit mode it
+opens Add an app; while Add an app is open it reads "Close the app picker" and closes it. Locked: a blank key with the
+tooltip "Locked and empty: unlock it with the padlock in edit mode to add apps".
+
+All of it is records: the Make lines (labels, text, the Make word) on the Docks menu's New dock entry; what each line
+makes (the template, the fill, the ask words, whether agents may ask for it) on a new config record; the kind words
+and numbers on each dock template and each made dock; the + key's icon and tooltips in the dock style. Schema changes
+are additive only.
+
+| Line, key or tool | Overlay source | HUD before this branch | This branch |
+|---|---|---|---|
+| Docks key opens the Docks menu | `control.py:569-580` | Has: `hud.control.docks` opens `hud.control.docks.menu` in the menu window | Unchanged |
+| "New dock" box | `control.py:159-165` | Lacks | Built: section `new` on `hud.control.docks.menu` |
+| Empty dock, Make | `control.py:71-72`, `docks.py:558-578` | Lacks | Built |
+| Dock of most used apps, Make, fills off the lock with its loading note | `docks.py:575-577`, `docks.py:978-995` | Lacks (Fill exists on a dock's ⋯ menu) | Built: Make runs the new dock's own Fill entry |
+| Scripts dock, "Scripts run hidden", Make | `control.py:71-72`, `docks.py:566-567` | Lacks: no scripts dock | Built: `template.scripts_dock` |
+| New dock starts unlocked and empty | `docks.py:564` | Lacks | Built |
+| Numbered per kind, lowest free number | `docks.py:568-569` | Lacks | Built |
+| Named "Programs n" / "Scripts n" until renamed | `docks.py:178-180` | Lacks (Rename with nothing typed gives the shipped name; a made dock has none) | Built |
+| Menu redraws after Make | `docks.py:296-311` | Has (a store write rebuilds the menus) | Menu kept open (keeps_open) |
+| "Your docks": each dock with Open or Close | `control.py:171-183`, `docks.py:527-548` | Has: `hud.control.docks.menu.list` | Unchanged |
+| "Your docks": "<n> apps" / "No apps" beside each dock | `control.py:175` | Lacks | Not built (outside this brief) |
+| Notifications line's "Bell, Mute and Hide everything" | `control.py:167` | Lacks | Not built (outside this brief) |
+| "No docks yet: make one above." | `control.py:183` | Lacks | Not built (outside this brief) |
+| A saved layout keeps which docks are open | `program_layouts.py:143-156` | Has: `capabilities.set_shown` calls `layouts.dock_shown` | Unchanged |
+| Each menu in its own framed panel, 32 px steps, "Not done" line | `control.py:144-157` | Lacks (the HUD's menus show in the menu window, decision theme-picker) | Unchanged |
+| Agent tool dock_new (empty, most_used; asked first) | `agent_tools.py:237-241`, `service.py:605-608` | Lacks | Built: `tool.dock_new` |
+| Agent tool docks_list | `agent_tools.py` | Lacks (agents read docks with find and describe) | Not built (outside this brief) |
+| Empty dock's + key, unlocked, out of edit mode | `panel.html:1527-1531`, `panel.html:3687` | Lacks: an empty dock is hidden out of edit mode | Built |
+| + key in edit mode | `panel.html:1526` | Lacks | Built |
+| + key while the picker is open | `panel.html:1517-1525` | Lacks | Built |
+| Locked empty dock's blank key and tooltip | `panel.html:1535-1538` | Lacks | Built |
+| Scripts dock's Browse for scripts | `docks.py:959-976` | Lacks | Built |
+| A script key runs its script hidden | `docks.py:26-35` | Has: `program.start` runs .ps1, .bat, .cmd, .py hidden | Reused (`template.program_button`) |
+| A script key's menu leaves out Bring to front and Layout | `docks.py:364-372` | Lacks | Not built: needs a script key template of its own; listed for triage |
+
 ## 1. What the owner sees and does
 
 The first key on the control dock, a dock icon whose tooltip is "Docks". Clicking it opens the Docks menu in a panel
@@ -155,8 +205,26 @@ docks file refused at start  -> Settings shows "Docks file not valid; using the 
 
 ## 4. What the HUD does not have yet
 
-- A scripts dock kind and its "Scripts dock" Make line (the HUD's `program.start` runs scripts, but no scripts dock
-  was found in `data/seed/kinds/`).
-- Docks numbered per kind with "Programs n" / "Scripts n" names.
+Built on hud/new-dock: the New dock box and its three Make lines, a scripts dock kind, docks numbered per kind with
+"Programs n" / "Scripts n" names, and dock_new (see the read-back's table). A saved layout already keeps which docks
+are open (`capabilities.set_shown` calls `layouts.dock_shown`). Still not in the HUD:
+
 - Each menu in its own framed panel, stepped 32 px per menu, with a "Not done" notice line.
-- A saved layout's docks_open record updated when a dock opens or closes.
+- The "Your docks" lines' "<n> apps" / "No apps", the Notifications line's "Bell, Mute and Hide everything" and the
+  "No docks yet: make one above." hint (`control.py:167-183`).
+- docks_list for agents (`agent_tools.py`).
+
+Found while reading the overlay for hud/new-dock, added to section 2's pseudocode:
+
+```
+dock_new tool (service.py:605-608): input {kind: enum [empty, most_used], default empty}; scope control; the ask's
+  words: empty -> "Make a new empty dock?", most_used -> "Make a new dock of your 10 most used apps?"
+  (agent_tools.py:238-239); on Approve the ask's result carries the new dock's id
+a new dock's place (docks.py parts 328-345): the owner's docks in file order along the dock-edge setting (default top) at
+  dock-align (default start), the nth one layout docks.slot further from the edge (Desk: slot 96 px, so one dock's
+  height plus room for its edit-mode toolbar between docks)
+a scripts dock's menu is a programs dock's (Add an app still lists the Start menu's apps, Fill with most used is
+  offered); only its Browse differs: "Add a script to the dock", Scripts (*.ps1;*.bat;*.cmd;*.py); a bad pick says
+  "Browse: pick a .ps1, .bat, .cmd or .py script"; a script slot is {name: the file's stem, script: path}
+  (docks.py:959-976)
+```
