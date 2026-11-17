@@ -1033,3 +1033,9 @@ failures:
     status: closed
     fix: 'PR 946: a lasting save goes out with keepalive (unless its body is over the browser''s 64 KiB keepalive limit), so it reaches the store though the tab is closed or reloaded while it is under way; while any change is not yet settled the page asks before it is left (beforeunload, app/src/bar-runtime.ts), since closing the browser itself still cancels a call under way'
     test: {file: app/src/lasting.test.ts, name: 'a save goes out with keepalive, so it is kept though the page closes while it is under way, and a leave is held until it settles (#935)'}
+  - id: FAIL-0130
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A change a person made to a capsule showed in the app only when the store''s image of it arrived, about 9 s after the save on CAS''s world and 2.3 s on the demo (issue 897): a save queues the audit, the checkpoint and the image, and the job runner ran them oldest first (app/convex/store.ts run_jobs), each a whole-world check or compile, so the image waited for the other two. An image run that failed as a whole (the function''s time limit, too many system operations) kept its job with no runner until the once-a-minute cron (crons.ts kick_jobs): 55 s and 111 s seen.'
+    concerns: {code: app/convex/store.ts}
+    status: open

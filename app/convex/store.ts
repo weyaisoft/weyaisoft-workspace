@@ -7,7 +7,7 @@
 // refusal throws a ConvexError whose data is the store's reason (a compiler report's JSON for a refused change set), and
 // Convex keeps none of the call's writes. The scheduled jobs (checkpoint, image emit, audit) run as run_job.
 import { ConvexError, v } from 'convex/values'
-import { action, internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
+import { action, internalAction, internalMutation, internalQuery, mutation, query, type MutationCtx, type QueryCtx } from './_generated/server'
 import { applyWrites, ownerTables, readTables, type Kind, type Run } from './tables'
 import { storeCall } from './wasm'
 import { internal } from './_generated/api'
@@ -102,18 +102,22 @@ export const app_image = query({ args: KEY, handler: (ctx, args) => { unlock(arg
 export const read_world_revision = query({ args: {}, handler: ctx => row(ctx, 'notification') })
 export const read_store_audit = query({ args: KEY, handler: (ctx, args) => { unlock(args); return row(ctx, 'audit') } })
 
-// The scheduled jobs (module.rs's scheduled reducers), run after the commit that scheduled them, one per run, oldest
-// first (tables.ts schedule). A run the store refuses, or whose store call fails, is logged with its reason and writes
+// The scheduled jobs (module.rs's scheduled reducers), run after the commit that scheduled them, one per transaction: a
+// waiting image first, since the app shows a change to a capsule only once its image arrives and the audit and the
+// checkpoint each check the whole world (issue 897), then the others oldest first (tables.ts schedule). None reads what
+// another writes: the image is emitted from the rows, the checkpoint from the rows or its own last state, the audit from
+// the rows and its own state. A run the store refuses, or whose store call fails, is logged with its reason and writes
 // nothing; its job ends, so the next commit that needs one schedules it again. A run that fails otherwise (it loses its
-// transaction to other commits on every retry, or its writes break a Convex limit) keeps its job, and kick_jobs runs the
-// queue again.
+// transaction to other commits on every retry, or its writes break a Convex limit) keeps its job: run_jobs tries the
+// queue once more at once, and kick_jobs runs it again after that.
 const JOBS: Record<Kind, string> = { checkpoint: 'persist_checked_state', image: 'emit_app_image', audit: 'audit_store' }
 const FAILED: Record<Kind, string> = { image: 'APP_IMAGE_EMIT_FAILED', checkpoint: 'CHECKPOINT_FAILED', audit: 'STORE_AUDIT_FAILED' }
-export const run_jobs = internalMutation({
+// Runs the next job and gives whether more wait.
+export const run_job = internalMutation({
   args: {},
   handler: async ctx => {
-    const row = await ctx.db.query('job').first()
-    if (!row) return
+    const row = await ctx.db.query('job').withIndex('by_kind', q => q.eq('kind', 'image')).first() ?? await ctx.db.query('job').first()
+    if (!row) return false
     const run: Run = { job: row._id, kind: row.kind as Kind, again: false }
     let done: Done | undefined
     try {
@@ -131,13 +135,33 @@ export const run_jobs = internalMutation({
     // A run that asked for its kind again goes to the back of the queue.
     await ctx.db.delete(row._id)
     if (run.again) await ctx.db.insert('job', { kind: run.kind })
-    if (await ctx.db.query('job').first()) await ctx.scheduler.runAfter(0, internal.store.run_jobs, {})
+    return await ctx.db.query('job').first() !== null
+  },
+})
+// The queue's runner: one job, then itself again while jobs wait. A run that fails as a whole keeps its job and is tried
+// once more at once, the next job then being the image if one waits; a second failure ends the runner with the job still
+// waiting, and kick_jobs's cron (crons.ts) starts the queue again within the minute, two tries each time.
+export const run_jobs = internalAction({
+  args: {},
+  handler: async ctx => {
+    let more = false
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        more = await ctx.runMutation(internal.store.run_job, {})
+        break
+      } catch (error) {
+        console.error(`STORE_JOB_RUN_FAILED ${JSON.stringify({ attempt, error: (error as Error).message })}`)
+        if (attempt === 2) return
+      }
+    }
+    if (more) await ctx.scheduler.runAfter(0, internal.store.run_jobs, {})
   },
 })
 
 // Runs the queue again when jobs wait with no runner scheduled or running (a run that failed leaves them so). The cron
 // (crons.ts) calls it every minute, and scripts/dev_store.py with the admin key each time it starts the store. Runners
-// are scheduled one after another, so a live one is among the newest scheduled functions.
+// are scheduled one after another, so a live one is among the newest scheduled functions; a runner that gave up after
+// its second failed try is not pending or running, so the queue starts again here.
 export const kick_jobs = internalMutation({
   args: {},
   handler: async ctx => {
