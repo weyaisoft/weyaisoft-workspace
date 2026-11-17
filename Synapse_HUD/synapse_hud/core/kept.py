@@ -12,7 +12,8 @@ identity (all, session:<id>, item:<id>): the page arms a Delete on that key, not
 its line by its place, label, text and key as drawn, so a list that changed since cannot act on another line. The All
 and session lines also carry seen, a digest of the item ids they would delete: the page arms on it too, so a reload
 that changes those ids drops the arm, and a Delete whose seen is not the line's now is refused, so a second click never
-deletes an item that came after the first.
+deletes an item that came after the first. Before a session or All Delete is sent the list is read again, and one
+whose ids are no longer those armed is not sent, so it never deletes an item the service kept after the list was drawn.
 Deleting a mode never touches kept items. Every word is the setting record's (live_words).
 """
 from __future__ import annotations
@@ -197,7 +198,7 @@ class Kept:
         if lines[row][0].get("seen") != message.get("seen"):  # Its ids changed since he armed it: issue 295 item 11.
             raise KeptError(words["list_changed"])
         what = fill(words[f"what_{scope}"], id=ref or "")
-        self._start(name, self._delete, name, scope, [] if scope == "all" else [ref], what)
+        self._start(name, self._delete, name, scope, [] if scope == "all" else [ref], what, message.get("seen"))
         return "running"
 
     # Calls on threads of their own -------------------------------------------------------------------------------------
@@ -246,11 +247,17 @@ class Kept:
         with self.lock:
             self.state[name]["items"] = reply["items"]
 
-    def _delete(self, name, scope, ids, what):
+    def _delete(self, name, scope, ids, what, armed=None):
         inputs = {"scope": scope, "ids": ids}
         why = problem(DELETE_INPUTS, inputs)
         if why:
             raise KeptError(f"cannot send that: {why}")
+        if scope != "item":  # The list read again first: the service may have kept more since it was drawn.
+            self._fetch(name)
+            with self.lock:
+                now = [it for it in self.state[name]["items"] if _matches(scope, ids, it)]
+            if seen(now) != armed:
+                raise KeptError(self._words()["list_changed"])
         sent = datetime.now(timezone.utc)
         reply = self._call(name, "kept_delete", inputs)
         why = problem(DELETE_REPLY, reply)

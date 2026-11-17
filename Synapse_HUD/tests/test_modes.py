@@ -529,7 +529,8 @@ console.log(JSON.stringify(hot.map((b) => b.dataset)));
                          ["All kept items", "Session s1", "transcript", "transcript"])
         self.assertEqual(self.calls[0], ("notes", "kept_list", {}, OWNER))
         self.click(1, "delete")
-        self.assertEqual(self.calls[1], ("notes", "kept_delete", {"scope": "session", "ids": ["s1"]}, OWNER))
+        self.assertEqual(self.calls[1:3], [("notes", "kept_list", {}, OWNER),  # Read again before the delete.
+                                           ("notes", "kept_delete", {"scope": "session", "ids": ["s1"]}, OWNER)])
         self.assertEqual(self.row()["items"][0]["status"],
                          {"state": "done", "text": "09:30: deleted 2 (session s1); checked: none left"})
 
@@ -595,6 +596,20 @@ console.log(JSON.stringify(hot.map((b) => b.dataset)));
                                                "text": armed["text"], "key": armed["key"], "seen": armed["seen"],
                                                "act": "delete"})
         self.assertEqual([c for c in self.calls if c[1] == "kept_delete"], [])  # Nothing deleted.
+
+    def test_a_session_or_all_delete_kept_more_since_the_list_was_drawn_is_not_sent(self):
+        """PR 293 review A loop 5: the list is read only on opening, Refresh and after a delete, so a session or All
+        Delete confirmed on a list drawn earlier deleted what the service had kept since, which the owner never saw."""
+        for line, scope in ((1, "session"), (0, "all")):
+            with self.subTest(scope=scope):
+                self.row()
+                self.items = self.items + [{"id": f"k{5 + line}", "session": "s1", "mode": "mode.note-taker",
+                                            "time": "2026-11-16T09:10:00+00:00", "kind": "transcript"}]
+                self.click(line, "delete")  # As drawn: the service now has an item that list never showed.
+                self.assertEqual([c for c in self.calls if c[1] == "kept_delete"], [])  # Nothing deleted.
+                head = self.row()["items"][0]
+                self.assertEqual(head["status"], {"state": "failed", "text": "09:30: the list changed; try again"})
+                self.assertIn(f"item:k{5 + line}", [i["key"] for i in self.row()["items"]])  # Now shown.
 
     def test_a_service_that_says_none_left_while_its_list_still_has_them_is_not_done(self):
         self.forget = False
