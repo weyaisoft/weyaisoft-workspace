@@ -253,6 +253,37 @@ class SceneTests(unittest.TestCase):
             self.assertIn(100, self.win.layered)
             self.assertEqual(self.win.aff[100], OUT)
 
+    def test_a_restore_windows_refuses_is_tried_again_until_the_windows_are_kept_out(self):
+        """PR 284 review B loop 4 (issue 288): a restore Windows refused twice was logged and never tried again, so
+        the dock stayed in screen captures (and held its click-through) until the next picture."""
+        host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
+        host.capturable(True, 2, 3)
+        self.assertEqual(self.win.aff[100], NONE)
+        self.win.layered.add(100)  # Windows refuses the restore, both tries.
+        self.assertEqual(host.capturable(False, 2, 3), ["hud.control"])
+        self.assertEqual(self.win.aff[100], NONE)
+        self.assertEqual([t.interval for t in self.timers.made], [3, 3])  # The lift's end, then the host's next try.
+        self.timers.made[-1].fn()  # Still refused: it tries again after lift_max_s once more.
+        self.assertEqual(self.win.aff[100], NONE)
+        self.assertEqual(len(self.timers.made), 3)
+        self.win.layered.discard(100)
+        self.timers.made[-1].fn()
+        self.assertEqual(self.win.aff[100], OUT)
+        self.assertFalse(host.windows["hud.control"].let_in)
+        self.assertEqual(len(self.timers.made), 3)  # Kept out: no more tries.
+
+        host.capturable(True, 2, 3)  # A new picture starts while a try is waiting: that try leaves it alone.
+        self.win.layered.add(100)
+        self.assertEqual(host.capturable(False, 2, 3), ["hud.control"])
+        waiting = self.timers.made[-1]
+        self.assertEqual(len(self.timers.made), 5)  # This lift's end, and the next try after its refused restore.
+        self.win.layered.discard(100)
+        host.capturable(True, 2, 3)
+        waiting.fn()
+        self.assertEqual(self.win.aff[100], NONE)
+        self.assertFalse(host.capturable(False, 2, 3))
+        self.assertEqual(self.win.aff[100], OUT)
+
     def test_the_host_keeps_them_out_by_itself_after_lift_max_s_when_the_picture_hangs(self):
         host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
         hang, grabbing = threading.Event(), threading.Event()

@@ -1423,34 +1423,46 @@ class Host:
     def monitor_rects():
         return [m["rect"] for m in win32.monitors()]
 
-    def capturable(self, on, wait_s, lift_s):
+    def capturable(self, on, wait_s, lift_s, again=False):
         """scene_capture: every HUD window but the ask surface let into screen captures (on) or kept out again
         (Synapse_Overlay host.py capturable). One switch at a time; a lift ends by itself after lift_s if nothing
         ends it first. Returns the keys of the windows that are not as asked, read back from Windows (a layered,
         click-through window refuses the change: kept out, it is not in the picture). A failed restore is tried once
-        more and logged."""
+        more at once, then again after each lift_s until every window reads back as kept out or another switch comes
+        (again: one of those later tries, logged only when it ends), so no HUD window is left in captures."""
         with self.capture_switch:
             self.capture_gen += 1
             gen, self.capture_on = self.capture_gen, bool(on)
             if on:  # Set before any window is let in, so a switch that fails part way still ends by itself.
-                def end():
-                    with self.capture_switch:
-                        if self.capture_gen == gen:
-                            self.log("scene capture: a picture was never ended: the windows are kept out again")
-                            self.capturable(False, wait_s, lift_s)
-                timer = threading.Timer(lift_s, end)
-                timer.daemon = True
-                timer.start()
+                self._keep_out_later(gen, wait_s, lift_s, "scene capture: a picture was never ended: the windows "
+                                                          "are kept out again")
             failed = self._capture_switch(wait_s)
-            if not on and failed:
+            if not on and failed and not again:
                 self.log(f"scene capture: could not keep these out of captures, trying again: {', '.join(failed)}")
                 failed = self._capture_switch(wait_s)
-                if failed:
-                    self.log(f"scene capture: still capturable: {', '.join(failed)}")
+            if not on and failed:  # Still in captures: the host's own timer keeps trying (PR 284 review B loop 4).
+                if not again:
+                    self.log(f"scene capture: still capturable, trying again every {lift_s} s: {', '.join(failed)}")
+                self._keep_out_later(gen, wait_s, lift_s, None, again=True)
+            elif again:
+                self.log("scene capture: kept out again after trying again")
             if not on and self.capture_deferred:  # Their click-through, held while they were let in, at the next sync.
                 self.dirty.set(list(self.capture_deferred))
                 self.capture_deferred.clear()
             return failed
+
+    def _keep_out_later(self, gen, wait_s, lift_s, said, again=False):
+        """After lift_s, unless another switch came since gen: the windows kept out of captures (said, if any, is
+        logged first)."""
+        def end():
+            with self.capture_switch:
+                if self.capture_gen == gen:
+                    if said:
+                        self.log(said)
+                    self.capturable(False, wait_s, lift_s, again=again)
+        timer = threading.Timer(lift_s, end)
+        timer.daemon = True
+        timer.start()
 
     def _capture_switch(self, wait_s):
         """Each window set as capture_on says, on its own thread, each waited for at most wait_s; the keys of those
