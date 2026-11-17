@@ -19,14 +19,15 @@ SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008
     # feat/cameras; screen_list feat/screens; light_list feat/lights; attention_item and attention_list feat/bell-mute;
     # linked_hosts feat/linked-hosts; voice, voice_model, voice_pack, voice_page and speech_rules with the voice
     # (REQ-0044); video_hide hud/video-hide (REQ-0024); hotkeys hud/hotkeys (REQ-0032); scene_capture
-    # hud/scene-capture (REQ-0048); mode, mode_list and mode_state hud/capture-modes (REQ-0046).
+    # hud/scene-capture (REQ-0048); mode, mode_list and mode_state hud/capture-modes (REQ-0046); monitor_alert
+    # hud/monitor-parity (decision monitor-alerts).
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
     "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style", "config",
     "setting_group", "setting", "settings_view", "monitor_view", "monitor_tab", "monitor_card", "monitor_source",
     "service_list", "layout", "layout_list", "camera_list", "camera_view", "screen_list", "light_list",
     "attention_item", "attention_list", "linked_hosts", "voice", "voice_model", "voice_pack", "voice_page",
-    "speech_rules", "video_hide", "hotkeys", "scene_capture", "mode", "mode_list", "mode_state"}
+    "speech_rules", "video_hide", "hotkeys", "scene_capture", "mode", "mode_list", "mode_state", "monitor_alert"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

@@ -627,6 +627,7 @@ def t3_shell(ctx, options, fetch=None):
             row["idle_min"] = int((now - max(times)) // 60)
         if limit is not None and limit > now:
             row["limit_until"], row["limit_at"] = local_time(limit, now), limit
+            row["limit_pct"] = 100  # At its limit: the provider-limit rule counts it as 100 (Synapse_Overlay gather).
         if error:
             row["error"] = error
         items.append(row)
@@ -832,6 +833,26 @@ def synapse_logs(ctx, options):
     return {"sources": names, "items": items, "unread": unread, "n": len(items)}, None
 
 
+def synapse_alerts(ctx, options):
+    """The stack monitor's open alerts (core/alerts.py): items {title, about}, n, and the first one's title and about
+    (the Overview's Alerts tile)."""
+    if ctx.alerts is None:
+        return None, "alerts are not checked in this build"
+    items = ctx.alerts.open_alerts()
+    out = {"items": items, "n": len(items)}
+    if items:
+        out["first_title"], out["first_about"] = items[0]["title"], items[0]["about"]
+    return out, None
+
+
+def synapse_alert_rules(ctx, options):
+    """The alert rules that are on (core/alerts.py): items {title, urgency (its word), limit}, n."""
+    if ctx.alerts is None:
+        return None, "alerts are not checked in this build"
+    items = ctx.alerts.active_rules()
+    return {"items": items, "n": len(items)}, None
+
+
 READERS = {
     "pc.cpu": pc_cpu,
     "pc.ram": pc_ram,
@@ -842,6 +863,8 @@ READERS = {
     "synapse.agents": synapse_agents,
     "synapse.services": synapse_services,
     "synapse.logs": synapse_logs,
+    "synapse.alerts": synapse_alerts,
+    "synapse.alert_rules": synapse_alert_rules,
     "linked.hosts": linked_hosts,
     "t3.server": t3_server,
     "t3.shell": t3_shell,
@@ -855,12 +878,12 @@ class Context:
     (services_run.Runner, or None): the state of each service Synapse runs, and the linked hosts (linked.LinkedHosts,
     or None): what each linked host last answered. secret(key): a sealed secret's text for Synapse's own code (the T3
     read token), never shown; providers (service/providers.Providers, or None): the T3 command; runtime: the HUD's
-    runtime folder (its own logs)."""
+    runtime folder (its own logs); alerts (core/alerts.Alerts, or None): the open alerts and the rules that are on."""
 
     def __init__(self, store, permissions=None, started=None, now=time.time, environ=None, connect=connects,
-                 runner=None, linked=None, secret=None, providers=None, runtime=None):
+                 runner=None, linked=None, secret=None, providers=None, runtime=None, alerts=None):
         self.store, self.permissions, self.now, self.connect, self.runner = store, permissions, now, connect, runner
-        self.linked, self.providers, self.runtime = linked, providers, runtime
+        self.linked, self.providers, self.runtime, self.alerts = linked, providers, runtime, alerts
         self.secret = secret or (lambda key: None)
         self.environ = os.environ if environ is None else environ
         if started is None:

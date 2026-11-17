@@ -1,0 +1,229 @@
+{
+  "id": "kind.monitor_alert",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "monitor alert rule",
+  "description": "An alert rule of the stack monitor (Synapse_Overlay monitor.json alerts; decision monitor-alerts): a figure of one source, for each thing the source lists (or the source's one value), compared with a threshold. A rule that holds posts one notify attention item as Synapse; it is withdrawn when it clears, the thing goes or the rule is switched off. The owner's rows in the monitor_alerts setting switch a rule off or change its threshold and urgency.",
+  "order": 73,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "source",
+        "value",
+        "comparison",
+        "threshold",
+        "urgency",
+        "unit",
+        "clears"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "The rule's name, the start of each alert's title (\"<title>: <thing>\")."
+        },
+        "source": {
+          "$ref": "urn:synapse-hud:node#/$defs/id",
+          "description": "The monitor_source whose last value the rule reads. Read in the background while the rule is on."
+        },
+        "where": {
+          "$ref": "#/$defs/where",
+          "description": "The source's value counts only while it holds these fields (T3's threads: connected); otherwise the rule's figure is unknown, which changes nothing."
+        },
+        "each": {
+          "type": "boolean",
+          "description": "One thing per item of the source's value (its items), else the value itself is the one thing, named by entity."
+        },
+        "item_where": {
+          "$ref": "#/$defs/where",
+          "description": "With each: only the items holding these fields are things (a thread with an idle time)."
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$",
+          "description": "With each: the item field that tells one thing from another (a thread's id)."
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$",
+          "description": "With each: the item field that names the thing in its alert (a thread's title); the key when absent."
+        },
+        "entity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Without each: the name of the one thing (T3)."
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$",
+          "description": "The field holding the number compared (true counts as 1, false as 0); missing or not a number is unknown."
+        },
+        "unknown_when": {
+          "$ref": "#/$defs/where",
+          "description": "An item holding these fields has an unknown figure (a service whose state is unknown), which changes nothing."
+        },
+        "comparison": {
+          "enum": [
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "The default threshold, in the rule's unit; the owner's row may change it."
+        },
+        "urgency": {
+          "enum": [
+            "fyi",
+            "needs_you",
+            "urgent"
+          ],
+          "description": "The default urgency of its items; the owner's row may change it."
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Said after the figure and the threshold (GB, min, %), or nothing."
+        },
+        "clears": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "When the alert clears, said in its item (\"Clears <clears>.\")."
+        }
+      },
+      "$defs": {
+        "where": {
+          "type": "object",
+          "maxProperties": 4,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "declares_settings": {
+      "monitor_alerts": {
+        "type": "array",
+        "maxItems": 40,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "on",
+            "threshold",
+            "urgency"
+          ],
+          "properties": {
+            "rule": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "threshold": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "urgency": {
+              "enum": [
+                "fyi",
+                "needs_you",
+                "urgent"
+              ]
+            }
+          }
+        },
+        "description": "the owner's alert rules (Synapse_Overlay's monitor-alerts: on, threshold and urgency per rule, at most 40 rows, thresholds 0 to 10000); set on store.monitor. A rule with no row keeps its record's defaults; turning one off withdraws its open alerts at the next check."
+      }
+    },
+    "default_settings": {
+      "monitor_alerts": [
+        {
+          "rule": "monitor.alert.t3_down",
+          "on": true,
+          "threshold": 1,
+          "urgency": "urgent"
+        },
+        {
+          "rule": "monitor.alert.run_stalled",
+          "on": true,
+          "threshold": 30,
+          "urgency": "needs_you"
+        },
+        {
+          "rule": "monitor.alert.disk_low",
+          "on": true,
+          "threshold": 10,
+          "urgency": "needs_you"
+        },
+        {
+          "rule": "monitor.alert.provider_limit",
+          "on": true,
+          "threshold": 90,
+          "urgency": "needs_you"
+        },
+        {
+          "rule": "monitor.alert.service_down",
+          "on": true,
+          "threshold": 1,
+          "urgency": "needs_you"
+        }
+      ]
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -99,6 +99,19 @@
         ]
       },
       {
+        "source": "monitor.source.alerts",
+        "label": "Alerts",
+        "value": "{n}",
+        "sub": [
+          "{first_title}: {first_about}",
+          "none open"
+        ],
+        "warn": {
+          "field": "n",
+          "at": 1
+        }
+      },
+      {
         "source": "monitor.source.agents",
         "label": "Synapse agents",
         "value": "{live} live",

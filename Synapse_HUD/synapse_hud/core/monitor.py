@@ -340,10 +340,14 @@ def _below_normal():
 
 class Sampler:
     """Reads each monitor_source when its refresh is due, on one thread of its own, only while active (the panel is
-    open). on_change is called after a read changed what the panel shows."""
+    open), except the sources background() names (the alert rules' that are on, decision monitor-alerts): those are
+    read when due whether or not the panel shows. on_change is called after a read changed what the open panel shows;
+    after(snapshot) after each step that read something (the alert rules' check)."""
 
-    def __init__(self, store, ctx, on_change=lambda: None, clock=time.monotonic, wall=time.time):
+    def __init__(self, store, ctx, on_change=lambda: None, clock=time.monotonic, wall=time.time,
+                 background=lambda: set(), after=lambda snapshot: None):
         self.store, self.ctx, self.on_change = store, ctx, on_change
+        self.background, self.after = background, after
         self.tree = Tree(store)
         self.clock, self.wall = clock, wall
         self.lock = threading.Lock()
@@ -399,10 +403,22 @@ class Sampler:
         with self.lock:
             return {k: dict(v) for k, v in self.values.items()}
 
+    def _background(self):
+        try:
+            return set(self.background())
+        except Exception:  # noqa: BLE001 - rules that cannot be read leave nothing read in the background.
+            return set()
+
     def step(self):
-        """Read the sources that are due now; the seconds until the next is due."""
-        now, waits, changed = self.clock(), [], False
+        """Read the sources that are due now (while the panel is shut, only the background ones); the seconds until
+        the next is due."""
+        now, waits, changed, read = self.clock(), [], False, False
+        with self.lock:
+            on = self.active
+        kept = None if on else self._background()
         for src in self.sources():
+            if kept is not None and src["id"] not in kept:
+                continue
             if src["fields"].get("on_demand"):  # Read only when the owner asks (Check), never on the refresh.
                 with self.lock:
                     if src["id"] not in self.asked:
@@ -416,6 +432,7 @@ class Sampler:
                     waits.append(every - (now - last))
                     continue
             f = src["fields"]
+            read = True
             value, why = readers.read(f["reader"], self.ctx, f.get("options") or {})
             got = {"at": self.wall(), "value": value, "why": why}
             with self.lock:
@@ -431,7 +448,12 @@ class Sampler:
                 self.values.pop(gone)
                 self.read_at.pop(gone, None)
                 changed = True
-        if changed:
+        if read:
+            try:
+                self.after(self.snapshot())
+            except Exception:  # noqa: BLE001 - a check that fails never ends the sampler; the next step tries again.
+                pass
+        if changed and on:
             self.on_change()
         return max(0.2, min(waits)) if waits else FALLBACK_S
 
@@ -449,7 +471,7 @@ class Sampler:
         while not self.stopping.is_set():
             with self.lock:
                 on = self.active
-            if not on:
+            if not on and not self._background():  # Nothing to read while the panel is shut.
                 self.wake.wait()
                 self.wake.clear()
                 continue

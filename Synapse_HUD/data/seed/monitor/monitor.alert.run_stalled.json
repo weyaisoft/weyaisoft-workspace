@@ -1,0 +1,33 @@
+{
+  "id": "monitor.alert.run_stalled",
+  "parent_id": "store.monitor",
+  "kind": "monitor_alert",
+  "label": "Run stalled",
+  "description": "Raised for a running T3 thread with no progress for longer than its threshold (Synapse_Overlay's run-stalled).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Run stalled",
+    "source": "monitor.source.t3_shell",
+    "where": {
+      "connected": true
+    },
+    "each": true,
+    "item_where": {
+      "idle_min": {
+        "min": 0
+      }
+    },
+    "key": "id",
+    "label": "title",
+    "value": "idle_min",
+    "comparison": "gt",
+    "threshold": 30,
+    "unit": "min",
+    "urgency": "needs_you",
+    "clears": "when the run shows progress or ends"
+  },
+  "settings": {},
+  "permissions": []
+}

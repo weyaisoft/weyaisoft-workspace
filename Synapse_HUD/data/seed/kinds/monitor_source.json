@@ -29,7 +29,9 @@
             "synapse.logs",
             "t3.server",
             "t3.shell",
-            "t3.machines"
+            "t3.machines",
+            "synapse.alerts",
+            "synapse.alert_rules"
           ]
         },
         "options": {
@@ -258,6 +260,103 @@
             "sealed_in": {
               "$ref": "urn:synapse-hud:node#/$defs/id",
               "description": "t3.shell: the setting whose sealed value is T3's read token (orchestration:read), used only in the Authorization header to T3's own loopback API."
+            },
+            "alert_words": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "body",
+                "restarted",
+                "limit",
+                "signs",
+                "urgency"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "An alert item's title: {rule} and {entity}."
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "description": "An alert item's body: {rule}, {entity}, {value}, {unit}, {sign}, {threshold} and {clears}."
+                },
+                "restarted": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "What an alert still open from before a restart is about."
+                },
+                "limit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "A rule on the Active rules card: {sign}, {threshold} and {unit}."
+                },
+                "signs": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lt",
+                    "le",
+                    "gt",
+                    "ge"
+                  ],
+                  "properties": {
+                    "lt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4
+                    },
+                    "le": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4
+                    },
+                    "gt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4
+                    },
+                    "ge": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4
+                    }
+                  }
+                },
+                "urgency": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fyi",
+                    "needs_you",
+                    "urgent"
+                  ],
+                  "properties": {
+                    "fyi": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "needs_you": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "urgent": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  }
+                }
+              },
+              "description": "synapse.alerts: the stack monitor's alert words (core/alerts.py; Synapse_Overlay monitor.py _title, _alerts, URGENCY, SIGN)."
             }
           }
         },

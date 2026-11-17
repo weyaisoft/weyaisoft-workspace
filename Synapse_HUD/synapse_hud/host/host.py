@@ -127,6 +127,7 @@ from synapse_hud import lifecycle
 from synapse_hud.core import apps as apps_mod
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core import hotkeys as hotkeys_mod
+from synapse_hud.core.alerts import Alerts
 from synapse_hud.core.attention import panel_order
 from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
@@ -713,10 +714,14 @@ class Host:
         behaviours.events.listeners.append(self.menu_run)
         self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
         self.foreground = None  # foreground.ForegroundWatch while the host runs.
-        # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
+        # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034), except
+        # the sources its alert rules read, which are read whether or not it shows; the rules are checked after each
+        # read and post their items to the bell through the attention store (core/alerts.py, decision monitor-alerts).
+        self.alerts = Alerts(store, attention, log=self.log)
         self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner, linked=linked,
                                                       secret=self.registry.secret, providers=providers,
-                                                      runtime=runtime), on_change=self.dirty.set)
+                                                      runtime=runtime, alerts=self.alerts),
+                               on_change=self.dirty.set, background=self.alerts.background, after=self._alerts_checked)
         self.monitor_ui = {}  # monitor view id -> its panel's state: each logs card's filter and frozen lines, a detail
         if linked is not None:  # Settings' Linked hosts rows: each one's status and Set up (core/linked.py).
             setting = linked.setting_id()
@@ -776,6 +781,12 @@ class Host:
 
     def log(self, line):
         self.log_line(line)
+
+    def _alerts_checked(self, snapshot):
+        """After each sampler read: the alert rules against its values; the panel's alerts are read again now when the
+        open alerts changed."""
+        if self.alerts.check(snapshot):
+            self.sampler.due("synapse.alerts")
 
     # Running.
 

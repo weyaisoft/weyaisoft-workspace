@@ -1,0 +1,32 @@
+{
+  "id": "monitor.alert.provider_limit",
+  "parent_id": "store.monitor",
+  "kind": "monitor_alert",
+  "label": "Provider at its limit",
+  "description": "Raised for a provider T3 reports at its limit, counted as 100% (Synapse_Overlay's provider-limit).",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Provider at its limit",
+    "source": "monitor.source.t3_shell",
+    "where": {
+      "connected": true
+    },
+    "each": true,
+    "item_where": {
+      "limit_pct": {
+        "min": 0
+      }
+    },
+    "key": "provider",
+    "value": "limit_pct",
+    "comparison": "ge",
+    "threshold": 90,
+    "unit": "%",
+    "urgency": "needs_you",
+    "clears": "when T3 no longer reports it at its limit"
+  },
+  "settings": {},
+  "permissions": []
+}

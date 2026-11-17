@@ -32,7 +32,7 @@
         "tiles": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 12,
+          "maxItems": 24,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -227,7 +227,8 @@
                 "description": "A line under the card's tiles when the source's fields fit it (drives that could not be read)."
               }
             }
-          }
+          },
+          "description": "At most 24 specs, as the panel draws at most 24 tiles in a card (Synapse_Overlay monitor.py tiles[:24]; TILES_MAX)."
         },
         "rows": {
           "type": "object",

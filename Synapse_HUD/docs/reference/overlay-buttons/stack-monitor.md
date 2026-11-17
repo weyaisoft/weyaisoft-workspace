@@ -26,9 +26,20 @@ The HUD's stack monitor panel (`hud.monitor`) gets the overlay monitor's tabs an
 - The HUD's own agents (principals) stay: the Summary tile becomes "Synapse agents", and its card and its waiting
   list stay where they are.
 
-Not built here, each with its reason in section 5: the Alerts tab and alert rules (they conflict with decision
-stack-monitor-panel), the strip and host bars, the launcher entry, the `monitor_panel` and `monitor_get` agent tools,
-the Cards setting rows and the unused T3 operate token.
+- **Alerts** (the lead's ruling, decision monitor-alerts): the Alerts tab with an Alerts card (each open alert, or
+  "No alerts open.") and an Active rules card, the Overview's Alerts tile, the Alerts tab's count, a "Tabs shown:
+  Alerts" row and an "Alert rules" row (each rule's on, threshold and urgency).
+  - The overlay's five rules are monitor_alert records in `store.monitor`: T3 server down, Run stalled, Disk low,
+    Provider at its limit and Service down. Each record holds its title, source, figure, comparison, unit, clears
+    words and default threshold and urgency.
+  - The rules are checked in the background whether or not the panel shows. Only the sources a switched-on rule
+    reads are read then; every other source still reads only while the panel shows (decision stack-monitor-panel).
+  - A rule that holds for a thing posts one notify item as Synapse through the HUD's attention store, so it reaches
+    the bell as any item does. It is withdrawn when the condition clears, the thing goes or the rule is switched
+    off. A figure that is unknown changes nothing. Items still open after a restart are taken back by their title.
+
+Not built here, each with its reason in section 5: the strip and host bars, the launcher entry, the `monitor_panel`
+and `monitor_get` agent tools, the Cards setting rows and the unused T3 operate token.
 
 ## 1. What the owner sees
 
@@ -219,7 +230,7 @@ RULES (monitor.json:123-135, monitor-alerts rows: on, threshold, urgency), check
 | Panel: key, ×, shut at restart, placement, Updated line, tabs shown, tab counts | yes | yes (Agents count = Synapse's agents) | yes; Agents count = T3 threads |
 | Overview / Summary: T3 tile | yes | no | yes |
 | Overview / Summary: Agents (T3 threads) | yes | Synapse's own agents instead | T3 Agents tile; Synapse's agents kept as "Synapse agents" |
-| Overview / Summary: Alerts tile | yes | no | **not built** (alerts, below) |
+| Overview / Summary: Alerts tile | yes | no | yes (decision monitor-alerts) |
 | Overview / Summary: CPU, RAM, system drive, GPUs | yes | yes | yes |
 | Overview / Waiting on you (T3 threads, View) | yes | Synapse's agents waiting | T3 threads waiting with View; Synapse's list kept |
 | Overview / Services rows | yes | yes | yes |
@@ -231,10 +242,10 @@ RULES (monitor.json:123-135, monitor-alerts rows: on, threshold, urgency), check
 | Services / Stray processes (Check) | yes | no | yes |
 | Resources / This PC, Drives, GPUs, Linked hosts | yes | yes | yes |
 | Logs / Logs card and "Lowest log level shown" | yes | no | yes |
-| Alerts / Alerts card, rules, attention items | yes | no | **not built** |
+| Alerts / Alerts card, Active rules, rules checked in the background, bell items | yes | no | yes (decision monitor-alerts) |
 | Settings: T3 read token (sealed) | yes | no | yes |
 | Settings: Tabs shown: Logs | yes | no | yes |
-| Settings: Tabs shown: Alerts, Alert rules | yes | no | **not built** |
+| Settings: Tabs shown: Alerts, Alert rules | yes | no | yes |
 | Settings: Cards rows (shown, tab, order) | yes | card_shown on each record, no row | not built |
 | Settings: T3 operate token | yes (unused: "Not used yet") | no | not built |
 | Strip and linked-host bars | yes | no | not built |
@@ -243,15 +254,9 @@ RULES (monitor.json:123-135, monitor-alerts rows: on, threshold, urgency), check
 
 Not built, and why:
 
-- **The Alerts tab, its rules and the alert attention items.** The overlay checks its rules on every refresh,
-  whether or not the panel is open, and posts bell items while the panel is shut. Decision stack-monitor-panel has
-  the HUD's sampler read only while the panel shows. Building alerts means one of the two gives way: sources read
-  while the panel is shut, or alerts that raise only while it is open, which would not match the overlay. That
-  choice is the owner's, so this part is stopped and reported. The Overview Alerts tile and the Alerts tab count depend
-  on it.
 - **The strip and the linked-host bars** (monitor.json bars, host_bar; the `monitor-strip` setting). They are their
-  own parts (the HUD's hud kind) with readouts that run all the time, so they meet the same question as alerts, and
-  they are outside the panel this branch builds.
+  own parts (the HUD's hud kind) with readouts that run all the time, and they are outside the panel this branch
+  builds. Decision monitor-alerts lets only alert rules' sources read in the background.
 - **The launcher's entry.** The HUD has no launcher yet.
 - **The `monitor_panel` and `monitor_get` agent tools.** They are agent paths, not the panel.
 - **The Cards rows** (shown, tab, order per card). Each card has its own card_shown setting, but no Settings row

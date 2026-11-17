@@ -105,7 +105,7 @@ class MonitorPage(unittest.TestCase):
             named += [a["reads"] for a in f.get("acts", []) if "reads" in a]
         self.assertTrue(named and set(named) <= sources, set(named) - sources)
         self.assertEqual([t["fields"]["label"] for t in self.store.children("store.monitor") if t["kind"] == "monitor_tab"],
-                         ["Overview", "Agents", "Services", "Resources", "Logs"])
+                         ["Overview", "Agents", "Services", "Resources", "Logs", "Alerts"])
 
     def test_before_the_first_read_every_figure_says_no_data_yet(self):
         built = self.build({})
@@ -123,7 +123,7 @@ class MonitorPage(unittest.TestCase):
         built = self.build(snap(FULL))
         self.assertEqual(built["updated"], "Updated " + readers.local_time(NOW, NOW))
         summary = {t["label"]: t for t in tiles(card(built, "monitor.tab.overview", "monitor.card.summary"))}
-        self.assertEqual(list(summary), ["T3", "Agents", "Synapse agents", "Services", "CPU", "RAM", "Disk C:",
+        self.assertEqual(list(summary), ["T3", "Agents", "Alerts", "Synapse agents", "Services", "CPU", "RAM", "Disk C:",
                                          "RX 7900 XTX", "Basic"])
         self.assertEqual(summary["CPU"], {"label": "CPU", "value": "93%", "progress": 0.93, "tone": "warning"})
         self.assertEqual(summary["RAM"]["sub"], "12.8 of 32.0 GB")
@@ -178,9 +178,9 @@ class MonitorSettings(unittest.TestCase):
                          [("Refresh every", "slider"), ("Tabs shown: Overview", "toggle"),
                           ("Tabs shown: Agents", "toggle"), ("Tabs shown: Services", "toggle"),
                           ("Tabs shown: Resources", "toggle"), ("Tabs shown: Logs", "toggle"),
-                          ("Display for the monitor panel", "choice"), ("Lowest log level shown", "choice"),
-                          ("T3 read token", "secret")])
-        display = group["rows"][6]
+                          ("Tabs shown: Alerts", "toggle"), ("Display for the monitor panel", "choice"),
+                          ("Lowest log level shown", "choice"), ("Alert rules", "list"), ("T3 read token", "secret")])
+        display = group["rows"][7]
         self.assertEqual(display["options"], [{"id": None, "label": "Primary"},
                                               {"id": "\\\\.\\DISPLAY1", "label": "DISPLAY1"},
                                               {"id": "\\\\.\\DISPLAY2", "label": "DISPLAY2"}])
@@ -201,8 +201,8 @@ class MonitorSettings(unittest.TestCase):
         view = self.store.get("hud.monitor.view")
         self.reg.apply("setting.monitor_tab_agents", {"op": "set", "value": False})
         self.assertEqual([t["label"] for t in page(self.store, view, {})["tabs"]],
-                         ["Overview", "Services", "Resources", "Logs"])
-        for key in ("overview", "services", "resources", "logs"):
+                         ["Overview", "Services", "Resources", "Logs", "Alerts"])
+        for key in ("overview", "services", "resources", "logs", "alerts"):
             self.reg.apply(f"setting.monitor_tab_{key}", {"op": "set", "value": False})
         self.assertEqual(page(self.store, view, {}), {"updated": "No data yet", "tabs": [],
                                                       "all_off": "All tabs are off (Settings, Monitor)."})
@@ -684,6 +684,203 @@ class LogsCard(Panel):
         logs = card(model, "monitor.tab.logs", "monitor.card.logs")["blocks"]
         self.assertEqual((logs[0]["logs"]["source"]["value"], logs[-1]["code"]),
                          ("voice", "[voice] unknown (its log file is not there)"))
+
+
+DISK = {"items": [{"name": "C:", "system": True, "free_gb": 5.0, "total_gb": 500.0, "used_pct": 99.0}], "n": 1}
+SERVICES = {"items": [{"name": "Synapse", "state": "ok", "detail": "up 4 min", "up": True},
+                      {"id": "service.voice", "name": "voice", "state": "down", "detail": "not answering", "up": False}],
+            "n": 2, "up": 1, "down": 1}
+T3_UP, NO_TOKEN = {"up": 1, "state": "ok"}, {"connected": False, "reason": "token", "t3": True}
+RULES_READ = {"pc.disks", "synapse.services", "t3.server", "t3.shell"}  # The sources the five rules read.
+
+
+class AlertRules(unittest.TestCase):
+    """Synapse_Overlay monitor.py _alerts, _adopt, _claim, _alerts_card, _count and the Overview's Alerts tile
+    (decision monitor-alerts): the rules are checked with the panel shut, reading only their own sources, and each
+    holding thing posts one notify item as Synapse, which the bell counts."""
+
+    def setUp(self):
+        StackMonitorKey.setUp(self)
+        from synapse_hud.core.attention import Attention
+        from synapse_hud.host.host import Host
+        self.wall, self.clock = [NOW], [0.0]
+        self.attention = Attention(self.store, clock=lambda: self.wall[0])
+        self.host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: self.clock[0],
+                         attention=self.attention, wall=lambda: self.wall[0])
+        self.sampler = self.host.sampler
+        self.sampler.clock, self.sampler.wall = (lambda: self.clock[0]), (lambda: self.wall[0])
+        self.figures = {"pc.disks": (DISK, None), "synapse.services": (SERVICES, None), "t3.server": (T3_UP, None),
+                        "t3.shell": (NO_TOKEN, None)}
+        self.calls = []
+
+        def stub(name):
+            def read(ctx, options):
+                self.calls.append(name)
+                return self.figures.get(name, ({}, None))
+            return read
+        patch = mock.patch.dict(readers.READERS, {n: stub(n) for n in readers.READERS
+                                                  if not n.startswith("synapse.alert")})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def step(self):
+        self.clock[0] += 5
+        self.wall[0] += 5
+        self.calls.clear()
+        self.sampler.step()
+
+    def items(self, status="open"):
+        return sorted(((n["fields"]["title"], n["fields"]["urgency"]) for n in self.attention.items(status)
+                       if n["owner"] == "synapse"))
+
+    def item_id(self, title, status="open"):
+        return next(n["id"][len("attention."):] for n in self.attention.items(status) if n["fields"]["title"] == title)
+
+    def built(self):
+        return page(self.store, self.store.get("hud.monitor.view"), self.sampler.snapshot(), now=NOW)
+
+    def test_rules_are_checked_with_the_panel_shut_reading_only_their_sources_and_post_one_bell_item_each(self):
+        self.assertFalse(self.sampler.active)
+        self.assertEqual(self.host.alerts.background(), {S + "t3", S + "t3_shell", S + "disks", S + "services"})
+        self.step()
+        self.assertEqual(set(self.calls), RULES_READ)  # Nothing else while the panel is shut (stack-monitor-panel).
+        self.assertNotIn(S + "alerts", self.sampler.snapshot())  # The Alerts tab's own sources wait for the panel.
+        self.assertEqual(self.items(), [("Disk low: C:", "needs_you"), ("Service down: voice", "needs_you")])
+        disk = self.attention.item(self.item_id("Disk low: C:"))
+        self.assertEqual((disk["fields"]["kind"], disk["fields"]["body"]),
+                         ("notify", "Disk low: C: is 5 GB (threshold < 10 GB). Clears when the drive has more free "
+                                    "than the threshold."))
+        self.assertEqual(self.host.update_bell()["count"], 2)  # They reach the bell as any item does.
+        self.step()
+        self.step()
+        self.assertEqual(len(self.attention.items()), 2)  # One item per holding thing, not one per check.
+        self.sampler.set_active(True)  # The panel opens: every source is read, the Alerts tab's too.
+        self.step()
+        self.assertIn("pc.cpu", self.calls)
+        self.assertEqual(self.sampler.snapshot()[S + "alerts"]["value"]["n"], 2)
+
+    def test_an_alert_clears_holds_again_stays_dismissed_and_an_unknown_figure_changes_nothing(self):
+        from synapse_hud.core.settings import Registry
+        self.step()
+        first = self.item_id("Disk low: C:")
+        self.figures["pc.disks"] = ({"items": [{**DISK["items"][0], "free_gb": 50.0}], "n": 1}, None)
+        self.step()
+        self.assertEqual(self.attention.item(first)["fields"]["status"], "withdrawn")  # Cleared.
+        self.assertEqual(self.items(), [("Service down: voice", "needs_you")])
+        self.figures["pc.disks"] = (DISK, None)
+        self.step()
+        again = self.item_id("Disk low: C:")
+        self.assertNotEqual(again, first)  # Holding again: a new item.
+        self.attention.dismiss(again)
+        self.step()
+        self.assertEqual(self.items(), [("Service down: voice", "needs_you")])  # Dismissed: not posted again ...
+        self.figures["pc.disks"] = ({"items": [{**DISK["items"][0], "free_gb": 50.0}], "n": 1}, None)
+        self.step()
+        self.figures["pc.disks"] = (DISK, None)
+        self.step()
+        self.assertIn(("Disk low: C:", "needs_you"), self.items())  # ... until it cleared and holds again.
+        self.figures["pc.disks"] = (None, "Windows did not report it (OSError)")
+        self.step()
+        self.figures["synapse.services"] = ({**SERVICES, "items": [SERVICES["items"][0], {
+            **SERVICES["items"][1], "state": "unknown"}]}, None)
+        self.step()
+        self.figures["pc.disks"] = ({"items": [{"name": "C:", "system": True}], "n": 1, "why_some": "not read"}, None)
+        self.step()
+        self.assertEqual(self.items(), [("Disk low: C:", "needs_you"), ("Service down: voice", "needs_you")])  # Unknown.
+        self.figures["synapse.services"] = ({**SERVICES, "items": SERVICES["items"][:1]}, None)
+        self.step()
+        self.assertEqual(self.items(), [("Disk low: C:", "needs_you")])  # Its thing went: withdrawn.
+        reg = Registry(self.store)
+        setting = self.store.get("setting.monitor_alerts")
+        rows = reg.value(setting)
+        self.assertEqual(reg.row_name(setting, rows[2]), "Disk low")
+        reg.apply(setting["id"], {"op": "edit", "row": 2, "label": "Disk low", "fields": {"on": False}})
+        self.figures["pc.disks"] = (DISK, None)
+        self.step()
+        self.assertEqual(self.items(), [])  # Switched off: withdrawn, and its source is no longer read shut.
+        self.assertNotIn("pc.disks", self.calls)
+        with self.assertRaises(SettingsError):
+            reg.apply(setting["id"], {"op": "edit", "row": 1, "label": "Run stalled", "fields": {"threshold": 10001}})
+
+    def test_t3s_rules_post_once_per_thing_and_items_open_before_a_restart_are_taken_back(self):
+        from synapse_hud.core.alerts import Alerts
+        self.figures["pc.disks"] = ({"items": [], "n": 0}, None)
+        self.figures["synapse.services"] = ({"items": [], "n": 0, "up": 0, "down": 0}, None)
+        self.figures["t3.server"] = ({"up": 0, "state": "down", "health": "down (T3 is not running)"}, None)
+        threads = [{"id": "th-1", "title": "Build", "status": "running", "provider": "claudeAgent", "idle_min": 45},
+                   {"id": "th-2", "title": "Review", "status": "running", "provider": "claudeAgent", "idle_min": 3,
+                    "limit_until": "17 Nov 00:18", "limit_pct": 100},
+                   {"id": "th-3", "title": "Release", "status": "idle", "provider": "claudeAgent",
+                    "limit_until": "17 Nov 00:18", "limit_pct": 100}]
+        self.figures["t3.shell"] = ({"connected": True, "items": threads, "n": 3}, None)
+        self.step()
+        self.assertEqual(self.items(), [("Provider at its limit: claudeAgent", "needs_you"),
+                                        ("Run stalled: Build", "needs_you"), ("T3 server down: T3", "urgent")])
+        stalled = self.attention.item(self.item_id("Run stalled: Build"))["fields"]["body"]
+        self.assertEqual(stalled, "Run stalled: Build is 45 min (threshold > 30 min). Clears when the run shows "
+                                  "progress or ends.")
+        before = {t: self.item_id(t) for t, _ in self.items()}
+        self.figures["t3.shell"] = ({"connected": False, "reason": "unknown", "t3": False, "why": "no", "unknown": 1},
+                                    None)
+        self.step()
+        self.assertEqual(len(self.items()), 3)  # T3's API not answering: its figures are unknown, nothing changes.
+        restarted = Alerts(self.store, self.attention)  # A restart: the same items, a new check.
+        self.assertEqual(sorted(a["about"] for a in restarted.open_alerts()), [])  # Not looked at until it checks.
+        restarted.check(self.sampler.snapshot())
+        self.assertEqual(sorted((a["title"], a["about"]) for a in restarted.open_alerts()),
+                         [("Provider at its limit", "Raised before the last restart"),
+                          ("Run stalled", "Raised before the last restart"), ("T3 server down", "T3")])
+        self.figures["t3.shell"] = ({"connected": True, "items": threads[2:], "n": 1}, None)
+        self.step()
+        restarted.check(self.sampler.snapshot())
+        self.assertEqual(sorted((a["title"], a["about"]) for a in restarted.open_alerts()),
+                         [("Provider at its limit", "claudeAgent"), ("T3 server down", "T3")])
+        self.assertEqual({t: self.item_id(t) for t, _ in self.items()},
+                         {t: i for t, i in before.items() if t != "Run stalled: Build"})  # Taken back, not posted again.
+
+    def test_the_alerts_tab_its_count_and_the_overview_tile_say_the_open_alerts_and_the_rules_that_are_on(self):
+        from synapse_hud.core.settings import Registry
+        self.sampler.set_active(True)
+        self.step()
+        self.step()  # The check after the first read changed the open alerts: the Alerts tab reads them again.
+        built = self.built()
+        self.assertEqual([t["label"] for t in built["tabs"]], ["Overview", "Agents", "Services", "Resources", "Logs",
+                                                              "Alerts"])
+        self.assertEqual(tab(built, "monitor.tab.alerts")["count"], 2)
+        alerts = card(built, "monitor.tab.alerts", "monitor.card.alerts")["blocks"][0]["rows"]
+        self.assertEqual(alerts, [{"label": "Disk low", "sub": "C:", "tone": "warning"},
+                                  {"label": "Service down", "sub": "voice", "tone": "warning"}])
+        rules = card(built, "monitor.tab.alerts", "monitor.card.alert_rules")
+        self.assertEqual((rules["title"], rules["sub"]), ("Active rules", "Settings, Monitor"))
+        self.assertEqual([(r["label"], r["state"], r["sub"]) for r in rules["blocks"][0]["rows"]],
+                         [("T3 server down", "Urgent", "< 1"), ("Run stalled", "Needs you", "> 30 min"),
+                          ("Disk low", "Needs you", "< 10 GB"), ("Provider at its limit", "Needs you", "≥ 90 %"),
+                          ("Service down", "Needs you", "< 1")])
+        tile = next(t for t in tiles(card(built, "monitor.tab.overview", "monitor.card.summary"))
+                    if t["label"] == "Alerts")
+        self.assertEqual(tile, {"label": "Alerts", "value": "2", "sub": "Disk low: C:", "tone": "warning"})
+        reg = Registry(self.store)
+        reg.apply("setting.monitor_alerts", {"op": "edit", "row": 2, "label": "Disk low",
+                                             "fields": {"threshold": 4, "urgency": "fyi"}})
+        self.step()
+        self.step()
+        built = self.built()
+        self.assertEqual(tab(built, "monitor.tab.alerts")["count"], 1)  # 5 GB free is above 4: cleared.
+        rules = card(built, "monitor.tab.alerts", "monitor.card.alert_rules")["blocks"][0]["rows"]
+        self.assertEqual((rules[2]["state"], rules[2]["sub"]), ("FYI", "< 4 GB"))
+        self.figures["synapse.services"] = ({**SERVICES, "items": SERVICES["items"][:1]}, None)
+        self.step()
+        self.step()
+        built = self.built()
+        self.assertEqual(card(built, "monitor.tab.alerts", "monitor.card.alerts")["blocks"],
+                         [{"text": "No alerts open.", "tone": "hint"}])
+        tile = next(t for t in tiles(card(built, "monitor.tab.overview", "monitor.card.summary"))
+                    if t["label"] == "Alerts")
+        self.assertEqual(tile, {"label": "Alerts", "value": "0", "sub": "none open"})
+        group = next(g for g in reg.page()["groups"] if g["id"] == "settings.monitor")
+        self.assertIn("Alert rules", [r["label"] for r in group["rows"]])
+        reg.apply("setting.monitor_tab_alerts", {"op": "set", "value": False})
+        self.assertNotIn("Alerts", [t["label"] for t in self.built()["tabs"]])
 
 
 if __name__ == "__main__":

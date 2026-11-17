@@ -35,6 +35,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mode | - | - | - | describe, find | - |
 | mode_list | - | - | - | describe, find | mode.ask |
 | mode_state | - | - | - | describe, find | - |
+| monitor_alert | - | - | - | describe, find | - |
 | monitor_card | - | - | - | describe, find | - |
 | monitor_source | - | - | - | describe, find | - |
 | monitor_tab | - | - | - | describe, find | - |
