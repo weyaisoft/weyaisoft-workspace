@@ -897,3 +897,11 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0118
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A capsule whose shown port is bound to a timed program''s output stayed as it was when the clock moved that output on. Building Tempo (IMP-0018), the clock card''s Start break button and its labels are shown by the face program''s outputs, which follow the clock: at zero the Today card''s texts moved on but the buttons and labels did not, so Start break never appeared until a script run changed a variable. The parent that draws a capsule decides which of its children are shown (app/src/frame.tsx arrange), but each capsule watched only the programs its own in-ports read (app/src/App.tsx Content), so no step of the program redrew the parent.'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'Content also watches the programs bound to the shown ports of the children it hosts, so a step that changes a child''s shown redraws the capsule that arranges it'
+    test: {file: app/src/shown-follows-program.test.tsx, name: 'a capsule whose shown port follows a timed program shows and hides as the program steps, with no script run'}
