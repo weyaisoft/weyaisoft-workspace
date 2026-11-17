@@ -818,6 +818,26 @@ class AlertRules(unittest.TestCase):
         with self.assertRaises(SettingsError):
             reg.apply(setting["id"], {"op": "edit", "row": 1, "label": "Run stalled", "fields": {"threshold": 10001}})
 
+    def test_every_rule_switched_off_with_the_panel_shut_withdraws_their_alerts(self):
+        import time
+        from synapse_hud.core.settings import Registry
+
+        def until(check):
+            deadline = time.monotonic() + 15
+            while not check() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            return check()
+        self.sampler.start()  # Its own thread, as the host runs it.
+        self.addCleanup(self.sampler.stop)
+        self.assertTrue(until(lambda: len(self.items()) == 2))
+        reg = Registry(self.store)
+        setting = self.store.get("setting.monitor_alerts")
+        for n, row in enumerate(reg.value(setting)):
+            reg.apply(setting["id"], {"op": "edit", "row": n, "label": reg.row_name(setting, row),
+                                      "fields": {"on": False}})
+        self.sampler.wake.set()
+        self.assertTrue(until(lambda: self.items() == []), self.items())  # "Closes its open alert at the next refresh."
+
     def test_t3s_rules_post_once_per_thing_and_items_open_before_a_restart_are_taken_back(self):
         from synapse_hud.core.alerts import Alerts
         self.figures["pc.disks"] = ({"items": [], "n": 0}, None)

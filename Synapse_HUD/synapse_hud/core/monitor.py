@@ -448,7 +448,7 @@ class Sampler:
                 self.values.pop(gone)
                 self.read_at.pop(gone, None)
                 changed = True
-        if read:
+        if read or kept == set():  # Every rule off with the panel shut: the check still withdraws their alerts.
             try:
                 self.after(self.snapshot())
             except Exception:  # noqa: BLE001 - a check that fails never ends the sampler; the next step tries again.
@@ -469,13 +469,7 @@ class Sampler:
         _below_normal()
         readers.pc_cpu(self.ctx, {})  # psutil measures CPU use from its previous sample: this is the first.
         while not self.stopping.is_set():
-            with self.lock:
-                on = self.active
-            if not on and not self._background():  # Nothing to read while the panel is shut.
-                self.wake.wait()
-                self.wake.clear()
-                continue
-            try:
+            try:  # With the panel shut and every rule off nothing is read; the rules are looked at again each wait.
                 wait = self.step()
             except Exception:  # noqa: BLE001 - one failed round never ends the sampler; the next tries again.
                 wait = FALLBACK_S
