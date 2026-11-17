@@ -57,12 +57,14 @@ def lowest_free(store, family):
 
 
 def _beside(store, placement):
-    """The dock a new dock sits beside: the last one made that is still there, else the configured one (if there)."""
+    """The dock a new dock sits beside: the last one made that is still there, else the configured one (if there, and
+    shipped or the owner's: an agent's dock that took its id after he removed it is not it)."""
     made = sorted(_made(store), key=lambda n: (n["order"], n["id"]))
     if made:
         return made[-1]["id"]
     after = store.get(placement["after"])
-    return after["id"] if after is not None and after["kind"] == "dock" and after["parent_id"] is None else None
+    return after["id"] if after is not None and after["kind"] == "dock" and after["parent_id"] is None \
+        and after["owner"] in ("synapse", OWNER) else None
 
 
 def make(store, behaviours, make_id, caller=OWNER):

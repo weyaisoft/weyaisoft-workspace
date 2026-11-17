@@ -222,6 +222,22 @@ class Stacking(Base):
         self.assertEqual(result["label"], "Programs 1")
         self.assertEqual(self.beside(dock["id"]), {"dock": "hud.programs", "gap": 40, "direction": "column"})
 
+    def test_an_agents_dock_holding_the_configured_docks_id_never_anchors_owner_new_dock(self):
+        """the owner removed the Programs dock and an agent's approved dock took its id: his first New dock is placed by
+        its own anchor, not beside the agent's dock, and the agent removing its dock never rewrites where his sits."""
+        self.remove("hud.programs")
+        self.store.create({"id": "hud.programs", "parent_id": None, "kind": "dock", "label": "Mine",
+                           "description": "An agent's dock.", "owner": "agent:alpha", "order": 999,
+                           "fields": {"title": "Mine"},
+                           "settings": {"placement": {"anchor": "top_left", "offset_x": 5, "offset_y": 5}},
+                           "permissions": []})
+        dock, _ = self.make("empty")
+        before = Tree(self.store).settings(dock["id"])["values"]["placement"]
+        self.assertIsNone(before.get("beside"))
+        agents = self.store.get("hud.programs")
+        Tree(self.store).delete(agents["id"], agents["revision"])
+        self.assertEqual(Tree(self.store).settings(dock["id"])["values"]["placement"], before)
+
     def test_a_closed_dock_not_placed_this_run_keeps_its_slot_in_the_stack(self):
         """Programs 1 closed before the HUD started has no window; Programs 2 beside it goes a slot above the Programs
         dock (gap, Programs 1's slot at Programs 2's size, gap), never onto it."""
