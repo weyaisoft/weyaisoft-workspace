@@ -1302,6 +1302,15 @@ impl ByteBudget {
     fn publish(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
         self.publish_owned(path,id,outs,ByteOwners::new())
     }
+    /// A component run under `path` has returned: its nodes' values are no longer live (issue 962). Its caller keeps
+    /// what it gave back through the run's output owners, and an undo snapshot keeps what it pinned; emit payloads
+    /// travel on with the run's emits, so they stay charged.
+    fn release(&mut self, path: &str) {
+        let ended: Vec<String> = self.slots.range(path.to_string()..).take_while(|(key,_)| key.starts_with(path))
+            .filter(|(key,_)| !key.rsplit('/').next().is_some_and(|last| last.starts_with("@emit")))
+            .map(|(key,_)| key.clone()).collect();
+        for key in ended { self.slots.remove(&key); }
+    }
     fn fail<T>(&mut self, code: &str) -> Result<T, (String,String)> {
         let error = (code.into(), format!("{code}: encoded byte limit exceeded"));
         self.failure = Some(error.clone());
@@ -1799,7 +1808,12 @@ impl<'a> Session<'a> {
             }
             run.outputs.insert(w.to.1.clone(), r);
         }
-        self.remember(path, &run.ports);
+        // Only a stateful destination reads an earlier value (see read above), so only its sources are kept for the
+        // next evaluation: keeping every node's ports piled up each per-item run of a list op (issue 962).
+        let read_later: BTreeMap<PortKey, Runtime> = p.wires.iter()
+            .filter(|w| image.capsules.get(&w.to.0).is_some_and(|c| c.stateful))
+            .filter_map(|w| run.ports.get(&w.from).map(|v| (w.from.clone(), v.clone()))).collect();
+        self.remember(path, &read_later);
         run
     }
 
@@ -2059,6 +2073,7 @@ impl<'a> Session<'a> {
             Ok(mut held) => self.program(component, &path, interface, &mut held, inputs, stack, stats),
             Err(error) => Run { failure: Some(error), ..Run::default() },
         };
+        if let Some(budget) = &mut self.bytes { budget.release(&path); }
         stack.pop();
         emits.append(&mut run.emits);
         run
