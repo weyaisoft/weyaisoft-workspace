@@ -273,6 +273,28 @@ test('an agent gives an app its own theme, a navigation of pages, text its conte
     .toEqual(['Note', 'The page the app opens on.', 'Opened by the Home tab in the left bar.'])
 })
 
+test('FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  for (const [v, label] of [['one', 'One star'], ['five', 'Five stars']]) await ok('set_text', { capsule: 'blank.first', name: `rate.${v}`, value: label })
+  const choices = [{ value: 'one', label_key: 'blank.first.rate.one' }, { value: 'five', label_key: 'blank.first.rate.five' }]
+  await ok('create', { type: 'input', parent: 'blank.app', id: 'blank.rate', name: 'Rating', intent: 'Rates the chosen book.',
+    description: 'A choice of stars; choosing one rates the book.', settings: { 'placement.order': 2, 'content.props.kind': 'choice', 'content.props.choices': choices } })
+  const held = (await readWorld(store)).capsules.get('blank.rate')!
+  expect([held.values, held.content]).toEqual([{ 'placement.order': 2 }, { props: { kind: 'choice', choices } }])
+  // One setting at a time can't get there: a choice input needs its choices, and a text input takes none.
+  await ok('create', { type: 'input', parent: 'blank.app', id: 'blank.rate-2', name: 'Rating 2', intent: 'Rates the chosen book.',
+    description: 'The same input made one setting at a time.' })
+  expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.kind', value: 'choice' })).content[0].text).toMatch(/lists at least one choice/)
+  expect((await call('set_setting', { capsule: 'blank.rate-2', setting: 'content.props.choices', value: choices })).content[0].text).toMatch(/text input takes no choices/)
+})
+
 // REQ-0007: the agent tool is described by the world's own Agent capsule. The MCP server (mcp.ts) over this store, as
 // server.ts runs it over stdio: its instructions are the Skills group's text, its tools the Tools group's scripts.
 function serverOn(t: T) {
