@@ -178,7 +178,8 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   (lifetime `person`, the default, keeps what is set in the store for the person across reloads), and with `as_of`
   (`{"date", "zone"}`, the day the starting value was written for) its dates and timestamps move to today until something
   sets it, so seeded data stays as recent as when it was written; `change_variable` changes an existing variable's
-  starting value or `as_of`; `bind` binds a
+  starting value or `as_of`, whose `"by": "month"` (or `"year"`) moves the dates by whole calendar months (or years)
+  instead of days, each keeping its day of the month, so a series of months keeps its months (core 33); `bind` binds a
   capsule's port to one (a table's or chart's `rows`, a control's or input's `value`, `shown`, or a rule's input).
   `add_rule` puts a rule in a script, any op of the logic engine (`clock`, `math`, `select`, `not`, `record_make`,
   `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its
