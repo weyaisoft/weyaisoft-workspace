@@ -577,6 +577,7 @@
       ],
       "./client": [
         "AuthRefresh",
+        "documentNonce",
         "useFreshFetcher"
       ]
     }

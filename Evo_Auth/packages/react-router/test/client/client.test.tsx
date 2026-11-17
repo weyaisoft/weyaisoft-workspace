@@ -99,8 +99,8 @@ afterEach(async () => {
 });
 
 describe("the client entry", () => {
-  it("holds exactly AuthRefresh and useFreshFetcher, with no use client directive", () => {
-    expect(Object.keys(client).sort()).toEqual(["AuthRefresh", "useFreshFetcher"]);
+  it("holds exactly AuthRefresh, documentNonce and useFreshFetcher, with no use client directive", () => {
+    expect(Object.keys(client).sort()).toEqual(["AuthRefresh", "documentNonce", "useFreshFetcher"]);
     const source = readFileSync(fileURLToPath(new NodeURL("../../src/client.ts", import.meta.url)), "utf8");
     expect(source).not.toMatch(/^\s*["']use client["']/m);
   });

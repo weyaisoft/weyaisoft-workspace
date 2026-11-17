@@ -5,14 +5,15 @@
 // every client-side navigation asks the server and runs the middleware. AuthRefresh keeps the server-rendered pages in
 // step with the provider: it reloads a hidden tab or revalidates a visible one when the session ends elsewhere, and
 // revalidates when the active organisation changes. Every page shares the two stylesheets, both served from the app's
-// own origin.
+// own origin. <Links> gets the nonce from documentNonce in the browser, as it gets it from <ServerRouter nonce> on the
+// server, so the links hydrate as the server rendered them.
 //
 // The pages' header and their error page are on the layout route below (routes/layout.tsx), so a 404 or 405 page still
 // has this loader's data. Without it (this loader failed), the document renders the root's error page with no provider.
 
 import { AuthProvider } from "@evo-auth/react";
 import evoStylesheet from "@evo-auth/react/styles.css?url";
-import { AuthRefresh } from "@evo-auth/react-router/client";
+import { AuthRefresh, documentNonce } from "@evo-auth/react-router/client";
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useRouteError, useRouteLoaderData } from "react-router";
 
@@ -41,7 +42,7 @@ export function Layout({ children }: { readonly children: ReactNode }): ReactNod
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
-        <Links />
+        <Links nonce={documentNonce()} />
       </head>
       <body>
         {data === undefined ? (

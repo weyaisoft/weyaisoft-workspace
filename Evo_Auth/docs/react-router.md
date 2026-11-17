@@ -64,12 +64,12 @@ export const browserConfig = publicConfig(authConfig);
 
 The root's middleware reads the session once per request and stores it; loaders read it with `context.get(evo.authContext)`. On a page load whose token has expired it answers with a 307 to the handshake, carrying the page headers and the policy. It leaves everything under `basePath` alone.
 
-The root has a loader, so every client-side navigation asks the server and runs the middleware. The loader hands the state and the browser's config to `AuthProvider`; neither is built in the browser, so the root's browser bundle holds no core code. With no loader data (the root loader itself failed), the page renders its error with no provider. `AuthRefresh` keeps the server-rendered page in step with the provider: when the session ends in another tab it reloads a hidden tab and revalidates a visible one, and it revalidates when the active organisation changes.
+The root has a loader, so every client-side navigation asks the server and runs the middleware. The loader hands the state and the browser's config to `AuthProvider`; neither is built in the browser, so the root's browser bundle holds no core code. With no loader data (the root loader itself failed), the page renders its error with no provider. `AuthRefresh` keeps the server-rendered page in step with the provider: when the session ends in another tab it reloads a hidden tab and revalidates a visible one, and it revalidates when the active organisation changes. `<Links nonce={documentNonce()} />` gives the links the nonce in the browser too (see [The nonce](#the-nonce)).
 
 ```tsx mount=react-router-app file=app/root.tsx
 import { AuthProvider } from "@evo-auth/react";
 import stylesheet from "@evo-auth/react/styles.css?url";
-import { AuthRefresh } from "@evo-auth/react-router/client";
+import { AuthRefresh, documentNonce } from "@evo-auth/react-router/client";
 import type { ReactNode } from "react";
 import { type LoaderFunctionArgs, Links, Meta, type MiddlewareFunction, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 
@@ -90,7 +90,7 @@ export function Layout({ children }: { readonly children: ReactNode }): ReactNod
       <head>
         <meta charSet="utf-8" />
         <Meta />
-        <Links />
+        <Links nonce={documentNonce()} />
       </head>
       <body>
         {data === undefined ? (
@@ -400,11 +400,12 @@ Measured on 8.5.1, with Express 5.3.0 and nginx 1.24 terminating TLS: with `trus
 
 The middleware gives every response a fresh nonce and a Content-Security-Policy that allows scripts carrying it. `app/entry.server.tsx` passes it to React Router, which puts it on every script it renders, the streamed ones included. A 404 goes through the splat route and a 405 through the middleware, so both carry the same headers; `documentSetup` covers any other request the middleware did not see.
 
+In the browser React Router has no nonce to give `<Links>`, which puts it on every `<link>` on the server (the development server's critical-CSS link included), so React would report a hydration mismatch on every page (React Router issue 15603). `documentNonce()` from `@evo-auth/react-router/client` reads the nonce from the `nonce` property of the scripts React Router rendered, the way React compares it: in a page with a policy the browser empties the attribute and keeps the value in the property. The root route passes it as `<Links nonce={documentNonce()} />`; on the server it is `undefined` and `<Links>` takes the nonce from `<ServerRouter nonce>`. The policy is unchanged and the nonce is written nowhere new.
+
 ## Development notes
 
 - **Start Node with `--conditions=development`** for the development server, as `server.ts` above says. `ssr.noExternal` is not a substitute: it changes which copy of the package the app loads, not which copy of React Router `server.ts` loads.
 - **`clientAddressContext` is one key per process.** The app's build can hold a copy of the package beside the one `server.ts` imports (React Router's build bundles a package it resolves outside `node_modules`, as a workspace link is), and every copy uses the same key, so the address `server.ts` sets is the one the auth route reads.
-- **A hydration warning on `<Links>`** appears in the browser's console in development only (React Router issue 15603): the critical-CSS link is rendered with the nonce on the server and without it in the browser. The page hydrates and works; a production build prints nothing.
 
 ## Troubleshooting
 
@@ -425,7 +426,7 @@ The middleware gives every response a fresh nonce and a Content-Security-Policy 
 
 ## What the tests prove, and what they do not
 
-The package's unit tests cover the middleware, `requireAuth`, `readAuth`, `requireAuthForAction`, the auth route and `documentSetup` (`packages/react-router/test/server`), and `AuthRefresh` and `useFreshFetcher` (`test/client`). The example's tests start its server in production and under `--conditions=development` and show a forged `X-Forwarded-For` never reaches the auth side. The browser cases (`tests/acceptance/app/react-router-signin.spec.ts` and `react-router-session.spec.ts`) are written for Chromium, Firefox and WebKit: the splat route, sign-in by password, passkey and provider, Sign out landing on `afterSignOutUrl`, an expired token on a full load and during a client-side navigation, a fetcher submit after expiry, a `readAuth` fetcher load, a streamed page's nonce, the 404 and 405 pages, a forged `X-Forwarded-For`, sign-out in another tab with Back, a click racing the provider's own refresh, and the development server.
+The package's unit tests cover the middleware, `requireAuth`, `readAuth`, `requireAuthForAction`, the auth route and `documentSetup` (`packages/react-router/test/server`), and `AuthRefresh`, `useFreshFetcher` and `documentNonce` (`test/client`). The example's tests start its server in production and under `--conditions=development` and show a forged `X-Forwarded-For` never reaches the auth side. The browser cases (`tests/acceptance/app/react-router-signin.spec.ts` and `react-router-session.spec.ts`) are written for Chromium, Firefox and WebKit: the splat route, sign-in by password, passkey and provider, Sign out landing on `afterSignOutUrl`, an expired token on a full load and during a client-side navigation, a fetcher submit after expiry, a `readAuth` fetcher load, a streamed page's nonce, the 404 and 405 pages, a forged `X-Forwarded-For`, sign-out in another tab with Back, a click racing the provider's own refresh, and the development server.
 
 Not measured here: a real deployment (a public host, HTTP/2, a real certificate), Playwright's back-forward cache in Firefox and WebKit, and a really hidden WebKit tab by hand (Chromium and Firefox are checked by hand, in a browser on a VM's desktop; WebKit only headless, with the visibility overridden).
 
