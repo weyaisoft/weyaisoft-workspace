@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 450,
+  "revision": 451,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -55197,11 +55197,11 @@
     },
     {
       "id": "IMP-0133",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 21 step 5: the first release dry run: the CHANGELOG.md cleanup, the first snapshots, the full dry run with its VM leg, and the owner's list handed to him",
       "description": "Review 21 build step 5 as the rulings give it (A2 \"The first public release\", Q7, the owner's list), for REQ-0235, REQ-0236, REQ-0239 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds the first-release part of ARC-0163 and ARC-0164. Built so: (1) CHANGELOG.md: the [Unreleased] upgrade notes describing states never released are removed, and the first entry is \"Added\" only. (2) The schema and api snapshots taken from the release commit. (3) The full dry run, steps 1 to 6, and its VM leg: the reproduced-build comparison (SHA-256, or unpacked contents, the notes saying which held), the registry install with sign-in, the docs build with no dead links or anchors, and the timed quickstart. (4) temp/release/<v>/ holding the tarballs, release-notes.md and the VM record, and the owner's list of REQ-0239 handed to him, in order, with what each act sends outside. Depends on: IMP-0129, IMP-0130, IMP-0131 and IMP-0132. Paths it may change: CHANGELOG.md, scripts/fixtures/api/**, the schema snapshot's file. Done when: pnpm run release (the dry run) passes on the release commit, with its VM leg recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the notes name the build commit and the tagged commit; the owner has the list. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0256.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55362,9 +55362,24 @@
         {
           "revision": 2,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 3,
+          "summary": "Marked implemented: merged as b3e55edc (pull request 285; the release commit 22666cc4 is on main); the dry run, its VM leg and the release's timed quickstart pass; the owner's list is in temp/release/0.1.0/owner-list.md."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "CHANGELOG.md",
+          "check": "Merged: merged as b3e55edc (pull request 285; the release commit 22666cc4 is on main). 41c423a8 makes the CHANGELOG.md first entry Added only and writes the first api snapshot (scripts/fixtures/api/released.json) and schema snapshot (scripts/fixtures/schema/released.json, 15 tables); 22666cc4 is the release commit ([Unreleased] moved to [0.1.0] - 2026-11-17). The builder, on 22666cc4: pnpm run release passes steps 1 to 6 on the PC and in the VM (nothing tagged, uploaded or published); pnpm run release --self-test passes; check-exports.mjs and pnpm check:schema pass against the new snapshots with no breaks; pnpm run release --install-proof passes in the VM after one online install filled its pnpm store; --tag-check refused before the merge, as it should. Reviewer A (round 1, normal size) reran pnpm run release, --self-test, check:schema, check-exports and check:links on 22666cc4 and came back Clean. Edge cases: issue 287.",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/release.mjs",
+          "check": "The VM leg in a fork of t3-9a590638-1 on the Ubuntu server (t3-d41f99c4-1, removed): three VM builds of 22666cc4 in two folders gave identical SHA-256 for all six tarballs, and the notes name build and tagged commit 22666cc4 (a Windows build differs by CRLF in 17 packed text files: issue 287); the production-cookie records, cookie-probe.spec.ts in Chromium, Firefox and WebKit, 6 passed; the six tarballs in the VM's Verdaccio, docs/quickstart/tanstack-server.md followed by hand to a sign-up and You are signed in; pnpm check:links and pnpm --filter site build (32 pages). The set to publish, release-notes.md, vm-record.md, owner-list.md and the screenshot are in the shared folder's ignored Evo_Auth/temp/release/0.1.0/ (the six tarballs checked against the notes there with sha256sum -c). The timed quickstart, run by the lead after the merge from main (Evo_Auth/ unchanged from 22666cc4 through f0a7c040), each a fresh Sonnet 5.5 agent given only the page in a fork of t3-9a590638-1: TanStack with the server 27.1, 26.2, 23.7 s (median 26.2, 9 steps); TanStack with Convex 78.2, 54.8, 79.1 s (median 78.2, 10 steps); Next.js with the server 29.8, 29.5, 28.7 s (median 29.5, 9 steps). Every counted run: no guess, every server waited for, a screenshot of the signed-in page the lead looked at, and no Verdaccio line naming the public registry and an @evo-auth name; summarize.mjs verdict meets: true for each. Not counted: Next.js release run 2 (its agent joined each server block into one line and did not wait). Page notes: issue 282.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0249",
@@ -56171,11 +56186,11 @@
     },
     {
       "id": "TST-0256",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "The first release dry run with its VM leg: steps 1 to 6 on the release commit, the reproduced build, the registry install with sign-in, the docs build and the timed quickstart",
       "description": "Review 21 A2 \"The first public release\" and the rulings (REQ-0235, REQ-0236, REQ-0239). pnpm run release on the release commit passes steps 1 to 6; the first CHANGELOG.md entry is \"Added\" only, with no upgrade notes for states never released; the snapshots are written. The VM leg, in a VM on the Ubuntu server: the build reproduced from the commit with identical SHA-256 or identical unpacked contents, the notes saying which; the registry install with a sign-in in a browser; the docs build with no dead link or anchor; the timed quickstart. temp/release/<v>/ holds the tarballs, release-notes.md and the VM record, and the owner's list is handed to him. Nothing is published, tagged or uploaded. Written by IMP-0133 as the dry run's record.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -56282,8 +56297,8 @@
         {
           "id": "IMP-0133",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0133 marked implemented (merged as b3e55edc (pull request 285; the release commit 22666cc4 is on main)): its dry run, VM leg and timed runs are this test's record; nothing in the measure changes."
         },
         {
           "id": "REQ-0240",
@@ -56304,9 +56319,19 @@
         {
           "revision": 3,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 4,
+          "summary": "Passing: the dry run on the release commit, its VM leg and the timed quickstart for all three stacks."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "The VM leg in a fork of t3-9a590638-1 on the Ubuntu server (t3-d41f99c4-1, removed): three VM builds of 22666cc4 in two folders gave identical SHA-256 for all six tarballs, and the notes name build and tagged commit 22666cc4 (a Windows build differs by CRLF in 17 packed text files: issue 287); the production-cookie records, cookie-probe.spec.ts in Chromium, Firefox and WebKit, 6 passed; the six tarballs in the VM's Verdaccio, docs/quickstart/tanstack-server.md followed by hand to a sign-up and You are signed in; pnpm check:links and pnpm --filter site build (32 pages). The set to publish, release-notes.md, vm-record.md, owner-list.md and the screenshot are in the shared folder's ignored Evo_Auth/temp/release/0.1.0/ (the six tarballs checked against the notes there with sha256sum -c). The timed quickstart, run by the lead after the merge from main (Evo_Auth/ unchanged from 22666cc4 through f0a7c040), each a fresh Sonnet 5.5 agent given only the page in a fork of t3-9a590638-1: TanStack with the server 27.1, 26.2, 23.7 s (median 26.2, 9 steps); TanStack with Convex 78.2, 54.8, 79.1 s (median 78.2, 10 steps); Next.js with the server 29.8, 29.5, 28.7 s (median 29.5, 9 steps). Every counted run: no guess, every server waited for, a screenshot of the signed-in page the lead looked at, and no Verdaccio line naming the public registry and an @evo-auth name; summarize.mjs verdict meets: true for each. Not counted: Next.js release run 2 (its agent joined each server block into one line and did not wait). Page notes: issue 282.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0257",
