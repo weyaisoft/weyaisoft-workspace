@@ -141,7 +141,7 @@ export default async function RootLayout({ children }: { readonly children: Reac
 - Add the same line to a page that calls `requireAuth()` at its top level, such as the protected page below, so its redirect stays a real 307.
 - Read a page's `searchParams` in a child component inside `<Suspense>`, as the sign-in and sign-up pages `evo-auth init --stack` writes do.
 
-`getAuth()` waits for Next.js's `connection()` before it reads, so the session is read only for a real request, never into a prerendered or prefetched page.
+`getAuth()` waits for Next.js's `connection()` before it reads, so the session is read only for a real request, never into a prerendered or prefetched page. For the same reason, don't call it inside a `'use cache: private'` function: Next.js refuses `connection()` there.
 
 ### A protected page
 
