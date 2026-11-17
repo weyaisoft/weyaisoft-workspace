@@ -1,0 +1,187 @@
+diff --git a/Synapse_HUD/synapse_hud/host/host.py b/Synapse_HUD/synapse_hud/host/host.py
+index 1f11d815..ae83e4cb 100644
+--- a/Synapse_HUD/synapse_hud/host/host.py
++++ b/Synapse_HUD/synapse_hud/host/host.py
+@@ -251,6 +251,82 @@ def parts(model):
+     return out
+ 
+ 
++class Scripts:
++    """The windows' page scripts, started on the one UI thread every HUD window shares, as few hand-offs as can be:
++    pywebview's run_js marshals each script to that thread with an Invoke of its own, so with five docks drawn for one
++    press the thread took five Invokes in turn. Here a script that finds no hand-off under way starts one at once (no
++    wait is added); scripts that come while one is under way wait for the next, which starts all of them in one
++    Invoke. Each caller still waits for its own script to finish, as run_js does, and gets its error.
++
++    invoke(window, fn): runs fn on the UI thread and returns once it has run. start(window, script, finished): on the
++    UI thread, starts script in window's page; finished(error or None) is called once it has run."""
++
++    def __init__(self, invoke=None, start=None):
++        self.invoke, self.start = invoke or _invoke, start or _start
++        self.lock = threading.Lock()
++        self.waiting = []  # (window, script, done, outcome): not yet handed to the UI thread
++        self.handing = False  # A caller is handing scripts over: the rest wait for its next hand-off.
++
++    def run(self, window, script):
++        entry = (window, script, threading.Event(), [])
++        with self.lock:
++            self.waiting.append(entry)
++            lead, self.handing = not self.handing, True
++        while lead:
++            with self.lock:
++                batch, self.waiting = self.waiting, []
++                if not batch:
++                    self.handing = False
++                    break
++            self._hand(batch)
++        entry[2].wait()
++        if entry[3][0] is not None:
++            raise entry[3][0]
++
++    def _hand(self, batch):
++        def finish(done, outcome, error):
++            if not done.is_set():
++                outcome.append(error)
++                done.set()
++
++        def go():
++            for window, script, done, outcome in batch:
++                try:
++                    self.start(window, script, lambda error, d=done, o=outcome: finish(d, o, error))
++                except Exception as error:  # noqa: BLE001 - that window's caller gets it; the others still start.
++                    finish(done, outcome, error)
++
++        try:
++            self.invoke(batch[0][0], go)
++        except Exception as error:  # noqa: BLE001 - not handed over: every caller in it gets the error.
++            for _window, _script, done, outcome in batch:
++                finish(done, outcome, error)
++
++
++def _invoke(window, fn):
++    from System import Func, Object
++    window.form.Invoke(Func[Object](lambda: fn()))
++
++
++def _start(window, script, finished):
++    """As pywebview's EdgeChrome.evaluate_js starts a script: ExecuteScriptAsync, its end on the window's own task
++    scheduler."""
++    from System import Action, String
++    from System.Threading.Tasks import Task
++
++    def ended(task):
++        try:
++            task.Result  # noqa: B018 - raises if the script could not be run
++        except Exception as error:  # noqa: BLE001 - handed to the caller
++            finished(error)
++        else:
++            finished(None)
++
++    browser = window.form.browser
++    browser.webview.ExecuteScriptAsync(script).ContinueWith(Action[Task[String]](ended),
++                                                            browser.syncContextTaskScheduler)
++
++
+ class Turn:
+     """A window's page messages handled in the order the page sent them (pywebview runs each on a thread of its own,
+     so a later one can overtake): order is the number the host gave the message on the window's UI thread as it came
+@@ -352,15 +428,24 @@ class Window:
+                 if self.closed or not self.ready.wait(60):
+                     continue
+                 if job[0] == "draw":
+-                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({self.payload(job[1], job[2])}, "
+-                                   f"{job[2]})")
++                    self.run_js(f"window.synapseHud && window.synapseHud.draw({self.payload(job[1], job[2])}, "
++                                f"{job[2]})")
+                 elif job[0] == "js":
+-                    self.pw.run_js(job[1])
++                    self.run_js(job[1])
+             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
+                 with self.lock:
+                     self.paged = None  # Not known to have reached the page: the next model goes whole.
+                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
+ 
++    def run_js(self, script):
++        """Run script in the page and wait for it, as pywebview's run_js does, but started through the host's one
++        hand-off to the UI thread every window shares (Scripts), once the window is made."""
++        scripts = getattr(self.host, "scripts", None)
++        if scripts is None or self.form is None:
++            self.pw.run_js(script)
++        else:
++            scripts.run(self, script)
++
+     def payload(self, model, seq):
+         """What the page is sent for model, as Synapse_Overlay sends a part only what changed (a key's state, the part
+         it opens): the model whole while the page holds none, else only the parts that differ from what it holds
+@@ -585,6 +670,7 @@ class Host:
+         self.swept = 0.0
+         self.notices = {}  # service list id -> its refusal line, until the owner's next click in it
+         self.clock = clock
++        self.scripts = Scripts()  # Every window's page scripts, handed to the shared UI thread together (Window.run_js).
+         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
+         self.clicks_on = None
+         self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
+diff --git a/Synapse_HUD/tests/test_host.py b/Synapse_HUD/tests/test_host.py
+index b2566cb7..a2878959 100644
+--- a/Synapse_HUD/tests/test_host.py
++++ b/Synapse_HUD/tests/test_host.py
+@@ -318,6 +318,59 @@ class Patch(unittest.TestCase):
+         self.assertTrue(patch.check(patch.VERSION, {**texts, "winforms.py": texts["winforms.py"].replace(
+             "self.browser.webview.Focus()", "pass")}))
+ 
++    def test_scripts_that_come_while_one_is_handed_over_go_to_the_ui_thread_together(self):
++        """Edit trailed Synapse_Overlay: each dock's drawing was marshalled to the UI thread every window shares with an
++        Invoke of its own, one after another. A script that comes while another is being handed over waits for the
++        next hand-off, which starts every script then waiting in one Invoke; each caller still gets its own error."""
++        import threading
++        import time as clock
++
++        from synapse_hud.host import host as host_module
++        hands, busy, started = [], threading.Event(), []
++
++        def invoke(window, fn):
++            hands.append(window)
++            if len(hands) == 1:
++                busy.wait(5)  # The UI thread is still on the first hand-off.
++            fn()
++
++        def start(window, script, finished):
++            started.append(script)
++            if script == "bad":
++                raise RuntimeError("no page")
++            finished(None)
++
++        scripts, errors = host_module.Scripts(invoke, start), {}
++
++        def call(window, script):
++            try:
++                scripts.run(window, script)
++                errors[script] = None
++            except RuntimeError as error:
++                errors[script] = str(error)
++
++        threads = [threading.Thread(target=call, args=("hud.control", "one"))]
++        threads[0].start()
++        until = clock.monotonic() + 5
++        while not hands and clock.monotonic() < until:
++            clock.sleep(0.001)
++        threads += [threading.Thread(target=call, args=a) for a in
++                    (("hud.programs", "two"), ("hud.test", "bad"), ("hud.notifications", "three"))]
++        for t in threads[1:]:
++            t.start()
++        while len(scripts.waiting) < 3 and clock.monotonic() < until:
++            clock.sleep(0.001)
++        busy.set()
++        for t in threads:
++            t.join(5)
++        self.assertEqual(len(hands), 2)  # The first alone, then the three that came meanwhile in one.
++        self.assertEqual(started[0], "one")
++        self.assertEqual(sorted(started[1:]), ["bad", "three", "two"])
++        self.assertEqual(errors, {"one": None, "two": None, "bad": "no page", "three": None})
++        self.assertFalse(scripts.handing)
++        scripts.run("hud.control", "four")  # Nothing under way: handed over at once, alone.
++        self.assertEqual((len(hands), started[-1]), (3, "four"))
++
+     def test_a_hud_page_message_goes_straight_to_its_window_with_no_reply(self):
+         """Edit trailed Synapse_Overlay: every page message (each dock's drawn among them) was answered by pywebview
+         with a script run in the page through the UI thread every window shares, which held up the next dock's
