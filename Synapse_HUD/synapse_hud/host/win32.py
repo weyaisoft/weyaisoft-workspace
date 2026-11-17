@@ -26,7 +26,8 @@ SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE, SWP_FRAMECHANGED = 0x1, 0x
 SW_HIDE, SW_SHOWNOACTIVATE = 0, 4
 HWND_TOPMOST = H(-1)
 OFFSCREEN = -32000
-WDA_EXCLUDEFROMCAPTURE = 0x11
+WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x0, 0x11
+GW_HWNDFIRST, GW_HWNDNEXT = 0, 2
 VK_LBUTTON, VK_RBUTTON, SM_SWAPBUTTON = 0x01, 0x02, 23
 DWM_BB_ENABLE, DWM_BB_BLURREGION = 0x1, 0x2
 DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMWA_CLOAK = 38, 1, 13
@@ -92,6 +93,7 @@ for _name, _res, _args in [
     ("ShowWindow", wt.BOOL, [H, ctypes.c_int]),
     ("SetWindowDisplayAffinity", wt.BOOL, [H, wt.DWORD]),
     ("GetWindowDisplayAffinity", wt.BOOL, [H, ctypes.POINTER(wt.DWORD)]),
+    ("GetWindow", H, [H, wt.UINT]),
     ("GetForegroundWindow", H, []),
     ("SetForegroundWindow", wt.BOOL, [H]),
     ("IsWindow", wt.BOOL, [H]),
@@ -156,6 +158,24 @@ def set_ex(hwnd, add=0, remove=0):
 def exclude_from_capture(hwnd):
     """WDA_EXCLUDEFROMCAPTURE. Only while the window is not layered: Windows refuses it after (error 8)."""
     return bool(user32.SetWindowDisplayAffinity(H(hwnd), WDA_EXCLUDEFROMCAPTURE))
+
+
+def set_affinity(hwnd, value):
+    """SetWindowDisplayAffinity: WDA_NONE lets the window into screen captures, WDA_EXCLUDEFROMCAPTURE keeps it out
+    (scene_capture, REQ-0048). Windows refuses it on a layered window (error 8), so the caller reads affinity() back."""
+    return bool(user32.SetWindowDisplayAffinity(H(hwnd), value))
+
+
+def stack_order(hwnds):
+    """The given windows, front first, as Windows stacks them now; any it cannot find go last (Synapse_Overlay
+    host.py _stack_order)."""
+    want, out = set(hwnds), []
+    h = user32.GetWindow(H(hwnds[0]), GW_HWNDFIRST) if hwnds else None
+    while h and len(out) < len(want):
+        if h in want:
+            out.append(h)
+        h = user32.GetWindow(H(h), GW_HWNDNEXT)
+    return out + [x for x in hwnds if x not in out]
 
 
 def affinity(hwnd):

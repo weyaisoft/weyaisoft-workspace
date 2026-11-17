@@ -1,0 +1,130 @@
+{
+  "id": "tool.scene_snapshot",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "scene_snapshot",
+  "description": "Every HUD window pictured as the owner sees it without letting any into screen captures: each window's own browser draws its picture at its real pixel size and DPI, so nothing on screen changes. One PNG per window on screen in a new folder on this PC (the newest 10 kept), and every window listed front first, hidden ones with why. Never the ask surface.",
+  "order": 32,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "scene_snapshot",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "allow: done, with what it did; ask: waiting for the owner's Approve (ask_id), then call again with the same inputs and the grant; a refusal is an error.",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string",
+          "description": "The new folder, an absolute path on this PC."
+        },
+        "windows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rect": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "dpi": {
+                "type": "integer"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "hidden_because": {
+                "type": "string"
+              },
+              "collapsed": {
+                "type": "boolean"
+              },
+              "z": {
+                "type": "integer"
+              },
+              "size": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "page_size": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "alpha": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "description": "Front first: key (the dock's id, or hud.menu and hud.tip), file (null when hidden or failed: error says why), rect [x, y, width, height] in screen pixels, dpi, scale, visible, hidden_because (empty while it shows), collapsed (a dock Hide everything shrank to its kept key), z (0 in front), size, page_size (what the page drew) and alpha (whether it lets the desktop show through). Checked as tool:scene_snapshot on every dock."
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:scene_snapshot",
+    "capability": "scene.snapshot"
+  },
+  "settings": {},
+  "permissions": []
+}

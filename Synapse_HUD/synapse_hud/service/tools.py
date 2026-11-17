@@ -19,6 +19,10 @@ posted with, so the owner's answer line goes back there.
 The services' services_list and service_request (core/services_run.py, Synapse_Overlay's agent_tools.py): a read of
 each service's state and what may be asked for it, and a request, always an ask on the Services panel's list in its
 words, Enable included; with the grant it is checked again and done as the owner's own control does it.
+The scene's pictures (core/scene.py, REQ-0048, Synapse_Overlay's scene_capture and scene_snapshot): scene_capture, a
+real screen picture of the docks as the owner sees them, the HUD's windows let into screen captures for that picture only;
+scene_snapshot, every HUD window pictured by its own browser. Each is checked as its tool's permission on every dock it
+lists (the docks the caller can see; never the trusted ask surface, which the host never lets in or pictures).
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -42,8 +46,9 @@ is answered for that caller and goes through the permission engine (core/permiss
   docks, the themes, the saved renders it compares with), or on the store a render is saved in, or on the saved render
   labelled or commented on. Their writes are fixed: render and asset records saved into a store of renders, labels on
   a saved render (only its owner or the owner removes one) and comments under it, each owned by the caller.
-- Fields a kind's schema marks writeOnly (a principal's token hash) are never shown, and the entries of a sealed store
-  are not shown to anyone but the owner.
+- Fields a kind's schema marks writeOnly (a principal's token hash, a behaviour's inputs: a button's tool, inputs or
+  program, REQ-0048) are never shown, and the entries of a sealed store are not shown to anyone but the owner. A
+  button's behaviour is described by its capability alone (what kind of thing it runs).
 """
 from __future__ import annotations
 
@@ -61,6 +66,7 @@ from synapse_hud.core.kinds import rule
 from synapse_hud.core.lighting import lights as lights_mod
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
 from synapse_hud.core.renders import NotOwner, Renders
+from synapse_hud.core.scene import SceneError
 from synapse_hud.core.settings import Registry as SettingsRegistry
 from synapse_hud.core.settings import SettingsError, shown_label
 from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
@@ -111,12 +117,13 @@ class Call:
 
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
-                 lights=None, attention=None, providers=None, linked=None, runner=None, voice=None):
+                 lights=None, attention=None, providers=None, linked=None, runner=None, voice=None, scene=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
         self.attention, self.providers = attention, providers
         self.voice = voice  # The voice (core/voice/service.py): voice_set.
+        self.scene = scene  # The scene's pictures (core/scene.py): scene_capture, scene_snapshot.
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -132,7 +139,8 @@ class Tools:
                              "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw,
                              "linked.set": self.linked_host_set,
                              "services.list": self.services_list, "services.request": self.service_request,
-                             "voice.set": self.voice_set}
+                             "voice.set": self.voice_set,
+                             "scene.capture": self.scene_capture, "scene.snapshot": self.scene_snapshot}
 
     # Records.
 
@@ -326,9 +334,9 @@ class Tools:
         ref = node["fields"].get("behaviour")
         if isinstance(ref, str):
             found = self.store.get(ref)
-            if found is not None and found["kind"] == "behaviour":
-                behaviour = {"id": found["id"], "capability": found["fields"].get("capability"),
-                             "inputs": found["fields"].get("inputs")}
+            if found is not None and found["kind"] == "behaviour":  # Its shown fields: never its inputs (writeOnly).
+                behaviour = {"id": found["id"], **{k: v for k, v in self.shown(found)["fields"].items()
+                                                    if k in ("capability", "inputs")}}
         f = kind["fields"]
         return {"answer": "allow", "node": self.shown(node),
                 "where": [{"id": n["id"], "kind": n["kind"], "label": n["label"]}
@@ -805,6 +813,45 @@ class Tools:
                 return asked
             self.tree.delete(node["id"], node["revision"])
         return {"answer": "allow", "deleted": [n["id"] for n in nodes]}
+
+    # The scene's pictures (core/scene.py).
+
+    def _scene_docks(self, call):
+        """The docks the caller can see, as the host has them; Refused when no window host runs or none is there."""
+        if self.scene is None:
+            raise Refused(501, "no_capability", "this build takes no pictures of the scene")
+        try:
+            docks = self.scene.docks()
+        except SceneError as e:
+            raise Refused(501, "no_capability", str(e)) from None
+        seen = []
+        for d in docks:
+            node = self.store.get(d["key"])
+            if node is not None and self.visible(call.caller, node):
+                seen.append(d)
+        if not seen:
+            raise Refused(409, "refused", self.scene.words("nothing"))
+        return seen
+
+    def scene_capture(self, call):
+        docks = self._scene_docks(call)
+        asked = self.permit(call, [d["key"] for d in docks], [call.permission])
+        if asked:
+            return asked
+        try:
+            return {"answer": "allow", **self.scene.capture(docks)}
+        except SceneError as e:
+            raise Refused(409, "refused", str(e)) from None
+
+    def scene_snapshot(self, call):
+        docks = self._scene_docks(call)
+        asked = self.permit(call, [d["key"] for d in docks], [call.permission])
+        if asked:
+            return asked
+        try:
+            return {"answer": "allow", **self.scene.snapshot({d["key"] for d in docks} | {"hud.menu", "hud.tip"})}
+        except SceneError as e:
+            raise Refused(409, "refused", str(e)) from None
 
     # Rendering (core/renders.py).
 
