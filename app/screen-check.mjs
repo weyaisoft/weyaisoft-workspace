@@ -92,7 +92,9 @@ if (!dialogTargets.length) throw Error('src/image.ts: DIALOG_TARGETS not found')
 // matches any filling. Visible text inside a capsule that has a letter and is none of its words is unkeyed text, so a
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
-const shared = { setting_field: ['cas.setting.'],
+// Issue #659: a setting field drawn as a toolbar (the editing bar) draws the cas.editing.* words, and a requests capsule
+// its cas.requests.* words (src/setting-field.tsx SettingBar, src/requests.tsx).
+const shared = { setting_field: ['cas.setting.', 'cas.editing.'], requests: ['cas.requests.'],
   // Issue #659: a hidden row's Restore and its refusal reason (src/app-map.tsx Restore, src/shown.ts shownReason).
   app_map: ['cas.map.', 'action.restore.label', 'cas.setting.no_store', 'cas.layout.locked', 'cas.setting.protected', 'cas.setting.not_removable'], history: ['cas.history.', 'cas.setting.no_store'],
   command: ['cas.command.', 'cas.setting.no_store'], control: ['cas.control.'], input: ['cas.input.'],
@@ -600,8 +602,9 @@ try {
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           // Goal 28b: a control's button, switch or value field and its steps, or an input's field or choices. Issue 596:
           // a table's headings, rows and pager buttons (src/table.tsx). Goal 28f: a launcher's app tiles (src/launcher.tsx).
-          // Goal 28g: a requests capsule's rail button, panel close and approve buttons (src/requests.tsx).
-          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"], [data-renderer="launcher"], [data-renderer="requests"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
+          // Goal 28g: a requests capsule's rail button, panel close and approve buttons (src/requests.tsx). Issue #659: the
+          // editing bar's Undo and Done (a setting field drawn as a toolbar, src/setting-field.tsx SettingBar).
+          e.matches(':is([data-renderer="control"], [data-renderer="input"], [data-renderer="table"], [data-renderer="launcher"], [data-renderer="requests"], [data-renderer="setting_field"][data-form="toolbar"]) [data-focus-stop]') ? `field:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}:${
             [...e.closest('[data-capsule-id]').querySelectorAll('[data-focus-stop]')].indexOf(e)}` : null)
         const id = identify(element)
         const visible = e => {
@@ -632,8 +635,10 @@ try {
           }
           return true
         }
+        // A disabled control takes no focus, so it is no stop (src/keys.ts focusStop): the editing bar's Undo without a store.
         const controls = [...document.querySelectorAll('[data-capsule-id], [data-focus-stop]')]
-          .filter(e => (e.hasAttribute('data-focus-stop') || capsuleIds.includes(e.dataset.capsuleId)) && visible(e)).map(identify).filter(Boolean)
+          .filter(e => (e.hasAttribute('data-focus-stop') || capsuleIds.includes(e.dataset.capsuleId)) && !e.matches(':disabled') && visible(e))
+          .map(identify).filter(Boolean)
         const bar = element.parentElement?.closest('[data-renderer="bar"][data-show]:not([data-show="always"])')
         const colour = style.outlineColor, outline = style.outline, shadow = style.boxShadow
         const clone = element.cloneNode(false)

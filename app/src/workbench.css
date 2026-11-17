@@ -189,6 +189,8 @@
 /* --- Launcher tiles: each app's band in its own theme ----------------------------------------------------------------- */
 /* Tiles are at least 25 titles wide, so two sit side by side on a desktop page; a band is 13.6 titles tall. */
 [data-renderer="launcher"]:not([data-form="compact"]) { padding: 0; border: 0; background: none; }
+/* While its move grip shows (the layout unlocked), the tiles keep clear of it, as style.css keeps a capsule's content. */
+[data-renderer="launcher"]:not([data-form="compact"]):has(> [data-docked-grip]) { padding-right: 40px; }
 .launcher { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--theme-title_size) * 25.3)), 1fr)); gap: calc(var(--theme-pad) * 1.67); }
 .launcher-tile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; min-height: 0; padding: 0;
   overflow: hidden; border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 1.2); background: var(--theme-surface_2);
@@ -229,17 +231,21 @@ a.launcher-tile:hover { border-color: var(--theme-accent); }
 [data-editing] .host-main [data-capsule-id]:not([data-form="plain"]):has(> [data-docked-grip]) {
   outline: 1px dashed color-mix(in srgb, var(--theme-accent) 70%, transparent); outline-offset: 3px; }
 [data-editing] .host-main [data-capsule-id]:not([data-form="plain"]):has(> [data-docked-grip]):focus { outline: 2px solid var(--theme-accent); }
-/* The side bar and the rail keep their handles out of sight; capsules on a page keep theirs. */
-[data-edge] [data-docked-grip] { display: none; }
+/* The side bar and the rail (the left and right edges) keep their handles out of sight; capsules on a page or in a top
+   or bottom bar keep theirs. */
+:is([data-edge="left"], [data-edge="right"]) [data-docked-grip] { display: none; }
 /* With those grips hidden, the room style.css keeps beside them for the grip goes too, so nothing narrows in edit mode. */
-[data-edge] [data-capsule-id][data-renderer]:has(> [data-docked-grip]):not([data-form="icon"]) { padding-right: 0; }
+:is([data-edge="left"], [data-edge="right"]) [data-capsule-id][data-renderer]:has(> [data-docked-grip]):not([data-form="icon"]) { padding-right: 0; }
 [data-edge="left"] [data-capsule-id][data-renderer]:has(> [data-docked-grip]) > .capsule-heading { padding-right: calc(var(--theme-title_size) * 0.67); }
 [data-editing] [data-docked-grip] { border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-line_2)); color: var(--theme-accent); }
 
 /* A setting field drawn as a toolbar (the shell's "Editing the layout" capsule) is a bar at the foot of the screen while
-   its setting is on; its capsule's own box takes no room in the page, and it draws nothing while the setting is off. */
-[data-renderer="setting_field"][data-form="toolbar"] { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; overflow: visible; }
-.editing-bar { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--theme-pad) * 2); transform: translateX(-50%); display: flex; align-items: center;
+   its setting is on: its capsule's own box is the bar, so the keyboard lands on what it sees, and it takes no room in
+   the page. While the setting is off it draws nothing and is no Tab stop. */
+[data-renderer="setting_field"][data-form="toolbar"] { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--theme-pad) * 2);
+  transform: translateX(-50%); padding: 0; border: 0; background: none; }
+[data-renderer="setting_field"][data-form="toolbar"]:not(:has(.editing-bar)) { display: none; }
+.editing-bar { display: flex; align-items: center;
   gap: calc(var(--theme-pad) * 1.17); padding: calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 0.83) calc(var(--theme-pad) * 0.67) calc(var(--theme-pad) * 1.5);
   border: 1px solid var(--theme-line_2); border-radius: calc(var(--theme-radius) * 1.2); background: var(--theme-surface_2); color: var(--theme-text);
   box-shadow: var(--theme-panel_shadow); white-space: nowrap; font-size: calc(var(--theme-title_size) * 0.93); }
