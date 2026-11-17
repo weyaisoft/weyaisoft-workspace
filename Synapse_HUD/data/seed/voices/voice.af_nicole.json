@@ -1,0 +1,21 @@
+{
+  "id": "voice.af_nicole",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Nicole (American, female, B-)",
+  "description": "Kokoro's Nicole: American English, female, grade B-.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "af_nicole",
+    "name": "Nicole",
+    "gender": "female",
+    "grade": "B-",
+    "language": "American English",
+    "lang": "en-us",
+    "accent": "American"
+  },
+  "settings": {},
+  "permissions": []
+}

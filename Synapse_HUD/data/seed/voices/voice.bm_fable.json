@@ -1,0 +1,21 @@
+{
+  "id": "voice.bm_fable",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Fable (British, male, C)",
+  "description": "Kokoro's Fable: British English, male, grade C.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bm_fable",
+    "name": "Fable",
+    "gender": "male",
+    "grade": "C",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

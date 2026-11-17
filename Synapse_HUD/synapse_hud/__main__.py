@@ -76,6 +76,9 @@ def main(argv=None):
         cameras.emit = cameras.feeds.emit = _line_log(Path(args.runtime) / "cameras.log")
         screens.emit = _line_log(Path(args.runtime) / "screens.log")
         lights.emit = _line_log(Path(args.runtime) / "lighting.log")
+        voice = parts["voice"]
+        voice_log = _line_log(Path(args.runtime) / "voice.log")
+        voice.emit = voice.speech.emit = voice.engine.emit = voice.devices.emit = voice_log
         try:
             server.start()
             providers.start()
@@ -83,6 +86,7 @@ def main(argv=None):
             linked.start()  # Keeps each linked host's SSH tunnel and reads its status and cameras.
             cameras.start()  # Finds this PC's cameras every few seconds; none is turned on until a window opens.
             lights.start()  # Drives no light until lighting_follow is on (the Lights panel or lights_set).
+            voice.start()  # Kokoro loads with the first sentence; nothing is said until something asks.
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
             if args.no_windows:
@@ -91,6 +95,7 @@ def main(argv=None):
                 run_host(args.runtime, store, parts, claim, log=host_log)
         finally:
             runner.close()  # Each service Synapse started is stopped, before the store closes.
+            voice.close()  # Speech stops and its speakers close, before the store.
             lights.close()  # Synapse's OpenRGB ends; the lighting keeper keeps iCUE's devices lit; before the store.
             cameras.close()  # Every camera stops and every picture's stream ends, before the server closes.
             linked.close()  # After the cameras stop reading it: every tunnel's ssh ends.
@@ -154,7 +159,7 @@ def run_host(runtime, store, parts, claim, log=None):
 
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
                 attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"],
-                linked=parts["linked"])
+                linked=parts["linked"], voice=parts.get("voice"))
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

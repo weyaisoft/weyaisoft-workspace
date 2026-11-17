@@ -1,0 +1,21 @@
+{
+  "id": "voice.hf_beta",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Beta (Hindi, female, C)",
+  "description": "Kokoro's Beta: Hindi, female, grade C.",
+  "order": 46,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "hf_beta",
+    "name": "Beta",
+    "gender": "female",
+    "grade": "C",
+    "language": "Hindi",
+    "lang": "hi",
+    "accent": "Hindi"
+  },
+  "settings": {},
+  "permissions": []
+}

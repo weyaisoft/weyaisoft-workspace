@@ -1,0 +1,21 @@
+{
+  "id": "voice.ff_siwis",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Siwis (French, female, B-)",
+  "description": "Kokoro's Siwis: French, female, grade B-.",
+  "order": 44,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "ff_siwis",
+    "name": "Siwis",
+    "gender": "female",
+    "grade": "B-",
+    "language": "French",
+    "lang": "fr-fr",
+    "accent": "French"
+  },
+  "settings": {},
+  "permissions": []
+}

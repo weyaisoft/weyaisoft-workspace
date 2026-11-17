@@ -1,0 +1,21 @@
+{
+  "id": "voice.hm_psi",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Psi (Hindi, male, C)",
+  "description": "Kokoro's Psi: Hindi, male, grade C.",
+  "order": 48,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "hm_psi",
+    "name": "Psi",
+    "gender": "male",
+    "grade": "C",
+    "language": "Hindi",
+    "lang": "hi",
+    "accent": "Hindi"
+  },
+  "settings": {},
+  "permissions": []
+}

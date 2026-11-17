@@ -1,0 +1,49 @@
+{
+  "id": "setting.voice_speakers",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Speakers",
+  "description": "The Speakers setting (Settings, Voice; REQ-0044).",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_speakers",
+    "title": "Speakers",
+    "help": "Speakers not listed use the first row's settings. Bluetooth headsets and TVs often cut the first word or lag.",
+    "row_label": "speaker",
+    "fields": {
+      "speaker": {
+        "title": "Speaker",
+        "order": 1,
+        "options_live": "speakers",
+        "help": "The default output, a Windows audio device or a screen."
+      },
+      "lead_first_ms": {
+        "title": "Silence before the first word",
+        "unit": "ms",
+        "order": 2,
+        "help": "Wireless headsets and TVs can cut off the first word while waking."
+      },
+      "lead_next_ms": {
+        "title": "Silence before later sentences",
+        "unit": "ms",
+        "order": 3
+      },
+      "volume": {
+        "title": "Volume",
+        "unit": "%",
+        "order": 4
+      },
+      "sync_ms": {
+        "title": "Highlight timing",
+        "unit": "ms",
+        "order": 5,
+        "help": "Plus moves the highlight later, to match this speaker's delay."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

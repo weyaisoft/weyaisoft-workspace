@@ -1,0 +1,22 @@
+{
+  "id": "setting.voice_model",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Model file",
+  "description": "The Model file setting (Settings, Voice; REQ-0044).",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_model",
+    "title": "Model file",
+    "help": "Both support word highlighting.",
+    "options_from": {
+      "kind": "voice_model",
+      "under": "store.voices"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

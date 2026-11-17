@@ -1,0 +1,29 @@
+{
+  "id": "setting.voice_try",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Try it",
+  "description": "The Try it setting (Settings, Voice; REQ-0044).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_try",
+    "title": "Try it",
+    "fields": {
+      "sentence": {
+        "title": "Sentence",
+        "order": 1,
+        "help": "Type something, pick a speaker and press play."
+      },
+      "speaker": {
+        "title": "Speaker",
+        "order": 2,
+        "options_live": "speakers"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

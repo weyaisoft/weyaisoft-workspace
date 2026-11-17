@@ -1,0 +1,76 @@
+{
+  "id": "config.voice",
+  "parent_id": "store.config",
+  "kind": "voice_page",
+  "label": "Voice",
+  "description": "The Voice page's live rows and controls and the speaking panel (Synapse_Overlay voice/cogpage.py and voice/panel.py): their words and icons.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "panel": "hud.voice",
+    "beside": "hud.notifications",
+    "where": "hud.voice.where",
+    "said": "hud.voice.said",
+    "settings": {
+      "state": "setting.voice_on",
+      "try": "setting.voice_try",
+      "voice": "setting.voice_voice",
+      "word": "setting.voice_pronunciation",
+      "speaker": "setting.voice_speakers",
+      "test": "setting.voice_test",
+      "diagnostics": "setting.voice_model",
+      "timings": "setting.voice_runtime"
+    },
+    "words": {
+      "ready": "Ready on the processor",
+      "not_ready": "Not ready: {reason}",
+      "idle": "Loads with the first sentence",
+      "diagnostics": "{file} · {mb} MB · SHA-256 {sha}… {pin} · {timing} · {pack}, {voices} voices · kokoro-onnx {kokoro} · onnxruntime {onnxruntime} · misaki {misaki} ({language})",
+      "pin_matched": "matches pinned",
+      "pin_unchecked": "checked on loading",
+      "timing_present": "duration output present",
+      "timing_unchecked": "word timing checked on loading",
+      "timings_none": "Recent sentence times: none made yet",
+      "timing": "{at} {s} s for {chars} chars",
+      "try_idle": "Press play to hear it.",
+      "try_state": "{state} on {where}",
+      "try_heard": "{state} on {where} · first words in {first} s · {length} s long",
+      "where_line": "{where} · sentence {n} of {m}",
+      "stale_row": "that row has changed; look again",
+      "nothing_typed": "type something to hear first"
+    },
+    "states": {
+      "queued": "Waiting",
+      "speaking": "Playing",
+      "paused": "Paused",
+      "done": "Said",
+      "interrupted": "Stopped",
+      "skipped": "Skipped"
+    },
+    "acts": {
+      "try": {
+        "id": "play",
+        "label": "Play",
+        "icon": "icon.start"
+      },
+      "voice": {
+        "id": "play",
+        "label": "Play alone",
+        "icon": "icon.start"
+      },
+      "word": {
+        "id": "hear",
+        "label": "Hear it",
+        "icon": "icon.start"
+      },
+      "speaker": {
+        "id": "test",
+        "label": "Test",
+        "icon": "icon.start"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

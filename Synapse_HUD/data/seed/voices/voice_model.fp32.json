@@ -1,0 +1,20 @@
+{
+  "id": "voice_model.fp32",
+  "parent_id": "store.voices",
+  "kind": "voice_model",
+  "label": "Full",
+  "description": "Kokoro-82M, kokoro-v1.0.onnx from kokoro-onnx's model-files-v1.1 release (326 MB · 11× real time on this PC); it reports when each sound is spoken, which word highlighting needs.",
+  "order": 101,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "file": "kokoro-v1.0.onnx",
+    "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+    "size": 325505369,
+    "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a",
+    "voices": "voice_pack.v1_0",
+    "note": "326 MB · 11× real time on this PC"
+  },
+  "settings": {},
+  "permissions": []
+}

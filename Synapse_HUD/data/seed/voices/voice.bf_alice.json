@@ -1,0 +1,21 @@
+{
+  "id": "voice.bf_alice",
+  "parent_id": "store.voices",
+  "kind": "voice",
+  "label": "Alice (British, female, D)",
+  "description": "Kokoro's Alice: British English, female, grade D.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "voice": "bf_alice",
+    "name": "Alice",
+    "gender": "female",
+    "grade": "D",
+    "language": "British English",
+    "lang": "en-gb",
+    "accent": "British"
+  },
+  "settings": {},
+  "permissions": []
+}

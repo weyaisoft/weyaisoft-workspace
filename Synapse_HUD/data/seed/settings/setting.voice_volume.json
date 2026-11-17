@@ -1,0 +1,18 @@
+{
+  "id": "setting.voice_volume",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Volume",
+  "description": "The Volume setting (Settings, Voice; REQ-0044).",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_volume",
+    "title": "Volume",
+    "unit": "%"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,42 @@
+{
+  "id": "setting.voice_pronunciation",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Pronunciation",
+  "description": "The Pronunciation setting (Settings, Voice; REQ-0044).",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_pronunciation",
+    "title": "Pronunciation",
+    "help": "Respell a word, or give Misaki phonemes (these win; ˈ marks stress).",
+    "row_label": "word",
+    "fields": {
+      "word": {
+        "title": "Word",
+        "order": 1,
+        "placeholder": "Synapse"
+      },
+      "say_as": {
+        "title": "Say it as",
+        "order": 2,
+        "help": "A plain respelling.",
+        "placeholder": "SIGH-naps"
+      },
+      "phonemes": {
+        "title": "Or as phonemes",
+        "order": 3,
+        "help": "Misaki phonemes; used instead of the respelling when set.",
+        "placeholder": "sˈInæps"
+      },
+      "match_case": {
+        "title": "Match case",
+        "order": 4
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
