@@ -10,6 +10,8 @@ the caller's own ask (with the grant, once, when he approved); the cameras' came
 stop and close act at once and open and start (each turns a camera on) ask the owner first. No tool sets the camera pick.
 The lights' lights_get and lights_set (core/lighting/lights.py, Synapse_Overlay's agent_tools.py): a read of the lights,
 and lighting_off, lighting_brightness and lighting_follow set at once (DEC-0009), with the Lights panel's checks.
+The settings' settings_get (core/settings.py Values, Synapse_Overlay's settings_get): the owner's settings with their
+version, never a secret, waiting for a newer version when asked.
 The voice's voice_set (core/voice/service.py, Synapse_Overlay's agent_tools.py): Speak and Volume set at once with the
 settings' own checks; Speak off stops what is being said.
 The attention tools (core/attention.py): attention_post, attention_get, attention_list and attention_withdraw,
@@ -62,7 +64,9 @@ from synapse_hud.core.lighting import lights as lights_mod
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
 from synapse_hud.core.renders import NotOwner, Renders
 from synapse_hud.core.settings import Registry as SettingsRegistry
+from synapse_hud.core.settings import STORE as SETTINGS
 from synapse_hud.core.settings import SettingsError, shown_label
+from synapse_hud.core.settings import Values as SettingsValues
 from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
 from synapse_hud.core.tree import Tree
 
@@ -119,12 +123,14 @@ class Tools:
         self.voice = voice  # The voice (core/voice/service.py): voice_set.
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
+        self.settings_values = SettingsValues(store)  # settings_get: the owner's settings with their version.
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
                              "node.create": self.create, "node.move": self.move, "node.delete": self.delete,
                              "matrix.read": self.matrix, "ask.answer": self.ask_answer,
                              "render.make": self.render_make, "render.save": self.render_save,
                              "render.label": self.render_label, "render.comment": self.render_comment,
                              "view.hide": self.hide, "view.settings_open": self.settings_open,
+                             "settings.get": self.settings_get,
                              "cameras.list": self.cameras_list, "cameras.window": self.camera_window,
                              "screens.list": self.screens_list, "screens.show": self.screen_show_request,
                              "lights.get": self.lights_get, "lights.set": self.lights_set,
@@ -506,6 +512,56 @@ class Tools:
             return asked
         self.behaviours.view.open(dock, beside=dock, focus=f"settings.{group}")
         return {"answer": "allow", "node": dock, "done": "open"}
+
+    def settings_get(self, call):
+        """the owner's settings from the registry with their version, never a secret (Synapse_Overlay's settings_get,
+        docs/reference/overlay-buttons/settings-get.md); with after_version it waits up to timeout_s for the version
+        to pass that one. Read-only. Checked as the tool's permission on store.settings, each setting read and each
+        node its value is read from, strictest wins. A setting whose value sits where the caller cannot see is left
+        out, as one Synapse cannot draw is."""
+        values = self.settings_values
+        known = {k: s for k, s in values.settings().items()
+                 if all(self.visible(call.caller, n) for n in self._nodes_of(values, s))}
+        keys = call.args.get("keys")
+        if keys is None:
+            keys = [k for k, s in known.items() if values.readable(s)]
+        for key in keys:
+            if key not in known:
+                raise Refused(404, "not_found", f"no setting {key}")
+            if known[key]["fields"].get("secret"):
+                raise Refused(403, "secret", f"{key} is a secret: secrets are never returned")
+            problem = values.registry.problem(known[key])
+            if problem is not None:
+                raise Refused(409, "refused", f"{key}: {problem}"[:600])
+        def nodes():
+            return _unique([SETTINGS, *(n for k in keys for n in [known[k]["id"], *values.nodes(known[k])])])
+
+        let_through = {n for n in nodes() if self.answer(call.caller, call.permission, n) == "ask"}  # By this permit.
+        asked = self.permit(call, nodes(), [call.permission])
+        if asked:
+            return asked
+        timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]
+                                .get("default", 0))
+        after = call.args.get("after_version")
+        got = values.get(keys, after, timeout)
+        # Checked again on the nodes the values were read from (a setting moved to another node while it waited, a
+        # list's new records): one now out of sight is no setting, a deny refuses, and an ask this call was not let
+        # through opens one, so nothing is read unchecked or unapproved.
+        read_from = got.pop("nodes")
+        for key, ids in read_from.items():
+            if not all((n := self.store.get(i)) is not None and self.visible(call.caller, n) for i in ids):
+                raise Refused(404, "not_found", f"no setting {key}")
+        tighter = [n for n in _unique([SETTINGS, *(i for k, ids in read_from.items() for i in [known[k]["id"], *ids])])
+                   if (a := self.answer(call.caller, call.permission, n)) == "deny"
+                   or (a == "ask" and n not in let_through)]
+        asked = self.permit(call, tighter, [call.permission]) if tighter else None
+        if asked:
+            return asked
+        return {"answer": "allow", **got}
+
+    def _nodes_of(self, values, setting):
+        """The nodes a setting's value is read from, as records (a missing one is left to Registry.problem)."""
+        return [n for n in (self.store.get(i) for i in values.nodes(setting)) if n is not None]
 
     def _camera_list(self):
         """The cameras and the camera list node their rules sit on; Refused when this build runs no cameras."""

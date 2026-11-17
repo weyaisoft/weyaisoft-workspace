@@ -312,6 +312,19 @@ class Store:
         with self.lock:
             return self.db.execute("SELECT version FROM schema_version").fetchone()["version"]
 
+    def meta(self, key):
+        """A value kept in the meta table (the seed's digest, the settings version), or None."""
+        with self.lock:
+            row = self.db.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+            return None if row is None else row["value"]
+
+    def set_meta(self, key, value):
+        """Keep value under key in the meta table. Not a node write: no listener is called and generation stays, so
+        no model built from the nodes goes out of date."""
+        with self.lock:
+            self.db.execute("INSERT INTO meta (key, value) VALUES (?, ?) "
+                            "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (key, value))
+
     # Reading.
 
     def get(self, node_id):
