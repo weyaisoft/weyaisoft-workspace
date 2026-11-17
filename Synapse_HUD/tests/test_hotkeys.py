@@ -324,7 +324,8 @@ class Holding(Base):
         holder = self.holder(windows)
         thread = win32.Hotkeys(holder, lambda action: (pressed.append(action), got.set()), retry_s=5,
                                watch=lambda hwnd, on: watched.append(on) or True,
-                               read={1: (0x11, True, False), 2: (0x12, True, False)}.get)
+                               read={1: (0x11, True, False), 2: (0x12, True, False)}.get,
+                               desktops=lambda on_switch: lambda: None)
         thread.want(DEFAULTS)
         self.assertTrue(thread.start())
         self.addCleanup(thread.stop)
@@ -351,7 +352,9 @@ class RealKeys(Base):
     REPORTS = {1: CTRL, 2: ALT, 3: (0x11, True, True), 4: (0x12, True, True), 5: (0x08, False, True),
                6: (0x12, False, True), 7: (0x11, False, True)}  # 3-7: SendInput's, with no device.
 
-    def thread(self):
+    def thread(self, desktops=None):
+        """The hotkey thread with Raw Input and the desktop switch hook standing in: desktops(on_switch) gives the call
+        that unhooks it, or None (refused); by default a hook that never fires."""
         from synapse_hud.host import win32
         self.win32, windows, self.pressed = win32, FakeWindows(), []
         self.got, told = threading.Semaphore(0), threading.Semaphore(0)
@@ -365,7 +368,8 @@ class RealKeys(Base):
         self.logged = Said()
         thread = win32.Hotkeys(self.holder(windows, logged=self.logged),
                                lambda action: (self.pressed.append(action), self.got.release()), retry_s=5,
-                               watch=lambda hwnd, on: True, read=self.REPORTS.get)
+                               watch=lambda hwnd, on: True, read=self.REPORTS.get,
+                               desktops=desktops or (lambda on_switch: lambda: None))
         thread.want(DEFAULTS)
         self.assertTrue(thread.start())
         self.addCleanup(thread.stop)
@@ -421,6 +425,28 @@ class RealKeys(Base):
         keys.key(0x11, False, True)  # Ctrl let go by SendInput.
         self.assertFalse(keys.press("hide", ctrl_alt))
         self.assertEqual(self.said(), ["hotkey hide: ignored: Alt not held on a keyboard (pressed by a program)"])
+
+    def test_a_desktop_switch_lets_go_of_every_modifier_held(self):
+        """Ctrl+Alt+Del, Win+L or a UAC prompt switch Windows to the secure desktop, where no Raw Input reaches the HUD:
+        Ctrl and Alt let go there send no key-up here. A press a program makes up afterwards (SendInput's Ctrl and Alt
+        down, with no device, then the key, its Ctrl and Alt key-ups held back for a later SendInput so the drain does
+        not see them) must not count on the stale ones. The hook is set on the hotkey thread with Hotkeys.switched,
+        unhooked when it stops, and if Windows refuses it no press counts."""
+        hooks, unhooked = [], []
+        thread = self.thread(desktops=lambda on_switch: hooks.append(on_switch) or (lambda: unhooked.append(True)))
+        self.assertEqual(hooks, [thread.switched])
+        self.post(thread, 1, 2, "themes")  # Ctrl and Alt down on a keyboard, a real press: both now held.
+        self.assertTrue(self.got.acquire(timeout=5))
+        hooks[0]()  # Ctrl+Alt+Del: the desktop switches; Ctrl's and Alt's key-ups go to the secure desktop.
+        self.post(thread, "hide", 3, 4, 5)  # Back, then SendInput's Ctrl and Alt down and Backspace, no key-ups yet.
+        self.assertTrue(self.told.acquire(timeout=5))
+        self.assertEqual(self.pressed, ["themes"])
+        self.assertEqual(self.said(), ["hotkey hide: ignored: Ctrl and Alt not held on a keyboard (pressed by a program)"])
+        thread.stop()
+        self.assertEqual(unhooked, [True])
+        refused = self.thread(desktops=lambda on_switch: None)
+        self.assertFalse(refused.keys_on)
+        self.assertIn(self.rules.word("unwatched"), self.logged)
 
     def test_a_made_up_press_is_logged_once_until_a_real_one_and_none_counts_unwatched(self):
         keys, ctrl_alt = self.watching()

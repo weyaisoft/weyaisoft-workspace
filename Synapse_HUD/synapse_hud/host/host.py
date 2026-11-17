@@ -98,7 +98,7 @@ rules of config.hotkeys: core/hotkeys.py): a change in Settings is held at once,
 holds leaves the action on its old key, said under Settings' Hotkeys group and tried again every retry_s. While
 Synapse_Overlay's service holds its mutex the HUD holds none, so the overlay's keys are never taken (ARC-0011,
 ARC-0015). A press counts only while the modifiers its key needs are held on a keyboard device (Raw Input on the
-hotkey thread, as clicks are checked); one a program makes up with SendInput does nothing and is logged. A press runs what the record names for
+hotkey thread, as clicks are checked; every modifier let go when Windows switches desktop, as Ctrl+Alt+Del and Win+L do); one a program makes up with SendInput does nothing and is logged. A press runs what the record names for
 that action, as the owner: a behaviour of its own (Hide everything with
 the Notifications dock hidden too; the launcher, not built) or a key pressed as his click (Edit, Theme, everything
 shown first). While a Settings keycap waits on a key (the page's keys message, only from a window that drew one) every

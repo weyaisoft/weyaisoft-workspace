@@ -70,6 +70,7 @@ class RAWKEYS(ctypes.Structure):  # A keyboard report (RAWINPUT's keyboard arm: 
 
 
 MONITORENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, H, wt.HDC, ctypes.POINTER(wt.RECT), wt.LPARAM)
+WINEVENTPROC = ctypes.WINFUNCTYPE(None, H, wt.DWORD, H, wt.LONG, wt.LONG, wt.DWORD, wt.DWORD)
 WM_QUIT, WM_INPUT, RID_INPUT, RIM_TYPEMOUSE = 0x0012, 0x00FF, 0x10000003, 0
 RIDEV_REMOVE, RIDEV_INPUTSINK = 0x1, 0x100
 RIM_TYPEKEYBOARD, RI_KEY_BREAK, PM_REMOVE = 1, 0x1, 0x1
@@ -82,6 +83,7 @@ KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
 GA_ROOT = 2
 WM_TIMER, WM_HOTKEY, WM_APP_KEYS = 0x0113, 0x0312, 0x8001  # WM_APP_KEYS: the keys to hold changed (Hotkeys).
 MOD_NOREPEAT = 0x4000  # A key held down sends one WM_HOTKEY, not one per repeat (Synapse_Overlay's host).
+EVENT_SYSTEM_DESKTOPSWITCH, WINEVENT_OUTOFCONTEXT = 0x0020, 0x0  # "The active desktop has been switched."
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -116,6 +118,8 @@ for _name, _res, _args in [
     ("UnregisterHotKey", wt.BOOL, [H, ctypes.c_int]),
     ("SetTimer", ctypes.c_size_t, [H, ctypes.c_size_t, wt.UINT, ctypes.c_void_p]),
     ("KillTimer", wt.BOOL, [H, ctypes.c_size_t]),
+    ("SetWinEventHook", H, [wt.DWORD, wt.DWORD, H, WINEVENTPROC, wt.DWORD, wt.DWORD, wt.DWORD]),
+    ("UnhookWinEvent", wt.BOOL, [H]),
 ]:
     _f = getattr(user32, _name)
     _f.restype, _f.argtypes = _res, _args
@@ -477,6 +481,20 @@ def watch_keyboard(hwnd, on):
     return bool(user32.RegisterRawInputDevices(ctypes.byref(keyboard), 1, ctypes.sizeof(RAWINPUTDEVICE)))
 
 
+def watch_desktops(on_switch):
+    """on_switch() each time Windows switches the active desktop (EVENT_SYSTEM_DESKTOPSWITCH), on the calling thread
+    (an out-of-context WinEvent hook is called on the thread that set it, from its message loop): Ctrl+Alt+Del, Win+L
+    and a UAC prompt switch to Winlogon's secure desktop, where no Raw Input reaches the HUD, so a key let go there never
+    sends its key-up here. Returns the call that unhooks it, or None if Windows refused the hook. Only the Hotkeys
+    thread calls it; tests pass their own."""
+    proc = WINEVENTPROC(lambda *_: on_switch())
+    hook = user32.SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH, EVENT_SYSTEM_DESKTOPSWITCH, None, proc, 0, 0,
+                                  WINEVENT_OUTOFCONTEXT)
+    if not hook:
+        return None
+    return lambda: (user32.UnhookWinEvent(hook), proc)  # proc kept alive with the hook.
+
+
 class Hotkeys:
     """Synapse's own hotkeys held on a thread of its own (REQ-0032), as Synapse_Overlay's host holds its own on its
     hotkey thread (host.py:2104-2138): Windows posts WM_HOTKEY to the thread that registered the key, so registering,
@@ -492,12 +510,15 @@ class Hotkeys:
     its key needs is held on a keyboard device as WM_HOTKEY is handled (press()): held from a key-down that came with
     a device handle until its key-up from any source. Windows sends no Raw Input report for the key-down that makes a
     hotkey (docs/evidence/hotkeys/raw-input-probe.md), so the modifiers are what can be checked. A press without them
-    does nothing and is logged, once until that action is pressed for real again. If the keyboard cannot be watched,
-    no press counts (said once)."""
+    does nothing and is logged, once until that action is pressed for real again. Every modifier held is let go when
+    Windows switches the active desktop (watch_desktops): Ctrl+Alt+Del, Win+L and a UAC prompt take the keyboard to the
+    secure desktop, the key-ups of the keys let go there never come here, and a press a program makes up afterwards
+    must not count on them. If the keyboard or the desktop switches cannot be watched, no press counts (said once)."""
 
-    def __init__(self, holder, on_press, retry_s, watch=watch_keyboard, read=key_report):
+    def __init__(self, holder, on_press, retry_s, watch=watch_keyboard, read=key_report, desktops=watch_desktops):
         self.holder, self.on_press, self.retry_ms = holder, on_press, max(1000, int(retry_s * 1000))
         self.watch, self.read = watch, read  # The Raw Input boundary (tests pass their own).
+        self.desktops = desktops  # The desktop switch boundary (tests pass their own).
         self.life = threading.Lock()
         self.thread, self.thread_id, self.on, self.keys_on = None, 0, False, False
         self.held = set()  # Modifiers (the record's names) held down on a keyboard device now.
@@ -547,6 +568,11 @@ class Hotkeys:
         elif not injected:
             self.held.add(name)
 
+    def switched(self):
+        """Windows switched the active desktop: nothing held before counts (a key let go on the secure desktop sends no
+        key-up here). A modifier still held down is held again by its next key-down repeat from the keyboard."""
+        self.held.clear()
+
     def press(self, action, bits):
         """Whether a WM_HOTKEY for action, its key's modifier bits as WM_HOTKEY gives them, is the owner's: every
         modifier those bits name is held on a keyboard device now. Bits that name no modifier never count."""
@@ -580,8 +606,10 @@ class Hotkeys:
         self.thread_id = kernel32.GetCurrentThreadId()
         timer = 0
         hwnd = user32.CreateWindowExW(0, "STATIC", "Synapse HUD keys", 0, 0, 0, 0, 0, HWND_MESSAGE, None, None, None)
-        self.keys_on = bool(hwnd and self.watch(hwnd, True))
         self.held, self.faked = set(), set()
+        watching = bool(hwnd and self.watch(hwnd, True))
+        unhook = self.desktops(self.switched)
+        self.keys_on = watching and unhook is not None
         if not self.keys_on:
             self.holder.log(self.holder.rules.word("unwatched"))
         try:
@@ -612,7 +640,9 @@ class Hotkeys:
             if timer:
                 user32.KillTimer(None, timer)
             self.holder.release()
-            if self.keys_on:
+            if unhook is not None:
+                unhook()
+            if watching:
                 self.watch(None, False)
             if hwnd:
                 user32.DestroyWindow(hwnd)

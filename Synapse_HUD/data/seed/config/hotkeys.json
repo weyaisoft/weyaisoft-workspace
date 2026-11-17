@@ -642,7 +642,7 @@
       "not_supported": "Key not supported",
       "add_modifier": "Add Ctrl or Alt",
       "faked": "hotkey {action}: ignored: {modifiers} not held on a keyboard (pressed by a program)",
-      "unwatched": "hotkeys: the keyboard cannot be watched (Raw Input refused): no press counts"
+      "unwatched": "hotkeys: the keyboard cannot be watched (Raw Input or the desktop switch watch refused): no press counts"
     }
   },
   "settings": {},
