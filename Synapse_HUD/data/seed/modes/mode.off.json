@@ -1,0 +1,18 @@
+{
+  "id": "mode.off",
+  "parent_id": "store.modes",
+  "kind": "mode",
+  "label": "Off",
+  "description": "No captures and nothing kept: the fallback whenever the active mode is missing or refused.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "Off",
+    "captures": [],
+    "keep": [],
+    "locked": true
+  },
+  "settings": {},
+  "permissions": []
+}

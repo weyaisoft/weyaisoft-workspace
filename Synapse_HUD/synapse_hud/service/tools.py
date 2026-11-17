@@ -64,6 +64,9 @@ from synapse_hud.core.screens.screens import ScreenError
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.lighting import lights as lights_mod
+from synapse_hud.core.modes import LIST as MODE_LIST
+from synapse_hud.core.modes import STORE as MODES
+from synapse_hud.core.modes import ModeError, Modes
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
 from synapse_hud.core.renders import NotOwner, Renders
 from synapse_hud.core.settings import Registry as SettingsRegistry
@@ -118,12 +121,13 @@ class Call:
 
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
-                 lights=None, attention=None, providers=None, linked=None, runner=None, voice=None):
+                 lights=None, attention=None, providers=None, linked=None, runner=None, voice=None, modes=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
         self.attention, self.providers = attention, providers
         self.voice = voice  # The voice (core/voice/service.py): voice_set.
+        self.modes = modes or Modes(store)  # Capture modes (core/modes.py): mode_active, modes_list, mode_request.
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.settings_values = SettingsValues(store)  # settings_get: the owner's settings with their version.
@@ -141,7 +145,9 @@ class Tools:
                              "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw,
                              "linked.set": self.linked_host_set,
                              "services.list": self.services_list, "services.request": self.service_request,
-                             "voice.set": self.voice_set}
+                             "voice.set": self.voice_set,
+                             "modes.active": self.mode_active, "modes.list": self.modes_list,
+                             "modes.request": self.mode_request}
 
     # Records.
 
@@ -560,6 +566,60 @@ class Tools:
         if asked:
             return asked
         return {"answer": "allow", **got}
+
+    def _modes_node(self):
+        if self.store.get(MODES) is None:
+            raise Refused(404, "not_found", f"there is no {MODES}")
+        return MODES
+
+    def mode_active(self, call):
+        """Synapse_Overlay's mode_active (REQ-0046): the active mode with its version; with after_version it waits up to
+        timeout_s for the version to pass that one. Checked as the tool's permission on store.modes."""
+        asked = self.permit(call, [self._modes_node()], [call.permission])
+        if asked:
+            return asked
+        timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]
+                                .get("default", 0))
+        try:
+            return {"answer": "allow", **self.modes.active(call.args.get("after_version"), timeout)}
+        except ModeError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+
+    def modes_list(self, call):
+        """Synapse_Overlay's modes_list (REQ-0046): checked as the tool's permission on store.modes."""
+        asked = self.permit(call, [self._modes_node()], [call.permission])
+        if asked:
+            return asked
+        try:
+            return {"answer": "allow", **self.modes.listing()}
+        except ModeError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+
+    def mode_request(self, call):
+        """Synapse_Overlay's mode_request (REQ-0046): a switch adding nothing applies at once; anything else is
+        checked as action:mode_request on the modes' list (an ask for agents by the permission defaults), in the
+        mode's words, the grant bound to what the ask names (for a switch, the captures it turns on and the keep rules
+        it adds; for a hide or delete, the mode as it is now), so with the grant the change is made only when it still
+        adds nothing beyond that. Agents never approve, lock, unlock, rename or switch the override."""
+        node = self._modes_node()
+        asked = self.permit(call, [node], [call.permission])
+        if asked:
+            return asked
+        act, mode_id = call.args["act"], call.args["mode_id"]
+        try:
+            words, named = self.modes.request(act, mode_id)
+            if words is None:
+                return {"answer": "allow", "status": "applied", **self.modes.active()}
+            list_node = MODE_LIST if self.store.get(MODE_LIST) is not None else node
+            asked = self.permit(call, [list_node], ["action:mode_request"], inputs={**call.inputs, "named": named},
+                                words=words)
+            if asked:
+                return asked
+            done = self.modes.grant_apply(act, mode_id, named)
+        except ModeError as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        status = done.pop("result")
+        return {"answer": "allow", "status": status, **done}
 
     def _nodes_of(self, values, setting):
         """The nodes a setting's value is read from, as records (a missing one is left to Registry.problem)."""

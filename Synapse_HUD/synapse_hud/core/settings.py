@@ -25,6 +25,11 @@ words say hidden is never shown or set from the window; one they say read_only i
 (only its own controls set it); one they say args is a list of arguments typed on one line. A secret field's words
 may name the record field (key_field) that says where it is sealed while it is set; a secret is sealed only for a
 record the owner or the HUD owns (decision service-secrets).
+
+A setting may be live (its record names live: a name, and live_words): its rows are drawn and the owner's changes made by
+code registered under that name (live: name -> an object with rows(setting) and apply(setting, message), the Modes
+and captures and Kept items groups, core/modes.py and core/kept.py), never read by settings_get. A registry with no
+code for a name draws none of its rows (live_rows: rows the window host worked out, for a drawing made apart from it).
 """
 from __future__ import annotations
 
@@ -49,7 +54,7 @@ LABEL_MAX = 80  # A list row's label as the window shows it (Synapse_Overlay pro
 SECRET_MAX = 2000  # Synapse_Overlay protocol.VALUE_MAX.
 OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": {"row", "label", "field"},
        "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"},
-       "run": {"row", "label", "act"}}  # cog.py:55-59
+       "run": {"row", "label", "act", "field", "text"}}  # cog.py:55-59; a live row's run may name its field and text
 GROUP_STATUS_MAX = 40
 SETTING_PREFIX = "setting."  # A setting record's id; settings_get's key is what follows.
 VERSION_KEY = "settings_version"  # The meta table's {version, digest} for settings_get.
@@ -178,6 +183,8 @@ class Registry:
         self.acts = {}  # setting id -> callable(index, label, act) -> its status words (op run; None, None for a setting)
         self.row_checks = {}  # setting id -> callable(old record or None, new fields or None) -> why not, or None
         self.typed = None  # key name -> the character it types on this PC (hotkeys.types_character; a test's own)
+        self.live = {}  # live name -> its code: rows(setting) and apply(setting, message) (core/modes.py, kept.py)
+        self.live_rows = None  # setting id -> its rows, as the window host worked them out (drawing.base)
 
     # Reading ------------------------------------------------------------------------------------------------------
 
@@ -245,6 +252,8 @@ class Registry:
     def problem(self, setting):
         """Why a setting record cannot be drawn or changed (its target or path not there), or None."""
         f = setting["fields"]
+        if "live" in f:
+            return None
         if "records" in f:
             if self.store.get(f["records"]["under"]) is None:
                 return f"no node {f['records']['under']}"
@@ -264,6 +273,8 @@ class Registry:
 
     def value(self, setting):
         f = setting["fields"]
+        if "live" in f:
+            return None
         if "records" in f:
             return [self._record_row(f, r) for r in self._records(f)]
         return _at(self.tree.settings(f["target"])["values"], f["path"])
@@ -292,6 +303,11 @@ class Registry:
         """The setting's rows as the window draws them (cog.py _rows_of): one, an object's one per field, or a list's
         one block."""
         f = setting["fields"]
+        if "live" in f:  # Drawn by its code, or as the window host worked it out.
+            if self.live_rows is not None:
+                return [dict(r) for r in self.live_rows.get(setting["id"]) or []]
+            code = self.live.get(f["live"])
+            return list(code.rows(setting)) if code is not None else []
         schema = None if f.get("secret") else self._setting_schema(f)
         base = {"setting": setting["id"], "label": f["title"]}
         if f.get("help"):
@@ -519,6 +535,14 @@ class Registry:
         if why:
             raise SettingsError(f"{title}: {why}")
         f = node["fields"]
+        if "live" in f:  # Its code checks and makes the change; its refusal is said as any other.
+            code = self.live.get(f["live"])
+            if code is None:
+                raise SettingsError("that setting is no longer here")
+            try:
+                return code.apply(node, message)
+            except ValueError as e:
+                raise SettingsError(str(e)[:600]) from None
         if f.get("secret"):
             if op == "clear" and any(k in message for k in ("row", "label", "field")):
                 raise SettingsError(f"{title} has no rows or fields")
@@ -841,13 +865,15 @@ class Values:
         out = {}
         for g in self.registry.groups():
             for s in self.registry.entries(g["id"]):
-                if s["id"].startswith(SETTING_PREFIX):
+                if s["id"].startswith(SETTING_PREFIX) and "live" not in s["fields"]:
                     out.setdefault(s["id"][len(SETTING_PREFIX):], s)
         return out
 
     def readable(self, setting):
-        """Whether settings_get answers this setting: not a secret, and one Synapse can draw."""
-        return not setting["fields"].get("secret") and self.registry.problem(setting) is None
+        """Whether settings_get answers this setting: not a secret, not live (the modes' state is mode_active's), and
+        one Synapse can draw."""
+        return (not setting["fields"].get("secret") and "live" not in setting["fields"]
+                and self.registry.problem(setting) is None)
 
     def nodes(self, setting):
         """The nodes its value is read from: its target, or a records list's holder and each of its records."""
@@ -996,6 +1022,10 @@ def say(row):
     if kind == "list":
         n = len(row["rows"])
         return f"{n} " + ("row" if n == 1 else "rows")
+    if kind == "items":  # A live list: the line marked current (the active mode), else how many lines.
+        current = next((i["label"] for i in row["items"] if i.get("current")), None)
+        n = len(row["items"])
+        return current or f"{n} " + ("line" if n == 1 else "lines")
     if kind == "slider":
         unit = row.get("unit", "")
         v = row["value"]
@@ -1016,6 +1046,7 @@ def group_status(rows):
     elif toggles:
         parts.append(f"{sum(1 for r in toggles if r['value'])} of {len(toggles)} on")
     lines = sum(len(r["rows"]) for r in rows if r["kind"] == "list")
+    lines += sum(len(r["items"]) for r in rows if r["kind"] == "items" and not any(i.get("current") for i in r["items"]))
     if lines:
         parts.append(f"{lines} " + ("line" if lines == 1 else "lines"))
     choices = [r for r in rows if r["kind"] == "choice"]
@@ -1025,8 +1056,10 @@ def group_status(rows):
     tally = " · ".join(f"{n} {v}" for v, n in counts.items())
     if parts:
         pass
-    elif rows[0]["kind"] == "list":
-        parts.append("None")
+    elif rows[0]["kind"] in ("list", "items"):
+        current = next((i["label"] for r in rows if r["kind"] == "items" for i in r["items"] if i.get("current")),
+                       None)
+        parts.append(current or "None")
     elif len(choices) == 1 and len(f"{choices[0]['label']}: {say(choices[0])}") <= GROUP_STATUS_MAX:
         parts.append(f"{choices[0]['label']}: {say(choices[0])}")
     elif len(choices) > 1 and len(tally) <= GROUP_STATUS_MAX:

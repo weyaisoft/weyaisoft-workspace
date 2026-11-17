@@ -1,0 +1,17 @@
+{
+  "id": "settings.modes",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Modes and captures",
+  "description": "The settings window's Modes and captures group (REQ-0046).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Modes and captures",
+    "icon": "icon.notes",
+    "description": "The active mode, and what it captures and keeps."
+  },
+  "settings": {},
+  "permissions": []
+}

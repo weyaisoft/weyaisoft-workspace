@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Services",
   "description": "The settings window's Services group.",
-  "order": 7,
+  "order": 9,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

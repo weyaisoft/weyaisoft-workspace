@@ -1,0 +1,16 @@
+{
+  "id": "hud.override.text",
+  "parent_id": "hud.override",
+  "kind": "heading",
+  "label": "The override is on",
+  "description": "What the override's standing warning says.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "text": "The override is on: capturing services keep captures and transcripts, tagged with the mode, a session and the time, until you delete them in Settings, Kept items. Close this to turn the override off.",
+    "tone": "warning"
+  },
+  "settings": {},
+  "permissions": []
+}

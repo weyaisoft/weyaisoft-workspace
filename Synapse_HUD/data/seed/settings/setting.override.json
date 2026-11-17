@@ -1,0 +1,20 @@
+{
+  "id": "setting.override",
+  "parent_id": "settings.kept",
+  "kind": "setting",
+  "label": "Override",
+  "description": "The keep-everything override (REQ-0046): only the owner turns it on, after an ask.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Override: keep everything",
+    "live": "override",
+    "help": "For testing: services keep captures and transcripts until you delete them here. Turning it on asks first; closing its warning turns it off.",
+    "live_words": {
+      "since": "On since {time}. "
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

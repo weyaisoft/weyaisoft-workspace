@@ -1,0 +1,18 @@
+{
+  "id": "behaviour.mode_ask",
+  "parent_id": "hud.modes",
+  "kind": "behaviour",
+  "label": "Ask the owner about a mode change",
+  "description": "Run by the Modes and captures group for a change that needs the owner's yes; the group sets what it is.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "mode.ask",
+    "inputs": {
+      "act": "override_on"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

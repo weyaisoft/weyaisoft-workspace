@@ -78,6 +78,7 @@ def base(store, root_id, view=None, theme=None):
     notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
+    registry.live_rows = dict(view.pop("live", None) or {})  # Live settings' rows as the host worked them out (modes).
     speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
     registry.speakers = lambda: speakers
     look = registry.look()
@@ -221,8 +222,8 @@ def with_menus(store, kept, view=None):
 
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes")
-BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes")  # Read by the build, never handed to the page as they are.
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes", "live")
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes", "live")  # Read by the build, never handed to the page as they are.
 MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
 
 

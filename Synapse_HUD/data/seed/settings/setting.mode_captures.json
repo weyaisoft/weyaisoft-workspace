@@ -1,0 +1,19 @@
+{
+  "id": "setting.mode_captures",
+  "parent_id": "settings.modes",
+  "kind": "setting",
+  "label": "Captures",
+  "description": "A switch per capture of the active mode (REQ-0046).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Captures",
+    "live": "captures",
+    "live_words": {
+      "about": "What the active mode has on."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

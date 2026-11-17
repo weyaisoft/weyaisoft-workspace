@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Motion",
   "description": "The settings window's Motion group.",
-  "order": 2,
+  "order": 4,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

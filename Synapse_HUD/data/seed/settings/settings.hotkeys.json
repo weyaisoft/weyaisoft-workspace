@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Hotkeys",
   "description": "The settings window's Hotkeys group.",
-  "order": 1,
+  "order": 3,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

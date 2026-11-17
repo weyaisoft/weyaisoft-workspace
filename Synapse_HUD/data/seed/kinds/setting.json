@@ -376,6 +376,24 @@
           "minimum": 20,
           "maximum": 2000,
           "description": "A list row's line of its values is cut to this many characters (Synapse_Overlay cog.py ROW_TEXT_MAX); its edit form still has them all."
+        },
+        "live": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "description": "Rows drawn and changes made by code registered under this name (the Modes and captures and Kept items groups, REQ-0046), in place of a target and path or records; never read by settings_get."
+        },
+        "live_words": {
+          "type": "object",
+          "maxProperties": 40,
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "description": "The words a live setting's rows say, filled in by its code."
         }
       },
       "oneOf": [
@@ -385,8 +403,17 @@
             "path"
           ],
           "not": {
-            "required": [
-              "records"
+            "anyOf": [
+              {
+                "required": [
+                  "records"
+                ]
+              },
+              {
+                "required": [
+                  "live"
+                ]
+              }
             ]
           }
         },
@@ -406,6 +433,36 @@
               {
                 "required": [
                   "path"
+                ]
+              },
+              {
+                "required": [
+                  "live"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "live",
+            "live_words"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "target"
+                ]
+              },
+              {
+                "required": [
+                  "path"
+                ]
+              },
+              {
+                "required": [
+                  "records"
                 ]
               }
             ]

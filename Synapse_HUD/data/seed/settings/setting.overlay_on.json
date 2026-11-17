@@ -14,7 +14,8 @@
     "help": "Off hides everything except the control dock, and stays off after a restart.",
     "keeps": [
       "hud.control",
-      "hud.settings"
+      "hud.settings",
+      "hud.override"
     ]
   },
   "settings": {},

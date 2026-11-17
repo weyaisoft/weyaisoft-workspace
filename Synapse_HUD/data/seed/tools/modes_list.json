@@ -1,0 +1,117 @@
+{
+  "id": "tool.modes_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "modes_list",
+  "description": "Every capture mode (Synapse_Overlay's modes_list, REQ-0046): the shipped ones first (Off leading), then the owner's by name, each with its captures, keep rules, locked, shipped and hidden; and every mode refused, with the reason. Read-only. Checked as describe on store.modes.",
+  "order": 31,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "modes_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mode_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "captures": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "mic",
+                    "pc_audio",
+                    "screen",
+                    "region",
+                    "page_watch",
+                    "camera",
+                    "key_input"
+                  ]
+                }
+              },
+              "keep": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "locked": {
+                "type": "boolean"
+              },
+              "copied_from": {
+                "type": "string"
+              },
+              "shipped": {
+                "type": "boolean"
+              },
+              "hidden": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "refused": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "mode_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "modes.list"
+  },
+  "settings": {},
+  "permissions": []
+}
