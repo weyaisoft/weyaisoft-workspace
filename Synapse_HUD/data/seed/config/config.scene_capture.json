@@ -1,0 +1,45 @@
+{
+  "id": "config.scene_capture",
+  "parent_id": "store.config",
+  "kind": "scene_capture",
+  "label": "Scene capture",
+  "description": "Scene capture and scene snapshot (REQ-0048): Synapse_Overlay's margin, settle time, lift limit, keep counts and folder, and the words.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "margin_px": 24,
+    "settle_s": 0.25,
+    "lift_max_s": 3,
+    "answer_wait_s": 2,
+    "capture_keep": 20,
+    "snapshot_keep": 10,
+    "snapshot_wait_s": 10,
+    "folder": "captures",
+    "words": {
+      "no_host": "pictures are not available in this service (it runs no windows)",
+      "nothing": "nothing is on screen",
+      "all_hidden": "every dock on screen is hidden",
+      "off_monitors": "the docks are off every monitor",
+      "no_answer": "the HUD's windows could not be let into the picture (a window did not answer)",
+      "grab_failed": "the picture could not be taken: {reason}",
+      "no_snapshot_host": "snapshots are not available in this service (it runs no windows)",
+      "snapshot_no_answer": "no window was pictured: the window host is busy or starting"
+    },
+    "hidden_why": {
+      "drawing": "it is being drawn or put away",
+      "tip": "no tooltip shows",
+      "menu": "no menu is open",
+      "opened": "it shows only while its button has it open",
+      "overlay_off": "the HUD is switched off (Overlay on): only the Control dock and Settings stay",
+      "held_hidden": "it shows only when an item needs the owner, and none does",
+      "bell_timer": "the bell's timers hide it (the Attention group)",
+      "video": "full-screen video is playing on its monitor (Hide for full-screen video)",
+      "hidden": "a show hid it",
+      "everything": "every dock is hidden (Hide everything shows them again)",
+      "empty": "it has nothing to show"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

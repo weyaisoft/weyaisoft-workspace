@@ -160,6 +160,8 @@ def run_host(runtime, store, parts, claim, log=None):
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
                 attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"],
                 linked=parts["linked"], voice=parts.get("voice"))
+    if parts.get("scene") is not None:
+        parts["scene"].host = host  # scene_capture and scene_snapshot picture this host's windows (REQ-0048).
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

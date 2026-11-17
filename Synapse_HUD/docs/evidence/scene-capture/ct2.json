@@ -1,0 +1,6 @@
+{"record": {"id": "hud.test.ct2", "parent_id": null, "kind": "dock", "label": "Click-through test 2",
+  "description": "VM proof only: a click-through dock made while edit mode is on, so its window is not layered.",
+  "order": 12, "fields": {"title": "Click-through test 2"},
+  "settings": {"placement": {"anchor": "top_left", "offset_x": 60, "offset_y": 470}, "frame": {"click_through": true},
+               "item_style": "labels"},
+  "permissions": []}}

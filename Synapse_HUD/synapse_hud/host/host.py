@@ -121,6 +121,7 @@ import queue
 import threading
 import time
 import traceback
+from pathlib import Path
 
 from synapse_hud import lifecycle
 from synapse_hud.core import drawing, layouts, readers
@@ -158,6 +159,8 @@ CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its cl
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
 CLICKS = ("press", "choose", "control", "drag", "setting", "act")  # Page messages that act as the owner on his own click.
 LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
+SNAP_CALL = ("Page.captureScreenshot", json.dumps({"format": "png", "fromSurface": True,  # scene_snapshot (REQ-0048).
+                                                   "captureBeyondViewport": False}))
 CHIME_FRESH_S = 5  # The bell's chime is handed to its page this long after it came, so a window drawn later never
 # plays an old one.
 
@@ -339,6 +342,8 @@ class Window:
         self.shown_n = 0  # Counts the times it was opened (the page's open motion plays once for each).
         self.leaving = None  # While its closing motion plays: when it ends (monotonic s).
         self.click_through = False
+        self.let_in = False  # scene_capture: let into captures and not yet read back as kept out (Host._capture_switch).
+        self.capture_job = None  # scene_capture: (done, box) of the last switch handed to its thread (Host._capture_switch).
         self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
         self.turns, self.turn = threading.Condition(), 0  # Page messages handled in the page's order (Turn).
@@ -520,11 +525,45 @@ class Window:
     def set_click_through(self, on):
         if not self.hwnd or on == self.click_through:
             return
-        self.click_through = on
-        if on:
-            win32.set_ex(self.hwnd, add=win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT)
-        else:
-            win32.set_ex(self.hwnd, remove=win32.WS_EX_TRANSPARENT)  # Only TRANSPARENT: affinity stays.
+        with self.host.capture_switch:
+            if on:  # Let into captures for a picture, or not yet read back as kept out after one (a restore that
+                # timed out): layered now, Windows would refuse to keep it out again. Noted before the look, so a
+                # restore that lands after it asks for the redraw that makes it click-through (Host._capture_switch).
+                self.host.capture_deferred.add(self.node_id)
+                if self.host.capture_on or self.let_in:
+                    return
+                self.host.capture_deferred.discard(self.node_id)
+            self.click_through = on
+            if on:
+                win32.set_ex(self.hwnd, add=win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT)
+            else:
+                win32.set_ex(self.hwnd, remove=win32.WS_EX_TRANSPARENT)  # Only TRANSPARENT: affinity stays.
+
+    def on_thread(self, fn):
+        """Run fn on the window's own thread (its form's), without waiting."""
+        from System import Action
+        self.form.BeginInvoke(Action(fn))
+
+    def page_png(self, wait_s):
+        """scene_snapshot: the page as WebView2 draws it now, PNG bytes at the window's own pixel size (DevTools'
+        screenshot of the view, Synapse_Overlay host.py _snap_page). Started on the window's thread, waited for here."""
+        box, started = {}, threading.Event()
+
+        def start():
+            try:
+                box["task"] = self.form.browser.webview.CoreWebView2.CallDevToolsProtocolMethodAsync(*SNAP_CALL)
+            except Exception as e:  # noqa: BLE001 - said as this window's error.
+                box["error"] = e
+            finally:
+                started.set()
+        self.on_thread(start)
+        if not started.wait(wait_s):
+            raise TimeoutError(f"its window did not answer within {wait_s} s")
+        if box.get("task") is None:
+            raise RuntimeError(f"its browser is not ready ({type(box.get('error')).__name__})")
+        if not box["task"].Wait(int(wait_s * 1000)):
+            raise TimeoutError(f"its browser did not answer within {wait_s} s")
+        return base64.b64decode(json.loads(str(box["task"].Result))["data"], validate=True)
 
     def close(self):
         self.closed = True
@@ -627,6 +666,10 @@ class Host:
         self.ask_shown = None  # The ask id on the surface.
         self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
         self.lock = threading.RLock()
+        self.capture_switch = threading.RLock()  # scene_capture: one capture switch at a time (REQ-0048).
+        self.capture_gen, self.capture_on = 0, False  # Counts switches; whether the windows are let into captures.
+        self.capture_deferred = set()  # Docks whose click-through waits for the picture to end (Window.set_click_through).
+        self.snapshot_lock = threading.Lock()  # scene_snapshot: one at a time.
         self.dirty = Dirty()
         self.stopping = threading.Event()
         self.raises = []
@@ -1060,24 +1103,30 @@ class Host:
 
     def wanted(self):
         keeps = self._overlay_off()
-        out = []
-        for dock in drawing.shown_docks(self.store):
-            values = self.tree.settings(dock["id"])["values"]
-            show = values.get("show") or {}
-            if show.get("when") == "opened" and not self.view.is_open(dock["id"]):
-                continue  # The settings window: only while its button has it open (Synapse_Overlay cog.open).
-            if keeps is not None and dock["id"] not in keeps:
-                continue  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
-            closed = show.get("held_hidden") and not (show.get("with_attention") and self.needs())
-            if show.get("with_attention") and not closed and self.bell_timer_hides(dock["id"]):
-                continue  # The bell's timers (bell_hide_after, bell_back_every): Synapse_Overlay host "bell_timer".
-            if not closed and self.video_hides(dock["id"], values):
-                continue  # Full-screen video on its monitor: Synapse_Overlay host "video".
-            if not closed and self.view.shown(dock["id"]) \
-                    and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above")), self._ids) \
-                    and (self.view.edit or self._draws_something(dock["id"])):
-                out.append(dock["id"])
-        return out
+        return [dock["id"] for dock in drawing.shown_docks(self.store) if self.why_not(dock["id"], keeps) is None]
+
+    def why_not(self, dock_id, keeps=None):
+        """None while the dock is wanted, else why not (Synapse_Overlay host.py hidden_why's codes, worded for
+        scene_snapshot by config.scene_capture's hidden_why). keeps: _overlay_off()."""
+        values = self.tree.settings(dock_id)["values"]
+        show = values.get("show") or {}
+        if show.get("when") == "opened" and not self.view.is_open(dock_id):
+            return "opened"  # The settings window: only while its button has it open (Synapse_Overlay cog.open).
+        if keeps is not None and dock_id not in keeps:
+            return "overlay_off"  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
+        if show.get("held_hidden") and not (show.get("with_attention") and self.needs()):
+            return "held_hidden"
+        if show.get("with_attention") and self.bell_timer_hides(dock_id):
+            return "bell_timer"  # The bell's timers (bell_hide_after, bell_back_every): Synapse_Overlay "bell_timer".
+        if self.video_hides(dock_id, values):
+            return "video"  # Full-screen video on its monitor: Synapse_Overlay host "video".
+        if not self.view.shown(dock_id):
+            return "hidden"
+        if self.view.hidden_by_everything(dock_id, bool(values.get("keep_above")), self._ids):
+            return "everything"
+        if not (self.view.edit or self._draws_something(dock_id)):
+            return "empty"
+        return None
 
     # The bell and the attention panel (core/attention.py; docs/reference/overlay-buttons/bell.md).
 
@@ -1346,6 +1395,170 @@ class Host:
 
     def settings(self, node_id):
         return self.tree.settings(node_id)["values"]
+
+    # The scene's pictures (REQ-0048; docs/reference/overlay-buttons/scene-capture.md).
+
+    def scene_windows(self):
+        """[(key, window)]: every HUD window made, each dock's by its id, then the menu and tooltip windows; never the
+        trusted ask surface, which agents can neither see nor have pictured (its dock is in the sealed store)."""
+        with self.lock:
+            windows = list(self.windows.items())
+        out = [(dock_id, w) for dock_id, w in windows if w.hwnd and not w.closed]
+        out += [(w.node_id, w) for w in (self.menu_window, self.tip_window) if w is not None and w.hwnd and not w.closed]
+        return out
+
+    def scene_docks(self):
+        """scene_capture's docks: [{key, rect, visible}] for every dock window, rect as Windows has it while it shows,
+        else where it was last placed (a window put away is off every screen)."""
+        out = []
+        for key, w in self.scene_windows():
+            if w.ask or w.tip or w.menu:
+                continue
+            shown = bool(w.visible)
+            rect = win32.rect(w.hwnd) if shown else (list(w.dock) if w.dock else win32.rect(w.hwnd))
+            if rect is not None:
+                out.append({"key": key, "rect": [int(v) for v in rect], "visible": shown})
+        return out
+
+    @staticmethod
+    def monitor_rects():
+        return [m["rect"] for m in win32.monitors()]
+
+    def capturable(self, on, wait_s, lift_s, again=False):
+        """scene_capture: every HUD window but the ask surface let into screen captures (on) or kept out again
+        (Synapse_Overlay host.py capturable). One switch at a time; a lift ends by itself after lift_s if nothing
+        ends it first. Returns the keys of the windows that are not as asked, read back from Windows (a layered,
+        click-through window refuses the change: kept out, it is not in the picture). A failed restore is tried once
+        more at once, then again after each lift_s until every window reads back as kept out or another switch comes
+        (again: one of those later tries, logged only when it ends), so no HUD window is left in captures."""
+        with self.capture_switch:
+            self.capture_gen += 1
+            gen, self.capture_on = self.capture_gen, bool(on)
+            if on:  # Set before any window is let in, so a switch that fails part way still ends by itself.
+                self._keep_out_later(gen, wait_s, lift_s, "scene capture: a picture was never ended: the windows "
+                                                          "are kept out again")
+            failed = self._capture_switch(wait_s)
+            if not on and failed and not again:
+                self.log(f"scene capture: could not keep these out of captures, trying again: {', '.join(failed)}")
+                failed = self._capture_switch(wait_s)
+            if not on and failed:  # Still in captures: the host's own timer keeps trying (PR 284 review B loop 4).
+                if not again:
+                    self.log(f"scene capture: still capturable, trying again every {lift_s} s: {', '.join(failed)}")
+                self._keep_out_later(gen, wait_s, lift_s, None, again=True)
+            elif again:
+                self.log("scene capture: kept out again after trying again")
+            if not on and self.capture_deferred:  # Their click-through, held while they were let in, at the next sync.
+                self.dirty.set(list(self.capture_deferred))
+                self.capture_deferred.clear()
+            return failed
+
+    def _keep_out_later(self, gen, wait_s, lift_s, said, again=False):
+        """After lift_s, unless another switch came since gen: the windows kept out of captures (said, if any, is
+        logged first)."""
+        def end():
+            with self.capture_switch:
+                if self.capture_gen == gen:
+                    if said:
+                        self.log(said)
+                    self.capturable(False, wait_s, lift_s, again=again)
+        timer = threading.Timer(lift_s, end)
+        timer.daemon = True
+        timer.start()
+
+    def _capture_switch(self, wait_s):
+        """Each window set as capture_on says, on its own thread, each waited for at most wait_s; the keys of those
+        not read back as asked. A change that runs late sets what capture_on says then, never an older ask."""
+        jobs = []
+        for key, w in self.scene_windows():
+            pending = getattr(w, "capture_job", None)
+            if pending and not pending[0].is_set():  # Its thread has not run the last change yet, which sets what
+                jobs.append((key, *pending))  # capture_on says when it runs: waited for, not queued again, so the
+                continue  # host's tries never pile up behind a stuck thread (PR 284 review A loop 5).
+            done, box = threading.Event(), {}
+
+            def change(w=w, done=done, box=box):
+                try:
+                    want = win32.WDA_NONE if self.capture_on else win32.WDA_EXCLUDEFROMCAPTURE
+                    win32.set_affinity(w.hwnd, want)
+                    now = win32.affinity(w.hwnd)
+                    box["ok"] = now == want
+                    w.let_in = now != win32.WDA_EXCLUDEFROMCAPTURE  # Read by set_click_through, not under the lock.
+                    if not w.let_in and w.node_id in self.capture_deferred:  # Kept out again, also after the
+                        self.dirty.set([w.node_id])  # switch gave up on it: its held click-through at the redraw.
+                finally:
+                    done.set()
+            w.capture_job = (done, box)
+            try:
+                w.on_thread(change)
+            except Exception as e:  # noqa: BLE001 - that window is named; the others still change.
+                self.log(f"scene capture: {key}: switch failed: {type(e).__name__}")
+                done.set()
+            jobs.append((key, done, box))
+        until = time.monotonic() + wait_s
+        return [key for key, done, box in jobs
+                if not (done.wait(max(0.0, until - time.monotonic())) and box.get("ok"))]
+
+    def snapshot(self, folder, wait_s):
+        """scene_snapshot: every HUD window but the ask surface, with its rectangle, DPI, whether it shows and why not,
+        whether Hide everything shrank it and its place in the stack, and each shown window pictured from its own
+        browser into folder (Synapse_Overlay host.py snapshot), so nothing on screen changes. A picture that fails is
+        named with its error; the rest still come. Front first."""
+        import io
+
+        from PIL import Image
+        with self.snapshot_lock:
+            root = Path(folder)
+            items = self.scene_windows()
+            order = {h: z for z, h in enumerate(win32.stack_order([w.hwnd for _, w in items]))}
+            keeps = self._overlay_off()
+            windows, jobs = [], []
+            for n, (key, w) in enumerate(items):
+                shown = bool(w.visible)
+                if shown:
+                    why = ""
+                elif w.tip or w.menu:
+                    why = "tip" if w.tip else "menu"
+                else:
+                    try:
+                        why = self.why_not(key, keeps) or "drawing"
+                    except (NotFound, StoreError):
+                        why = "drawing"
+                dpi = round(win32.scale(w.hwnd) * 96)
+                entry = {"key": key, "rect": win32.rect(w.hwnd) or [0, 0, 0, 0], "dpi": dpi,
+                         "scale": round(dpi / 96, 4), "visible": shown, "why": why,
+                         "collapsed": bool(shown and w.kept and self.view.everything is not None),
+                         "z": order.get(w.hwnd, len(order)), "file": None, "size": None, "page_size": None,
+                         "alpha": None, "error": None}
+                windows.append(entry)
+                if shown:
+                    name = f"{n:03d}-" + "".join(c if c.isascii() and (c.isalnum() or c in "._-") else "_"
+                                                 for c in key)[:200] + ".png"
+                    jobs.append((entry, w, root / name))
+
+            def take(entry, w, path):
+                try:
+                    image = Image.open(io.BytesIO(w.page_png(wait_s)))
+                    image.load()
+                    entry["page_size"] = list(image.size)
+                    width, height = entry["rect"][2:]
+                    if image.width > width or image.height > height:  # The page may draw past its window's edges.
+                        image = image.crop((0, 0, min(width, image.width), min(height, image.height)))
+                    image.save(path, "PNG")
+                    entry["file"], entry["size"] = path.name, list(image.size)
+                    entry["alpha"] = "A" in image.getbands() and image.getchannel("A").getextrema()[0] < 255
+                except Exception as e:  # noqa: BLE001 - named in the answer; the other windows are still pictured.
+                    entry["error"] = f"{type(e).__name__}: {e}"[:300]
+                    self.log(f"scene snapshot: {entry['key']}: {entry['error']}")
+            threads = [threading.Thread(target=take, args=job, daemon=True, name="snapshot") for job in jobs]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(wait_s + 5)
+            answer = [dict(e) for e in windows]  # Copies: a picture still running cannot change one being sent.
+            for entry in answer:
+                if entry["visible"] and entry["file"] is None and entry["error"] is None:
+                    entry["error"] = "the picture did not finish"
+            return sorted(answer, key=lambda e: e["z"])
 
     def wants_click_through(self, window):
         if getattr(window, "tip", False):
