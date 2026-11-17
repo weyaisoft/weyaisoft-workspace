@@ -548,6 +548,25 @@ class SettingsGet(unittest.TestCase):
         self.assertEqual((caught.exception.status, caught.exception.code), (403, "denied"))
         self.assertIn("hud.monitor", str(caught.exception))
 
+    def test_settings_get_hides_a_setting_moved_into_a_sealed_store_while_it_waits(self):
+        """A setting moved while a call waits to a node inside a sealed store (hud.ask in store.surfaces) is no setting
+        to the caller, and nothing of that node comes back (review B loop 4 of PR 263, issue 277 item 10)."""
+        import threading
+        start = self.get("agent:beta", keys=["voice_on"])
+
+        def move_voice_on():
+            node = self.store.get("setting.voice_on")
+            sealed = {**node["fields"], "target": "hud.ask", "path": "placement.anchor"}
+            self.store.update("setting.voice_on", {"fields": sealed}, node["revision"])
+
+        changer = threading.Timer(0.3, move_voice_on)
+        self.addCleanup(changer.cancel)
+        changer.start()
+        with self.assertRaises(Refused) as caught:
+            self.get("agent:beta", keys=["voice_on"], after_version=start["version"], timeout_s=20)
+        self.assertEqual((caught.exception.status, caught.exception.code, caught.exception.detail),
+                         (404, "not_found", "no setting voice_on"))
+
     def test_settings_get_is_checked_as_describe_on_each_node_it_reads(self):
         """The permission engine in place of the overlay's settings scope: tool:describe on store.settings, the
         setting and the node its value sits on, strictest wins; an ask reads nothing until the owner's grant."""
