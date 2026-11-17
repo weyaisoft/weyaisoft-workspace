@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.year-figures.first",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887884209
+ },
+ "text": {
+  "title_key": "blank.year-figures.first.title",
+  "intent": "The first place in a list.",
+  "description": "Place 0, the first item of a list."
+ },
+ "home": {
+  "capsule": "blank.year-figures",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 99999,
+    "unit": "count"
+   },
+   "value": 0
+  }
+ }
+}

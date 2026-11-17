@@ -1,0 +1,150 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-this-year",
+ "type": {
+  "id": "program",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887682503
+ },
+ "text": {
+  "title_key": "blank.month-this-year.title",
+  "intent": "True for month in the current year.",
+  "description": "Run once per month: true when its month falls on or after 1 January this year."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "ports": [
+  {
+   "name": "item",
+   "direction": "in",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "month": {
+      "kind": "date"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "month",
+     "pages"
+    ]
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.month-this-year",
+    "port": "item"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.day",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.start",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.start",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.day",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.at",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.midnight",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.at",
+    "port": "time"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.zone",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.at",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.at",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.in-year",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.start",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year.in-year",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.month-this-year.in-year",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.month-this-year",
+    "port": "out"
+   }
+  }
+ ]
+}

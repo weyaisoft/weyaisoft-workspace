@@ -1,0 +1,74 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.now.card.title",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886257842
+ },
+ "text": {
+  "title_key": "blank.now.card.title.title",
+  "intent": "The chosen book's title.",
+  "description": "The chosen book's title in large type."
+ },
+ "home": {
+  "capsule": "blank.now.card",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 30,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "title",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 1024,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "title",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/now_title"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.now.card.title.body"
+  }
+ }
+}

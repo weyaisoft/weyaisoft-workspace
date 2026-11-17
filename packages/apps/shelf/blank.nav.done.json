@@ -1,0 +1,93 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav.done",
+ "type": {
+  "id": "tab",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885964577
+ },
+ "text": {
+  "title_key": "blank.nav.done.title",
+  "intent": "Opens the Read page.",
+  "description": "A tab in the top bar that shows the Read page and is drawn as chosen while it shows."
+ },
+ "home": {
+  "capsule": "blank.nav",
+  "host": "body"
+ },
+ "values": {
+  "placement.order": 3,
+  "design.parts": {
+   "tab": {
+    "base": {
+     "padding": [
+      0,
+      6,
+      0,
+      6
+     ]
+    }
+   },
+   "label": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     },
+     "padding": [
+      8,
+      2,
+      8,
+      2
+     ]
+    },
+    "hover": {
+     "text_colour": {
+      "token": "text"
+     }
+    },
+    "selected": {
+     "text_colour": {
+      "token": "text"
+     },
+     "font_weight": 600,
+     "border_width": [
+      0,
+      0,
+      2,
+      0
+     ],
+     "border_style": "solid",
+     "border_colour": {
+      "token": "accent"
+     },
+     "padding": [
+      8,
+      2,
+      6,
+      2
+     ]
+    }
+   }
+  }
+ },
+ "family": {
+  "of": "blank.nav",
+  "binding": {
+   "kind": "record",
+   "key": "blank.done"
+  }
+ }
+}

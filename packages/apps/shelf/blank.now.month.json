@@ -1,0 +1,95 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.now.month",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794888051268
+ },
+ "text": {
+  "title_key": "blank.now.month.title",
+  "intent": "How many pages have been read this month.",
+  "description": "A figure card: how many pages have been read this month."
+ },
+ "home": {
+  "capsule": "blank.now.figures",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      20,
+      24,
+      20,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   },
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 34,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "pages",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "pages",
+   "source": {
+    "kind": "output",
+    "ref": "blank.year-figures/pages_month"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.now.month.body"
+  }
+ }
+}

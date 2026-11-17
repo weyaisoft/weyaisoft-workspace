@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.set-to-read",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887282106
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.set-to-read.title",
+  "intent": "Sets blank.to-read to the out of blank.shelf-changes.pile-removed.",
+  "description": "A step of blank.shelf-changes. Sets blank.to-read to the out of blank.shelf-changes.pile-removed."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.to-read"
+  }
+ }
+}

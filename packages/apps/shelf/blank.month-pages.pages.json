@@ -1,0 +1,51 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.month-pages.pages",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887746846
+ },
+ "text": {
+  "title_key": "blank.month-pages.pages.title",
+  "intent": "The month's pages.",
+  "description": "Reads the pages of the month entry handed in."
+ },
+ "home": {
+  "capsule": "blank.month-pages",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "month": {
+      "kind": "date"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "month",
+     "pages"
+    ]
+   },
+   "field": "pages"
+  }
+ }
+}

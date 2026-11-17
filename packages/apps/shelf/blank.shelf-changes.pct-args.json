@@ -1,0 +1,46 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.pct-args",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887037427
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.pct-args.title",
+  "intent": "The share read, ready to put into words.",
+  "description": "A record holding the share read, for the progress words."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "pct": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "pct"
+    ]
+   }
+  }
+ }
+}
