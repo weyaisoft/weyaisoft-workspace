@@ -1,0 +1,74 @@
+{
+  "id": "setting.cameras",
+  "parent_id": "settings.cameras",
+  "kind": "setting",
+  "label": "Cameras",
+  "description": "Settings, Cameras: each camera the HUD keeps, its name changed here and its Connected or Disconnected status (Synapse_Overlay's cameras setting, docs/reference/overlay-buttons/cameras.md section 5).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.cameras.list",
+    "path": "cameras",
+    "title": "Cameras",
+    "help": "Found automatically. A camera that is unplugged stays in the list, marked Disconnected. Open and Close, for its own window, are on the control dock's Cameras menu.",
+    "row_label": "name",
+    "fields": {
+      "name": {
+        "title": "Name",
+        "help": "What the Cameras panel and its window call it.",
+        "order": 1
+      },
+      "id": {
+        "title": "Id",
+        "read_only": true,
+        "order": 2
+      },
+      "device": {
+        "title": "Device",
+        "read_only": true,
+        "order": 3
+      },
+      "position": {
+        "title": "Position",
+        "read_only": true,
+        "labels": {
+          "back": "Back",
+          "front": "Front",
+          "usb": "USB"
+        },
+        "order": 4
+      },
+      "kind": {
+        "title": "Type",
+        "read_only": true,
+        "labels": {
+          "phone": "Phone",
+          "tablet": "Tablet",
+          "tv": "TV",
+          "webcam": "Webcam",
+          "ps3eye": "PS3 Eye"
+        },
+        "order": 5
+      },
+      "available": {
+        "title": "Connected",
+        "read_only": true,
+        "order": 6
+      }
+    },
+    "words": {
+      "not_object": "{title}: a row is an object of its fields",
+      "no_field": "{title}: no field {field}",
+      "read_only": "{title}: {field} is changed only by its own controls",
+      "two_rows": "{title}: two rows are named {name}",
+      "no_secret": "{title}: no secret is kept for a camera",
+      "stale": "{title}: it changed meanwhile; nothing changed",
+      "added": "Added in Settings, {title}.",
+      "args": "{title}: {field}: it could not be read as a command line",
+      "refused": "{title}: {field}: {reason}"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

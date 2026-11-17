@@ -70,7 +70,8 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([g["id"] for g in page["groups"]],
                          ["settings.look", "settings.hotkeys", "settings.motion", "settings.spacing", "settings.sizes",
                           "settings.attention",
-                          "settings.services", "settings.linked_hosts", "settings.monitor", "settings.voice", "settings.vmtest"])
+                          "settings.services", "settings.linked_hosts", "settings.monitor", "settings.cameras",
+                          "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
         self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice", "choice", "toggle"])
