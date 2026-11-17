@@ -817,7 +817,11 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       const kept = `${box.id}:${name}:${value}`
       return <><dt>{label}</dt><dd><textarea key={kept} {...props} rows={name === 'intent' ? 2 : 4} maxLength={name === 'intent' ? 160 : 1000} /></dd></>
     }
+    // The card sits at the canvas's top right, or its top left when the box (with its bar and Move list) is in the right
+    // half of what shows, so it never covers them.
+    const shown = area.current, middle = shown ? shown.scrollLeft + shown.clientWidth / 2 : Infinity
     return <aside className="map-canvas-side" aria-label={say('cas.map.canvas.side', { title: box.title })} data-map-canvas-side={box.id}
+      data-side={at.x + SIZE.width / 2 > middle ? 'left' : 'right'}
       onPointerDown={event => event.stopPropagation()}>
       <div className="map-canvas-side-head">{typeChip(box.type)}<b>{box.title}</b><small>{box.typeName}</small></div>
       <dl>
