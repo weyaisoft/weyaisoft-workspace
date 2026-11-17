@@ -483,6 +483,27 @@ test('Move puts a box into a capsule the person picks and Delete removes one, ea
   expect(box(GUIDE)).toBeNull()
 })
 
+// Found live: an Undo pressed after the image of the delete had arrived waited for the next image before the box came back.
+test('Undo of a delete whose image has arrived brings the box back at once, before the image of the Undo', async () => {
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'delete' ? { revision: 15, intent: 'Delete', deleted: [SCRIPT] }
+    : { undid: 15, intent: 'Delete' }))
+  const view = canvas(image(), true)
+  open(TEA)
+  const at = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 1, 0, 0)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.delete') }))
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  const without = image()
+  delete without.capsules[SCRIPT]
+  view.rerender(<ImageView image={without} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(box(SCRIPT)).toBeNull()
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(box(SCRIPT)).toHaveStyle(at))
+  // Held until the image of the Undo's revision, then drawn as the world holds it.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 16, image: 16 }} />)
+  expect(box(SCRIPT)).toHaveStyle(at)
+})
+
 test('a refused move or delete puts the box back with the reason', async () => {
   run.mockResolvedValue({ content: [{ type: 'text', text: NO }], isError: true })
   canvas(image(), true)

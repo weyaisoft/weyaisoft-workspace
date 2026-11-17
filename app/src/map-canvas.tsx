@@ -283,8 +283,11 @@ const PENDING = 'pending:'
 // at the point they made it, and each box they deleted or moved into another capsule, gone, until an image of the world
 // its change made, or a newer one, is drawn. revision is that world's once the store has taken the change; a held
 // capsule keeps what it was, so an Undo of its change shows at once too.
-export interface Made { key: string; id?: string; parent?: string; box: CanvasBox; intent: string; description: string; revision?: number }
-export interface Gone { box?: CanvasBox; parent?: string; intent: string; description: string; revision?: number }
+export interface Made { key: string; id?: string; parent?: string; box: CanvasBox; intent: string; description: string; revision?: number; mark?: object }
+export interface Gone { box?: CanvasBox; parent?: string; intent: string; description: string; revision?: number; mark?: object }
+// What one of the person's changes on this canvas did, by the revision it made, so an Undo of it shows at once: the
+// capsule it made, the boxes it took away, and the boxes it placed with where each was before (none: laid out).
+interface Done { made?: Made; gone?: [string, Gone][]; placed?: [string, Point | undefined][] }
 export interface Held { made: readonly Made[]; gone: ReadonlyMap<string, Gone> }
 const NOTHING_HELD: Held = { made: [], gone: new Map() }
 
@@ -328,7 +331,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   // The box being dragged and where it is now; then where each dropped box was put while its save is out, with the world
   // revision its save made once the store has taken it, and where it was before (which an Undo of it puts back).
   const [dragging, setDragging] = useState<{ id: string } & Point>()
-  const [placed, setPlaced] = useState<ReadonlyMap<string, Point & { revision?: number; from?: Point }>>(new Map())
+  const [placed, setPlaced] = useState<ReadonlyMap<string, Point & { revision?: number; from?: Point; mark?: object }>>(new Map())
   const [edits, setEdits] = useState<ReadonlyMap<string, { value: string; revision?: number }>>(new Map())
   const [selected, setSelected] = useState<string>()
   const [alert, setAlert] = useState<string>()
@@ -344,6 +347,10 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   // then waits for it.
   const creations = useRef(new Map<string, Promise<string | undefined>>())
   const counter = useRef(0)
+  const done = useRef(new Map<number, Done>())
+  const heldRef = useRef(held), placedRef = useRef(placed)
+  heldRef.current = held
+  placedRef.current = placed
   const where = (box: CanvasBox): Point => dragging?.id === box.id ? dragging : placed.get(box.id) ?? box.saved ?? auto.get(box.id) ?? { x: 0, y: 0 }
   const address = store?.address, revision = store?.revision
   // The world revision of the image drawn: the store's revision moves on at a commit, its image only once emitted.
@@ -416,7 +423,10 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       if (result.isError) return refused(id, result.content[0].text)
       // The revision the move made (the operation's result), kept with this drop unless the box was dropped again since.
       const made = answer(result.content[0].text).revision
-      if (made !== undefined) setPlaced(previous => previous.get(id) === drop ? new Map(previous).set(id, { ...drop, revision: made }) : previous)
+      if (made !== undefined) {
+        setPlaced(previous => previous.get(id) === drop ? new Map(previous).set(id, { ...drop, revision: made }) : previous)
+        done.current.set(made, { placed: [[id, from]] })
+      }
       await refreshed()
     } catch (error) { refused(id, failed(error)) }
   }
@@ -452,42 +462,63 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     drag.current = { id: box.id, pointer, start, from, moved: false, stop: () => { stop(); setDragging(undefined) } }
   }
 
-  // An Undo of a change the canvas still holds shows at once: what it made goes, what it deleted or moved away comes back
-  // and a dropped box goes back where it was, each held until the image of the Undo's own revision.
-  const reverse = (undid: number, at: number) => {
+  // An Undo of a change the person made on this canvas shows at once, before the store has answered: what the change
+  // made goes, what it deleted or moved away comes back and a dropped box goes back where it was (from the record of
+  // that change, done). Its holds carry a mark until the store answers; then each is held until the image of the Undo's
+  // own revision (settle), or taken away again if the store undid something else or refused (cancel), and the holds of
+  // the change itself come back.
+  const reverse = (target: number) => {
+    const change = done.current.get(target)
+    if (!change) return undefined
+    const mark = {}, before = heldRef.current, placedBefore = placedRef.current
+    const kept = (each: { revision?: number }) => each.revision !== target
     setHeld(previous => {
-      const made = previous.made.filter(each => each.revision !== undid)
-      const gone = new Map([...previous.gone].filter(([, each]) => each.revision !== undid))
-      for (const each of previous.made) if (each.revision === undid && each.id !== undefined)
-        gone.set(each.id, { box: each.box, parent: each.parent, intent: each.intent, description: each.description, revision: at })
-      for (const [id, each] of previous.gone) if (each.revision === undid && each.box)
-        made.push({ key: id, id, parent: each.parent, box: each.box, intent: each.intent, description: each.description, revision: at })
+      const made = previous.made.filter(kept), gone = new Map([...previous.gone].filter(([, each]) => kept(each)))
+      if (change.made?.id !== undefined) gone.set(change.made.id, { box: change.made.box, parent: change.made.parent, intent: change.made.intent,
+        description: change.made.description, mark })
+      for (const [id, each] of change.gone ?? []) if (each.box) {
+        gone.delete(id)
+        made.push({ key: id, id, parent: each.parent, box: each.box, intent: each.intent, description: each.description, mark })
+      }
       return { made, gone }
     })
     setPlaced(previous => {
-      if (![...previous.values()].some(each => each.revision === undid)) return previous
-      const next = new Map(previous)
-      for (const [id, each] of previous) if (each.revision === undid) {
-        if (each.from) next.set(id, { ...each.from, revision: at }); else next.delete(id)
-      }
+      const next = new Map([...previous].filter(([, each]) => kept(each)))
+      for (const [id, from] of change.placed ?? []) if (from) next.set(id, { ...from, mark }); else next.delete(id)
       return next
     })
+    const marked = <T extends { mark?: object }>(each: T) => each.mark === mark
+    return {
+      settle: (at: number) => {
+        const settled = <T extends { mark?: object; revision?: number }>(each: T): T => marked(each) ? { ...each, mark: undefined, revision: at } : each
+        setHeld(previous => ({ made: previous.made.map(settled), gone: new Map([...previous.gone].map(([id, each]) => [id, settled(each)])) }))
+        setPlaced(previous => new Map([...previous].map(([id, each]) => [id, settled(each)])))
+      },
+      cancel: () => {
+        setHeld(previous => ({ made: [...previous.made.filter(each => !marked(each)), ...before.made.filter(each => !kept(each))],
+          gone: new Map([...[...previous.gone].filter(([, each]) => !marked(each)), ...[...before.gone].filter(([, each]) => !kept(each))]) }))
+        setPlaced(previous => new Map([...[...previous].filter(([, each]) => !marked(each)), ...[...placedBefore].filter(([, each]) => !kept(each))]))
+      },
+    }
   }
   const undo = async () => {
     if (!store) return
     setAlert(undefined)
+    // The change the undo operation undoes is the person's last own change (lastOwnChange, read from History).
+    const expected = last?.revision, shown = expected === undefined ? undefined : reverse(expected)
     try {
       const result = await runOperation(store.address, 'undo', {}, image, locale)
-      if (result.isError) return setAlert(result.content[0].text)
+      if (result.isError) { shown?.cancel(); return setAlert(result.content[0].text) }
       const { undid } = answer(result.content[0].text)
-      if (undid !== undefined) {
+      const reversed = undid === expected ? shown : (shown?.cancel(), undid === undefined ? undefined : reverse(undid))
+      if (reversed && undid !== undefined) {
         // The Undo's own revision, from History; the one after the change it undid if History can't be read.
         let at: number | undefined
         try { at = (await loadHistory(store.address, 20)).find(entry => entry.name === `undo.${undid}`)?.revision } catch { at = undefined }
-        reverse(undid, at ?? undid + 1)
+        reversed.settle(at ?? undid + 1)
       }
       await refreshed()
-    } catch (error) { setAlert(failed(error)) }
+    } catch (error) { shown?.cancel(); setAlert(failed(error)) }
   }
 
   // New capsule: the types the viewed capsule takes, and the point the new box goes (where the person pointed, else clear
@@ -560,6 +591,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       })
       setPlaced(previous => { const at = previous.get(key); if (!at) return previous; const next = new Map(previous); next.delete(key); return next.set(id, at) })
       setSelected(current => current === key ? id : current)
+      if (made !== undefined) done.current.set(made, { made: { key, id, parent: zoom, box: { ...box, id }, intent, description } })
       given(id)
       await refreshed()
     } catch (error) { refused(failed(error)) }
@@ -590,6 +622,8 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
         for (const each of deleted) if (each !== id && !gone.has(each)) gone.set(each, { intent: '', description: '', revision: made })
         return { ...previous, gone }
       })
+      if (made !== undefined) done.current.set(made, { gone: [[id, { ...before, box: before.box && { ...before.box, id } }],
+        ...deleted.filter(each => each !== id).map(each => [each, { intent: '', description: '' }] as [string, Gone])] })
       await refreshed()
     } catch (error) { refused(id, failed(error)) }
   }
@@ -661,7 +695,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
 
   // Each box's place and height, for its wires and links.
   const frames = new Map(level.boxes.map(box => [box.id, { ...where(box), height: boxHeight(box), box }]))
-  const POP = { width: 268, height: 300, ghost: 64, gap: 12, lead: 34 }
+  const POP = { width: 300, height: 300, ghost: 64, gap: 12, lead: 34 }
   const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0, 0) + SIZE.margin
   const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0, 0) + SIZE.margin
   const portY = (y: number, row: number) => y + 1 + SIZE.head + SIZE.pad + row * SIZE.row + SIZE.row / 2
@@ -775,13 +809,13 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     const field = (name: 'intent' | 'description') => {
       const value = textOf(box.id, name), label = say(`cas.map.canvas.side.${name}`)
       const props = { name, defaultValue: value, 'aria-label': label, readOnly: !editable, className: 'map-canvas-field',
-        onBlur: (event: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => { void saveText(box, name, event.currentTarget.value) },
-        onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        onBlur: (event: { currentTarget: HTMLTextAreaElement }) => { void saveText(box, name, event.currentTarget.value) },
+        onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => {
           if (event.key === 'Escape') { event.currentTarget.value = value; event.currentTarget.blur() }
           else if (event.key === 'Enter' && name === 'intent') { event.preventDefault(); event.currentTarget.blur() }
         } }
       const kept = `${box.id}:${name}:${value}`
-      return <><dt>{label}</dt><dd>{name === 'intent' ? <input key={kept} {...props} maxLength={160} /> : <textarea key={kept} {...props} rows={3} maxLength={1000} />}</dd></>
+      return <><dt>{label}</dt><dd><textarea key={kept} {...props} rows={name === 'intent' ? 2 : 4} maxLength={name === 'intent' ? 160 : 1000} /></dd></>
     }
     return <aside className="map-canvas-side" aria-label={say('cas.map.canvas.side', { title: box.title })} data-map-canvas-side={box.id}
       onPointerDown={event => event.stopPropagation()}>
