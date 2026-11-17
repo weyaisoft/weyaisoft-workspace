@@ -1,6 +1,6 @@
 # React Router guide
 
-This page is for a developer adding Evo Auth to a React Router app in framework mode that signs people in on the standalone server, `@evo-auth/server`. The working reference is `examples/react-router-server/`: its files are the ones on this page, with more pages around them, and its browser tests are what back the claims here.
+This page is for a developer adding Evo Auth to a React Router app in framework mode that signs people in on the standalone server, `@evo-auth/server`. The working reference is `examples/react-router-server/`: its files are the ones on this page, with more pages around them, and its browser tests are what back the claims here. An app whose auth side is Convex reads [React Router with Convex](#react-router-with-convex) after the files.
 
 You need React Router 8.5 or later in framework mode, with server rendering on, Vite 7 or later, Node (React Router asks for 22.22 or later; the example runs 26.3), and the server package set up as in the [server guide](server.md). `@evo-auth/react-router` asks for `react-router ^8.5.0`, `react >=19.2.7`, `@evo-auth/core` and `@evo-auth/react`; it was built and measured on React Router 8.5.1 with Vite 8.3.8 and Express 5.3.0.
 
@@ -374,6 +374,182 @@ export const config = authConfig;
 export const listen = { host: "127.0.0.1", port: 3011 } as const;
 ```
 
+## React Router with Convex
+
+This section is for an app whose auth side is Convex, set up as in the [Convex guide](convex.md), in place of the standalone server. The working reference is `examples/react-router-convex/`, which runs against the local Convex backend on `127.0.0.1`, with no Convex account. Every file above is the same except the ones named here: there is no Evo Auth server, no `server/settings.ts`, no `evo-auth.server.mjs` and no webhook receiver, and the example has a `convex/` folder, the app of the Convex guide, whose HTTP actions are the auth endpoints. Its pages are those of the TanStack Start example on Convex (`examples/tanstack-convex`): the organisation and settings pages take the place of the users page, which the standalone example fills from webhooks.
+
+**Two addresses, two variables.** A Convex deployment has an API address, which the browser's Convex client uses, and an HTTP actions address, which serves the auth endpoints. The app's `/auth` route relays to the second. `CONVEX_URL` is the first and `CONVEX_SITE_URL` the second; each is an origin, https or http on a loopback host. Never derive the relay target from `publicUrl`. Both are addresses, not secrets, and the app server reads them when `app/lib/auth.server.ts` first loads, so `react-router build` needs neither. The root loader hands `CONVEX_URL` to the page, so the browser's bundle holds no address of its own and one build runs against any deployment. `EVO_AUTH_PUBLIC_KEYS` and `EVO_AUTH_PROXY_SECRET` are read on first use as before.
+
+`checkedOrigin` (`app/lib/env.server.ts` in the example) refuses a value that is not an origin on https or on a loopback host, naming the variable and never its value:
+
+```ts mount=react-router-app file=convex-app/app/lib/env.server.ts
+// app/lib/env.server.ts
+const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+
+function isLoopback(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "[::1]" || LOOPBACK_V4.test(hostname);
+}
+
+/** value as an origin, or a thrown error naming the variable. */
+export function checkedOrigin(name: string, value: string | undefined): string {
+  if (value === undefined || value === "") throw new Error(`${name} is not set`);
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`${name} is not a URL`);
+  }
+  const allowed = url.protocol === "https:" || (url.protocol === "http:" && isLoopback(url.hostname));
+  if (!allowed || url.origin !== value) {
+    throw new Error(`${name} must be an origin with nothing after it: https, or http on a loopback host`);
+  }
+  return value;
+}
+```
+
+The config is one module, imported by the app and by the functions in `convex/`, and it must not read an environment variable: Convex evaluates it when it accepts a push. The example's adds email, passwords, passkeys, organisations and the rest to this:
+
+```ts mount=react-router-app file=convex-app/shared/auth-config.ts
+// shared/auth-config.ts
+import { github, validateConfig } from "@evo-auth/core";
+
+export const authConfig = validateConfig({
+  publicUrl: "http://localhost:3000/auth",
+  cookies: { devMode: true },
+  providers: [github()],
+});
+```
+
+**The auth module.** The target is the deployment's HTTP actions origin, and the page policy names the deployment: the policy the middleware makes allows `connect-src 'self'` alone, and the Convex client also sends requests and opens a WebSocket to the deployment. `createEvoAuth` takes the deployment's two origins in `policy.connectSrc`, with Vite's live-reload socket added in development, and the module exports `convexUrl` for the root loader:
+
+```ts mount=react-router-app file=convex-app/app/lib/csp.server.ts
+// app/lib/csp.server.ts
+import { checkedOrigin } from "./env.server";
+
+/** The deployment's http(s) origin, as the browser's Convex client names it, and its ws(s) origin. */
+export function convexOrigins(convexUrl: string | undefined): readonly [string, string] {
+  const http = checkedOrigin("CONVEX_URL", convexUrl);
+  const url = new URL(http);
+  return [http, `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`];
+}
+```
+
+```ts mount=react-router-app file=convex-app/app/lib/auth.server.ts
+// app/lib/auth.server.ts for Convex
+import { publicConfig } from "@evo-auth/core";
+import { createEvoAuth } from "@evo-auth/react-router";
+
+import { authConfig } from "../../shared/auth-config";
+import { convexOrigins } from "./csp.server";
+import { checkedOrigin } from "./env.server";
+
+/** The deployment's API origin, which the browser's Convex client connects to. */
+export const convexUrl = checkedOrigin("CONVEX_URL", process.env["CONVEX_URL"]);
+
+export const evo = createEvoAuth(authConfig, {
+  // The deployment's HTTP actions origin, never derived from publicUrl.
+  target: checkedOrigin("CONVEX_SITE_URL", process.env["CONVEX_SITE_URL"]),
+  policy: {
+    connectSrc: [...convexOrigins(convexUrl), ...(import.meta.env.DEV ? ["ws://localhost:24678"] : [])],
+    ...(import.meta.env.DEV ? { inlineStyles: true } : {}),
+  },
+});
+
+/** The browser's part of the config, made on the server and handed to the page by the root loader. */
+export const browserConfig = publicConfig(authConfig);
+```
+
+Each `connectSrc` entry must be one exact http, https, ws or wss origin as `new URL(...).origin` writes it (lower case, no default port, no path, no user), and `pagePolicy` throws a `TypeError` naming the entry's position for anything else, wildcards, keywords such as `'self'` and scheme-only sources included. It checks them when the middleware first makes the policy, so a bad source shows on the first request, not at start-up. The middleware and `documentSetup` make the same policy, each source after `'self'` and every other directive unchanged. Don't edit the `Content-Security-Policy` header yourself; pass the origins to `createEvoAuth`.
+
+**The provider.** `ConvexProviderWithEvoAuth` goes inside `AuthProvider`, and the Convex client is made in the browser from the address the loader gave. The client opens no connection until a query uses it, so the server render opens none. `AuthRefresh` sits inside both, as before:
+
+```tsx mount=react-router-app file=convex-app/app/root.tsx
+import { AuthProvider } from "@evo-auth/react";
+import { ConvexProviderWithEvoAuth } from "@evo-auth/react/convex";
+import stylesheet from "@evo-auth/react/styles.css?url";
+import { AuthRefresh, documentNonce } from "@evo-auth/react-router/client";
+import { ConvexReactClient } from "convex/react";
+import { type ReactNode, useState } from "react";
+import { type LoaderFunctionArgs, Links, Meta, type MiddlewareFunction, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
+
+import { browserConfig, convexUrl, evo } from "./lib/auth.server";
+
+export const middleware: MiddlewareFunction<Response>[] = [evo.middleware];
+
+export function loader({ context }: LoaderFunctionArgs) {
+  return { auth: context.get(evo.authContext), publicConfig: browserConfig, convexUrl };
+}
+
+export const links = () => [{ rel: "stylesheet", href: stylesheet }];
+
+/** One Convex client for the page, made from the address the server gave. */
+function ConvexClientProvider({ url, children }: { readonly url: string; readonly children: ReactNode }): ReactNode {
+  const [client] = useState(() => new ConvexReactClient(url));
+  return <ConvexProviderWithEvoAuth client={client}>{children}</ConvexProviderWithEvoAuth>;
+}
+
+export function Layout({ children }: { readonly children: ReactNode }): ReactNode {
+  const data = useRouteLoaderData<typeof loader>("root");
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <Meta />
+        <Links nonce={documentNonce()} />
+      </head>
+      <body>
+        {data === undefined ? (
+          children
+        ) : (
+          <AuthProvider initialState={data.auth} publicConfig={data.publicConfig}>
+            <ConvexClientProvider url={data.convexUrl}>
+              <AuthRefresh />
+              {children}
+            </ConvexClientProvider>
+          </AuthProvider>
+        )}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App(): ReactNode {
+  return <Outlet />;
+}
+```
+
+**A query that reads the identity.** The functions in `convex/` check the identity of the token the browser's client sends, with `getEvoIdentity`, as the [Convex guide](convex.md) shows. The example's `whoami` answers the viewer, or `null` when signed out or when the token was not issued by this deployment:
+
+```ts
+// convex/whoami.ts
+import { getEvoIdentity } from "@evo-auth/convex";
+import { authConfig } from "../shared/auth-config";
+import { query } from "./_generated/server";
+
+export const whoami = query({
+  args: {},
+  handler: (ctx) => getEvoIdentity(ctx, authConfig),
+});
+```
+
+A component then reads it with `useQuery`, skipped until `useConvexAuth()` says Convex has accepted the token, so the query never runs signed out. The example's protected page does it below `requireAuth()`: the page shows who the app server says you are, from the loader, and under it who Convex says you are, from the same token.
+
+```tsx
+// the protected page's component: the loader's name, then Convex's
+const { isLoading, isAuthenticated } = useConvexAuth();
+const identity = useQuery(api.whoami.whoami, isAuthenticated ? {} : "skip");
+```
+
+The two checks are independent: a loader's `requireAuth()` reads the session cookie on the app server, and a Convex function reads the access token the client sends, so a function that needs the person makes its own check.
+
+**Actions.** A route's `action` is not a Convex function: it reads the session with `requireAuthForAction()` and is called through `useFreshFetcher`, exactly as [above](#a-protected-page), on Convex too. A Convex query or mutation checks the identity with `getEvoIdentity` and `requireMembership`.
+
+**The development mailbox.** The example's sender (`convex/devMailbox.ts`) keeps each message in a table of the deployment and the `/mailbox` page reads it live with `useQuery`. It works only on a local backend, in the development cookie mode, and the page answers not found in a production build. An app that sends real email gives `email.sender` its own action.
+
+**Running it.** `examples/react-router-convex/README.md` has the steps: start the local backend, set the deployment's variables, `pnpm exec convex deploy`, write `.env.local`, then `pnpm dev`. The basename and the reverse-proxy recipes of this guide are written for, and exercised against, the standalone example; the browser cases of this example run the production build and the development server only.
+
 ## The client address
 
 The auth endpoints rate-limit sign-in, email codes and resets by the client's address, so the address must be one a client cannot choose. No recipe here reads a forwarded-for header a client can set.
@@ -426,13 +602,14 @@ In the browser React Router has no nonce to give `<Links>`, which puts it on eve
 
 ## What the tests prove, and what they do not
 
-The package's unit tests cover the middleware, `requireAuth`, `readAuth`, `requireAuthForAction`, the auth route and `documentSetup` (`packages/react-router/test/server`), and `AuthRefresh`, `useFreshFetcher` and `documentNonce` (`test/client`). The example's tests start its server in production and under `--conditions=development` and show a forged `X-Forwarded-For` never reaches the auth side. The browser cases (`tests/acceptance/app/react-router-signin.spec.ts` and `react-router-session.spec.ts`) are written for Chromium, Firefox and WebKit: the splat route, sign-in by password, passkey and provider, Sign out landing on `afterSignOutUrl`, an expired token on a full load and during a client-side navigation, a fetcher submit after expiry, a `readAuth` fetcher load, a streamed page's nonce, the 404 and 405 pages, a forged `X-Forwarded-For`, sign-out in another tab with Back, a click racing the provider's own refresh, and the development server.
+The package's unit tests cover the middleware, `requireAuth`, `readAuth`, `requireAuthForAction`, the auth route and `documentSetup` (`packages/react-router/test/server`), and `AuthRefresh`, `useFreshFetcher` and `documentNonce` (`test/client`). The example's tests start its server in production and under `--conditions=development` and show a forged `X-Forwarded-For` never reaches the auth side. The browser cases (`tests/acceptance/app/react-router-signin.spec.ts` and `react-router-session.spec.ts`, run against the standalone example and, in projects of their own, against the Convex example and its local backend) are written for Chromium, Firefox and WebKit: the splat route, sign-in by password, passkey and provider, Sign out landing on `afterSignOutUrl`, an expired token on a full load and during a client-side navigation, a fetcher submit after expiry, a `readAuth` fetcher load, a streamed page's nonce, the 404 and 405 pages, a forged `X-Forwarded-For`, sign-out in another tab with Back, a click racing the provider's own refresh, and the development server.
 
 Not measured here: a real deployment (a public host, HTTP/2, a real certificate), Playwright's back-forward cache in Firefox and WebKit, and a really hidden WebKit tab by hand (Chromium and Firefox are checked by hand, in a browser on a VM's desktop; WebKit only headless, with the visibility overridden).
 
 ## See also
 
 - [Server guide](server.md): running `@evo-auth/server`.
+- [Convex guide](convex.md): the deployment the Convex section above relies on.
 - [The proxy and the client address](proxy-and-client-address.md): what the proxy sends and keeps.
 - [React components](react.md): the components and hooks the pages use from `@evo-auth/react`.
 - [Supported versions](supported-versions.md).
