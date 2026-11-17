@@ -224,6 +224,24 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual(report["replaced"], ["dock.shipped", "dock.shipped.inner"])
         self.assertEqual(self.store.check(), [])
 
+    def test_owner_row_under_a_nested_agents_row_holding_a_shipped_id_stays_under_that_shipped_record(self):
+        # PR 306 review B round 4: with an agent's row holding a shipped id inside another holding one, the outer was
+        # handled first (seed file order) and the owner's button under the inner moved to the outer, though the inner's
+        # shipped record comes back with the same id.
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        for name, rec in (("a_dock.outer", {**DOCK, "id": "dock.outer"}),
+                          ("b_dock.inner", {**DOCK, "id": "dock.inner", "parent_id": "dock.outer"})):
+            (seed / "scene" / f"{name}.json").write_text(json.dumps({**rec, "owner": "synapse"}), encoding="utf-8")
+        self.store.create({**DOCK, "id": "dock.outer", "owner": "agent:x"})
+        self.store.create({**DOCK, "id": "dock.inner", "parent_id": "dock.outer", "owner": "agent:x"})
+        self.store.create({**BUTTON, "id": "button.mine", "parent_id": "dock.inner"})
+        report = self.store.load_seed(seed)
+        self.assertEqual(report["replaced"], ["dock.inner", "dock.outer"])
+        mine = self.store.get("button.mine")
+        self.assertEqual((mine["parent_id"], mine["revision"]), ("dock.inner", 1))
+        self.assertEqual(self.store.check(), [])
+
     def test_buttons_a_fill_made_follow_their_templates_change_and_keep_owner_changes(self):
         """fix/program-buttons review: the program buttons the owner's Most used fill had made kept their old menus, so
         his live HUD showed every entry whatever the program's state. A copy of a template takes the template's

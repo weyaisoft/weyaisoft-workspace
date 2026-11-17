@@ -609,11 +609,16 @@ class Store:
         before the record shipped) goes to the shipped record: their row and the agents' and providers' rows under it
         are removed, and the loop then loads the shipped record as any other. A row the owner or Synapse made with the
         id stays (kept). A row of the owner's or Synapse's under theirs stays: under the shipped record, which takes the
-        same id, or, where its parent was one of theirs, under its nearest ancestor that stays (revision bumped). If
+        same id (also where its parent was another of theirs holding a shipped id), or, where its parent was one of
+        theirs, under its nearest ancestor that stays (revision bumped). If
         its kind may not sit there, the load's final check refuses the whole load with the reason, as for any record
         a load leaves broken. Anything else of theirs that names a removed id is left as it is. Returns the ids
         removed."""
         agents = ("agent:", "provider:")
+        # A shipped record takes its id back unless the owner removed it (then it is not brought back): the row's own id
+        # and any other shipped id in its subtree, so a row under one of those stays under it.
+        held = {r["id"] for r in db.execute("SELECT id FROM seed_removed WHERE retired = 0")}
+        back = set(records) - held
         gone = []
         for node_id in records:
             row = db.execute("SELECT owner, seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()
@@ -625,9 +630,7 @@ class Store:
                 "n.parent_id = down.id) SELECT * FROM down ORDER BY depth DESC", (node_id,)).fetchall()
             parent = {r["id"]: r["parent_id"] for r in rows}
             drop = [r["id"] for r in rows if r["owner"].startswith(agents)]
-            # The shipped record takes node_id back unless the owner removed it (then it is not brought back).
-            back = db.execute("SELECT 1 FROM seed_removed WHERE id = ? AND retired = 0", (node_id,)).fetchone() is None
-            lost = set(drop) - ({node_id} if back else set())
+            lost = set(drop) - back
             for r in rows:
                 if r["id"] not in drop and r["parent_id"] in lost:
                     up = r["parent_id"]
