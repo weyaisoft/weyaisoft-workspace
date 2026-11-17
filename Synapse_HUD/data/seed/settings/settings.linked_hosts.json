@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Linked hosts",
   "description": "The settings window's Linked hosts group.",
-  "order": 8,
+  "order": 10,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

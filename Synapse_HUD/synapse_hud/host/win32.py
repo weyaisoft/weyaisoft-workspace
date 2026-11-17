@@ -249,6 +249,48 @@ def give_foreground(hwnd):
     return bool(hwnd and user32.IsWindow(H(hwnd)) and user32.SetForegroundWindow(H(hwnd)))
 
 
+class OPENFILENAMEW(ctypes.Structure):  # noqa: N801 - the Windows name.
+    _fields_ = [("lStructSize", wt.DWORD), ("hwndOwner", wt.HWND), ("hInstance", wt.HINSTANCE),
+                ("lpstrFilter", ctypes.c_wchar_p), ("lpstrCustomFilter", ctypes.c_wchar_p), ("nMaxCustFilter", wt.DWORD),
+                ("nFilterIndex", wt.DWORD), ("lpstrFile", ctypes.c_void_p), ("nMaxFile", wt.DWORD),
+                ("lpstrFileTitle", ctypes.c_wchar_p), ("nMaxFileTitle", wt.DWORD), ("lpstrInitialDir", ctypes.c_wchar_p),
+                ("lpstrTitle", ctypes.c_wchar_p), ("Flags", wt.DWORD), ("nFileOffset", wt.WORD),
+                ("nFileExtension", wt.WORD), ("lpstrDefExt", ctypes.c_wchar_p), ("lCustData", ctypes.c_void_p),
+                ("lpfnHook", ctypes.c_void_p), ("lpTemplateName", ctypes.c_wchar_p), ("pvReserved", ctypes.c_void_p),
+                ("dwReserved", wt.DWORD), ("FlagsEx", wt.DWORD)]
+
+
+PATH_MAX = 260  # MAX_PATH: the longest path the dialog hands back here.
+# FILEMUSTEXIST | PATHMUSTEXIST | NOCHANGEDIR | HIDEREADONLY | NODEREFERENCELINKS | DONTADDTORECENT | EXPLORER, as
+# Synapse_Overlay's apps.browse: a shortcut comes back as itself, never followed.
+OFN_FLAGS = 0x1000 | 0x800 | 0x8 | 0x4 | 0x100000 | 0x2000000 | 0x80000
+
+
+def browse_file(title, filters, owner=0):
+    """Windows' open-file dialog (Synapse_Overlay apps.browse): title, and filters [{label, patterns}] as a menu
+    entry's asks_file gives them; owner, a HUD window it stays above. The path picked, or None when the owner cancelled.
+    Run on a thread of its own: the dialog runs its own message loop until he closes it."""
+    spec = "".join(f"{f['label']} ({';'.join(f['patterns'])})\0{';'.join(f['patterns'])}\0" for f in filters) + "\0"
+    buf = ctypes.create_unicode_buffer(PATH_MAX + 1)
+    ofn = OPENFILENAMEW()
+    ofn.lStructSize = ctypes.sizeof(OPENFILENAMEW)
+    ofn.hwndOwner = owner or None
+    ofn.lpstrFilter = spec
+    ofn.nFilterIndex = 1
+    ofn.lpstrFile = ctypes.cast(buf, ctypes.c_void_p)
+    ofn.nMaxFile = PATH_MAX + 1
+    ofn.lpstrTitle = title
+    ofn.Flags = OFN_FLAGS
+    ole32 = ctypes.WinDLL("ole32")
+    inited = ole32.CoInitializeEx(None, 0x2) in (0, 1)  # COINIT_APARTMENTTHREADED: the dialog's shell parts need it.
+    try:
+        ok = ctypes.WinDLL("comdlg32").GetOpenFileNameW(ctypes.byref(ofn))
+    finally:
+        if inited:
+            ole32.CoUninitialize()
+    return buf.value if ok and buf.value else None
+
+
 def rect(hwnd):
     r = wt.RECT()
     if not hwnd or not user32.GetWindowRect(H(hwnd), ctypes.byref(r)):

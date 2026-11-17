@@ -1,0 +1,21 @@
+{
+  "id": "behaviour.browse_app",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Browse for an app",
+  "description": "Adds the program or shortcut the owner browsed to (given as program) to the dock the menu was opened for, as a program button with its own icon (Synapse_Overlay's Browse).",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.add_app",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "template": "template.program_button"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

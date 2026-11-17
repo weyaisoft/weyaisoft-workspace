@@ -1,0 +1,17 @@
+{
+  "id": "settings.kept",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Kept items",
+  "description": "The settings window's Kept items group (REQ-0046).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Kept items",
+    "icon": "icon.backup",
+    "description": "What services have kept, and the keep-everything override."
+  },
+  "settings": {},
+  "permissions": []
+}

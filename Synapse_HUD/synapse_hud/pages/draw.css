@@ -121,6 +121,20 @@
 .mi .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mi .val { display: inline-flex; align-items: center; gap: var(--m-val-gap); color: var(--t-muted); font-size: var(--m-val-text); white-space: nowrap; }
 .mi .val .ic { font-size: var(--m-val-icon); }
+.menu .fld { box-sizing: border-box; min-width: 0; padding: var(--m-val-gap) var(--m-chip-pad); border: var(--t-edge) solid var(--t-line);
+  border-radius: calc(var(--t-radius) * var(--m-entry-radius)); background: var(--t-soft); color: var(--t-ink); font: inherit; font-size: var(--m-val-text); }
+.menu .fld::placeholder { color: var(--t-muted); }
+.menu .fld:focus-visible { outline: var(--d-hair) solid var(--t-accent); outline-offset: 0; }
+.mi[data-type=field] { cursor: default; }
+.mi .fl { display: inline-flex; align-items: center; gap: var(--m-val-gap); }
+.mi .fl .fld { width: var(--m-field-w); }
+.mi .sv { display: inline-grid; place-items: center; width: var(--m-entry-height); height: var(--m-entry-height); margin: calc(var(--m-val-gap) * -1) 0; padding: 0;
+  border: 0; border-radius: calc(var(--t-radius) * var(--m-entry-radius)); background: none; color: var(--t-accent-fg); cursor: pointer; }
+.mi .sv:hover, .mi .sv:focus-visible { background: var(--m-chip-fill); outline: none; }
+.mi .sv .ic { color: inherit; font-size: var(--m-icon); }
+.menu .srch { display: block; width: calc(100% - var(--m-sec-pad) * 4); margin: var(--m-sec-pad) auto; }
+.menu .mnote { padding: var(--m-entry-pad); color: var(--t-muted); font-size: var(--m-val-text); }
+.menu > .mnote { border-top: var(--d-hair) solid var(--m-rule); }
 .menu .warn .wt { margin: 0; padding: var(--m-entry-pad); color: var(--t-muted); }
 .menu .warn .acts { display: flex; justify-content: flex-end; gap: var(--m-gap); padding: var(--m-entry-pad); }
 .mb { min-height: var(--m-entry-height); padding: var(--m-entry-pad); border: var(--d-hair) solid var(--k-fill, var(--t-line));
@@ -482,6 +496,8 @@
 .sr > .lbl + .lr { border-top: 0; }
 .lr .tx { flex: 0 1 auto; min-width: min-content; overflow-wrap: break-word; }  /* A row's name never narrower than its words. */
 .lr .val { flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
+.lr .li-ic { flex: none; color: var(--t-muted); }  /* A locked mode's lock, beside its name. */
+.lr.cur .tx { color: var(--t-ink); font-weight: var(--t-heading-weight); }  /* The active mode. */
 .sr .rs { padding: 0 0 var(--s-row-pad); font-size: var(--s-caption); color: var(--k-fg, var(--t-muted)); overflow-wrap: anywhere; }
 .lf { margin: var(--s-sp1) 0; padding: var(--s-sp2); border: var(--d-hair) solid var(--t-line); border-radius: var(--s-radius); }
 .lf > .srow + .srow { margin-top: var(--s-sp1); }

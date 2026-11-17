@@ -157,7 +157,8 @@
         "reset": "icon.restart",
         "fallback": "icon.cog"
       },
-      "fallback_look": "stopped"
+      "fallback_look": "stopped",
+      "current_mark": "●"
     }
   },
   "settings": {},

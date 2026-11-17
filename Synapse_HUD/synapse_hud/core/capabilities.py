@@ -346,6 +346,34 @@ def _set_shown(ctx):
                                "open": set_shown(ctx.store, ctx.view, ctx.inputs["target"], ctx.inputs["mode"])})
 
 
+def _rename_dock(ctx):
+    """Synapse_Overlay's Rename (docks.edit op rename): the text the owner saved, its control characters removed, trimmed
+    and cut to max_length, names the dock on its title bar, in its menus and in the Docks list (its label and title).
+    Empty text gives the dock back its shipped name (the HUD has no "Programs n" naming). A locked dock is renamed too,
+    as there."""
+    store, target, label = ctx.store, ctx.inputs["target"], ctx.inputs.get("label")
+    if not isinstance(label, str):
+        raise CapabilityError("label: the dock's new name is missing")
+    label = "".join(c for c in label if ord(c) >= 32 and ord(c) != 127).strip()[:ctx.inputs["max_length"]].strip()
+    for _ in range(3):  # Another write between the read and this one: read again.
+        dock = store.get(target)
+        if dock is None or dock["kind"] != "dock" or dock["parent_id"] is not None:
+            raise CapabilityError(f"{target} is not one of the docks")
+        name = label or (store.shipped(target) or {}).get("label") or ""
+        if not name:
+            raise CapabilityError("give the dock a name")
+        if name == dock["label"] and dock["fields"].get("title") == name:
+            ctx.report("done", result={"target": target, "label": name, "renamed": False})
+            return
+        try:
+            store.update(target, {"label": name, "fields": {**dock["fields"], "title": name}}, dock["revision"])
+        except StaleRevision:
+            continue
+        ctx.report("done", result={"target": target, "label": name, "renamed": True})
+        return
+    raise CapabilityError(f"{target} kept changing; it was not renamed")
+
+
 def _not_built(ctx):
     """A button whose feature is not built yet: its owner is told (event feature.not_built, as before) and the run
     says so; it never reports done."""
@@ -432,6 +460,14 @@ SET_SHOWN = Capability(
      "properties": {"target": NODE_ID, "mode": {"enum": ["open", "close", "toggle"]}}},
     _set_shown, targets=lambda inputs, element: [inputs["target"]])
 
+RENAME = Capability(
+    "dock.rename", "Renames one of the docks: the text given (label), its control characters removed, trimmed and cut "
+    "to max_length, names it on its title bar and in the Docks list; empty text gives it back its shipped name.",
+    {"type": "object", "additionalProperties": False, "required": ["target", "max_length"],
+     "properties": {"target": NODE_ID, "label": {"type": "string", "maxLength": 200},
+                    "max_length": {"type": "integer", "minimum": 1, "maximum": 200}}},
+    _rename_dock, targets=lambda inputs, element: [inputs["target"]])
+
 NOT_BUILT = Capability(
     "feature.not_built", "For a button whose feature is not built yet: tells its owner and fails, saying so.",
     {"type": "object", "additionalProperties": False, "required": ["feature", "message"],
@@ -440,20 +476,22 @@ NOT_BUILT = Capability(
     _not_built)
 
 FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMOVE, REORDER, MOVE, RESET, SET_SHOWN,
-             NOT_BUILT)
+             RENAME, NOT_BUILT)
 
 
 def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None, lights=None,
-                       voice=None):
+                       voice=None, modes=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
     services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
     disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner), the
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
     (screens/screens.py, with the given screens.Screens), the PC's lights settings (lighting/lights.py, waking the
-    given lights.Lights) and saying and stopping speech (voice/service.py, with the given voice.service.Voice)."""
+    given lights.Lights), saying and stopping speech (voice/service.py, with the given voice.service.Voice) and the
+    capture mode changes the owner is asked about first (modes.py, with the given modes.Modes)."""
     from . import apps as apps_mod
     from . import layouts as layouts_mod
+    from . import modes as modes_mod
     from . import programs as programs_mod
     from . import services as services_mod
     from . import services_run
@@ -464,7 +502,8 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
                      *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
-                     *lights_mod.capabilities(lights), *voice_mod.capabilities(voice)])
+                     *lights_mod.capabilities(lights), *voice_mod.capabilities(voice),
+                     *modes_mod.capabilities(modes)])
 
 
 def _copy(value):

@@ -1,0 +1,21 @@
+{
+  "id": "template.new_dock.menu.remove",
+  "parent_id": "template.new_dock.menu",
+  "kind": "menu_entry",
+  "label": "Remove this dock",
+  "description": "A new dock's Dock section: Remove this dock (Synapse_Overlay menus.json remove).",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "action",
+    "label": "Remove this dock",
+    "icon": "icon.trash",
+    "behaviour": "behaviour.remove_node",
+    "confirm": "Click again to remove it",
+    "unlocked_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

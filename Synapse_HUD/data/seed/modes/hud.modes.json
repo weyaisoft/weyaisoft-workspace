@@ -1,0 +1,133 @@
+{
+  "id": "hud.modes",
+  "parent_id": "store.modes",
+  "kind": "mode_list",
+  "label": "Modes",
+  "description": "The modes' captures and words, and the rules that ask the owner before a change that needs his yes: a capture the active mode does not list, Unlock, Delete and the override on (REQ-0046).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "captures": [
+      {
+        "id": "mic",
+        "label": "Mic"
+      },
+      {
+        "id": "pc_audio",
+        "label": "PC audio"
+      },
+      {
+        "id": "screen",
+        "label": "Screen"
+      },
+      {
+        "id": "region",
+        "label": "Region"
+      },
+      {
+        "id": "page_watch",
+        "label": "Page watch"
+      },
+      {
+        "id": "camera",
+        "label": "Camera"
+      },
+      {
+        "id": "key_input",
+        "label": "Key input"
+      }
+    ],
+    "shipped": [
+      "mode.off",
+      "mode.note-taker"
+    ],
+    "fallback": "mode.off",
+    "words": {
+      "use": "Use",
+      "hide": "Hide",
+      "show": "Show",
+      "lock": "Lock",
+      "unlock": "Unlock",
+      "delete": "Delete",
+      "rename": "Rename {mode}",
+      "name": "Name",
+      "active": "Active",
+      "captures": "Captures: {list}",
+      "keeps": "Keeps: {list}",
+      "hidden": "Hidden",
+      "none": "none",
+      "nothing": "nothing",
+      "list_sep": ", ",
+      "not_in_mode": "Not in this mode. Turning it on asks to copy the mode with it.",
+      "copy_suffix": " + {capture}",
+      "copy_number": " ({n})",
+      "ask_where": "Settings, Modes and captures",
+      "ask_copy": "Turn on {capture}? {mode} does not allow it, so it will be copied to a new mode \"{name}\" that allows {captures} and keeps {keeps}. {mode} stays as it is.",
+      "ask_match": "Turn on {capture}? {mode} does not allow it. Switch to your mode \"{name}\", which allows {captures} and keeps {keeps}? {mode} stays as it is.",
+      "ask_unlock": "Unlock {mode}? It can then be renamed.",
+      "ask_delete": "Delete {mode}? It is {locked}.{active} Kept items stay; they have their own delete controls.",
+      "locked": "locked",
+      "not_locked": "not locked",
+      "if_active": " It is the active mode, so Synapse switches to Off first.",
+      "ask_override": "Turn the override on? While it is on, capturing services keep captures and transcripts as well as what the mode keeps, each tagged with the mode, a session and the time, until you delete them in Settings, Kept items. A warning stays on screen while it is on; closing it turns the override off.",
+      "ask_switch": "Switch to {mode}?{turns}{keeps}",
+      "ask_turns_on": " This turns on {captures}.",
+      "ask_keeps_more": " It keeps {keeps}, which {active} does not.",
+      "ask_hide": "Hide {mode}? The owner can show it again in Settings.{active}",
+      "hidden_mode": "{mode} is hidden; the owner can show it again",
+      "no_mode": "no mode {mode}",
+      "shipped_delete": "{mode} is shipped with Synapse: it can be hidden, not deleted",
+      "off_hide": "{mode} can be neither hidden nor deleted",
+      "own_hide": "{mode} is one of the owner's modes: delete it instead of hiding it",
+      "locked_edit": "{mode} is locked: a locked mode is never edited, only copied",
+      "shipped_lock": "{mode} is shipped with Synapse: it is locked for good",
+      "taken": "the name {name} is already taken by {taken}",
+      "shipped_id": "{id} is a shipped mode's id",
+      "shipped_unlocked": "a shipped mode must be locked",
+      "changed": "things changed since the ask: {what}; ask again",
+      "changed_copy": "{mode} now allows {captures} and keeps {keeps}",
+      "changed_switch": "the switch would now also {what}",
+      "still_there": "{mode} is still there after the delete: {reason}",
+      "still_listed": "it is still listed",
+      "no_off": "the shipped fallback mode {mode} is missing or refused",
+      "capture_unknown": "capture is one of {list}",
+      "list_changed": "the list changed; try again",
+      "not_offered": "{mode}: {act} is not offered",
+      "on_off": "on must be true or false",
+      "bad_record": "{reason}",
+      "rename_only": "only a mode's name can change here",
+      "copied": "Copied from {mode} in Settings, Modes and captures.",
+      "deleted": "deleted",
+      "applied": "applied",
+      "asked": "asked"
+    },
+    "icons": {
+      "use": "icon.use",
+      "hide": "icon.hide",
+      "show": "icon.show",
+      "lock": "icon.unlock",
+      "unlock": "icon.lock",
+      "delete": "icon.trash",
+      "locked": "icon.lock"
+    }
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "owner",
+      "what": "capability:mode.ask",
+      "answer": "ask"
+    },
+    {
+      "who": "agent:*",
+      "what": "capability:mode.ask",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "capability:mode.ask",
+      "answer": "deny"
+    }
+  ]
+}

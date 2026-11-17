@@ -1,0 +1,21 @@
+{
+  "id": "behaviour.rename_dock",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Rename",
+  "description": "Renames the dock the menu was opened for to the text saved (given as label), cut to 40 characters, as Synapse_Overlay's Rename.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.rename",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "max_length": 40
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

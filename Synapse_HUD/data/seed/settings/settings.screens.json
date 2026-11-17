@@ -4,7 +4,7 @@
   "kind": "setting_group",
   "label": "Screens",
   "description": "The settings window's Screens group.",
-  "order": 10,
+  "order": 12,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

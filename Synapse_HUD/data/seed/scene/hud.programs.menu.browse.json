@@ -1,0 +1,34 @@
+{
+  "id": "hud.programs.menu.browse",
+  "parent_id": "hud.programs.menu",
+  "kind": "menu_entry",
+  "label": "Browse for an app",
+  "description": "The Programs dock's Dock section: Browse for an app (Synapse_Overlay menus.json browse).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "dock",
+    "entry_type": "action",
+    "label": "Browse for an app",
+    "icon": "icon.folder",
+    "tip": "Browse for a program or shortcut",
+    "behaviour": "behaviour.browse_app",
+    "asks_file": {
+      "title": "Add a program to the dock",
+      "filters": [
+        {
+          "label": "Programs and shortcuts",
+          "patterns": [
+            "*.exe",
+            "*.lnk"
+          ]
+        }
+      ],
+      "fills": "program"
+    },
+    "unlocked_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

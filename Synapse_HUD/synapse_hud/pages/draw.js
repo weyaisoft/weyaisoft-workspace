@@ -594,7 +594,8 @@
       // An open picker (Move to dock): its list in place of the sections, one row per node it offers.
       var ps = el("div", "sec");
       ps.appendChild(el("div", "sh", picked.label));
-      picked.options.forEach(function (x) { ps.appendChild(row(ctx, picked, x)); });
+      if (picked.apps) appsList(ctx, ps, picked);
+      else picked.options.forEach(function (x) { ps.appendChild(row(ctx, picked, x)); });
       box.appendChild(ps);
       return box;
     }
@@ -607,7 +608,28 @@
       });
       box.appendChild(s);
     });
+    // The menu's note line (Synapse_Overlay's dock note): what a run from it is doing, or its refusal.
+    if (m.note) box.appendChild(el("div", "mnote", m.note));
     return box;
+  }
+  // Add an app's list (Synapse_Overlay panel.html pickerBox): a search field, then each of the Start menu's apps whose
+  // name holds what is typed there (view.query, which the menu window's page keeps), and its words while the apps are
+  // read, when there are none, when none matches and when they could not be read.
+  function appsList(ctx, sec, e) {
+    var w = e.apps, listing = e.listing || {}, query = String(ctx.view.query || ""), q = query.trim().toLowerCase();
+    var f = el("input", "fld srch"); f.type = "text"; f.maxLength = 60; f.placeholder = w.search; f.value = query;
+    f.spellcheck = false; f.autocomplete = "off"; f.setAttribute("aria-label", w.search);
+    f.dataset.fid = "search:" + e.id; f.dataset.search = e.id;
+    sec.appendChild(f);
+    var shown = 0;
+    e.options.forEach(function (x) {
+      if (q && x.label.toLowerCase().indexOf(q) < 0) return;
+      sec.appendChild(row(ctx, e, x)); shown++;
+    });
+    var say = listing.state === "loading" ? w.loading
+      : listing.state === "failed" ? w.failed.split("{reason}").join(listing.reason || "")
+      : !e.options.length ? w.none : !shown ? w.no_match : null;
+    if (say) sec.appendChild(el("div", "mnote", say));
   }
   // One line of a picker's list (Move to dock's docks, the docks list): choosing it picks that node.
   function row(ctx, e, x) {
@@ -666,8 +688,17 @@
       r.dataset.scale = e.scale || 1; r.dataset.unit = e.unit || "";  // The page shows the value as it moves.
       trail.appendChild(r); trail.appendChild(el("output", null, e.shown || ""));
     } else if (t === "field") {
-      trail = el("input", "fld"); trail.type = "text"; trail.value = e.value === null || e.value === undefined ? "" : e.value;
-      if (e.max_length) trail.maxLength = e.max_length; trail.setAttribute("aria-label", e.label);
+      var fi = el("input", "fld"); fi.type = "text"; fi.value = e.value === null || e.value === undefined ? "" : e.value;
+      if (e.max_length) fi.maxLength = e.max_length; fi.setAttribute("aria-label", e.label);
+      fi.spellcheck = false; fi.autocomplete = "off"; fi.dataset.fid = "field:" + e.id;
+      if (e.fills) {
+        // Its text is saved by its check icon, never by Enter or leaving it: keys on a dock act as nobody (the
+        // Settings window's text fields save the same way).
+        trail = el("span", "fl"); trail.appendChild(fi);
+        var sv = el("button", "sv"); sv.type = "button"; sv.dataset.save = "yes";
+        sv.title = o.save_label || ""; sv.setAttribute("aria-label", (o.save_label || "") + " " + e.label);
+        sv.appendChild(icSpan(ctx, o.save_icon)); trail.appendChild(sv);
+      } else trail = fi;
     }
     mi.appendChild(trail);
     return mi;
@@ -772,6 +803,10 @@
     if (r.kind === "toggle") return r.value ? "on" : "off";
     if (r.kind === "secret") return r.set ? "set" : "not set";
     if (r.kind === "list") return r.rows.length + (r.rows.length === 1 ? " row" : " rows");
+    if (r.kind === "items") {
+      var cur = (r.items || []).filter(function (x) { return x.current; })[0];
+      return cur ? cur.label : r.items.length + (r.items.length === 1 ? " line" : " lines");
+    }
     if (r.kind === "slider") return String(r.value) + (r.unit ? (r.unit === "%" ? "%" : " " + r.unit) : "");
     if (r.kind === "choice") { var o = (r.options || []).filter(function (x) { return x.id === r.value; })[0]; return o ? o.label : "none"; }
     return r.value || "none";
@@ -822,6 +857,7 @@
     var box = el("div", "sr"), head = el("div", "srow"), o = style(ctx, "settings_view").options, ic = o.icons || {};
     box.dataset.row = fid(r);
     if (r.kind === "list") return listRow(ctx, n, r, box);
+    if (r.kind === "items") return itemsRow(ctx, n, r, box);
     head.appendChild(el("span", "lbl", r.label));
     box.appendChild(head);
     if (r.kind === "toggle") {
@@ -895,6 +931,46 @@
     if (!r.rows.length) box.appendChild(el("div", "help", words(n, "none")));
     if (ui.form && ui.form.setting === r.setting && ui.form.row === null) box.appendChild(listForm(ctx, n, r, null));
     box.appendChild(ib(ctx, ic.add, words(n, "add", {label: r.label}), {sform: r.setting, srow: ""}));
+    if (r.help) box.appendChild(el("div", "help", r.help));
+    return box;
+  }
+  function itemsRow(ctx, n, r, box) {  // A live list (Modes and captures, Kept items; Synapse_Overlay settings_panel.py
+    // items): each line its name (the current one marked), its icon (a locked mode's lock) and words, its own controls
+    // as icons named by their tooltips (one marked sure asks once on itself), and a form for its fields (a name).
+    var ui = ctx.view.settings_ui || {}, o = style(ctx, "settings_view").options, ic = o.icons || {};
+    box.appendChild(el("div", "lbl", r.label));
+    r.items.forEach(function (it, i) {
+      var line = el("div", "lr li" + (it.current ? " cur" : "")), tx = el("span", "tx");
+      if (it.current) { line.setAttribute("aria-current", "true"); tx.appendChild(el("span", "cl-mark", o.current_mark || "")); }
+      tx.appendChild(document.createTextNode(it.label));
+      line.appendChild(tx);
+      if (it.icon) { var li = icSpan(ctx, it.icon); li.classList.add("li-ic"); li.title = words(n, "locked"); line.appendChild(li); }
+      line.appendChild(el("span", "val", it.text || ""));
+      (it.acts || []).forEach(function (a) {
+        var key = it.key !== undefined ? String(it.key) : String(i);  // Its own identity (a kept item's id), else its place.
+        var data = {sact: a.id, srow: String(i), slabel: it.label, stext: it.text || ""};
+        if (it.key !== undefined) data.skey = key;
+        if (it.seen !== undefined) data.sseen = String(it.seen);  // The ids its Delete covers (a kept session or All).
+        // Armed on that line, wherever it moves, and on those ids: a reload that changes them drops the arm.
+        if (a.sure) data.sure = "items:" + r.setting + ":" + (r.field || "") + ":" + key + ":" + (it.seen !== undefined ? String(it.seen) : "") + ":" + a.id;
+        var b = ib(ctx, a.icon, a.label + " " + it.label, data);
+        op(b, r, "run"); line.appendChild(b);
+      });
+      if (it.fields) line.appendChild(ib(ctx, ic.edit, words(n, "edit", {row: it.label}), {sform: r.setting, srow: String(i)}));
+      box.appendChild(line);
+      if (it.status) {  // Its last check's line (a kept delete's after-check), looked as the state says.
+        var st = el("div", "rs", it.status.text); st.dataset.state = it.status.state; st.setAttribute("role", "status");
+        look(ctx, st, "settings_view", it.status.state);
+        box.appendChild(st);
+      }
+      if (it.fields && ui.form && ui.form.setting === r.setting && ui.form.row === i)
+        box.appendChild(listForm(ctx, n, {setting: r.setting, label: r.label, rows: r.items, fields: []}, i));
+    });
+    if (r.status) {
+      var rs = el("div", "rs", r.status.text); rs.dataset.state = r.status.state; rs.setAttribute("role", "status");
+      look(ctx, rs, "settings_view", r.status.state);
+      box.appendChild(rs);
+    }
     if (r.help) box.appendChild(el("div", "help", r.help));
     return box;
   }

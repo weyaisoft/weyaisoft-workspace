@@ -79,6 +79,7 @@ def base(store, root_id, view=None, theme=None):
     notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
+    registry.live_rows = dict(view.pop("live", None) or {})  # Live settings' rows as the host worked them out (modes).
     speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
     registry.speakers = lambda: speakers
     # Windows' text size (win32.text_scale, a percentage): the host's and the render tool's look at it now; 100
@@ -148,6 +149,8 @@ def base(store, root_id, view=None, theme=None):
         row_icons = {a.get("icon") for g in page["groups"] for r in g["rows"] if r["kind"] == "list"
                      for row in r["rows"] for a in row.get("acts") or []}
         row_icons |= {a.get("icon") for g in page["groups"] for r in g["rows"] for a in r.get("acts") or []}
+        row_icons |= {x for g in page["groups"] for r in g["rows"] if r["kind"] == "items"  # A live list's lines.
+                      for it in r["items"] for x in [it.get("icon"), *(a.get("icon") for a in it.get("acts") or [])]}
         out["late"] += [*SETTINGS_ICONS, *sorted(i for i in row_icons if isinstance(i, str))]
         out["pages"]["settings"] = page
     lists = [n for n in drawn.values() if n["kind"] == "layout_list"]
@@ -190,9 +193,11 @@ def with_menus(store, kept, view=None):
     full_view = {**json.loads(json.dumps(VIEW)), **(view or {})}
     tree, kept_menus = kept["tree"], kept["menus"]
     edit, states = bool(full_view.get("edit")), full_view.get("states") or {}
+    # The Start menu's apps (an open Add an app list) and the menus' note lines, as the window host has them now.
+    shared = json.dumps([(full_view.get("apps") or {}).get("n"), full_view.get("menu_notes")], sort_keys=True)
     menus = {}
     for nid in kept["drawn"]:
-        key = (nid, edit, json.dumps(states.get(nid), sort_keys=True))
+        key = (nid, edit, json.dumps(states.get(nid), sort_keys=True), shared)
         if key not in kept_menus:
             kept_menus[key] = menu(store, tree, nid, full_view)
         if kept_menus[key]:
@@ -230,10 +235,12 @@ def with_menus(store, kept, view=None):
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
 READS = ("omit", "states", "edit", "notice", "monitor", "monitor_state", "displays", "row_extras", "speakers", "notes",
-         "text_scale")
+         "live", "text_scale", "apps", "menu_notes")
 # Read by the build, never handed to the page as they are.
-BUILT_ONLY = ("monitor", "monitor_state", "displays", "row_extras", "speakers", "notes", "text_scale")
-MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
+BUILT_ONLY = ("monitor", "monitor_state", "displays", "row_extras", "speakers", "notes", "live", "text_scale", "apps",
+              "menu_notes")
+# The view parts only the menus are built from (with_menus); base() reads none.
+MENU_READS = ("states", "edit", "apps", "menu_notes")
 
 
 class Models:
@@ -378,11 +385,20 @@ def menu(store, tree, node_id, view=None):
             item["value"] = fill(item.pop("shows"))
         if "picks" in f:
             item["options"] = picks(store, tree, node, item.pop("picks"))
+        elif "apps" in f:  # The Start menu's apps, read by the window host when the list opens (view.apps).
+            listing = view.get("apps") or {}
+            state = listing.get("state") if listing.get("state") in ("loading", "ready", "failed") else "loading"
+            item["options"] = list(listing.get("list") or []) if state == "ready" else []
+            item["listing"] = {"state": state, "reason": str(listing.get("reason") or "")}
         grouped.setdefault(sid, []).append(item)
     out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
     if not out:
         return None  # Nothing offered: a right-click opens nothing (the bell and Mute keys omit every entry).
-    return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
+    menu_out = {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
+    note = (view.get("menu_notes") or {}).get(node_id)
+    if isinstance(note, str) and note:  # What a run from this menu is doing or said (Synapse_Overlay's dock note).
+        menu_out["note"] = note
+    return menu_out
 
 
 def picks(store, tree, node, spec):

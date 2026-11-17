@@ -1,0 +1,43 @@
+{
+  "id": "setting.kept_items",
+  "parent_id": "settings.kept",
+  "kind": "setting",
+  "label": "Kept by services",
+  "description": "Each service's kept items, by session and item, with Delete (REQ-0046).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Kept by services",
+    "live": "kept",
+    "live_words": {
+      "none": "No service keeps items. Turn on Keeps items for one in Services.",
+      "all": "All kept items",
+      "loading": "Loading…",
+      "not_loaded": "Not loaded. Press Refresh.",
+      "count": "{items} items in {sessions} sessions",
+      "refresh": "Refresh",
+      "delete_all": "Delete all",
+      "delete_session": "Delete session",
+      "delete": "Delete",
+      "session": "Session {id}",
+      "session_text": "{items} items · id {id} · mode {modes} · {start} to {end}",
+      "item_text": "{kind} · mode {mode} · {time} · id {id}",
+      "icon_refresh": "icon.restart",
+      "icon_delete": "icon.trash",
+      "list_changed": "the list changed; try again",
+      "busy": "{service} is still answering the last one; wait for it",
+      "not_offered": "a kept line has no control {act}",
+      "what_all": "all its kept items",
+      "what_session": "session {id}",
+      "what_item": "item {id}",
+      "unchecked": "deleted {n} ({what}), but it did not check afterwards",
+      "remaining": "deleted {n} ({what}); checked: {left} still there",
+      "none_left": "deleted {n} ({what}); checked: none left",
+      "relist_failed": "Listing again failed: {reason}",
+      "disagrees": "it said none left, but its list has {left}: deleted {n} ({what})"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
