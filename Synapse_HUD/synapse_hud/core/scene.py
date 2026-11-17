@@ -2,9 +2,16 @@
 snapshot): scene_capture, a real screen picture of the HUD as the owner sees it, and scene_snapshot, every HUD window
 pictured by its own browser. Every number and word is config.scene_capture's (kind scene_capture).
 
-Scene(store, runtime) is made by the service; the window host (synapse_hud/host/host.py) sets scene.host when it runs,
-so a service with no windows (--no-windows, the tests) refuses both. The tools (service/tools.py) check the caller's
-permission on every dock first and pass only the docks the caller can see.
+Scene(store, runtime, modes) is made by the service; the window host (synapse_hud/host/host.py) sets scene.host when it
+runs, so a service with no windows (--no-windows, the tests) refuses both. The tools (service/tools.py) check the
+caller's permission on every dock first and pass only the docks the caller can see.
+
+scene_capture is a screen capture under the capture modes (REQ-0046; issue 295 item 5): it runs only while the active
+mode has one of config.scene_capture's captures (screen, region) switched on, confirmed through Modes.active as a
+capturing service confirms it (mode_active), right before the windows are let in. When none is on it refuses, naming
+the mode and the captures it needs; when the mode cannot be confirmed (no modes here, the modes or their list missing
+or refused, an error) it refuses too. scene_snapshot reads no screen (each window's own WebView2 draws its page), so it
+is not a capture and runs in every mode. The override changes neither: REQ-0046 lets it keep captures, not run them.
 
 capture(docks): the box round the docks that show (margin_px round them, cut to the monitors); the HUD's windows,
 kept out of screen captures, are let in (host.capturable(True)), settle_s later the box is grabbed, and they are kept
@@ -19,6 +26,8 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+from .modes import ModeError
 
 CONFIG = "config.scene_capture"
 
@@ -44,8 +53,8 @@ def prune(paths, keep, newest):
 
 
 class Scene:
-    def __init__(self, store, runtime, grab=None, clock=time.time, sleep=time.sleep):
-        self.store, self.runtime = store, Path(runtime)
+    def __init__(self, store, runtime, modes=None, grab=None, clock=time.time, sleep=time.sleep):
+        self.store, self.runtime, self.modes = store, Path(runtime), modes  # modes: core/modes.Modes, else refused.
         self.grab, self.clock, self.sleep = grab or _grab, clock, sleep
         self.host = None  # The window host, set when it runs.
         self.capture_lock = threading.Lock()  # One picture at a time: two would end each other's lift.
@@ -87,6 +96,24 @@ class Scene:
             raise SceneError(self.words("off_monitors"))
         return box
 
+    def mode_allows(self):
+        """SceneError unless the active capture mode, confirmed now through Modes.active (as mode_active answers a
+        capturing service), has one of config.scene_capture's captures switched on (on is always within allowed)."""
+        c = self.config()
+        try:
+            if self.modes is None:
+                raise ModeError(self.words("no_modes"))
+            active = self.modes.active()
+        except ModeError as e:
+            raise SceneError(self.words("mode_unknown", reason=str(e)[:300])) from None
+        except Exception as e:  # noqa: BLE001 - said by type only; not confirmed is refused, as services must.
+            raise SceneError(self.words("mode_unknown", reason=type(e).__name__)) from None
+        if not any(cap in active["captures_on"] for cap in c["captures"]):
+            raise SceneError(self.words("mode_off", mode=active["name"],
+                                        captures=c["words"]["captures_sep"].join(self.modes.label(cap)
+                                                                                 for cap in c["captures"]),
+                                        on=self.modes.labels(active["captures_on"])))
+
     def capture(self, docks):
         """{file, rect [x, y, width, height], docks [{key, rect, visible}], not_pictured, kept_out_again}."""
         if self.host is None:
@@ -94,6 +121,7 @@ class Scene:
         c = self.config()
         box = self.box(docks)
         with self.capture_lock:
+            self.mode_allows()  # Before any window is let in, checked under the lock right before the lift.
             failed = []
             try:  # The lift inside: one that fails part way still ends in the windows kept out again.
                 failed = self.host.capturable(True, c["answer_wait_s"], c["lift_max_s"])
