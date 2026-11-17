@@ -1,4 +1,4 @@
-// trace: REQ-0008 ARC-0005 IMP-0012 BRN-0124 BRN-0151
+// trace: REQ-0008 ARC-0005 IMP-0012 IMP-0013 IMP-0014 BRN-0124 BRN-0151
 // IMP-0012 (REQ-0008, ARC-0005 points 1, 4 and 5): the app_map renderer's Canvas view, the second view of its zoom. It
 // draws the zoomed capsule's children (mapZoom) as boxes on a flat canvas, each at its placement.map_position, or where the
 // zoom diagram's columns put it (diagramColumns) while it has none, with its in and out ports, the value wires between them
@@ -17,6 +17,9 @@
 // (set_setting). Each is one checked change set made by the person (runOperation), one History entry, undone by Undo. What
 // they did shows at once and is held until the store's image of that change's revision or newer is drawn (Held), as a
 // dropped position is; a refusal puts it back and shows the reason.
+// IMP-0014 (ARC-0005 point 3): the person joins on it. A drag from an out port or a step's exit draws a dashed line to the
+// pointer and letting go on an in port (or a step) runs wire, bind or order as the person; what they joined is held the
+// same way. A step shows every exit its op leaves by (stepExits), so one with no line yet can be joined.
 import { useContext, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as Press, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import core from '../../capsuleer-schemas/catalogue/core.json'
@@ -65,6 +68,21 @@ const titleOf = (image: AppImage, locale: string, id: string) => {
 const end = (image: AppImage, id: string, name: string) => {
   const value = setting(image.capsules[id], name)
   return typeof value === 'string' && value !== '' ? value : undefined
+}
+
+// The exits a step's op leaves by, as the compiler reads them (crates/capsule-compiler/src/logic.rs exits): a branch's
+// then and else, or its default and its cases' or ranges' exits; any other op's from the core catalogue. A box shows each
+// but catch and finally, which it shows once a line leaves by them, so each exit a person may join is there to drag from.
+type CoreOp = { name: string; exits?: string[]; exits_from?: string; ports?: { direction: string; required?: boolean }[] }
+const OPS = new Map((core as unknown as { ops: CoreOp[] }).ops.map(op => [op.name, op]))
+const QUIET_EXITS = new Set(['catch', 'finally'])
+export function stepExits(capsule: Capsule | undefined): string[] {
+  const op = capsule?.declaration.logic?.op as Fields | undefined, entry = typeof op?.name === 'string' ? OPS.get(op.name) : undefined
+  if (!op || !entry) return []
+  const arms = (op.cases ?? op.ranges) as Fields[] | undefined
+  const exits = entry.exits_from !== 'branch_arms' ? entry.exits ?? []
+    : typeof op.kind !== 'string' ? ['then', 'else'] : ['default', ...(Array.isArray(arms) ? arms : []).map(arm => arm?.exit).filter((exit): exit is string => typeof exit === 'string')]
+  return exits.filter(exit => !QUIET_EXITS.has(exit))
 }
 
 // A type's name in the person's words (type.group: Group), else its id.
@@ -157,11 +175,19 @@ export function canvasLevel(image: AppImage, id: string | undefined, locale: str
     if (edge.to === to) runs.add(to)
     wires.push({ kind: 'order', from, to, ...own && { exit: edge.exit } })
   }
-  // The layout's lines: each pair of boxes once per kind, whatever joins them; a link lays its boxes out as a value wire would.
+  // In a script each step shows every exit it may leave by (stepExits), then any other exit a line leaves it by.
+  const script = image.capsules[id]?.declaration.logic?.op?.name === 'script'
+  const exitsOf = (node: string) => {
+    const used = exits.get(node) ?? [], all = script && image.capsules[node].declaration.type.id === 'step' ? stepExits(image.capsules[node]) : []
+    return [...all, ...used.filter(exit => !all.includes(exit))]
+  }
+  return { id, path: zoom.path, links, lines: linesOf(wires, links),
+    boxes: nodes.map(node => box(node.id, node.ports, wired.get(node.id) ?? new Set(), exitsOf(node.id), runs.has(node.id))), wires }
+}
+// The layout's lines: each pair of boxes once per kind, whatever joins them; a link lays its boxes out as a value wire would.
+const linesOf = (wires: readonly CanvasWire[], links: readonly CanvasLink[]): MapLine[] => {
   const joins = [...wires, ...links.map(link => ({ kind: 'value' as const, from: link.from, to: link.to }))]
-  const lines = [...new Map(joins.map(join => [`${join.kind}:${join.from}>${join.to}`, { kind: join.kind, from: join.from, to: join.to }])).values()]
-  return { id, path: zoom.path, links, lines,
-    boxes: nodes.map(node => box(node.id, node.ports, wired.get(node.id) ?? new Set(), exits.get(node.id) ?? [], runs.has(node.id))), wires }
+  return [...new Map(joins.map(join => [`${join.kind}:${join.from}>${join.to}`, { kind: join.kind, from: join.from, to: join.to }])).values()]
 }
 
 // The box's measures, in canvas px: its width, its heading, its body's padding, one port row, and the gaps the automatic
@@ -264,9 +290,7 @@ export function makeable(image: AppImage, zoom: string | undefined): Making[] {
 export const RULE_OPS = ['clock', 'not', 'all', 'any', 'is_known', 'latch', 'sample', 'peak', 'clamp'] as const
 // Of those, the ones New capsule offers: an op with an input the core catalogue marks required is refused while nothing
 // feeds it (the compiler's L_INPUT_REQUIRED), and the card makes a rule with nothing wired or bound into it.
-type CoreOp = { name: string; ports?: { direction: string; required?: boolean }[] }
-const OPS = core.ops as unknown as CoreOp[]
-export const MADE_RULE_OPS = RULE_OPS.filter(op => !OPS.find(each => each.name === op)?.ports?.some(port => port.direction === 'in' && port.required))
+export const MADE_RULE_OPS = RULE_OPS.filter(op => !OPS.get(op)?.ports?.some(port => port.direction === 'in' && port.required))
 // What a step a person makes does, and what a variable they make holds, with the value type and starting value it gets.
 export const STEP_DOES = ['open', 'show', 'hide'] as const
 export const VARIABLE_KINDS = { bool: { type: { kind: 'bool' }, value: false }, int: { type: { kind: 'int', min: 0, max: 1000000 }, value: 0 },
@@ -292,25 +316,53 @@ export interface Made { key: string; id?: string; parent?: string; box: CanvasBo
 export interface Gone { box?: CanvasBox; parent?: string; intent: string; description: string; revision?: number; mark?: object }
 // What one of the person's changes on this canvas did, by the revision it made, so an Undo of it shows at once: the
 // capsule it made, the boxes it took away, and the boxes it placed with where each was before (none: laid out).
-interface Done { made?: Made; gone?: [string, Gone][]; placed?: [string, Point | undefined][] }
-export interface Held { made: readonly Made[]; gone: ReadonlyMap<string, Gone> }
-const NOTHING_HELD: Held = { made: [], gone: new Map() }
+interface Done { made?: Made; gone?: [string, Gone][]; placed?: [string, Point | undefined][]; joined?: { wire: CanvasWire; parent?: string; replaced: CanvasWire[] } }
+// A wire or running-order line the person joined on the canvas at zoom parent (IMP-0014), or with cut one held away (an
+// Undo of a join shows at once).
+export interface Joined { wire: CanvasWire; parent?: string; cut?: boolean; revision?: number; mark?: object }
+export interface Held { made: readonly Made[]; gone: ReadonlyMap<string, Gone>; joined: readonly Joined[] }
+const NOTHING_HELD: Held = { made: [], gone: new Map(), joined: [] }
+const sameWire = (a: CanvasWire, b: CanvasWire) => a.kind === b.kind && a.from === b.from && a.to === b.to && a.port === b.port && a.into === b.into && a.exit === b.exit
+/** Whether wire a gives way to b: it is b, or b takes its place, since an in port takes one wire or binding (wire's rewire,
+ * bind) and a step's exit leads to one step (order). */
+export const givesWay = (a: CanvasWire, b: CanvasWire) => sameWire(a, b) || a.kind === b.kind
+  && (b.kind === 'order' ? b.exit !== undefined && a.from === b.from && a.exit === b.exit : b.into !== undefined && a.to === b.to && a.into === b.into)
 
 /** The level as the person left it: less each box they deleted or moved away (and any line to it), with each capsule
- * they made here that the image doesn't hold yet. */
+ * they made here that the image doesn't hold yet, and each wire or line they joined here (in place of the one it
+ * replaces) or took away by an Undo. */
 export function withHeld(level: CanvasLevel, held: Held, zoom: string | undefined): CanvasLevel {
-  if (!held.made.length && !held.gone.size) return level
+  if (!held.made.length && !held.gone.size && !held.joined.length) return level
   const boxes = level.boxes.filter(box => !held.gone.has(box.id)), present = new Set(boxes.map(box => box.id))
   for (const made of held.made) {
     const id = made.id ?? made.key
     if (made.parent === zoom && !present.has(id) && !held.gone.has(id)) { boxes.push({ ...made.box, id }); present.add(id) }
   }
   const kept = (join: { from: string; to: string }) => present.has(join.from) && present.has(join.to)
-  return { ...level, boxes, wires: level.wires.filter(kept), lines: level.lines.filter(kept),
-    links: level.links.filter(link => kept(link) && !held.gone.has(link.id)) }
+  const links = level.links.filter(link => kept(link) && !held.gone.has(link.id))
+  let wires = level.wires.filter(kept)
+  const joined = held.joined.filter(each => each.parent === zoom)
+  if (!joined.length) return { ...level, boxes, wires, lines: level.lines.filter(kept), links }
+  for (const each of joined) {
+    wires = wires.filter(wire => !(each.cut ? sameWire(wire, each.wire) : givesWay(wire, each.wire)))
+    if (!each.cut && kept(each.wire)) wires.push(each.wire)
+  }
+  // Each box's ports and exits as these wires leave them: a port a wire meets is wired, a step a line arrives at runs.
+  const drawn = boxes.map(box => ({ ...box,
+    ins: box.ins.map(port => ({ ...port, wired: wires.some(wire => wire.kind === 'value' && wire.to === box.id && wire.into === port.name) })),
+    outs: box.outs.map(port => ({ ...port, wired: wires.some(wire => wire.kind === 'value' && wire.from === box.id && wire.port === port.name) })),
+    exits: [...box.exits, ...wires.flatMap(wire => wire.kind === 'order' && wire.from === box.id && wire.exit !== undefined && !box.exits.includes(wire.exit) ? [wire.exit] : [])],
+    runs: wires.some(wire => wire.kind === 'order' && wire.to === box.id) }))
+  return { ...level, boxes: drawn, wires, links, lines: linesOf(wires, links) }
 }
 // What the person's change gave back: the revision it made, and the capsule it made when it made one (add_step names its
 // script as well as the step it made, so the step is read first).
+// A wire or line being drawn: the operation it takes, the box and port (or exit) it leaves, where it starts and the pointer.
+type Wiring = { kind: 'wire' | 'bind' | 'order'; from: string; port: string; start: Point; at: Point }
+// Where a drawn wire would end: a box, the in port under the pointer (for a value wire), and whether the canvas expects
+// the operation to take it (the operation and the compiler still judge it on the drop).
+type Aim = { box: CanvasBox; port?: string; fit: boolean; wiring: Wiring }
+type Frame = Point & { height: number; box: CanvasBox }
 const answer = (text: string): { revision?: number; id?: string; deleted?: string[]; undid?: number } => {
   const reply = JSON.parse(text) as Fields
   const id = [reply.step, reply.capsule, reply.rule, reply.variable, reply.script].find(each => typeof each === 'string') as string | undefined
@@ -345,6 +397,9 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   // New capsule's card, at the point the new box goes, and the capsule-to-move-into list of the selected box.
   const [making, setMaking] = useState<{ at: Point; type?: string; more?: boolean; does: typeof STEP_DOES[number]; op: string; kind: Kind; problem?: string }>()
   const [moving, setMoving] = useState<string>()
+  // A wire or running-order line the person is drawing from a port or exit, to the pointer (IMP-0014).
+  const [wiring, setWiring] = useState<Wiring>()
+  const framesRef = useRef(new Map<string, Frame>())
   const root = useRef<HTMLDivElement>(null)
   const area = useRef<HTMLDivElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
@@ -375,7 +430,8 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     })
     setHeld(previous => {
       const made = previous.made.filter(each => !due(each)), gone = new Map([...previous.gone].filter(([, each]) => !due(each)))
-      return made.length === previous.made.length && gone.size === previous.gone.size ? previous : { made, gone }
+      const joined = previous.joined.filter(each => !due(each))
+      return made.length === previous.made.length && gone.size === previous.gone.size && joined.length === previous.joined.length ? previous : { made, gone, joined }
     })
     setEdits(previous => {
       const kept = new Map([...previous].filter(([, each]) => !due(each)))
@@ -487,13 +543,17 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     const kept = (each: { revision?: number }) => each.revision !== target
     setHeld(previous => {
       const made = previous.made.filter(kept), gone = new Map([...previous.gone].filter(([, each]) => kept(each)))
+      // A join undone: its wire goes at once and the one it replaced comes back.
+      const joined = previous.joined.filter(kept)
+      if (change.joined) joined.push({ wire: change.joined.wire, parent: change.joined.parent, cut: true, mark },
+        ...change.joined.replaced.map(wire => ({ wire, parent: change.joined!.parent, mark })))
       if (change.made?.id !== undefined) gone.set(change.made.id, { box: change.made.box, parent: change.made.parent, intent: change.made.intent,
         description: change.made.description, mark })
       for (const [id, each] of change.gone ?? []) if (each.box) {
         gone.delete(id)
         made.push({ key: id, id, parent: each.parent, box: each.box, intent: each.intent, description: each.description, mark })
       }
-      return { made, gone }
+      return { made, gone, joined }
     })
     setPlaced(previous => {
       const next = new Map([...previous].filter(([, each]) => kept(each)))
@@ -504,12 +564,14 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     return {
       settle: (at: number) => {
         const settled = <T extends { mark?: object; revision?: number }>(each: T): T => marked(each) ? { ...each, mark: undefined, revision: at } : each
-        setHeld(previous => ({ made: previous.made.map(settled), gone: new Map([...previous.gone].map(([id, each]) => [id, settled(each)])) }))
+        setHeld(previous => ({ made: previous.made.map(settled), gone: new Map([...previous.gone].map(([id, each]) => [id, settled(each)])),
+          joined: previous.joined.map(settled) }))
         setPlaced(previous => new Map([...previous].map(([id, each]) => [id, settled(each)])))
       },
       cancel: () => {
         setHeld(previous => ({ made: [...previous.made.filter(each => !marked(each)), ...before.made.filter(each => !kept(each))],
-          gone: new Map([...[...previous.gone].filter(([, each]) => !marked(each)), ...[...before.gone].filter(([, each]) => !kept(each))]) }))
+          gone: new Map([...[...previous.gone].filter(([, each]) => !marked(each)), ...[...before.gone].filter(([, each]) => !kept(each))]),
+          joined: [...previous.joined.filter(each => !marked(each)), ...before.joined.filter(each => !kept(each))] }))
         setPlaced(previous => new Map([...[...previous].filter(([, each]) => !marked(each)), ...[...placedBefore].filter(([, each]) => !kept(each))]))
       },
     }
@@ -589,7 +651,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     setAlert(undefined)
     const refused = (reason: string) => {
       given(undefined)
-      setHeld(previous => ({ made: previous.made.filter(each => each.key !== key), gone: new Map([...previous.gone].filter(([id]) => id !== key)) }))
+      setHeld(previous => ({ ...previous, made: previous.made.filter(each => each.key !== key), gone: new Map([...previous.gone].filter(([id]) => id !== key)) }))
       setSelected(current => current === key ? undefined : current)
       setAlert(say('cas.map.canvas.new.failed', { name: title, reason }))
     }
@@ -601,7 +663,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
       // The key becomes the id everywhere the box is held: what was done to it while it had none stays done.
       setHeld(previous => {
         const gone = new Map([...previous.gone].map(([each, what]) => [each === key ? id : each, what]))
-        return { gone, made: previous.made.map(each => each.key === key ? { ...each, id, revision: made, box: { ...each.box, id } } : each) }
+        return { ...previous, gone, made: previous.made.map(each => each.key === key ? { ...each, id, revision: made, box: { ...each.box, id } } : each) }
       })
       setPlaced(previous => { const at = previous.get(key); if (!at) return previous; const next = new Map(previous); next.delete(key); return next.set(id, at) })
       setSelected(current => current === key ? id : current)
@@ -643,6 +705,103 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   }
   const remove = (box: CanvasBox) => takeAway(box, 'delete', id => ({ capsule: id }), 'cas.map.canvas.delete_failed')
   const moveInto = (box: CanvasBox, into: string) => takeAway(box, 'move', id => ({ capsule: id, into }), 'cas.map.canvas.move_failed')
+
+  // Joining (IMP-0014, ARC-0005 point 3): a drag from an out port or a step's exit draws a wire or a running-order line to
+  // the pointer, and letting go joins them by the operation that takes it: wire, from a rule's or trigger's out port to an
+  // in port inside the script or program being viewed; bind, from a program's output to a drawn capsule's input; order,
+  // from a step's exit to a step of the script. Letting go on an in port (on a step, for a line) runs the operation, which
+  // with the compiler judges it, so a refusal is in their words; letting go anywhere else changes nothing and says where a
+  // wire may end. What was joined shows at once and is held until the image of its change's revision (Held).
+  const viewed = zoom === undefined ? undefined : image.capsules[zoom]
+  function joinKind(box: CanvasBox, exit: boolean): Wiring['kind'] | undefined {
+    if (!store || box.id.startsWith(PENDING)) return
+    if (exit) return isScript(viewed) && box.type === 'step' ? 'order' : undefined
+    if (isScript(viewed) || isProgram(viewed)) return 'wire'
+    return box.type === 'program' ? 'bind' : undefined
+  }
+  const portType = (id: string, name: string, direction: string) => image.capsules[id]?.ports?.find(port => port.name === name && port.direction === direction)?.value_type
+  // The pre-judge: a box the operation may join to, and value types alike in kind and unit (as the compiler's L_WIRE_TYPE asks).
+  const takesFrom = (wiring: Wiring, box: CanvasBox) => box.id !== wiring.from && !box.id.startsWith(PENDING) && (wiring.kind === 'order'
+    ? box.type === 'step' && image.capsules[box.id]?.declaration.logic?.op?.name !== 'trigger'
+    : wiring.kind === 'bind' ? !['logic_node', 'logic_graph'].includes(image.capsules[box.id]?.renderer ?? 'logic_node') : true)
+  const alike = (wiring: Wiring, to: string, into: string) => {
+    const a = portType(wiring.from, wiring.port, 'out'), b = portType(to, into, 'in')
+    return !a || !b || (a.kind === b.kind && a.unit === b.unit)
+  }
+  function fitsHere(aim: Aim, into: string) { return takesFrom(aim.wiring, aim.box) && alike(aim.wiring, aim.box.id, into) }
+  // The box (and in port) under a point on the sheet: the top one, its port row from where the point is down it, an in
+  // port in its left half.
+  const aimAt = (wiring: Wiring, at: Point): Aim | undefined => {
+    for (const frame of [...framesRef.current.values()].reverse()) {
+      if (at.x < frame.x || at.x > frame.x + SIZE.width || at.y < frame.y || at.y > frame.y + frame.height) continue
+      if (wiring.kind === 'order') return { box: frame.box, fit: takesFrom(wiring, frame.box), wiring }
+      const row = Math.floor((at.y - (frame.y + 1 + SIZE.head + SIZE.pad)) / SIZE.row)
+      const port = at.x < frame.x + SIZE.width / 2 && row >= 0 ? frame.box.ins[row]?.name : undefined
+      return port === undefined ? undefined : { box: frame.box, port, fit: takesFrom(wiring, frame.box) && alike(wiring, frame.box.id, port), wiring }
+    }
+  }
+  const join = async (wiring: Wiring) => {
+    if (!store || zoom === undefined) return
+    const aim = aimAt(wiring, wiring.at)
+    if (!aim) return setAlert(say(wiring.kind === 'order' ? 'cas.map.canvas.join.order_nowhere' : 'cas.map.canvas.join.nowhere', { port: wiring.port }))
+    setAlert(undefined)
+    const to = aim.box.id.startsWith(PENDING) ? await creations.current.get(aim.box.id) : aim.box.id
+    if (to === undefined) return
+    const wire: CanvasWire = wiring.kind === 'order' ? { kind: 'order', from: wiring.from, to, exit: wiring.port }
+      : { kind: 'value', from: wiring.from, to, port: wiring.port, into: aim.port }
+    const replaced = level.wires.filter(each => givesWay(each, wire) && !sameWire(each, wire))
+    const entry: Joined = { wire, parent: zoom }
+    setHeld(previous => ({ ...previous, joined: [...previous.joined, entry] }))
+    const refused = (reason: string) => {
+      setHeld(previous => ({ ...previous, joined: previous.joined.filter(each => each !== entry) }))
+      setAlert(say('cas.map.canvas.join.failed', { port: wiring.port, from: titleOf(image, locale, wiring.from), to: aim.box.title, reason }))
+    }
+    const args = wiring.kind === 'order' ? { script: zoom, from: { step: wiring.from, exit: wiring.port }, to }
+      : wiring.kind === 'wire' ? { [isProgram(viewed) ? 'program' : 'script']: zoom, from: { capsule: wiring.from, port: wiring.port }, to: { capsule: to, port: aim.port! } }
+      : { capsule: to, port: aim.port!, output: `${wiring.from}/${wiring.port}` }
+    try {
+      const result = await runOperation(store.address, wiring.kind, args, image, locale)
+      if (result.isError) return refused(result.content[0].text)
+      const made = answer(result.content[0].text).revision
+      setHeld(previous => ({ ...previous, joined: previous.joined.map(each => each === entry ? { ...entry, revision: made } : each) }))
+      if (made !== undefined) done.current.set(made, { joined: { wire, parent: zoom, replaced } })
+      await refreshed()
+    } catch (error) { refused(failed(error)) }
+  }
+  // A press on a port or exit that can be joined starts drawing from it, followed on the window as a box's drag is; a
+  // press that doesn't move draws nothing.
+  const startJoin = (box: CanvasBox, row: number, port: string, exit: boolean, event: Press<HTMLElement>) => {
+    const kind = joinKind(box, exit), frame = framesRef.current.get(box.id)
+    if (event.button !== 0 || !kind || !frame) return
+    event.stopPropagation()
+    event.preventDefault()
+    drag.current?.stop()
+    const pointer = event.pointerId, origin = { x: event.clientX, y: event.clientY }
+    const start = { x: frame.x + SIZE.width, y: frame.y + 1 + SIZE.head + SIZE.pad + row * SIZE.row + SIZE.row / 2 }
+    let moved = false
+    const follow = (move: PointerEvent) => {
+      if (move.pointerId !== pointer) return
+      if (!moved && Math.hypot(move.clientX - origin.x, move.clientY - origin.y) < 4) return
+      moved = true
+      setWiring({ kind, from: box.id, port, start, at: sheetPoint(move) })
+    }
+    const release = (up: PointerEvent) => {
+      if (up.pointerId !== pointer) return
+      stop()
+      setWiring(undefined)
+      if (moved && up.type === 'pointerup') void join({ kind, from: box.id, port, start, at: sheetPoint(up) })
+    }
+    const stop = () => {
+      removeEventListener('pointermove', follow)
+      removeEventListener('pointerup', release)
+      removeEventListener('pointercancel', release)
+      drag.current = undefined
+    }
+    addEventListener('pointermove', follow)
+    addEventListener('pointerup', release)
+    addEventListener('pointercancel', release)
+    drag.current = { id: box.id, pointer, start: origin, from: start, moved: false, stop: () => { stop(); setWiring(undefined) } }
+  }
   // Where the selected box can go: each box here, or the capsule above this level, whose type has a host that takes it.
   const takes = (holder: string, type: string) => {
     const capsule = image.capsules[holder]
@@ -720,7 +879,14 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   const onEmpty = (target: EventTarget) => !(target as HTMLElement).closest('.map-canvas-box, .map-canvas-pop, .map-canvas-actions, .map-canvas-chip')
 
   // Each box's place and height, for its wires and links.
-  const frames = new Map(level.boxes.map(box => [box.id, { ...where(box), height: boxHeight(box), box }]))
+  const frames = new Map<string, Frame>(level.boxes.map(box => [box.id, { ...where(box), height: boxHeight(box), box }]))
+  framesRef.current = frames
+  // Where the wire being drawn would end, and what its tip says: that letting go joins them, or that the two value types differ.
+  const aim = wiring && aimAt(wiring, wiring.at)
+  const tip = !aim ? undefined : aim.fit ? (wiring!.kind === 'order' ? say('cas.map.canvas.join.order_tip', { exit: wiring!.port, to: aim.box.title })
+    : say('cas.map.canvas.join.tip', { from: wiring!.port, to: aim.port! }))
+    : aim.port !== undefined && takesFrom(aim.wiring, aim.box) ? say('cas.map.canvas.join.unlike', { to: aim.port,
+      takes: portType(aim.box.id, aim.port, 'in')?.kind ?? '', gives: portType(aim.wiring.from, aim.wiring.port, 'out')?.kind ?? '' }) : undefined
   const POP = { width: 320, height: 300, ghost: 64, gap: 12, lead: 34 }
   const width = Math.max(...[...frames.values()].map(at => at.x + SIZE.width), making ? making.at.x + Math.max(SIZE.width, POP.width) : 0, 0) + SIZE.margin
   const height = Math.max(...[...frames.values()].map(at => at.y + at.height), making ? making.at.y + POP.ghost + POP.gap + POP.height : 0, 0) + SIZE.margin
@@ -898,6 +1064,14 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
           {level.links.map(link => <path key={link.id} d={linkPath(link).d} className={`map-canvas-link-line map-canvas-${link.relation}`}
             markerEnd={`url(#map-canvas-arrow-${link.relation === 'part_of' ? 'part_of' : 'depends_on'})`} data-map-canvas-link={link.id} />)}
         </svg>
+        {/* The line being drawn goes over the boxes, so it stays in sight wherever the pointer takes it; the tip sits right of
+            the pointer, or left of it in the right part of what shows, so the canvas's edge never cuts it. */}
+        {wiring && <svg className="map-canvas-wires map-canvas-drawn" width={width} height={height} aria-hidden="true" focusable="false">
+          <path d={curve(wiring.start, wiring.at)} className={`map-canvas-drawing map-canvas-drawing-${wiring.kind === 'order' ? 'order' : 'value'}`}
+            data-map-canvas-drawing={wiring.kind} /></svg>}
+        {wiring && tip !== undefined && <span className="map-canvas-tip" data-map-canvas-tip=""
+          data-side={area.current && wiring.at.x > area.current.scrollLeft + area.current.clientWidth / 2 ? 'left' : 'right'}
+          style={{ left: wiring.at.x, top: wiring.at.y + 22 }}>{tip}</span>}
         {level.links.map(link => { const { mid } = linkPath(link)
           return <span key={link.id} className={`map-canvas-chip map-canvas-${link.relation}`} data-map-canvas-chip={link.id}
             style={{ left: mid.x, top: mid.y }}><Glyph>{LINK}</Glyph>{relationWord(link.relation)}</span> })}
@@ -907,6 +1081,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
           return <div key={box.id} className="map-canvas-box" data-map-canvas-box={box.id} data-type={box.type}
             data-dragging={dragging?.id === box.id ? '' : undefined} data-selected={box.id === selected ? '' : undefined}
             data-pending={box.id.startsWith(PENDING) || !opens(box.id) ? '' : undefined}
+            data-aim={wiring?.kind === 'order' && aim?.box.id === box.id && aim.fit ? 'target' : undefined}
             role="button" aria-label={box.title} aria-roledescription={box.typeName}
             tabIndex={box.id === current ? 0 : -1} {...(box.id === current && { 'data-focus-stop': '' })}
             style={{ left: at.x, top: at.y, ...store && { cursor: 'grab' } }}
@@ -921,11 +1096,15 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
               {Array.from({ length: rows(box) }, (_, row) => {
                 const into = box.ins[row], out = outRows[row]
                 return <div key={row} className="map-canvas-row">
-                  {into ? <span className="map-canvas-port map-canvas-in" data-map-canvas-port={`in:${into.name}`}>
+                  {into ? <span className="map-canvas-port map-canvas-in" data-map-canvas-port={`in:${into.name}`}
+                    data-aim={aim?.box.id === box.id && wiring?.kind !== 'order' ? (aim.port === into.name && aim.fit ? 'target' : fitsHere(aim, into.name) ? undefined : 'dim') : undefined}>
                     <i className={into.wired ? 'map-canvas-dot map-canvas-on' : 'map-canvas-dot'} />{into.name}
                     {into.kind && <em>{into.kind}</em>}</span> : <span />}
                   {out ? <span className={`map-canvas-port map-canvas-out${out.order ? ' map-canvas-exit' : ''}`}
-                    data-map-canvas-port={`${out.order ? 'exit' : 'out'}:${out.name}`}>
+                    data-map-canvas-port={`${out.order ? 'exit' : 'out'}:${out.name}`}
+                    data-map-canvas-join={joinKind(box, !!out.order) ? '' : undefined}
+                    data-aim={wiring?.from === box.id && wiring.port === out.name && (wiring.kind === 'order') === !!out.order ? 'source' : undefined}
+                    onPointerDown={joinKind(box, !!out.order) ? event => startJoin(box, row, out.name, !!out.order, event) : undefined}>
                     {out.kind && <em>{out.kind}</em>}{out.name}
                     <i className={out.order ? 'map-canvas-ex' : out.wired ? 'map-canvas-dot map-canvas-on' : 'map-canvas-dot'} /></span> : <span />}
                 </div>

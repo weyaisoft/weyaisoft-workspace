@@ -617,6 +617,146 @@ test('a side card edit is saved when another box is pressed before the field is 
   await follow('pointerup', 2, 0, 0)
 })
 
+// IMP-0014: joining on the canvas. In the brew script a rule's out port is dragged to a step's in port (wire) and a step's
+// exit to another step (order); the dashed line follows the pointer, letting go runs the operation as the person, and
+// what was joined shows at once, held until the image of its change's revision, as a made box is.
+const STEP = (name: string) => `${SCRIPT}.${name}`
+const TRUE_RULE = STEP('yes'), FALSE_RULE = STEP('no'), NOW = STEP('now'), RESTED = STEP('set_rested'), SAID = STEP('set_said'), POTS = STEP('set_pots'), BUSY = STEP('busy')
+const port = (id: string, key: string) => box(id).querySelector<HTMLElement>(`[data-map-canvas-port="${key}"]`)!
+const corner = (id: string) => ({ x: Number.parseInt(box(id).style.left), y: Number.parseInt(box(id).style.top) })
+// Where a box's in port row is on the sheet (its left half), and a point on the box's heading; jsdom puts the sheet at 0, 0.
+const inAt = (id: string, row: number) => ({ x: corner(id).x + 30, y: corner(id).y + 1 + SIZE.head + SIZE.pad + row * SIZE.row + SIZE.row / 2 })
+const headAt = (id: string) => ({ x: corner(id).x + 100, y: corner(id).y + 18 })
+const startAt = (id: string, key: string, pointerId: number) => fireEvent(port(id, key), pointer('pointerdown', pointerId, 0, 0))
+const wire = (from: string, to: string, kind = 'value') => tree().querySelector(`[data-map-canvas-wire="${kind}"][data-map-from="${CSS.escape(from)}"][data-map-to="${CSS.escape(to)}"]`)
+const inScript = (withStore = true) => { const view = canvas(image(), withStore); open(TEA); open(SCRIPT); return view }
+
+test('a step shows every exit its op leaves by, so one with no line yet can be joined; a box\'s body still drags it', () => {
+  const level = canvasLevel(cas as unknown as AppImage, SCRIPT, 'en-GB', say)
+  const exits = (id: string) => level.boxes.find(each => each.id === id)!.exits
+  expect(exits(BUSY)).toEqual(['then', 'else'])
+  expect(exits(SAID)).toEqual(['next'])
+  expect(exits(STEP('end'))).toEqual([])
+  expect(level.boxes.find(each => each.id === TRUE_RULE)!.exits).toEqual([])
+  // Only a port or exit is dragged from: each that can be joined says so, and no handle of any kind is drawn.
+  inScript()
+  expect(port(TRUE_RULE, 'out:out')).toHaveAttribute('data-map-canvas-join')
+  expect(port(BUSY, 'exit:then')).toHaveAttribute('data-map-canvas-join')
+  expect(port(RESTED, 'in:value')).not.toHaveAttribute('data-map-canvas-join')
+  expect(tree().querySelector('[data-map-canvas] :is([data-docked-grip], [class*="handle"], [class*="grip"])')).toBeNull()
+})
+
+test('a drag from a rule\'s out port to a step\'s in port draws a dashed wire to the pointer and wires them as the person, held until the image of its revision', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Wire', script: SCRIPT }))
+  const view = inScript()
+  const before = corner(TRUE_RULE)
+  startAt(TRUE_RULE, 'out:out', 3)
+  const to = inAt(RESTED, 0)
+  await follow('pointermove', 3, to.x, to.y)
+  expect(tree().querySelector('[data-map-canvas-drawing="wire"]')).not.toBeNull()
+  expect(port(RESTED, 'in:value')).toHaveAttribute('data-aim', 'target')
+  expect(port(TRUE_RULE, 'out:out')).toHaveAttribute('data-aim', 'source')
+  expect(tree().querySelector('[data-map-canvas-tip]')).toHaveTextContent(say('cas.map.canvas.join.tip', { from: 'out', to: 'value' }))
+  await follow('pointerup', 3, to.x, to.y)
+  expect(run).toHaveBeenCalledWith(store.address, 'wire', { script: SCRIPT, from: { capsule: TRUE_RULE, port: 'out' }, to: { capsule: RESTED, port: 'value' } },
+    expect.anything(), 'en-GB')
+  // At once: the new wire, in place of the one the port held, and the rule's box neither moved nor drawing any more.
+  expect(wire(TRUE_RULE, RESTED)).not.toBeNull()
+  expect(wire(FALSE_RULE, RESTED)).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-drawing]')).toBeNull()
+  expect(corner(TRUE_RULE)).toEqual(before)
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  // An image from before the wire keeps it; the image of its revision draws what the world holds.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 15, image: 14 }} />)
+  expect(wire(TRUE_RULE, RESTED)).not.toBeNull()
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(wire(TRUE_RULE, RESTED)).toBeNull()
+  expect(wire(FALSE_RULE, RESTED)).not.toBeNull()
+})
+
+test('a drag from a step\'s exit to another step joins them by order at once; a refused one goes back with the operation\'s reason', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Order', script: SCRIPT }))
+  inScript()
+  startAt(SAID, 'exit:next', 4)
+  const to = headAt(POTS)
+  await follow('pointermove', 4, to.x, to.y)
+  expect(tree().querySelector('[data-map-canvas-drawing="order"]')).not.toBeNull()
+  expect(box(POTS)).toHaveAttribute('data-aim', 'target')
+  expect(tree().querySelector('[data-map-canvas-tip]')).toHaveTextContent(say('cas.map.canvas.join.order_tip', { exit: 'next', to: box(POTS).getAttribute('aria-label')! }))
+  await follow('pointerup', 4, to.x, to.y)
+  expect(run).toHaveBeenCalledWith(store.address, 'order', { script: SCRIPT, from: { step: SAID, exit: 'next' }, to: POTS }, expect.anything(), 'en-GB')
+  expect(wire(SAID, POTS, 'order')).not.toBeNull()
+  expect(wire(SAID, STEP('end'), 'order')).toBeNull()
+  // Refused by the store: the line goes back and the reason shows.
+  run.mockResolvedValue({ content: [{ type: 'text', text: 'The store refused this change; nothing was written.' }], isError: true })
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  startAt(BUSY, 'exit:then', 5)
+  const said = headAt(SAID)
+  await follow('pointermove', 5, said.x, said.y)
+  await follow('pointerup', 5, said.x, said.y)
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.join.failed', { port: 'then',
+    from: box(BUSY).getAttribute('aria-label')!, to: box(SAID).getAttribute('aria-label')!, reason: 'The store refused this change; nothing was written.' })))
+  expect(wire(BUSY, SAID, 'order')).toBeNull()
+  expect(wire(BUSY, STEP('end'), 'order')).not.toBeNull()
+})
+
+test('a wire between unlike value types: the tip says so, the port dims, and letting go is refused in the operation\'s words with nothing changed', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: 'The store refused this change; nothing was written.\nwire joins different value types or units' }], isError: true })
+  inScript()
+  startAt(NOW, 'out:out', 6)
+  const to = inAt(RESTED, 0)
+  await follow('pointermove', 6, to.x, to.y)
+  expect(port(RESTED, 'in:value')).toHaveAttribute('data-aim', 'dim')
+  expect(tree().querySelector('[data-map-canvas-tip]')).toHaveTextContent(say('cas.map.canvas.join.unlike', { to: 'value', takes: 'bool', gives: 'timestamp' }))
+  await follow('pointerup', 6, to.x, to.y)
+  expect(run).toHaveBeenCalledWith(store.address, 'wire', { script: SCRIPT, from: { capsule: NOW, port: 'out' }, to: { capsule: RESTED, port: 'value' } },
+    expect.anything(), 'en-GB')
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent('wire joins different value types or units'))
+  expect(wire(NOW, RESTED)).toBeNull()
+  expect(wire(FALSE_RULE, RESTED)).not.toBeNull()
+  // Let go on empty space: nothing is asked of the store, and the canvas says where a wire may end.
+  run.mockClear()
+  startAt(NOW, 'out:out', 7)
+  await follow('pointermove', 7, 5, 5)
+  await follow('pointerup', 7, 5, 5)
+  expect(run).not.toHaveBeenCalled()
+  expect(within(tree()).getByRole('alert')).toHaveTextContent(say('cas.map.canvas.join.nowhere', { port: 'out' }))
+})
+
+test('a drag from a program\'s output to a drawn capsule\'s input binds it, outside a script', async () => {
+  run.mockResolvedValue(reply({ revision: 15, intent: 'Bind', capsule: 'cas.pages.tea.countdown', port: 'left' }))
+  canvas(image(), true)
+  open(TEA)
+  open('cas.pages.tea')
+  const POT = 'cas.pages.tea.pot', COUNTDOWN = 'cas.pages.tea.countdown'
+  expect(port(POT, 'out:left')).toHaveAttribute('data-map-canvas-join')
+  startAt(POT, 'out:left', 9)
+  const to = inAt(COUNTDOWN, 0)
+  await follow('pointermove', 9, to.x, to.y)
+  expect(port(COUNTDOWN, 'in:left')).toHaveAttribute('data-aim', 'target')
+  await follow('pointerup', 9, to.x, to.y)
+  expect(run).toHaveBeenCalledWith(store.address, 'bind', { capsule: COUNTDOWN, port: 'left', output: `${POT}/left` }, expect.anything(), 'en-GB')
+  expect(wire(POT, COUNTDOWN)).not.toBeNull()
+})
+
+test('Undo of a wire whose image has arrived takes it away at once and brings back the wire it replaced', async () => {
+  run.mockImplementation(async (_address: unknown, action: string) => reply(action === 'wire' ? { revision: 15, intent: 'Wire', script: SCRIPT } : { undid: 15, intent: 'Wire' }))
+  const view = inScript()
+  startAt(TRUE_RULE, 'out:out', 8)
+  const to = inAt(RESTED, 0)
+  await follow('pointermove', 8, to.x, to.y)
+  await follow('pointerup', 8, to.x, to.y)
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  // The image of the wire's revision holds it in place of the old one.
+  const wired = image(), wires = (wired.capsules[SCRIPT].declaration as unknown as { wires: { from: { capsule: string }; to: { capsule: string; port: string } }[] }).wires
+  wires.splice(wires.findIndex(each => each.from.capsule === FALSE_RULE), 1, { from: { capsule: TRUE_RULE, port: 'out' }, to: { capsule: RESTED, port: 'value' } } as never)
+  view.rerender(<ImageView image={wired} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(wire(TRUE_RULE, RESTED)).not.toBeNull()
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(wire(TRUE_RULE, RESTED)).toBeNull())
+  expect(wire(FALSE_RULE, RESTED)).not.toBeNull()
+})
+
 // PR 902's live check, each fault as a person met it with real typing (evidence/IMP-0013/README.md).
 // The rules of app/src/style.css that match an element, in sheet order: jsdom doesn't lay out or cascade, so the last
 // matching rule that sets a property decides it.
