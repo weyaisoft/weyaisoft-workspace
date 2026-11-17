@@ -3,14 +3,14 @@
   "parent_id": "store.monitor",
   "kind": "monitor_tab",
   "label": "Agents",
-  "description": "Synapse's own agents.",
+  "description": "T3's threads and server, and Synapse's own agents.",
   "order": 1,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "label": "Agents",
     "count": {
-      "source": "monitor.source.agents",
+      "source": "monitor.source.t3_shell",
       "field": "n"
     }
   },

@@ -1,0 +1,23 @@
+{
+  "id": "monitor.card.alerts",
+  "parent_id": "monitor.tab.alerts",
+  "kind": "monitor_card",
+  "label": "Alerts",
+  "description": "Each open alert: its rule and what it is about (Synapse_Overlay monitor.py _alerts_card).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Alerts",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.alerts",
+      "label": "{title}",
+      "sub": "{about}",
+      "tone": "warning"
+    },
+    "empty": "No alerts open."
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,34 @@
+{
+  "id": "monitor.source.alerts",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Alerts",
+  "description": "The open alerts of the stack monitor's rules (core/alerts.py), and the words their items and cards say.",
+  "order": 22,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "synapse.alerts",
+    "options": {
+      "alert_words": {
+        "title": "{rule}: {entity}",
+        "body": "{rule}: {entity} is {value:g}{unit} (threshold {sign} {threshold:g}{unit}). Clears {clears}.",
+        "restarted": "Raised before the last restart",
+        "limit": "{sign} {threshold:g}{unit}",
+        "signs": {
+          "lt": "<",
+          "le": "≤",
+          "gt": ">",
+          "ge": "≥"
+        },
+        "urgency": {
+          "fyi": "FYI",
+          "needs_you": "Needs you",
+          "urgent": "Urgent"
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

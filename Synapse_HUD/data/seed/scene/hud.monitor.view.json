@@ -20,7 +20,11 @@
       "refused": "Not done: {reason}",
       "changed": "the list changed; try again",
       "not_offered": "{name}: {act} is not offered now",
-      "asked": "Waiting for your approval: {act} {name}."
+      "asked": "Waiting for your approval: {act} {name}.",
+      "back": "All threads",
+      "gone": "That thread is no longer active.",
+      "opening": "Opening {label}.",
+      "checking": "Checking for stray processes…"
     }
   },
   "settings": {},

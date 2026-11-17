@@ -1,0 +1,24 @@
+{
+  "id": "monitor.alert.disk_low",
+  "parent_id": "store.monitor",
+  "kind": "monitor_alert",
+  "label": "Disk low",
+  "description": "Raised for a drive with less free space than its threshold (Synapse_Overlay's disk-low).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Disk low",
+    "source": "monitor.source.disks",
+    "each": true,
+    "key": "name",
+    "value": "free_gb",
+    "comparison": "lt",
+    "threshold": 10,
+    "unit": "GB",
+    "urgency": "needs_you",
+    "clears": "when the drive has more free than the threshold"
+  },
+  "settings": {},
+  "permissions": []
+}

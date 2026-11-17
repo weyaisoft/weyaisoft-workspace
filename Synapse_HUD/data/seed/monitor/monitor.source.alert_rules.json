@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.alert_rules",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Alert rules",
+  "description": "The alert rules that are on, with their urgency and threshold (core/alerts.py).",
+  "order": 23,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "synapse.alert_rules"
+  },
+  "settings": {},
+  "permissions": []
+}

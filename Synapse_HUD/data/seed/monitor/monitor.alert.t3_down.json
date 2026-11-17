@@ -1,0 +1,23 @@
+{
+  "id": "monitor.alert.t3_down",
+  "parent_id": "store.monitor",
+  "kind": "monitor_alert",
+  "label": "T3 server down",
+  "description": "Raised when T3's server is not up (Synapse_Overlay's t3-down).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "T3 server down",
+    "source": "monitor.source.t3",
+    "entity": "T3",
+    "value": "up",
+    "comparison": "lt",
+    "threshold": 1,
+    "unit": "",
+    "urgency": "urgent",
+    "clears": "when T3 answers again"
+  },
+  "settings": {},
+  "permissions": []
+}

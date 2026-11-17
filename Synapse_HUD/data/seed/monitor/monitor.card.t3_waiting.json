@@ -1,0 +1,39 @@
+{
+  "id": "monitor.card.t3_waiting",
+  "parent_id": "monitor.tab.overview",
+  "kind": "monitor_card",
+  "label": "Waiting on you",
+  "description": "T3 threads waiting on the owner, each with Show.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Waiting on you",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.t3_shell",
+      "where": {
+        "waiting": true
+      },
+      "label": "{title}",
+      "sub": [
+        "{provider} · {project}",
+        "{provider}"
+      ],
+      "state": "needs you",
+      "tone": "warning",
+      "max": 15,
+      "acts": [
+        {
+          "id": "view",
+          "label": "Show",
+          "icon": "icon.show",
+          "when": "view",
+          "detail": "monitor.card.threads"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

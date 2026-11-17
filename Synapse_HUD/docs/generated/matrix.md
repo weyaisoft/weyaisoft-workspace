@@ -35,10 +35,11 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mode | - | - | - | describe, find | - |
 | mode_list | - | - | - | describe, find | mode.ask |
 | mode_state | - | - | - | describe, find | - |
+| monitor_alert | - | - | - | describe, find | - |
 | monitor_card | - | - | - | describe, find | - |
 | monitor_source | - | - | - | describe, find | - |
 | monitor_tab | - | - | - | describe, find | - |
-| monitor_view | - | - | - | describe, find | service.tool |
+| monitor_view | - | - | - | describe, find | program.start, service.tool |
 | number_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |

@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.t3",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "T3",
+  "description": "T3's server: up or down, its version and how long it has run, from its own server-runtime.json and its loopback port (no token needed).",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "t3.server"
+  },
+  "settings": {},
+  "permissions": []
+}

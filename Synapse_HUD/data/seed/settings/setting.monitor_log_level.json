@@ -1,0 +1,23 @@
+{
+  "id": "setting.monitor_log_level",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Lowest log level shown",
+  "description": "The Logs card's lowest level shown until the owner picks another.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.card.logs",
+    "path": "log_level",
+    "title": "Lowest log level shown",
+    "labels": {
+      "debug": "Debug",
+      "info": "Info",
+      "warning": "Warning",
+      "error": "Error"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

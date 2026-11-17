@@ -51,6 +51,7 @@
       "find"
     ],
     "capabilities": [
+      "program.start",
       "service.tool"
     ],
     "render": "monitor"

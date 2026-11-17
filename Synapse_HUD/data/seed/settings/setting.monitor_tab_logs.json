@@ -1,0 +1,17 @@
+{
+  "id": "setting.monitor_tab_logs",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Tabs shown: Logs",
+  "description": "The Tabs shown setting's Logs tab.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.tab.logs",
+    "path": "tab_shown",
+    "title": "Tabs shown: Logs"
+  },
+  "settings": {},
+  "permissions": []
+}

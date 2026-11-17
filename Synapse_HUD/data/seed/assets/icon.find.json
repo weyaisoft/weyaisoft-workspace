@@ -1,0 +1,18 @@
+{
+  "id": "icon.find",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Find",
+  "description": "Find icon: a magnifier, as Synapse_Overlay's find icon (host/panel.html ICONS.find), for the stack monitor's Check for stray processes.",
+  "order": 75,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0z M16 16l5 5'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

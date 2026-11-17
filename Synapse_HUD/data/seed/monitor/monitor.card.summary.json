@@ -3,7 +3,7 @@
   "parent_id": "monitor.tab.overview",
   "kind": "monitor_card",
   "label": "Summary",
-  "description": "The figures at a glance, as Synapse_Overlay's overview card.",
+  "description": "The figures at a glance, as Synapse_Overlay's overview card: T3, its agents, Synapse's own agents, services, CPU, RAM, the system drive and each GPU.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -12,8 +12,108 @@
     "shape": "tiles",
     "tiles": [
       {
-        "source": "monitor.source.agents",
+        "source": "monitor.source.t3",
+        "where": {
+          "state": "ok"
+        },
+        "label": "T3",
+        "value": "OK",
+        "sub": [
+          "{version} · up {uptime}",
+          "{version} · uptime unknown ({uptime_why})",
+          "up {uptime}",
+          "uptime unknown ({uptime_why})"
+        ],
+        "ok": {
+          "field": "state",
+          "in": [
+            "ok"
+          ]
+        }
+      },
+      {
+        "source": "monitor.source.t3",
+        "where": {
+          "state": "down"
+        },
+        "label": "T3",
+        "value": "{state}",
+        "sub": "{health}",
+        "ok": {
+          "field": "state",
+          "in": [
+            "ok"
+          ]
+        }
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": true,
+          "waiting": {
+            "min": 1
+          }
+        },
         "label": "Agents",
+        "value": "{running} running",
+        "sub": "{waiting} waiting on you",
+        "warn": {
+          "field": "waiting",
+          "at": 1
+        }
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": true,
+          "waiting": 0,
+          "queued": {
+            "min": 1
+          }
+        },
+        "label": "Agents",
+        "value": "{running} running",
+        "sub": "{queued} queued"
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": true,
+          "waiting": 0,
+          "queued": 0
+        },
+        "label": "Agents",
+        "value": "{running} running",
+        "sub": "none waiting"
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": false
+        },
+        "label": "Agents",
+        "value": "–",
+        "sub": [
+          "{why}",
+          "not connected"
+        ]
+      },
+      {
+        "source": "monitor.source.alerts",
+        "label": "Alerts",
+        "value": "{n}",
+        "sub": [
+          "{first_title}: {first_about}",
+          "none open"
+        ],
+        "warn": {
+          "field": "n",
+          "at": 1
+        }
+      },
+      {
+        "source": "monitor.source.agents",
+        "label": "Synapse agents",
         "value": "{live} live",
         "sub": "{waiting} waiting on you",
         "warn": {

@@ -128,6 +128,7 @@ from synapse_hud import lifecycle
 from synapse_hud.core import apps as apps_mod
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core import hotkeys as hotkeys_mod
+from synapse_hud.core.alerts import Alerts
 from synapse_hud.core.attention import panel_order
 from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
@@ -648,7 +649,7 @@ class Window:
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
                  runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None, voice=None,
-                 modes=None, kept=None):
+                 modes=None, kept=None, providers=None, runtime=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
@@ -714,9 +715,15 @@ class Host:
         behaviours.events.listeners.append(self.menu_run)
         self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
         self.foreground = None  # foreground.ForegroundWatch while the host runs.
-        # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
-        self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner, linked=linked),
-                               on_change=self.dirty.set)
+        # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034), except
+        # the sources its alert rules read, which are read whether or not it shows; the rules are checked after each
+        # read and post their items to the bell through the attention store (core/alerts.py, decision monitor-alerts).
+        self.alerts = Alerts(store, attention, log=self.log)
+        self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner, linked=linked,
+                                                      secret=self.registry.secret, providers=providers,
+                                                      runtime=runtime, alerts=self.alerts),
+                               on_change=self.dirty.set, background=self.alerts.background, after=self._alerts_checked)
+        self.monitor_ui = {}  # monitor view id -> its panel's state: each logs card's filter and frozen lines, a detail
         if linked is not None:  # Settings' Linked hosts rows: each one's status and Set up (core/linked.py).
             setting = linked.setting_id()
             if setting:
@@ -779,6 +786,12 @@ class Host:
 
     def log(self, line):
         self.log_line(line)
+
+    def _alerts_checked(self, snapshot):
+        """After each sampler read: the alert rules against its values; the panel's alerts are read again now when the
+        open alerts changed."""
+        if self.alerts.check(snapshot):
+            self.sampler.due("synapse.alerts")
 
     # Running.
 
@@ -1662,6 +1675,7 @@ class Host:
             view["notice"] = self.notices[window.node_id]
         if window.node_id in self._holding("monitor_view"):  # The stack monitor: its sources' last values.
             view["monitor"] = self.sampler.snapshot()
+            view["monitor_state"] = self._monitor_state(window.node_id)  # Its filters and a thread's detail.
         if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
             view["displays"] = self.displays()
             view["notes"] = self.hotkey_notes()  # The hotkeys' note under their group.
@@ -1700,12 +1714,17 @@ class Host:
         states.update({b: ("on" if on[cap] else "off") for b, cap in self._state_buttons(on).items()})
         states.update(self._toggle_states())
         values = {}
+        for n in self.store.nodes("monitor_view"):  # Its last click's words, or the last tool call's outcome.
+            reading = self.monitor_ui.get(n["id"], {}).get("reading")
+            if reading and ((self.sampler.snapshot().get(reading[0]) or {}).get("at") or 0) >= reading[1]:
+                self.monitor_ui[n["id"]].pop("reading", None)  # Checked: "Checking..." goes, as the overlay's.
+                self.notices.pop(n["id"], None)
+            said = max([self.notices.get(n["id"]) or (0.0, None)] + ([self.runner.said] if self.runner else []),
+                       key=lambda s: s[0])
+            values[n["id"]] = {"notice": said[1]}
         if self.runner is not None:
             for n in self.store.nodes("service_list"):
                 values[n["id"]] = {"lines": self.runner.lines(n), "notice": self.notices.get(n["id"])}
-            for n in self.store.nodes("monitor_view"):  # Its last click's words, or the last tool call's outcome.
-                said = max([self.notices.get(n["id"]) or (0.0, None), self.runner.said], key=lambda s: s[0])
-                values[n["id"]] = {"notice": said[1]}
         if self.cameras is not None:
             for n in self.store.nodes("camera_list"):
                 values[n["id"]] = {"lines": self.cameras.lines(n), "notice": self.notices.get(n["id"])}
@@ -1868,6 +1887,9 @@ class Host:
             except (NotFound, StoreError):
                 pass
             self.notices.pop(list_id, None)  # Its panel shut (or the list went): it starts with no refusal line.
+        if not (self._holding("monitor_view") & set(wanted)):  # The monitor shut: a thread's detail goes (toggle).
+            for state in self.monitor_ui.values():
+                state.pop("detail", None)
         now = self.current_view()  # Once for every dock; each takes its own nodes' parts (model_for).
         for dock_id, window in windows:
             was, window.want = window.want, dock_id in wanted
@@ -2235,7 +2257,7 @@ class Host:
                     node = self._own_node(window, message.get("node"))
                     if node and node["kind"] == "service_list":
                         self.service_act(window, node, message)
-                    elif node and node["kind"] == "monitor_view" and self.runner is not None:
+                    elif node and node["kind"] == "monitor_view":
                         self.monitor_act(window, node, message)
                     elif node and node["kind"] == "attention_list" and self.attention is not None:
                         self.attention_act(window, node, message)
@@ -2684,43 +2706,121 @@ class Host:
                                                           str(run.get("state"))))
         self.dirty.set()
 
+    def _monitor_state(self, dock_id):
+        """The stack monitor panel's own state in dock_id (its logs cards' filters and frozen lines, a detail shown),
+        as the page build reads it."""
+        views = [n["id"] for n in self.store.nodes("monitor_view") if n["parent_id"] == dock_id]
+        return self.monitor_ui.setdefault(views[0], {}) if views else {}
+
     def monitor_act(self, window, node, message):
-        """the owner's Restart or Unload on a stack monitor row (Synapse_Overlay monitor.py click restart:/unload:): the row
-        must still be the one drawn at that place on that card with that name, and still offer that control, read
-        from the sampler's values now; then the card's behaviour for it runs with the row's service, which the
-        monitor's rules ask the owner about first. What happens is the panel's notice."""
+        """the owner's click on a stack monitor control (Synapse_Overlay monitor.py click), checked against what is drawn
+        now. A row's control (Restart, Unload, Show, Logs): the row must still be the one drawn at that place on that
+        card with that name, and still offer that control, read from the sampler's values now. A card's (Connect,
+        Open T3, Check, Apply the filter) or a detail's (Open T3, Back): the card must offer it. Restart and Unload run
+        the card's behaviour with the row's service, which the monitor's rules ask the owner about first. What happens is
+        the panel's notice."""
         from synapse_hud.core import monitor as monitor_mod
         words = node["fields"]["words"]
+        state = self.monitor_ui.setdefault(node["id"], {})
         card_id, row, label, act = (message.get(k) for k in ("card", "row", "label", "act"))
-        drawn = ((window.model or {}).get("monitor") or {}).get("tabs") or []
-        now = monitor_mod.page(self.store, node, self.sampler.snapshot()).get("tabs") or []
-
-        def rows(tabs):
-            card = next((c for t in tabs for c in t["cards"] if c["id"] == card_id), None)
-            return [r for b in (card or {}).get("blocks", []) for r in b.get("rows", [])]
-        was, is_now = rows(drawn), rows(now)
         card = self.store.get(card_id) if isinstance(card_id, str) else None
-        spec = next((a for a in (((card or {}).get("fields") or {}).get("rows") or {}).get("acts", [])
-                     if a["id"] == act), None) if card and card["kind"] == "monitor_card" else None
-        ok = isinstance(row, int) and not isinstance(row, bool) and 0 <= row < min(len(was), len(is_now))
-        reason, run = None, None
-        if spec is None or not ok or was[row]["label"] != label or is_now[row]["label"] != label \
-                or was[row].get("key") != is_now[row].get("key"):
-            reason = words["changed"]
-        elif act not in [a["id"] for a in is_now[row].get("acts", [])]:
-            reason = fill(words["not_offered"], name=label, act=spec["label"])
+        f = (card or {}).get("fields") or {} if (card or {}).get("kind") == "monitor_card" else {}
+        reason, run, said = None, None, None
+        if act == "back" and row is None:
+            state.pop("detail", None)
+        elif row is None:  # A card's heading control, or the detail's.
+            detail = state.get("detail") if (state.get("detail") or {}).get("card") == card_id else None
+            spec = next((a for a in f.get("acts", []) + ((f.get("detail") or {}).get("acts", []) if detail else [])
+                         if a["id"] == act), None)
+            if spec is None:
+                reason = words["changed"]
+            elif spec.get("filter"):
+                reason = self._monitor_filter(state, card, message.get("values"))
+            elif spec.get("reads"):
+                if self.sampler.read_now(spec["reads"]):  # Said until that read lands (monitor.py _stray_check).
+                    said = words["checking"]
+                    state["reading"] = (spec["reads"], time.time())
+            elif spec.get("settings"):
+                views = self.store.nodes("settings_view")
+                if not views:
+                    reason = words["changed"]
+                else:
+                    self.behaviours.view.open(views[0]["parent_id"], beside=views[0]["parent_id"],
+                                              focus=f"settings.{spec['settings']}")
+            else:
+                given = None
+                if spec.get("expand"):  # Its program under this PC's own folders (%LOCALAPPDATA%).
+                    inputs = (self.store.get(spec["behaviour"]) or {}).get("fields", {}).get("inputs") or {}
+                    given = {k: os.path.expandvars(v) for k, v in inputs.items() if isinstance(v, str) and "%" in v}
+                run = self.behaviours.run(OWNER, spec["behaviour"], given=given or None)
+                if run.get("state") == "failed":
+                    reason = run.get("error") or ""
+                elif run.get("state") == "done" and spec.get("expand"):
+                    said = fill(words["opening"], label=spec["label"].removeprefix("Open ").strip())
         else:
-            run = self.behaviours.run(OWNER, spec["behaviour"], choice=is_now[row]["key"])
-            if run.get("state") == "failed":
-                reason = run.get("error") or ""
-            elif run.get("state") == "waiting":
-                self.notices[node["id"]] = (time.monotonic(), fill(words["asked"], act=spec["label"].lower(),
-                                                                   name=label))
+            drawn = ((window.model or {}).get("monitor") or {}).get("tabs") or []
+            snapshot = self.sampler.snapshot()
+            now = monitor_mod.page(self.store, node, snapshot, ui=state).get("tabs") or []
+
+            def rows(tabs):
+                c = next((c for t in tabs for c in t["cards"] if c["id"] == card_id), None)
+                return [r for b in (c or {}).get("blocks", []) for r in b.get("rows", [])]
+            was, is_now = rows(drawn), rows(now)
+            spec = next((a for a in (f.get("rows") or {}).get("acts", []) if a["id"] == act), None)
+            ok = isinstance(row, int) and not isinstance(row, bool) and 0 <= row < min(len(was), len(is_now))
+            if spec is None or not ok or was[row]["label"] != label or is_now[row]["label"] != label \
+                    or was[row].get("key") != is_now[row].get("key"):
+                reason = words["changed"]
+            elif act not in [a["id"] for a in is_now[row].get("acts", [])]:
+                reason = fill(words["not_offered"], name=label, act=spec["label"])
+            elif spec.get("detail"):
+                state["detail"] = {"card": spec["detail"], "key": is_now[row]["key"]}
+            elif spec.get("logs"):  # The Logs tab (the page shows it) on this service's log.
+                item = next((i for i in ((snapshot.get(f["rows"]["source"]) or {}).get("value") or {}).get(
+                    "items") or [] if i.get("id") == is_now[row]["key"]), {})
+                kept = state.setdefault("filter", {}).setdefault(spec["logs"], {})
+                kept.update(source=item.get("name") or label, paused=False)
+                (state.get("frozen") or {}).pop(spec["logs"], None)
+            else:
+                run = self.behaviours.run(OWNER, spec["behaviour"], choice=is_now[row]["key"])
+                if run.get("state") == "failed":
+                    reason = run.get("error") or ""
+                elif run.get("state") == "waiting":
+                    said = fill(words["asked"], act=spec["label"].lower(), name=label)
         if reason is not None:
-            self.notices[node["id"]] = (time.monotonic(), fill(words["refused"], reason=reason))
-        self.log(f"{window.node_id}: {act} {label}: " + (f"refused: {reason}" if reason is not None else
-                                                          str(run.get("state"))))
+            said = fill(words["refused"], reason=reason)
+        if said is not None:
+            self.notices[node["id"]] = (time.monotonic(), said)
+        else:
+            self.notices.pop(node["id"], None)  # Each click in the panel clears its last line.
+        self.log(f"{window.node_id}: {act} {label or card_id}: " + (
+            f"refused: {reason}" if reason is not None else str((run or {}).get("state") or "done")))
         self.dirty.set()
+
+    def _monitor_filter(self, state, card, values):
+        """Apply the filter on a logs card (Synapse_Overlay monitor.py _filter): a source, a level, search text of at
+        most the card's search_max and pause on or off; pausing keeps the lines on screen now. Why not, or None."""
+        from synapse_hud.core import monitor as monitor_mod
+        spec = card["fields"].get("logs")
+        values = values if isinstance(values, dict) else {}
+        source, level = values.get("source", "all"), values.get("level")
+        search, paused = values.get("search", ""), values.get("paused", False)
+        if spec is None or set(values) - {"source", "level", "search", "paused"} or level not in readers.LEVELS \
+                or not isinstance(search, str) or len(search) > spec["search_max"] or not isinstance(paused, bool) \
+                or not isinstance(source, str) or len(source) > 40:
+            return f"a source, a level, search text of at most {(spec or {}).get('search_max', 0)} characters and " \
+                   f"pause on or off"
+        default = self.tree.settings(card["id"])["values"].get("log_level") or readers.LEVELS[1]
+        filters, frozen = state.setdefault("filter", {}), state.setdefault("frozen", {})
+        was = filters.get(card["id"]) or {}
+        filters[card["id"]] = {"source": source, "level": level, "search": search, "paused": paused,
+                               "default": default}
+        if not paused:
+            frozen.pop(card["id"], None)
+        elif not was.get("paused") or card["id"] not in frozen:  # Paused now: the lines on screen stay as they are.
+            got = self.sampler.snapshot().get(spec["source"]) or {}
+            frozen[card["id"]] = monitor_mod.log_lines(spec, got.get("value"), got.get("why"), source, level, search)
+        return None
 
     def camera_act(self, window, node, message):
         """the owner's click on a control of a Cameras panel line (Synapse_Overlay control.py _named and _camera_act): the

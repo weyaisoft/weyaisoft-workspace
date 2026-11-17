@@ -96,7 +96,7 @@ class RunnerTests(unittest.TestCase):
         self.act("enable", ran)
         line = self.until(ran, "running")
         pid = self.runner.held[ran]["proc"].pid
-        self.assertEqual(rows()["ran"], {"id": ran, "restart": False, "unload": False, "name": "ran",
+        self.assertEqual(rows()["ran"], {"id": ran, "restart": False, "unload": False, "log": False, "name": "ran",
                                          "state": "running", "detail": f"enabled, pid {pid}", "up": True})
         self.assertIn(f"running (pid {pid})", line["status"])
 

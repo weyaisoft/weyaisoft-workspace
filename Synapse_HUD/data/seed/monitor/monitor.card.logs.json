@@ -1,0 +1,61 @@
+{
+  "id": "monitor.card.logs",
+  "parent_id": "monitor.tab.logs",
+  "kind": "monitor_card",
+  "label": "Logs",
+  "description": "The newest log lines from the chosen source at or above the chosen level holding the search text; Apply the filter applies the controls, Pause keeps the lines on screen.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Logs",
+    "shape": "logs",
+    "acts": [
+      {
+        "id": "filter",
+        "label": "Apply the filter",
+        "icon": "icon.check",
+        "filter": true
+      }
+    ],
+    "logs": {
+      "source": "monitor.source.logs",
+      "lines": 40,
+      "options_max": 12,
+      "search_max": 100,
+      "levels": [
+        {
+          "id": "debug",
+          "label": "Debug"
+        },
+        {
+          "id": "info",
+          "label": "Info"
+        },
+        {
+          "id": "warning",
+          "label": "Warning"
+        },
+        {
+          "id": "error",
+          "label": "Error"
+        }
+      ],
+      "words": {
+        "source": "Source",
+        "all": "All sources",
+        "level": "Lowest level",
+        "search": "Search",
+        "pause": "Pause",
+        "none": "No lines match.",
+        "loading": "Loading logs…",
+        "line": "[{source}] {text}",
+        "unread": "[{source}] unknown ({why})",
+        "unknown": "Logs: unknown ({why})",
+        "more_sources": "{n} more sources: each service's Logs control on the Services tab shows its own."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

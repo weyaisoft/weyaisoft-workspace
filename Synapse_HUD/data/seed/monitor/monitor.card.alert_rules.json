@@ -1,0 +1,24 @@
+{
+  "id": "monitor.card.alert_rules",
+  "parent_id": "monitor.tab.alerts",
+  "kind": "monitor_card",
+  "label": "Active rules",
+  "description": "Each alert rule that is on, with its urgency and threshold (Synapse_Overlay monitor.py _alerts_card).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Active rules",
+    "sub": "Settings, Monitor",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.alert_rules",
+      "label": "{title}",
+      "state": "{urgency}",
+      "sub": "{limit}"
+    },
+    "empty": "None."
+  },
+  "settings": {},
+  "permissions": []
+}

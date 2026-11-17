@@ -1,0 +1,19 @@
+{
+  "id": "monitor.tab.alerts",
+  "parent_id": "store.monitor",
+  "kind": "monitor_tab",
+  "label": "Alerts",
+  "description": "The open alerts of the stack monitor's rules, and the rules that are on.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Alerts",
+    "count": {
+      "source": "monitor.source.alerts",
+      "field": "n"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

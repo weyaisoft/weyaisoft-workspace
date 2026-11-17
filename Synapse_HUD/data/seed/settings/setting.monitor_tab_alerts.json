@@ -1,0 +1,17 @@
+{
+  "id": "setting.monitor_tab_alerts",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Tabs shown: Alerts",
+  "description": "The Tabs shown setting's Alerts tab.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.tab.alerts",
+    "path": "tab_shown",
+    "title": "Tabs shown: Alerts"
+  },
+  "settings": {},
+  "permissions": []
+}
