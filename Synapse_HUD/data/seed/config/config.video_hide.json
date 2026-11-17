@@ -1,0 +1,27 @@
+{
+  "id": "config.video_hide",
+  "parent_id": "store.config",
+  "kind": "video_hide",
+  "label": "Hiding for full-screen video",
+  "description": "Hiding for full-screen video (REQ-0024): Synapse_Overlay autohide.py's tick, grace and desktop classes, and the host log's words.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "tick_s": 1,
+    "grace_s": 10,
+    "desktop_classes": [
+      "Progman",
+      "WorkerW",
+      "Shell_TrayWnd",
+      "Shell_SecondaryTrayWnd"
+    ],
+    "reason_max": 300,
+    "words": {
+      "failed": "video check failed: {reason}",
+      "state": "full-screen video on {monitors}; bell back: {bell_back}"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

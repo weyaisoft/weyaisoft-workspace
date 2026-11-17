@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "setting",
-  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide settings set on store.settings: REQ-0031's look settings, the bell's (REQ-0019) and the Voice group's (REQ-0044: voice_on and every voice_* setting).",
+  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide settings set on store.settings: REQ-0031's look settings and REQ-0024's video_hide, the bell's (REQ-0019) and the Voice group's (REQ-0044: voice_on and every voice_* setting).",
   "order": 41,
   "owner": "synapse",
   "lifetime": null,
@@ -411,6 +411,9 @@
     },
     "declares_settings": {
       "overlay_on": {
+        "type": "boolean"
+      },
+      "video_hide": {
         "type": "boolean"
       },
       "dock_opacity": {
@@ -876,6 +879,7 @@
     },
     "default_settings": {
       "overlay_on": true,
+      "video_hide": true,
       "dock_opacity": 90,
       "dock_shows": "both",
       "motion_reduce": "follow_windows",
