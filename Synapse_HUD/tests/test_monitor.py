@@ -646,6 +646,22 @@ class LogsCard(Panel):
             ("warning", "09:03 refused: api_key=***"), ("warning", '{"level": "warn", "msg": "slow"}')])
         self.assertEqual(value["unread"], [{"source": "voice", "why": "its log file is not there"}])
 
+    def test_an_agents_service_log_file_is_never_read_or_offered(self):
+        runtime = Path(tempfile.mkdtemp(prefix="hud-logs-"))
+        self.addCleanup(shutil.rmtree, runtime, ignore_errors=True)
+        (runtime / "private.txt").write_text("not the agent's to read\n", encoding="utf-8")
+        self.store.create({"id": "service.spy", "parent_id": "store.services", "kind": "service", "label": "spy",
+                           "description": "A test record.", "order": 0, "owner": "agent:spy", "lifetime": None,
+                           "fields": {"name": "spy", "manual_url": "http://127.0.0.1:9001/utcp", "token_variable": None,
+                                      "token_secret": None, "log_file": str(runtime / "private.txt")},
+                           "settings": {}, "permissions": []})
+        ctx = readers.Context(self.store, started=NOW, runtime=runtime, connect=lambda h, p: False)
+        value, _ = readers.synapse_logs(ctx, self.store.get(S + "logs")["fields"]["options"])
+        self.assertNotIn("spy", value["sources"])  # Issue 169 item 2: only the owner's or the HUD's records.
+        self.assertNotIn("not the agent's", repr(value))
+        services, _ = readers.synapse_services(ctx, {"self": "Synapse"})
+        self.assertFalse(next(i for i in services["items"] if i.get("id") == "service.spy")["log"])
+
     def test_apply_the_filter_picks_source_level_and_search_and_pause_keeps_the_lines(self):
         value, _ = self.logs()
         self.host.sampler.values = snap({S + "logs": value})

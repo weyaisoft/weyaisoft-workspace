@@ -378,7 +378,7 @@ def synapse_services(ctx, options):
     for rec in sorted(records, key=lambda r: (r.get("order", 0), r["fields"].get("name", ""))):
         name = rec["fields"].get("name") or rec["id"]
         base = {"id": rec["id"], "restart": bool(rec["fields"].get("restart_tool")),
-                "unload": bool(rec["fields"].get("unload_tool")), "log": bool(rec["fields"].get("log_file"))}
+                "unload": bool(rec["fields"].get("unload_tool")), "log": bool(log_file(rec))}
         before = len(items)
         _service_item(ctx, rec, name, statuses, items, sl)
         if len(items) > before:
@@ -747,6 +747,12 @@ def pc_stray(ctx, options, iterate=None):
 # Logs (sources.tail, level_of, mask; monitor.py _log_sources, _logs) ------------------------------------------------
 
 LEVELS = ("debug", "info", "warning", "error")
+LOG_OWNERS = ("owner", "synapse")  # Whose service records' log_file is read: an agent's never is (issue 169 item 2).
+
+
+def log_file(record):
+    """A service record's log_file, only when the owner or the HUD owns the record (an agent may name any path)."""
+    return record["fields"].get("log_file") if record.get("owner") in LOG_OWNERS else None
 MASKS = (  # (pattern, replacement): bearer and basic credentials, key=value secrets, key-shaped strings, long runs.
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}"), r"\1 ***"),
     (re.compile(r"(?i)\b([a-z0-9_-]*(?:token|secret|passw(?:or)?d|api[_-]?key|auth)[a-z0-9_-]*)(\"?\s*[=:]\s*\"?)"
@@ -806,14 +812,14 @@ def tail(path, count, tail_bytes, line_max):
 
 
 def synapse_logs(ctx, options):
-    """The end of each log: Synapse's own (the options' own, files in the HUD's runtime folder) and each service's
-    log_file, read-only and masked. sources: their names in order; items: each line read (source, text, level);
+    """The end of each log: Synapse's own (the options' own, files in the HUD's runtime folder) and the log_file of each
+    service record the owner or the HUD owns, read-only and masked. sources: their names in order; items: each line read (source, text, level);
     unread: each source that could not be read (source, why)."""
     files = [(o["name"], (Path(ctx.runtime) / o["file"]) if ctx.runtime else None) for o in options.get("own") or ()]
     try:
-        files += [(r["fields"].get("name") or r["id"], Path(r["fields"]["log_file"]))
+        files += [(r["fields"].get("name") or r["id"], Path(log_file(r)))
                   for r in sorted(ctx.store.children("store.services"), key=lambda r: (r.get("order", 0), r["id"]))
-                  if r["kind"] == "service" and r["fields"].get("log_file")]
+                  if r["kind"] == "service" and log_file(r)]
     except Exception as e:  # noqa: BLE001 - a reader never raises.
         return None, f"the services could not be read ({type(e).__name__})"
     items, unread, names = [], [], []
