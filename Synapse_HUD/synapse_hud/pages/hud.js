@@ -82,6 +82,21 @@
       if (at) { el.scrollTop = at[0]; el.scrollLeft = at[1]; delete kept[scrollKey(el)]; }
     });
   }
+  // The stack monitor's tab strip stays on one line (Synapse_Overlay panel.html 1153-1170): past the panel's edge it
+  // scrolls sideways, the wheel too; after a draw the chosen tab is brought into view and a cut edge fades (draw.css).
+  // The cut is a data attribute, not a class, so scrollKey still finds the strip again at the next draw.
+  function tabEdges(bar) {
+    var most = bar.scrollWidth - bar.clientWidth, cut = "";
+    if (most > 0 && bar.scrollLeft > 1) cut += "l";
+    if (most > 0 && bar.scrollLeft < most - 1) cut += "r";
+    if (cut) bar.dataset.cut = cut; else delete bar.dataset.cut;
+  }
+  function tabsInView(bar) {
+    var on = bar.querySelector("[aria-selected=true]");
+    if (on && on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth)
+      bar.scrollLeft = on.offsetLeft + on.offsetWidth - bar.clientWidth;
+    tabEdges(bar);
+  }
   function redraw() {
     if (!model) return;
     watchRatio();
@@ -119,6 +134,7 @@
     }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
     rescroll(scrolled);
+    hud.querySelectorAll(".mo-tabs").forEach(tabsInView);
     var dpr = window.devicePixelRatio || 1;
     // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
     // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
@@ -355,6 +371,15 @@
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   // A camera window's picture has come in (draw.js cameraView): drawn again at the stream's own shape, so the window fits it.
   hud.addEventListener("synapse-camera", function () { redraw(); });
+  hud.addEventListener("wheel", function (e) {
+    var bar = e.target.closest && e.target.closest(".mo-tabs");
+    if (!bar || bar.scrollWidth <= bar.clientWidth || !e.deltaY) return;
+    e.preventDefault();
+    bar.scrollLeft += e.deltaY;
+  }, {passive: false});
+  hud.addEventListener("scroll", function (e) {  // Scroll does not bubble: caught on its way down.
+    if (e.target.classList && e.target.classList.contains("mo-tabs")) tabEdges(e.target);
+  }, true);
   hud.addEventListener("click", function (e) {
     // A menu's entries are drawn and clicked in the menu window (menu.js), never here.
     var control = e.target.closest("[data-control]");

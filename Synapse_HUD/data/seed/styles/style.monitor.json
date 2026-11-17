@@ -145,6 +145,9 @@
       },
       "mo-knob-inset": {
         "px": 2
+      },
+      "mo-tabs-fade": {
+        "px": 24
       }
     },
     "looks": {},

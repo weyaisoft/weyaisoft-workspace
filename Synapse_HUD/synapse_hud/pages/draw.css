@@ -527,8 +527,13 @@
 .mo { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: var(--mo-sp2) var(--mo-pad) 0;
   font-size: var(--mo-body); line-height: 1.45; }
 .mo-sub { flex: none; margin: 0 0 var(--mo-sp2); color: var(--t-muted); font-size: var(--mo-caption); }
-.mo-tabs { flex: none; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--mo-sp3);
+/* One line at any panel width: past the edge it scrolls sideways (wheel too, hud.js), the chosen tab kept in view, the
+   cut edge faded (Synapse_Overlay panel.html 335-340). */
+.mo-tabs { position: relative; flex: none; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--mo-sp3);
   border-bottom: var(--d-hair) solid var(--mo-edge); }
+.mo-tabs[data-cut=r] { mask-image: linear-gradient(90deg, #000 calc(100% - var(--mo-tabs-fade)), transparent); }
+.mo-tabs[data-cut=l] { mask-image: linear-gradient(90deg, transparent, #000 var(--mo-tabs-fade)); }
+.mo-tabs[data-cut=lr] { mask-image: linear-gradient(90deg, transparent, #000 var(--mo-tabs-fade), #000 calc(100% - var(--mo-tabs-fade)), transparent); }
 .mo-tab { flex: none; display: inline-flex; align-items: center; gap: var(--mo-sp1); margin-bottom: calc(-1 * var(--d-hair));
   padding: var(--mo-tab-top) var(--mo-tab-side) var(--mo-tab-bottom); border: 0; border-bottom: var(--mo-tab-edge) solid transparent; background: none; color: var(--t-muted);
   font: inherit; font-weight: var(--t-heading-weight); white-space: nowrap; cursor: pointer; }
