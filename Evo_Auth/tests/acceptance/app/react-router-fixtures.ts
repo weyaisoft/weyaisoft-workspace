@@ -1,6 +1,8 @@
 // The Playwright fixtures of the React Router example's browser cases (TST-0244). One React Router stack
-// (react-router-stack.ts) per worker, started before the worker's first case and stopped after its last; its fixtures are
-// its own, so its cases run in a worker of their own and no two stacks want a port at once. A spec file names the setup
+// per worker (react-router-stack.ts for examples/react-router-server, react-router-convex-stack.ts for
+// examples/react-router-convex, chosen by the project's routerExample option), started before the worker's first case and
+// stopped after its last; its fixtures are its own, so its cases run in a worker of their own and no two stacks want a port
+// at once. A spec file names the setup
 // its cases run in with test.use({ routerSetup }) (the example's server.ts on a production build unless it says
 // otherwise); before each case the app is moved to that setup if it is not there, and under the development server its
 // pages are loaded once so Vite has compiled them. Every browser context fails its case on a page error, a
@@ -8,6 +10,7 @@
 
 import { type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page, test as base, expect } from "@playwright/test";
 import { type FakeUser, type Guard, clickWhenHydrated, instrument, settle } from "./fixtures.js";
+import { type RouterExample, startRouterConvexStack } from "./react-router-convex-stack.js";
 import { type RouterSetup, type RouterStack, isDevelopment, startRouterStack } from "./react-router-stack.js";
 import { AVATAR_URL, PORT_WAIT_LIMIT_MS } from "./stack.js";
 
@@ -21,6 +24,7 @@ interface TestFixtures {
 }
 
 interface WorkerFixtures {
+  routerExample: RouterExample;
   rr: RouterStack;
 }
 
@@ -37,15 +41,15 @@ export async function warmUp(browser: Browser, rr: RouterStack): Promise<void> {
   const at = `${rr.origin}${rr.base()}`;
   try {
     for (let pass = 0; pass < 2; pass++) {
-      for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", "/mailbox", "/probe/streamed", "/probe/account", "/nope"]) {
+      for (const path of rr.warmPages ?? ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", "/mailbox", "/probe/streamed", "/probe/account", "/nope"]) {
         const page = await context.newPage();
         await page.goto(`${at}${path}`, { waitUntil: "networkidle", timeout: 180_000 });
         await page.close();
       }
     }
-    await context.request.post(`${at}/auth/token`, { maxRedirects: 0, timeout: 180_000 });
-    await context.request.post(`${at}/webhooks/evo-auth`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
-    await context.request.post(`${at}/dev/mailbox`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
+    for (const path of rr.warmPosts ?? ["/auth/token", "/webhooks/evo-auth", "/dev/mailbox"]) {
+      await context.request.post(`${at}${path}`, path === "/auth/token" ? { maxRedirects: 0, timeout: 180_000 } : { data: "{}", maxRedirects: 0, timeout: 180_000 });
+    }
     await context.request.get(`${at}/probe/me`, { maxRedirects: 0, timeout: 180_000 });
   } finally {
     await context.close();
@@ -53,11 +57,11 @@ export async function warmUp(browser: Browser, rr: RouterStack): Promise<void> {
 }
 
 export const test = base.extend<TestFixtures, WorkerFixtures>({
+  routerExample: ["server", { option: true, scope: "worker" }],
+
   rr: [
-    // Playwright reads a fixture's dependencies from its first parameter's pattern, so the pattern is there and empty.
-    // oxlint-disable-next-line no-empty-pattern
-    async ({}, use) => {
-      const rr = await startRouterStack();
+    async ({ routerExample }, use) => {
+      const rr = routerExample === "convex" ? await startRouterConvexStack() : await startRouterStack();
       try {
         console.log(`React Router stack: started in ${JSON.stringify(rr.timings)} s; ${rr.bindCheck}`);
         await use(rr);

@@ -1,5 +1,5 @@
 # Synapse_HUD framework host on CPython 3.12 (Windows). Exact pins (ARC-0002), carried from Synapse_Overlay's
-# requirements.txt: the framework's needs, the cameras' and the lights', no voice packages. The first block is
+# requirements.txt: the framework's needs, the cameras', the lights', video hiding's and the voice's. The first block is
 # what the framework imports; the rest are their dependencies as pip freeze reports them in .venv.
 pywebview==6.2.1
 pythonnet==3.2.1
@@ -48,6 +48,13 @@ importlib_resources==7.1.0
 # talks to OpenRGB's SDK server. Neither has dependencies.
 cuesdk==4.0.84
 openrgb-python==0.3.8
+# Hiding for full-screen video (REQ-0024, Synapse_Overlay TASK-0063, its pins): whether Windows reports media playing
+# (its media sessions, Windows.Media.Control).
+winrt-runtime==4.1.0
+winrt-Windows.Foundation==4!10.0.28000.2957
+winrt-Windows.Foundation.Collections==4!10.0.28000.2957
+winrt-Windows.Media.Control==4!10.0.28000.2957
+winrt-Windows.Storage.Streams==4!10.0.28000.2957
 # The voice (REQ-0044, Synapse_Overlay IMP-0005, its pins): Kokoro through kokoro-onnx on onnxruntime's CPU provider
 # only (never onnxruntime-gpu: kokoro-onnx's gpu extra is not installed); misaki's British and American lexicons with
 # spaCy's small English model for its part-of-speech tags (pinned here by hash, so misaki never downloads it at run

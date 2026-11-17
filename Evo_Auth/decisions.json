@@ -259,6 +259,18 @@
         "PRD/prd.json",
         "PRD/architecture.json"
       ]
+    },
+    {
+      "date": "2026-11-17",
+      "text": "A Next.js app with cacheComponents keeps its root layout blocking: init prints export const instant = false as a layout edit for such an app, and the guide and the quickstart give it. The session read is not moved behind a Suspense boundary in the root layout. getAuth awaits next/server's connection() before it reads, and the route file exports no runtime or dynamic.",
+      "why": "The lead's ruling on PR 270 (issue 265), 17 November 2026. Next 16.4.6's bundled docs give instant = false as the [block] option when waiting for request-time work is correct (building.md), and its CSP guide says a prerendered static shell is incompatible with nonce-based CSP, which the proxy sets on every page (content-security-policy.md). The builder measured 19 of 19 scripts carrying the response's nonce with next start.",
+      "files": [
+        "packages/core/src/cli/stack.ts",
+        "packages/nextjs/src",
+        "docs/nextjs.md",
+        "docs/quickstart/nextjs-server.md",
+        "PRD/architecture.json"
+      ]
     }
   ]
 }

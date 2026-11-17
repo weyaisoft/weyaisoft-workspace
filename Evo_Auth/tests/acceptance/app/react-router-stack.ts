@@ -59,7 +59,7 @@ export const RR_BASENAME = "/app";
 // find the example's own tsconfig.json above the copy instead.
 const APP_ENTRIES = ["package.json", "react-router.config.ts", "vite.config.ts", "server.ts", "evo-auth.server.mjs", "app", "server", "shared"] as const;
 
-const RR_BIN = join(RR_EXAMPLE_DIR, "node_modules", "@react-router", "dev", "bin.cjs");
+export const RR_BIN = join(RR_EXAMPLE_DIR, "node_modules", "@react-router", "dev", "bin.cjs");
 const SERVER_BIN = join(RR_EXAMPLE_DIR, "node_modules", "@evo-auth", "server", "dist", "cli", "bin.js");
 
 /**
@@ -144,20 +144,20 @@ export default function Account(): ReactNode {
 }
 `;
 
-const PROBE_FILES: Readonly<Record<string, string>> = {
+export const PROBE_FILES: Readonly<Record<string, string>> = {
   "app/routes/probe-me.ts": PROBE_ME,
   "app/routes/probe-streamed.tsx": PROBE_STREAMED,
   "app/routes/probe-account.tsx": PROBE_ACCOUNT,
 };
 
 /** One exact replacement in a file of the copy; refused when the example no longer holds the text it replaces. */
-interface Rewrite {
+export interface Rewrite {
   readonly file: string;
   readonly from: string;
   readonly to: string;
 }
 
-const PROBE_ROUTES: readonly Rewrite[] = [
+export const PROBE_ROUTES: readonly Rewrite[] = [
   {
     file: "app/routes.ts",
     from: '    route("*", "routes/not-found.tsx"),\n',
@@ -188,7 +188,7 @@ const TRUSTED_PROXY_REWRITES: readonly Rewrite[] = [
   { file: "server/app.ts", from: 'context.set(clientAddressContext, req.socket.remoteAddress ?? "");', to: 'context.set(clientAddressContext, String(req.headers["x-real-ip"] ?? ""));' },
 ];
 
-function rewriteIn(root: string, rewrites: readonly Rewrite[]): void {
+export function rewriteIn(root: string, rewrites: readonly Rewrite[]): void {
   for (const { file, from, to } of rewrites) {
     const path = join(root, file);
     const text = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
@@ -247,7 +247,7 @@ function scratchFolder(prefix: string): Folder {
   };
 }
 
-function appProviders(github: { readonly loginBase: string; readonly apiBase: string }): string {
+export function appProviders(github: { readonly loginBase: string; readonly apiBase: string }): string {
   return [
     'import { githubForTesting } from "@evo-auth/core/testing";',
     "",
@@ -279,14 +279,14 @@ function makeCopy(variant: Variant, github: { readonly loginBase: string; readon
   }
 }
 
-function environment(values: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
+export function environment(values: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(process.env)) if (!INHERITED.test(name)) env[name] = value;
   return Object.assign(env, { NO_COLOR: "1" }, values);
 }
 
 /** Runs a command hidden; rejects with its last lines, scrubbed. */
-function run(command: string, args: readonly string[], cwd: string, env: NodeJS.ProcessEnv, scrub: (text: string) => string, what: string): Promise<void> {
+export function run(command: string, args: readonly string[], cwd: string, env: NodeJS.ProcessEnv, scrub: (text: string) => string, what: string): Promise<void> {
   return new Promise((resolve, reject) => {
     execFile(command, args, { cwd, env, windowsHide: true, timeout: 600_000, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error === null) resolve();
@@ -356,6 +356,10 @@ export interface RouterStack {
   readonly github: FakeGithub;
   readonly timings: Readonly<Record<string, number>>;
   readonly bindCheck: string;
+  /** The pages warmUp (react-router-fixtures.ts) loads under a development server; the example's own list when left out. */
+  readonly warmPages?: readonly string[];
+  /** The resource routes warmUp calls with a POST under a development server; the example's own list when left out. */
+  readonly warmPosts?: readonly string[];
   /** The setup the app runs in now. */
   current(): RouterSetup;
   /** The base path pages sit under in the current setup: "" or the basename. */

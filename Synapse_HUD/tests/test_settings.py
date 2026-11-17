@@ -73,7 +73,9 @@ class SettingsWindow(unittest.TestCase):
                           "settings.services", "settings.linked_hosts", "settings.monitor", "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
-        self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice", "choice"])
+        self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice", "choice", "toggle"])
+        # Hide for full-screen video (overlay schema video-hide, Look x-order 7): on by default.
+        self.assertEqual((look["rows"][4]["label"], look["rows"][4]["value"]), ("Hide for full-screen video", True))
         # Programs with no layout (overlay schema layout-fallback, Look x-order 6): Stay first, then every layout.
         fallback = look["rows"][3]
         self.assertEqual((fallback["label"], fallback["value"]), ("Programs with no layout", "_stay"))

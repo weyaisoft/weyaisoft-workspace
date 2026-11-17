@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node", "vite/client"],
+    "jsx": "react-jsx",
+    "rootDirs": [".", "./.react-router/types"],
+    "allowImportingTsExtensions": true,
+    "composite": false,
+    "declaration": false,
+    "noEmit": true
+  },
+  "include": [".react-router/types/**/*", "app", "convex", "server", "shared", "test", "server.ts", "vite.config.ts", "react-router.config.ts"]
+}

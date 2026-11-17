@@ -1,0 +1,18 @@
+{
+  "id": "setting.video_hide",
+  "parent_id": "settings.look",
+  "kind": "setting",
+  "label": "Hide for full-screen video",
+  "description": "The Hide for full-screen video setting (REQ-0024, Synapse_Overlay video-hide).",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "video_hide",
+    "title": "Hide for full-screen video",
+    "help": "A new notification brings the bell back."
+  },
+  "settings": {},
+  "permissions": []
+}
