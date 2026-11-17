@@ -937,3 +937,11 @@ failures:
     status: closed
     fix: 'f2448f75c762a3a2e1cb882dc637cdb677244548: world_package puts a list op''s revision back to 1 when the program it names is in the export too; a pin to a program the export leaves out (the Agent''s) is kept'
     test: {file: scripts/tests/test_dev_store.py, name: test_an_exported_list_op_pins_the_revision_its_exported_program_is_written_at}
+  - id: FAIL-0120
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) ticks a settle-up payment once the money has gone across, through a table with checks. The table headed its box column with the fixed word Chosen and read no label for it, so the column could not say Paid?; label_keys named the checks field and was ignored.'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 923: a table with checks heads its box column by label_keys for the checks field, as any other column; without one it stays Chosen'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0120: a table with checks heads its box column by label_keys for the checks field'}
