@@ -27,10 +27,16 @@ export const shellsOf = (image: AppImage, root: string): string[] => {
     return capsule.renderer === 'shell' && !capsule.home && own?.kind === owner?.kind && own?.id === owner?.id
   }).sort()
 }
-// An app's layout is locked while its own layout.locked is on, or that of a shell that frames it (issue #659): the
-// shell's Edit layout switch holds the lock for every app it frames.
-export const layoutLocked = (image: AppImage, root: string) => !!image.capsules[root] && (setting(image.capsules[root], 'layout.locked') === true
-  || shellsOf(image, root).some(id => setting(image.capsules[id], 'layout.locked') === true))
+// An app's layout is locked while its own layout.locked is on or, for an app a shell frames, while that shell's is
+// (issue #659): the shell's Edit layout switch holds the lock for every app it frames, so the app's own value no longer
+// counts there. Main's Settings bound its Layout lock to cas.app; a person who switched it on keeps that value, which
+// no field edits now, and Edit layout must still unlock their layout (issue #975).
+export const layoutLocked = (image: AppImage, root: string) => {
+  if (!image.capsules[root]) return false
+  const shells = shellsOf(image, root)
+  return shells.length ? shells.some(id => setting(image.capsules[id], 'layout.locked') === true)
+    : setting(image.capsules[root], 'layout.locked') === true
+}
 
 export function layoutLockReason(image: AppImage, locale: string): string {
   return word(image, locale, 'cas.layout.locked')

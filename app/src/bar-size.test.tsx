@@ -199,7 +199,7 @@ test('D2 a lock turned on during a drag cancels it: the bar goes back and nothin
   const view = await start()
   drag(view.container, 60, false)
   expect(width(view.container)).toBe('284px')
-  view.fake.writeValue(stored(ROOT, 'layout.locked', 'shared', true))
+  view.fake.writeValue(stored('cas.shell', 'layout.locked', 'shared', true))
   act(() => live.publish(BigInt(view.fake.world.revision), 3n))
   await waitFor(() => expect(grip(view.container)).toBeNull())
   fireEvent.mouseUp(window)

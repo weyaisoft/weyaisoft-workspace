@@ -106,19 +106,30 @@ test('D2 edge: only the selected app controls the lock; a child or another app d
 })
 
 test('D1/D2: absent lock stays unlocked; shared true locks; personal false overrides shared true', () => {
-  const image = fixture(); delete image.capsules[ROOT].settings[LOCK]
+  const image = fixture(); delete image.capsules[SHELL].settings[LOCK]
   const view = render(<ImageView image={image} appId={ROOT} />)
   expect(handles().length).toBeGreaterThan(0)
-  const shared = stored(ROOT, LOCK, 'shared', true)
+  const shared = stored(SHELL, LOCK, 'shared', true)
   const locked = withStoredValues(image, [shared], PROFILE)
   expect(locked.errors).toEqual([])
-  expect(setting(locked.image.capsules[ROOT], LOCK)).toBe(true)
+  expect(setting(locked.image.capsules[SHELL], LOCK)).toBe(true)
   view.rerender(<ImageView image={locked.image} appId={ROOT} />)
   expect(handles()).toEqual([])
-  const unlocked = withStoredValues(image, [shared, stored(ROOT, LOCK, 'personal', false)], PROFILE)
+  const unlocked = withStoredValues(image, [shared, stored(SHELL, LOCK, 'personal', false)], PROFILE)
   expect(unlocked.errors).toEqual([])
   view.rerender(<ImageView image={unlocked.image} appId={ROOT} />)
   expect(handles().length).toBeGreaterThan(0)
+})
+
+// Issue #975: main's Settings bound Layout lock to cas.app, so a person who switched it on there keeps that personal
+// value, which no field edits since issue #659. With the shell unlocked (Edit layout on) their layout is unlocked too.
+test('issue #975: a lock left on cas.app by main\'s Layout lock doesn\'t hold the layout once Edit layout unlocks the shell', () => {
+  const image = fixture(); delete image.capsules[ROOT].settings[LOCK]
+  const upgraded = withStoredValues(image, [stored(ROOT, LOCK, 'personal', true)], PROFILE)
+  expect(upgraded.errors).toEqual([])
+  expect(setting(upgraded.image.capsules[ROOT], LOCK), 'the old value is still in force on cas.app').toBe(true)
+  render(<ImageView image={upgraded.image} appId={ROOT} />)
+  for (const selector of Object.values(selectors)) expect(document.querySelector(selector), selector).not.toBeNull()
 })
 
 test.each(['place', 'reorder', 'swap', 'step', 'resize', 'grab', 'resize grab'] as const)(
@@ -291,7 +302,7 @@ test.each(['docked', 'float', 'resize', 'bar', 'float keys', 'resize keys'] as c
     }
     if (kind !== 'docked') expect(geometry(), 'the gesture actually changed geometry').not.toEqual(before)
     else expect(document.querySelector('[data-drop-target]')).not.toBeNull()
-    fake.writeValue(stored(ROOT, LOCK, 'personal', true))
+    fake.writeValue(stored(SHELL, LOCK, 'personal', true))
     act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
     await tick(0)
     // The HTTP refresh may finish on a later task even with the debounce flushed.
@@ -305,7 +316,7 @@ test.each(['docked', 'float', 'resize', 'bar', 'float keys', 'resize keys'] as c
     pointer('pointerup', window, 150, 130); fireEvent.mouseUp(window)
     await tick(1000)
     expect(fake.changeSets()).toEqual([])
-    fake.writeValue(stored(ROOT, LOCK, 'personal', false, { revision: 2 }))
+    fake.writeValue(stored(SHELL, LOCK, 'personal', false, { revision: 2 }))
     act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
     await tick(0)
     await vi.waitFor(async () => { await tick(0); expect(document.querySelector(selector)).not.toBeNull() }, { interval: 1 })

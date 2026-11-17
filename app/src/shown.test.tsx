@@ -241,7 +241,7 @@ test('the Gallery\'s quiet capsule resolves lifecycle.ask_before_remove false fr
 
 test.each([
   ['no store', 'cas.setting.no_store', undefined],
-  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.shell'], 'layout.locked', true)],
   ['a type lock on placement.shown', 'cas.setting.locked', (image: AppImage) =>
     shownLayer(image, 'personal', { closed: 'locked' }, 'locked')],
   ['a closed personal layer', 'cas.setting.not_personal', (image: AppImage) => shownLayer(image, 'personal', { closed: 'scope' })],
@@ -346,7 +346,7 @@ test('the focused row\'s Restore is the Tab stop after it; other rows\' are not 
 
 test.each([
   ['no store', 'cas.setting.no_store', undefined],
-  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.shell'], 'layout.locked', true)],
   ['a type lock on placement.shown', 'cas.setting.locked', (image: AppImage) => {
     setFixed(image.capsules[NOTE], SHOWN, false)
     image.capsules[NOTE].settings[SHOWN].policy = 'locked'
@@ -455,7 +455,7 @@ test.each([
 
 test.each([
   ['no store', 'cas.setting.no_store', undefined],
-  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.shell'], 'layout.locked', true)],
 ])('a protected capsule\'s Hide gives the reason under %s first', async (_, key, change) => {
   const TAB = 'cas.header.map'
   if (change) await withStore(change)
