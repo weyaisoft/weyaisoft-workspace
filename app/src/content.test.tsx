@@ -94,6 +94,32 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
+// FAIL-0123: a plain table is one to read, so a long cell (a recipe's method step) wraps within its column instead of
+// running past the frame's edge, where it was cut off; a table to work in keeps one line a row.
+test('FAIL-0123: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row', async () => {
+  const { readFileSync } = await vi.importActual<typeof import('node:fs')>('node:fs')
+  const sheet = document.createElement('style')
+  sheet.textContent = readFileSync('src/style.css', 'utf8')
+  document.head.append(sheet)
+  try {
+    const id = 'cas.pages.wholesale.table'
+    const base = view(id, { rows: variable('cas.pages.wholesale.orders') }, { 'content.table.page_size': 50 })
+    const plain = { ...base, inputs: resolveProps(id, rendererContracts.table, { ...image.capsules[id].declaration.content?.props, plain: true }) }
+    // jsdom doesn't cascade white-space, so the last rule of the sheet that matches the cell and sets it decides.
+    const cell = (v: RendererView) => {
+      const td = render(<renderers.table {...v} />).container.querySelector('tbody td')!
+      const rules = [...sheet.sheet!.cssRules].filter((r): r is CSSStyleRule => r instanceof CSSStyleRule && td.matches(r.selectorText))
+      const last = (property: string) => rules.map(r => r.style.getPropertyValue(property)).filter(Boolean).at(-1)
+      return [last('white-space'), last('vertical-align')]
+    }
+    expect(cell(plain)).toEqual(['normal', 'top'])
+    cleanup()
+    expect(cell(base)[0]).toBe('nowrap')
+  } finally {
+    sheet.remove()
+  }
+})
+
 // Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
 // columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
 // itself is not pressed.
