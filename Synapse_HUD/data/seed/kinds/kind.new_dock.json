@@ -22,7 +22,7 @@
           "type": "object",
           "minProperties": 1,
           "propertyNames": {
-            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
           },
           "additionalProperties": {
             "type": "object",
@@ -59,8 +59,7 @@
           "maxLength": 200
         },
         "id_prefix": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,19}$",
+          "$ref": "urn:synapse-hud:node#/$defs/kind_name",
           "description": "A new dock's id is this, a dot and 10 random hex digits (Synapse_Overlay: d- and 10)."
         },
         "placement": {

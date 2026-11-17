@@ -114,5 +114,5 @@ def capabilities():
         "(empty, most_used, scripts); the dock is unlocked and empty, numbered within its kind with the lowest number "
         "free and named by its template's words, and the line's own entry runs on it (Fill with most used).",
         {"type": "object", "additionalProperties": False, "required": ["make"],
-         "properties": {"make": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"}}},
+         "properties": {"make": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}}},
         _new)]
