@@ -12667,6 +12667,7 @@
    "cas.operation.refused.not_logic": {"source":{"path":"/entries/cas.operation.refused.not_logic","text":"en-GB"},"text":"{capsule} is neither a script nor a program."},
    "cas.operation.refused.nothing_to_undo": {"source":{"path":"/entries/cas.operation.refused.nothing_to_undo","text":"en-GB"},"text":"You have no change of your own left to undo."},
    "cas.operation.refused.outside": {"source":{"path":"/entries/cas.operation.refused.outside","text":"en-GB"},"text":"{capsule} isn't inside {holder}, so a wire can't reach it."},
+   "cas.operation.refused.props_object": {"source":{"path":"/entries/cas.operation.refused.props_object","text":"en-GB"},"text":"Content props are given as an object of props by name."},
    "cas.operation.refused.rule_ports": {"source":{"path":"/entries/cas.operation.refused.rule_ports","text":"en-GB"},"text":"Each port of a rule needs a name, a direction (in or out) and a value type."},
    "cas.operation.refused.set_needs_one": {"source":{"path":"/entries/cas.operation.refused.set_needs_one","text":"en-GB"},"text":"A set step needs a value or a port to take it from, and not both."},
    "cas.operation.refused.step_do": {"source":{"path":"/entries/cas.operation.refused.step_do","text":"en-GB"},"text":"A step opens, sets, shows or hides a capsule, not {do}."},

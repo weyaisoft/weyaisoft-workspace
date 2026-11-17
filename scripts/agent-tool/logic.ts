@@ -383,7 +383,7 @@ async function addVariable(store: Store, options: Options, a: Json) {
 
 // A variable's as_of (#742): the day its starting value was written for, in a zone, so the runtime moves its dates to
 // today until something sets it. The compiler checks the date and the zone.
-// Its by (core 32, FAIL-0115), day when absent, says whether its dates move by whole days or by whole calendar months or
+// Its by (core 33, FAIL-0115), day when absent, says whether its dates move by whole days or by whole calendar months or
 // years, as a series of months needs.
 const asOf = (v: unknown) => {
   const o = v as Json

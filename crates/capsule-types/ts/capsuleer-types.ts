@@ -2140,7 +2140,7 @@ export namespace capsule {
   export type OpCacheName = "cache";
 
   /**
-   * A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime. as_of (core 21, #742) is the day the starting value was written for, in a zone: until something sets the variable, every date and timestamp in its starting value is moved by the whole days from that day to the day it is read, in that zone, so seeded data keeps its place relative to today. Its by (core 32) moves them by whole calendar months or years instead.
+   * A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime. as_of (core 21, #742) is the day the starting value was written for, in a zone: until something sets the variable, every date and timestamp in its starting value is moved by the whole days from that day to the day it is read, in that zone, so seeded data keeps its place relative to today. Its by (core 33) moves them by whole calendar months or years instead.
    */
   export interface OpVariable {
     name: OpVariableName;
@@ -2163,13 +2163,13 @@ export namespace capsule {
      */
     zone: string;
     /**
-     * Core 32 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
+     * Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
      */
     by?: OpVariableAsOfBy;
   }
 
   /**
-   * Core 32 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
+   * Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
    */
   export type OpVariableAsOfBy = "day" | "month" | "year";
 
@@ -3479,7 +3479,7 @@ export namespace renderer_contracts {
             default: null;
           };
           y: {
-            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit.";
+            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit. Durations are drawn on an axis of hours and minutes.";
             value_type: {
               kind: "list";
               item: {
@@ -3495,7 +3495,8 @@ export namespace renderer_contracts {
             field_of: "rows";
             field_kinds: [
               "int",
-              "decimal"
+              "decimal",
+              "duration"
             ];
             default: [];
           };
@@ -3531,7 +3532,7 @@ export namespace renderer_contracts {
         };
         props: {
           kind: {
-            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number. chip - shows its value.";
+            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number or a duration (shown as a time, stepped a minute at a time). chip - shows its value.";
             value_type: {
               kind: "choice";
               values: [
@@ -3973,7 +3974,7 @@ export namespace renderer_props {
   export interface Port {
     purpose: string;
     /**
-     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
      */
     shape: PortShape;
     /**
@@ -3983,7 +3984,7 @@ export namespace renderer_props {
   }
 
   /**
-   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
    */
   export type PortShape = "records" | "value";
 
