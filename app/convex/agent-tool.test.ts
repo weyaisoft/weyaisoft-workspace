@@ -534,10 +534,62 @@ test("a person's History lines and an operation's own refusals are the text cata
   expect([kept.isError, kept.content[0].text]).toEqual([true, said('cas.operation.refused.store', { reason: shown })])
 })
 
+// IMP-0013: what an operation names by itself for a person (add_script's trigger, a step and the constant it takes, the
+// hidden shown variable) is the text catalogue's, so no box on the canvas carries a name held in code; the agent, passing
+// no words, gets the names it always had. A new script or step takes settings, as create does: the canvas's map position.
+test("a person's script, step and shown variable are named in the catalogue's words, the agent's as before (IMP-0013)", async () => {
+  const names = async (options: Options) => {
+    const t = await loaded()
+    const store = storeOf(t)
+    const ok = async (name: string, args: Record<string, unknown>) => {
+      const result = await callOperation(store, options, name, args)
+      expect(result.isError, result.content[0].text).toBeFalsy()
+      return JSON.parse(result.content[0].text)
+    }
+    await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+    const page = (await ok('create', { type: 'page', parent: 'blank.first', name: 'Garden', intent: 'The garden page of the walkthrough.',
+      description: 'A page standing for the garden in the walkthrough.' })).capsule
+    const tips = (await ok('create', { type: 'panel', parent: 'blank.first', name: 'Tips', intent: 'The tips panel of the walkthrough.',
+      description: 'A panel standing for the tips in the walkthrough.' })).capsule
+    const added = await ok('add_script', { name: 'Water', intent: 'Opens the garden page.', description: 'Called to open the garden page and hide the tips.',
+      attach_to: page, steps: [{ do: 'open', capsule: page }], settings: { 'placement.map_position': { x: 400, y: 120 } } })
+    const hide = (await ok('add_step', { script: added.script, step: { do: 'hide', capsule: tips }, settings: { 'placement.map_position': { x: 640, y: 120 } } })).step
+    const { capsules, text } = await world(t)
+    const of = (id: string) => ({ title: text.get(capsules.get(id).text.title_key), intent: capsules.get(id).text.intent, description: capsules.get(id).text.description })
+    const [open] = added.steps
+    expect([capsules.get(added.script).values, capsules.get(hide).values])
+      .toEqual([{ 'placement.map_position': { x: 400, y: 120 } }, { 'placement.map_position': { x: 640, y: 120 } }])
+    return { script: added.script, trigger: of(added.trigger), open: of(open), value: of(`${open}.value`), hide: of(hide), shown: of(`${tips}.shown`) }
+  }
+  const person = await names(WORDS), agent = await names(OPTIONS)
+  const heard = said('cas.operation.made.heard.call'), open = said('cas.operation.made.step.open.title', { capsule: 'Garden' })
+  const opens = said('cas.operation.made.step.open.intent', { capsule: 'Garden' })
+  const hides = said('cas.operation.made.step.hide.intent', { variable: said('cas.operation.made.shown.title', { capsule: 'Tips' }), capsule: 'Tips' })
+  expect(person).toEqual({ script: person.script,
+    trigger: { title: said('cas.operation.made.trigger.start'), intent: said('cas.operation.made.trigger.intent', { script: 'Water', heard }),
+      description: said('cas.operation.made.trigger.description', { script: 'Water', heard }) },
+    open: { title: open, intent: opens, description: said('cas.operation.made.step.description', { script: 'Water', intent: opens }) },
+    value: { title: said('cas.operation.made.value.title', { step: open }), intent: said('cas.operation.made.value.intent', { step: open, port: 'capsule' }),
+      description: said('cas.operation.made.value.description', { step: open, port: 'capsule', value: JSON.stringify('blank.garden') }) },
+    hide: { title: said('cas.operation.made.step.hide.title', { capsule: 'Tips' }), intent: hides,
+      description: said('cas.operation.made.step.description', { script: 'Water', intent: hides }) },
+    shown: { title: said('cas.operation.made.shown.title', { capsule: 'Tips' }), intent: said('cas.operation.made.shown.intent', { capsule: 'Tips' }),
+      description: said('cas.operation.made.shown.description', { capsule: 'Tips' }) } })
+  // As a person reads them, and as the agent always has.
+  expect([person.trigger.title, person.open.title, person.value.title, person.shown.title, person.hide.title])
+    .toEqual(['Start', 'Open Garden', 'Open Garden: value', 'Tips shown', 'Hide Tips'])
+  expect([agent.trigger.title, agent.open.title, agent.value.title, agent.shown.title, agent.hide.title])
+    .toEqual(['start', 'open Garden', 'open Garden value', 'Tips shown', 'hide Tips'])
+  expect([agent.trigger.intent, agent.open.intent, agent.hide.intent, agent.shown.description]).toEqual(['Starts blank.water on a call.',
+    'Opens blank.garden: a page is shown, any other capsule focused.', 'Sets blank.tips.shown to false, so blank.tips is hidden.',
+    'True while blank.tips is drawn; a script\'s set step makes it false to hide it and true to show it again.'])
+})
+
 test('every text key the operations name for a person is in the shipped catalogue', () => {
   const named = Object.values(OPERATION_SOURCES).flatMap(source => [...source.matchAll(/'(cas\.operation\.[a-z_.]+)'/g)].map(m => m[1]))
-  // Keys made from parts: a step's do, and the parts of a delete's line.
-  const made = [...['open', 'set', 'show', 'hide'].map(d => `cas.operation.intent.add_step.${d}`),
+  // Keys made from parts: a step's do, what starts a trigger, and the parts of a delete's line.
+  const made = [...['open', 'set', 'show', 'hide'].flatMap(d => [`cas.operation.intent.add_step.${d}`, `cas.operation.made.step.${d}.title`, `cas.operation.made.step.${d}.intent`]),
+    ...['press', 'event'].map(on => `cas.operation.made.heard.${on}`),
     ...['inside.one', 'inside.many', 'links.one', 'links.many', 'links.one.them', 'links.many.them'].map(p => `cas.operation.intent.delete.${p}`)]
   expect(named.length).toBeGreaterThan(40)
   expect([...named, ...made].filter(key => !known(key))).toEqual([])
