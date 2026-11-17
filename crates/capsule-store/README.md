@@ -78,15 +78,18 @@ emit. Partial loads, refusals and check-only calls leave the row unchanged.
 ## Scheduled work
 
 A commit that needs a checkpoint, an app image or an audit adds a `job` row of that kind, one per kind waiting, so
-pending revisions coalesce. One runner, `run_jobs`, works through them one at a time, oldest first: two at once would
-only fail each other's transactions. It runs `persist_checked_state`, `emit_app_image` or `audit_store` as the module
-says, makes its writes, deletes the row, and schedules itself again while rows remain. A run that asks for its own kind
+pending revisions coalesce. One runner, `run_jobs`, works through them one at a time, each in a `run_job` transaction:
+a waiting image first, since the app shows a change to a capsule only once its image arrives (issue 897), then the
+others oldest first. Two at once would only fail each other's transactions, and no job reads what another writes. It
+runs `persist_checked_state`, `emit_app_image` or `audit_store` as the module says, makes its writes, deletes the row,
+and schedules itself again while rows remain. A run that asks for its own kind
 again keeps its row at the back of the queue. A run the store refuses, or whose module call fails, logs
 `CHECKPOINT_FAILED`, `APP_IMAGE_EMIT_FAILED` or `STORE_AUDIT_FAILED` with the revision and reason, writes nothing and
 ends its job; the next commit that needs one adds it again. A failed audit logs `STORE_AUDIT_FAILED` with its report.
 
 A run that loses its transaction to other commits on every retry, or whose writes break a Convex limit, keeps its
-row with no runner. `kick_jobs` starts a runner when rows wait and none is pending or running; a Convex cron
+row, logs `STORE_JOB_RUN_FAILED` and is tried once more at once; after a second failure the row waits with no runner.
+`kick_jobs` starts a runner when rows wait and none is pending or running; a Convex cron
 (`app/convex/crons.ts`) calls it every minute, and `scripts/dev_store.py` calls it on every start.
 
 The image emit uses the compiler's `Session::emit_documents` on the documents reconstructed from the rows. An already

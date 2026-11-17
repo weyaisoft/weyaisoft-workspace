@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll', 'dblclick']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll', 'dblclick', 'release']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -75,8 +75,9 @@ export async function options(argv, cwd = process.cwd()) {
       if (kind[0] === 'resize') step.resize = size(step.resize)
       if (kind[0] === 'dblclick' && step.at !== undefined && !(Array.isArray(step.at) && step.at.length === 2 && step.at.every(Number.isFinite)))
         throw Error(`${visit.name}: a dblclick step's at is the pixels across and down from the first match's top left: [700, 300]`)
-      if (kind[0] === 'drag' && !(Array.isArray(step.by) && step.by.length === 2 && step.by.every(Number.isFinite)))
-        throw Error(`${visit.name}: a drag step needs by, the pixels to move across and down: [0, 40]`)
+      if (kind[0] === 'drag' && !(Array.isArray(step.by) && step.by.length === 2 && step.by.every(Number.isFinite)) === (typeof step.to !== 'string'))
+        throw Error(`${visit.name}: a drag step needs by, the pixels to move across and down ([0, 40]), or to, a selector to let go on; not both`)
+      if ('hold' in step && (kind[0] !== 'drag' || typeof step.hold !== 'boolean')) throw Error(`${visit.name}: hold goes on a drag step and is true or false`)
     }
     const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
     if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
@@ -115,9 +116,14 @@ async function step(page, entry, out, timeout) {
     const box = await page.locator(entry.drag).first().boundingBox()
     if (!box) throw Error(`drag: ${entry.drag} is not drawn`)
     const x = box.x + box.width / 2, y = box.y + box.height / 2
+    const end = entry.to === undefined ? { x: x + entry.by[0], y: y + entry.by[1] } : await page.locator(entry.to).first().boundingBox()
+    if (!end) throw Error(`drag: ${entry.to} is not drawn`)
+    const [tx, ty] = entry.to === undefined ? [end.x, end.y] : [end.x + end.width / 2, end.y + end.height / 2]
     await page.mouse.move(x, y); await page.mouse.down()
-    await page.mouse.move(x + entry.by[0], y + entry.by[1], { steps: 6 }); await page.mouse.up()
+    await page.mouse.move(tx, ty, { steps: 6 })
+    if (!entry.hold) await page.mouse.up()
   }
+  else if ('release' in entry) await page.mouse.up()
   else return shoot(page, entry.shot, out, entry.fullPage)
 }
 

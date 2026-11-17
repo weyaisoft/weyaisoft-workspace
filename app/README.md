@@ -599,8 +599,10 @@ they have none, with their ports, thin value wires, thick running order and link
 `structure.link_from` and `structure.link_to`) as curves labelled with their relation. With nothing zoomed it draws
 the store's apps. Open on a selected box, a double-click or Enter goes inside it; the breadcrumb or Escape comes back
 out. Dragging a box by its body saves where it is dropped as the person's `set_setting` (`src/map-operations.ts`), so
-History lists it as theirs; the toolbar's Undo runs the person's `undo` and History shows the History page. Which view
-shows is not saved.
+History lists it as theirs; the toolbar's Undo runs the person's `undo` and History shows the History page. Dragging
+from an out port to an in port wires them (`wire` inside a script or program, `bind` from a program's output to a drawn
+capsule's input) and from a step's exit to a step joins them in running order (`order`), as the person (IMP-0014); a
+step shows every exit its op leaves by. Which view shows is not saved.
 
 The Map page's Scripts as text (`cas.pages.map.scripts`, folded) shows any script in the store as text and saves an
 edit as the script's capsules (`src/script-text-view.tsx`, `src/script-text.ts`; capsuleer-schemas/README.md "Scripts
@@ -953,7 +955,7 @@ Each visit opens a fresh window at its `page` and size and waits for `ready` (a 
 default; `null` to skip). A visit's `clock` (a date and time such as `"2026-12-03T10:00:00Z"`) fixes the time the page
 reads, so it shows as it would on that day; its timers still run. Steps are `click` (a selector; `"button": "right"` right-clicks, to open a capsule's menu), `hover` and `waitFor` (selectors), `choose` (a selector whose click opens a file chooser, with `files`, the paths it picks), `press` (a key such as `Tab` or
 `Control+K`), `fill` (a selector, with `text`), `select` (a selector for a drop-down, with the `value` to choose), `wait` (milliseconds), `resize` (a new window size such as
-`1100x900`, keeping the page, so a shot can show what a resize changed), `drag` (a selector, with `by`: `[across, down]` pixels; presses the mouse at the middle of the first match, moves and lets go, as a bar's grip is dragged), `scroll` (a selector; scrolls the window so the top of its first match is at the top), `dblclick` (a selector, with an optional `at`: `[across, down]` pixels from the first match's top left, else its middle; double-clicks there, as on the Map canvas's empty space), `shot` (a name) and `boxes` (a name), which
+`1100x900`, keeping the page, so a shot can show what a resize changed), `drag` (a selector, with `by`: `[across, down]` pixels, or `to`: a selector whose first match's middle it moves to; presses the mouse at the middle of the first match, moves and lets go, as a bar's grip is dragged; `"hold": true` keeps the mouse pressed, so a shot shows the drag under way, until a `release` step lets go where it is), `scroll` (a selector; scrolls the window so the top of its first match is at the top), `dblclick` (a selector, with an optional `at`: `[across, down]` pixels from the first match's top left, else its middle; double-clicks there, as on the Map canvas's empty space), `shot` (a name) and `boxes` (a name), which
 saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
 document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
 writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
