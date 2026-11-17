@@ -617,6 +617,17 @@ class StrayCard(Panel):
                               "monitor.tab.services", "monitor.card.stray")["blocks"],
                          [{"text": "None found at 09:05.", "tone": "hint"}])
 
+    def test_a_password_in_a_url_or_after_a_flag_is_masked_in_a_command_line(self):
+        class P:
+            def __init__(self, **info):
+                self.info = info
+        procs = [P(pid=10, ppid=1, name="node.exe", create_time=NOW - 60, cmdline=[
+            "node", "db.js", "postgres://admin:hunter2pass@localhost/db", "--password", "hunter2pass", "--port", "1"])]
+        ctx = readers.Context(self.store, started=NOW, now=lambda: NOW)
+        value, _ = readers.pc_stray(ctx, self.store.get(S + "stray")["fields"]["options"], iterate=lambda f: procs)
+        self.assertEqual(value["items"][0]["command"],
+                         "node db.js postgres://admin:***@localhost/db --password *** --port 1")
+
 
 class LogsCard(Panel):
     """Synapse_Overlay monitor.py _logs_card, _log_lines, _filter and the logs:<service> control; sources.py tail,

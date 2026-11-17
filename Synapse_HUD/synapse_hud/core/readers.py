@@ -753,8 +753,12 @@ LOG_OWNERS = ("owner", "synapse")  # Whose service records' log_file is read: an
 def log_file(record):
     """A service record's log_file, only when the owner or the HUD owns the record (an agent may name any path)."""
     return record["fields"].get("log_file") if record.get("owner") in LOG_OWNERS else None
-MASKS = (  # (pattern, replacement): bearer and basic credentials, key=value secrets, key-shaped strings, long runs.
+MASKS = (  # (pattern, replacement): bearer and basic credentials, a URL's password, --flag value and key=value
+    # secrets, key-shaped strings, long runs.
     (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}"), r"\1 ***"),
+    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/:@]+):[^\s/@]+@"), r"\1:***@"),
+    (re.compile(r"(?i)(?<![\w-])(--?[a-z0-9_-]*(?:token|secret|passw(?:or)?d|api[_-]?key|auth)[a-z0-9_-]*)\s+(?!-)"
+                r"[^\s\"',;&]{4,}"), r"\1 ***"),
     (re.compile(r"(?i)\b([a-z0-9_-]*(?:token|secret|passw(?:or)?d|api[_-]?key|auth)[a-z0-9_-]*)(\"?\s*[=:]\s*\"?)"
                 r"[^\s\"',;&]{4,}"), r"\1\2***"),
     (re.compile(r"\b(?:sk|pk|rk|ghp|gho|ghs|ghu|github_pat|xox[abpr]|AKIA|AIza)[-_A-Za-z0-9]{12,}"), "***"),
