@@ -18,6 +18,9 @@
         "title": "Speaker",
         "order": 1,
         "options_live": "speakers",
+        "labels": {
+          "pc-default": "This PC's default output"
+        },
         "help": "The default output, a Windows audio device or a screen."
       },
       "lead_first_ms": {

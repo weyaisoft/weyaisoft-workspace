@@ -20,7 +20,10 @@
       "speaker": {
         "title": "Speaker",
         "order": 2,
-        "options_live": "speakers"
+        "options_live": "speakers",
+        "labels": {
+          "pc-default": "This PC's default output"
+        }
       }
     }
   },

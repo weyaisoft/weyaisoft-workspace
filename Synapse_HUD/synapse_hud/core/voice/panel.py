@@ -37,6 +37,18 @@ def fill(text, **values):
     return text
 
 
+def where(words, speaker):
+    """A speaker id in config.voice's words (Synapse_Overlay voice/panel.py where): pc-default and screen:<name> by
+    their words, device:<name> by the name Windows gives it."""
+    if speaker == audio.PC:
+        return words["pc_default"]
+    if speaker.startswith(audio.DEVICE):
+        return speaker[len(audio.DEVICE):]
+    if speaker.startswith(audio.SCREEN):
+        return fill(words["screen"], name=speaker[len(audio.SCREEN):])
+    return speaker
+
+
 def _cut(text, most):
     return text if len(text) <= most else text[:most - 1] + "…"
 
@@ -66,9 +78,9 @@ class SpeakingPanel:
         now = self.speech.now()
         if c is None or not now.get("item"):
             return {}
-        where = fill(c["words"]["where_line"], where=audio.where(now["speaker"]), n=now["sentence"] + 1,
-                     m=now["sentences"])
-        return {c["where"]: where, c["said"]: _cut(now.get("text") or "", TEXT_MOST)}
+        line = fill(c["words"]["where_line"], where=where(c["words"], now["speaker"]), n=now["sentence"] + 1,
+                    m=now["sentences"])
+        return {c["where"]: line, c["said"]: _cut(now.get("text") or "", TEXT_MOST)}
 
     def changed(self):
         """Speech changed: open the panel for a new item, close it when speech ends, else draw its texts again."""
@@ -139,9 +151,9 @@ class VoicePage:
         if tried is None:
             return {"status": {"state": "stopped", "text": w["try_idle"]}, "acts": [dict(act)]}
         state = c["states"].get(tried["state"], tried["state"])
-        where = audio.where(tried["speaker"])
-        text = fill(w["try_heard"], state=state, where=where, first=tried["first_s"], length=tried["length_s"]) \
-            if tried["first_s"] is not None else fill(w["try_state"], state=state, where=where)
+        said_where = where(w, tried["speaker"])
+        text = fill(w["try_heard"], state=state, where=said_where, first=tried["first_s"], length=tried["length_s"]) \
+            if tried["first_s"] is not None else fill(w["try_state"], state=state, where=said_where)
         look = {"speaking": "running", "queued": "starting", "paused": "starting", "skipped": "failed"}
         return {"status": {"state": look.get(tried["state"], "stopped"), "text": text}, "acts": [dict(act)]}
 
@@ -157,7 +169,9 @@ class VoicePage:
         if self.versions is None:
             self.versions = {n: _version(n) for n in ("kokoro-onnx", "onnxruntime", "misaki")}
         voices = sum(1 for n in self.store.children(models.STORE) if n["kind"] == "voice")
-        language = {"en-gb": "British English", "en-us": "American English"}.get(values.get("voice_language"), "")
+        setting = self.registry.by_path("voice_language")  # Its labels word each language.
+        labels = (setting["fields"].get("labels") or {}) if setting is not None else {}
+        language = labels.get(str(values.get("voice_language")), str(values.get("voice_language") or ""))
         f = rec["fields"]
         text = fill(w["diagnostics"], file=f["file"], mb=f"{f['size'] / 1e6:.1f}", sha=f["sha256"][:12],
                     pin=w["pin_matched"] if loaded else w["pin_unchecked"],

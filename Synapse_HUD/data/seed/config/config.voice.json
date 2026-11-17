@@ -37,6 +37,8 @@
       "try_state": "{state} on {where}",
       "try_heard": "{state} on {where} · first words in {first} s · {length} s long",
       "where_line": "{where} · sentence {n} of {m}",
+      "pc_default": "This PC's default output",
+      "screen": "Screen {name}",
       "stale_row": "that row has changed; look again",
       "nothing_typed": "type something to hear first"
     },

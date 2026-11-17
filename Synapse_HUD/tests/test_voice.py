@@ -479,6 +479,22 @@ class VoiceSettings(unittest.TestCase):
                 self.reg.apply("setting.voice_speed", {"op": "set", "value": bad})
         self.assertEqual(self.reg.look()["voice_speed"], 1.15)
 
+    def test_speakers_and_languages_are_worded_by_the_records(self):
+        """Review A: the speakers' words (Try it's line, the speaking panel's where) are config.voice's and the
+        diagnostics' language is the Language setting's label, so changing the records changes what is said."""
+        c = self.store.get("config.voice")
+        words = {**c["fields"]["words"], "pc_default": "The headset", "screen": "Tablet {name}"}
+        self.store.update(c["id"], {"fields": {**c["fields"], "words": words}}, c["revision"])
+        lang = self.store.get("setting.voice_language")
+        self.store.update(lang["id"], {"fields": {**lang["fields"], "labels": {"en-gb": "UK English",
+                                                                               "en-us": "US English"}}},
+                          lang["revision"])
+        self.voice.speech.attempt("A try on the den's screen.", "screen:den")
+        self.assertEqual(self.page.try_line(None)["status"]["text"], "Waiting on Tablet den")
+        self.voice.speech.attempt("A try here.", "pc-default")
+        self.assertEqual(self.page.try_line(None)["status"]["text"], "Waiting on The headset")
+        self.assertIn("(UK English)", self.page.diagnostics(None)["status"]["text"])
+
     def test_the_voices_and_model_come_from_the_store_and_rows_are_named_by_them(self):
         rows = self.rows()
         voice = rows["Voice"]

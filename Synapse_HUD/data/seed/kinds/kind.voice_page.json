@@ -92,6 +92,8 @@
             "try_state",
             "try_heard",
             "where_line",
+            "pc_default",
+            "screen",
             "stale_row",
             "nothing_typed"
           ],
@@ -165,6 +167,18 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 200
+            },
+            "pc_default": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "The pc-default speaker in words (the panel's where, Try it's line)."
+            },
+            "screen": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "A screen speaker in words; {name} is the screen's name."
             },
             "stale_row": {
               "type": "string",

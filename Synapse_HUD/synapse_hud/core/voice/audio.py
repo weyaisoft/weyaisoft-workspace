@@ -116,17 +116,6 @@ def is_device(speaker):
     return speaker == PC or speaker.startswith(DEVICE)
 
 
-def where(speaker):
-    """A speaker id in words (Synapse_Overlay voice/panel.py where)."""
-    if speaker == PC:
-        return "This PC's default output"
-    if speaker.startswith(DEVICE):
-        return speaker[len(DEVICE):]
-    if speaker.startswith(SCREEN):
-        return "Screen " + speaker[len(SCREEN):]
-    return speaker
-
-
 def find(speaker):
     """The SoundCard speaker for pc-default or device:<name>; SpeakerError when Windows has no such output now."""
     com()
