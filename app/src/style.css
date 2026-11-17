@@ -105,6 +105,9 @@ body { margin: 0; }
 .drop-outline { position: fixed; pointer-events: none; z-index: 2147483647; outline: 3px dashed Highlight; outline-offset: -3px; }
 .drop-outline[data-drop-over] { outline-style: solid; }
 .capsule-host { display: grid; gap: var(--child-gap, 16px); margin-top: 8px; min-width: 0; }
+/* FAIL-0128: a host's 8 px top margin spaces it from its capsule's title; an app with its title hidden has none above
+   its contents, so they start at its top edge as at its sides (its padding), and a top bar can reach the window's top. */
+[data-renderer="app"] > .capsule-heading[hidden] + .capsule-host { margin-top: 0; }
 /* layout.place_contents centre: what the capsule holds sits in its middle, both ways, at its own width. */
 [data-place-contents="centre"] { display: flex; flex-direction: column; }
 [data-place-contents="centre"] > .capsule-host { flex: 1; justify-content: center; align-content: center; }
