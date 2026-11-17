@@ -1,0 +1,856 @@
+2026-11-16 16:28:58 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 16:28:58 at start: hud.programs.fill: done {'added': ['Notepad', 'Paint', 'Snipping Tool']}
+2026-11-16 16:28:58 hud.ask: window 0x4c0314 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 16:28:58 hud.tip: window 0x1c02fc blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 16:28:58 hud.menu: window 0x6e0342 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 16:28:58 hud.notifications: window 0x1b030c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 16:28:58 hud.control: window 0x190296 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 16:28:58 hud.programs: window 0x1c0268 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 16:28:58 hud.test: window 0x2402b2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 16:28:58 hud.test.ct: window 0x320346 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 16:28:58 hud.test: shown at [90, 270, 447, 72]; foreground 0x100ae
+2026-11-16 16:28:58 hud.programs: shown at [490, 638, 300, 66]; foreground 0x100ae
+2026-11-16 16:28:58 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x100ae
+2026-11-16 16:28:58 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x100ae
+2026-11-16 16:28:58 hud.control: shown at [494, 18, 768, 66]; foreground 0x100ae
+2026-11-16 16:28:59 raw mouse input on
+2026-11-16 16:29:19 PROBE-MSG hud.control down order 5 page_since_down 1 ui_after_raw 14 handler_after_ui 3 raw_n 1
+2026-11-16 16:29:19 PROBE-MSG hud.control press order 6 page_since_down 3 ui_after_raw None handler_after_ui 3 raw_n None
+2026-11-16 16:29:19 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:19 PROBE 21 cause the owner's press on hud.control
+2026-11-16 16:29:19 PROBE 21 msg press arrived on hud.control
+2026-11-16 16:29:19 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:19 PROBE 22 acted press on hud.control
+2026-11-16 16:29:19 PROBE 22 loop woke only=None
+2026-11-16 16:29:19 PROBE 29 sync view 3 (sync began)
+2026-11-16 16:29:19 PROBE 31 synced hud.notifications model 1 present 0
+2026-11-16 16:29:19 PROBE 36 synced hud.control model 4 present 1
+2026-11-16 16:29:19 PROBE 39 synced hud.programs model 3 present 1
+2026-11-16 16:29:19 PROBE 40 synced hud.test model 0 present 0
+2026-11-16 16:29:19 PROBE 41 hud.notifications run_js seq 5 start
+2026-11-16 16:29:19 PROBE 41 synced hud.test.ct model 0 present 0
+2026-11-16 16:29:19 PROBE 45 hud.test.ct run_js seq 4 start
+2026-11-16 16:29:19 PROBE 41 hud.control run_js seq 4 start
+2026-11-16 16:29:19 PROBE 41 hud.test run_js seq 4 start
+2026-11-16 16:29:19 PROBE 41 hud.programs run_js seq 4 start
+2026-11-16 16:29:19 PROBE 63 hud.test.ct drawn seq 4 page 4 apply 0
+2026-11-16 16:29:19 hud.test.ct: drawn 65 ms after the owner's press on hud.control
+2026-11-16 16:29:19 PROBE 65 hud.test.ct fit: new frame, drawn again
+2026-11-16 16:29:19 PROBE 80 hud.test.ct run_js seq 4 end
+2026-11-16 16:29:19 PROBE 80 hud.test.ct run_js seq 5 start
+2026-11-16 16:29:19 PROBE 81 hud.notifications drawn seq 5 page 14 apply 0
+2026-11-16 16:29:19 PROBE 85 hud.notifications run_js seq 5 end
+2026-11-16 16:29:19 hud.notifications: drawn 86 ms after the owner's press on hud.control
+2026-11-16 16:29:19 PROBE 86 hud.notifications fit: new frame, drawn again
+2026-11-16 16:29:19 PROBE 93 hud.notifications run_js seq 6 start
+2026-11-16 16:29:19 PROBE 94 hud.test drawn seq 4 page 5 apply 0
+2026-11-16 16:29:19 PROBE 95 hud.control drawn seq 4 page 7 apply 0
+2026-11-16 16:29:19 hud.test: drawn 95 ms after the owner's press on hud.control
+2026-11-16 16:29:19 PROBE 95 hud.programs drawn seq 4 page 5 apply 0
+2026-11-16 16:29:19 hud.control: drawn 95 ms after the owner's press on hud.control
+2026-11-16 16:29:19 PROBE 95 hud.test.ct drawn seq 5 page 2 apply 0
+2026-11-16 16:29:19 PROBE 96 hud.test run_js seq 4 end
+2026-11-16 16:29:19 PROBE 96 hud.test fit: new frame, drawn again
+2026-11-16 16:29:19 PROBE 96 hud.control run_js seq 4 end
+2026-11-16 16:29:19 PROBE 96 hud.programs run_js seq 4 end
+2026-11-16 16:29:19 PROBE 96 hud.test.ct run_js seq 5 end
+2026-11-16 16:29:19 hud.programs: drawn 97 ms after the owner's press on hud.control
+2026-11-16 16:29:19 PROBE 97 hud.control fit: new frame, drawn again
+2026-11-16 16:29:19 PROBE 97 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:29:19 PROBE 99 hud.notifications drawn seq 6 page 2 apply 0
+2026-11-16 16:29:19 PROBE 99 hud.notifications run_js seq 6 end
+2026-11-16 16:29:19 PROBE 99 hud.programs fit: new frame, drawn again
+2026-11-16 16:29:19 PROBE 101 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:29:19 PROBE 115 hud.programs run_js seq 5 start
+2026-11-16 16:29:19 PROBE 126 hud.programs drawn seq 5 page 3 apply 0
+2026-11-16 16:29:19 PROBE 128 hud.programs run_js seq 5 end
+2026-11-16 16:29:19 PROBE 129 hud.test run_js seq 5 start
+2026-11-16 16:29:19 PROBE 129 hud.control run_js seq 5 start
+2026-11-16 16:29:19 PROBE 130 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:29:19 PROBE 141 hud.test drawn seq 5 page 2 apply 0
+2026-11-16 16:29:19 PROBE 143 hud.test run_js seq 5 end
+2026-11-16 16:29:19 PROBE 145 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:19 PROBE 148 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:29:19 PROBE 149 hud.control drawn seq 5 page 3 apply 0
+2026-11-16 16:29:19 PROBE 153 hud.control run_js seq 5 end
+2026-11-16 16:29:19 PROBE 154 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:29:21 PROBE 2159 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:24 PROBE-MSG hud.control down order 9 page_since_down 1 ui_after_raw 16 handler_after_ui 0 raw_n 3
+2026-11-16 16:29:24 PROBE-MSG hud.control press order 10 page_since_down 81 ui_after_raw None handler_after_ui 2 raw_n None
+2026-11-16 16:29:24 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:24 PROBE 90 cause the owner's press on hud.control
+2026-11-16 16:29:24 PROBE 83 msg press arrived on hud.control
+2026-11-16 16:29:24 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:24 PROBE 91 loop woke only=None
+2026-11-16 16:29:24 PROBE 97 sync view 3 (sync began)
+2026-11-16 16:29:24 PROBE 99 synced hud.notifications model 0 present 1
+2026-11-16 16:29:24 PROBE 101 synced hud.control model 0 present 2
+2026-11-16 16:29:24 PROBE 91 acted press on hud.control
+2026-11-16 16:29:24 PROBE 101 hud.control run_js seq 6 start
+2026-11-16 16:29:24 PROBE 101 hud.notifications run_js seq 7 start
+2026-11-16 16:29:24 PROBE 102 synced hud.programs model 0 present 1
+2026-11-16 16:29:24 PROBE 110 synced hud.test model 0 present 1
+2026-11-16 16:29:24 PROBE 102 hud.programs run_js seq 6 start
+2026-11-16 16:29:24 PROBE 112 hud.test run_js seq 6 start
+2026-11-16 16:29:24 PROBE 113 hud.control drawn seq 6 page 3 apply 0
+2026-11-16 16:29:24 PROBE 119 hud.control run_js seq 6 end
+2026-11-16 16:29:24 hud.control: drawn 119 ms after the owner's press on hud.control
+2026-11-16 16:29:24 PROBE 121 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:29:24 PROBE 121 hud.notifications drawn seq 7 page 2 apply 0
+2026-11-16 16:29:24 hud.notifications: drawn 122 ms after the owner's press on hud.control
+2026-11-16 16:29:24 PROBE 123 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:29:24 PROBE 123 hud.test drawn seq 6 page 1 apply 0
+2026-11-16 16:29:24 hud.test: drawn 123 ms after the owner's press on hud.control
+2026-11-16 16:29:24 PROBE 124 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:29:24 PROBE 124 hud.programs drawn seq 6 page 2 apply 0
+2026-11-16 16:29:24 PROBE 125 hud.notifications run_js seq 7 end
+2026-11-16 16:29:24 PROBE 125 hud.programs run_js seq 6 end
+2026-11-16 16:29:24 PROBE 125 hud.test run_js seq 6 end
+2026-11-16 16:29:24 PROBE 127 synced hud.test.ct model 0 present 2
+2026-11-16 16:29:24 PROBE 127 hud.test.ct run_js seq 6 start
+2026-11-16 16:29:24 hud.programs: drawn 131 ms after the owner's press on hud.control
+2026-11-16 16:29:24 PROBE 138 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:29:24 PROBE 140 hud.test.ct drawn seq 6 page 2 apply 0
+2026-11-16 16:29:24 PROBE 141 hud.test.ct run_js seq 6 end
+2026-11-16 16:29:24 hud.test.ct: drawn 141 ms after the owner's press on hud.control
+2026-11-16 16:29:24 PROBE 142 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:29:24 PROBE 157 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:26 PROBE 2175 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:26 PROBE-MSG hud.control down order 12 page_since_down 1 ui_after_raw 1 handler_after_ui 3 raw_n 5
+2026-11-16 16:29:26 PROBE-MSG hud.control press order 13 page_since_down 1 ui_after_raw None handler_after_ui 4 raw_n None
+2026-11-16 16:29:26 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:26 PROBE 9 cause the owner's press on hud.control
+2026-11-16 16:29:26 PROBE 8 msg press arrived on hud.control
+2026-11-16 16:29:26 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:26 PROBE 9 loop woke only=None
+2026-11-16 16:29:26 PROBE 10 acted press on hud.control
+2026-11-16 16:29:26 PROBE 15 sync view 3 (sync began)
+2026-11-16 16:29:26 PROBE 17 synced hud.notifications model 0 present 1
+2026-11-16 16:29:26 PROBE 19 synced hud.control model 0 present 2
+2026-11-16 16:29:26 PROBE 21 synced hud.programs model 0 present 1
+2026-11-16 16:29:26 PROBE 22 synced hud.test model 0 present 1
+2026-11-16 16:29:26 PROBE 22 hud.test run_js seq 7 start
+2026-11-16 16:29:26 PROBE 26 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:26 PROBE 26 hud.notifications run_js seq 8 start
+2026-11-16 16:29:26 PROBE 32 hud.control run_js seq 7 start
+2026-11-16 16:29:26 PROBE 34 hud.programs run_js seq 7 start
+2026-11-16 16:29:26 PROBE 43 hud.test.ct run_js seq 7 start
+2026-11-16 16:29:26 PROBE 49 hud.test drawn seq 7 page 2 apply 0
+2026-11-16 16:29:26 hud.test: drawn 52 ms after the owner's press on hud.control
+2026-11-16 16:29:26 PROBE 52 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:29:26 PROBE 53 hud.notifications drawn seq 8 page 2 apply 0
+2026-11-16 16:29:26 hud.notifications: drawn 53 ms after the owner's press on hud.control
+2026-11-16 16:29:26 PROBE 54 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:29:26 PROBE 54 hud.control drawn seq 7 page 3 apply 0
+2026-11-16 16:29:26 hud.control: drawn 54 ms after the owner's press on hud.control
+2026-11-16 16:29:26 PROBE 58 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:29:26 PROBE 59 hud.programs drawn seq 7 page 2 apply 0
+2026-11-16 16:29:26 hud.programs: drawn 64 ms after the owner's press on hud.control
+2026-11-16 16:29:26 PROBE 66 hud.notifications run_js seq 8 end
+2026-11-16 16:29:26 PROBE 66 hud.control run_js seq 7 end
+2026-11-16 16:29:26 PROBE 70 hud.programs run_js seq 7 end
+2026-11-16 16:29:26 PROBE 70 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:29:26 PROBE 71 hud.test run_js seq 7 end
+2026-11-16 16:29:26 PROBE 73 hud.test.ct drawn seq 7 page 2 apply 0
+2026-11-16 16:29:26 hud.test.ct: drawn 86 ms after the owner's press on hud.control
+2026-11-16 16:29:26 PROBE 86 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:26 PROBE 74 hud.test.ct run_js seq 7 end
+2026-11-16 16:29:26 PROBE 89 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:29:28 PROBE 2105 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:31 PROBE-MSG hud.control down order 15 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 7
+2026-11-16 16:29:31 PROBE-MSG hud.control press order 16 page_since_down 81 ui_after_raw None handler_after_ui 9 raw_n None
+2026-11-16 16:29:31 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:31 PROBE 103 cause the owner's press on hud.control
+2026-11-16 16:29:31 PROBE 91 msg press arrived on hud.control
+2026-11-16 16:29:31 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:31 PROBE 114 loop woke only=None
+2026-11-16 16:29:31 PROBE 127 sync view 2 (sync began)
+2026-11-16 16:29:31 PROBE 128 synced hud.notifications model 0 present 1
+2026-11-16 16:29:31 PROBE 133 synced hud.control model 0 present 4
+2026-11-16 16:29:31 PROBE 141 synced hud.programs model 7 present 1
+2026-11-16 16:29:31 PROBE 143 synced hud.test model 0 present 1
+2026-11-16 16:29:31 PROBE 144 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:31 PROBE 149 hud.programs run_js seq 8 start
+2026-11-16 16:29:31 PROBE 160 hud.notifications run_js seq 9 start
+2026-11-16 16:29:31 PROBE 162 hud.control run_js seq 8 start
+2026-11-16 16:29:31 PROBE 166 hud.test run_js seq 8 start
+2026-11-16 16:29:31 PROBE 167 hud.test.ct run_js seq 8 start
+2026-11-16 16:29:31 PROBE 169 hud.programs drawn seq 8 page 3 apply 0
+2026-11-16 16:29:31 PROBE 185 hud.programs run_js seq 8 end
+2026-11-16 16:29:31 PROBE 186 hud.notifications drawn seq 9 page 2 apply 0
+2026-11-16 16:29:31 PROBE 122 acted press on hud.control
+2026-11-16 16:29:31 PROBE 186 hud.control drawn seq 8 page 3 apply 0
+2026-11-16 16:29:31 hud.programs: drawn 187 ms after the owner's press on hud.control
+2026-11-16 16:29:31 hud.notifications: drawn 197 ms after the owner's press on hud.control
+2026-11-16 16:29:31 PROBE 197 hud.test.ct drawn seq 8 page 2 apply 0
+2026-11-16 16:29:31 hud.control: drawn 198 ms after the owner's press on hud.control
+2026-11-16 16:29:31 PROBE 198 hud.test drawn seq 8 page 3 apply 0
+2026-11-16 16:29:31 PROBE 198 hud.notifications run_js seq 9 end
+2026-11-16 16:29:31 PROBE 198 hud.control run_js seq 8 end
+2026-11-16 16:29:31 PROBE 198 hud.test run_js seq 8 end
+2026-11-16 16:29:31 PROBE 198 hud.test.ct run_js seq 8 end
+2026-11-16 16:29:31 PROBE 199 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:29:31 PROBE 200 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:29:31 hud.test.ct: drawn 200 ms after the owner's press on hud.control
+2026-11-16 16:29:31 PROBE 202 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:29:31 hud.test: drawn 202 ms after the owner's press on hud.control
+2026-11-16 16:29:31 PROBE 220 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:29:31 PROBE 220 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:31 PROBE 208 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:29:33 PROBE 2241 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:34 PROBE-MSG hud.control down order 18 page_since_down 1 ui_after_raw 2 handler_after_ui 0 raw_n 9
+2026-11-16 16:29:34 PROBE-MSG hud.control press order 19 page_since_down 1 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:29:34 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:34 PROBE 3 cause the owner's press on hud.control
+2026-11-16 16:29:34 PROBE 3 msg press arrived on hud.control
+2026-11-16 16:29:34 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:34 PROBE 4 acted press on hud.control
+2026-11-16 16:29:34 PROBE 5 loop woke only=None
+2026-11-16 16:29:34 PROBE 11 sync view 3 (sync began)
+2026-11-16 16:29:34 PROBE 12 synced hud.notifications model 0 present 1
+2026-11-16 16:29:34 PROBE 14 synced hud.control model 0 present 2
+2026-11-16 16:29:34 PROBE 15 synced hud.programs model 0 present 1
+2026-11-16 16:29:34 PROBE 16 synced hud.test model 0 present 1
+2026-11-16 16:29:34 PROBE 16 hud.control run_js seq 9 start
+2026-11-16 16:29:34 PROBE 17 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:34 PROBE 21 hud.notifications run_js seq 10 start
+2026-11-16 16:29:34 PROBE 28 hud.test.ct run_js seq 9 start
+2026-11-16 16:29:34 PROBE 29 hud.test run_js seq 9 start
+2026-11-16 16:29:34 PROBE 30 hud.programs run_js seq 9 start
+2026-11-16 16:29:34 PROBE 32 hud.control drawn seq 9 page 3 apply 0
+2026-11-16 16:29:34 hud.control: drawn 32 ms after the owner's press on hud.control
+2026-11-16 16:29:34 PROBE 33 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:29:34 PROBE 34 hud.notifications drawn seq 10 page 2 apply 0
+2026-11-16 16:29:34 PROBE 43 hud.control run_js seq 9 end
+2026-11-16 16:29:34 PROBE 43 hud.notifications run_js seq 10 end
+2026-11-16 16:29:34 hud.notifications: drawn 43 ms after the owner's press on hud.control
+2026-11-16 16:29:34 PROBE 45 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:29:34 PROBE 47 hud.test.ct drawn seq 9 page 2 apply 0
+2026-11-16 16:29:34 hud.test.ct: drawn 47 ms after the owner's press on hud.control
+2026-11-16 16:29:34 PROBE 49 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:29:34 PROBE 47 hud.test drawn seq 9 page 2 apply 0
+2026-11-16 16:29:34 PROBE 52 hud.test run_js seq 9 end
+2026-11-16 16:29:34 PROBE 52 hud.test.ct run_js seq 9 end
+2026-11-16 16:29:34 hud.test: drawn 52 ms after the owner's press on hud.control
+2026-11-16 16:29:34 PROBE 56 hud.programs drawn seq 9 page 2 apply 0
+2026-11-16 16:29:34 hud.programs: drawn 56 ms after the owner's press on hud.control
+2026-11-16 16:29:34 PROBE 58 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:29:34 PROBE 62 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:29:34 PROBE 73 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:34 PROBE 63 hud.programs run_js seq 9 end
+2026-11-16 16:29:36 PROBE 2093 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:39 PROBE-MSG hud.control down order 21 page_since_down 1 ui_after_raw 13 handler_after_ui 0 raw_n 11
+2026-11-16 16:29:39 PROBE-MSG hud.control press order 22 page_since_down 81 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:29:39 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:39 PROBE 105 cause the owner's press on hud.control
+2026-11-16 16:29:39 PROBE 92 msg press arrived on hud.control
+2026-11-16 16:29:39 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:39 PROBE 116 loop woke only=None
+2026-11-16 16:29:39 PROBE 122 sync view 2 (sync began)
+2026-11-16 16:29:39 PROBE 123 synced hud.notifications model 0 present 1
+2026-11-16 16:29:39 PROBE 125 synced hud.control model 0 present 1
+2026-11-16 16:29:39 PROBE 126 synced hud.programs model 0 present 1
+2026-11-16 16:29:39 PROBE 127 synced hud.test model 0 present 1
+2026-11-16 16:29:39 PROBE 127 hud.notifications run_js seq 11 start
+2026-11-16 16:29:39 PROBE 129 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:39 PROBE 141 hud.control run_js seq 10 start
+2026-11-16 16:29:39 PROBE 143 hud.programs run_js seq 10 start
+2026-11-16 16:29:39 PROBE 144 hud.test run_js seq 10 start
+2026-11-16 16:29:39 PROBE 145 hud.test.ct run_js seq 10 start
+2026-11-16 16:29:39 PROBE 116 acted press on hud.control
+2026-11-16 16:29:39 PROBE 147 hud.notifications drawn seq 11 page 2 apply 0
+2026-11-16 16:29:39 PROBE 161 hud.notifications run_js seq 11 end
+2026-11-16 16:29:39 hud.notifications: drawn 167 ms after the owner's press on hud.control
+2026-11-16 16:29:39 PROBE 168 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:29:39 PROBE 168 hud.control drawn seq 10 page 2 apply 0
+2026-11-16 16:29:39 hud.control: drawn 169 ms after the owner's press on hud.control
+2026-11-16 16:29:39 PROBE 170 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:29:39 PROBE 170 hud.programs drawn seq 10 page 2 apply 0
+2026-11-16 16:29:39 PROBE 170 hud.test drawn seq 10 page 1 apply 0
+2026-11-16 16:29:39 hud.test: drawn 171 ms after the owner's press on hud.control
+2026-11-16 16:29:39 hud.programs: drawn 170 ms after the owner's press on hud.control
+2026-11-16 16:29:39 PROBE 170 hud.test.ct drawn seq 10 page 1 apply 0
+2026-11-16 16:29:39 hud.test.ct: drawn 171 ms after the owner's press on hud.control
+2026-11-16 16:29:39 PROBE 172 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:29:39 PROBE 173 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:29:39 PROBE 174 hud.test.ct run_js seq 10 end
+2026-11-16 16:29:39 PROBE 174 hud.control run_js seq 10 end
+2026-11-16 16:29:39 PROBE 174 hud.test run_js seq 10 end
+2026-11-16 16:29:39 PROBE 175 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:29:39 PROBE 175 hud.programs run_js seq 10 end
+2026-11-16 16:29:39 PROBE 185 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:41 PROBE 2200 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:42 PROBE-MSG hud.control down order 24 page_since_down 1 ui_after_raw 3 handler_after_ui 0 raw_n 13
+2026-11-16 16:29:42 PROBE-MSG hud.control press order 25 page_since_down 2 ui_after_raw None handler_after_ui 3 raw_n None
+2026-11-16 16:29:42 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:42 PROBE 7 cause the owner's press on hud.control
+2026-11-16 16:29:42 PROBE 6 msg press arrived on hud.control
+2026-11-16 16:29:42 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:42 PROBE 7 loop woke only=None
+2026-11-16 16:29:42 PROBE 14 sync view 3 (sync began)
+2026-11-16 16:29:42 PROBE 15 synced hud.notifications model 0 present 1
+2026-11-16 16:29:42 PROBE 15 hud.notifications run_js seq 12 start
+2026-11-16 16:29:42 PROBE 17 synced hud.control model 0 present 2
+2026-11-16 16:29:42 PROBE 25 synced hud.programs model 0 present 1
+2026-11-16 16:29:42 PROBE 26 synced hud.test model 0 present 1
+2026-11-16 16:29:42 PROBE 20 hud.control run_js seq 11 start
+2026-11-16 16:29:42 PROBE 30 hud.programs run_js seq 11 start
+2026-11-16 16:29:42 PROBE 31 hud.test run_js seq 11 start
+2026-11-16 16:29:42 PROBE 8 acted press on hud.control
+2026-11-16 16:29:42 PROBE 33 hud.notifications drawn seq 12 page 2 apply 0
+2026-11-16 16:29:42 PROBE 49 hud.notifications run_js seq 12 end
+2026-11-16 16:29:42 hud.notifications: drawn 53 ms after the owner's press on hud.control
+2026-11-16 16:29:42 PROBE 54 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:29:42 PROBE 55 hud.programs drawn seq 11 page 2 apply 0
+2026-11-16 16:29:42 hud.programs: drawn 55 ms after the owner's press on hud.control
+2026-11-16 16:29:42 PROBE 55 hud.control drawn seq 11 page 4 apply 0
+2026-11-16 16:29:42 hud.control: drawn 55 ms after the owner's press on hud.control
+2026-11-16 16:29:42 PROBE 56 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:29:42 PROBE 56 hud.test drawn seq 11 page 2 apply 0
+2026-11-16 16:29:42 PROBE 57 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:42 PROBE 57 hud.test.ct run_js seq 11 start
+2026-11-16 16:29:42 PROBE 58 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:29:42 PROBE 71 hud.control run_js seq 11 end
+2026-11-16 16:29:42 PROBE 71 hud.test run_js seq 11 end
+2026-11-16 16:29:42 PROBE 71 hud.programs run_js seq 11 end
+2026-11-16 16:29:42 hud.test: drawn 59 ms after the owner's press on hud.control
+2026-11-16 16:29:42 PROBE 72 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:29:42 PROBE 72 hud.test.ct drawn seq 11 page 2 apply 0
+2026-11-16 16:29:42 PROBE 88 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:42 hud.test.ct: drawn 88 ms after the owner's press on hud.control
+2026-11-16 16:29:42 PROBE 89 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:29:42 PROBE 90 hud.test.ct run_js seq 11 end
+2026-11-16 16:29:44 PROBE 2109 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:47 PROBE-MSG hud.control down order 27 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 15
+2026-11-16 16:29:47 PROBE-MSG hud.control press order 28 page_since_down 81 ui_after_raw None handler_after_ui 2 raw_n None
+2026-11-16 16:29:47 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:47 PROBE 85 cause the owner's press on hud.control
+2026-11-16 16:29:47 PROBE 84 msg press arrived on hud.control
+2026-11-16 16:29:47 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:47 PROBE 106 acted press on hud.control
+2026-11-16 16:29:47 PROBE 106 loop woke only=None
+2026-11-16 16:29:47 PROBE 112 sync view 3 (sync began)
+2026-11-16 16:29:47 PROBE 113 synced hud.notifications model 0 present 1
+2026-11-16 16:29:47 PROBE 113 hud.notifications run_js seq 13 start
+2026-11-16 16:29:47 PROBE 115 synced hud.control model 0 present 2
+2026-11-16 16:29:47 PROBE 118 synced hud.programs model 0 present 1
+2026-11-16 16:29:47 PROBE 119 synced hud.test model 0 present 1
+2026-11-16 16:29:47 PROBE 115 hud.control run_js seq 12 start
+2026-11-16 16:29:47 PROBE 121 hud.programs run_js seq 12 start
+2026-11-16 16:29:47 PROBE 122 hud.test run_js seq 12 start
+2026-11-16 16:29:47 PROBE 124 hud.notifications drawn seq 13 page 2 apply 0
+2026-11-16 16:29:47 PROBE 133 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:47 hud.notifications: drawn 133 ms after the owner's press on hud.control
+2026-11-16 16:29:47 PROBE 134 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:29:47 PROBE 137 hud.notifications run_js seq 13 end
+2026-11-16 16:29:47 PROBE 137 hud.test.ct run_js seq 12 start
+2026-11-16 16:29:47 PROBE 140 hud.programs drawn seq 12 page 2 apply 0
+2026-11-16 16:29:47 hud.programs: drawn 140 ms after the owner's press on hud.control
+2026-11-16 16:29:47 PROBE 141 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:29:47 PROBE 141 hud.control drawn seq 12 page 3 apply 0
+2026-11-16 16:29:47 hud.control: drawn 142 ms after the owner's press on hud.control
+2026-11-16 16:29:47 PROBE 141 hud.test drawn seq 12 page 2 apply 0
+2026-11-16 16:29:47 hud.test: drawn 142 ms after the owner's press on hud.control
+2026-11-16 16:29:47 PROBE 144 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:29:47 PROBE 144 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:29:47 PROBE 147 hud.programs run_js seq 12 end
+2026-11-16 16:29:47 PROBE 150 hud.control run_js seq 12 end
+2026-11-16 16:29:47 PROBE 150 hud.test run_js seq 12 end
+2026-11-16 16:29:47 PROBE 150 hud.test.ct drawn seq 12 page 2 apply 0
+2026-11-16 16:29:47 PROBE 151 hud.test.ct run_js seq 12 end
+2026-11-16 16:29:47 hud.test.ct: drawn 151 ms after the owner's press on hud.control
+2026-11-16 16:29:47 PROBE 152 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:29:47 PROBE 163 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:49 PROBE 2172 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:49 PROBE-MSG hud.control down order 30 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 17
+2026-11-16 16:29:49 PROBE-MSG hud.control press order 31 page_since_down 10 ui_after_raw None handler_after_ui 16 raw_n None
+2026-11-16 16:29:49 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:49 PROBE 42 cause the owner's press on hud.control
+2026-11-16 16:29:49 PROBE 28 msg press arrived on hud.control
+2026-11-16 16:29:49 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:49 PROBE 43 loop woke only=None
+2026-11-16 16:29:49 PROBE 49 sync view 3 (sync began)
+2026-11-16 16:29:49 PROBE 50 synced hud.notifications model 0 present 1
+2026-11-16 16:29:49 PROBE 52 synced hud.control model 0 present 2
+2026-11-16 16:29:49 PROBE 54 synced hud.programs model 0 present 1
+2026-11-16 16:29:49 PROBE 55 synced hud.test model 0 present 1
+2026-11-16 16:29:49 PROBE 55 hud.test run_js seq 13 start
+2026-11-16 16:29:49 PROBE 56 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:49 PROBE 57 hud.test.ct run_js seq 13 start
+2026-11-16 16:29:49 PROBE 56 hud.notifications run_js seq 14 start
+2026-11-16 16:29:49 PROBE 56 hud.control run_js seq 13 start
+2026-11-16 16:29:49 PROBE 56 hud.programs run_js seq 13 start
+2026-11-16 16:29:49 PROBE 43 acted press on hud.control
+2026-11-16 16:29:49 PROBE 82 hud.test drawn seq 13 page 2 apply 0
+2026-11-16 16:29:49 hud.test: drawn 94 ms after the owner's press on hud.control
+2026-11-16 16:29:49 PROBE 95 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:29:49 PROBE 96 hud.test.ct drawn seq 13 page 2 apply 0
+2026-11-16 16:29:49 hud.test.ct: drawn 96 ms after the owner's press on hud.control
+2026-11-16 16:29:49 PROBE 97 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:29:49 PROBE 97 hud.notifications drawn seq 14 page 2 apply 0
+2026-11-16 16:29:49 hud.notifications: drawn 97 ms after the owner's press on hud.control
+2026-11-16 16:29:49 PROBE 100 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:29:49 PROBE 102 hud.test run_js seq 13 end
+2026-11-16 16:29:49 PROBE 103 hud.notifications run_js seq 14 end
+2026-11-16 16:29:49 PROBE 103 hud.test.ct run_js seq 13 end
+2026-11-16 16:29:49 PROBE 103 hud.control drawn seq 13 page 3 apply 0
+2026-11-16 16:29:49 PROBE 104 hud.programs drawn seq 13 page 2 apply 0
+2026-11-16 16:29:49 hud.programs: drawn 104 ms after the owner's press on hud.control
+2026-11-16 16:29:49 hud.control: drawn 104 ms after the owner's press on hud.control
+2026-11-16 16:29:49 PROBE 114 hud.programs run_js seq 13 end
+2026-11-16 16:29:49 PROBE 115 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:49 PROBE 118 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:29:49 PROBE 119 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:29:49 PROBE 119 hud.control run_js seq 13 end
+2026-11-16 16:29:51 PROBE 2132 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:54 PROBE-MSG hud.control down order 33 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 19
+2026-11-16 16:29:54 PROBE-MSG hud.control press order 34 page_since_down 81 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:29:54 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:54 PROBE 102 cause the owner's press on hud.control
+2026-11-16 16:29:54 PROBE 82 msg press arrived on hud.control
+2026-11-16 16:29:54 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:54 PROBE 114 loop woke only=None
+2026-11-16 16:29:54 PROBE 124 sync view 2 (sync began)
+2026-11-16 16:29:54 PROBE 125 synced hud.notifications model 0 present 1
+2026-11-16 16:29:54 PROBE 127 synced hud.control model 0 present 1
+2026-11-16 16:29:54 PROBE 128 synced hud.programs model 0 present 1
+2026-11-16 16:29:54 PROBE 129 synced hud.test model 0 present 1
+2026-11-16 16:29:54 PROBE 138 hud.test run_js seq 14 start
+2026-11-16 16:29:54 PROBE 140 hud.programs run_js seq 14 start
+2026-11-16 16:29:54 PROBE 150 hud.test.ct run_js seq 14 start
+2026-11-16 16:29:54 PROBE 140 hud.control run_js seq 14 start
+2026-11-16 16:29:54 PROBE 145 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:54 PROBE 140 hud.notifications run_js seq 15 start
+2026-11-16 16:29:54 PROBE 118 acted press on hud.control
+2026-11-16 16:29:54 PROBE 155 hud.test drawn seq 14 page 2 apply 0
+2026-11-16 16:29:54 PROBE 170 hud.test run_js seq 14 end
+2026-11-16 16:29:54 hud.test: drawn 170 ms after the owner's press on hud.control
+2026-11-16 16:29:54 PROBE 171 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:29:54 PROBE 172 hud.programs drawn seq 14 page 2 apply 0
+2026-11-16 16:29:54 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 16:29:54 PROBE 181 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:29:54 PROBE 181 hud.test.ct drawn seq 14 page 1 apply 0
+2026-11-16 16:29:54 hud.test.ct: drawn 182 ms after the owner's press on hud.control
+2026-11-16 16:29:54 PROBE 182 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:29:54 PROBE 183 hud.control drawn seq 14 page 4 apply 0
+2026-11-16 16:29:54 hud.control: drawn 183 ms after the owner's press on hud.control
+2026-11-16 16:29:54 PROBE 186 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:29:54 PROBE 188 hud.programs run_js seq 14 end
+2026-11-16 16:29:54 PROBE 188 hud.test.ct run_js seq 14 end
+2026-11-16 16:29:54 PROBE 189 hud.control run_js seq 14 end
+2026-11-16 16:29:54 PROBE 189 hud.notifications run_js seq 15 end
+2026-11-16 16:29:54 PROBE 189 hud.notifications drawn seq 15 page 2 apply 0
+2026-11-16 16:29:54 hud.notifications: drawn 193 ms after the owner's press on hud.control
+2026-11-16 16:29:54 PROBE 200 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:29:54 PROBE 199 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:56 PROBE 2211 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:57 PROBE-MSG hud.control down order 36 page_since_down 1 ui_after_raw 2 handler_after_ui 0 raw_n 21
+2026-11-16 16:29:57 PROBE-MSG hud.control press order 37 page_since_down 2 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:29:57 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:29:57 PROBE 4 cause the owner's press on hud.control
+2026-11-16 16:29:57 PROBE 3 msg press arrived on hud.control
+2026-11-16 16:29:57 hud.control: pressed hud.control.edit: done
+2026-11-16 16:29:57 PROBE 5 acted press on hud.control
+2026-11-16 16:29:57 PROBE 5 loop woke only=None
+2026-11-16 16:29:57 PROBE 17 sync view 8 (sync began)
+2026-11-16 16:29:57 PROBE 19 synced hud.notifications model 0 present 1
+2026-11-16 16:29:57 PROBE 22 synced hud.control model 0 present 2
+2026-11-16 16:29:57 PROBE 23 synced hud.programs model 0 present 1
+2026-11-16 16:29:57 PROBE 24 synced hud.test model 0 present 1
+2026-11-16 16:29:57 PROBE 24 hud.notifications run_js seq 16 start
+2026-11-16 16:29:57 PROBE 25 synced hud.test.ct model 0 present 1
+2026-11-16 16:29:57 PROBE 27 hud.control run_js seq 15 start
+2026-11-16 16:29:57 PROBE 34 hud.programs run_js seq 15 start
+2026-11-16 16:29:57 PROBE 35 hud.test run_js seq 15 start
+2026-11-16 16:29:57 PROBE 35 hud.test.ct run_js seq 15 start
+2026-11-16 16:29:57 PROBE 38 hud.notifications drawn seq 16 page 2 apply 0
+2026-11-16 16:29:57 PROBE 46 hud.notifications run_js seq 16 end
+2026-11-16 16:29:57 hud.notifications: drawn 46 ms after the owner's press on hud.control
+2026-11-16 16:29:57 PROBE 48 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:29:57 PROBE 48 hud.control drawn seq 15 page 2 apply 0
+2026-11-16 16:29:57 PROBE 49 hud.control run_js seq 15 end
+2026-11-16 16:29:57 hud.control: drawn 54 ms after the owner's press on hud.control
+2026-11-16 16:29:57 PROBE 55 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:29:57 PROBE 56 hud.test drawn seq 15 page 2 apply 0
+2026-11-16 16:29:57 PROBE 57 hud.programs drawn seq 15 page 2 apply 0
+2026-11-16 16:29:57 hud.programs: drawn 58 ms after the owner's press on hud.control
+2026-11-16 16:29:57 PROBE 59 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:29:57 hud.test: drawn 58 ms after the owner's press on hud.control
+2026-11-16 16:29:57 PROBE 60 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:29:57 PROBE 61 hud.test.ct drawn seq 15 page 2 apply 0
+2026-11-16 16:29:57 hud.test.ct: drawn 61 ms after the owner's press on hud.control
+2026-11-16 16:29:57 PROBE 62 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:29:57 PROBE 65 hud.test run_js seq 15 end
+2026-11-16 16:29:57 PROBE 65 hud.programs run_js seq 15 end
+2026-11-16 16:29:57 PROBE 83 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:29:57 PROBE 84 hud.test.ct run_js seq 15 end
+2026-11-16 16:29:59 PROBE 2095 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:02 PROBE-MSG hud.control down order 39 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 23
+2026-11-16 16:30:02 PROBE-MSG hud.control press order 40 page_since_down 81 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:30:02 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:02 PROBE 106 cause the owner's press on hud.control
+2026-11-16 16:30:02 PROBE 92 msg press arrived on hud.control
+2026-11-16 16:30:02 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:02 PROBE 117 loop woke only=None
+2026-11-16 16:30:02 PROBE 128 sync view 2 (sync began)
+2026-11-16 16:30:02 PROBE 138 synced hud.notifications model 8 present 1
+2026-11-16 16:30:02 PROBE 140 synced hud.control model 0 present 2
+2026-11-16 16:30:02 PROBE 141 synced hud.programs model 0 present 1
+2026-11-16 16:30:02 PROBE 142 synced hud.test model 0 present 1
+2026-11-16 16:30:02 PROBE 144 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:02 PROBE 144 hud.notifications run_js seq 17 start
+2026-11-16 16:30:02 PROBE 148 hud.control run_js seq 16 start
+2026-11-16 16:30:02 PROBE 151 hud.programs run_js seq 16 start
+2026-11-16 16:30:02 PROBE 152 hud.test run_js seq 16 start
+2026-11-16 16:30:02 PROBE 153 hud.test.ct run_js seq 16 start
+2026-11-16 16:30:02 PROBE 154 hud.notifications drawn seq 17 page 2 apply 0
+2026-11-16 16:30:02 PROBE 172 hud.notifications run_js seq 17 end
+2026-11-16 16:30:02 hud.notifications: drawn 172 ms after the owner's press on hud.control
+2026-11-16 16:30:02 PROBE 174 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:30:02 PROBE 122 acted press on hud.control
+2026-11-16 16:30:02 PROBE 174 hud.control drawn seq 16 page 3 apply 0
+2026-11-16 16:30:02 hud.control: drawn 175 ms after the owner's press on hud.control
+2026-11-16 16:30:02 PROBE 176 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:30:02 PROBE 177 hud.programs drawn seq 16 page 2 apply 0
+2026-11-16 16:30:02 hud.programs: drawn 177 ms after the owner's press on hud.control
+2026-11-16 16:30:02 PROBE 178 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:30:02 PROBE 178 hud.test drawn seq 16 page 1 apply 0
+2026-11-16 16:30:02 PROBE 180 hud.test.ct drawn seq 16 page 1 apply 0
+2026-11-16 16:30:02 hud.test.ct: drawn 180 ms after the owner's press on hud.control
+2026-11-16 16:30:02 hud.test: drawn 180 ms after the owner's press on hud.control
+2026-11-16 16:30:02 PROBE 182 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:30:02 PROBE 183 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:30:02 PROBE 196 hud.programs run_js seq 16 end
+2026-11-16 16:30:02 PROBE 196 hud.test run_js seq 16 end
+2026-11-16 16:30:02 PROBE 196 hud.test.ct run_js seq 16 end
+2026-11-16 16:30:02 PROBE 199 hud.control run_js seq 16 end
+2026-11-16 16:30:02 PROBE 202 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:04 PROBE 2221 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:05 PROBE-MSG hud.control down order 42 page_since_down 1 ui_after_raw 3 handler_after_ui 0 raw_n 25
+2026-11-16 16:30:05 PROBE-MSG hud.control press order 43 page_since_down 1 ui_after_raw None handler_after_ui 6 raw_n None
+2026-11-16 16:30:05 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:05 PROBE 9 cause the owner's press on hud.control
+2026-11-16 16:30:05 PROBE 9 msg press arrived on hud.control
+2026-11-16 16:30:05 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:05 PROBE 11 loop woke only=None
+2026-11-16 16:30:05 PROBE 11 acted press on hud.control
+2026-11-16 16:30:05 PROBE 16 sync view 3 (sync began)
+2026-11-16 16:30:05 PROBE 18 synced hud.notifications model 0 present 1
+2026-11-16 16:30:05 PROBE 20 synced hud.control model 0 present 1
+2026-11-16 16:30:05 PROBE 20 hud.control run_js seq 17 start
+2026-11-16 16:30:05 PROBE 20 hud.notifications run_js seq 18 start
+2026-11-16 16:30:05 PROBE 22 synced hud.programs model 0 present 1
+2026-11-16 16:30:05 PROBE 30 synced hud.test model 0 present 1
+2026-11-16 16:30:05 PROBE 22 hud.programs run_js seq 17 start
+2026-11-16 16:30:05 PROBE 33 hud.test run_js seq 17 start
+2026-11-16 16:30:05 PROBE 35 hud.control drawn seq 17 page 3 apply 0
+2026-11-16 16:30:05 PROBE 43 hud.control run_js seq 17 end
+2026-11-16 16:30:05 hud.control: drawn 43 ms after the owner's press on hud.control
+2026-11-16 16:30:05 PROBE 45 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:30:05 PROBE 45 hud.notifications drawn seq 18 page 3 apply 0
+2026-11-16 16:30:05 PROBE 49 synced hud.test.ct model 1 present 1
+2026-11-16 16:30:05 hud.notifications: drawn 50 ms after the owner's press on hud.control
+2026-11-16 16:30:05 PROBE 50 hud.notifications run_js seq 18 end
+2026-11-16 16:30:05 PROBE 50 hud.test.ct run_js seq 17 start
+2026-11-16 16:30:05 PROBE 51 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:30:05 PROBE 51 hud.test drawn seq 17 page 2 apply 0
+2026-11-16 16:30:05 hud.test: drawn 53 ms after the owner's press on hud.control
+2026-11-16 16:30:05 PROBE 53 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:30:05 PROBE 54 hud.programs drawn seq 17 page 3 apply 0
+2026-11-16 16:30:05 hud.programs: drawn 54 ms after the owner's press on hud.control
+2026-11-16 16:30:05 PROBE 57 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:30:05 PROBE 61 hud.test run_js seq 17 end
+2026-11-16 16:30:05 PROBE 68 hud.programs run_js seq 17 end
+2026-11-16 16:30:05 PROBE 68 hud.test.ct drawn seq 17 page 2 apply 0
+2026-11-16 16:30:05 hud.test.ct: drawn 69 ms after the owner's press on hud.control
+2026-11-16 16:30:05 PROBE 69 hud.test.ct run_js seq 17 end
+2026-11-16 16:30:05 PROBE 69 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:30:05 PROBE 82 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:07 PROBE 2092 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:10 PROBE-MSG hud.control down order 45 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 27
+2026-11-16 16:30:10 PROBE-MSG hud.control press order 46 page_since_down 82 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:30:10 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:10 PROBE 112 cause the owner's press on hud.control
+2026-11-16 16:30:10 PROBE 94 msg press arrived on hud.control
+2026-11-16 16:30:10 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:10 PROBE 113 loop woke only=None
+2026-11-16 16:30:10 PROBE 120 sync view 3 (sync began)
+2026-11-16 16:30:10 PROBE 121 synced hud.notifications model 0 present 1
+2026-11-16 16:30:10 PROBE 123 synced hud.control model 0 present 1
+2026-11-16 16:30:10 PROBE 125 synced hud.programs model 0 present 1
+2026-11-16 16:30:10 PROBE 126 synced hud.test model 0 present 1
+2026-11-16 16:30:10 PROBE 126 hud.notifications run_js seq 19 start
+2026-11-16 16:30:10 PROBE 129 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:10 PROBE 138 hud.control run_js seq 18 start
+2026-11-16 16:30:10 PROBE 140 hud.programs run_js seq 18 start
+2026-11-16 16:30:10 PROBE 141 hud.test run_js seq 18 start
+2026-11-16 16:30:10 PROBE 142 hud.test.ct run_js seq 18 start
+2026-11-16 16:30:10 PROBE 113 acted press on hud.control
+2026-11-16 16:30:10 PROBE 145 hud.notifications drawn seq 19 page 2 apply 0
+2026-11-16 16:30:10 hud.notifications: drawn 169 ms after the owner's press on hud.control
+2026-11-16 16:30:10 PROBE 176 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:30:10 PROBE 176 hud.notifications run_js seq 19 end
+2026-11-16 16:30:10 PROBE 187 hud.control drawn seq 18 page 4 apply 0
+2026-11-16 16:30:10 hud.control: drawn 188 ms after the owner's press on hud.control
+2026-11-16 16:30:10 PROBE 189 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:30:10 PROBE 189 hud.test drawn seq 18 page 2 apply 0
+2026-11-16 16:30:10 hud.test: drawn 190 ms after the owner's press on hud.control
+2026-11-16 16:30:10 PROBE 190 hud.programs drawn seq 18 page 2 apply 0
+2026-11-16 16:30:10 hud.programs: drawn 191 ms after the owner's press on hud.control
+2026-11-16 16:30:10 PROBE 191 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:30:10 PROBE 191 hud.test run_js seq 18 end
+2026-11-16 16:30:10 PROBE 191 hud.control run_js seq 18 end
+2026-11-16 16:30:10 PROBE 191 hud.test.ct run_js seq 18 end
+2026-11-16 16:30:10 PROBE 190 hud.test.ct drawn seq 18 page 2 apply 0
+2026-11-16 16:30:10 PROBE 191 hud.programs run_js seq 18 end
+2026-11-16 16:30:10 PROBE 211 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:30:10 PROBE 212 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:10 hud.test.ct: drawn 213 ms after the owner's press on hud.control
+2026-11-16 16:30:10 PROBE 217 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:30:12 PROBE 2233 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:12 PROBE-MSG hud.control down order 48 page_since_down 1 ui_after_raw 2 handler_after_ui 0 raw_n 29
+2026-11-16 16:30:12 PROBE-MSG hud.control press order 49 page_since_down 2 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:30:12 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:12 PROBE 4 cause the owner's press on hud.control
+2026-11-16 16:30:12 PROBE 3 msg press arrived on hud.control
+2026-11-16 16:30:12 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:12 PROBE 5 acted press on hud.control
+2026-11-16 16:30:12 PROBE 5 loop woke only=None
+2026-11-16 16:30:12 PROBE 14 sync view 3 (sync began)
+2026-11-16 16:30:12 PROBE 16 synced hud.notifications model 0 present 1
+2026-11-16 16:30:12 PROBE 18 synced hud.control model 0 present 2
+2026-11-16 16:30:12 PROBE 20 synced hud.programs model 0 present 1
+2026-11-16 16:30:12 PROBE 20 synced hud.test model 0 present 1
+2026-11-16 16:30:12 PROBE 21 hud.notifications run_js seq 20 start
+2026-11-16 16:30:12 PROBE 22 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:12 PROBE 22 hud.test.ct run_js seq 19 start
+2026-11-16 16:30:12 PROBE 22 hud.control run_js seq 19 start
+2026-11-16 16:30:12 PROBE 22 hud.programs run_js seq 19 start
+2026-11-16 16:30:12 PROBE 22 hud.test run_js seq 19 start
+2026-11-16 16:30:12 PROBE 39 hud.notifications drawn seq 20 page 2 apply 0
+2026-11-16 16:30:12 PROBE 54 hud.notifications run_js seq 20 end
+2026-11-16 16:30:12 PROBE 57 hud.test.ct drawn seq 19 page 2 apply 0
+2026-11-16 16:30:12 hud.test.ct: drawn 58 ms after the owner's press on hud.control
+2026-11-16 16:30:12 PROBE 59 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:30:12 hud.notifications: drawn 58 ms after the owner's press on hud.control
+2026-11-16 16:30:12 PROBE 60 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:30:12 PROBE 60 hud.control drawn seq 19 page 3 apply 0
+2026-11-16 16:30:12 hud.control: drawn 61 ms after the owner's press on hud.control
+2026-11-16 16:30:12 PROBE 62 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:30:12 PROBE 62 hud.programs drawn seq 19 page 2 apply 0
+2026-11-16 16:30:12 hud.programs: drawn 62 ms after the owner's press on hud.control
+2026-11-16 16:30:12 PROBE 63 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:30:12 PROBE 63 hud.test drawn seq 19 page 2 apply 0
+2026-11-16 16:30:12 hud.test: drawn 64 ms after the owner's press on hud.control
+2026-11-16 16:30:12 PROBE 65 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:30:12 PROBE 80 hud.test.ct run_js seq 19 end
+2026-11-16 16:30:12 PROBE 80 hud.control run_js seq 19 end
+2026-11-16 16:30:12 PROBE 81 hud.programs run_js seq 19 end
+2026-11-16 16:30:12 PROBE 81 hud.test run_js seq 19 end
+2026-11-16 16:30:12 PROBE 99 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:14 PROBE 2107 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:17 PROBE-MSG hud.control down order 51 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 31
+2026-11-16 16:30:17 PROBE-MSG hud.control press order 52 page_since_down 81 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:30:17 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:17 PROBE 107 cause the owner's press on hud.control
+2026-11-16 16:30:17 PROBE 92 msg press arrived on hud.control
+2026-11-16 16:30:17 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:17 PROBE 109 loop woke only=None
+2026-11-16 16:30:17 PROBE 115 sync view 3 (sync began)
+2026-11-16 16:30:17 PROBE 116 synced hud.notifications model 0 present 1
+2026-11-16 16:30:17 PROBE 118 synced hud.control model 0 present 2
+2026-11-16 16:30:17 PROBE 120 synced hud.programs model 0 present 1
+2026-11-16 16:30:17 PROBE 109 acted press on hud.control
+2026-11-16 16:30:17 PROBE 121 hud.notifications run_js seq 21 start
+2026-11-16 16:30:17 PROBE 122 hud.control run_js seq 20 start
+2026-11-16 16:30:17 PROBE 129 hud.programs run_js seq 20 start
+2026-11-16 16:30:17 PROBE 121 synced hud.test model 0 present 1
+2026-11-16 16:30:17 PROBE 121 hud.test run_js seq 20 start
+2026-11-16 16:30:17 PROBE 143 hud.notifications drawn seq 21 page 2 apply 0
+2026-11-16 16:30:17 PROBE 158 hud.notifications run_js seq 21 end
+2026-11-16 16:30:17 PROBE 167 hud.programs run_js seq 20 end
+2026-11-16 16:30:17 PROBE 169 hud.test.ct run_js seq 20 start
+2026-11-16 16:30:17 PROBE 167 hud.programs drawn seq 20 page 2 apply 0
+2026-11-16 16:30:17 hud.programs: drawn 173 ms after the owner's press on hud.control
+2026-11-16 16:30:17 PROBE 174 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:30:17 hud.notifications: drawn 167 ms after the owner's press on hud.control
+2026-11-16 16:30:17 PROBE 175 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:30:17 PROBE 169 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:17 PROBE 167 hud.test drawn seq 20 page 1 apply 0
+2026-11-16 16:30:17 hud.test: drawn 175 ms after the owner's press on hud.control
+2026-11-16 16:30:17 PROBE 167 hud.control run_js seq 20 end
+2026-11-16 16:30:17 PROBE 167 hud.test run_js seq 20 end
+2026-11-16 16:30:17 PROBE 175 hud.test.ct drawn seq 20 page 2 apply 0
+2026-11-16 16:30:17 hud.test.ct: drawn 179 ms after the owner's press on hud.control
+2026-11-16 16:30:17 PROBE 180 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:30:17 PROBE 183 hud.test.ct run_js seq 20 end
+2026-11-16 16:30:17 PROBE 166 hud.control drawn seq 20 page 3 apply 0
+2026-11-16 16:30:17 hud.control: drawn 194 ms after the owner's press on hud.control
+2026-11-16 16:30:17 PROBE 194 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:17 PROBE 177 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:30:17 PROBE 195 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:30:19 PROBE 2203 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:20 PROBE-MSG hud.control down order 54 page_since_down 1 ui_after_raw 3 handler_after_ui 0 raw_n 33
+2026-11-16 16:30:20 PROBE-MSG hud.control press order 55 page_since_down 2 ui_after_raw None handler_after_ui 1 raw_n None
+2026-11-16 16:30:20 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:20 PROBE 5 cause the owner's press on hud.control
+2026-11-16 16:30:20 PROBE 5 msg press arrived on hud.control
+2026-11-16 16:30:20 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:20 PROBE 6 acted press on hud.control
+2026-11-16 16:30:20 PROBE 6 loop woke only=None
+2026-11-16 16:30:20 PROBE 18 sync view 3 (sync began)
+2026-11-16 16:30:20 PROBE 19 synced hud.notifications model 0 present 1
+2026-11-16 16:30:20 PROBE 21 synced hud.control model 0 present 2
+2026-11-16 16:30:20 PROBE 23 synced hud.programs model 0 present 1
+2026-11-16 16:30:20 PROBE 24 synced hud.test model 0 present 1
+2026-11-16 16:30:20 PROBE 24 hud.control run_js seq 21 start
+2026-11-16 16:30:20 PROBE 25 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:20 PROBE 27 hud.test.ct run_js seq 21 start
+2026-11-16 16:30:20 PROBE 25 hud.notifications run_js seq 22 start
+2026-11-16 16:30:20 PROBE 25 hud.programs run_js seq 21 start
+2026-11-16 16:30:20 PROBE 25 hud.test run_js seq 21 start
+2026-11-16 16:30:20 PROBE 43 hud.control drawn seq 21 page 3 apply 0
+2026-11-16 16:30:20 hud.control: drawn 44 ms after the owner's press on hud.control
+2026-11-16 16:30:20 PROBE 44 hud.test.ct drawn seq 21 page 2 apply 0
+2026-11-16 16:30:20 hud.test.ct: drawn 52 ms after the owner's press on hud.control
+2026-11-16 16:30:20 PROBE 52 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:30:20 PROBE 54 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:30:20 PROBE 54 hud.control run_js seq 21 end
+2026-11-16 16:30:20 PROBE 54 hud.test.ct run_js seq 21 end
+2026-11-16 16:30:20 PROBE 54 hud.notifications drawn seq 22 page 2 apply 0
+2026-11-16 16:30:20 hud.notifications: drawn 55 ms after the owner's press on hud.control
+2026-11-16 16:30:20 PROBE 55 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:30:20 PROBE 56 hud.test drawn seq 21 page 2 apply 0
+2026-11-16 16:30:20 hud.test: drawn 56 ms after the owner's press on hud.control
+2026-11-16 16:30:20 PROBE 57 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:30:20 PROBE 57 hud.programs drawn seq 21 page 2 apply 0
+2026-11-16 16:30:20 hud.programs: drawn 58 ms after the owner's press on hud.control
+2026-11-16 16:30:20 PROBE 62 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:30:20 PROBE 77 hud.notifications run_js seq 22 end
+2026-11-16 16:30:20 PROBE 77 hud.test run_js seq 21 end
+2026-11-16 16:30:20 PROBE 78 hud.programs run_js seq 21 end
+2026-11-16 16:30:20 PROBE 94 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:22 PROBE 2108 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:25 PROBE-MSG hud.control down order 57 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 35
+2026-11-16 16:30:25 PROBE-MSG hud.control press order 58 page_since_down 81 ui_after_raw None handler_after_ui 2 raw_n None
+2026-11-16 16:30:25 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:25 PROBE 90 cause the owner's press on hud.control
+2026-11-16 16:30:25 PROBE 84 msg press arrived on hud.control
+2026-11-16 16:30:25 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:25 PROBE 91 loop woke only=None
+2026-11-16 16:30:25 PROBE 96 sync view 3 (sync began)
+2026-11-16 16:30:25 PROBE 98 synced hud.notifications model 0 present 2
+2026-11-16 16:30:25 PROBE 100 synced hud.control model 0 present 2
+2026-11-16 16:30:25 PROBE 102 synced hud.programs model 0 present 1
+2026-11-16 16:30:25 PROBE 103 synced hud.test model 0 present 1
+2026-11-16 16:30:25 PROBE 103 hud.notifications run_js seq 23 start
+2026-11-16 16:30:25 PROBE 104 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:25 PROBE 109 hud.programs run_js seq 22 start
+2026-11-16 16:30:25 PROBE 111 hud.test run_js seq 22 start
+2026-11-16 16:30:25 PROBE 112 hud.test.ct run_js seq 22 start
+2026-11-16 16:30:25 PROBE 105 hud.control run_js seq 22 start
+2026-11-16 16:30:25 PROBE 91 acted press on hud.control
+2026-11-16 16:30:25 PROBE 138 hud.notifications drawn seq 23 page 2 apply 0
+2026-11-16 16:30:25 hud.notifications: drawn 139 ms after the owner's press on hud.control
+2026-11-16 16:30:25 PROBE 139 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:30:25 PROBE 140 hud.programs drawn seq 22 page 2 apply 0
+2026-11-16 16:30:25 hud.programs: drawn 140 ms after the owner's press on hud.control
+2026-11-16 16:30:25 PROBE 141 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:30:25 PROBE 141 hud.test drawn seq 22 page 1 apply 0
+2026-11-16 16:30:25 hud.test: drawn 141 ms after the owner's press on hud.control
+2026-11-16 16:30:25 PROBE 141 hud.control drawn seq 22 page 4 apply 0
+2026-11-16 16:30:25 hud.control: drawn 142 ms after the owner's press on hud.control
+2026-11-16 16:30:25 PROBE 141 hud.test.ct drawn seq 22 page 1 apply 0
+2026-11-16 16:30:25 hud.test.ct: drawn 142 ms after the owner's press on hud.control
+2026-11-16 16:30:25 PROBE 142 hud.test run_js seq 22 end
+2026-11-16 16:30:25 PROBE 142 hud.test.ct run_js seq 22 end
+2026-11-16 16:30:25 PROBE 142 hud.control run_js seq 22 end
+2026-11-16 16:30:25 PROBE 141 hud.notifications run_js seq 23 end
+2026-11-16 16:30:25 PROBE 141 hud.programs run_js seq 22 end
+2026-11-16 16:30:25 PROBE 143 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:30:25 PROBE 145 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:30:25 PROBE 145 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:30:25 PROBE 156 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:27 PROBE 2173 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:28 PROBE-MSG hud.control down order 60 page_since_down 1 ui_after_raw 2 handler_after_ui 0 raw_n 37
+2026-11-16 16:30:28 PROBE-MSG hud.control press order 61 page_since_down 2 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:30:28 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:28 PROBE 4 cause the owner's press on hud.control
+2026-11-16 16:30:28 PROBE 3 msg press arrived on hud.control
+2026-11-16 16:30:28 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:28 PROBE 5 acted press on hud.control
+2026-11-16 16:30:28 PROBE 5 loop woke only=None
+2026-11-16 16:30:28 PROBE 12 sync view 3 (sync began)
+2026-11-16 16:30:28 PROBE 20 synced hud.notifications model 0 present 8
+2026-11-16 16:30:28 PROBE 23 synced hud.control model 0 present 2
+2026-11-16 16:30:28 PROBE 24 synced hud.programs model 0 present 1
+2026-11-16 16:30:28 PROBE 25 synced hud.test model 0 present 1
+2026-11-16 16:30:28 PROBE 26 hud.notifications run_js seq 24 start
+2026-11-16 16:30:28 PROBE 27 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:28 PROBE 28 hud.control run_js seq 23 start
+2026-11-16 16:30:28 PROBE 28 hud.programs run_js seq 23 start
+2026-11-16 16:30:28 PROBE 28 hud.test run_js seq 23 start
+2026-11-16 16:30:28 PROBE 28 hud.test.ct run_js seq 23 start
+2026-11-16 16:30:28 PROBE 40 hud.notifications drawn seq 24 page 2 apply 0
+2026-11-16 16:30:28 hud.notifications: drawn 49 ms after the owner's press on hud.control
+2026-11-16 16:30:28 PROBE 51 hud.notifications placed [182, 18, 300, 114]
+2026-11-16 16:30:28 PROBE 52 hud.control drawn seq 23 page 3 apply 0
+2026-11-16 16:30:28 hud.control: drawn 56 ms after the owner's press on hud.control
+2026-11-16 16:30:28 PROBE 52 hud.notifications run_js seq 24 end
+2026-11-16 16:30:28 PROBE 58 hud.control placed [494, 18, 768, 114]
+2026-11-16 16:30:28 PROBE 58 hud.control run_js seq 23 end
+2026-11-16 16:30:28 PROBE 59 hud.programs drawn seq 23 page 3 apply 0
+2026-11-16 16:30:28 hud.programs: drawn 59 ms after the owner's press on hud.control
+2026-11-16 16:30:28 PROBE 60 hud.programs placed [490, 590, 300, 114]
+2026-11-16 16:30:28 PROBE 61 hud.test drawn seq 23 page 2 apply 0
+2026-11-16 16:30:28 hud.test: drawn 61 ms after the owner's press on hud.control
+2026-11-16 16:30:28 PROBE 61 hud.test.ct drawn seq 23 page 2 apply 0
+2026-11-16 16:30:28 hud.test.ct: drawn 62 ms after the owner's press on hud.control
+2026-11-16 16:30:28 PROBE 63 hud.test placed [90, 222, 447, 120]
+2026-11-16 16:30:28 PROBE 72 hud.test.ct placed [90, 522, 447, 135]
+2026-11-16 16:30:28 PROBE 85 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:28 PROBE 85 hud.programs run_js seq 23 end
+2026-11-16 16:30:28 PROBE 85 hud.test run_js seq 23 end
+2026-11-16 16:30:28 PROBE 85 hud.test.ct run_js seq 23 end
+2026-11-16 16:30:30 PROBE 2099 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:33 PROBE-MSG hud.control down order 63 page_since_down 1 ui_after_raw 11 handler_after_ui 0 raw_n 39
+2026-11-16 16:30:33 PROBE-MSG hud.control press order 64 page_since_down 81 ui_after_raw None handler_after_ui 0 raw_n None
+2026-11-16 16:30:33 PROBE-MSG hud.control press by_owner 0 ms real True
+2026-11-16 16:30:33 PROBE 108 cause the owner's press on hud.control
+2026-11-16 16:30:33 PROBE 92 msg press arrived on hud.control
+2026-11-16 16:30:33 hud.control: pressed hud.control.edit: done
+2026-11-16 16:30:33 PROBE 121 acted press on hud.control
+2026-11-16 16:30:33 PROBE 120 loop woke only=None
+2026-11-16 16:30:33 PROBE 127 sync view 3 (sync began)
+2026-11-16 16:30:33 PROBE 128 synced hud.notifications model 0 present 1
+2026-11-16 16:30:33 PROBE 131 synced hud.control model 1 present 1
+2026-11-16 16:30:33 PROBE 133 synced hud.programs model 0 present 1
+2026-11-16 16:30:33 PROBE 133 synced hud.test model 0 present 1
+2026-11-16 16:30:33 PROBE 135 synced hud.test.ct model 0 present 1
+2026-11-16 16:30:33 PROBE 139 hud.notifications run_js seq 25 start
+2026-11-16 16:30:33 PROBE 142 hud.control run_js seq 24 start
+2026-11-16 16:30:33 PROBE 144 hud.programs run_js seq 24 start
+2026-11-16 16:30:33 PROBE 147 hud.test run_js seq 24 start
+2026-11-16 16:30:33 PROBE 148 hud.test.ct run_js seq 24 start
+2026-11-16 16:30:33 PROBE 149 hud.notifications drawn seq 25 page 2 apply 0
+2026-11-16 16:30:33 PROBE 169 hud.notifications run_js seq 25 end
+2026-11-16 16:30:33 hud.notifications: drawn 170 ms after the owner's press on hud.control
+2026-11-16 16:30:33 PROBE 171 hud.notifications placed [260, 18, 222, 66]
+2026-11-16 16:30:33 PROBE 171 hud.control drawn seq 24 page 2 apply 0
+2026-11-16 16:30:33 PROBE 171 hud.programs drawn seq 24 page 2 apply 0
+2026-11-16 16:30:33 hud.programs: drawn 172 ms after the owner's press on hud.control
+2026-11-16 16:30:33 PROBE 172 hud.test drawn seq 24 page 1 apply 0
+2026-11-16 16:30:33 hud.test: drawn 184 ms after the owner's press on hud.control
+2026-11-16 16:30:33 hud.control: drawn 172 ms after the owner's press on hud.control
+2026-11-16 16:30:33 PROBE 172 hud.control run_js seq 24 end
+2026-11-16 16:30:33 PROBE 175 hud.test.ct run_js seq 24 end
+2026-11-16 16:30:33 PROBE 175 hud.programs run_js seq 24 end
+2026-11-16 16:30:33 PROBE 175 hud.programs placed [490, 638, 300, 66]
+2026-11-16 16:30:33 PROBE 179 hud.test run_js seq 24 end
+2026-11-16 16:30:33 PROBE 172 hud.test.ct drawn seq 24 page 2 apply 0
+2026-11-16 16:30:33 hud.test.ct: drawn 190 ms after the owner's press on hud.control
+2026-11-16 16:30:33 PROBE 185 hud.test placed [90, 270, 447, 72]
+2026-11-16 16:30:33 PROBE 186 hud.control placed [494, 18, 768, 66]
+2026-11-16 16:30:33 PROBE 185 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
+2026-11-16 16:30:33 PROBE 190 hud.test.ct placed [90, 570, 447, 87]
+2026-11-16 16:30:35 PROBE 2292 scan states {'hud.programs.notepad': 'open', 'hud.programs.paint': 'idle', 'hud.programs.snipping-tool': 'idle', 'hud.programs.t3code': 'idle'}
