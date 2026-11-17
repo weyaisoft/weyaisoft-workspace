@@ -55,6 +55,7 @@ is answered for that caller and goes through the permission engine (core/permiss
 from __future__ import annotations
 
 import json
+import re
 
 from jsonschema import Draft202012Validator
 from referencing import Registry
@@ -100,6 +101,27 @@ class Refused(Exception):
 
 def _copy(value):
     return json.loads(json.dumps(value))
+
+
+def _withheld(text, inputs):
+    """text with every string value in inputs (a behaviour's inputs, writeOnly: REQ-0048, and errors never carry inputs:
+    REQ-0052) cut out, longest first, each where it stands on its own (not inside a longer word). A capability's error
+    may name what it was set with (tool.run: "there is no service <name>"); the caller is told the rest."""
+    values = []
+
+    def walk(v):
+        if isinstance(v, str):
+            values.append(v)
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                walk(x)
+    walk(inputs)
+    for v in sorted({v for v in values if v.strip()}, key=len, reverse=True):
+        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(v)}(?![A-Za-z0-9])", "***", text)
+    return text
 
 
 def _unique(items):
@@ -482,7 +504,8 @@ class Tools:
             return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
                     "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
         if run["state"] == "failed":
-            raise Refused(400, "run_failed", run.get("error", "the run failed"))
+            raise Refused(400, "run_failed", _withheld(run.get("error", "the run failed"),
+                                                       behaviour["fields"].get("inputs")))
         return {"answer": "allow", "run": run}
 
     def hide(self, call):
@@ -502,7 +525,9 @@ class Tools:
             return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
                     "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
         if run["state"] == "failed":
-            raise Refused(400, "run_failed", run.get("error", "the run failed"))
+            behaviour = self.store.get(self.store.get(keys[0])["fields"]["behaviour"])
+            raise Refused(400, "run_failed", _withheld(run.get("error", "the run failed"),
+                                                       behaviour["fields"].get("inputs")))
         return {"answer": "allow", "run": run}
 
     def settings_open(self, call):

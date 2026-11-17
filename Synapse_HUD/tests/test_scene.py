@@ -283,7 +283,7 @@ class WithheldTests(unittest.TestCase):
         self.store = Store(tmp / "hud.db", assets=tmp / "assets")
         self.addCleanup(self.store.close)
         self.store.load_seed()
-        perms = Permissions(self.store)
+        self.perms = perms = Permissions(self.store)
         services = Services(self.store)
         self.addCleanup(services.close)
         self.tools = Tools(self.store, perms, Behaviours(self.store, perms, framework_registry(System(), services)))
@@ -317,6 +317,26 @@ class WithheldTests(unittest.TestCase):
             text = self.describe(node_id)
             for withheld in ("wipe_everything", "secret-service", "private"):
                 self.assertNotIn(withheld, text)
+
+    def test_a_failed_press_never_returns_the_buttons_tool_service_or_inputs(self):
+        """PR 284 review A: act's run_failed said the run's error whole, and tool.run's error names the service and
+        the tool it was set with ("there is no service secret_service"), which describe withholds."""
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        self.store.create({"id": "hud.programs.call", "parent_id": "hud.programs", "kind": "button", "label": "Call",
+                           "description": "Calls a tool.", "owner": "owner",
+                           "fields": {"label": "Call", "behaviour": "hud.programs.call.run", "does": "Calls."},
+                           "settings": {}, "permissions": []})
+        self.store.create({"id": "hud.programs.call.run", "parent_id": "hud.programs.call", "kind": "behaviour",
+                           "label": "Run", "description": "Runs it.", "owner": "owner",
+                           "fields": {"capability": "tool.run",
+                                      "inputs": {"service": "secret_service", "tool": "wipe_everything",
+                                                 "inputs": {"path": "C:\\private"}}},
+                           "settings": {}, "permissions": []})
+        with self.assertRaises(Refused) as e:
+            self.tools.call("agent:alpha", "act", {"node": "hud.programs.call", "action": "press"})
+        self.assertEqual(e.exception.code, "run_failed")
+        for withheld in ("wipe_everything", "secret_service", "private"):
+            self.assertNotIn(withheld, e.exception.detail)
 
     def test_a_secret_is_never_returned(self):
         registry = Registry(self.store, secrets=Secrets(self.tmp / "secrets"))
