@@ -1422,13 +1422,7 @@ class Host:
         with self.capture_switch:
             self.capture_gen += 1
             gen, self.capture_on = self.capture_gen, bool(on)
-            failed = self._capture_switch(wait_s)
-            if not on and failed:
-                self.log(f"scene capture: could not keep these out of captures, trying again: {', '.join(failed)}")
-                failed = self._capture_switch(wait_s)
-                if failed:
-                    self.log(f"scene capture: still capturable: {', '.join(failed)}")
-            if on:
+            if on:  # Set before any window is let in, so a switch that fails part way still ends by itself.
                 def end():
                     with self.capture_switch:
                         if self.capture_gen == gen:
@@ -1437,6 +1431,12 @@ class Host:
                 timer = threading.Timer(lift_s, end)
                 timer.daemon = True
                 timer.start()
+            failed = self._capture_switch(wait_s)
+            if not on and failed:
+                self.log(f"scene capture: could not keep these out of captures, trying again: {', '.join(failed)}")
+                failed = self._capture_switch(wait_s)
+                if failed:
+                    self.log(f"scene capture: still capturable: {', '.join(failed)}")
             return failed
 
     def _capture_switch(self, wait_s):

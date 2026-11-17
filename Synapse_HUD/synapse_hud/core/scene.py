@@ -94,8 +94,9 @@ class Scene:
         c = self.config()
         box = self.box(docks)
         with self.capture_lock:
-            failed = self.host.capturable(True, c["answer_wait_s"], c["lift_max_s"])
-            try:
+            failed = []
+            try:  # The lift inside: one that fails part way still ends in the windows kept out again.
+                failed = self.host.capturable(True, c["answer_wait_s"], c["lift_max_s"])
                 self.sleep(c["settle_s"])
                 try:
                     image = self.grab(box)

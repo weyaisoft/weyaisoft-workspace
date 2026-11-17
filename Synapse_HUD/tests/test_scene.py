@@ -179,6 +179,27 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(set(self.win.aff.values()), {OUT})
         self.assertEqual(len(list((self.tmp / "runtime" / "captures").glob("*.png"))), 1)  # No picture saved.
 
+    def test_a_lift_that_fails_part_way_still_ends_with_the_windows_kept_out(self):
+        """PR 284 review A: the lift was outside the try, and the host armed its own end only after every window had
+        switched, so an error part way left the windows let in with nothing to keep them out again."""
+        host = self.host({"hud.control": ([1000, 20, 200, 44], True), "hud.programs": ([500, 700, 300, 60], True)})
+        switch = host._capture_switch
+
+        def breaks_after_letting_in(wait_s):
+            out = switch(wait_s)
+            if host.capture_on:
+                raise RuntimeError("a window's thread went away")
+            return out
+        host._capture_switch = breaks_after_letting_in
+        with self.assertRaises(RuntimeError):
+            self.tools.call("agent:alpha", "scene_capture", {})
+        self.assertEqual(set(self.win.aff.values()), {OUT})  # The picture's own end kept them out again.
+        with self.assertRaises(RuntimeError):  # The host alone: its own end was armed before the switch.
+            host.capturable(True, 2, 3)
+        self.assertEqual(self.win.aff[100], NONE)
+        self.timers.made[-1].fn()
+        self.assertEqual(set(self.win.aff.values()), {OUT})
+
     def test_the_host_keeps_them_out_by_itself_after_lift_max_s_when_the_picture_hangs(self):
         host = self.host({"hud.control": ([1000, 20, 200, 44], True)})
         hang, grabbing = threading.Event(), threading.Event()
