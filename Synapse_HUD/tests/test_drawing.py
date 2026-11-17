@@ -264,6 +264,23 @@ class Drawing(unittest.TestCase):
         self.assertEqual(models.model("hud.control", {"text_scale": 100})["vars"]["--m-text"], "16px")
         self.assertEqual(models.model("hud.control", {"text_scale": 125})["vars"]["--m-text"], "20px")
 
+    def test_panel_headings_are_the_overlays_heading_role(self):
+        """PR 292 review: the Services panel's heading and the Cameras and Screens cards' heads were the menu's section
+        heads (13.6 px, muted), where Synapse_Overlay draws its panel groups' heads in the heading role (panel.html
+        .sg-h .t: 16 px at the part's text size, the theme's heading weight and font, in ink). They take the content
+        heading's values (style.content c-heading-text, a {text} size), so they follow both text size settings."""
+        from synapse_hud.pages import PAGES
+        css = re.sub(r"/\*.*?\*/", "", (PAGES / "draw.css").read_text(encoding="utf-8"), flags=re.S)
+        heading = "font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head);"
+        for rule in (r"\.svl \.sl-head", r"\.cl-head \.t", r"\.sc-head \.t"):
+            body = re.search(rule + r" \{([^}]*)\}", css).group(1)
+            self.assertIn(heading, body, rule)
+            self.assertNotIn("--t-muted", body, rule)
+        self.assertRegex(css, r":is\([^)]*\.sl-head, \.cl-head \.t, \.sc-head \.t\) "
+                              r"\{ text-transform: var\(--t-heading-case\)")  # The theme's heading case too.
+        for dock in ("hud.services", "hud.cameras", "hud.screens"):
+            self.assertEqual(drawing.model(self.store, dock, {"text_scale": 110})["vars"]["--c-heading-text"], "17.6px")
+
     def test_a_docks_model_is_built_again_only_when_what_it_is_built_from_changed(self):
         """the owner: the HUD built every shown dock's model again on any change (about 100 ms each for Control and
         Programs on his store), where Synapse_Overlay draws a part again only when it changed. A kept model is handed
