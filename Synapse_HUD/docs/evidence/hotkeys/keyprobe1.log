@@ -1,0 +1,14 @@
+hwnd 262806 watch True hotkey 1
+1 input type 1 vk 0x11 flags 0x0 make 0x1d device 65599 got 40 size 40 time 185531 at 4.953
+2 input type 1 vk 0x12 flags 0x0 make 0x38 device 65599 got 40 size 40 time 185531 at 4.953
+3 hotkey id 1 lparam 0x780003 time 185531 input waiting False at 4.953
+4 input type 1 vk 0x78 flags 0x1 make 0x43 device 65599 got 40 size 40 time 185531 at 4.953
+5 input type 1 vk 0x12 flags 0x1 make 0x38 device 65599 got 40 size 40 time 185531 at 4.953
+6 input type 1 vk 0x11 flags 0x1 make 0x1d device 65599 got 40 size 40 time 185546 at 4.968
+7 hotkey id 1 lparam 0x780003 time 188765 input waiting True at 8.187
+8 input type 1 vk 0x11 flags 0x0 make 0x0 device None got 40 size 40 time 188765 at 8.187
+9 input type 1 vk 0x12 flags 0x0 make 0x0 device None got 40 size 40 time 188765 at 8.187
+10 input type 1 vk 0x78 flags 0x1 make 0x0 device None got 40 size 40 time 188765 at 8.187
+11 input type 1 vk 0x12 flags 0x1 make 0x0 device None got 40 size 40 time 188765 at 8.187
+12 input type 1 vk 0x11 flags 0x1 make 0x0 device None got 40 size 40 time 188765 at 8.187
+done

@@ -20,6 +20,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+from . import hotkeys
 from . import monitor as monitor_page
 from .settings import Registry
 from .store import NotFound
@@ -74,6 +75,7 @@ def base(store, root_id, view=None, theme=None):
     kinds = store.kinds.by_name
     view = dict(view or {})
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
+    notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
     speakers = list(view.pop("speakers", None) or [])  # Windows' outputs now: options_live speakers (REQ-0044).
@@ -110,6 +112,9 @@ def base(store, root_id, view=None, theme=None):
             drawn[node["parent_id"]]["children"].append(node["id"])
         order += kids
 
+    named = hotkeys.named_keys(store)  # A key whose tooltip names a hotkey names the owner's key (REQ-0032).
+    for node_id in set(named) & set(drawn):
+        drawn[node_id]["fields"] = {**drawn[node_id]["fields"], "hotkey": named[node_id]}
     frame = theme_vars(store, theme, skin, part)
     for name, style in sorted(styles.items()):
         for var, value in style["vars"].items():
@@ -134,7 +139,7 @@ def base(store, root_id, view=None, theme=None):
            "menus": {}}  # (node id, edit mode, the node's state) -> its menu: all of the view a menu reads (menu()).
     views = [n for n in drawn.values() if n["kind"] == "settings_view"]
     if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.
-        page = registry.page((view.get("notice") or {}).get("text"))
+        page = registry.page((view.get("notice") or {}).get("text"), notes)
         out["late"] += [g["icon"] for g in page["groups"]]
         row_icons = {a.get("icon") for g in page["groups"] for r in g["rows"] if r["kind"] == "list"
                      for row in r["rows"] for a in row.get("acts") or []}
@@ -215,9 +220,9 @@ def with_menus(store, kept, view=None):
     return out
 
 
-READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers")  # The view parts model() builds
-# from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
-BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers")  # Read by the build, never handed to the page as they are.
+# The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras", "speakers", "notes")
+BUILT_ONLY = ("monitor", "displays", "row_extras", "speakers", "notes")  # Read by the build, never handed to the page as they are.
 MENU_READS = ("states", "edit")  # The view parts only the menus are built from (with_menus); base() reads none.
 
 

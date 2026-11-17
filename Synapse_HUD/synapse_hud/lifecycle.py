@@ -93,6 +93,18 @@ def running(runtime=RUNTIME):
     return bool(handle)
 
 
+def held(name):
+    """Whether a process holds the named mutex (Synapse_Overlay's service, for the hotkeys: core/hotkeys.py). One this
+    user may not open counts as held, so nothing it may hold is taken."""
+    try:
+        handle = _open(k32.OpenMutexW, SYNCHRONIZE, name)
+    except PermissionError:
+        return True
+    if handle:
+        k32.CloseHandle(handle)
+    return bool(handle)
+
+
 def watched(runtime=RUNTIME):
     """Whether a watcher holds runtime's watch mutex (it is running the HUD, or waiting to start it again)."""
     handle = _open(k32.OpenMutexW, SYNCHRONIZE, watch_name(runtime))

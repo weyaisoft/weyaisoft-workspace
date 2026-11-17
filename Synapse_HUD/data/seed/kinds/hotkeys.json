@@ -1,0 +1,293 @@
+{
+  "id": "kind.hotkeys",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "hotkeys",
+  "description": "Synapse's own hotkeys (REQ-0032): what each action runs and which keys' tooltips name it, the key names and Windows codes, the modifiers, the keys refused, Synapse_Overlay's mutex (while held, the HUD holds no key: ARC-0011, ARC-0015), the retry time and the words. Holding a global key is code (host/win32.py Hotkeys).",
+  "order": 61,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setting",
+        "actions",
+        "modifiers",
+        "needs_one_of",
+        "keys",
+        "name_max",
+        "reserved",
+        "altgr",
+        "layout_modifiers",
+        "overlay_mutex",
+        "retry_s",
+        "words"
+      ],
+      "properties": {
+        "setting": {
+          "$ref": "urn:synapse-hud:node#/$defs/id",
+          "description": "The setting record whose value is the owner's keys ({action: key}); its fields are the actions."
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "named_on"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "behaviour": {
+                "$ref": "urn:synapse-hud:node#/$defs/id",
+                "description": "A behaviour under this record, run as the owner when the key is pressed."
+              },
+              "presses": {
+                "$ref": "urn:synapse-hud:node#/$defs/id",
+                "description": "A button pressed as the owner's click does when the key is pressed."
+              },
+              "shows_first": {
+                "type": "boolean",
+                "description": "While everything is hidden, show it all first (Synapse_Overlay's Ctrl+Alt+T: the menu would stay hidden)."
+              },
+              "named_on": {
+                "type": "array",
+                "uniqueItems": true,
+                "maxItems": 20,
+                "items": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                "description": "The keys whose tooltip names this hotkey's key, as the owner set it."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "behaviour"
+                ]
+              },
+              {
+                "required": [
+                  "presses"
+                ]
+              }
+            ]
+          },
+          "description": "In the order a key's id is given to Windows (first 1); what each runs."
+        },
+        "modifiers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bit",
+              "event",
+              "vks"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Za-z]{0,15}$"
+              },
+              "bit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8,
+                "description": "RegisterHotKey's MOD_ value."
+              },
+              "event": {
+                "enum": [
+                  "ctrlKey",
+                  "altKey",
+                  "shiftKey",
+                  "metaKey"
+                ],
+                "description": "The KeyboardEvent flag the settings window reads it from."
+              },
+              "vks": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true,
+                "items": {"type": "integer", "minimum": 1, "maximum": 254},
+                "description": "The virtual-key codes a keyboard's Raw Input reports give it (either side): a press counts only while it is held on a keyboard device (host/win32.py Hotkeys)."
+              }
+            }
+          },
+          "description": "In the order a key is written."
+        },
+        "needs_one_of": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{0,15}$"
+          },
+          "description": "A key names at least one of these, so a plain letter is never one."
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "vk",
+              "codes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{1,12}$"
+              },
+              "vk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 254,
+                "description": "Its Windows virtual-key code."
+              },
+              "codes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9]{1,24}$"
+                },
+                "description": "The KeyboardEvent codes that are this key."
+              }
+            }
+          },
+          "description": "The keys a hotkey may end in."
+        },
+        "name_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "The longest key name (Synapse_Overlay hotkeys.NAME_MAX; the dock show rule's hotkey allows 64)."
+        },
+        "reserved": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "description": "Keys Windows keeps or every program uses: held by Synapse they would stop working everywhere."
+        },
+        "altgr": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{0,15}$"
+          },
+          "description": "The modifiers that are AltGr (Shift aside): a key with exactly these is refused when it types a character on a keyboard layout this PC has."
+        },
+        "layout_modifiers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z]{0,15}$"
+          },
+          "description": "What a dock's show rule hotkey written as one key alone is pressed with (Synapse_Overlay's Ctrl+Alt+<letter>)."
+        },
+        "overlay_mutex": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Synapse_Overlay's service mutex (its main.py MUTEX): while a process holds it, the HUD holds no hotkey."
+        },
+        "retry_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 600,
+          "description": "How often a key another program holds, or the overlay's mutex, is looked at again (Synapse_Overlay OWN_RETRY_MS)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not_all",
+            "not_a_key",
+            "reserved",
+            "types",
+            "dead_key",
+            "both",
+            "layout",
+            "held",
+            "still_on",
+            "no_key",
+            "overlay",
+            "taken",
+            "press",
+            "not_supported",
+            "add_modifier",
+            "faked",
+            "unwatched"
+          ],
+          "properties": {
+            "not_all": {"type": "string", "minLength": 1, "maxLength": 200},
+            "not_a_key": {"type": "string", "minLength": 1, "maxLength": 200},
+            "reserved": {"type": "string", "minLength": 1, "maxLength": 200},
+            "types": {"type": "string", "minLength": 1, "maxLength": 200},
+            "dead_key": {"type": "string", "minLength": 1, "maxLength": 60},
+            "both": {"type": "string", "minLength": 1, "maxLength": 200},
+            "layout": {"type": "string", "minLength": 1, "maxLength": 200},
+            "held": {"type": "string", "minLength": 1, "maxLength": 300},
+            "still_on": {"type": "string", "minLength": 1, "maxLength": 200},
+            "no_key": {"type": "string", "minLength": 1, "maxLength": 200},
+            "overlay": {"type": "string", "minLength": 1, "maxLength": 300},
+            "taken": {"type": "string", "minLength": 1, "maxLength": 200},
+            "press": {"type": "string", "minLength": 1, "maxLength": 60},
+            "not_supported": {"type": "string", "minLength": 1, "maxLength": 60},
+            "add_modifier": {"type": "string", "minLength": 1, "maxLength": 60},
+            "faked": {"type": "string", "minLength": 1, "maxLength": 200},
+            "unwatched": {"type": "string", "minLength": 1, "maxLength": 200}
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "hide_everything",
+      "feature.not_built"
+    ],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

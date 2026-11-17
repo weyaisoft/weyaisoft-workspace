@@ -1,0 +1,19 @@
+{
+  "id": "config.hotkeys.hide",
+  "parent_id": "config.hotkeys",
+  "kind": "behaviour",
+  "label": "Hide everything",
+  "description": "The hide hotkey: Hide everything, or show it all again, the Notifications dock hidden too, as Synapse_Overlay's hotkey (host.py toggle_all): the key is the way back.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "hide_everything",
+    "inputs": {
+      "mode": "toggle",
+      "keep": []
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

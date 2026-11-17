@@ -470,6 +470,8 @@
 .s-rng input { width: var(--s-range-w); }
 .s-edit { margin-top: var(--s-sp1); flex-wrap: nowrap; }
 .fld.s-fld { flex: 1 1 auto; width: auto; max-width: var(--s-field-w); }
+.fld.s-kbd { text-align: center; caret-color: transparent; cursor: pointer; background: var(--t-code);
+  border-bottom-width: var(--c-kbd-depth); }
 .s-ib { width: var(--s-ib); height: var(--s-ib); border-radius: var(--s-radius); font-size: var(--s-icon); }
 .s-ib.sure { color: var(--t-alert); background: var(--s-sure); }
 .lr { display: flex; align-items: center; gap: var(--s-sp2); padding: var(--s-row-pad) 0; border-top: var(--d-hair) solid var(--s-rule); }

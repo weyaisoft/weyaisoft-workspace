@@ -1,0 +1,650 @@
+{
+  "id": "config.hotkeys",
+  "parent_id": "store.config",
+  "kind": "hotkeys",
+  "label": "Hotkeys",
+  "description": "Synapse's own hotkeys (REQ-0032, docs/reference/overlay-buttons/hotkeys.md): what each runs, the keys a hotkey may be and the ones refused, and every word said about them.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "setting": "setting.hotkeys",
+    "actions": [
+      {
+        "id": "hide",
+        "behaviour": "config.hotkeys.hide",
+        "named_on": [
+          "hud.notifications.hide"
+        ]
+      },
+      {
+        "id": "edit",
+        "presses": "hud.control.edit",
+        "named_on": [
+          "hud.control.edit"
+        ]
+      },
+      {
+        "id": "launcher",
+        "behaviour": "config.hotkeys.launcher",
+        "named_on": []
+      },
+      {
+        "id": "themes",
+        "presses": "hud.control.theme",
+        "shows_first": true,
+        "named_on": [
+          "hud.control.theme"
+        ]
+      }
+    ],
+    "modifiers": [
+      {
+        "name": "Ctrl",
+        "bit": 2,
+        "event": "ctrlKey",
+        "vks": [17, 162, 163]
+      },
+      {
+        "name": "Alt",
+        "bit": 1,
+        "event": "altKey",
+        "vks": [18, 164, 165]
+      },
+      {
+        "name": "Shift",
+        "bit": 4,
+        "event": "shiftKey",
+        "vks": [16, 160, 161]
+      },
+      {
+        "name": "Win",
+        "bit": 8,
+        "event": "metaKey",
+        "vks": [91, 92]
+      }
+    ],
+    "needs_one_of": [
+      "Ctrl",
+      "Alt",
+      "Win"
+    ],
+    "keys": [
+      {
+        "name": "A",
+        "vk": 65,
+        "codes": [
+          "KeyA"
+        ]
+      },
+      {
+        "name": "B",
+        "vk": 66,
+        "codes": [
+          "KeyB"
+        ]
+      },
+      {
+        "name": "C",
+        "vk": 67,
+        "codes": [
+          "KeyC"
+        ]
+      },
+      {
+        "name": "D",
+        "vk": 68,
+        "codes": [
+          "KeyD"
+        ]
+      },
+      {
+        "name": "E",
+        "vk": 69,
+        "codes": [
+          "KeyE"
+        ]
+      },
+      {
+        "name": "F",
+        "vk": 70,
+        "codes": [
+          "KeyF"
+        ]
+      },
+      {
+        "name": "G",
+        "vk": 71,
+        "codes": [
+          "KeyG"
+        ]
+      },
+      {
+        "name": "H",
+        "vk": 72,
+        "codes": [
+          "KeyH"
+        ]
+      },
+      {
+        "name": "I",
+        "vk": 73,
+        "codes": [
+          "KeyI"
+        ]
+      },
+      {
+        "name": "J",
+        "vk": 74,
+        "codes": [
+          "KeyJ"
+        ]
+      },
+      {
+        "name": "K",
+        "vk": 75,
+        "codes": [
+          "KeyK"
+        ]
+      },
+      {
+        "name": "L",
+        "vk": 76,
+        "codes": [
+          "KeyL"
+        ]
+      },
+      {
+        "name": "M",
+        "vk": 77,
+        "codes": [
+          "KeyM"
+        ]
+      },
+      {
+        "name": "N",
+        "vk": 78,
+        "codes": [
+          "KeyN"
+        ]
+      },
+      {
+        "name": "O",
+        "vk": 79,
+        "codes": [
+          "KeyO"
+        ]
+      },
+      {
+        "name": "P",
+        "vk": 80,
+        "codes": [
+          "KeyP"
+        ]
+      },
+      {
+        "name": "Q",
+        "vk": 81,
+        "codes": [
+          "KeyQ"
+        ]
+      },
+      {
+        "name": "R",
+        "vk": 82,
+        "codes": [
+          "KeyR"
+        ]
+      },
+      {
+        "name": "S",
+        "vk": 83,
+        "codes": [
+          "KeyS"
+        ]
+      },
+      {
+        "name": "T",
+        "vk": 84,
+        "codes": [
+          "KeyT"
+        ]
+      },
+      {
+        "name": "U",
+        "vk": 85,
+        "codes": [
+          "KeyU"
+        ]
+      },
+      {
+        "name": "V",
+        "vk": 86,
+        "codes": [
+          "KeyV"
+        ]
+      },
+      {
+        "name": "W",
+        "vk": 87,
+        "codes": [
+          "KeyW"
+        ]
+      },
+      {
+        "name": "X",
+        "vk": 88,
+        "codes": [
+          "KeyX"
+        ]
+      },
+      {
+        "name": "Y",
+        "vk": 89,
+        "codes": [
+          "KeyY"
+        ]
+      },
+      {
+        "name": "Z",
+        "vk": 90,
+        "codes": [
+          "KeyZ"
+        ]
+      },
+      {
+        "name": "0",
+        "vk": 48,
+        "codes": [
+          "Digit0"
+        ]
+      },
+      {
+        "name": "1",
+        "vk": 49,
+        "codes": [
+          "Digit1"
+        ]
+      },
+      {
+        "name": "2",
+        "vk": 50,
+        "codes": [
+          "Digit2"
+        ]
+      },
+      {
+        "name": "3",
+        "vk": 51,
+        "codes": [
+          "Digit3"
+        ]
+      },
+      {
+        "name": "4",
+        "vk": 52,
+        "codes": [
+          "Digit4"
+        ]
+      },
+      {
+        "name": "5",
+        "vk": 53,
+        "codes": [
+          "Digit5"
+        ]
+      },
+      {
+        "name": "6",
+        "vk": 54,
+        "codes": [
+          "Digit6"
+        ]
+      },
+      {
+        "name": "7",
+        "vk": 55,
+        "codes": [
+          "Digit7"
+        ]
+      },
+      {
+        "name": "8",
+        "vk": 56,
+        "codes": [
+          "Digit8"
+        ]
+      },
+      {
+        "name": "9",
+        "vk": 57,
+        "codes": [
+          "Digit9"
+        ]
+      },
+      {
+        "name": "F1",
+        "vk": 112,
+        "codes": [
+          "F1"
+        ]
+      },
+      {
+        "name": "F2",
+        "vk": 113,
+        "codes": [
+          "F2"
+        ]
+      },
+      {
+        "name": "F3",
+        "vk": 114,
+        "codes": [
+          "F3"
+        ]
+      },
+      {
+        "name": "F4",
+        "vk": 115,
+        "codes": [
+          "F4"
+        ]
+      },
+      {
+        "name": "F5",
+        "vk": 116,
+        "codes": [
+          "F5"
+        ]
+      },
+      {
+        "name": "F6",
+        "vk": 117,
+        "codes": [
+          "F6"
+        ]
+      },
+      {
+        "name": "F7",
+        "vk": 118,
+        "codes": [
+          "F7"
+        ]
+      },
+      {
+        "name": "F8",
+        "vk": 119,
+        "codes": [
+          "F8"
+        ]
+      },
+      {
+        "name": "F9",
+        "vk": 120,
+        "codes": [
+          "F9"
+        ]
+      },
+      {
+        "name": "F10",
+        "vk": 121,
+        "codes": [
+          "F10"
+        ]
+      },
+      {
+        "name": "F11",
+        "vk": 122,
+        "codes": [
+          "F11"
+        ]
+      },
+      {
+        "name": "F12",
+        "vk": 123,
+        "codes": [
+          "F12"
+        ]
+      },
+      {
+        "name": "F13",
+        "vk": 124,
+        "codes": [
+          "F13"
+        ]
+      },
+      {
+        "name": "F14",
+        "vk": 125,
+        "codes": [
+          "F14"
+        ]
+      },
+      {
+        "name": "F15",
+        "vk": 126,
+        "codes": [
+          "F15"
+        ]
+      },
+      {
+        "name": "F16",
+        "vk": 127,
+        "codes": [
+          "F16"
+        ]
+      },
+      {
+        "name": "F17",
+        "vk": 128,
+        "codes": [
+          "F17"
+        ]
+      },
+      {
+        "name": "F18",
+        "vk": 129,
+        "codes": [
+          "F18"
+        ]
+      },
+      {
+        "name": "F19",
+        "vk": 130,
+        "codes": [
+          "F19"
+        ]
+      },
+      {
+        "name": "F20",
+        "vk": 131,
+        "codes": [
+          "F20"
+        ]
+      },
+      {
+        "name": "F21",
+        "vk": 132,
+        "codes": [
+          "F21"
+        ]
+      },
+      {
+        "name": "F22",
+        "vk": 133,
+        "codes": [
+          "F22"
+        ]
+      },
+      {
+        "name": "F23",
+        "vk": 134,
+        "codes": [
+          "F23"
+        ]
+      },
+      {
+        "name": "F24",
+        "vk": 135,
+        "codes": [
+          "F24"
+        ]
+      },
+      {
+        "name": "Backspace",
+        "vk": 8,
+        "codes": [
+          "Backspace"
+        ]
+      },
+      {
+        "name": "Tab",
+        "vk": 9,
+        "codes": [
+          "Tab"
+        ]
+      },
+      {
+        "name": "Enter",
+        "vk": 13,
+        "codes": [
+          "Enter",
+          "NumpadEnter"
+        ]
+      },
+      {
+        "name": "Space",
+        "vk": 32,
+        "codes": [
+          "Space"
+        ]
+      },
+      {
+        "name": "PageUp",
+        "vk": 33,
+        "codes": [
+          "PageUp"
+        ]
+      },
+      {
+        "name": "PageDown",
+        "vk": 34,
+        "codes": [
+          "PageDown"
+        ]
+      },
+      {
+        "name": "End",
+        "vk": 35,
+        "codes": [
+          "End"
+        ]
+      },
+      {
+        "name": "Home",
+        "vk": 36,
+        "codes": [
+          "Home"
+        ]
+      },
+      {
+        "name": "Left",
+        "vk": 37,
+        "codes": [
+          "ArrowLeft"
+        ]
+      },
+      {
+        "name": "Up",
+        "vk": 38,
+        "codes": [
+          "ArrowUp"
+        ]
+      },
+      {
+        "name": "Right",
+        "vk": 39,
+        "codes": [
+          "ArrowRight"
+        ]
+      },
+      {
+        "name": "Down",
+        "vk": 40,
+        "codes": [
+          "ArrowDown"
+        ]
+      },
+      {
+        "name": "Insert",
+        "vk": 45,
+        "codes": [
+          "Insert"
+        ]
+      },
+      {
+        "name": "Delete",
+        "vk": 46,
+        "codes": [
+          "Delete"
+        ]
+      }
+    ],
+    "name_max": 40,
+    "reserved": [
+      "Ctrl+Alt+Delete",
+      "Win+L",
+      "Alt+F4",
+      "Alt+Tab",
+      "Alt+Shift+Tab",
+      "Ctrl+Alt+Tab",
+      "Alt+Space",
+      "Ctrl+A",
+      "Ctrl+C",
+      "Ctrl+F",
+      "Ctrl+N",
+      "Ctrl+P",
+      "Ctrl+S",
+      "Ctrl+T",
+      "Ctrl+V",
+      "Ctrl+W",
+      "Ctrl+X",
+      "Ctrl+Y",
+      "Ctrl+Z",
+      "Ctrl+Tab",
+      "Ctrl+Shift+Tab",
+      "Ctrl+Shift+Z"
+    ],
+    "altgr": [
+      "Ctrl",
+      "Alt"
+    ],
+    "layout_modifiers": [
+      "Ctrl",
+      "Alt"
+    ],
+    "overlay_mutex": "Local\\SynapseOverlay.Service",
+    "retry_s": 5,
+    "words": {
+      "not_all": "the hotkeys are {actions}",
+      "not_a_key": "{name} is not a key the HUD can hold (Ctrl, Alt or Win and one key)",
+      "reserved": "{name} is a key Windows or every program needs",
+      "types": "{name} types {char} on this keyboard",
+      "dead_key": "a dead key",
+      "both": "{name} would do both {first} and {second}",
+      "layout": "{name} already shows {what}",
+      "held": "Another program holds {keys}, so {actions}. Close that program or pick another key.",
+      "still_on": "{action} is still on {key}",
+      "no_key": "{action} has no key",
+      "overlay": "Synapse_Overlay is running and holds these keys, so the HUD holds none until it stops.",
+      "taken": "hotkeys taken by another program: {keys}",
+      "press": "Press keys…",
+      "not_supported": "Key not supported",
+      "add_modifier": "Add Ctrl or Alt",
+      "faked": "hotkey {action}: ignored: {modifiers} not held on a keyboard (pressed by a program)",
+      "unwatched": "hotkeys: the keyboard cannot be watched (Raw Input or the desktop switch watch refused): no press counts"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

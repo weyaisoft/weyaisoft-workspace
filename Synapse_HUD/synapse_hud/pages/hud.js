@@ -504,6 +504,7 @@
     // A text field's keys, as Synapse_Overlay's panel.html hookField: Escape puts back the value it had when it took
     // focus, and Tab, or Enter outside a multi-line box, mean done; each blurs it, so the host gives focus back.
     if (e.target.matches && e.target.matches(FIELD)) {
+      if ((e.target.dataset || {}).hotkey && e.key !== "Escape") { hotkeyKey(e); return; }
       if (e.key === "Escape") {
         e.target.value = before; e.preventDefault(); e.target.blur();
         var d = e.target.dataset || {};
@@ -544,11 +545,38 @@
   document.addEventListener("focusin", function (e) {
     if (!e.target.matches(FIELD) || redrawing) return;
     typing = e.target; before = e.target.value; post({type: "focus"});  // What Escape puts back.
+    if ((e.target.dataset || {}).hotkey) {  // A keycap waits on a key: the host lets go of Synapse's keys so it reaches here.
+      var k = (model && model.settings && model.settings.hotkeys) || {words: {}};
+      e.target.value = ""; e.target.placeholder = k.words.press || "";
+      post({type: "keys", on: true});
+    }
   });
   document.addEventListener("focusout", function (e) {
     if (!e.target.matches(FIELD) || redrawing) return;
     typing = null; post({type: "blur"});
+    if ((e.target.dataset || {}).hotkey) {  // Done waiting: it shows the key pressed (to save by its check icon) or its own.
+      var d = e.target.dataset;
+      if (!e.target.value) e.target.value = Object.prototype.hasOwnProperty.call(sui.drafts, d.fid) ? sui.drafts[d.fid] : d.was;
+      e.target.placeholder = "";
+      post({type: "keys", on: false});
+    }
   });
+  // A keycap waiting on a key (draw.js settingRow, REQ-0032, Synapse_Overlay panel.html:1995-2007): Tab moves on, a
+  // modifier alone waits, a key a hotkey cannot end in or one with no Ctrl, Alt or Win is said on it; any other is
+  // named on it and kept as typed text is (drafts), for its check icon to save. Escape puts back the key it had.
+  function hotkeyKey(e) {
+    var f = e.target, k = model && model.settings && model.settings.hotkeys;
+    if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); f.blur(); return; }
+    e.preventDefault(); e.stopPropagation();
+    if (!k || /^(Control|Alt|Shift|Meta|OS|AltGraph)$/.test(e.key)) return;
+    var name = SynapseDraw.keyName(e, k);
+    if (name === null || name === "") {
+      f.value = ""; f.placeholder = name === null ? k.words.not_supported : k.words.add_modifier;
+      delete sui.drafts[f.dataset.fid];
+      return;
+    }
+    f.value = name; sui.drafts[f.dataset.fid] = name;
+  }
 
   // A short soft tone (the button style's chime: pitch, length, loudness); false when the page may not play sound.
   var chimed = null;
