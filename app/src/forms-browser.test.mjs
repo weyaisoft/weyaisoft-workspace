@@ -162,15 +162,19 @@ test('a routed fold action toggles only its target capsule', async () => {
   } finally { await page.close() }
 })
 
-// Ticket 1158 review round 1: a bar drawn in full folds too. CAS's navigation bar resolves behaviour.foldable true and
-// names its heading bar_head, not head; the fold action hides its three tabs and its heading has one fold control.
-for (const width of [1440]) test(`CAS's navigation bar folds by the fold action and its control at ${width}px`, async () => {
+// Ticket 1158 review round 1: a bar drawn in full folds too. CAS's header bar resolves behaviour.foldable true and
+// names its heading bar_head, not head; the fold action hides its tabs and its heading has one fold control. Issue #659:
+// CAS's navigation is a group in the shell's side bar now and the header is hidden, so this copy draws the header again.
+for (const width of [1440]) test(`CAS's header bar folds by the fold action and its control at ${width}px`, async () => {
   const page = await browser.newPage({ viewport: { width, height: 900 } })
+  const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  setFixed(cas.capsules['cas.header'], 'placement.shown', true)
   try {
-    await page.goto(origin)
+    await page.route(`${origin}/__header__.json`, route => route.fulfill({ json: cas }))
+    await page.goto(`${origin}/?image=/__header__.json`)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-    const bar = page.locator('[data-capsule-id="cas.navigation"]')
-    const tabs = () => Promise.all(['home', 'settings', 'help'].map(tab => page.locator(`[data-capsule-id="cas.navigation.${tab}"]`).isVisible()))
+    const bar = page.locator('[data-capsule-id="cas.header"]')
+    const tabs = () => Promise.all(['home', 'settings', 'help'].map(tab => page.locator(`[data-capsule-id="cas.header.${tab}"]`).isVisible()))
     const control = bar.locator(':scope > .capsule-heading > .fold-toggle')
     expect(await bar.getAttribute('data-form')).toBe('full')
     expect(await tabs()).toEqual([true, true, true])
@@ -181,7 +185,7 @@ for (const width of [1440]) test(`CAS's navigation bar folds by the fold action 
       return { edge, side: { top: box.top, bottom: box.bottom, left: box.left, right: box.right }[edge] }
     })
     const before = await place()
-    await raiseFold(page, 'cas.navigation')
+    await raiseFold(page, 'cas.header')
     await expect.poll(tabs).toEqual([false, false, false])
     expect(await control.count()).toBe(1)
     expect(await control.getAttribute('aria-expanded')).toBe('false')
