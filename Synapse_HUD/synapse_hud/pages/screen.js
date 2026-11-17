@@ -12,6 +12,7 @@
   var TOKENVAR = /^--t-[a-z0-9-]{1,40}$/;
   var cam = null;  // The Camera tab's picture, kept across draws.
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
+  var explanation = null, explanationRequest = null;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
 
   function W(key, name) {
@@ -198,6 +199,24 @@
         split.appendChild(v.box);
       });
       return split;
+    },
+    explanation: function () {
+      var v = panel(W("tab_explanation")), current = S.explanation;
+      v.box.classList.add("explanation-view");
+      if (current) v.body.appendChild(el("h2", "explanation-question", current.question));
+      if (current && current.key) v.box.dataset.explanationKey = current.key;
+      var result = current && explanation && explanation.key === current.key ? explanation.result : null;
+      if (result && !lost && result.status === "final" && result.parts.length) {
+        result.parts.forEach(function (part) { v.body.appendChild(el("p", "explanation-part", part)); });
+      } else {
+        var word = !current ? "empty" : lost ? "unavailable" : !current.answered ? "pending" :
+          !current.key ? "unavailable" : !result ? "loading" :
+          result.status === "final" ? "missing" : result.status;
+        var hint = el("div", "hint", W("explanation_" + word));
+        hint.setAttribute("role", "status");
+        v.body.appendChild(hint);
+      }
+      return v.box;
     }
   };
 
@@ -210,9 +229,11 @@
       nav.setAttribute("role", "tablist");
       tabs.forEach(function (t) {
         var b = btn("tab", W("tab_" + t), null, function () {
+          if (tab !== t) clearExplanation();
           tab = t;
           try { localStorage.setItem("synapse.tab." + SERIAL, t); } catch (e) { /* not kept */ }
           draw(true);
+          readExplanation();
         });
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", t === tab ? "true" : "false");
@@ -242,7 +263,7 @@
 
   function draw(force) {
     if (!S) return;
-    var now = JSON.stringify([S, tab, lost, said, !!document.fullscreenElement, window.innerWidth, window.innerHeight, clock()]);
+    var now = JSON.stringify([S, tab, explanation, lost, said, !!document.fullscreenElement, window.innerWidth, window.innerHeight, clock()]);
     if (!force && now === shown) return;
     shown = now;
     applyStyle(S.style);
@@ -250,6 +271,9 @@
     var k = applySize(S.text_size), tabs = S.tabs.slice();
     if (tabs.indexOf(tab) < 0) tab = tabs[0] || "";
     var feedScroll = new Map();
+    var oldExplanation = root.querySelector(".explanation-view[data-explanation-key]");
+    var explanationScroll = oldExplanation && S.explanation &&
+      oldExplanation.dataset.explanationKey === S.explanation.key ? oldExplanation.scrollTop : 0;
     root.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
       if (pane.scrollHeight - pane.scrollTop - pane.clientHeight > 2)
         feedScroll.set(pane.dataset.feedStream, pane.scrollTop);
@@ -270,6 +294,8 @@
       main.appendChild(e);
     }
     root.appendChild(main);
+    var explanationView = main.querySelector(".explanation-view");
+    if (explanationView) explanationView.scrollTop = explanationScroll;
     main.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
       pane.scrollTop = feedScroll.has(pane.dataset.feedStream) ? feedScroll.get(pane.dataset.feedStream) : pane.scrollHeight;
     });
@@ -287,9 +313,37 @@
     if (boot && s.boot !== boot) { location.reload(); return; }
     boot = s.boot;
     if (s.feed && !s.feed.panes && S && S.feed && s.feed.version === S.feed.version) s.feed = S.feed;
+    if (!s.explanation || !S || !S.explanation || s.explanation.key !== S.explanation.key) clearExplanation();
     S = s;
     if (s.said) say(s.said, false);
     lost = false;
+  }
+  function clearExplanation() {
+    explanation = null;
+    if (explanationRequest) explanationRequest.abort();
+    explanationRequest = null;
+  }
+  function readExplanation() {
+    var key = S && S.explanation && S.explanation.key;
+    if (tab !== "explanation" || lost || !key || explanationRequest ||
+        (explanation && explanation.result.status !== "pending")) return;
+    var request = new AbortController();
+    explanationRequest = request;
+    var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) + "&ref=" + encodeURIComponent(key);
+    fetch("/screen/explanation" + query, {cache: "no-store", signal: request.signal})
+      .then(function (r) {
+        if (r.status === 409) return null;  // The next state poll will provide the new selection.
+        if (!r.ok) throw new Error("explanation unavailable");
+        return r.json();
+      })
+      .catch(function () { return {status: "unavailable"}; })
+      .then(function (result) {
+        if (explanationRequest !== request) return;
+        explanationRequest = null;
+        if (!result) return;
+        explanation = {key: key, result: result};
+        draw(false);
+      });
   }
   function act(body) {
     body.s = SERIAL;
@@ -310,8 +364,8 @@
         if (!r.ok) throw new Error("state unavailable");
         return r.json();
       })
-      .then(function (s) { if (s) got(s); draw(false); })
-      .catch(function () { lost = true; draw(false); });
+      .then(function (s) { if (s) got(s); draw(false); readExplanation(); })
+      .catch(function () { lost = true; clearExplanation(); draw(false); });
   }
   function ownFull() { return S.full_screen === null || S.full_screen === undefined; }  // A browser's: its key.
   function fullscreen(on) {

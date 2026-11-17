@@ -170,8 +170,8 @@ class FoundTests(ScreensBase):
         self.assertFalse(any(k.startswith("show_") or k == "full_screen" for r in rows.values() for k in r))
         cards = {c["name"]: c for c in self.screens.lines(self.node())["cards"]}
         self.assertEqual([s["field"] for s in cards["Galaxy S22+"]["switches"]],
-                         ["show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_camera",
-                          "full_screen"])
+                         ["show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_explanation",
+                          "show_camera", "full_screen"])
         self.assertNotIn("full_screen", [s["field"] for s in cards["Living room TV"]["switches"]])
         deck = cards["Galaxy S22+"]["switches"][0]
         self.assertEqual((deck["label"], deck["help"], deck["on"]),
@@ -379,6 +379,80 @@ class PageTests(ScreensBase):
         self.assertEqual(self.get(state_url + "&feed=" + changed["version"])[1]["feed"]["panes"][0]["entries"], [])
         self.set("R3CT001", "show_feed", False)
         self.assertNotIn("feed", self.get(state_url)[1])
+
+    def test_explanation_reads_only_the_current_named_quiz_pair(self):
+        from synapse_hud.core.feed import Feed
+        from synapse_hud.core.settings import Registry
+
+        feed = self.screens.feed = Feed(self.store, clock=lambda: self.now[0])
+        source = {"publisher": "agent:ta", "service": "ta_quiz_results"}
+        settings = Registry(self.store)
+        for field, value in source.items():
+            settings.apply("setting.io_explanation_source", {"op": "set", "field": field, "value": value})
+        saved = self.store.get("store.settings")
+        routes = [{"name": stream, "stream": stream, "from": "agent:ta", "target": "screen:fire-tablet"}
+                  for stream in ("input", "output")]
+        self.store.update(saved["id"], {"settings": {**saved["settings"], "io_routes": routes,
+            "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True}]}}, saved["revision"])
+        service = {"id": "service.ta_quiz_results", "revision": 1, "owner": OWNER,
+                   "fields": {"token_secret": "sealed", "token_variable": "TA_QUIZ_RESULT_TOKEN"}}
+        calls = []
+        result = {"schema_version": 1, "question_id": "q-one", "request_id": "r-one", "status": "final",
+                  "explanation": ["The saved explanation."], "private_field": "Do not render this."}
+
+        def read(service_name, tool, args, owner):
+            calls.append((service_name, tool, args, owner))
+            return dict(result)
+
+        self.screens.quiz_results = SimpleNamespace(records=lambda name: [service], call=read)
+        serial = "G0W0001"
+        query = f"?s={serial}&t={self.screens.token(serial)}"
+        state_url = "/screen/state" + query
+        lookup = "/screen/explanation" + query
+        self.assertEqual(self.get(lookup)[0], 403)
+        self.set(serial, "show_feed", True)
+        self.set(serial, "show_explanation", True)
+        self.assertEqual(self.get(state_url)[1]["tabs"], ["feed", "explanation"])
+        self.assertIsNone(self.get(state_url)[1]["explanation"])
+        question = {"kind": "question", "text": "What is 2 + 2?", "conversation": "quiz", "client_id": "q-one"}
+        posted = feed.post("input", "agent:ta", question)
+        state = self.get(state_url)[1]["explanation"]
+        self.assertEqual(state, {"question": question["text"], "answered": False, "key": None})
+        self.assertEqual(self.get(lookup)[0], 409)
+        self.assertEqual(calls, [])
+        feed.post("output", "agent:ta", {"kind": "answer", "text": "4", "in_reply_to": posted["id"],
+                                        "conversation": "quiz", "client_id": "r-one"})
+        current = self.get(state_url)[1]["explanation"]
+        self.assertTrue(current["answered"])
+        self.assertNotIn("question_id", current)
+        self.assertEqual(calls, [])  # An ordinary state poll never waits for TA.
+        lookup += "&ref=" + current["key"]
+        self.assertEqual(self.get(lookup + "&question_id=forged"),
+                         (200, {"status": "final", "parts": ["The saved explanation."]}))
+        self.assertEqual(calls, [("ta_quiz_results", "quiz_result_get",
+                                 {"question_id": "q-one", "request_id": "r-one"}, OWNER)])
+        result["request_id"] = "another"
+        self.assertEqual(self.get(lookup)[1], {"status": "unavailable"})
+        result["request_id"] = "r-one"
+        result.pop("explanation")
+        self.assertEqual(self.get(lookup)[1], {"status": "final", "parts": []})
+        service["owner"] = AGENT
+        self.assertEqual(self.get(lookup)[0], 409)
+        self.assertIsNone(self.get(state_url)[1]["explanation"]["key"])
+        self.assertEqual(len(calls), 3)
+        service["owner"] = OWNER
+        self.set("R3CT001", "show_explanation", True)
+        other = f"/screen/explanation?s=R3CT001&t={self.token}&ref={current['key']}"
+        self.assertEqual(self.get(other)[0], 409)
+
+        def newer_question(*args, **kwargs):
+            feed.post("input", "agent:ta", dict(question, text="New question", client_id="q-two"))
+            return read(*args, **kwargs)
+
+        self.screens.quiz_results.call = newer_question
+        self.assertEqual(self.get(lookup)[0], 409)  # A slow reply must not win over the next question.
+        self.assertEqual(self.get(state_url)[1]["explanation"],
+                         {"question": "New question", "answered": False, "key": None})
 
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+

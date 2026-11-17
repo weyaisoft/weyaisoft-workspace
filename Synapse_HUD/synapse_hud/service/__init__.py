@@ -87,6 +87,7 @@ def build(runtime, port=None, emit=lambda line: None):
                             port=port, emit=emit, providers=providers)
         screens.feed = server.tools.feed
         screens.feed.emit = emit
+        screens.quiz_results = services
         screens.modes = modes
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),

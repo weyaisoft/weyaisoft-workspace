@@ -29,7 +29,7 @@
         "switches": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 7,
+          "maxItems": 8,
           "uniqueItems": true,
           "items": {
             "enum": [
@@ -38,6 +38,7 @@
               "show_theme",
               "show_approvals",
               "show_feed",
+              "show_explanation",
               "show_camera",
               "full_screen"
             ]
@@ -176,6 +177,36 @@
               "maxLength": 300
             },
             "tab_feed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tab_explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "explanation_empty": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "explanation_pending": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "explanation_loading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "explanation_unavailable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "explanation_missing": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300
@@ -432,6 +463,12 @@
               "type": "boolean",
               "readOnly": true,
               "description": "Questions, answers and updates, in the screen layout below."
+            },
+            "show_explanation": {
+              "title": "Explanation",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "The saved explanation for the current quiz question."
             },
             "show_camera": {
               "title": "Camera",
