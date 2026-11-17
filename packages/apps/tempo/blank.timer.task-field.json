@@ -29,7 +29,19 @@
  "values": {
   "placement.order": 1,
   "layout.padding": 0,
-  "layout.place_contents": "fill"
+  "layout.place_contents": "fill",
+  "design.parts": {
+   "label": {
+    "base": {
+     "padding": [
+      0,
+      0,
+      6,
+      0
+     ]
+    }
+   }
+  }
  },
  "content": {
   "props": {
