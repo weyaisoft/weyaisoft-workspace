@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 447,
+  "revision": 448,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -51056,8 +51056,8 @@
         {
           "id": "ARC-0148",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 3,
+          "review_note": "Read ARC-0148 revision 3: the change was built by PR 270 (issue 265) after this task; this task's record stands."
         },
         {
           "id": "ARC-0149",
@@ -51086,8 +51086,8 @@
         {
           "id": "ARC-0153",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0153 revision 4: the examples' route files lost the segment config in PR 270 (issue 265); this task's record stands."
         },
         {
           "id": "ARC-0154",
@@ -51281,8 +51281,8 @@
         {
           "id": "ARC-0153",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0153 revision 4: the examples' route files lost the segment config in PR 270 (issue 265); this task's record stands."
         },
         {
           "id": "ARC-0154",
