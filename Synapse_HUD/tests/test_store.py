@@ -196,13 +196,32 @@ class StoreAndKinds(unittest.TestCase):
         self.store.create({**{k: v for k, v in settings.items() if k != "revision"}, "id": "hud.control.mine",
                            "label": "Mine", "owner": "owner"})
         report = self.store.load_seed(seed)
-        self.assertEqual(report["replaced"], ["hud.control.agents", "hud.control.agents.press"])
-        self.assertIn("hud.control.agents", report["added"])
-        self.assertEqual((self.store.get("hud.control.agents")["owner"], self.store.get("hud.control.agents")["label"]),
-                         (settings["owner"], settings["label"]))
+        held = self.store.get("hud.control.agents")  # The shipped record in place of the agent's row.
+        self.assertEqual((held["owner"], held["label"]), ("synapse", settings["label"]))
         self.assertIsNone(self.store.get("hud.control.agents.press"))
+        self.assertIn("hud.control.agents", report["added"])
+        self.assertEqual(report["replaced"], ["hud.control.agents", "hud.control.agents.press"])
         self.assertIn("hud.control.mine", report["kept"])
         self.assertEqual(self.store.get("hud.control.mine")["label"], "Mine")
+        self.assertEqual(self.store.check(), [])
+
+    def test_owner_rows_under_an_agents_row_holding_a_shipped_id_stay_under_the_shipped_record(self):
+        # PR 306 review A round 3: the agent's whole subtree went, the owner's rows placed under it with it.
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        shipped = {**DOCK, "id": "dock.shipped", "owner": "synapse", "label": "Shipped"}
+        (seed / "scene" / "dock.shipped.json").write_text(json.dumps(shipped), encoding="utf-8")
+        self.store.create({**DOCK, "id": "dock.shipped", "owner": "agent:x"})
+        self.store.create({**DOCK, "id": "dock.shipped.inner", "parent_id": "dock.shipped", "owner": "agent:x"})
+        self.store.create({**BUTTON, "id": "button.direct", "parent_id": "dock.shipped"})
+        self.store.create({**BUTTON, "id": "button.deep", "parent_id": "dock.shipped.inner"})
+        report = self.store.load_seed(seed)
+        self.assertEqual(self.store.get("dock.shipped")["owner"], "synapse")
+        self.assertIsNone(self.store.get("dock.shipped.inner"))
+        self.assertEqual(self.store.get("button.direct")["parent_id"], "dock.shipped")  # As it was.
+        deep = self.store.get("button.deep")  # Its parent was the agent's: under the nearest that stays.
+        self.assertEqual((deep["parent_id"], deep["owner"], deep["revision"]), ("dock.shipped", "owner", 2))
+        self.assertEqual(report["replaced"], ["dock.shipped", "dock.shipped.inner"])
         self.assertEqual(self.store.check(), [])
 
     def test_buttons_a_fill_made_follow_their_templates_change_and_keep_owner_changes(self):

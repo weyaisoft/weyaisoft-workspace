@@ -18,7 +18,8 @@ tools, providers, principals, renders and comments are nodes too, so adding to t
   his record as it was and is named in the report's kept_whole (and host.log); the load carries on. One he
   deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing, and
   its id stays reserved until a seed ships it again (seed_removed). A shipped id an agent's or provider's own row
-  holds goes to the shipped record: their row and its subtree are removed and named in the report's replaced. Each
+  holds goes to the shipped record: their rows in its subtree are removed and named in the report's replaced (and
+  host.log); the owner's and Synapse's rows under it stay. Each
   row keeps the shipped record it was last loaded from (seed_body) and its hash (seed_hash). Copies of a shipped
   template (a dock fill's program buttons) follow a change to it the same way (_upgrade_copies).
 - Asset files sit in the assets folder named by the SHA-256 of their content (add_file()).
@@ -605,21 +606,38 @@ class Store:
     @staticmethod
     def _drop_held_by_agents(db, records):
         """A shipped id held by an agent's or provider's own row (made before the create tool refused shipped ids, or
-        before the record shipped) goes to the shipped record: their row and everything under it are removed, and
-        the loop then loads the shipped record as any other. A row the owner or Synapse made with the id stays (kept).
-        Anything else of theirs that names a removed id is left as it is. Returns the ids removed."""
+        before the record shipped) goes to the shipped record: their row and the agents' and providers' rows under it
+        are removed, and the loop then loads the shipped record as any other. A row the owner or Synapse made with the
+        id stays (kept). A row of the owner's or Synapse's under theirs stays: under the shipped record, which takes the
+        same id, or, where its parent was one of theirs, under its nearest ancestor that stays (revision bumped). If
+        its kind may not sit there, the load's final check refuses the whole load with the reason, as for any record
+        a load leaves broken. Anything else of theirs that names a removed id is left as it is. Returns the ids
+        removed."""
+        agents = ("agent:", "provider:")
         gone = []
         for node_id in records:
             row = db.execute("SELECT owner, seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()
-            if row is None or row["seed_hash"] is not None or not row["owner"].startswith(("agent:", "provider:")):
+            if row is None or row["seed_hash"] is not None or not row["owner"].startswith(agents):
                 continue
-            ids = [r["id"] for r in db.execute(
-                "WITH RECURSIVE down (id, depth) AS (SELECT id, 0 FROM nodes WHERE id = ? UNION ALL "
-                "SELECT n.id, down.depth + 1 FROM nodes n JOIN down ON n.parent_id = down.id) "
-                "SELECT id FROM down ORDER BY depth DESC", (node_id,))]
-            for i in ids:  # Children first.
+            rows = db.execute(
+                "WITH RECURSIVE down (id, parent_id, owner, depth) AS (SELECT id, parent_id, owner, 0 FROM nodes "
+                "WHERE id = ? UNION ALL SELECT n.id, n.parent_id, n.owner, down.depth + 1 FROM nodes n JOIN down ON "
+                "n.parent_id = down.id) SELECT * FROM down ORDER BY depth DESC", (node_id,)).fetchall()
+            parent = {r["id"]: r["parent_id"] for r in rows}
+            drop = [r["id"] for r in rows if r["owner"].startswith(agents)]
+            # The shipped record takes node_id back unless the owner removed it (then it is not brought back).
+            back = db.execute("SELECT 1 FROM seed_removed WHERE id = ? AND retired = 0", (node_id,)).fetchone() is None
+            lost = set(drop) - ({node_id} if back else set())
+            for r in rows:
+                if r["id"] not in drop and r["parent_id"] in lost:
+                    up = r["parent_id"]
+                    while up in lost:
+                        up = parent[up]
+                    db.execute("UPDATE nodes SET parent_id = ?, revision = revision + 1, updated = ? WHERE id = ?",
+                               (up, time.time(), r["id"]))
+            for i in drop:  # Children first.
                 db.execute("DELETE FROM nodes WHERE id = ?", (i,))
-            gone += ids
+            gone += drop
         return sorted(gone)
 
     @staticmethod

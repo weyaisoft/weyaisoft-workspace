@@ -65,6 +65,9 @@ def main(argv=None):
         for node_id, why in parts["seed"]["kept_whole"].items():  # A shipped change his record could not take.
             host_log(f"seed upgrade: {node_id} kept as the owner had it; the shipped change merged into it breaks its "
                      f"kind: {'; '.join(why)[:2000]}")
+        if parts["seed"]["replaced"]:  # An agent's or provider's rows that held a shipped id, gone for the shipped one.
+            host_log(f"seed upgrade: an agent's or provider's rows held a shipped id and were replaced: "
+                     f"{', '.join(parts['seed']['replaced'])[:2000]}")
         providers, runner, cameras = parts["providers"], parts["runner"], parts["cameras"]
         screens, lights = parts["screens"], parts["lights"]
         linked = parts["linked"]
