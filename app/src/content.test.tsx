@@ -119,6 +119,19 @@ test('a table with checks draws a named check box per row that sends its key; ch
   expect([...container.querySelectorAll('tbody tr')].map(tr => tr.getAttribute('data-key'))).toEqual(['cas.floating', 'cas.navigation', 'spec.gone'])
 })
 
+// FAIL-0120: Housemates' Settle up plan ticks a payment once made, so its box column reads Paid?, not Chosen. The checks
+// field's label_keys entry heads the box column as it heads any other; without one it stays Chosen.
+test('FAIL-0120: a table with checks heads its box column by label_keys for the checks field', () => {
+  const id = 'cas.rollback.rows'
+  const rows = [{ title: 'Floating note', capsule: 'cas.floating', line: 'Opacity 55 → 100', note: '', on: false, off: false }]
+  const base = view(id, { rows })
+  const v = { ...base, inputs: { ...base.inputs, label_keys: { ...(base.inputs.label_keys as object), on: 'test.paid' } },
+    word: (key: string) => key === 'test.paid' ? 'Paid?' : base.word(key) }
+  const { container } = render(<renderers.table {...v} />)
+  expect(container.querySelector('thead th')?.textContent).toBe('Paid?')
+  expect(container.querySelector('tbody input[type="checkbox"]')).toHaveAccessibleName('Floating note cas.floating')
+})
+
 test('a table with headings_row heads its columns from the first record and leaves out a column with no heading', () => {
   // A file save's preview (cas.file_save.rows): the file's own first row heads the columns.
   const cells = (values: string[]) => Object.fromEntries(Array.from({ length: 32 }, (_, n) => [`c${String(n + 1).padStart(2, '0')}`, values[n] ?? '']))

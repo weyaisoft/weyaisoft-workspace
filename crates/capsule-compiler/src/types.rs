@@ -445,6 +445,10 @@ pub(super) fn normalise(vt: &Value) -> Value {
             if vt["unique"] == false {
                 v.as_object_mut().unwrap().remove("unique");
             }
+            // No min_items is none: a slice, filter or distinct gives its list back with min_items 0, the same type.
+            if vt["min_items"] == 0 {
+                v.as_object_mut().unwrap().remove("min_items");
+            }
             v["item"] = normalise(&vt["item"]);
         }
         "map" => v["value"] = normalise(&vt["value"]),
@@ -2943,6 +2947,16 @@ mod tests {
             &json!({"kind":"list","unique":false}),
             &json!({"kind":"list"})
         ));
+    }
+    #[test]
+    fn a_list_with_min_items_zero_is_the_same_type_as_one_with_none() {
+        // FAIL-0116: list slice (and filter, distinct) gives its list back with min_items 0, which no wire could join to
+        // a port of the list's own type, such as records_put's items.
+        let list = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500});
+        let sliced = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":0});
+        assert!(same_type(&list, &sliced));
+        assert!(same_type(&json!({"kind":"optional","of":list}), &json!({"kind":"optional","of":sliced})));
+        assert!(!same_type(&list, &json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":1})));
     }
     #[test]
     fn inherited_signature_unifies_compare_inputs_and_suggests_ports() {

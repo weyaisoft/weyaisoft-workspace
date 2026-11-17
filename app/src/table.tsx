@@ -41,7 +41,8 @@ export function Table({ view }: { view: RendererView }) {
   const labels = (view.inputs.label_keys ?? {}) as Record<string, string>
   const tones = (view.inputs.tones ?? {}) as Record<string, string>
   const plain = view.inputs.plain === true
-  // A check box per row (issue 752): its record field, and the field that turns a row's box off.
+  // A check box per row (issue 752): its record field, and the field that turns a row's box off. Its column is headed
+  // by label_keys for that field when given (FAIL-0120: a Paid? column), else Chosen.
   const checks = typeof view.inputs.checks === 'string' ? view.inputs.checks : undefined
   const off = typeof view.inputs.checks_off === 'string' ? view.inputs.checks_off : undefined
   const cells = useId()
@@ -94,7 +95,7 @@ export function Table({ view }: { view: RendererView }) {
     <div className="table-scroll">
       <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1} data-plain={plain || undefined}>
         <thead><tr>{checks !== undefined && <th scope="col" className="table-check" {...view.part('header_cell')}>
-          <span className="table-check-heading">{say('cas.table.chosen')}</span></th>}{columns.map(column => {
+          <span className="table-check-heading">{labels[checks] ? heading(checks) : say('cas.table.chosen')}</span></th>}{columns.map(column => {
           const by = sort[0]?.column === column ? sort[0].desc ? 'descending' : 'ascending' : 'none'
           const type = fields.get(column)
           return <th key={column} scope="col" aria-sort={plain ? undefined : by} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('header_cell')}>
