@@ -516,7 +516,7 @@ class Presses(Base):
         host.log = logged.append
         view = self.hud.view
         host.on_hotkey("hide")
-        self.assertEqual(view.everything, {"keep": [], "by_agent": False}, logged)
+        self.assertEqual(view.everything, {"keep": ["hud.override"], "by_agent": False}, logged)  # Its warning stays.
         self.assertTrue(view.hidden_by_everything("hud.notifications.hide"))
         host.on_hotkey("themes")
         self.assertIsNone(view.everything, logged)  # Shown first.

@@ -287,6 +287,31 @@ class AsksAndCopies(Base):
         self.assertFalse(self.modes.active()["override_on"])
 
 
+class OverrideWarning(Base):
+    def test_hide_everything_leaves_the_override_warning_up_while_the_override_is_on(self):
+        """Issue 295 item 10: the owner's own Hide everything hid the override's warning while the override stayed on;
+        REQ-0046 says the warning shows while it is on. Both hide behaviours keep it (data), as they keep the Hide key,
+        from his key, his hotkey and an agent's hide; with the override off it is shut and nothing keeps it up."""
+        from synapse_hud.core.answers import Answers
+        from synapse_hud.host.host import Host
+        host = Host(self.store, self.perms, self.hud, Answers(self.perms), modes=self.modes)
+        tools = Tools(self.store, self.perms, self.hud, modes=self.modes)
+        self.modes.override_now(True)
+        self.assertIn("hud.override", host.wanted())
+        self.assertEqual(self.hud.run(OWNER, "hud.notifications.hide")["result"], {"hidden": True})
+        self.assertEqual(sorted(host.wanted()), ["hud.notifications", "hud.override"])
+        self.hud.run(OWNER, "hud.notifications.hide")
+        self.assertEqual(self.hud.run(OWNER, "config.hotkeys.hide")["result"], {"hidden": True})
+        self.assertEqual(host.wanted(), ["hud.override"])
+        self.hud.view.hide_everything("show")
+        asked = tools.call(AGENT, "hide", {"hidden": True})
+        grant = self.perms.approve(asked["ask_id"], by=OWNER)
+        self.assertEqual(tools.call(AGENT, "hide", {"hidden": True, "grant": grant})["run"]["result"], {"hidden": True})
+        self.assertEqual(sorted(host.wanted()), ["hud.notifications", "hud.override"])
+        self.modes.override_now(False)
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+
+
 class Restart(Base):
     def test_owner_modes_the_active_mode_and_the_override_survive_a_restart(self):
         self.copy_screen()
