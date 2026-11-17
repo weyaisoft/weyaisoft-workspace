@@ -7,7 +7,7 @@
 // Series take the theme's colours in order, so a theme switch recolours them.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { RendererView } from './renderers'
-import { dateOf, fill, numeric, recordFields, records, sayFrom, shownParts, words, type Part, type Say, type ValueType } from './content'
+import { clockTime, dateOf, fill, numeric, recordFields, records, sayFrom, shownParts, words, type Part, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
 import { said } from './words'
 
@@ -51,6 +51,16 @@ export function fitLabel(text: string, room: number, width: (s: string) => numbe
   while (at < words.length && width(`${first} ${words[at]}`) <= room) first = `${first} ${words[at++]}`
   const second = clip(words.slice(at).join(' '))
   return { lines: [first, second], cut: second.endsWith('…') }
+}
+// Round steps for a duration axis from lo to hi ms, about count of them: whole minutes, then hours.
+const MINUTES = [1, 2, 5, 10, 15, 20, 30, 60, 120, 180, 240, 360, 480, 720, 1440]
+function timeTicks(lo: number, hi: number, count = 4): number[] {
+  const raw = (hi - lo || Math.abs(hi) || 60_000) / count
+  const step = (MINUTES.find(m => m * 60_000 >= raw) ?? Math.ceil(raw / 86_400_000) * 1440) * 60_000
+  const out: number[] = []
+  for (let at = Math.ceil(lo / step) * step; at <= hi; at += step) out.push(at)
+  // A fitted range inside one step (25:10 to 25:40, or 25:00 every day) holds no whole step: the steps either side bound it.
+  return out.length ? out : [Math.floor(lo / step) * step, Math.ceil(hi / step) * step]
 }
 // An axis number, thousands and millions shortened with the text table's cas.chart.thousands and cas.chart.millions.
 const compact = (n: number, say: Say): Part[] => Math.abs(n) >= 1e6 ? [{ text: `${+(n / 1e6).toFixed(1)}` }, { text: say('cas.chart.millions'), word: true }]
@@ -121,10 +131,14 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   const all = values.flat().filter((n): n is number => n !== undefined)
   let lo = Math.min(...all), hi = Math.max(...all)
   if (range !== 'fit' || kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi) }
-  const steps = ticks(lo, hi)
-  // The first series' value type: a percent unit is written after each y axis number, as the values themselves show it.
+  // The first series' value type: a percent unit is written after each y axis number, as the values themselves show it,
+  // and a duration's axis steps in whole minutes or hours, labelled as the values are written (clockTime): 30:00,
+  // 1:00:00, so an hour on the axis never reads like a minute beside a value.
   const unitOf = fields.get(series[0]) as ValueType | undefined
-  const yText = (step: number): Part[] => [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
+  const timed = unitOf?.kind === 'duration'
+  const steps = timed ? timeTicks(lo, hi) : ticks(lo, hi)
+  const yText = (step: number): Part[] => timed ? [{ text: clockTime(step) }]
+    : [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
   lo = Math.min(lo, steps[0]); hi = Math.max(hi, steps[steps.length - 1])
   const plotW = Math.max(0, width - PAD.left - PAD.right)
   const n = points.length, slot = n ? plotW / n : 0

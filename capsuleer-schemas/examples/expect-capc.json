@@ -747,7 +747,7 @@
  "content-field-kind.json": {
   "code": "T_FIELD_KIND",
   "path": ".capsules[0].content.props.y[1]",
-  "message": "chart.y: field month is date, not one of int, decimal"
+  "message": "chart.y: field month is date, not one of int, decimal, duration"
  },
  "content-field-unit.json": {
   "code": "T_FIELD_UNIT",
@@ -832,7 +832,7 @@
  "control-chip-list.json": {
   "code": "T_PORT_SHAPE",
   "path": ".put[1].capsule.ports[0].value_type",
-  "message": "control: input port value must be a bool, whole number, decimal, text, choice or date"
+  "message": "control: input port value must be a bool, whole number, decimal, duration, text, choice or date"
  },
  "control-switch-not-bool.json": {
   "code": "T_CONTROL",
