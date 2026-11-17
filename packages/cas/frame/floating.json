@@ -29,6 +29,9 @@
     "placement.float_layer": 5,
     "behaviour.foldable": false,
     "appearance.opacity": 100,
+    "state.history": false,
+    "state.history_keep": "person",
+    "state.history_count": 100,
     "placement.shown": false
   },
   "state_fields": {

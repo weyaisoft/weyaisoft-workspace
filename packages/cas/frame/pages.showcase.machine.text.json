@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.machine.text",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.machine.text.title",
+    "help_key": "cas.pages.showcase.machine.text.help",
+    "intent": "Say what the State machine buttons do.",
+    "description": "The body of the State machine panel."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.machine",
+    "host": "children"
+  },
+  "values": {
+    "placement.order": 1,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  }
+}

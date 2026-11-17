@@ -1,0 +1,91 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.recipe-changes.no-recipe",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894897939
+ },
+ "text": {
+  "title_key": "blank.recipe-changes.no-recipe.title",
+  "intent": "Stands in if the row can't be found.",
+  "description": "A stand-in recipe, used only when the chosen row can't be found."
+ },
+ "home": {
+  "capsule": "blank.recipe-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "key": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "name": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "serves": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "minutes": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "last": {
+      "kind": "date"
+     },
+     "times": {
+      "kind": "int",
+      "min": 0,
+      "max": 100000,
+      "unit": "count"
+     },
+     "tag": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "serves",
+     "minutes",
+     "last",
+     "times",
+     "tag"
+    ]
+   },
+   "value": {
+    "key": "dal",
+    "name": "",
+    "serves": "4",
+    "minutes": 0,
+    "last": "2026-11-17",
+    "times": 0,
+    "tag": ""
+   }
+  }
+ }
+}

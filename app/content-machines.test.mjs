@@ -41,3 +41,18 @@ test('a table reads its variable, a chart its program output, and a selected row
     expect(machines.input(SUMMARY, 'selected')).toBe('AR-1139')
   } finally { machines.close() }
 })
+
+test('#742: a table reads a variable written as of a day with its dates moved to the day it is read', () => {
+  const image = structuredClone(cas)
+  const held = image.capsules['cas.pages.wholesale.orders'], orders = held.declaration.logic.op
+  // As capc writes it: in the declaration and in the compiled op beside it.
+  orders.as_of = held.execution.op.as_of = { date: '2026-11-12', zone: 'UTC' }
+  // Read on 1 Dec 2026, nineteen days after the day the orders were written for.
+  const machines = startCapsuleMachines(runtime, image, 'en-GB', image, {}, { now: () => Date.UTC(2026, 11, 1, 12) })
+  try {
+    const rows = machines.input(TABLE, 'rows')
+    expect(rows[0]).toMatchObject({ order: 'AR-1142', placed: '2026-12-01' })
+    expect(rows.map(r => r.placed)).toEqual(orders.value.map(r => new Date(Date.parse(`${r.placed}T00:00Z`) + 19 * 86400000).toISOString().slice(0, 10)))
+    expect(machines.input(SUMMARY, 'bags')).toBe(574)
+  } finally { machines.close() }
+})

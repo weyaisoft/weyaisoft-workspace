@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893455929
+ },
+ "text": {
+  "title_key": "blank.book.title",
+  "intent": "The cookbook, and one recipe scaled to the servings wanted.",
+  "description": "Every recipe in a list; choose one to see its ingredients scaled to how many you are cooking for, and its method."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "layout.child_gap": 14
+ }
+}

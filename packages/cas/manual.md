@@ -140,6 +140,12 @@
 - Label: Script
 - Purpose: A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code.
 
+### script_text
+
+- Version: 1
+- Label: Script as text
+- Purpose: Script as text: any script in the image shown as text, one line per step, and edited, checked and saved as its capsules.
+
 ### secret
 
 - Version: 1
@@ -162,7 +168,7 @@
 
 - Version: 1
 - Label: State machine
-- Purpose: An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.
+- Purpose: An event-driven machine with declared states, nested and parallel states, shallow and deep history, guarded priority transitions, waits on the recorded time, bounded ordered actions and a current state other logic can read.
 
 ### statusline.panel
 
@@ -588,7 +594,14 @@
 - Type: app_map
 - Title: What drives what
 - Intent: Show what drives what, from the capability matrix: events, steps, effects and the values that join ports.
-- Description: The app map's drives view: from the capability matrix, a section each for events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away.
+- Description: The app map's drives view: from the capability matrix, a section each for its dead ends (an event nothing listens to, an action nothing can trigger, from report.json), events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away.
+
+### cas.pages.map.scripts
+
+- Type: script_text
+- Title: Scripts as text
+- Intent: Read and edit any script as text, and save it as the script's own capsules.
+- Description: The Map page's script text: choose any script in the store and it is shown as text, a line for each capsule in its steps host with its op, settings, bindings and ports, then its flow and wires. Edit the text and Save, and it is read back into those capsules and saved as one change set the compiler checks first; a refusal names the line it is about. The capsules stay the source: the text is drawn from them each time they change. It sits after What drives what, folded.
 
 ### cas.pages.map.tree
 
@@ -602,7 +615,7 @@
 - Type: app_map
 - Title: Types
 - Intent: Show what every capsule type can do, contain and drive, from the capability matrix.
-- Description: The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, the events it can raise and the actions it accepts. It sits first on the Map page, folded, so the capsule tree stays one Tab stop away.
+- Description: The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, its setting groups, the events it can raise, the actions it accepts and the abilities it can switch on (its on/off settings, by setting group). It sits first on the Map page, folded, so the capsule tree stays one Tab stop away.
 
 ### cas.pages.revisions
 
@@ -636,6 +649,27 @@
 
 - Type: setting_field
 - Title: Navigation thickness
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.note-history
+
+- Type: setting_field
+- Title: Floating note history
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.note-history-count
+
+- Type: setting_field
+- Title: Floating note records kept
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.note-history-keep
+
+- Type: setting_field
+- Title: Floating note history kept
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
 
@@ -1199,6 +1233,125 @@
 - Intent: Show one capsule in each form a capsule can take.
 - Description: The Gallery page holds a capsule in every display form, and one floating, one that pops out and one frameless. Its id sorts after Home, so Home stays the first page.
 
+### cas.pages.showcase.alerts
+
+- Type: panel
+- Title: Alerts
+- Intent: Show an alert raised at each attention level.
+- Description: A panel of three buttons, each with its own attention.level (quiet, normal, urgent); pressing one raises an alert from it.
+
+### cas.pages.showcase.alerts.normal
+
+- Type: control
+- Title: Raise a normal alert
+- Intent: Raise an alert at the normal attention level.
+- Description: A button whose press raises an alert; its attention.level is normal, so the alert shows as normal.
+
+### cas.pages.showcase.alerts.quiet
+
+- Type: control
+- Title: Raise a quiet alert
+- Intent: Raise an alert at the quiet attention level.
+- Description: A button whose press raises an alert; its attention.level is quiet, so the alert shows as quiet.
+
+### cas.pages.showcase.alerts.raise
+
+- Type: script
+- Title: Raise alerts
+- Intent: Raise an alert from the Alerts button pressed.
+- Description: Starts on any of the three Alerts buttons and takes the notify effect with that button's message, so the alert is about the button and shows at its attention level.
+
+### cas.pages.showcase.alerts.raise.end
+
+- Type: step
+- Title: End
+- Intent: End the run.
+- Description: Returns once the alert is raised.
+
+### cas.pages.showcase.alerts.raise.me
+
+- Type: rule
+- Title: You
+- Intent: Give the person the alerts are for.
+- Description: The token owner, the profile CAS opens with (scripts/dev_store.py).
+
+### cas.pages.showcase.alerts.raise.normal_message
+
+- Type: rule
+- Title: The normal message
+- Intent: Give the normal alert's words.
+- Description: The text key cas.alert.gallery.normal.
+
+### cas.pages.showcase.alerts.raise.normal_pressed
+
+- Type: step
+- Title: Raise a normal alert pressed
+- Intent: Start on Raise a normal alert.
+- Description: The button trigger of Raise a normal alert.
+
+### cas.pages.showcase.alerts.raise.quiet_message
+
+- Type: rule
+- Title: The quiet message
+- Intent: Give the quiet alert's words.
+- Description: The text key cas.alert.gallery.quiet.
+
+### cas.pages.showcase.alerts.raise.quiet_pressed
+
+- Type: step
+- Title: Raise a quiet alert pressed
+- Intent: Start on Raise a quiet alert.
+- Description: The button trigger of Raise a quiet alert.
+
+### cas.pages.showcase.alerts.raise.tell_normal
+
+- Type: step
+- Title: Tell (normal)
+- Intent: Show the normal alert.
+- Description: notify: the app shows the message as an alert about the pressed button.
+
+### cas.pages.showcase.alerts.raise.tell_quiet
+
+- Type: step
+- Title: Tell (quiet)
+- Intent: Show the quiet alert.
+- Description: notify: the app shows the message as an alert about the pressed button.
+
+### cas.pages.showcase.alerts.raise.tell_urgent
+
+- Type: step
+- Title: Tell (urgent)
+- Intent: Show the urgent alert.
+- Description: notify: the app shows the message as an alert about the pressed button.
+
+### cas.pages.showcase.alerts.raise.urgent_message
+
+- Type: rule
+- Title: The urgent message
+- Intent: Give the urgent alert's words.
+- Description: The text key cas.alert.gallery.urgent.
+
+### cas.pages.showcase.alerts.raise.urgent_pressed
+
+- Type: step
+- Title: Raise an urgent alert pressed
+- Intent: Start on Raise an urgent alert.
+- Description: The button trigger of Raise an urgent alert.
+
+### cas.pages.showcase.alerts.text
+
+- Type: text
+- Title: Each button raises an alert at its own attention level. Quiet alerts are listed without interrupting, normal ones show, urgent ones show first and are read out at once.
+- Intent: Say what the Alerts buttons do.
+- Description: The body of the Alerts panel.
+
+### cas.pages.showcase.alerts.urgent
+
+- Type: control
+- Title: Raise an urgent alert
+- Intent: Raise an alert at the urgent attention level.
+- Description: A button whose press raises an alert; its attention.level is urgent, so the alert shows as urgent.
+
 ### cas.pages.showcase.compact
 
 - Type: program
@@ -1226,6 +1379,27 @@
 - Title: Control, a single control
 - Intent: Show the control form.
 - Description: A control drawn as a single control: a button with its label, which runs the scripts that name it.
+
+### cas.pages.showcase.dry
+
+- Type: program
+- Title: Dry
+- Intent: Say whether a moisture reading is dry.
+- Description: A program used per item by count and find_first: its out is true when the item is below 30%.
+
+### cas.pages.showcase.dry.below
+
+- Type: rule
+- Title: Below
+- Intent: Compare the reading with the limit.
+- Description: This rule compares the reading with the limit. It is one node of the dry showcase.
+
+### cas.pages.showcase.dry.limit
+
+- Type: rule
+- Title: Limit
+- Intent: Hold the dry limit, 30%.
+- Description: This rule holds the dry limit, 30%. It is one node of the dry showcase.
 
 ### cas.pages.showcase.final
 
@@ -1339,6 +1513,321 @@
 - Intent: Give the line panel a line of content.
 - Description: The line panel's content, which its form doesn't draw.
 
+### cas.pages.showcase.lists
+
+- Type: program
+- Title: Lists
+- Intent: Show the list ops at work on four readings.
+- Description: A program drawn compact whose status line gives the length, distinct count, sum, min and max of four readings, and a count and first match by the dry program.
+
+### cas.pages.showcase.lists.different
+
+- Type: rule
+- Title: How many different
+- Intent: Count the different readings.
+- Description: This rule counts the different readings. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.distinct
+
+- Type: rule
+- Title: Different
+- Intent: Drop repeated readings.
+- Description: This rule keeps the first of each reading, in order. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.dry
+
+- Type: rule
+- Title: How many dry
+- Intent: Count the dry readings.
+- Description: This rule counts the readings the dry program keeps. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers what the other rules worked out into one record. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.first_dry
+
+- Type: rule
+- Title: First dry
+- Intent: Find the first dry reading.
+- Description: This rule finds the first reading the dry program keeps. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.high
+
+- Type: rule
+- Title: Highest
+- Intent: Work out the readings' max.
+- Description: This rule finds the highest reading. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.length
+
+- Type: rule
+- Title: How many
+- Intent: Work out the readings' length.
+- Description: This rule counts the readings. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.low
+
+- Type: rule
+- Title: Lowest
+- Intent: Work out the readings' min.
+- Description: This rule finds the lowest reading. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.readings
+
+- Type: rule
+- Title: Readings
+- Intent: Hold four soil moisture readings in percent.
+- Description: This rule holds four soil moisture readings in percent. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.total
+
+- Type: rule
+- Title: Total
+- Intent: Work out the readings' sum.
+- Description: This rule adds the readings up. It is one node of the lists showcase.
+
+### cas.pages.showcase.machine
+
+- Type: panel
+- Title: State machine
+- Intent: Show a state machine's nesting, regions, history and timed step working.
+- Description: A panel with three buttons that send events to the machine cas.pages.showcase.machine.run, and a status line that shows the state it is in, read from its state variable.
+
+### cas.pages.showcase.machine.next
+
+- Type: control
+- Title: Next step
+- Intent: Send Next step to the state machine.
+- Description: A button whose press the machine hears; its guard compares the pressed capsule with this one.
+
+### cas.pages.showcase.machine.pause
+
+- Type: control
+- Title: Pause
+- Intent: Send Pause to the state machine.
+- Description: A button whose press the machine hears; its guard compares the pressed capsule with this one.
+
+### cas.pages.showcase.machine.run
+
+- Type: state_machine
+- Title: Showcase machine
+- Intent: Run the Gallery's state machine.
+- Description: The machine behind the State machine panel. It lives in the app's logic host, so it starts with the app's session; its state variable holds its current state.
+
+### cas.pages.showcase.machine.run.is_next
+
+- Type: rule
+- Title: Next step pressed
+- Intent: Guard the Next step transitions.
+- Description: Compares the pressed capsule with the Next step button.
+
+### cas.pages.showcase.machine.run.is_pause
+
+- Type: rule
+- Title: Pause pressed
+- Intent: Guard the Pause transitions.
+- Description: Compares the pressed capsule with the Pause button.
+
+### cas.pages.showcase.machine.run.is_start
+
+- Type: rule
+- Title: Start pressed
+- Intent: Guard the Start transitions.
+- Description: Compares the pressed capsule with the Start button.
+
+### cas.pages.showcase.machine.run.next_button
+
+- Type: rule
+- Title: Next step button
+- Intent: Name the Next step button.
+- Description: A constant naming cas.pages.showcase.machine.next.
+
+### cas.pages.showcase.machine.run.pause_button
+
+- Type: rule
+- Title: Pause button
+- Intent: Name the Pause button.
+- Description: A constant naming cas.pages.showcase.machine.pause.
+
+### cas.pages.showcase.machine.run.pressed
+
+- Type: rule
+- Title: Pressed
+- Intent: Read which capsule was pressed.
+- Description: An input bound to the event's capsule.
+
+### cas.pages.showcase.machine.run.start_button
+
+- Type: rule
+- Title: Start button
+- Intent: Name the Start button.
+- Description: A constant naming cas.pages.showcase.machine.start.
+
+### cas.pages.showcase.machine.run.state
+
+- Type: variable
+- Title: State
+- Intent: Hold the machine's current state.
+- Description: The machine's state variable: shared, so the panel's status line reads it.
+
+### cas.pages.showcase.machine.start
+
+- Type: control
+- Title: Start
+- Intent: Send Start to the state machine.
+- Description: A button whose press the machine hears; its guard compares the pressed capsule with this one.
+
+### cas.pages.showcase.machine.state
+
+- Type: program
+- Title: Machine state
+- Intent: Show the state the machine is in.
+- Description: A program drawn compact whose status line reads the machine's state variable.
+
+### cas.pages.showcase.machine.state.fields
+
+- Type: rule
+- Title: State
+- Intent: Read the machine's state variable.
+- Description: A record of the machine's state, bound to its state variable.
+
+### cas.pages.showcase.machine.state.line
+
+- Type: rule
+- Title: Line
+- Intent: Put the state into the status line.
+- Description: Formats the state into the program's status line.
+
+### cas.pages.showcase.machine.text
+
+- Type: text
+- Title: Start enters working, which runs two regions at once: the task (draft, review, done) and the lamp (lit, then dim on its own after 4 seconds). Pause leaves working; Start again resumes the task where it was through a history state, while the lamp starts lit again.
+- Intent: Say what the State machine buttons do.
+- Description: The body of the State machine panel.
+
+### cas.pages.showcase.numbers
+
+- Type: program
+- Title: Numbers
+- Intent: Show the number ops and the units rule at work.
+- Description: A program drawn compact whose status line gives mul by a ratio, abs, neg, mod, ne and is_known.
+
+### cas.pages.showcase.numbers.abs
+
+- Type: rule
+- Title: Distance
+- Intent: Work out abs.
+- Description: This rule gives the offset's size. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.every
+
+- Type: rule
+- Title: Every
+- Intent: Hold a five-minute step.
+- Description: This rule holds a five-minute step. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers the results into one record. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.known
+
+- Type: rule
+- Title: Known
+- Intent: Test whether a value is known.
+- Description: This rule says whether the lowest of no readings is known. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.left
+
+- Type: rule
+- Title: Left over
+- Intent: Work out mod.
+- Description: This rule gives what is left of 17 after whole fives. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.lowest
+
+- Type: rule
+- Title: Lowest
+- Intent: Find the lowest of no readings.
+- Description: This rule finds the lowest of no readings, which is unknown. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.minutes
+
+- Type: rule
+- Title: Minutes
+- Intent: Hold 17 minutes.
+- Description: This rule holds 17 minutes. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.ne
+
+- Type: rule
+- Title: Not equal
+- Intent: Compare with ne.
+- Description: This rule says whether the minutes and the step differ. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.neg
+
+- Type: rule
+- Title: Opposite
+- Intent: Work out neg.
+- Description: This rule gives the opposite offset. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.none_yet
+
+- Type: rule
+- Title: No readings
+- Intent: Hold an empty list of readings.
+- Description: This rule holds an empty list of readings. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.offset
+
+- Type: rule
+- Title: Offset
+- Intent: Hold an offset of -12 px.
+- Description: This rule holds an offset of -12 px. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.scale
+
+- Type: rule
+- Title: Scale
+- Intent: Hold a scale of 0.5.
+- Description: This rule holds a scale of 0.5. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.scaled
+
+- Type: rule
+- Title: Scaled
+- Intent: Work out mul.
+- Description: This rule scales the width by the ratio, keeping px. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.width
+
+- Type: rule
+- Title: Width
+- Intent: Hold a width of 300 px.
+- Description: This rule holds a width of 300 px. It is one node of the numbers showcase.
+
 ### cas.pages.showcase.plain
 
 - Type: panel
@@ -1395,6 +1884,188 @@
 - Intent: Give the quiet panel a line of content.
 - Description: The body of the quiet panel.
 
+### cas.pages.showcase.ranges
+
+- Type: program
+- Title: Ranges
+- Intent: Show the range ops at work.
+- Description: A program drawn compact whose status line gives interval_overlaps, an intersect, its width, and interval_clamp.
+
+### cas.pages.showcase.ranges.comfort
+
+- Type: rule
+- Title: Comfort
+- Intent: Hold the comfortable moisture range, 30% to 70%.
+- Description: This rule holds the comfortable moisture range, 30% to 70%. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers the results into one record. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.held
+
+- Type: rule
+- Title: Held
+- Intent: Clamp the reading.
+- Description: This rule holds the reading inside the comfortable range. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.overlaps
+
+- Type: rule
+- Title: Overlaps
+- Intent: Test the ranges for overlap.
+- Description: This rule says whether the two ranges share a value. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.read
+
+- Type: rule
+- Title: Read
+- Intent: Read the shared range.
+- Description: This rule reads the shared range's ends and width. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.reading
+
+- Type: rule
+- Title: Reading
+- Intent: Hold a reading of 85%.
+- Description: This rule holds a reading of 85%. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.shared
+
+- Type: rule
+- Title: Shared
+- Intent: Intersect the ranges.
+- Description: This rule gives the values both ranges hold. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.today
+
+- Type: rule
+- Title: Today
+- Intent: Hold today's moisture range, 55% to 90%.
+- Description: This rule holds today's moisture range, 55% to 90%. It is one node of the ranges showcase.
+
+### cas.pages.showcase.records
+
+- Type: program
+- Title: Records and maps
+- Intent: Show the record and map ops at work.
+- Description: A program drawn compact whose status line gives a record_with copy, a map_put, the map's keys joined, and a map_get.
+
+### cas.pages.showcase.records.basil
+
+- Type: rule
+- Title: Basil's moisture
+- Intent: Look basil up.
+- Description: This rule looks basil up in the map. It is one node of the records showcase.
+
+### cas.pages.showcase.records.basil_key
+
+- Type: rule
+- Title: Basil
+- Intent: Hold the key basil.
+- Description: This rule holds the key basil. It is one node of the records showcase.
+
+### cas.pages.showcase.records.board
+
+- Type: rule
+- Title: Board
+- Intent: Hold a map of plants to their moisture.
+- Description: This rule holds a map of plants to their moisture. It is one node of the records showcase.
+
+### cas.pages.showcase.records.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers the results into one record. It is one node of the records showcase.
+
+### cas.pages.showcase.records.join
+
+- Type: rule
+- Title: Join
+- Intent: Join the plant names.
+- Description: This rule joins the plant names with commas. It is one node of the records showcase.
+
+### cas.pages.showcase.records.keys
+
+- Type: rule
+- Title: Keys
+- Intent: List the plants.
+- Description: This rule lists the map's keys. It is one node of the records showcase.
+
+### cas.pages.showcase.records.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the records showcase.
+
+### cas.pages.showcase.records.mint
+
+- Type: rule
+- Title: Mint
+- Intent: Hold the key mint.
+- Description: This rule holds the key mint. It is one node of the records showcase.
+
+### cas.pages.showcase.records.mint_moisture
+
+- Type: rule
+- Title: Mint moisture
+- Intent: Hold mint's moisture, 20%.
+- Description: This rule holds mint's moisture, 20%. It is one node of the records showcase.
+
+### cas.pages.showcase.records.moisture
+
+- Type: rule
+- Title: Moisture
+- Intent: Read the new moisture.
+- Description: This rule reads the watered plant's moisture. It is one node of the records showcase.
+
+### cas.pages.showcase.records.name
+
+- Type: rule
+- Title: Name
+- Intent: Read the plant's name.
+- Description: This rule reads the plant's name. It is one node of the records showcase.
+
+### cas.pages.showcase.records.plant
+
+- Type: rule
+- Title: Plant
+- Intent: Hold a plant record, fern at 40%.
+- Description: This rule holds a plant record, fern at 40%. It is one node of the records showcase.
+
+### cas.pages.showcase.records.put
+
+- Type: rule
+- Title: Put
+- Intent: Add mint to the map.
+- Description: This rule adds mint to the map. It is one node of the records showcase.
+
+### cas.pages.showcase.records.watered
+
+- Type: rule
+- Title: Watered
+- Intent: Copy the plant with new moisture.
+- Description: This rule copies the plant with its moisture replaced. It is one node of the records showcase.
+
+### cas.pages.showcase.records.watered_to
+
+- Type: rule
+- Title: Watered to
+- Intent: Hold the moisture after watering, 65%.
+- Description: This rule holds the moisture after watering, 65%. It is one node of the records showcase.
+
 ### cas.pages.showcase.running
 
 - Type: program
@@ -1415,6 +2086,566 @@
 - Title: Count
 - Intent: Count up once a second while the program runs.
 - Description: A cycle that steps from 0 by 1 every second, up to 9999 and round again.
+
+### cas.pages.showcase.runs
+
+- Type: panel
+- Title: Run behaviour
+- Intent: Show how script runs behave while they are under way.
+- Description: A panel of rows, each with a button whose script shows one part of how runs behave: on_retrigger queue and drop, a live wait, cancelling and a step budget.
+
+### cas.pages.showcase.runs.ask
+
+- Type: panel
+- Title: Wait for an answer
+- Intent: Show a live wait for an event.
+- Description: A row of the Run behaviour panel: show a live wait for an event.
+
+### cas.pages.showcase.runs.ask.answer
+
+- Type: control
+- Title: Answer
+- Intent: Give the press the run waits for.
+- Description: A button: give the press the run waits for.
+
+### cas.pages.showcase.runs.ask.answer_script
+
+- Type: script
+- Title: Answer
+- Intent: Make Answer pressable.
+- Description: Starts on Answer and ends at once: the press is what the waiting run hears.
+
+### cas.pages.showcase.runs.ask.answer_script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.answer_script.pressed
+
+- Type: step
+- Title: Start on Answer
+- Intent: Start on Answer.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable.
+
+### cas.pages.showcase.runs.ask.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.ask.press
+
+- Type: control
+- Title: Ask
+- Intent: Start a run that waits for a press.
+- Description: A button: start a run that waits for a press.
+
+### cas.pages.showcase.runs.ask.script
+
+- Type: script
+- Title: Ask
+- Intent: Wait for an answer.
+- Description: Starts on Ask and waits for gesture.press; the press that comes first (Answer's) lets it go on. A press of Ask while it waits is dropped.
+
+### cas.pages.showcase.runs.ask.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.script.heard
+
+- Type: rule
+- Title: Answered
+- Intent: Say the answer came.
+- Description: The constant "The answer came while the run waited.".
+
+### cas.pages.showcase.runs.ask.script.hold
+
+- Type: step
+- Title: Wait for a press
+- Intent: Wait for a press.
+- Description: Waits up to fifteen seconds for gesture.press; a live run waits here until the app hears one.
+
+### cas.pages.showcase.runs.ask.script.late
+
+- Type: step
+- Title: Say none came
+- Intent: Say no answer came.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.ask.script.none
+
+- Type: rule
+- Title: Not answered
+- Intent: Say no answer came.
+- Description: The constant "No answer came in fifteen seconds.".
+
+### cas.pages.showcase.runs.ask.script.pressed
+
+- Type: step
+- Title: Start on Ask
+- Intent: Start on Ask.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.ask.script.say
+
+- Type: step
+- Title: Say it was answered
+- Intent: Say the answer came.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.drop
+
+- Type: panel
+- Title: Drop
+- Intent: Show on_retrigger drop on a slow job.
+- Description: A row of the Run behaviour panel: show on_retrigger drop on a slow job.
+
+### cas.pages.showcase.runs.drop.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable and whose count badge is its finished runs.
+
+### cas.pages.showcase.runs.drop.line.badge
+
+- Type: rule
+- Title: Finished as a whole number
+- Intent: Give the count as a whole number.
+- Description: Converts the finished count to the badge's whole number.
+
+### cas.pages.showcase.runs.drop.line.done
+
+- Type: variable
+- Title: Finished
+- Intent: Count the runs that finished.
+- Description: A session count the script adds one to as each run ends.
+
+### cas.pages.showcase.runs.drop.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.drop.press
+
+- Type: control
+- Title: Start a slow job (drop)
+- Intent: Start a three-second job whose script has on_retrigger drop.
+- Description: A button: start a three-second job whose script has on_retrigger drop.
+
+### cas.pages.showcase.runs.drop.script
+
+- Type: script
+- Title: Start a slow job (drop)
+- Intent: Run a three-second job (drop).
+- Description: Starts on Start a slow job (drop), waits three seconds, adds one to the finished count and says so. A press during a run follows on_retrigger drop.
+
+### cas.pages.showcase.runs.drop.script.count
+
+- Type: step
+- Title: Count the job
+- Intent: Count the job.
+- Description: Sets the finished count one up.
+
+### cas.pages.showcase.runs.drop.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.drop.script.hold
+
+- Type: step
+- Title: Wait three seconds
+- Intent: Wait three seconds.
+- Description: A wait for a duration: a live run waits here until the app's clock reaches it.
+
+### cas.pages.showcase.runs.drop.script.message
+
+- Type: rule
+- Title: What it says
+- Intent: Say the job finished.
+- Description: The constant "The job finished; presses during it were dropped.".
+
+### cas.pages.showcase.runs.drop.script.one
+
+- Type: rule
+- Title: One
+- Intent: Give one for the row.
+- Description: The constant "1", in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.drop.script.plus
+
+- Type: rule
+- Title: One more
+- Intent: Add one to the count.
+- Description: The finished count plus one.
+
+### cas.pages.showcase.runs.drop.script.pressed
+
+- Type: step
+- Title: Start on Start a slow job (drop)
+- Intent: Start on Start a slow job (drop).
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.drop.script.say
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the job finished.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.heavy
+
+- Type: panel
+- Title: Over budget
+- Intent: Show a run refused over its step budget.
+- Description: A row of the Run behaviour panel: show a run refused over its step budget.
+
+### cas.pages.showcase.runs.heavy.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable.
+
+### cas.pages.showcase.runs.heavy.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.heavy.press
+
+- Type: control
+- Title: Count past the budget
+- Intent: Run a script that goes over its step budget.
+- Description: A button: run a script that goes over its step budget.
+
+### cas.pages.showcase.runs.heavy.script
+
+- Type: script
+- Title: Count past the budget
+- Intent: Run past a step budget.
+- Description: Its own steps fit logic.step_budget 4, which capc checks; the five nodes of the program it reads take it over at run time.
+
+### cas.pages.showcase.runs.heavy.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.heavy.script.pressed
+
+- Type: step
+- Title: Start on Count past the budget
+- Intent: Start on Count past the budget.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.heavy.script.say
+
+- Type: step
+- Title: Say the last value
+- Intent: Say the last value.
+- Description: Sets what the row says to the program's fifth value.
+
+### cas.pages.showcase.runs.heavy.script.weigh
+
+- Type: rule
+- Title: Read the five values
+- Intent: Read the five values.
+- Description: A use of the five-value program.
+
+### cas.pages.showcase.runs.heavy.weight
+
+- Type: program
+- Title: Five values
+- Intent: Work out five values.
+- Description: A program of five constants, each an output.
+
+### cas.pages.showcase.runs.heavy.weight.n0
+
+- Type: rule
+- Title: Value 1
+- Intent: Give value 1.
+- Description: The constant Counted 1.
+
+### cas.pages.showcase.runs.heavy.weight.n1
+
+- Type: rule
+- Title: Value 2
+- Intent: Give value 2.
+- Description: The constant Counted 2.
+
+### cas.pages.showcase.runs.heavy.weight.n2
+
+- Type: rule
+- Title: Value 3
+- Intent: Give value 3.
+- Description: The constant Counted 3.
+
+### cas.pages.showcase.runs.heavy.weight.n3
+
+- Type: rule
+- Title: Value 4
+- Intent: Give value 4.
+- Description: The constant Counted 4.
+
+### cas.pages.showcase.runs.heavy.weight.n4
+
+- Type: rule
+- Title: Value 5
+- Intent: Give value 5.
+- Description: The constant Counted 5.
+
+### cas.pages.showcase.runs.long
+
+- Type: panel
+- Title: Cancel a run
+- Intent: Show cancelling a waiting run.
+- Description: A row of the Run behaviour panel: show cancelling a waiting run.
+
+### cas.pages.showcase.runs.long.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable.
+
+### cas.pages.showcase.runs.long.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.long.press
+
+- Type: control
+- Title: Start a long job
+- Intent: Start a job you can cancel.
+- Description: A button: start a job you can cancel.
+
+### cas.pages.showcase.runs.long.script
+
+- Type: script
+- Title: Start a long job
+- Intent: Run a long job that can be cancelled.
+- Description: Starts on Start a long job: notify that it started (undone by another notice), a twenty-second wait, notify that it finished.
+
+### cas.pages.showcase.runs.long.script.begin
+
+- Type: step
+- Title: Say it started
+- Intent: Say the long job started.
+- Description: notify; undone by Say it was undone.
+
+### cas.pages.showcase.runs.long.script.done
+
+- Type: rule
+- Title: What it says
+- Intent: Say the long job finished.
+- Description: The constant "The long job finished.".
+
+### cas.pages.showcase.runs.long.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.long.script.finish
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the long job finished.
+- Description: notify, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.long.script.finished
+
+- Type: rule
+- Title: Finished
+- Intent: Give the finish notice's words.
+- Description: The constant "cas.alert.runs.finished".
+
+### cas.pages.showcase.runs.long.script.hold
+
+- Type: step
+- Title: Wait twenty seconds
+- Intent: Wait twenty seconds.
+- Description: A wait for a duration; cancelled here, the run ends cancelled.
+
+### cas.pages.showcase.runs.long.script.me
+
+- Type: rule
+- Title: the owner
+- Intent: Give the person the notices are for.
+- Description: The constant "owner".
+
+### cas.pages.showcase.runs.long.script.pressed
+
+- Type: step
+- Title: Start on Start a long job
+- Intent: Start on Start a long job.
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.long.script.say
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the long job finished.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.long.script.started
+
+- Type: rule
+- Title: Started
+- Intent: Give the start notice's words.
+- Description: The constant "cas.alert.runs.started".
+
+### cas.pages.showcase.runs.long.script.undo
+
+- Type: step
+- Title: Say it was undone
+- Intent: Say the start was undone.
+- Description: notify: the undo of Say it started.
+
+### cas.pages.showcase.runs.long.script.undone
+
+- Type: rule
+- Title: Undone
+- Intent: Give the undo notice's words.
+- Description: The constant "cas.alert.runs.undone".
+
+### cas.pages.showcase.runs.queue
+
+- Type: panel
+- Title: Queue
+- Intent: Show on_retrigger queue on a slow job.
+- Description: A row of the Run behaviour panel: show on_retrigger queue on a slow job.
+
+### cas.pages.showcase.runs.queue.line
+
+- Type: program
+- Title: What happened
+- Intent: Say what the row's script last did.
+- Description: A compact program whose status line is the row's said variable and whose count badge is its finished runs.
+
+### cas.pages.showcase.runs.queue.line.badge
+
+- Type: rule
+- Title: Finished as a whole number
+- Intent: Give the count as a whole number.
+- Description: Converts the finished count to the badge's whole number.
+
+### cas.pages.showcase.runs.queue.line.done
+
+- Type: variable
+- Title: Finished
+- Intent: Count the runs that finished.
+- Description: A session count the script adds one to as each run ends.
+
+### cas.pages.showcase.runs.queue.line.said
+
+- Type: variable
+- Title: Said
+- Intent: Hold what the row's script last said.
+- Description: A session text variable the script sets when it ends.
+
+### cas.pages.showcase.runs.queue.press
+
+- Type: control
+- Title: Start a slow job (queue)
+- Intent: Start a three-second job whose script has on_retrigger queue.
+- Description: A button: start a three-second job whose script has on_retrigger queue.
+
+### cas.pages.showcase.runs.queue.script
+
+- Type: script
+- Title: Start a slow job (queue)
+- Intent: Run a three-second job (queue).
+- Description: Starts on Start a slow job (queue), waits three seconds, adds one to the finished count and says so. A press during a run follows on_retrigger queue.
+
+### cas.pages.showcase.runs.queue.script.count
+
+- Type: step
+- Title: Count the job
+- Intent: Count the job.
+- Description: Sets the finished count one up.
+
+### cas.pages.showcase.runs.queue.script.end
+
+- Type: step
+- Title: End the run
+- Intent: End the run.
+- Description: Returns, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.queue.script.hold
+
+- Type: step
+- Title: Wait three seconds
+- Intent: Wait three seconds.
+- Description: A wait for a duration: a live run waits here until the app's clock reaches it.
+
+### cas.pages.showcase.runs.queue.script.message
+
+- Type: rule
+- Title: What it says
+- Intent: Say the job finished.
+- Description: The constant "A queued job finished.".
+
+### cas.pages.showcase.runs.queue.script.one
+
+- Type: rule
+- Title: One
+- Intent: Give one for the row.
+- Description: The constant "1", in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.queue.script.plus
+
+- Type: rule
+- Title: One more
+- Intent: Add one to the count.
+- Description: The finished count plus one.
+
+### cas.pages.showcase.runs.queue.script.pressed
+
+- Type: step
+- Title: Start on Start a slow job (queue)
+- Intent: Start on Start a slow job (queue).
+- Description: The button trigger, in the Run behaviour showcase.
+
+### cas.pages.showcase.runs.queue.script.say
+
+- Type: step
+- Title: Say it finished
+- Intent: Say the job finished.
+- Description: Sets what the row says.
+
+### cas.pages.showcase.runs.text
+
+- Type: text
+- Title: Press a button and watch the line under it. A run that waits shows where; you can cancel it there. A press during a run is queued or dropped, as its script says.
+- Intent: Say what the Run behaviour rows do.
+- Description: The body of the Run behaviour panel.
 
 ### cas.pages.showcase.signals
 
@@ -1647,6 +2878,90 @@
 - Intent: Show the toolbar form.
 - Description: A control drawn in the toolbar form: its parts laid out as one row.
 
+### cas.pages.showcase.trace
+
+- Type: panel
+- Title: Trace
+- Intent: Show the trace of a script run that fails.
+- Description: A panel with one button whose script logs a note, checks the stock and fails; the failure shows with its trace.
+
+### cas.pages.showcase.trace.order
+
+- Type: control
+- Title: Order more
+- Intent: Run the traced script.
+- Description: A button whose press runs the stock-check script.
+
+### cas.pages.showcase.trace.run
+
+- Type: script
+- Title: Order more
+- Intent: Check the stock before ordering, and fail with a reason when there is none.
+- Description: Starts on Order more; logs a note to its trace, compares the stock with zero and, with none left, fails with refused.
+
+### cas.pages.showcase.trace.run.end
+
+- Type: step
+- Title: End
+- Intent: End the run.
+- Description: Returns once there is stock to order.
+
+### cas.pages.showcase.trace.run.enough
+
+- Type: step
+- Title: Enough?
+- Intent: Branch on whether any are left.
+- Description: A boolean branch on Any left.
+
+### cas.pages.showcase.trace.run.has
+
+- Type: rule
+- Title: Any left
+- Intent: Compare the stock with zero.
+- Description: True when the stock left is more than zero.
+
+### cas.pages.showcase.trace.run.none
+
+- Type: rule
+- Title: Zero
+- Intent: Give zero.
+- Description: A constant zero to compare the stock with.
+
+### cas.pages.showcase.trace.run.note
+
+- Type: step
+- Title: Note
+- Intent: Log that the stock is being checked.
+- Description: An info log step: it writes only to the trace.
+
+### cas.pages.showcase.trace.run.pressed
+
+- Type: step
+- Title: Order more pressed
+- Intent: Start on Order more.
+- Description: The button trigger for Order more.
+
+### cas.pages.showcase.trace.run.refuse
+
+- Type: step
+- Title: Refuse
+- Intent: Fail when there is no stock.
+- Description: A fail step with code refused.
+
+### cas.pages.showcase.trace.run.stock
+
+- Type: rule
+- Title: Stock left
+- Intent: Give the stock left.
+- Description: A constant stock of zero.
+
+### cas.pages.showcase.trace.text
+
+- Type: text
+- Title: Press Order more to run a script that checks the stock first. It fails, and Show trace lists each step it took, with the time it took each, the note it logged and the values it read and gave.
+- Intent: Say what the Trace button does.
+- Description: The body of the Trace panel.
+
 ### cas.pages.showcase.transient
 
 - Type: panel
@@ -1679,8 +2994,43 @@
 
 - Type: program
 - Title: Where it is
-- Intent: Show the box layout.box reports for this capsule.
-- Description: A program drawn compact with spatial awareness on; its script stores the box each layout.box event reports for it, and its status line gives that box.
+- Intent: Show the box layout.box reports for this capsule, as fractions of the screen, and where the capsule it names is.
+- Description: A program drawn compact with spatial awareness on; its script stores the box, the fraction of the screen and the relation to the capsule its beside field names (Kept between visits) from each layout.box event about it, and its status line gives all three.
+
+### cas.pages.showcase.where.across
+
+- Type: rule
+- Title: Across
+- Intent: Read the fraction’s x.
+- Description: The x of the stored fraction of the screen.
+
+### cas.pages.showcase.where.across_rounded
+
+- Type: rule
+- Title: Across, rounded
+- Intent: Round the fraction’s x.
+- Description: The x of the stored fraction, rounded half to even to 0.01.
+
+### cas.pages.showcase.where.at
+
+- Type: rule
+- Title: Box line
+- Intent: Put the box into a line.
+- Description: Formats the stored box: its top left corner and its width and height, in px.
+
+### cas.pages.showcase.where.beside
+
+- Type: variable
+- Title: Beside it
+- Intent: Hold where the named capsule sits against this one.
+- Description: The relation the last layout.box event reported for the capsule this one names (its beside field); all false and zero until the first one.
+
+### cas.pages.showcase.where.beside_line
+
+- Type: rule
+- Title: Beside line
+- Intent: Put the relation into a line.
+- Description: Formats the stored relation: whether the named capsule is above, left of, inside or overlapping this one, and the gap between them in px.
 
 ### cas.pages.showcase.where.box
 
@@ -1689,19 +3039,75 @@
 - Intent: Hold the box last reported for the capsule.
 - Description: The box the last layout.box event reported for the capsule, in px; zero until the first one.
 
+### cas.pages.showcase.where.down
+
+- Type: rule
+- Title: Down
+- Intent: Read the fraction’s y.
+- Description: The y of the stored fraction of the screen.
+
+### cas.pages.showcase.where.down_rounded
+
+- Type: rule
+- Title: Down, rounded
+- Intent: Round the fraction’s y.
+- Description: The y of the stored fraction, rounded half to even to 0.01.
+
+### cas.pages.showcase.where.fraction
+
+- Type: variable
+- Title: Share of the screen
+- Intent: Hold the box last reported for the capsule, as fractions of the screen.
+- Description: The fraction the last layout.box event reported: the box divided by the window's width and height; zero until the first one.
+
+### cas.pages.showcase.where.high
+
+- Type: rule
+- Title: High
+- Intent: Read the fraction’s height.
+- Description: The height of the stored fraction of the screen.
+
+### cas.pages.showcase.where.high_rounded
+
+- Type: rule
+- Title: High, rounded
+- Intent: Round the fraction’s height.
+- Description: The height of the stored fraction, rounded half to even to 0.01.
+
 ### cas.pages.showcase.where.moved
 
 - Type: script
 - Title: When it moves
-- Intent: Store the box layout.box reports for this capsule.
-- Description: Starts on layout.box; when the event is about this capsule, sets the box variable to the reported box.
+- Intent: Store what layout.box reports for this capsule.
+- Description: Starts on layout.box; when the event is about this capsule, sets the box and fraction variables to the reported ones, and the beside variable to the relation about the capsule its beside field names.
+
+### cas.pages.showcase.where.moved.each
+
+- Type: step
+- Title: Each neighbour
+- Intent: Look at each reported relation.
+- Description: Runs its body once for each of the event's relations.
 
 ### cas.pages.showcase.where.moved.end
 
 - Type: step
 - Title: Done
 - Intent: End the run.
-- Description: Ends the run once the box is stored, or at once for an event about another capsule.
+- Description: Ends the run once everything is stored, or at once for an event about another capsule.
+
+### cas.pages.showcase.where.moved.found
+
+- Type: step
+- Title: If it is
+- Intent: Go on only for the named capsule.
+- Description: Branches on whether the relation is about the named capsule.
+
+### cas.pages.showcase.where.moved.is
+
+- Type: rule
+- Title: Is it the one
+- Intent: Check the relation is about the named capsule.
+- Description: True when the relation's capsule is the one named.
 
 ### cas.pages.showcase.where.moved.keep
 
@@ -1724,12 +3130,33 @@
 - Intent: Go on only for this capsule.
 - Description: Branches on whether the event is about this capsule.
 
+### cas.pages.showcase.where.moved.name
+
+- Type: rule
+- Title: Its name
+- Intent: Read the relation’s capsule.
+- Description: The capsule the relation is about.
+
+### cas.pages.showcase.where.moved.near
+
+- Type: step
+- Title: Keep the relation
+- Intent: Store the relation.
+- Description: Sets the beside variable to the relation about the named capsule.
+
 ### cas.pages.showcase.where.moved.same
 
 - Type: rule
 - Title: About it
 - Intent: Check the event is about this capsule.
 - Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.where.moved.share
+
+- Type: step
+- Title: Keep the share
+- Intent: Store the reported fraction.
+- Description: Sets the fraction variable to the event's fraction.
 
 ### cas.pages.showcase.where.moved.start
 
@@ -1738,12 +3165,54 @@
 - Intent: Start on layout.box.
 - Description: The layout.box trigger, with the event's payload on its ports.
 
+### cas.pages.showcase.where.moved.wanted
+
+- Type: rule
+- Title: The one it names
+- Intent: Read the capsule this one names.
+- Description: The where-it-is capsule's beside field: Kept between visits.
+
+### cas.pages.showcase.where.parts
+
+- Type: rule
+- Title: Parts
+- Intent: Gather the lines.
+- Description: The box line, the share line and the beside line, for the status line.
+
+### cas.pages.showcase.where.share
+
+- Type: rule
+- Title: Rounded share
+- Intent: Make the rounded fraction.
+- Description: The stored fraction with each value rounded to two places.
+
+### cas.pages.showcase.where.share_line
+
+- Type: rule
+- Title: Share line
+- Intent: Put the fraction into a line.
+- Description: Formats the rounded fraction: how far across and down the screen its top left corner is, and its width and height.
+
 ### cas.pages.showcase.where.status
 
 - Type: rule
 - Title: Status
-- Intent: Put the box into the status line.
-- Description: Formats the box into the program's status line.
+- Intent: Put the three lines into the status line.
+- Description: Joins the box line, the share line and the beside line into the program's status line.
+
+### cas.pages.showcase.where.wide
+
+- Type: rule
+- Title: Wide
+- Intent: Read the fraction’s width.
+- Description: The width of the stored fraction of the screen.
+
+### cas.pages.showcase.where.wide_rounded
+
+- Type: rule
+- Title: Wide, rounded
+- Intent: Round the fraction’s width.
+- Description: The width of the stored fraction, rounded half to even to 0.01.
 
 ### cas.pages.spending
 
@@ -1757,7 +3226,7 @@
 - Type: script
 - Title: Open and export files
 - Intent: Open a statement and export the expenses.
-- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval.
+- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval; on Choose a folder, asks you to grant a folder to the page and keeps its files as listed; on a file picked in that folder, reads it into the preview as a picked file; and on Save expenses to folder, asks to save the expenses CSV into that folder, which waits for your approval.
 
 ### cas.pages.spending.files_script.choose
 
@@ -1772,6 +3241,20 @@
 - Title: Asked
 - Intent: End the run.
 - Description: Returns once the file picker is asked for.
+
+### cas.pages.spending.files_script.choose_folder
+
+- Type: step
+- Title: Choose a folder pressed
+- Intent: Start on Choose a folder.
+- Description: The button trigger of Choose a folder.
+
+### cas.pages.spending.files_script.choose_folder_end
+
+- Type: step
+- Title: Folder asked
+- Intent: End once asked.
+- Description: Ends the run once the folder picker is asked for.
 
 ### cas.pages.spending.files_script.clear_preview
 
@@ -1829,6 +3312,13 @@
 - Intent: End the run.
 - Description: Returns once the save waits for your approval.
 
+### cas.pages.spending.files_script.folder
+
+- Type: rule
+- Title: This folder
+- Intent: Name the folder's group capsule.
+- Description: The group capsule every folder effect names: the folder granted to it is the only one this script reaches.
+
 ### cas.pages.spending.files_script.import
 
 - Type: step
@@ -1842,6 +3332,20 @@
 - Title: Imported
 - Intent: End the run.
 - Description: Returns once the preview is kept and cleared.
+
+### cas.pages.spending.files_script.keep_folder_files
+
+- Type: step
+- Title: Keep the files
+- Intent: Keep the folder's files.
+- Description: Sets the files in the folder to those listed.
+
+### cas.pages.spending.files_script.keep_folder_name
+
+- Type: step
+- Title: Keep the folder name
+- Intent: Keep the folder's name.
+- Description: Sets the folder granted to its name.
 
 ### cas.pages.spending.files_script.keep_items
 
@@ -1884,6 +3388,27 @@
 - Title: Keep the row count
 - Intent: Keep the row count.
 - Description: Sets the rows read to the file's row count.
+
+### cas.pages.spending.files_script.list
+
+- Type: step
+- Title: List the folder
+- Intent: List the folder again.
+- Description: list_folder: the app lists the granted folder's files again and raises folder.listed.
+
+### cas.pages.spending.files_script.listed
+
+- Type: step
+- Title: Folder listed
+- Intent: Start on a folder listed.
+- Description: A folder.listed trigger carrying the folder's name and its files, heard only from this page's folder.
+
+### cas.pages.spending.files_script.listed_end
+
+- Type: step
+- Title: Listed
+- Intent: End once listed.
+- Description: Ends the run once the folder's files are kept.
 
 ### cas.pages.spending.files_script.me
 
@@ -1948,6 +3473,13 @@
 - Intent: Ask the person to pick a CSV file.
 - Description: open_file: the app shows the file picker and reads only the file picked.
 
+### cas.pages.spending.files_script.open_folder
+
+- Type: step
+- Title: Ask for a folder
+- Intent: Ask the person to pick a folder.
+- Description: open_folder: the app shows the folder picker, grants only the folder picked to the group capsule, and lists its files.
+
 ### cas.pages.spending.files_script.opened
 
 - Type: step
@@ -1962,12 +3494,47 @@
 - Intent: End the run.
 - Description: Returns once the file is previewed.
 
+### cas.pages.spending.files_script.pick
+
+- Type: step
+- Title: File picked in the folder
+- Intent: Start on a file picked in the folder.
+- Description: A table.row_selected trigger on the folder's table, whose key is the file's name.
+
+### cas.pages.spending.files_script.pick_end
+
+- Type: step
+- Title: Asked to read
+- Intent: End once asked.
+- Description: Ends the run once the file is asked for; its rows come with file.opened.
+
 ### cas.pages.spending.files_script.read
 
 - Type: rule
 - Title: Read the rows
 - Intent: Read the file's rows.
 - Description: csv_read: the picked file's content parsed as CSV into expense records, dates written dd/mm/yyyy and amounts that may carry £ and commas, with each row that doesn't fit and why.
+
+### cas.pages.spending.files_script.read_file
+
+- Type: step
+- Title: Read the file
+- Intent: Read the picked file from the folder.
+- Description: read_folder_file: the app reads the named file directly in the granted folder, keeps its content by hash and raises file.opened for this script.
+
+### cas.pages.spending.files_script.refresh
+
+- Type: step
+- Title: List again pressed
+- Intent: Start on List files again.
+- Description: The button trigger of List files again.
+
+### cas.pages.spending.files_script.refresh_end
+
+- Type: step
+- Title: Asked to list
+- Intent: End once asked.
+- Description: Ends the run once the listing is asked for.
 
 ### cas.pages.spending.files_script.refused_end
 
@@ -1983,12 +3550,96 @@
 - Intent: Ask to save the expenses.
 - Description: save_file: the save waits as a request until you approve its preview and choose where it goes.
 
+### cas.pages.spending.files_script.save_folder
+
+- Type: step
+- Title: Ask to save into the folder
+- Intent: Ask to save the expenses into the folder.
+- Description: save_to_folder: the save waits as a request until you approve its preview, which says where it goes and whether it replaces a file there.
+
+### cas.pages.spending.files_script.save_here
+
+- Type: step
+- Title: Save to folder pressed
+- Intent: Start on Save expenses to folder.
+- Description: The button trigger of Save expenses to folder.
+
+### cas.pages.spending.files_script.save_here_end
+
+- Type: step
+- Title: Asked to save
+- Intent: End once asked.
+- Description: Ends the run once the save waits for your approval.
+
 ### cas.pages.spending.files_script.write
 
 - Type: rule
 - Title: Write the CSV
 - Intent: Write the expenses as CSV.
 - Description: csv_write: the expenses as CSV content, a header row then one row each, in the table's column order with dates written dd/mm/yyyy, so the file imports again; with a handle to it.
+
+### cas.pages.spending.folder
+
+- Type: group
+- Title: Folder
+- Intent: Be the folder you grant.
+- Description: The group capsule a folder you pick is granted to: its status line, the buttons that choose it, list it again and save into it, and the table of its files. The page reaches only this folder, and only while it is open.
+
+### cas.pages.spending.folder.actions
+
+- Type: panel
+- Title: Folder actions
+- Intent: Hold the folder's buttons.
+- Description: A panel of the three buttons that choose the folder, list it again and save into it.
+
+### cas.pages.spending.folder.actions.choose
+
+- Type: control
+- Title: Choose a folder
+- Intent: Grant a folder.
+- Description: A button whose press asks you to pick a folder; only the folder you pick is granted, and only to this page while it is open.
+
+### cas.pages.spending.folder.actions.refresh
+
+- Type: control
+- Title: List files again
+- Intent: List the folder again.
+- Description: A button whose press lists the files in the granted folder again.
+
+### cas.pages.spending.folder.actions.save
+
+- Type: control
+- Title: Save expenses to folder
+- Intent: Save into the folder.
+- Description: A button whose press asks to save your expenses as expenses.csv in the granted folder; it waits for your approval of a preview.
+
+### cas.pages.spending.folder.files
+
+- Type: table
+- Title: Files in the folder
+- Intent: List the folder's files.
+- Description: A table of the files directly in the granted folder, by name; picking a row reads that file into the preview.
+
+### cas.pages.spending.folder.status
+
+- Type: text
+- Title: Folder status
+- Intent: Say which folder is granted.
+- Description: A text whose body names the folder granted to the page, filled from a session variable.
+
+### cas.pages.spending.folder_files
+
+- Type: variable
+- Title: Files in the folder
+- Intent: List the folder's files.
+- Description: The files directly in the folder granted to the page, each with its name, type and size, as folder.listed gave them; the folder's table shows them.
+
+### cas.pages.spending.folder_name
+
+- Type: variable
+- Title: Folder granted
+- Intent: Name the folder granted.
+- Description: The name of the folder granted to the page, which the folder's status line shows.
 
 ### cas.pages.spending.form
 
@@ -2851,6 +4502,104 @@
 - Intent: Hold this month's wholesale orders for the orders table.
 - Description: A shared list of order records: number, café, city, date placed, status, bags of coffee, value in pounds and whether it is a priority. The orders table reads it through its rows binding.
 
+### cas.pages.wholesale.probe
+
+- Type: program
+- Title: Roaster probe
+- Intent: Show the roaster drum's temperature, riding out short gaps in the probe's feed.
+- Description: A program drawn compact whose status line gives the roaster drum's temperature from the probe's world variable. A cache keeps the last reading through a gap in the feed for up to 30 seconds, and the line says it is the last reading; once the gap is longer, the line says there is no reading.
+
+### cas.pages.wholesale.probe.args
+
+- Type: rule
+- Title: Temperature
+- Intent: Gather the temperature for the line.
+- Description: A record of the kept reading for the line's text.
+
+### cas.pages.wholesale.probe.fresh
+
+- Type: rule
+- Title: Live line
+- Intent: Word a live reading.
+- Description: Formats a live reading into the status line.
+
+### cas.pages.wholesale.probe.gap
+
+- Type: rule
+- Title: Gap in the feed
+- Intent: Stand for a missing reading.
+- Description: Always unknown, so a missing reading reaches the cache as unknown rather than as the fallback 0.
+
+### cas.pages.wholesale.probe.held
+
+- Type: rule
+- Title: Held line
+- Intent: Word a kept reading.
+- Description: Formats the kept reading into the status line, saying it is the last reading.
+
+### cas.pages.wholesale.probe.kept
+
+- Type: rule
+- Title: Last reading
+- Intent: Ride out a short gap in the probe's feed.
+- Description: Passes the live reading through and remembers it; while the reading is unknown it gives the last one until that is 30 seconds old, then unknown.
+
+### cas.pages.wholesale.probe.line
+
+- Type: rule
+- Title: Reading line
+- Intent: Pick the line for the reading.
+- Description: Gives the live line while a reading is present, else the held line, which is unknown once the kept reading has aged out.
+
+### cas.pages.wholesale.probe.live
+
+- Type: rule
+- Title: Live reading
+- Intent: Turn a missing reading into unknown.
+- Description: Gives the reading while it is present and the unknown gap while it is not.
+
+### cas.pages.wholesale.probe.present
+
+- Type: rule
+- Title: Reading present
+- Intent: Unwrap the probe's reading.
+- Description: Reads the probe's reading and says whether it is there.
+
+### cas.pages.wholesale.probe.reading
+
+- Type: variable
+- Title: Probe reading
+- Intent: Hold the roaster probe's latest reading.
+- Description: A world variable the probe's feed writes: the drum temperature in degrees Celsius, or none when the feed has no reading.
+
+### cas.pages.wholesale.probe.said
+
+- Type: rule
+- Title: Status line
+- Intent: Fall back to the stale line.
+- Description: Gives the reading line when it is known, otherwise the stale line.
+
+### cas.pages.wholesale.probe.stale
+
+- Type: rule
+- Title: Stale line
+- Intent: Word a missing reading.
+- Description: Formats the line that says there is no reading.
+
+### cas.pages.wholesale.probe.window
+
+- Type: rule
+- Title: Gap allowed
+- Intent: Give the stale line its number.
+- Description: A record of the 30 seconds the cache keeps a reading for, which the stale line names.
+
+### cas.pages.wholesale.probe.zero
+
+- Type: rule
+- Title: No reading
+- Intent: Give optional_read its fallback.
+- Description: A constant 0 that optional_read gives when the probe has no reading; the select below never shows it.
+
 ### cas.pages.wholesale.revenue
 
 - Type: variable
@@ -2984,12 +4733,26 @@
 - Intent: Check an item typed with nothing picked is added.
 - Description: Milk typed in the Item field runs through the add path: the list is kept, the next id counted and the field cleared.
 
+### cas.tests.showcase.alerts_raise
+
+- Type: test
+- Title: Raise an alert
+- Intent: Check an Alerts button raises its alert.
+- Description: Urgent pressed takes the notify effect, stubbed here, and ends.
+
 ### cas.tests.showcase.compact
 
 - Type: test
 - Title: Compact program test
 - Intent: Check the compact program's status line and count badge.
 - Description: The program's two outputs are its rules' constants: the status line reads Two notes are waiting and the badge 2.
+
+### cas.tests.showcase.dry
+
+- Type: test
+- Title: Dry test
+- Intent: Check the dry program keeps a reading below 30%.
+- Description: A reading of 20% is dry.
 
 ### cas.tests.showcase.kept
 
@@ -2998,12 +4761,131 @@
 - Intent: Check the kept program puts each lifetime's count in its status line.
 - Description: Fixed counts for the bottom bar's session, device, person and world variables (1, 2, 3 and 4) give a status line naming each in its place.
 
+### cas.tests.showcase.lists
+
+- Type: test
+- Title: Lists showcase test
+- Intent: Check the lists showcase's status line gives what its list ops work out.
+- Description: The four fixed readings 40, 75, 20 and 75 give their length, different count, total, lowest, highest, dry count and first dry reading.
+
+### cas.tests.showcase.machine
+
+- Type: test
+- Title: Machine state test
+- Intent: Check the machine showcase's status line shows the machine's state.
+- Description: The state program reads the machine's state variable: bound to one active state in each region, its status line reads Machine state: and both dotted paths.
+
+### cas.tests.showcase.numbers
+
+- Type: test
+- Title: Numbers showcase test
+- Intent: Check the numbers showcase's status line gives what its number ops work out.
+- Description: 300 px by 0.5 is 150 px, -12 px is 12 px either way, 17 mod 5 is 2, 17 differs from 5, and the lowest of no readings is unknown.
+
+### cas.tests.showcase.ranges
+
+- Type: test
+- Title: Ranges showcase test
+- Intent: Check the ranges showcase's status line gives what its range ops work out.
+- Description: Comfort 30% to 70% and today 55% to 90% overlap from 55% to 70%, and 85% held to comfort is 70%.
+
+### cas.tests.showcase.records
+
+- Type: test
+- Title: Records showcase test
+- Intent: Check the records showcase's status line gives what its record and map ops work out.
+- Description: Fern at 40% watered to 65%, mint added to the map, the keys joined, and basil's 75% looked up.
+
 ### cas.tests.showcase.running
 
 - Type: test
 - Title: Running count test
 - Intent: Check the running program draws its count from the cycle, starting at 0.
 - Description: One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock).
+
+### cas.tests.showcase.runs.answer
+
+- Type: test
+- Title: Run behaviour: answer test
+- Intent: Check cas.pages.showcase.runs.ask.answer_script.
+- Description: A test of cas.pages.showcase.runs.ask.answer_script on a press of its button.
+
+### cas.tests.showcase.runs.ask
+
+- Type: test
+- Title: Run behaviour: ask test
+- Intent: Check cas.pages.showcase.runs.ask.script.
+- Description: A test of cas.pages.showcase.runs.ask.script on a press of its button.
+
+### cas.tests.showcase.runs.ask_line
+
+- Type: test
+- Title: Run behaviour: ask_line test
+- Intent: Check cas.pages.showcase.runs.ask.line.
+- Description: A test of cas.pages.showcase.runs.ask.line's outputs as it starts.
+
+### cas.tests.showcase.runs.drop
+
+- Type: test
+- Title: Run behaviour: drop test
+- Intent: Check cas.pages.showcase.runs.drop.script.
+- Description: A test of cas.pages.showcase.runs.drop.script on a press of its button.
+
+### cas.tests.showcase.runs.drop_line
+
+- Type: test
+- Title: Run behaviour: drop_line test
+- Intent: Check cas.pages.showcase.runs.drop.line.
+- Description: A test of cas.pages.showcase.runs.drop.line's outputs as it starts.
+
+### cas.tests.showcase.runs.heavy
+
+- Type: test
+- Title: Run behaviour: heavy test
+- Intent: Check cas.pages.showcase.runs.heavy.script.
+- Description: A test of cas.pages.showcase.runs.heavy.script on a press of its button.
+
+### cas.tests.showcase.runs.heavy_line
+
+- Type: test
+- Title: Run behaviour: heavy_line test
+- Intent: Check cas.pages.showcase.runs.heavy.line.
+- Description: A test of cas.pages.showcase.runs.heavy.line's outputs as it starts.
+
+### cas.tests.showcase.runs.long
+
+- Type: test
+- Title: Run behaviour: long test
+- Intent: Check cas.pages.showcase.runs.long.script.
+- Description: A test of cas.pages.showcase.runs.long.script on a press of its button.
+
+### cas.tests.showcase.runs.long_line
+
+- Type: test
+- Title: Run behaviour: long_line test
+- Intent: Check cas.pages.showcase.runs.long.line.
+- Description: A test of cas.pages.showcase.runs.long.line's outputs as it starts.
+
+### cas.tests.showcase.runs.queue
+
+- Type: test
+- Title: Run behaviour: queue test
+- Intent: Check cas.pages.showcase.runs.queue.script.
+- Description: A test of cas.pages.showcase.runs.queue.script on a press of its button.
+
+### cas.tests.showcase.runs.queue_line
+
+- Type: test
+- Title: Run behaviour: queue_line test
+- Intent: Check cas.pages.showcase.runs.queue.line.
+- Description: A test of cas.pages.showcase.runs.queue.line's outputs as it starts.
+
+### cas.tests.showcase.runs.weight
+
+- Type: test
+- Title: Run behaviour: weight test
+- Intent: Check cas.pages.showcase.runs.heavy.weight.
+- Description: A test of cas.pages.showcase.runs.heavy.weight's outputs as it starts.
 
 ### cas.tests.showcase.signals
 
@@ -3026,19 +4908,26 @@
 - Intent: Check the signals program shows the waiting line before any flip.
 - Description: No stored signals give the waiting line.
 
+### cas.tests.showcase.trace
+
+- Type: test
+- Title: Order more fails
+- Intent: Check Order more fails with refused after its note.
+- Description: Order more pressed: the note goes on, the branch takes else with no stock, and the run fails with refused.
+
 ### cas.tests.showcase.where
 
 - Type: test
 - Title: Where it is test
-- Intent: Check the where-it-is program puts the box in its status line.
-- Description: A fixed box (12.5, 40, 300 by 48 px) gives a status line naming each value in its place.
+- Intent: Check the where-it-is program puts the box, its share of the screen and where Kept between visits is in its status line.
+- Description: A fixed box (12.5, 40, 300 by 48 px), its fraction of a 1440 by 900 window and Kept between visits 16 px above give a status line naming each value in its place, the fractions rounded to two places.
 
 ### cas.tests.showcase.where.moved
 
 - Type: test
 - Title: Where it moved test
 - Intent: Check the script stores the box when the event is about its capsule.
-- Description: A layout.box event about the where-it-is capsule runs through the keep step.
+- Description: A layout.box event about the where-it-is capsule, with its home and Kept between visits as relations, runs through the keep steps and stores the box, the fraction and the relation to Kept between visits.
 
 ### cas.tests.spending.choose
 
@@ -3053,6 +4942,41 @@
 - Title: Export the expenses
 - Intent: Check Export asks to save.
 - Description: Export to CSV pressed writes the expenses as CSV and takes save_file, stubbed here, which waits for approval.
+
+### cas.tests.spending.folder_choose
+
+- Type: test
+- Title: Choose a folder
+- Intent: Check Choose a folder asks for a folder.
+- Description: Choose a folder pressed takes open_folder, stubbed here, naming the page's folder group capsule.
+
+### cas.tests.spending.folder_listed
+
+- Type: test
+- Title: Keep a folder listed
+- Intent: Check a folder listed is kept.
+- Description: folder.listed for the page's folder keeps the folder's name and its two files.
+
+### cas.tests.spending.folder_read
+
+- Type: test
+- Title: Read a file in the folder
+- Intent: Check a file picked in the folder is read.
+- Description: A row of the folder's table picked, keyed march.csv, takes read_folder_file, stubbed here, for this script.
+
+### cas.tests.spending.folder_refresh
+
+- Type: test
+- Title: List a folder again
+- Intent: Check List files again lists the folder.
+- Description: List files again pressed takes list_folder, stubbed here, naming the page's folder.
+
+### cas.tests.spending.folder_save
+
+- Type: test
+- Title: Save into the folder
+- Intent: Check Save expenses to folder asks to save.
+- Description: Save expenses to folder pressed writes the expenses as CSV and takes save_to_folder, stubbed here, which waits for approval.
 
 ### cas.tests.spending.import
 
@@ -3179,6 +5103,13 @@
 - Title: Order picked test
 - Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
 - Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.
+
+### cas.tests.wholesale.probe
+
+- Type: test
+- Title: Roaster probe test
+- Intent: Check the roaster probe's line asks for the probe to be checked when no reading has come.
+- Description: With no reading the probe program gives the stale line, which says to check the probe.
 
 ### expenses.app
 

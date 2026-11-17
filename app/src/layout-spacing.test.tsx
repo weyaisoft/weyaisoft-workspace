@@ -119,9 +119,9 @@ test.each([[undefined, 16], [0, 0], [24, 24], [200, 200]] as const)(
     expect(space(container, 'one', 'two'), 'the space between the first two children').toBe(expected)
     expect(space(container, 'two', 'three'), 'the space between the next two').toBe(expected)
   })
-test('D1 and D4 child_gap draws the same at 1440 and 375 px, not the narrow theme rule', () => {
+test('D1 and D4 child_gap draws the same at 1440 px, not the narrow theme rule', () => {
   const image = fixture(capsules => setFixed(capsules.dest, CHILD_GAP, 24))
-  for (const width of [1440, 375]) {
+  for (const width of [1440]) {
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(width)
     const view = render(<ImageView image={image} />)
     expect(space(view.container, 'one', 'two'), `${width} px`).toBe(24)

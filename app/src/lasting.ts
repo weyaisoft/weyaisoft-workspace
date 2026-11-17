@@ -10,7 +10,8 @@
 import type { Again, LastingKeeper } from './capsule-machines'
 import type { FoldStore } from './fold'
 import { isState, keptEntry, type Kept, type KeptAddress, type Lasting, type LastingState, type LastingVariable } from './runtime'
-import { canonical, saveLasting, type StoredLasting, type StoredValueError } from './store'
+import { ATTEMPTS, canonical, moved, saveLasting, type StoredLasting, type StoredValueError } from './store'
+import { failure, said } from './words'
 
 const address = (variable: string, instance: string | null | undefined) => JSON.stringify([variable, instance ?? null])
 // A state field's address: three parts, so it never meets a variable's two.
@@ -28,12 +29,6 @@ interface Unsaved { entry: Lasting; base: number | null }
 // A run that changed person or world values, until a save that sends them settles: their addresses, the values the page
 // held before it, and how to make it again (a value sent again after a reload has only its value).
 interface Run { keys: string[]; before: Lasting[]; again?: Again }
-// How many times one save is sent while the store refuses it because a value moved since the page read it; before each
-// next time the page reads the store again and makes the save's runs again over it. The cap stops a livelock: another
-// page or device that saves the same value between every read and send would otherwise keep this save going for ever.
-// At the cap the values show as not kept.
-const ATTEMPTS = 3
-const moved = (error: unknown) => /\bR_(REPLACES|WORLD)_REVISION\b/.test(error instanceof Error ? error.message : String(error))
 
 export class LastingHost implements LastingKeeper {
   // The newest value the page holds for each variable and machine instance.
@@ -60,6 +55,12 @@ export class LastingHost implements LastingKeeper {
   private replayed?: string
   // The runs whose values no settled save has sent yet, in the order they ran.
   private readonly runs: Run[] = []
+
+  // Issue #935: whether a person or world value this page changed is not yet settled in the store. A save under way goes
+  // with keepalive, which carries it past a closed tab or a reload, but not past the browser itself closing, and one
+  // still waiting (behind another save, a store read or the check before sending) has not gone at all; the page can't
+  // tell which way it is being left, so it asks first while this holds.
+  get unsettled() { return this.runs.length > 0 }
 
   // taken: the page's values changed outside a run (a store snapshot, read by the app or by a save here), so the session
   // on screen takes them before its next run writes its old ones back.
@@ -283,7 +284,7 @@ export class LastingHost implements LastingKeeper {
         if (this.stale && this.snapshot?.refresh) {
           this.stale = false
           const read = await this.snapshot.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw failure('cas.store.unread_before')
           this.adopt(read)
         }
         for (let attempt = 1; ; attempt++) {
@@ -310,7 +311,7 @@ export class LastingHost implements LastingKeeper {
             .map(value => ({ capsule: value.capsule, field: value.field, value: value.value, replaces_revision: replaces(value, stateRow(value)) }))
           try {
             if (entries.length || state.length) await saveLasting(snapshot.address, snapshot.revision, entries,
-              `Keep ${[...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ')}`, undefined, state)
+              said('cas.intent.keep', { names: [...entries.map(e => e.variable), ...state.map(e => `${e.capsule}.${e.field}`)].join(', ') }), undefined, state)
             for (const [key, revision] of made) { this.made.set(key, { revision, world: snapshot.revision + 1 }); this.bases.set(key, revision) }
             break
           } catch (error) {
@@ -327,7 +328,7 @@ export class LastingHost implements LastingKeeper {
       } catch (error) {
         const failed = new Set(values.map(nameOf))
         this.show([...this.errors.filter(error => !failed.has(error.capsule)), ...[...failed].map(variable => ({ capsule: variable, setting: '',
-          message: `The value of ${variable} was not kept, so it goes back to what the store holds. ${(error as Error).message}` }))])
+          message: said('cas.lasting.failed', { variable, reason: (error as Error).message }) }))])
       } finally {
         for (const sent of covered) if (this.runs.includes(sent)) this.runs.splice(this.runs.indexOf(sent), 1)
         this.settled(values, landed ? made : new Map())

@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.every",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885639000
+ },
+ "text": {
+  "title_key": "blank.settings.every.title",
+  "intent": "Set the long break every.",
+  "description": "A number with less and more buttons, bound to Long break every; changing it changes long break every for sessions started after."
+ },
+ "home": {
+  "capsule": "blank.settings.every-row",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 8,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.long-break-every"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

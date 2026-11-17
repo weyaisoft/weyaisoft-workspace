@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves.now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886541189
+ },
+ "text": {
+  "title_key": "blank.category-moves.now.title",
+  "intent": "The time now, to find the last 30 days.",
+  "description": "The current time; the program works itself out again as days pass."
+ },
+ "home": {
+  "capsule": "blank.category-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "clock"
+  }
+ }
+}

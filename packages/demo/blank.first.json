@@ -1,0 +1,75 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.first",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "blank.first.title",
+  "help_key": "blank.first.help",
+  "intent": "Greet the owner on Today with the right greeting for the time of day.",
+  "description": "The heading of the Today page: Good morning, Good afternoon or Good evening by the time of day, from the Today words program."
+ },
+ "home": {
+  "capsule": "blank.today.head",
+  "host": "members"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "cap-dev"
+  },
+  "created_ms": 1794614400000
+ },
+ "values": {
+  "appearance.frameless": true,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 40,
+     "font_weight": 600,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "text"
+     }
+    }
+   }
+  },
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 0,
+  "appearance.show_title": false
+ },
+ "ports": [
+  {
+   "name": "greeting",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 40,
+    "format": "plain"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "greeting",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/greeting"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.first.body"
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.about.name",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.about.name.title",
+    "intent": "Name the app.",
+    "description": "The app's title, from its own text key."
+  },
+  "home": {
+    "capsule": "cas.about",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.about.name.body"
+    }
+  },
+  "ports": [
+    {
+      "name": "title",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "title",
+      "source": {
+        "kind": "context",
+        "ref": "title"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 1,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 600,
+          "font_size": 17
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

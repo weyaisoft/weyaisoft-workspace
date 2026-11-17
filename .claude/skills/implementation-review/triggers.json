@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "work": "reviewing a change",
+  "files": [],
+  "commands": [
+    "gh pr review",
+    "gh pr diff"
+  ],
+  "tools": [
+    "mcp__plugin_github_github__pull_request_review_write",
+    "mcp__plugin_github_github__add_comment_to_pending_review",
+    "mcp__plugin_github_github__add_reply_to_pull_request_comment"
+  ],
+  "brief": [
+    "reviewer a",
+    "reviewer b",
+    "code review",
+    "review the pr",
+    "review the diff",
+    "review sub-agent",
+    "you are the reviewer",
+    "you are a reviewer",
+    "security reviewer",
+    "the one reviewer",
+    "reviewer for"
+  ],
+  "prompt": [
+    "code review",
+    "reviewer a",
+    "reviewer b",
+    "edge cases"
+  ]
+}

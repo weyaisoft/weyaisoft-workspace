@@ -12,7 +12,8 @@ import { appOf, setting, text, type AppImage } from './image'
 
 export { appOf }
 import type { RendererView } from './renderers'
-import { activeTheme, themeStyle, type Theme } from './theme'
+import { activeTheme, fonts, type Theme } from './theme'
+import { said } from './words'
 
 export interface AppTile {
   id: string; name: string; purpose: string; icon: string; current: boolean; href: string
@@ -59,8 +60,6 @@ const colour = (theme: Theme, token: string, fallback: string) => {
   const value = theme.tokens[token]?.value
   return typeof value === 'string' ? value : fallback
 }
-const fonts: Record<string, string> = { inter: 'Inter, system-ui, sans-serif', system: 'system-ui, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }
 
 // The names of an app's shown pages as its own tabs give them, in the order its navigation lists them (each capsule's
 // own, by placement.order, with one put elsewhere by placement.target last), then any page without a tab by its title.
@@ -107,32 +106,10 @@ export function appTiles(image: AppImage, locale: string, here: string | undefin
   }).sort((a, b) => Number(b.current) - Number(a.current) || collator.compare(a.name, b.name) || (a.id < b.id ? -1 : 1))
 }
 
-// The words it says (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
-const WORDS = { here: ['cas.launcher.here', 'Open now'], none: ['cas.launcher.none', 'No apps say what they are for yet.'],
-  missing: ['cas.launcher.missing.title', "This app isn't in this store"],
-  asked: ['cas.launcher.missing.asked', 'The address asks for {app}.'],
-  hint: ['cas.launcher.missing.hint', 'No app here has that name: it may have been removed, or the link may be mistyped. All apps lists every app this store holds.'],
-  all: ['cas.launcher.missing.all', 'All apps'], store: ['cas.launcher.store', 'Capsuleer store'], look: ['cas.launcher.look', '{theme} look'],
-  switch: ['cas.launcher.switch', 'Switch app'] } as const
-const say = (view: RendererView, [key, english]: readonly [string, string]) => { try { return view.word(key) } catch { return english } }
-
-// Issue #648: an address naming an app the store doesn't hold (removed since, mistyped, or not an app at all) says so,
-// naming what it asked for, and links to the app that holds the launcher, drawn in that app's theme.
-export function AppMissing({ image, locale, asked, home }: { image: AppImage; locale: string; asked: string; home: string }) {
-  const word = ([key, english]: readonly [string, string]) => { try { return text(image, locale, key) } catch { return english } }
-  let style: CSSProperties | undefined
-  try { style = themeStyle(activeTheme(image, home)) } catch { style = undefined }
-  const [before, ...after] = word(WORDS.asked).split('{app}')
-  return <main className="app-missing" style={style} data-app-missing={asked}>
-    <section className="app-missing-card" aria-labelledby="app-missing-title">
-      <span className="app-missing-mark" aria-hidden="true"><svg viewBox="0 0 16 16">{glyphFor('apps')}</svg></span>
-      <h1 id="app-missing-title" className="app-missing-title">{word(WORDS.missing)}</h1>
-      <p className="app-missing-asked">{before}<code data-filled="">{asked}</code>{after.join('{app}')}</p>
-      <p className="app-missing-hint">{word(WORDS.hint)}</p>
-      <a className="app-missing-all" href={appHref(home)}>{word(WORDS.all)}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg></a>
-    </section>
-  </main>
-}
+// The words it says: the image's, else the shipped catalogue's (src/words.ts).
+const WORDS = { here: 'cas.launcher.here', none: 'cas.launcher.none', store: 'cas.launcher.store', look: 'cas.launcher.look',
+  switch: 'cas.launcher.switch', all: 'cas.launcher.missing.all' } as const
+const say = (view: RendererView, key: string) => { try { return view.word(key) } catch { return said(key) } }
 
 export function Launcher({ view }: { view: RendererView }) {
   const tiles = view.apps ?? []

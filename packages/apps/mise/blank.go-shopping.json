@@ -1,0 +1,54 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.go-shopping",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896737296
+ },
+ "text": {
+  "title_key": "blank.go-shopping.title",
+  "intent": "Open the shopping list from the week.",
+  "description": "Pressing Open the shopping list shows the Shopping page."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 1
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.go-shopping.on-blank-week-shop-open",
+   "exit": "next",
+   "to": "blank.go-shopping.open-shopping"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.go-shopping.open-shopping.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.go-shopping.open-shopping",
+    "port": "capsule"
+   }
+  }
+ ]
+}

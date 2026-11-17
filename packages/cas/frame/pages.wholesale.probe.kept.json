@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.probe.kept",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.probe.kept.title",
+    "help_key": "cas.pages.wholesale.probe.kept.help",
+    "intent": "Ride out a short gap in the probe's feed.",
+    "description": "Passes the live reading through and remembers it; while the reading is unknown it gives the last one until that is 30 seconds old, then unknown."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale.probe",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "cache",
+      "max_age_ms": 30000
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "none"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

@@ -2,16 +2,17 @@
 import type { Plugin } from 'vite'
 import { catalogueRenderers, rendererContracts } from './image'
 import { renderers, type Renderer } from './renderers'
+import { failure } from './words'
 
 export function assertRegistry(registry: Record<string, Renderer>) {
   const expected = new Set(catalogueRenderers.map(r => r.id))
   for (const { id, version } of catalogueRenderers) {
-    if (!Object.hasOwn(registry, id) || typeof registry[id] !== 'function') throw Error(`Renderer ${id}: missing React component.`)
-    if (rendererContracts[id]?.version !== version) throw Error(`Renderer ${id}: missing or mismatched contract.`)
+    if (!Object.hasOwn(registry, id) || typeof registry[id] !== 'function') throw failure('cas.render.registry.component', { renderer: id })
+    if (rendererContracts[id]?.version !== version) throw failure('cas.render.registry.contract', { renderer: id })
   }
   for (const id of [...Object.keys(registry), ...Object.keys(rendererContracts)])
-    if (!expected.has(id)) throw Error(`Renderer ${id}: no catalogue entry.`)
-  if (new Set(Object.values(registry)).size !== expected.size) throw Error('Each renderer needs its own React component.')
+    if (!expected.has(id)) throw failure('cas.render.registry.catalogue', { renderer: id })
+  if (new Set(Object.values(registry)).size !== expected.size) throw failure('cas.render.registry.unique')
 }
 export function registryCheck(registry = renderers): Plugin {
   return { name: 'capsule-renderer-registry', buildStart() { assertRegistry(registry) } }

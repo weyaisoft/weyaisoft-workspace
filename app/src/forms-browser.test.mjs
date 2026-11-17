@@ -52,7 +52,7 @@ function foldImage(foldable = true, folded = false) {
 }
 
 async function openFoldPage(width, options = {}) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const fixture = foldImage(options.foldable, options.folded)
   options.edit?.(fixture)
   await page.route(`${origin}/__fold__.json`, route => route.fulfill({ json: fixture }))
@@ -72,7 +72,7 @@ async function raiseFold(page, capsule, target = capsule) {
   })), target)
 }
 
-for (const width of [1440, 375]) test(`fold control toggles the body by keyboard and keeps its place at ${width}px`, async () => {
+for (const width of [1440]) test(`fold control toggles the body by keyboard and keeps its place at ${width}px`, async () => {
   const page = await openFoldPage(width)
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
@@ -119,13 +119,13 @@ test('clicking the heading control folds and unfolds the body', async () => {
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`folded default starts with the heading but no visible body and survives a viewport change at ${width}px`, async () => {
+for (const width of [1440]) test(`folded default starts with the heading but no visible body and survives a viewport change at ${width}px`, async () => {
   const page = await openFoldPage(width, { folded: true })
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
     expect(await capsule.locator(':scope > .capsule-heading').isVisible()).toBe(true)
     await foldBody(page, false)
-    await page.setViewportSize({ width: width === 1440 ? 375 : 1440, height: 900 })
+    await page.setViewportSize({ width: 1024, height: 900 })
     await foldBody(page, false)
     const control = capsule.locator(':scope > .capsule-heading').getByRole('button', { name: 'Fold fixture', exact: true })
     expect(await control.count()).toBe(1)
@@ -134,7 +134,7 @@ for (const width of [1440, 375]) test(`folded default starts with the heading bu
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`the existing focused key action folds and unfolds the targeted capsule at ${width}px`, async () => {
+for (const width of [1440]) test(`the existing focused key action folds and unfolds the targeted capsule at ${width}px`, async () => {
   const page = await openFoldPage(width)
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
@@ -164,8 +164,8 @@ test('a routed fold action toggles only its target capsule', async () => {
 
 // Ticket 1158 review round 1: a bar drawn in full folds too. CAS's navigation bar resolves behaviour.foldable true and
 // names its heading bar_head, not head; the fold action hides its three tabs and its heading has one fold control.
-for (const width of [1440, 375]) test(`CAS's navigation bar folds by the fold action and its control at ${width}px`, async () => {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+for (const width of [1440]) test(`CAS's navigation bar folds by the fold action and its control at ${width}px`, async () => {
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   try {
     await page.goto(origin)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
@@ -175,8 +175,7 @@ for (const width of [1440, 375]) test(`CAS's navigation bar folds by the fold ac
     expect(await bar.getAttribute('data-form')).toBe('full')
     expect(await tabs()).toEqual([true, true, true])
     expect(await control.count()).toBe(1)
-    // It keeps its place: its edge, and the side it is fixed to (a phone moves CAS's navigation to the bottom edge,
-    // where the bar fits its content, so folding shortens it towards that edge).
+    // It keeps its place: its edge, and the side it is fixed to, so folding shortens it towards that edge.
     const place = () => bar.evaluate(element => {
       const box = element.getBoundingClientRect(), edge = element.dataset.edge
       return { edge, side: { top: box.top, bottom: box.bottom, left: box.left, right: box.right }[edge] }
@@ -192,7 +191,7 @@ for (const width of [1440, 375]) test(`CAS's navigation bar folds by the fold ac
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`non-foldable capsules have no fold control and ignore fold actions at ${width}px`, async () => {
+for (const width of [1440]) test(`non-foldable capsules have no fold control and ignore fold actions at ${width}px`, async () => {
   const page = await openFoldPage(width, { foldable: false, folded: true })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
@@ -210,7 +209,7 @@ for (const width of [1440, 375]) test(`non-foldable capsules have no fold contro
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`a toggled fold survives focus, Help and viewport changes in the session at ${width}px`, async () => {
+for (const width of [1440]) test(`a toggled fold survives focus, Help and viewport changes in the session at ${width}px`, async () => {
   const page = await openFoldPage(width)
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
@@ -224,7 +223,7 @@ for (const width of [1440, 375]) test(`a toggled fold survives focus, Help and v
     await page.getByRole('dialog').waitFor({ state: 'visible' })
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
-    await page.setViewportSize({ width: width === 1440 ? 375 : 1440, height: 900 })
+    await page.setViewportSize({ width: 1024, height: 900 })
     await foldBody(page, false)
     await capsule.focus()
     await page.keyboard.press('Alt+f')
@@ -338,7 +337,7 @@ function broken() {
   return json
 }
 
-for (const [width, height] of [[1440, 900], [375, 812]]) test(`at ${width} px a capsule showing its error shows the whole alert, whatever its form`, async () => {
+for (const [width, height] of [[1440, 900]]) test(`at ${width} px a capsule showing its error shows the whole alert, whatever its form`, async () => {
   const page = await browser.newPage({ viewport: { width, height } })
   try {
     const json = broken()

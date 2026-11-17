@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.daily-goal",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885676660
+ },
+ "text": {
+  "title_key": "blank.settings.daily-goal.title",
+  "intent": "Set the daily focus goal.",
+  "description": "A number with less and more buttons, bound to Daily focus goal; changing it changes daily focus goal for sessions started after."
+ },
+ "home": {
+  "capsule": "blank.settings.daily-goal-row",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "duration",
+    "min_ms": 0,
+    "max_ms": 86400000
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.daily-goal"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

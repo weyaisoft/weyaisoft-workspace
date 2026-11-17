@@ -1,0 +1,58 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.save-note.note",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708229937
+ },
+ "text": {
+  "title_key": "blank.save-note.note.title",
+  "intent": "Make the note from what was typed.",
+  "description": "A note record: the new number, the time now and the text typed."
+ },
+ "home": {
+  "capsule": "blank.save-note",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "id": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "unit": "count"
+     },
+     "when": {
+      "kind": "timestamp"
+     },
+     "note": {
+      "kind": "text",
+      "max_bytes": 1024,
+      "format": "plain"
+     }
+    },
+    "required": [
+     "id",
+     "when",
+     "note"
+    ]
+   }
+  }
+ }
+}

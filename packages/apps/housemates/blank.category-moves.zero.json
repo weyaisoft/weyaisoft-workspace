@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.category-moves.zero",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886642646
+ },
+ "text": {
+  "title_key": "blank.category-moves.zero.title",
+  "intent": "Nothing to add.",
+  "description": "The constant \"0\" this program uses: nothing to add."
+ },
+ "home": {
+  "capsule": "blank.category-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   },
+   "value": "0"
+  }
+ }
+}

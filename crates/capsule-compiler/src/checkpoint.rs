@@ -889,7 +889,7 @@ mod tests {
     fn checked_state_keeps_the_action_table_and_refuses_format_3() {
         let mut session = Session::new(&Options::default());
         assert!(session.check_documents(&[], 0).accepted());
-        let actions = Some(vec!["reset".to_string(), "set".to_string()]);
+        let actions = Some(["focus", "hide", "move", "press", "rename", "reset", "set", "show"].map(String::from).to_vec());
         assert_eq!(session.checks_cache.held_ids("action"), actions);
         let binding = session.state_binding(0);
         let bytes = session.save_state(0).unwrap();

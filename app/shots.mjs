@@ -12,14 +12,14 @@
 // --steps    a JSON file listing visits, for clicks, keys and waits before a shot (see app/README.md, Screenshots)
 // --size     the window's width x height for every visit that doesn't set its own (default 1440x900)
 // --timeout  how long a page or step may take, in ms (default 30000)
-import { access, mkdir, readFile } from 'node:fs/promises'
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'choose', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -55,6 +55,8 @@ export async function options(argv, cwd = process.cwd()) {
     if (/^[A-Za-z]:[\\/]/.test(visit.page)) throw Error(`${visit.name}: page ${visit.page} is a Windows path, not a page; `
       + 'Git Bash rewrote it from /..., so drop the leading / (pages are relative to the address) or use a steps file')
     visit.size = visit.size ? size(visit.size) : base
+    if (visit.clock !== undefined && Number.isNaN(Date.parse(visit.clock)))
+      throw Error(`${visit.name}: clock is a date and time such as 2026-12-03T10:00:00Z: ${JSON.stringify(visit.clock)}`)
     visit.steps ??= []
     for (const step of visit.steps) {
       const kind = STEPS.filter(key => key in (step ?? {}))
@@ -66,6 +68,13 @@ export async function options(argv, cwd = process.cwd()) {
           throw Error(`${visit.name}: a choose step needs files, a list of paths`)
         step.files = step.files.map(file => resolve(cwd, file))
       }
+      if (kind[0] === 'select' && typeof step.value !== 'string') throw Error(`${visit.name}: a select step needs the value to choose`)
+      if ('button' in step && (kind[0] !== 'click' || !['left', 'right', 'middle'].includes(step.button)))
+        throw Error(`${visit.name}: button goes on a click step and is left, right or middle: ${JSON.stringify(step)}`)
+      if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
+      if (kind[0] === 'resize') step.resize = size(step.resize)
+      if (kind[0] === 'drag' && !(Array.isArray(step.by) && step.by.length === 2 && step.by.every(Number.isFinite)))
+        throw Error(`${visit.name}: a drag step needs by, the pixels to move across and down: [0, 40]`)
     }
     const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
     if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
@@ -73,12 +82,16 @@ export async function options(argv, cwd = process.cwd()) {
       if (names.has(shot)) throw Error(`two shots are named ${shot}`)
       names.add(shot)
     }
+    for (const map of visit.steps.filter(step => 'boxes' in step).map(step => step.boxes)) {
+      if (names.has(`boxes:${map}`)) throw Error(`two box maps are named ${map}`)
+      names.add(`boxes:${map}`)
+    }
   }
   return { out: resolve(cwd, found['--out']), url: found['--url'], image, timeout, visits }
 }
 
 async function step(page, entry, out, timeout) {
-  if ('click' in entry) await page.click(entry.click)
+  if ('click' in entry) await page.click(entry.click, entry.button ? { button: entry.button } : undefined)
   // A click that opens a file chooser, which is given the step's files.
   else if ('choose' in entry) {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout }), page.click(entry.choose)])
@@ -86,10 +99,42 @@ async function step(page, entry, out, timeout) {
   }
   else if ('press' in entry) await page.keyboard.press(entry.press)
   else if ('fill' in entry) await page.fill(entry.fill, entry.text)
+  else if ('select' in entry) await page.selectOption(entry.select, entry.value)
   else if ('hover' in entry) await page.hover(entry.hover)
+  // Scrolls the window so the top of the first match is at the top of the window (or as near as the page allows).
+  else if ('scroll' in entry) await page.locator(entry.scroll).first().evaluate(element => element.scrollIntoView({ block: 'start' }))
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
+  else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
+  else if ('resize' in entry) await page.setViewportSize(entry.resize)
+  else if ('drag' in entry) {
+    const box = await page.locator(entry.drag).first().boundingBox()
+    if (!box) throw Error(`drag: ${entry.drag} is not drawn`)
+    const x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y); await page.mouse.down()
+    await page.mouse.move(x + entry.by[0], y + entry.by[1], { steps: 6 }); await page.mouse.up()
+  }
   else return shoot(page, entry.shot, out, entry.fullPage)
+}
+
+// IMP-0004: the page's box map (window.capsuleBoxes, src/App.tsx), the window's size and the page's address, as
+// <name>.boxes.json: each drawn capsule's box, centre and corners in page pixels, in document order, and parent: the
+// drawn capsule it is drawn in (null for none), wherever its placement put it and however far it scrolls or spills.
+async function boxes(page, name, out, timeout) {
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function', null, { timeout })
+  const map = await page.evaluate(() => {
+    const boxes = window.capsuleBoxes(), ids = new Set(boxes.map(b => b.id))
+    const up = element => element?.parentElement?.closest('[data-capsule-id]')
+    for (const entry of boxes) {
+      let at = up(document.querySelector(`[data-capsule-id="${CSS.escape(entry.id)}"]`))
+      while (at && !ids.has(at.dataset.capsuleId)) at = up(at)
+      entry.parent = at?.dataset.capsuleId ?? null
+    }
+    return { screen: { width: window.innerWidth, height: window.innerHeight }, boxes }
+  })
+  const path = join(out, `${name}.boxes.json`)
+  await writeFile(path, `${JSON.stringify({ page: page.url(), ...map }, null, 1)}\n`)
+  console.log(path)
 }
 
 // Waits for any element the selector matches to show, not only the first (CAS keeps some capsules hidden).
@@ -101,7 +146,22 @@ async function shoot(page, name, out, fullPage = false) {
   console.log(path)
 }
 
-export async function shots({ out, url, image, timeout, visits }, run) {
+// Called from a test, `store` answers the app's store calls in place of a running store, so a page can be shot against
+// convex-test's store module without starting one: every request to `store.origin`/api/<query|mutation|action> goes to
+// `store.answer(kind, path, args)`, which gives `{ value }` or `{ refused }` (the ConvexError's data), replied to as Convex
+// replies. The page's store address is that origin (?store=<origin>&db=...&profile=...).
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' }
+async function answerStore(route, store) {
+  const request = route.request()
+  if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+  const kind = new URL(request.url()).pathname.split('/').pop(), { path, args } = request.postDataJSON()
+  const outcome = await store.answer(kind, path, Array.isArray(args) ? args[0] ?? {} : {})
+  return route.fulfill('refused' in outcome
+    ? { status: 560, headers: CORS, json: { status: 'error', errorMessage: `Uncaught ConvexError: ${outcome.refused}`, errorData: outcome.refused, logLines: [] } }
+    : { headers: CORS, json: { status: 'success', value: outcome.value, logLines: [] } })
+}
+
+export async function shots({ out, url, image, timeout, visits, store }, run) {
   let server, browser, origin = url
   run.defer(() => server && new Promise((done, fail) => server.httpServer.close(error => error ? fail(error) : done())))
   run.defer(() => browser?.close())
@@ -120,8 +180,17 @@ export async function shots({ out, url, image, timeout, visits }, run) {
   const json = image && JSON.parse(await readFile(image, 'utf8'))
   await mkdir(out, { recursive: true })
   // The run's signal handlers close the browser before removing its profile, so Playwright's own (which exit at once) are off.
+  // playwright-core brings no browser; its own message ends in a box naming another package's installer, so the line
+  // that says what is missing comes first and points at the setup step (README.md, Setup).
+  const chrome = process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1'
+  // A running app on the server host (--url at its LAN address) is not a secure context, so the page would have no
+  // crypto.subtle; Chrome treats that one origin as secure, as it does localhost.
+  const secure = url ? [`--unsafely-treat-insecure-origin-as-secure=${new URL(url).origin}`] : []
   browser = await chromium.launch({ headless: true, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
-    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+    args: secure, ...(chrome ? { channel: 'chrome' } : {}) }).catch(error => {
+    throw Error(`no browser to take screenshots with (${error.message.split('\n')[0]}); ${chrome ? 'install Google Chrome'
+      : 'run `npx playwright-core install --with-deps --only-shell chromium` in app/'} (README.md, Setup)`)
+  })
   for (const visit of visits) {
     const context = await browser.newContext({ viewport: visit.size })
     // "pickers": false takes away the browser's file pickers, so the app opens a file through its file input (which a
@@ -129,11 +198,15 @@ export async function shots({ out, url, image, timeout, visits }, run) {
     if (visit.pickers === false)
       await context.addInitScript(() => { delete window.showOpenFilePicker; delete window.showSaveFilePicker })
     try {
+      // A visit's clock fixes the time the page reads (Date.now and new Date), so it shows as on that day; timers still run.
+      if (visit.clock !== undefined) await context.clock.setFixedTime(new Date(visit.clock))
       const page = await context.newPage()
       page.setDefaultTimeout(timeout)
       page.on('pageerror', error => console.error(`${visit.name}: page error: ${error.message}`))
       page.on('console', message => { if (message.type() === 'error') console.error(`${visit.name}: console error: ${message.text()}`) })
       if (json) await page.route(new URL(IMAGE_PATH, origin).href, route => route.fulfill({ json }))
+      if (store) await page.route(at => at.origin === new URL(store.origin).origin && /^\/api\/(query|mutation|action)$/.test(at.pathname),
+        route => answerStore(route, store))
       await page.goto(new URL(visit.page, origin).href)
       // CAS draws each capsule with data-capsule-id; a visit with "ready": null shoots whatever loaded.
       const ready = visit.ready === undefined ? '[data-capsule-id]' : visit.ready

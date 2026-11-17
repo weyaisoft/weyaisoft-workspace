@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.run-timer.set-next-id",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881719303
+ },
+ "text": {
+  "title_key": "blank.run-timer.set-next-id.title",
+  "intent": "Sets blank.next-id to the out of blank.run-timer.new-number.",
+  "description": "A step of blank.run-timer. Sets blank.next-id to the out of blank.run-timer.new-number."
+ },
+ "home": {
+  "capsule": "blank.run-timer",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.next-id"
+  }
+ }
+}

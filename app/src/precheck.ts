@@ -6,6 +6,7 @@
 // unchecked, and a failure of the check itself never stops a save. After the store saves a change, the held world takes
 // it too (capc_advance), so the next check needs no new world.
 import type { StoreAddress } from './store'
+import { failure } from './words'
 
 const compilerUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_compiler_wasm.wasm', import.meta.url).href
 // The schema set by file name and its index, as crates/capsule-store/build.rs embeds them for the store's own session.
@@ -21,14 +22,14 @@ export type Read = (name: string, args: Record<string, unknown>) => Promise<unkn
 // The compiler's C ABI (crates/capsule-compiler-wasm): a request's bytes in, [length u32 LE][status u8][payload] out.
 export async function loadCompiler(source: BufferSource | Response): Promise<Compiler> {
   if (source instanceof Response) {
-    if (!source.ok) throw Error(`Cannot load the compiler: HTTP ${source.status}.`)
+    if (!source.ok) throw failure('cas.compiler.load', { status: source.status })
     source = await source.arrayBuffer()
   }
   const { instance } = await WebAssembly.instantiate(source, {})
   const x = instance.exports as Record<string, unknown>
   const entries = ['capc_alloc', 'capc_free', 'capc_free_result', 'capc_open', 'capc_try', 'capc_advance']
   if (!(x.memory instanceof WebAssembly.Memory) || entries.some(name => typeof x[name] !== 'function'))
-    throw Error('The WebAssembly module is missing the compiler ABI.')
+    throw failure('cas.compiler.abi')
   const memory = x.memory, fn = (name: string) => x[name] as (...args: number[]) => number
   const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', { fatal: true })
   return { call(entry, request) {
@@ -41,7 +42,7 @@ export async function loadCompiler(source: BufferSource | Response): Promise<Com
     try {
       // A call may grow memory: views are taken after it.
       const view = new DataView(memory.buffer), length = view.getUint32(result, true)
-      if (length < 1) throw Error('The compiler returned an invalid result length.')
+      if (length < 1) throw failure('cas.compiler.length')
       return { status: view.getUint8(result + 4), payload: decoder.decode(new Uint8Array(memory.buffer, result + 5, length - 1)) }
     } finally { fn('capc_free_result')(result) }
   } }

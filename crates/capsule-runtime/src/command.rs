@@ -9,7 +9,7 @@
 //! step     = [ capsule ] action *( argument ) / effect *( port )
 //! capsule  = word / quoted          ; a capsule id, or its title in the session's locale
 //! action   = word                   ; an id in that capsule's capability list
-//! argument = word ( word / quoted ) ; the argument's name, then its value
+//! argument = word ( word / quoted ) ; the argument's name (or one of its words), then its value
 //! effect   = word                   ; an effect id in the core catalogue (goal 25c)
 //! port     = word ( word / quoted ) ; the port's name, then its value
 //! word     = 1*( ALPHA / DIGIT / "." / "_" / "-" )
@@ -40,6 +40,15 @@
 //! text key only one the image has text for in the session's locale). An effect leaves the shell: it never runs in a
 //! preview, and once the command is saved it waits for approval. It names no capsule the text is on, and a follow-up
 //! after it is on the capsule before it. Where a step starts, the effects are offered after the capsules.
+//!
+//! BRN-0135 (core 24): besides set and reset a capsule's capability list may hold focus, hide, show, press, rename and
+//! move, which change no setting the command names: their step is an order, {capsule, action, arguments}, which the
+//! command bar turns into the writes its menus make (app/src/orders.ts). An argument whose catalogue entry lists words
+//! is introduced by one of them instead of its name, and the step keeps it under the word given: move's after, before,
+//! into and next_to, each then a capsule by id or title, never the moving one. Rename's to takes a name, read and
+//! checked as a text.name value, not empty. Where a capsule comes, a capsule is offered by the name the shell shows:
+//! its title when no other capsule has it (quoted unless it is one word), else its id; where a step starts only the
+//! capsules that take some action are offered, and where move's capsule comes only the drawn ones.
 use crate::{admit, entries, list, s, Image, Input, Resolved, Runtime, Session, Stores, CORE};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeSet;
@@ -50,6 +59,9 @@ use std::collections::BTreeSet;
 pub enum Step {
     Setting { capsule: String, action: String, setting: String, value: Option<Json> },
     Effect { effect: String, ports: serde_json::Map<String, Json> },
+    /// BRN-0135: an order that names no setting (focus, hide, show, press, rename, move), with its arguments by the word
+    /// each was given.
+    Order { capsule: String, action: String, arguments: serde_json::Map<String, Json> },
 }
 /// Why a command was refused: the index of the token at fault (the token count when one is missing), the reason and
 /// the valid choices there.
@@ -70,11 +82,13 @@ pub fn reply(result: &Result<Vec<Step>, CommandRefusal>) -> Json {
                     if let Some(value) = value { out["value"] = value.clone(); }
                     Some(out)
                 }
+                Step::Order { capsule, action, arguments } =>
+                    Some(json!({"capsule": capsule, "action": action, "arguments": arguments})),
                 Step::Effect { .. } => None,
             }).collect::<Vec<_>>()});
             let effects: Vec<Json> = steps.iter().filter_map(|step| match step {
                 Step::Effect { effect, ports } => Some(json!({"effect": effect, "ports": ports})),
-                Step::Setting { .. } => None,
+                Step::Setting { .. } | Step::Order { .. } => None,
             }).collect();
             if !effects.is_empty() { out["effects"] = json!(effects); }
             out
@@ -188,12 +202,35 @@ fn core() -> &'static Json {
 fn requestable() -> impl Iterator<Item = &'static Json> {
     list(&core()["effects"]).iter().filter(|e| e["request_lifetime_ms"].as_u64().is_some())
 }
-/// Every capsule's id, sorted, then the effects a command can request (goal 25c): the choices where a step starts.
-fn capsule_ids(image: &Image) -> Vec<String> {
-    let mut ids: Vec<String> = image.capsules().map(str::to_string).collect();
-    ids.sort();
-    ids.extend(requestable().map(|e| s(&e["id"]).to_string()));
-    ids
+/// The capsules that take some action, by the names the shell shows, then the effects a command can request (goal
+/// 25c): the choices where a step starts.
+fn step_choices(image: &Image, locale: &str, stores: &dyn Stores) -> Vec<String> {
+    let mut choices = names(image, locale, stores, |id| !capabilities(image, id).is_empty());
+    choices.extend(requestable().map(|e| s(&e["id"]).to_string()));
+    choices
+}
+/// Whether the capsule is drawn: its type has a renderer.
+fn drawn(image: &Image, capsule: &str) -> bool {
+    image.json["capsules"][capsule].get("renderer").is_some()
+}
+/// BRN-0135: each capsule kept, by the name a command can give it: its title when that names it alone (no other
+/// capsule has the title or the title as its id, and it doesn't read as an effect), a word when it is one and quoted
+/// otherwise; else its id. Sorted by the name as shown, case-insensitively, ties by id.
+fn names(image: &Image, locale: &str, stores: &dyn Stores, keep: impl Fn(&str) -> bool) -> Vec<String> {
+    let titled: Vec<(&str, String)> = image.capsules().map(|id| (id, title(image, locale, stores, id).unwrap_or_default())).collect();
+    let mut count = std::collections::HashMap::<String, usize>::new();
+    for (_, t) in &titled {
+        *count.entry(t.to_lowercase()).or_default() += 1;
+    }
+    let mut out: Vec<(String, String, &str)> = titled.iter().filter(|(id, _)| keep(id)).map(|(id, t)| {
+        let alone = !t.trim().is_empty() && count[&t.to_lowercase()] == 1 && image.json["capsules"].get(t).is_none();
+        let word = t.chars().all(word_char) && !requestable().any(|e| e["id"] == t.as_str());
+        let name = if !alone { id.to_string() } else if word { t.clone() }
+            else { format!("\"{}\"", t.replace('\\', "\\\\").replace('"', "\\\"")) };
+        (if alone { t.to_lowercase() } else { id.to_lowercase() }, name, *id)
+    }).collect();
+    out.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.2.cmp(b.2)));
+    out.into_iter().map(|(_, name, _)| name).collect()
 }
 /// The effect a command can request with this id, unless a capsule has it as its id.
 fn effect_named(image: &Image, word: &str) -> Option<Json> {
@@ -432,8 +469,9 @@ fn steps(image: &Image, locale: &str, text: &str, stores: &dyn Stores, on: &mut 
         let capsule = match (follow_up, kind(at)) {
             (Some(p), _) => p.clone(),
             (None, None | Some(Kind::Colon)) => match &previous {
-                None => return incomplete(at, "a capsule's id or title", capsule_ids(image)),
-                Some(p) => return incomplete(at, &format!("a capsule, or an action of {p}"), [capabilities(image, p), capsule_ids(image)].concat()),
+                None => return incomplete(at, "a capsule's id or title", step_choices(image, locale, stores)),
+                Some(p) => return incomplete(at, &format!("a capsule, or an action of {p}"),
+                    [capabilities(image, p), step_choices(image, locale, stores)].concat()),
             },
             (None, Some(_)) => {
                 at += 1;
@@ -455,16 +493,23 @@ fn steps(image: &Image, locale: &str, text: &str, stores: &dyn Stores, on: &mut 
         at += 1;
         let definition = list(&core()["actions"]).iter().find(|a| a["id"] == action.as_str()).cloned().unwrap_or(Json::Null);
         let (mut setting, mut stored) = (None::<String>, None);
+        let mut arguments = serde_json::Map::new();
         for argument in list(&definition["arguments"]) {
             let name = s(&argument["name"]);
-            match tokens.get(at) {
-                None => return incomplete(at, &format!("{action}'s argument {name}"), vec![name.into()]),
-                Some(t) if t.kind != Kind::Word || t.text != name => {
+            // An argument with words is introduced by one of them (BRN-0135), else by its name.
+            let words: Vec<String> = match argument.get("words") {
+                Some(words) => list(words).iter().map(|w| s(w).to_string()).collect(),
+                None => vec![name.to_string()],
+            };
+            let word = match tokens.get(at) {
+                None => return incomplete(at, &format!("{action}'s argument {name}"), words),
+                Some(t) if t.kind != Kind::Word || !words.contains(&t.text) => {
                     let what = if t.kind == Kind::Colon { "\":\"".to_string() } else { t.text.clone() };
-                    return refuse(at, format!("{action} takes its argument {name} here, not {what}."), vec![name.into()]);
+                    let wanted = if words.len() == 1 { format!("its argument {name}") } else { format!("one of {}", words.join(", ")) };
+                    return refuse(at, format!("{action} takes {wanted} here, not {what}."), words);
                 }
-                Some(_) => at += 1,
-            }
+                Some(t) => { at += 1; t.text.clone() }
+            };
             match s(&argument["values"]) {
                 "settings_on" => {
                     let on = settings_on(image, &capsule);
@@ -492,12 +537,41 @@ fn steps(image: &Image, locale: &str, text: &str, stores: &dyn Stores, on: &mut 
                         Some(t) => stored = Some(value(image, id, t, at)?),
                     }
                 }
+                // BRN-0135: another capsule, by id or title; never the one the step is on.
+                "capsule" => {
+                    let others = || names(image, locale, stores, |id| id != capsule && drawn(image, id));
+                    let other = match tokens.get(at) {
+                        None | Some(Token { kind: Kind::Colon, .. }) =>
+                            return incomplete(at, &format!("the capsule {capsule} goes {}", word.replace('_', " ")), others()),
+                        Some(t) => self::capsule(image, locale, stores, t, at)?,
+                    };
+                    if other == capsule {
+                        return refuse(at, format!("{capsule} can't {action} {} itself.", word.replace('_', " ")), others());
+                    }
+                    arguments.insert(word, json!(other));
+                }
+                // A name of the person's own, read and checked as text.name's value; an empty one names nothing.
+                "title" => {
+                    let given = match tokens.get(at) {
+                        None | Some(Token { kind: Kind::Colon, .. }) => return incomplete(at, &format!("the name to give {capsule}"), vec![]),
+                        Some(t) => value(image, "text.name", t, at)?,
+                    };
+                    if given.as_str().is_none_or(|n| n.trim().is_empty()) {
+                        return refuse(at, "A name can't be empty.", vec![]);
+                    }
+                    arguments.insert(word, given);
+                }
                 other => return refuse(at, format!("{action}'s argument {name} takes {other}, which a command can't read."), vec![]),
             }
             at += 1;
         }
-        let Some(setting) = setting else { return refuse(at, format!("{action} names no setting."), vec![]) };
-        steps.push(Step::Setting { capsule: capsule.clone(), action: action.clone(), setting, value: stored });
+        let names_setting = list(&definition["arguments"]).iter().any(|a| a["values"] == "settings_on");
+        if names_setting {
+            let Some(setting) = setting else { return refuse(at, format!("{action} names no setting."), vec![]) };
+            steps.push(Step::Setting { capsule: capsule.clone(), action: action.clone(), setting, value: stored });
+        } else {
+            steps.push(Step::Order { capsule: capsule.clone(), action: action.clone(), arguments });
+        }
         match kind(at) {
             None => return Ok(steps),
             Some(Kind::Colon) => {

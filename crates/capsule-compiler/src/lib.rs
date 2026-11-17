@@ -501,7 +501,7 @@ pub fn matrix(options: &Options) -> Result<Matrix, Report> {
         .map(String::from)
         .into();
     sources.extend(setting_migrations(root).iter().filter_map(|p| p.file_name()).map(|n| format!("catalogue/{}", n.to_string_lossy())));
-    for folder in ["themes", "examples/valid", "schemas"] {
+    for folder in ["themes", "platform", "examples/valid", "schemas"] {
         sources.extend(json_files(&root.join(folder)).iter().filter_map(|p| p.file_name()).map(|n| format!("{folder}/{}", n.to_string_lossy())));
     }
     sources.sort_by(|a, b| canonical::text_order(a, b));
@@ -600,6 +600,9 @@ impl Session {
         ];
         paths.extend(setting_migrations(&options.root));
         paths.extend(json_files(&options.root.join("themes")));
+        // The platform's own capsules (the About and Help dialogs, BRN-0124), which every world holds, as the store's
+        // embedded baseline does (crates/capsule-store/build.rs).
+        paths.extend(json_files(&options.root.join("platform")));
         let valid = json_files(&options.root.join("examples/valid"));
         let selected = options
             .corpus_entry

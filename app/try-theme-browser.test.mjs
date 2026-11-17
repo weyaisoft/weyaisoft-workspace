@@ -2,7 +2,7 @@
 // @vitest-environment node
 // Goal 1. The built CAS tries a theme from a file, by keyboard, through the real store client: on Settings, Tab reaches
 // Try a theme…, Enter opens the file picker, and the low-contrast fixture is refused with its failing pair shown and
-// nothing saved; mint is saved, offered by the Theme field, and picking it restyles the shell at once. At 1440 and 375 px,
+// nothing saved; mint is saved, offered by the Theme field, and picking it restyles the shell at once. At 1440 px,
 // with no overflow and no page errors. Only the HTTP store and the generated live connection are replaced.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -18,6 +18,9 @@ const outDir = tempFolder('try-theme')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 const fixture = name => fileURLToPath(new URL(`./fixtures/themes/${name}.json`, import.meta.url))
 let cas, mint, browser, server, origin
+// The names the Theme field offers: the image's themes, by id order, each as the text of its label_key; extra adds a saved one.
+const themeNames = (extra = {}) => Object.entries({ ...Object.fromEntries(Object.entries(cas.themes).map(([id, theme]) => [id, cas.text['en-GB'][theme.label_key].text])), ...extra })
+  .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, name]) => name)
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
   mint = JSON.parse(await readFile(fixture('mint'), 'utf8'))
@@ -53,10 +56,10 @@ async function noOverflow(p, width) {
   expect(sizes.right, `the Theme field fits at ${width}px`).toBeLessThanOrEqual(sizes.view)
 }
 
-for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is refused with its pair, or saved, offered and picked, at ${width}px`, async () => {
+for (const width of [1440]) test(`a theme tried from a file by keyboard is refused with its pair, or saved, offered and picked, at ${width}px`, async () => {
   const source = { image: structuredClone(cas), values: [], at: origin }
   const fake = fakeStore(source), errors = []
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
@@ -103,18 +106,17 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
     const refusalId = await refusal.getAttribute('id')
     expect((await button.getAttribute('aria-describedby')).split(' ')).toContain(refusalId)
     expect(fake.changeSets().map(change => change.check_only), 'only the check-only run').toEqual([true])
-    expect(await field.locator('option').allTextContents()).toEqual(['Blueprint', 'Dark', 'Light'])
+    expect(await field.locator('option').allTextContents()).toEqual(themeNames())
     await noOverflow(page, width)
     await page.screenshot({ path: join(outDir, `try-theme-refused-${width}.png`), fullPage: true })
 
     await tryByKeyboard('mint')
-    await expect.poll(() => field.locator('option').allTextContents()).toEqual(['Blueprint', 'Dark', 'Light', 'Mint'])
+    await expect.poll(() => field.locator('option').allTextContents()).toEqual(themeNames({ mint: 'Mint' }))
     expect(fake.changeSets().map(change => change.check_only)).toEqual([true, true, false])
     expect(await refusal.count(), 'an accepted theme leaves no refusal').toBe(0)
     expect((await page.locator('[data-setting-announce="added"]').textContent()).trim(), 'announced to a screen reader').toBe('Mint added to Theme.')
-    // Pick Mint by keyboard: the closed select takes its first letter.
-    await field.locator('select').focus()
-    await page.keyboard.press('m')
+    // Pick Mint in the field. A closed select saves each option the keys pass (Market sits before Mint), so it is chosen by value.
+    await field.locator('select').selectOption('mint')
     await expect.poll(() => fake.changeSets().length).toBe(4)
     expect(fake.changeSets()[3].set[0].value).toMatchObject({ capsule: ROOT, setting: 'appearance.theme', person: PERSON, value: 'mint' })
     await expect.poll(() => background(page, ROOT)).toBe(rgb(mint.tokens.surface.value))

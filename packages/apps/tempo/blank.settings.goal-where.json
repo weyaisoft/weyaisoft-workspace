@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings.goal-where",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887033832
+ },
+ "text": {
+  "title_key": "blank.settings.goal-where.title",
+  "intent": "Say where the daily goal is used.",
+  "description": "A line in the Daily goal card saying the Timer page and the Week page use the goal."
+ },
+ "home": {
+  "capsule": "blank.settings.goal",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 2,
+  "layout.gap_before": 6,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.settings.goal-where.body"
+  }
+ }
+}

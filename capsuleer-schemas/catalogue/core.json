@@ -2,7 +2,7 @@
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
  "icons": ["capsule", "home", "settings", "help", "notes", "activity", "reference", "cup", "basket", "apps", "chart", "door", "map", "history", "gallery", "pencil", "inbox", "receipt", "file", "pin", "search", "folder", "check", "undo", "close", "upload", "download", "book", "move", "clock", "leaf"],
- "version": 20,
+ "version": 34,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -110,6 +110,10 @@
   {
    "id": "queue_full",
    "description": "The trigger queue was full; the declared policy dropped the oldest, dropped the newest or refused the trigger."
+  },
+  {
+   "id": "rate_limited",
+   "description": "An effect action was taken more often than its rate_limit allows, so the step was refused and nothing was handed on."
   },
   {
    "id": "file_unavailable",
@@ -305,6 +309,14 @@
    "purpose": "The history view, read from the store, not the image: its saved change sets, newest first, each with its revision, saved time, maker, intent and counts."
   },
   {
+   "id": "script_text",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "A script as text, drawn from the image: the script chosen from the image's scripts, one line per capsule in its steps host, its flow and its wires; an edit is saved as one checked change set that rewrites those capsules."
+  },
+  {
    "id": "launcher",
    "version": 1,
    "forms": [
@@ -391,7 +403,7 @@
    "id": "state_machine",
    "version": 1,
    "label_key": "type.state_machine",
-   "purpose": "An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.",
+   "purpose": "An event-driven machine with declared states, nested and parallel states, shallow and deep history, guarded priority transitions, waits on the recorded time, bounded ordered actions and a current state other logic can read.",
    "renderer": "logic_graph",
    "forms": [
     "full",
@@ -826,6 +838,7 @@
     "content.menu.opens": "off",
     "logic.bypassed": "off",
     "group:placement": "locked",
+    "placement.map_position": "on",
     "lifecycle.protected": "locked",
     "behaviour.foldable": "off",
     "behaviour.pop_out": "off",
@@ -1058,6 +1071,8 @@
     "content.menu.opens": "off",
     "logic.bypassed": "off",
     "group:placement": "locked",
+    "placement.order": "on",
+    "placement.map_position": "on",
     "lifecycle.protected": "locked",
     "behaviour.foldable": "off",
     "behaviour.pop_out": "off",
@@ -2035,6 +2050,70 @@
     }
    ],
    "locked_reason_key": "type.history.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "script_text",
+   "version": 1,
+   "label_key": "type.script_text",
+   "purpose": "Script as text: any script in the image shown as text, one line per step, and edited, checked and saved as its capsules.",
+   "renderer": "script_text",
+   "forms": [
+    "full"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    }
+   ],
+   "locked_reason_key": "type.script_text.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",
@@ -3658,7 +3737,7 @@
  "ops": [
   {
    "name": "state_machine",
-   "purpose": "Run the capsule machine declaration: highest priority eligible transition, exit actions then entry actions, bounded by max_steps_per_event and the existing run budgets. Exceeding a bound fails with step_budget.",
+   "purpose": "Run the machine declaration: per active region the highest priority eligible transition, exits deepest first, entries outermost first, history, after_ms waits on the recorded time, then the state variable. Bounded by max_steps_per_event, depth 8, 8 regions and the run budgets; exceeding one fails with step_budget.",
    "params": {},
    "ports": [],
    "ports_from": {
@@ -3712,10 +3791,11 @@
   },
   {
    "name": "wait",
-   "purpose": "Waits for one catalogued event and gives its payload; expiry fails with timeout.",
+   "purpose": "Waits for one catalogued event and gives its payload, expiry failing with timeout; or, naming no event, waits duration_ms and takes next. A live run waits until the host records the event or the time (core 26).",
    "params": {
-    "event": "The event to wait for.",
-    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms."
+    "event": "The event to wait for; or none, with duration_ms.",
+    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms. Only with event.",
+    "duration_ms": "Core 26: how long a wait with no event waits, 1 to 300000 ms."
    },
    "ports": [
     {
@@ -3829,7 +3909,7 @@
    "name": "compare",
    "purpose": "True when a stands to b as cmp says. a and b share one value type; ordering needs numbers, durations or times.",
    "params": {
-    "cmp": "eq, lt, le, gt or ge: how a stands to b."
+    "cmp": "eq, ne, lt, le, gt or ge: how a stands to b."
    },
    "type_vars": {
     "T": {
@@ -3952,9 +4032,9 @@
   },
   {
    "name": "math",
-   "purpose": "Works out fn of a and b on out, all of one value type.",
+   "purpose": "Works out fn of a and b (of a alone for abs and neg) on out. add, sub, min, max and mod need one value type and unit; mul and div need one kind, with b (or, for mul, either side) in none or ratio, and out takes the other side's unit. mod's remainder has a's sign; mod or div by zero gives div_by_zero.",
    "params": {
-    "fn": "add, sub, mul, div, min or max."
+    "fn": "add, sub, mul, div, min, max, mod, abs or neg."
    },
    "type_vars": {
     "T": {
@@ -3962,7 +4042,27 @@
       "int",
       "decimal",
       "duration"
-     ]
+     ],
+     "kinds_when": {
+      "param": "fn",
+      "values": [
+       "mul",
+       "div",
+       "abs",
+       "neg"
+      ],
+      "kinds": [
+       "int",
+       "decimal"
+      ]
+     },
+     "scale_when": {
+      "param": "fn",
+      "values": [
+       "mul",
+       "div"
+      ]
+     }
     }
    },
    "ports": [
@@ -3976,7 +4076,18 @@
      "name": "b",
      "direction": "in",
      "type": "T",
-     "required": true
+     "required": true,
+     "only_when": {
+      "fn": [
+       "add",
+       "sub",
+       "mul",
+       "div",
+       "min",
+       "max",
+       "mod"
+      ]
+     }
     },
     {
      "name": "out",
@@ -4446,6 +4557,30 @@
    "stateful": false
   },
   {
+   "name": "is_known",
+   "purpose": "True when value is known; false when it is unknown or an error. The one op that reads an unknown or error as a value.",
+   "params": {},
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
    "name": "cache",
    "purpose": "Passes value through and remembers it; while value is unknown or an error, gives the last known value until it is older than max_age_ms.",
    "params": {
@@ -4475,6 +4610,7 @@
    "params": {
     "value_type": "The value type it holds.",
     "value": "Its starting value.",
+    "as_of": "Optional {date, zone, by}: the day its starting value was written for. Until set, its dates move by the whole days, or by: month or year, from that day to today in that zone.",
     "audience": "local to its component, or shared with permitted components; person values stay with the active local profile.",
     "lifetime": "run: until run end; session: until app closes/restarts; device: on this device until cleared; person: with the local profile; world: in the store."
    },
@@ -4535,6 +4671,8 @@
    "purpose": "A capsule of steps run in flow order from a trigger. Its ports are its own interface, declared on it.",
    "params": {
     "max_effects": "The most effects one run may take.",
+    "on_retrigger": "Core 26: a trigger during a run. queue (default) keeps it; drop drops it; restart cancels the run and starts again; parallel runs it alongside, up to max_parallel.",
+    "max_parallel": "Core 26: with parallel only, the most runs at once, 2 to 16.",
     "files": "Optional: the file effects the script may take, open (open_file, and csv_read of what it opens) and save (save_file); a script that takes one it doesn't list is refused."
    },
    "ports": [],
@@ -4834,6 +4972,37 @@
    "stateful": false
   },
   {
+   "name": "record_with",
+   "purpose": "A copy of record with each field named in fields replaced by its input of that name, checked against value_type; the other fields are kept as they are.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "fields": "The declared record fields replaced, each once; none may be named record or out."
+   },
+   "ports": [
+    {
+     "name": "record",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "ports_from": {
+    "source": "with_fields",
+    "direction": "in"
+   },
+   "exits": [],
+   "stateful": false
+  },
+  {
    "name": "map",
    "purpose": "Applies a program (item -> out) to every item, preserving order.",
    "params": {
@@ -4890,6 +5059,72 @@
    "stateful": false
   },
   {
+   "name": "count",
+   "purpose": "How many items the program (item -> out: bool) keeps, running it once per item in order.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "component": "Program implementing the item function.",
+    "revision": "Pinned component revision."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "find_first",
+   "purpose": "The first item the program (item -> out: bool) keeps, running it in order and stopping there: found says whether one is, out is it, or absent.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "component": "Program implementing the item function.",
+    "revision": "Pinned component revision."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_item"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
    "name": "reduce",
    "purpose": "Folds left using program (item, accumulator -> out), starting at initial; an empty list returns initial.",
    "params": {
@@ -4928,10 +5163,11 @@
   },
   {
    "name": "sort",
-   "purpose": "Stably sorts ordered scalar items, asc or desc; ties preserve input order.",
+   "purpose": "Stably sorts ordered scalar items, or records by their by field, asc or desc; ties preserve input order.",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
-    "order": "Stable asc or desc ordering."
+    "order": "Stable asc or desc ordering.",
+    "by": "Optional: a required int, decimal, duration, timestamp, date or time_of_day field of the record items to sort by."
    },
    "ports": [
     {
@@ -4947,6 +5183,204 @@
      "direction": "out",
      "type": {
       "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "list",
+   "purpose": "One bounded list function by fn, one pass over items (distinct compares pairs): length, at (from 0; found is false past the end), contains, slice (start up to, not including, end; bounds past the end stop there), append, concat, distinct (first of each kept), sum (zero when empty), min, max (unknown when empty).",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "fn": "length, at, contains, slice, append, concat, distinct, sum, min or max."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "only_when": {
+      "fn": [
+       "length"
+      ]
+     }
+    },
+    {
+     "name": "index",
+     "direction": "in",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 99999,
+      "unit": "count"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "at"
+      ]
+     }
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     },
+     "only_when": {
+      "fn": [
+       "at"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_item"
+     },
+     "only_when": {
+      "fn": [
+       "at"
+      ]
+     }
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "list_item"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "contains"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     },
+     "only_when": {
+      "fn": [
+       "contains"
+      ]
+     }
+    },
+    {
+     "name": "start",
+     "direction": "in",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 99999,
+      "unit": "count"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "slice"
+      ]
+     }
+    },
+    {
+     "name": "end",
+     "direction": "in",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 99999,
+      "unit": "count"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "slice"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "filtered_list"
+     },
+     "only_when": {
+      "fn": [
+       "slice",
+       "distinct"
+      ]
+     }
+    },
+    {
+     "name": "item",
+     "direction": "in",
+     "type": {
+      "from": "list_item"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "append"
+      ]
+     }
+    },
+    {
+     "name": "other",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "concat"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     },
+     "only_when": {
+      "fn": [
+       "append",
+       "concat"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "list_item"
+     },
+     "only_when": {
+      "fn": [
+       "sum",
+       "min",
+       "max"
+      ]
      }
     }
    ],
@@ -5063,6 +5497,119 @@
      "direction": "out",
      "type": {
       "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "map_get",
+   "purpose": "The entry under key: found says whether there is one, out is its value, or absent.",
+   "params": {
+    "value_type": "The exact map descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "map",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "key",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_map_value"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "map_put",
+   "purpose": "A copy of map with value under key, replacing an entry already there; a new entry past max_entries is refused.",
+   "params": {
+    "value_type": "The exact map descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "map",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "key",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "map_value"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "map_keys",
+   "purpose": "The map's keys as a list of tokens, in key order.",
+   "params": {
+    "value_type": "The exact map descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "map",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "map_keys"
      }
     }
    ],
@@ -5431,7 +5978,7 @@
   },
   {
    "name": "interval_read",
-   "purpose": "Reads optional bounds and best, with inclusivity flags. best exists only with with_best.",
+   "purpose": "Reads optional bounds and best, with inclusivity flags. best exists only with with_best; width is hi minus lo, absent when either end is open (a duration for a timestamp interval).",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units."
    },
@@ -5481,6 +6028,13 @@
      "type": {
       "kind": "bool"
      }
+    },
+    {
+     "name": "width",
+     "direction": "out",
+     "type": {
+      "from": "interval_width"
+     }
     }
    ],
    "exits": [],
@@ -5488,10 +6042,10 @@
   },
   {
    "name": "interval_math",
-   "purpose": "Combines matching numeric intervals by add, sub, min or max. Open bounds propagate; best is absent unless both inputs have best. Runtime checks output bounds.",
+   "purpose": "Combines matching numeric intervals by add, sub, min or max, or gives their intersection by intersect (unknown when they share no value). Open bounds propagate; best is absent unless both inputs have best (intersect keeps none). Runtime checks output bounds.",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
-    "fn": "The arithmetic operation."
+    "fn": "add, sub, min, max or intersect."
    },
    "ports": [
     {
@@ -5549,6 +6103,74 @@
      "direction": "out",
      "type": {
       "kind": "bool"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "interval_overlaps",
+   "purpose": "True when intervals a and b share at least one value, using their bounds and inclusivity; an open end reaches every value that way.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "interval_clamp",
+   "purpose": "Gives value held inside interval: below lo gives lo, above hi gives hi, an open end holds nothing back. A value outside an exclusive bound is refused, since no nearest value exists.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "interval",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "inner"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "inner"
      }
     }
    ],
@@ -5766,7 +6388,7 @@
   },
   {
    "name": "format",
-   "purpose": "Formats named args with a template resolved by text_key in the text table; literal templates are refused.",
+   "purpose": "Formats named args with a template resolved by text_key in the text table; literal templates are refused, and capc refuses a template whose placeholders aren't fields of value_type.",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
     "text_key": "Template key resolved in the text table, never literal text."
@@ -5774,6 +6396,35 @@
    "ports": [
     {
      "name": "args",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "join",
+   "purpose": "Joins token, text-key or choice items with separator into one plain text, for ids and tokens only; display text comes from format.",
+   "params": {
+    "value_type": "The exact list descriptor: its items are token or text_key text, or a choice.",
+    "separator": "One of the catalogued separators: none, space, comma, comma_space, dot, slash, colon, dash, underscore or pipe."
+   },
+   "ports": [
+    {
+     "name": "items",
      "direction": "in",
      "type": {
       "from": "value_type"
@@ -7064,7 +7715,7 @@
   },
   {
    "id": "file.opened",
-   "purpose": "The person picked a file an open_file effect asked for, and the app read it and kept its content once by hash. A script that starts on this event reads the file through csv_read; a script that serves one open among several compares capsule.",
+   "purpose": "The person picked a file an open_file effect asked for, or read_folder_file read one from a folder they granted, and the app read it and kept its content once by hash. A script that starts on this event reads the file through csv_read; a script that serves one open among several compares capsule.",
    "raised_by": [
     "renderer"
    ],
@@ -7075,7 +7726,7 @@
       "kind": "ref",
       "to": "capsule"
      },
-     "purpose": "The capsule the open_file effect named."
+     "purpose": "The capsule the open_file or read_folder_file effect named."
     },
     {
      "name": "file",
@@ -7114,6 +7765,344 @@
      "purpose": "The file picked: its name, type and size, and the hash its content is kept by."
     }
    ]
+  },
+  {
+   "id": "folder.listed",
+   "purpose": "The files in the folder granted to a group capsule were listed, after the person picked it (open_folder) or when list_folder asked. A script that starts on this event keeps the listing; it reads a file through read_folder_file.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the folder is granted to."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "purpose": "The folder's own name."
+    },
+    {
+     "name": "files",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "type": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "size": {
+         "kind": "int",
+         "min": 0,
+         "max": 1099511627776,
+         "unit": "count"
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "size"
+       ]
+      },
+      "max_items": 1000
+     },
+     "purpose": "The files directly in the folder, by name, the first 1000: each one's name, type and size in bytes. Folders inside it aren't listed."
+    }
+   ]
+  },
+  {
+   "id": "capsule.created",
+   "purpose": "The change handler's create effect made a capsule. A script that waits on it returns the new capsule's id.",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule made."
+    },
+    {
+     "name": "host",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "The host of its parent it sits in."
+    }
+   ]
+  },
+  {
+   "id": "types.listed",
+   "purpose": "The change handler's list_types effect read the world's drawable types. A script that waits on it returns the result.",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "result",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "What list_types read: the types, or one type's settings, as JSON, kept once by its hash as file.opened's file is."
+    }
+   ]
+  },
+  {
+   "id": "tree.read",
+   "purpose": "The change handler's tree effect read what is inside what. A script that waits on it returns the result.",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "result",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "What tree read: each capsule with the capsules inside it, as JSON, kept once by its hash as file.opened's file is."
+    }
+   ]
+  },
+  {
+   "id": "positions.read",
+   "purpose": "The change handler's positions effect measured the drawn capsules. A script that waits on it returns the result and the screenshot.",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "result",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "What positions measured: the screen and each capsule's box, centre, corners, the capsule it is inside and its relations, as JSON, kept once by its hash as file.opened's file is."
+    },
+    {
+     "name": "image",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The screenshot, a PNG, kept once by its hash as file.opened's file is."
+    }
+   ]
+  },
+  {
+   "id": "screenshot.taken",
+   "purpose": "The change handler's screenshot effect took a picture of the running world. A script that waits on it returns the picture and what was taken.",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "result",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The window size and any errors the page raised, as JSON, kept once by its hash as file.opened's file is."
+    },
+    {
+     "name": "image",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 16777216,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The screenshot, a PNG, kept once by its hash as file.opened's file is."
+    }
+   ]
   }
  ],
  "effects": [
@@ -7143,7 +8132,11 @@
    ],
    "moves_money": false,
    "needs_approval": false,
-   "request_lifetime_ms": 3600000
+   "request_lifetime_ms": 3600000,
+   "rate_limit": {
+    "count": 5,
+    "per_ms": 10000
+   }
   },
   {
    "id": "open_capsule",
@@ -7268,6 +8261,1417 @@
    "moves_money": false,
    "needs_approval": true,
    "request_lifetime_ms": 3600000
+  },
+  {
+   "id": "open_folder",
+   "purpose": "Asks the person to pick a folder on their computer for a group capsule. Picking it grants that one folder to the capsule while the app is open: its files can be listed, read and saved to, and nothing outside it. The app lists its files and raises folder.listed. Nothing is granted when they pick nothing.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "list_folder",
+   "purpose": "Lists the files in the folder granted to a group capsule again and raises folder.listed. Nothing is listed when no folder is granted to it.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "read_folder_file",
+   "purpose": "Reads one file, by name, from the folder granted to a group capsule: the app keeps its content once by its hash and raises file.opened with a handle to it, as open_file does. A name that isn't a file directly in that folder reads nothing.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule the file is for; file.opened names it."
+    },
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "purpose": "The file's name in the folder, as folder.listed gives it (a table row's key carries it)."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "save_to_folder",
+   "purpose": "Writes a file's content into the folder granted to a group capsule, under the file's name, replacing a file of that name there. It waits as a request until the person has seen a preview of what will be written and where, and approved it.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    },
+    {
+     "name": "file",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The content to write, as csv_write gives it; its name is the file's name in the folder."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": true,
+   "request_lifetime_ms": 3600000
+  },
+  {
+   "id": "create",
+   "purpose": "Creates a capsule of a drawable type inside a parent capsule, with a name, in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step. Raises capsule.created with the new capsule's id and the host it sits in.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "type",
+     "value_type": {
+      "kind": "ref",
+      "to": "type"
+     },
+     "purpose": "A drawable type, such as panel, group, bar, text or control (list_types names them)."
+    },
+    {
+     "name": "parent",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule it goes inside."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its title, as people see it."
+    },
+    {
+     "name": "intent",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "purpose": "One line, 10 to 160 characters: why it exists."
+    },
+    {
+     "name": "description",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "purpose": "20 to 1000 characters: what it does and how it behaves."
+    },
+    {
+     "name": "host",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      }
+     },
+     "purpose": "Which of the parent's hosts holds it; absent, the first that accepts its type."
+    },
+    {
+     "name": "settings",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "purpose": "Catalogue settings it starts with, by id, as JSON text, such as {\"layout.weight\": 2}."
+    },
+    {
+     "name": "stands_for",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "A page it stands for, making it a navigation entry of its parent that shows that page when pressed."
+    },
+    {
+     "name": "id",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "purpose": "Its id; absent, one made from the parent's first segment and the name, not yet taken."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "rename",
+   "purpose": "Renames a capsule: changes its title text in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule it changes."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its new title."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "move",
+   "purpose": "Moves a capsule into another capsule, whose host becomes its home in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule it moves."
+    },
+    {
+     "name": "into",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule it moves into."
+    },
+    {
+     "name": "host",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      }
+     },
+     "purpose": "Which host of that capsule holds it; absent, the first that accepts its type."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "delete",
+   "purpose": "Deletes a capsule and every capsule inside it in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule it deletes."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "set_setting",
+   "purpose": "Sets one setting on a capsule: a catalogue setting, text.title, text.help, text.purpose, text.intent, text.description, content.props.<name> or type in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule it changes."
+    },
+    {
+     "name": "setting",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "purpose": "The setting's id, such as layout.width, text.title, content.props.rows or type."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "The new value as JSON text, of the setting's value type; null goes back to its default."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "undo",
+   "purpose": "Undoes the agent's last change not yet undone, through the store's undo_change_set, as a new change in History; repeated, it steps further back. Fails the step when the agent has no change of its own left to undo.",
+   "handler": "change",
+   "ports": [],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "set_text",
+   "purpose": "Adds or changes a text entry of a capsule's own, <capsule>.<name>, for content props that name text by key in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule the entry is for."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 128,
+      "format": "plain"
+     },
+     "purpose": "Lower-case words joined by _ or ., such as label.note."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "The text people see."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_theme",
+   "purpose": "Adds a theme of the agent's own, or saves one it added at its next version in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step. Its tokens need every token the light theme has unless based_on gives the rest.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "id",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "plain"
+     },
+     "purpose": "Its id: lower case, not one CAS ships."
+    },
+    {
+     "name": "label",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its name, as people see it in Settings."
+    },
+    {
+     "name": "colour_scheme",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "light",
+        "dark"
+       ]
+      }
+     },
+     "purpose": "light or dark."
+    },
+    {
+     "name": "based_on",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "theme"
+      }
+     },
+     "purpose": "A held theme that gives it each token it doesn't declare."
+    },
+    {
+     "name": "tokens",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Token name to {\"kind\", \"value\"}, as JSON text."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_script",
+   "purpose": "Adds a script: steps that run in order when something happens, in the logic of the app holding attach_to (absent, when.from) in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step. With no when it starts only when another script calls it.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its title."
+    },
+    {
+     "name": "intent",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "purpose": "One line, 10 to 160 characters: why it exists."
+    },
+    {
+     "name": "description",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "purpose": "20 to 1000 characters: what it does."
+    },
+    {
+     "name": "steps",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Its steps in order, as a JSON array of steps (each {do, capsule, value?, part?, from?}); [] to add them later."
+    },
+    {
+     "name": "when",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "from": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "event": {
+         "kind": "text",
+         "max_bytes": 128,
+         "format": "plain"
+        }
+       },
+       "required": [
+        "from"
+       ]
+      }
+     },
+     "purpose": "What starts it: a press on from, or event, a catalogued event from raises."
+    },
+    {
+     "name": "attach_to",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "A capsule of the app whose logic holds it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_trigger",
+   "purpose": "Starts a script on a press on a capsule, or another catalogued event it raises in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script it changes."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule the press or event comes from."
+    },
+    {
+     "name": "event",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "purpose": "A catalogued event the capsule raises; absent, a press."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_step",
+   "purpose": "Adds a step to a script, last or before one of its steps: open a capsule, set a value, show or hide a capsule in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script it changes."
+    },
+    {
+     "name": "step",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "The step as JSON text: {do, capsule, value?, part?, from?}."
+    },
+    {
+     "name": "before",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The step it goes before; absent, last."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "set_value",
+   "purpose": "Adds a step to a script that sets a value when it runs: a variable, the variable a capsule's value port is bound to, or whether a capsule is shown in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script it changes."
+    },
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The variable, or the capsule whose value or shown is set."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "purpose": "The value as JSON text, of the variable's value type; or from in its place."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "capsule": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "port": {
+         "kind": "text",
+         "max_bytes": 64,
+         "format": "token"
+        }
+       },
+       "required": [
+        "capsule",
+        "port"
+       ]
+      }
+     },
+     "purpose": "In place of value: the port of a rule or trigger in the same script whose output is set."
+    },
+    {
+     "name": "part",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "value",
+        "shown"
+       ]
+      }
+     },
+     "purpose": "value (absent) sets the variable or the one bound to the capsule's value port; shown sets whether it is shown."
+    },
+    {
+     "name": "before",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The step it goes before; absent, last."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "change_logic",
+   "purpose": "Changes one of a script's steps (given step) or triggers (given from, event or both) in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The step or trigger it changes."
+    },
+    {
+     "name": "step",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "purpose": "The step's new form as JSON text, as add_step takes it."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The trigger's new capsule."
+    },
+    {
+     "name": "event",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 128,
+       "format": "plain"
+      }
+     },
+     "purpose": "The trigger's new event."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "remove_logic",
+   "purpose": "Removes a script or program with all its steps or rules, or one step, trigger or rule; the steps around it are joined up and wires to a rule go with it in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script, program, step, trigger or rule it removes."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_variable",
+   "purpose": "Adds a variable to the logic of the app holding attach_to: a named, typed value with a starting value in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "attach_to",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "A capsule of the app whose logic holds it."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its title."
+    },
+    {
+     "name": "intent",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "purpose": "One line, 10 to 160 characters: why it exists."
+    },
+    {
+     "name": "description",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "purpose": "20 to 1000 characters: what it holds."
+    },
+    {
+     "name": "value_type",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Its value type as JSON text, such as {\"kind\": \"bool\"}."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Its starting value as JSON text, of its value type."
+    },
+    {
+     "name": "lifetime",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "person",
+        "device",
+        "session"
+       ]
+      }
+     },
+     "purpose": "How long a value set lasts; absent, person."
+    },
+    {
+     "name": "audience",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "choice",
+       "values": [
+        "shared",
+        "local"
+       ]
+      }
+     },
+     "purpose": "Absent or shared: every capsule reading it sees one value."
+    },
+    {
+     "name": "as_of",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "object",
+       "fields": {
+        "date": {
+         "kind": "date"
+        },
+        "zone": {
+         "kind": "zone"
+        }
+       },
+       "required": [
+        "date",
+        "zone"
+       ]
+      }
+     },
+     "purpose": "The day the starting value was written for: until something sets the variable, its dates move by the days from that day to today; change_variable gives it a by of month or year."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "change_variable",
+   "purpose": "Changes an existing variable's starting value, its as_of, or both; values a person has set stay theirs in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "variable",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The variable it changes."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "purpose": "Its new starting value as JSON text; absent, unchanged."
+    },
+    {
+     "name": "as_of",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "purpose": "Its new as_of as JSON text, {\"date\", \"zone\"} and optionally \"by\" (day, month or year), or null to take it away; absent, unchanged."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "bind",
+   "purpose": "Binds a capsule's port to a variable or a program's output, so it reads that value; with neither, unbinds it in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose port is bound."
+    },
+    {
+     "name": "port",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "Such as rows, value, shown, or a text's placeholder name."
+    },
+    {
+     "name": "variable",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The variable it reads."
+    },
+    {
+     "name": "output",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 256,
+       "format": "plain"
+      }
+     },
+     "purpose": "In place of variable: a program's output as <program>/<port>."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_rule",
+   "purpose": "Adds a rule to a script or a program: one op of the logic engine, its inputs bound to variables or wired from ports in the same script or program in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The script it goes in."
+    },
+    {
+     "name": "program",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "In place of script: the program it goes in."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 8000,
+      "format": "plain"
+     },
+     "purpose": "Its title."
+    },
+    {
+     "name": "intent",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 640,
+      "format": "plain"
+     },
+     "purpose": "One line, 10 to 160 characters: why it exists."
+    },
+    {
+     "name": "description",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 4000,
+      "format": "plain"
+     },
+     "purpose": "20 to 1000 characters: what it works out."
+    },
+    {
+     "name": "op",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "The op with its params as JSON text, such as {\"name\": \"records_put\", \"value_type\": {...}, \"key\": \"id\"}."
+    },
+    {
+     "name": "ports",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 16384,
+       "format": "plain"
+      }
+     },
+     "purpose": "For an op whose ports take a type variable: each port with its value type, as a JSON array."
+    },
+    {
+     "name": "bind",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "map",
+       "value": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "max_entries": 64
+      }
+     },
+     "purpose": "Input ports bound to variables, such as {\"items\": \"blank.journal\"}."
+    },
+    {
+     "name": "inputs",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "map",
+       "value": {
+        "kind": "object",
+        "fields": {
+         "capsule": {
+          "kind": "ref",
+          "to": "capsule"
+         },
+         "port": {
+          "kind": "text",
+          "max_bytes": 64,
+          "format": "token"
+         }
+        },
+        "required": [
+         "capsule",
+         "port"
+        ]
+       },
+       "max_entries": 64
+      }
+     },
+     "purpose": "Input ports wired from ports in the same script or program."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "wire",
+   "purpose": "Wires a port of a rule or trigger into a port of a rule or step in the same script, or between rules of the same program, replacing any wire already into it in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The script."
+    },
+    {
+     "name": "program",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "In place of script: the program."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "purpose": "The port the wire comes from."
+    },
+    {
+     "name": "to",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "purpose": "The port it goes into."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "order",
+   "purpose": "Joins one exit of a step to another step of the same script in its running order, replacing the line already leaving that exit, in one checked change set made by its caller (the agent, or a person on the Map page), through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "step": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "exit": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "step",
+       "exit"
+      ]
+     },
+     "purpose": "The step the line leaves and the exit it leaves by, such as next, or a branch's then or else."
+    },
+    {
+     "name": "to",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The step of the same script the line reaches."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_output",
+   "purpose": "Gives a program an output: a port of the program, of a value type, fed by a port of one of its rules; giving a name it already has changes it in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "program",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The program."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "The output's port name."
+    },
+    {
+     "name": "value_type",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Its value type as JSON text, the same as the rule port feeding it."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "capsule": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "port": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "capsule",
+       "port"
+      ]
+     },
+     "purpose": "The rule port that feeds it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "add_input",
+   "purpose": "Gives a program an input its rules read by wire, so a list op can run it once per item; giving a name it already has changes its value type, in one checked change set made by the agent, through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "program",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The program."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "purpose": "The input's port name: item for a list op's item, accumulator for reduce's running result."
+    },
+    {
+     "name": "value_type",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     },
+     "purpose": "Its value type as JSON text, the list op's item type or reduce's result type."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "list_types",
+   "purpose": "Reads the drawable types the world offers, with their hosts and parts, or one type's settings, each with its label, help, value type, default and whether it is locked. Raises types.listed with the result.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "type",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "type"
+      }
+     },
+     "purpose": "One type whose settings it lists; absent, every drawable type."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "tree",
+   "purpose": "Reads what is inside what in the world, from the store's image: each capsule's id, type, name, host, own settings and the capsules inside it. Raises tree.read with the result.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "root",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "ref",
+       "to": "capsule"
+      }
+     },
+     "purpose": "The capsule it starts from; absent, every capsule with no home."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "positions",
+   "purpose": "Measures where each drawn capsule is, from CAS's own box map at a window size, and takes a screenshot of the same moment. Raises positions.read with the result and the screenshot.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "size",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 9,
+       "format": "plain"
+      }
+     },
+     "purpose": "The window's WIDTHxHEIGHT in px, from 320x240 to 3840x2160; absent, 1440x900."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "plain"
+      }
+     },
+     "purpose": "A short name for the files: 1 to 40 letters, digits, - or _."
+    },
+    {
+     "name": "capsules",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "list",
+       "item": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "max_items": 1000
+      }
+     },
+     "purpose": "Only these capsules' entries; absent, every drawn capsule."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "screenshot",
+   "purpose": "Takes a screenshot of the running world at a window size, as CAS draws it now. Raises screenshot.taken with the picture.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "size",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 9,
+       "format": "plain"
+      }
+     },
+     "purpose": "The window's WIDTHxHEIGHT in px, from 320x240 to 3840x2160; absent, 1440x900."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "optional",
+      "of": {
+       "kind": "text",
+       "max_bytes": 40,
+       "format": "plain"
+      }
+     },
+     "purpose": "A short name for the files: 1 to 40 letters, digits, - or _."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
   }
  ],
  "actions": [
@@ -7287,6 +9691,52 @@
     {"name": "value", "values": "setting_value"}
    ],
    "change": "A change set that stores the value as the capsule's own, as the setting field does."
+  },
+  {
+   "id": "focus",
+   "purpose": "Bring the capsule into view and give it keyboard focus.",
+   "arguments": [],
+   "needs": {"drawn": true},
+   "change": "No setting changes: once the command's change set is saved, the shell shows the capsule's page and moves keyboard focus to it."
+  },
+  {
+   "id": "hide",
+   "purpose": "Hide the capsule for the person, as its menu's Hide does.",
+   "arguments": [],
+   "needs": {"settings_on": ["placement.shown"], "drawn": true},
+   "change": "A change set that stores the person's own placement.shown false for the capsule, as Hide does, refused where Hide is."
+  },
+  {
+   "id": "move",
+   "purpose": "Move the capsule beside another capsule, or into one, as its menu's Move does.",
+   "arguments": [
+    {"name": "to", "values": "capsule", "words": ["after", "before", "into", "next_to"]}
+   ],
+   "needs": {"settings_on": ["placement.target", "placement.order"], "drawn": true},
+   "change": "A change set that stores the person's own placement.target and placement.order for the capsule, and the order of each capsule it moves past, as Move, Earlier and Later do, refused where they are."
+  },
+  {
+   "id": "press",
+   "purpose": "Press the capsule, as a click on it does: the scripts whose button trigger names it run.",
+   "arguments": [],
+   "needs": {"drawn": true, "pressable": true},
+   "change": "No setting changes: once the command's change set is saved, the capsule is pressed in the live session."
+  },
+  {
+   "id": "rename",
+   "purpose": "Give the capsule a name of the person's own, as Rename does.",
+   "arguments": [
+    {"name": "to", "values": "title"}
+   ],
+   "needs": {"settings_on": ["text.name"], "drawn": true},
+   "change": "A change set that stores the person's own text.name for the capsule, as Rename does, refused where Rename is."
+  },
+  {
+   "id": "show",
+   "purpose": "Show a capsule the person hid, as the Map's Restore does.",
+   "arguments": [],
+   "needs": {"settings_on": ["placement.shown"], "drawn": true},
+   "change": "A change set that stores the person's own placement.shown true for the capsule, as Restore does."
   }
  ],
  "capsules": [

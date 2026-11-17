@@ -80,7 +80,8 @@ test('the store\'s image as of a revision is read with the values then, and ever
 test('How it looked… draws the app as of that revision, read-only, and Back to now returns focus to it', async () => {
   const drawn = await then()
   const fake = await withStore({ asOfImage: () => drawn })
-  // The test DOM doesn't keep focus out of an inert element as a browser does, so any focus given inside one is noted.
+  // The test DOM doesn't keep focus out of an inert element as a browser does, so any focus given inside one is noted. It also
+  // puts a space before the filled revision in names (its element counts as a block without a style sheet), hence ' ?'.
   const focus = HTMLElement.prototype.focus, intoInert: string[] = []
   vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, options?: FocusOptions) {
     if (this.closest('[inert]')) intoInert.push(this.outerHTML.slice(0, 80))
@@ -90,8 +91,10 @@ test('How it looked… draws the app as of that revision, read-only, and Back to
   opener(3).focus()
   fireEvent.click(opener(3))
   const back = await screen.findByRole('button', { name: word('cas.history.redraw.now') })
-  // The banner names the revision and takes focus; the app drawn is the image then, and inert.
-  expect(screen.getByRole('region', { name: 'How the app looked right after revision 3. Nothing here can be changed.' })).toContainElement(back)
+  // The banner (the cas.redraw dialog capsule) names the revision and takes focus; the app drawn is the image then, and inert.
+  const banner = screen.getByRole('dialog', { name: word('cas.history.redraw.banner.title') })
+  expect(banner).toContainElement(back)
+  expect(banner).toHaveAccessibleDescription(/^How the app looked right after revision 3 ?\. Nothing here can be changed\.$/)
   expect(back).toHaveFocus()
   await waitFor(() => expect(within(list()!).getAllByText('Then wording')).toHaveLength(2))
   expect(inert()).not.toBeNull()
@@ -100,7 +103,7 @@ test('How it looked… draws the app as of that revision, read-only, and Back to
   // Nothing is saved while it shows.
   expect(fake.calls.some(c => /apply_change_set|undo_change_set|rollback_capsules/.test(c.url))).toBe(false)
   fireEvent.click(back)
-  await waitFor(() => expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: word('cas.history.redraw.banner.title') })).toBeNull())
   expect(inert()).toBeNull()
   expect(within(list()!).queryByText('Then wording')).toBeNull()
   await waitFor(() => expect(opener(3)).toHaveFocus())
@@ -112,7 +115,8 @@ test('a redraw lists the History entries as they stood right after its revision'
   // The fake can't walk values back past an entry given without its text, so the values as of 2 are given.
   await withStore({ asOfImage: () => drawn, reply: { setting_values_as_of: { body: JSON.stringify({ revision: 2, values: [], unknown: [], forward: [] }) } } })
   fireEvent.click(opener(2))
-  await screen.findByRole('region', { name: 'How the app looked right after revision 2. Nothing here can be changed.' })
+  expect(await screen.findByRole('dialog', { name: word('cas.history.redraw.banner.title') }))
+    .toHaveAccessibleDescription(/^How the app looked right after revision 2 ?\. Nothing here can be changed\.$/)
   await waitFor(() => expect(within(list()!).getAllByRole('listitem').map(e => e.dataset.revision)).toEqual(['2']))
   fireEvent.keyDown(window, { key: 'Escape' })
   await waitFor(() => expect(within(list()!).getAllByRole('listitem').map(e => e.dataset.revision)).toEqual(['3', '2']))
@@ -135,13 +139,13 @@ test('an element the app adds beside the banner while it shows is inert too, and
   await withStore({ asOfImage: () => drawn })
   fireEvent.click(opener(3))
   const back = await screen.findByRole('button', { name: word('cas.history.redraw.now') })
-  const host = back.closest('[role="region"]')!.parentElement!
+  const host = back.closest('dialog')!.parentElement!
   const added = document.createElement('button'), kept = document.createElement('button')
   kept.setAttribute('inert', '')
   host.append(added, kept)
   await waitFor(() => expect(added).toHaveAttribute('inert'))
   fireEvent.click(back)
-  await waitFor(() => expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: word('cas.history.redraw.banner.title') })).toBeNull())
   // What the banner made inert stops being inert; what was inert before stays so.
   expect(added).not.toHaveAttribute('inert')
   expect(kept).toHaveAttribute('inert')
@@ -153,9 +157,10 @@ test('Escape goes back to now too', async () => {
   await withStore({ asOfImage: () => drawn })
   opener(3).focus()
   fireEvent.click(opener(3))
-  await screen.findByRole('region', { name: 'How the app looked right after revision 3. Nothing here can be changed.' })
+  expect(await screen.findByRole('dialog', { name: word('cas.history.redraw.banner.title') }))
+    .toHaveAccessibleDescription(/^How the app looked right after revision 3 ?\. Nothing here can be changed\.$/)
   fireEvent.keyDown(window, { key: 'Escape' })
-  await waitFor(() => expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull())
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: word('cas.history.redraw.banner.title') })).toBeNull())
   await waitFor(() => expect(opener(3)).toHaveFocus())
 })
 
@@ -165,6 +170,6 @@ test('a redraw the store refuses shows its reason on the entry, and now stays dr
   const row = within(list()!).getAllByRole('listitem').find(item => item.dataset.revision === '2')!
   expect(await within(row).findByRole('alert')).toHaveTextContent(
     'Not redrawn. The log has no entry for revision 2, so it can\'t redraw revision 2')
-  expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull()
+  expect(screen.queryByRole('dialog', { name: word('cas.history.redraw.banner.title') })).toBeNull()
   expect(inert()).toBeNull()
 })

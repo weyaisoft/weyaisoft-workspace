@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.dry.below",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.dry.below.title",
+    "help_key": "cas.pages.showcase.dry.below.help",
+    "intent": "Compare the reading with the limit.",
+    "description": "This rule compares the reading with the limit. It is one node of the dry showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.dry",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "compare",
+      "cmp": "lt"
+    }
+  },
+  "ports": [
+    {
+      "name": "a",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "percent"
+      }
+    },
+    {
+      "name": "b",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "percent"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

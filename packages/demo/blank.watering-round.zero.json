@@ -1,0 +1,41 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.zero",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707859559
+ },
+ "text": {
+  "title_key": "blank.watering-round.zero.title",
+  "intent": "Give the count once every plant is watered.",
+  "description": "Zero plants need water once the round is done."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   },
+   "value": 0
+  }
+ }
+}

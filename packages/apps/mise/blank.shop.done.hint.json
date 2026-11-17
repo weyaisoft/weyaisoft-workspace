@@ -1,0 +1,52 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shop.done.hint",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893637481
+ },
+ "text": {
+  "title_key": "blank.shop.done.hint.title",
+  "intent": "Explains the new shop button.",
+  "description": "Says what Start a new shop does."
+ },
+ "home": {
+  "capsule": "blank.shop.done",
+  "host": "children"
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 1,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 400,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.shop.done.hint.body"
+  }
+ }
+}

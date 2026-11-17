@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "work": "ending a turn with work still to do",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [],
+  "prompt": [],
+  "events": [
+    "own-run-running"
+  ]
+}

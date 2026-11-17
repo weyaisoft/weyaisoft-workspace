@@ -127,6 +127,30 @@
           "outputs": {},
           "exit": "next",
           "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.open_folder",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.list",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.read_file",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save_folder",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
         }
       ]
     }

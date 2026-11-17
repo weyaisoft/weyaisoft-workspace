@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.phase",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880339154
+ },
+ "text": {
+  "title_key": "blank.phase.title",
+  "intent": "Which kind of session the timer is set to: focus, a short break or a long break.",
+  "description": "The session the timer runs next or is running: focus, short_break or long_break. The timer script moves it on when a session ends or is skipped."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   },
+   "value": "focus",
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "focus",
+     "short_break",
+     "long_break"
+    ]
+   }
+  }
+ ]
+}

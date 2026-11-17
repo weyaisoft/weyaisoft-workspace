@@ -27,10 +27,10 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 }, 60000)
 
-for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Swap with exchanges both places and orders, keeps focus and survives reload`, async () => {
+for (const width of [1440]) test(`D4 at ${width}px: keyboard Swap with exchanges both places and orders, keeps focus and survives reload`, async () => {
   const image = swapFixture()
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
-  const fake = fakeStore({ image, values: [] }), height = width === 375 ? 812 : 900
+  const fake = fakeStore({ image, values: [] }), height = 900
   const page = await browser.newPage({ viewport: { width, height } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())

@@ -5,13 +5,15 @@
 // trace: REQ-0040
 // trace: REQ-0030 ARC-0015 IMP-0017
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
-import { setting, type AppImage, type Capsule } from './image'
+import type { Act } from './interact'
+import { dialogTarget, setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
 import { MoveContext } from './stacking'
 import type { BarSizes } from './bar-size'
 import { controls, focusStop } from './keys'
 import { appOf, openApp } from './launcher'
+import { failure } from './words'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -41,17 +43,52 @@ export interface Frame {
   // The bar whose opener just got focus back from a close; its next focus event must not reopen it.
   quiet: { current?: string }
   close: { current: Record<string, () => void> }
+  // BRN-0124: inside an open dialog (src/dialog.tsx), the value of an input port as its capsule reads it: the dialog's
+  // own ports, and its capsules' context bindings to them, come from the dialog's subject; every other port from the
+  // machines.
+  input?: (capsule: string, port: string) => unknown
+  // BRN-0124: inside a dialog, what a control or input bound to one of the dialog's ports does, a capsule's title with
+  // the dialog's values filled in, and the capsules a member list draws (src/dialog.tsx).
+  act?: (capsule: string) => Act | undefined
+  title?: (capsule: string, title: string) => string
+  members?: (capsule: string) => ReactNode | undefined
+  select?: (capsule: string) => ((row: number, key: string) => void) | undefined
+  // Inside a dialog (src/dialog.tsx) a capsule is not a focus stop of its own: Tab goes from control to control.
+  inDialog?: boolean
 }
+// The value bound to a capsule's input port: the open dialog's, else the machines'.
+export const portInput = (frame: Frame, capsule: string, port: string) =>
+  frame.input ? frame.input(capsule, port) : frame.machines?.input?.(capsule, port)
 export const FrameContext = createContext<Frame | undefined>(undefined)
 export function useFrame(): Frame {
   const frame = useContext(FrameContext)
-  if (!frame) throw Error('The frame state is missing.')
+  if (!frame) throw failure('cas.frame.missing')
   return frame
 }
 
 export const phoneWidth = 700
 const stripPx = 8
 
+// A page's name in the address (?page=): the shortest end of its id, in whole dot-separated parts, that no other page of
+// the app ends with, so the address reads as the app does (?page=today, ?page=settings) rather than its world's ids. Its
+// full id when every shorter end is shared.
+export function pageName(pages: readonly string[], id: string): string {
+  const parts = id.split('.')
+  for (let n = 1; n < parts.length; n++) {
+    const name = parts.slice(-n).join('.')
+    if (pages.filter(page => page === name || page.endsWith(`.${name}`)).length === 1) return name
+  }
+  return id
+}
+// The page an address names: by its full id (as addresses CAS wrote before page names, and links made by hand), or by
+// the name pageName gives it; none when it names no page of the app.
+export function pageNamed(pages: readonly string[], asked: string | null | undefined): string | undefined {
+  if (asked === null || asked === undefined) return undefined
+  return pages.includes(asked) ? asked : pages.find(page => pageName(pages, page) === asked)
+}
+
+// pageId is the address's ?page= value as given. It is resolved against the pages here, not by the caller, so a page the
+// address named that a new image removes is still seen as the shown page, and dropped, rather than showing again if it returns.
 export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime, sizes?: BarSizes): Frame {
   const [phone, setPhone] = useState(() => window.innerWidth < phoneWidth)
   const [chosen, setChosen] = useState<{ from?: string; page?: string }>()
@@ -72,15 +109,38 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
     setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value })
   }, [machines])
   // A new ?page= value replaces a page chosen under the old one.
-  const page = chosen && chosen.from === pageId ? chosen.page ?? pages[0] : pageId ?? pages[0]
+  // An address naming no page of the app shows the first page (App.tsx).
+  const shownIn = (among: readonly string[]) => chosen && chosen.from === pageId ? chosen.page ?? among[0] : pageNamed(among, pageId) ?? among[0]
+  const page = shownIn(pages)
   if (previousPages !== pages) {
     setPreviousPages(pages)
     // Drop a page removed by a new image, including one selected through ?page=; it must not return on its own.
-    if (page && previousPages.includes(page) && !pages.includes(page))
-      setChosen({ from: pageId, page: pageId && pages.includes(pageId) ? pageId : pages[0] })
+    const before = shownIn(previousPages)
+    if (before && !pages.includes(before))
+      setChosen({ from: pageId, page: pageNamed(pages, pageId) ?? pages[0] })
   }
-  return { root, pages, page, phone, machines,
-    choosePage: next => setChosen({ from: pageId, page: next }),
+  // Issue 703: the shown page is a page change in the address, as in a web app. Choosing another page records its name
+  // (pageName) as ?page= in a new history entry (the parameter the app opens on, so a reload or a shared link shows it), and the
+  // browser's Back and Forward show the page their entry names, or the first page for an entry with none.
+  const now = useRef({ page, pageId, pages })
+  now.current = { page, pageId, pages }
+  useEffect(() => {
+    const returned = () => {
+      const { pageId: from, pages: shown } = now.current
+      setChosen({ from, page: pageNamed(shown, new URLSearchParams(window.location.search).get('page')) ?? shown[0] })
+    }
+    window.addEventListener('popstate', returned)
+    return () => window.removeEventListener('popstate', returned)
+  }, [])
+  const choosePage = useCallback((next: string) => {
+    if (next !== now.current.page) {
+      const address = new URL(window.location.href)
+      address.searchParams.set('page', pageName(now.current.pages, next))
+      window.history.pushState(window.history.state, '', address)
+    }
+    setChosen({ from: now.current.pageId, page: next })
+  }, [])
+  return { root, pages, page, phone, machines, choosePage,
     open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
     thickness: sizes?.thickness ?? thickness, resize: sizes?.resize ?? ((bar, px) => setThickness(previous => ({ ...previous, [bar]: px }))),
@@ -96,13 +156,13 @@ const hushed = (frame: Frame, id: string) => {
 function choice<T extends string>(capsule: Capsule, id: string, values: readonly T[], off: T): T {
   const value = setting(capsule, id)
   if (value === undefined) return off
-  if (!values.includes(value as T)) throw Error(`${id} must be one of ${values.join(', ')}.`)
+  if (!values.includes(value as T)) throw failure('cas.frame.choice', { setting: id, values: values.join(', ') })
   return value as T
 }
 function whole(capsule: Capsule, id: string, off: number): number {
   const value = setting(capsule, id)
   if (value === undefined) return off
-  if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw Error(`${id} must be a whole number.`)
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw failure('cas.frame.whole', { setting: id })
   return value
 }
 
@@ -113,7 +173,7 @@ export function barSettings(capsule: Capsule, phone: boolean): Bar {
   const edge = phone && (rule === 'top' || rule === 'bottom') ? rule : declared
   const fitted = edge !== declared && (declared === 'left' || declared === 'right')
   const resizable = setting(capsule, 'layout.resizable')
-  if (resizable !== undefined && typeof resizable !== 'boolean') throw Error('layout.resizable must be on or off.')
+  if (resizable !== undefined && typeof resizable !== 'boolean') throw failure('cas.frame.resizable')
   // A bar the phone rule moves to the top or bottom takes its own space there: floating across the phone's width, it
   // would cover the page (ticket 2785). A bar the rule keeps on its edge floats as it is set to.
   const push = choice(capsule, 'behaviour.push', ['push', 'float'] as const, 'push')
@@ -136,19 +196,30 @@ function barForm(id: string, bar: Bar, frame: Frame): Form | undefined {
   return isOpen(id, bar, frame) ? 'full' : bar.closed
 }
 
+// Whether page `page` is `id` or lives in it by home.
+function holds(image: AppImage, id: string, page: string | undefined) {
+  for (let at = page, steps = 0; at !== undefined && Object.hasOwn(image.capsules, at) && steps < 1024; at = image.capsules[at].home?.capsule, steps++)
+    if (at === id) return true
+  return false
+}
 // The children a host draws and the form of each. Only the selected page, bars the phone rule keeps, and a dock's
 // chosen child in full; everything inside a capsule whose form draws no body (compact, icon, inline, control, line,
-// strip, hidden) is left out.
+// strip, hidden) is left out. Pages may sit in any capsule (IMP-0005: a page inside Viewport reuses the banner beside
+// it): each capsule holding pages draws one of them, the selected page or the one holding it, else its first, so what
+// sits beside the pages (a banner and its tabs) stays drawn whichever page is open.
 export function arrange(image: AppImage, parent: string, form: Form, ids: string[], frame: Frame): { id: string; form: Form }[] {
   if (!drawsBody(form)) return []
   const renderer = image.capsules[parent].renderer
-  let shown = ids
-  if (renderer === 'app') {
-    const pages = ids.filter(child => image.capsules[child].renderer === 'page')
-    const page = parent === frame.root ? frame.page : pages[0]
-    if (parent === frame.root && page && !pages.includes(page)) throw Error('The selected page is not placed in this app.')
+  // IMP-0005: a capsule whose shown port is bound to a variable is drawn while that variable is true, so a script's set
+  // step shows or hides it.
+  // A dialog is drawn only over the frame, while it is open (src/dialog.tsx).
+  let shown = ids.filter(child => portInput(frame, child, 'shown') !== false && !dialogTarget(image.capsules[child]))
+  if (parent === frame.root && frame.page && !frame.pages.includes(frame.page)) throw failure('cas.frame.page')
+  const pages = shown.filter(child => image.capsules[child].renderer === 'page')
+  if (pages.length) {
+    const page = pages.find(each => holds(image, each, frame.page)) ?? pages[0]
     // A floating page draws over the frame whichever docked page is selected (by its target or its pop-out machine).
-    shown = ids.filter(child => image.capsules[child].renderer !== 'page' || child === page ||
+    shown = shown.filter(child => image.capsules[child].renderer !== 'page' || child === page ||
       setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))
   }
   if (form === 'rail') return shown.map(id => ({ id, form: 'compact' }))
@@ -222,6 +293,12 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
       ...(page ? { 'aria-current': page === frame.page ? 'page' : undefined } : {}),
       onClick: clicked(choose), onKeyDown: pressed(choose) }
   }
+  // IMP-0005: a capsule a script's button trigger names takes a press, a click on its own markup or Enter or Space on
+  // it, whatever its type; a button control presses through its own renderer (src/interact.tsx).
+  if (capsule.renderer !== 'control' && capsule.renderer !== 'bar' && frame.machines?.pressable?.(id)) {
+    const press = () => { frame.machines?.press?.(id) }
+    return { 'data-pressable': 'true', onClick: clicked(press), onKeyDown: pressed(press) }
+  }
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
@@ -281,8 +358,9 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
     }
     frame.close.current[id] = shut
     // A dialog over the frame (data-over-frame: the Help panel, src/help.tsx) holds it still. The pointer or focus
-    // moving into the dialog, or the window losing focus, closes no bar behind it, so focus can come back.
-    const covered = () => !!element.ownerDocument.querySelector('[data-over-frame]')
+    // moving into the dialog, or the window losing focus, closes no bar behind it, so focus can come back. The same
+    // holds while the dialog hands focus back as it goes (data-focus-returning, src/dialog.tsx).
+    const covered = () => !!element.ownerDocument.querySelector('[data-over-frame], [data-focus-returning]')
     const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => { if (!covered()) shut() })
     const key = unconsumed((event: KeyboardEvent) => { if (event.key === 'Escape' && shut()) event.preventDefault() })
     // The keymap's close action, raised by keys.ts for the key it consumed.
@@ -391,9 +469,9 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     event.preventDefault()
     dragged.current = false
     const across = bar.edge === 'left' || bar.edge === 'right', from = across ? event.clientX : event.clientY
-    // Ticket 2707: on a phone a top or bottom bar whose tabs wrap is drawn taller than its thickness (its least
-    // height), so a drag starts from the height drawn.
-    const drawn = frame.phone && !across ? (event.currentTarget as HTMLElement).closest('[data-capsule-id]')?.getBoundingClientRect().height : undefined
+    // Ticket 2707, issue 811: a top or bottom bar whose tabs wrap is drawn taller than its thickness (its least
+    // height), at any width, so a drag starts from the height drawn.
+    const drawn = !across ? (event.currentTarget as HTMLElement).closest('[data-capsule-id]')?.getBoundingClientRect().height : undefined
     const prior = frame.thickness[id] ?? bar.thickness, base = Math.max(prior, Math.round(drawn ?? 0))
     const sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
     let last = base

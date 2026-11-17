@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.on-blank-pile-add-author",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886797675
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.on-blank-pile-add-author.title",
+  "intent": "Starts blank.shelf-changes on input.text from Author.",
+  "description": "The trigger step of blank.shelf-changes: input.text from Author starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.text",
+   "from": [
+    "blank.pile.add.author"
+   ]
+  }
+ }
+}

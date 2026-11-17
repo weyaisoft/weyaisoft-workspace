@@ -4,13 +4,14 @@
 import index from '../../capsuleer-schemas/schemas/index.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { object, type AppImage, type Fields } from './image'
+import { failure } from './words'
 
 // Ship the reader's own indexed schema set; the image never supplies its compatibility rules.
 const documents = import.meta.glob<Fields>('../../capsuleer-schemas/schemas/*.json', { eager: true, import: 'default' })
 const schemaFile = (file: string) => documents[`../../capsuleer-schemas/schemas/${file}`]
 export const installedSchemas = new Map(index.schemas.map(entry => {
   const schema = schemaFile(entry.file)
-  if (schema?.$id !== entry.$id) throw Error(`Schema index does not match ${entry.file}.`)
+  if (schema?.$id !== entry.$id) throw failure('cas.schema.index', { file: entry.file })
   return [entry.$id, schema] as const
 }))
 export const kindSchemas: Record<string, string> = Object.fromEntries(
@@ -90,7 +91,7 @@ export function schemaIds(kinds: Set<string>, schemas = installedSchemas, valueS
     const id = pending.pop()!
     if (reached.has(id)) continue
     const schema = schemas.get(id)
-    if (!schema) throw Error(`The image depends on an unindexed schema: ${id}.`)
+    if (!schema) throw failure('cas.schema.unindexed', { schema: id })
     reached.add(id)
     refs(schema)
   }

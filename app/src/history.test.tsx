@@ -4,7 +4,7 @@
 // the real CAS image against the store's fake. Each row shows its revision, its saved time (24-hour, Europe/London), its
 // maker, its intent and its counts; the page says so when nothing is saved, without a store it says the store's reason,
 // and a store that can't read its history, or sends a malformed reply, is refused with why.
-// Ticket 2782: only the person's own entries of setting values set and reset offer Undo; pressing it undoes the entry as
+// Ticket 2782: the person's own entries, and since BRN-0147 any agent's, offer Undo where the store would undo them; pressing it undoes the entry as
 // a new one at the top, and a refusal shows its reason on that row alone.
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
@@ -115,31 +115,70 @@ test.each([
   expect(list()!.querySelector('li')).toBeNull()
 })
 
-test('only the person\'s own entries of setting values set and reset offer Undo', () => {
+test("Undo is offered where the store lets the person undo: their own entries and any agent's, but none with themes, catalogues or types", () => {
   const own = (counts: Partial<HistoryEntry['counts']>, made_by = { kind: 'person', id: 'owner' }) =>
     offersUndo(entry(1, { made_by, counts: { ...none, ...counts } }), 'owner')
-  expect([own({ set: 1 }), own({ reset: 2 }), own({ set: 1, reset: 1 })]).toEqual([true, true, true])
+  const agent = { kind: 'agent', id: 'claude' }
+  expect([own({ set: 1 }), own({ reset: 2 }), own({ set: 1, reset: 1 }), own({ put: 1 }), own({ delete: 1 }), own({ text: 1 })])
+    .toEqual([true, true, true, true, true, true])
   expect(own({ set: 1 }, { kind: 'person', id: 'ann' })).toBe(false)
-  // An agent or the system with the person's id isn't the person.
-  expect(own({ set: 1 }, { kind: 'agent', id: 'owner' })).toBe(false)
-  expect(own({}, { kind: 'system', id: 'capsuleer' })).toBe(false)
-  expect(own({})).toBe(false)
-  for (const count of ['put', 'delete', 'text', 'state', 'themes', 'catalogues', 'types'] as const)
-    expect(own({ set: 1, [count]: 1 }), count).toBe(false)
+  // BRN-0147: each agent change can be undone from History, whichever agent made it, even one with the person's id.
+  expect([own({ text: 1 }, agent), own({ put: 1, text: 1 }, agent), own({ set: 1 }, { kind: 'agent', id: 'owner' })]).toEqual([true, true, true])
+  expect(own({ set: 1 }, { kind: 'system', id: 'capsuleer' })).toBe(false)
+  expect(own({ set: 1 }, { kind: 'package', id: 'cas' })).toBe(false)
+  expect([own({}), own({}, agent)]).toEqual([false, false])
+  for (const count of ['themes', 'catalogues', 'types'] as const)
+    expect([own({ set: 1, [count]: 1 }), own({ text: 1, [count]: 1 }, agent)], count).toEqual([false, false])
+  // BRN-0135: person state saved beside the values (a command's suggestion uses) stays as it is, so it offers Undo; on its
+  // own it has nothing to undo.
+  expect([own({ set: 1, state: 1 }), own({ state: 1 })]).toEqual([true, false])
 })
 
-test('the page offers Undo on the person\'s own rows alone, by keyboard, and names the revision', async () => {
+test("the page offers Undo on the person's own rows and the agent's, by keyboard, and names the revision", async () => {
   await withStore({ history: [entry(1, { made_by: { kind: 'person', id: PROFILE } }), entry(2, { made_by: { kind: 'person', id: 'ann' } }),
-    entry(3, { made_by: { kind: 'person', id: PROFILE }, counts: { ...none, put: 1, set: 1 } }), entry(4, { made_by: { kind: 'system', id: 'capsuleer' }, counts: none })] })
-  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(4))
-  // Every row also has its Roll back to here… control (goal 7, src/rollback.test.tsx); Undo is on the person's own alone.
+    entry(3, { made_by: { kind: 'person', id: PROFILE }, counts: { ...none, put: 1, set: 1 } }), entry(4, { made_by: { kind: 'system', id: 'capsuleer' }, counts: none }),
+    entry(5, { made_by: { kind: 'agent', id: 'claude' }, counts: { ...none, text: 1 } })] })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(5))
+  // Every row also has its Roll back to here… control (goal 7, src/rollback.test.tsx); Undo is on those the store would undo.
   const buttons = [...list()!.querySelectorAll<HTMLButtonElement>('li button.history-undo')]
-  expect(buttons.map(button => button.closest('li')!.dataset.revision)).toEqual(['1'])
-  expect(buttons[0]).toHaveAccessibleName('Undo revision 1')
-  expect(buttons[0]).toHaveTextContent(word('cas.history.undo'))
-  // A Tab stop of its own (keys.ts honours data-focus-stop inside a capsule).
-  expect(buttons[0].tabIndex).toBe(0)
-  expect(buttons[0]).toHaveAttribute('data-focus-stop')
+  expect(buttons.map(button => button.closest('li')!.dataset.revision)).toEqual(['5', '3', '1'])
+  expect(buttons.map(button => button.closest('li')!.querySelector('.history-maker')!.textContent)).toEqual(['claude (agent)', PROFILE, PROFILE])
+  expect(buttons[0]).toHaveAccessibleName('Undo revision 5')
+  expect(buttons[2]).toHaveAccessibleName('Undo revision 1')
+  for (const button of buttons) {
+    expect(button).toHaveTextContent(word('cas.history.undo'))
+    // A Tab stop of its own (keys.ts honours data-focus-stop inside a capsule).
+    expect(button.tabIndex).toBe(0)
+    expect(button).toHaveAttribute('data-focus-stop')
+  }
+})
+
+test("BRN-0147: Undo on an agent's change undoes it through the store, and History lists the undo as the person's own", async () => {
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  const fake = await withStore({ revision: 3 }, async fake => {
+    // The agent's save, as the agent tool makes one: a change set of its own, made by the agent.
+    const change = { schema: 'capsuleer/change-set@1', id: 'agent.change', made_by: { kind: 'agent', id: 'claude' }, intent: 'Set the thickness',
+      base_world_revision: 3, check_only: false, put: [], delete: [], text: {}, state: [], set: [{ replaces_revision: null, value: {
+        schema: 'capsuleer/setting-value@1', capsule: 'cas.navigation', setting: 'layout.thickness', scope: 'shared', value: 300, revision: 1,
+        changed_ms: Date.now(), changed_by: 'claude' } }] }
+    const saved = await fake.fetch(`${STORE}/api/mutation`, { method: 'POST', body: JSON.stringify({ path: 'store:apply_change_set',
+      args: [{ name: change.id, change_set: JSON.stringify(change) }], format: 'convex_encoded_json' }) })
+    expect(saved.ok).toBe(true)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(1))
+  const agents = list()!.querySelector<HTMLElement>('li[data-revision="4"]')!
+  expect(agents).toHaveTextContent('claude (agent)')
+  within(agents).getByRole('button', { name: 'Undo revision 4' }).click()
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(2))
+  const top = list()!.querySelector<HTMLElement>('li')!
+  expect(top.dataset.revision).toBe('5')
+  expect(top).toHaveTextContent('Undo revision 4')
+  expect(top.querySelector('.history-maker')).toHaveTextContent(new RegExp(`^${PROFILE}$`))
+  expect(fake.changeSets().at(-1)).toMatchObject({ id: 'undo.4', made_by: { kind: 'person', id: PROFILE }, base_world_revision: 4 })
+  expect(await loadStoredValues(address, fake.fetch)).toEqual([])
+  expect(within(list()!).queryAllByRole('alert')).toEqual([])
+  // The undo is the person's own, so it offers Undo too (a redo).
+  expect(within(top).getByRole('button', { name: 'Undo revision 5' })).toBeEnabled()
 })
 
 test('Undo saves the undo as a new entry at the top, and a refusal shows its reason on that row', async () => {

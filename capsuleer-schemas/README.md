@@ -97,7 +97,7 @@ run before any example is checked.
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
-| `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
+| `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB. The catalogue's text also holds the words the platform itself draws in every world (the `cas.*` keys the app's code names: a capsule's menu, Rename, Help, History, the Map and the rest), so a world gets them from the store's baseline, not from a package; a world's own capsules' words stay in its package |
 | `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-<version>.json`) and loads with it, and each earlier version's exact catalogue is kept in `catalogue/releases/` (Adding a setting catalogue release) |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
@@ -123,7 +123,7 @@ Groups marked * live in the capsule record itself; the others are settings in th
 | Identity* | one canonical dotted id for every kind of capsule, type and version, revision, owner, origin | `rooms.main`, revision 4, owner system |
 | Text | title, purpose and help as text-table keys (per locale), a person's own name, keywords | `text.name`, `text.keywords` |
 | Content | which approved renderer draws it, its inputs, renderer settings | `content.table.page_size`, `content.chart.range` |
-| Structure* | hosts it offers, its home, family membership and binding | `header.tabs.lounge` binds record `lounge` |
+| Structure* | hosts it offers, its home, family membership and binding; as settings, a link's two ends and how they relate (a text capsule with both ends set is a link on the Map page's canvas) | `header.tabs.lounge` binds record `lounge`; `structure.link_from`, `structure.link_to`, `structure.link_relation` |
 | Placement | where it sits now (`float` overlays the page at its viewport-clamped floating position), display form, order, where it may move, phone rule | `placement.moves`, `placement.float_x` |
 | Layout | width, height and their limits, resize switches, padding and gaps, free-space weight (whole number 0–100, default 1, shared/personal; zero keeps content size), collapse order (whole number 0–99, default 50, shared/personal; a one-row host that overflows turns children into icons, lowest order first, ties later id first), bar edge, thickness, length, layer; the app's lock hides handles and prevents moves | `layout.weight`, `layout.collapse_order`, `layout.locked`, `layout.resize_x`, `layout.gap_after` |
 | Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
@@ -195,6 +195,24 @@ stored.
 | launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it. Compact, it is the app switcher |
 | shell | shell | capsules every app of its owner takes on (navigation, a command line, a tool rail); it has no home and holds no logic |
 | requests | requests | what waits for the person in the app that is open: file saves to approve and notices; as an icon, how many wait |
+| script_text | script_text | any script in the image as text, edited and saved as its capsules (core 23) |
+
+### Scripts as text (BRN-0111, core 23)
+
+A `script_text` capsule (CAS's is `cas.pages.map.scripts`, on the Map page) shows any script in the image as text and
+saves an edit as the script's own capsules; the capsules stay the source and the text is drawn from them each time they
+change. `app/src/script-text.ts` writes and reads the text: the script's line (`script`, its op's settings, its intent
+after `#`) with its ports and `finally` indented under it; one line per capsule in its `steps` host (its type, name,
+op and settings as `name=value`, a bare word or JSON, and its intent after `#`) with its bindings (`port <- kind ref`)
+and ports (`in|out name {value type}`) indented under it; then `flow from [exit] -> to` and `wire from.port -> to.port`
+in the script's order. A capsule is named by its id less the script's and a dot, or by `@` and its whole id.
+
+Saving reads the text back and sends one change set: a put at the next revision for each capsule whose logic, ports,
+bindings or intent changed, a delete for each line taken away, and a new capsule (owned by the person, with a title
+text entry from its name) for each line added, which needs its intent after `#`. Text read back unchanged makes no
+change; `app/src/script-text.test.ts` checks that for every script in the CAS and demo images. A line that can't be
+read is refused before anything is sent, and a compiler or store refusal names the line of the capsule, flow entry,
+wire, port or binding it is about.
 
 ### Several apps in one store (goal 28f, core 19)
 
@@ -221,7 +239,7 @@ nothing, so they stay out of it): the app it sits in first, marked as open, then
 app's address, so a reload stays in it, and only that app's scripts start: a button, event or timer of another app's
 script is never heard there, and a timer another app started waits, kept on the device, for that app to open again.
 
-### A shared shell, requests and the app switcher (issue #659, core 20)
+### A shared shell, requests and the app switcher (issue #659, core 34)
 
 A `shell` capsule has no home, like an app, and is never drawn as a root. The capsules in its `contents` host (bars, a
 command line, a launcher, a requests capsule) are drawn in the frame of every app of the same owner while that app is
@@ -243,11 +261,11 @@ references, and `placement.target` only says where a capsule is drawn. `R_HOME_R
 A tab bound to a page of another app (family binding `record`, key the page's id) opens that app on that page, so a
 shell's Help tab works in every app.
 
-A `requests` capsule draws what waits for the person in the app that is open, read from the runtime: each file save to
-approve, with its preview, Approve and Deny, then Choose where to save, and each notice the app gave, with Dismiss. As an
-icon (in a tool rail) it is a button with its mark and how many saves wait, which opens them in a panel from the right;
-a new save opens it by itself. While an app draws one, the saves and notices are its to draw; without one they show
-above the app's frame as before.
+A `requests` capsule draws what waits for the person in the app that is open, read from the runtime: how many file saves
+wait for approval or for a place, and each notice the app gave, with Dismiss. A save itself is approved, denied and given
+its place in the platform's `cas.file_save` dialog, which shows while one waits. As an icon (in a tool rail) it is a
+button with its mark and how many saves wait, which opens the count in a panel from the right. While an app draws one,
+its notices are the capsule's to draw, at the foot of the screen; without one they show above the app's frame as before.
 
 The `launcher` drawn `compact` is the app switcher: a button naming the app that is open, in its mark and type, which
 opens a menu of the store's apps and All apps, leading to the app that holds a launcher in full.
@@ -355,7 +373,23 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [text-note.json](examples/valid/text-note.json) | A text capsule on a page |
 | [dock-wrong-host.json](examples/invalid/dock-wrong-host.json) | A dock's only host is tabs |
 | [text-as-host.json](examples/invalid/text-as-host.json) | A text capsule has no host to hold children |
+| [codes-layout-on-a-text.json](examples/invalid/codes-layout-on-a-text.json) | A text capsule declares a layout: only a layout capsule does |
+| [codes-text-unknown-prop.json](examples/invalid/codes-text-unknown-prop.json) | A text capsule's content names a prop the text type doesn't have |
+| [content-placeholder.json](examples/invalid/content-placeholder.json) | A text key names a {placeholder} in en-GB that is not an input port |
+| [page-order.json](examples/valid/page-order.json) | A page ordered after the panel beside it by its placement.order, which a page takes from core 20 (#688) |
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
+| [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |
+| [several-apps.json](examples/valid/several-apps.json) | Jot and its home page each keep a place on the Map page's canvas (placement.map_position), which apps and pages take from core 31 while the rest of their placement stays locked (IMP-0017) |
+| [variable-as-of-zone.json](examples/invalid/variable-as-of-zone.json) | A variable's as_of (core 21, #742) names a zone the pinned tzdata release doesn't have |
+| [folders.json](examples/valid/folders.json) | A script that grants a folder to a group capsule, lists it, reads a file in it and saves into it, through the folder effects of core 22 (BRN-0141) |
+| [folders-not-group.json](examples/invalid/folders-not-group.json) | A folder effect's folder names a variable: a granted folder is a group capsule |
+| [folders-save-undeclared.json](examples/invalid/folders-save-undeclared.json) | A script takes save_to_folder without declaring files: ["write"] |
+| [agent-tools.json](examples/valid/agent-tools.json) | The agent's rename, create and tree tools as scripts: in ports for the inputs, a call trigger, one change effect, and for create and tree a wait on the result event wired to the return (core 29, BRN-0152); with core 30, its order tool (IMP-0011) |
+| [agent-tool-input-unwired.json](examples/invalid/agent-tool-input-unwired.json) | A tool script leaves its rename effect's name input unwired |
+| [agent-tool-action-not-effect.json](examples/invalid/agent-tool-action-not-effect.json) | A tool script's effect step names focus, a command order of the person's layer, not an effect |
+| [agent-tool-result-type.json](examples/invalid/agent-tool-result-type.json) | A tool script returns capsule.created's capsule reference into a text output |
+| [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) | An order tool script wires a text input into the order effect's to, a step's capsule reference (core 30) |
+| [effect-handler-unknown.json](examples/invalid/effect-handler-unknown.json) | A package effect names a handler the engine hasn't got |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
 ## Named layouts
@@ -451,6 +485,10 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   through a `variable` binding. Only `set` steps change it, and they must all be in one script.
 - **select and fallback.** select gives `then` or `else` by its true/false `when`; fallback gives `otherwise` when
   `value` is unknown or an error. Inputs and output share one value type.
+- **is_known, ne, mod, abs and neg (core 28).** is_known gives true for a known value and false for an unknown or an
+  error: the one op that reads them as values. compare's `ne` is true when a and b differ. math's `mod` gives the
+  remainder with a's sign, `div_by_zero` by zero; `abs` and `neg` take only `a`, an int or a decimal, and a result past
+  the safe range is `overflow`.
 - **cache.** Passes `value` through to `out` and remembers it. While `value` is unknown or an error it keeps giving
   the last known value until that is older than `max_age_ms` (at most a day), then gives unknown, so a short data
   blip doesn't stop a program. It is stateful, like sample. Caching a capsule's resolved settings belongs in the app,
@@ -527,12 +565,17 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   capsule. `emit` raises only a catalogued event that logic may raise; anything outside the app goes through an
   effect step. A package declares its own events, starting with its name and raised by logic.
 - **Effect actions.** The `effects` section gives each action a handler from the engine's fixed list (`notice`,
-  `navigate`, `request`, `signals`), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
+  `navigate`, `request`, `signals`, `files`, and `change` from core 29), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
   (`request_lifetime_ms`, one hour when absent). A request nobody answers in time fails closed. The `request`
   handler always needs approval, including for package-declared actions regardless of their flags. An action
   that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
   step names a catalogued action, its ports are the action's, and it can't lower `moves_money` or
-  `needs_approval`. A package declares its own actions, starting with its name, on the same handlers. The core
+  `needs_approval`. An action may declare a `rate_limit` (from core 25, BRN-0130 J5): at most `count` of it are
+  handed to the host in any `per_ms` of the run's recorded time, across every run in a session; one more fails its
+  step with `rate_limited` (a catch exit can take it) and isn't handed on, and a run with no recorded time fails
+  closed. `notify` allows 5 in 10 seconds. [secret-uses.json](examples/valid/secret-uses.json) declares one on a
+  package action; [effect-rate-limit-zero.json](examples/invalid/effect-rate-limit-zero.json) is refused for a count
+  of 0. A package declares its own actions, starting with its name, on the same handlers. The core
   seeds only what the shell plainly needs:
   - `notify` (notice): shows a person a notice, so a script can say what it did or why it stopped, such as a
     finished layout switch or a refused change;
@@ -540,8 +583,48 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
     pop-out it is about.
   - `retokenise` and `reset_signals` (signals): work a capsule's token out again, or take new baselines for the
     signals it has switched on (Signals).
+  - the agent tool's operations (change, core 29): below.
 - **Groups.** For hosts and for belonging to a program, script or state machine, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
+
+### The agent tool's operations as effects (BRN-0152, core 29)
+
+The agent harness builds each of its tools as a script (decision harness-tools-skills): its interface in ports are the
+tool's inputs, a call trigger starts it, one effect step does the operation, and it returns. Core 29 adds what those
+effect steps take, with no new capsule type. The `change` handler reads or changes the world's own declarations through
+the store's checked change-set path (`apply_change_set` and `undo_change_set`), never a person's layer, so its effects
+are not the command orders of core 24 (`rename`, `move` and the rest in `actions`), which write the person's own layer.
+The agent tool runs them; the app runs none, and shows each as not runnable here (`cas.effect.agent_only`), as it does
+a request.
+
+- **Write effects**, one per change operation of `scripts/agent-tool`, each one checked change set made by the agent
+  (a refused change writes nothing and fails the step): `create`, `rename`, `move`, `delete`, `set_setting`, `undo`,
+  `set_text`, `add_theme`, `add_script`, `add_trigger`, `add_step`, `set_value`, `change_logic`, `remove_logic`,
+  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire`, `add_output`, from core 30 `order` and from core 32 `add_input`. Their inputs are the operation's
+  arguments, by the same names: a capsule as a capsule reference, a type or theme as a reference to one, an argument
+  the operation may leave out as an `optional`, and a free-shaped one (a setting's value, a step, an op, a value type,
+  a theme's tokens) as JSON text, since no value type takes any value. `create` raises `capsule.created` with the new
+  capsule and its host, since the id it makes when none is given (from the parent and the name, not yet taken) can't
+  be worked out in logic.
+- **Read effects**: `list_types`, `tree`, `positions` and `screenshot` raise `types.listed`, `tree.read`,
+  `positions.read` and `screenshot.taken`. Each event carries the result as JSON content kept once by its hash, as
+  `file.opened` carries a file (`result`; up to 16 MiB, above the 11.5 MB CAS image a tree is drawn from), and
+  `positions.read` and `screenshot.taken` the PNG (`image`). A tool script waits on its event and wires the payload to
+  its return. The events are the engine's (`raised_by: engine`), so no capsule type raises them.
+
+[agent-tools.json](examples/valid/agent-tools.json) holds the rename, create and tree tool scripts.
+
+Core 30 (REQ-0008, IMP-0011) adds `order`, the running-order line the Map page draws thick: its inputs are `script`,
+`from` (an object of `step` and `exit`, the step the line leaves and the exit it leaves by) and `to` (a step of the
+same script), and it joins that exit to that step, replacing the line already leaving the exit, raising the script's
+`max_effects` to what a run may then take (both ways out of a branch count). The compiler judges the
+script's flow as for any change: the step must have the exit, every step must still be reached and the order must not
+loop. [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) is refused for wiring a text into its `to`.
+
+Core 32 (REQ-0009, FAIL-0112) adds `add_input`: its inputs are `program`, `name` and `value_type` (JSON text), and it
+gives the program an input port of that type (giving a name it already has changes its type). The program's rules read
+it by wire, so a list op can run the program once per item, the compiler checking its ports against the op as for any
+component (`T_COMPONENT_INTERFACE`). [agent-tools.json](examples/valid/agent-tools.json) holds its tool script too.
 
 ## Variable lifetime, instance state and timer controls
 
@@ -727,25 +810,32 @@ An input is required unless marked `?`. An optional value is written `optional<T
 |---|---|
 | `record_get(value_type: object, field)` | `record: V` → `out: field type`, wrapped as optional when the field is not required |
 | `record_make(value_type: object, field_ports?)` | One input per declared field, optionally renamed by field_ports, required according to `V.required` → `out: V` |
+| `record_with(value_type: object, fields)` | `record: V`, plus one required input per field named in `fields`, of that field's type → `out: V`: a copy with those fields replaced (core 28) |
 | `map(value_type: list, component, revision)` | `items: V` → `out: list<component.out>` |
 | `filter(value_type: list, component, revision)` | `items: V` → `out: V` with `min_items: 0` |
 | `reduce(value_type: list, result_type: A, component, revision)` | `items: V, initial: A` → `out: A` |
-| `sort(value_type: list, order: asc/desc)` | `items: V` → `out: V` |
+| `sort(value_type: list, order: asc/desc, by?)` | `items: V` → `out: V`; with `by`, records ordered by that required ordered field (core 28) |
+| `count(value_type: list, component, revision)` | `items: V` → `out: int` in count: how many items the program keeps (core 28) |
+| `find_first(value_type: list, component, revision)` | `items: V` → `found: bool, out: optional<V.item>`: the first item the program keeps, stopping there (core 28) |
+| `list(value_type: list, fn)` | `items: V`, and by fn (core 28): `length` → `out: int` in count; `at`, `index: int` → `found: bool, out: optional<V.item>`; `contains`, `value: V.item` → `out: bool`; `slice`, `start, end: int` → `out: V` with `min_items: 0`; `append`, `item: V.item` → `out: V`; `concat`, `other: V` → `out: V`; `distinct` → `out: V` with `min_items: 0`; `sum`, `min`, `max` → `out: V.item` |
 | `group(value_type: list, component, revision)` | `items: V` → `out: map<list<V.item>>` keyed by token text |
 | `optional_make(value_type: optional<T>)` | `value: T` → `out: V`; use `const` null for absence |
 | `optional_read(value_type: optional<T>)` | `value: V, fallback: T` → `present: bool, out: T` |
 | `union_make(value_type: union, case)` | `value: V.cases[case]` → `out: V` |
 | `union_read(value_type: union, case)` | `value: V` → `matched: bool, out: optional<V.cases[case]>` |
 | `interval_make(value_type: interval<T>, lo_inclusive?, hi_inclusive?)` | `lo?: T, hi?: T, best?: T` → `out: V` |
-| `interval_read(value_type: interval<T>)` | `value: V` → `lo: optional<T>, hi: optional<T>, best: optional<T>, lo_inclusive: bool, hi_inclusive: bool` |
-| `interval_math(value_type: interval<T>, fn: add/sub/min/max)` | `a: V, b: V` → `out: V` |
+| `interval_read(value_type: interval<T>)` | `value: V` → `lo: optional<T>, hi: optional<T>, best: optional<T>, lo_inclusive: bool, hi_inclusive: bool, width: optional<W>`: W is T from zero up, or a duration for timestamps (width from core 28) |
+| `interval_math(value_type: interval<T>, fn: add/sub/min/max/intersect)` | `a: V, b: V` → `out: V`; intersect (core 28) gives the values both hold, unknown when they share none |
 | `interval_contains(value_type: interval<T>)` | `interval: V, value: T` → `out: bool` |
+| `interval_overlaps(value_type: interval<T>)` | `a: V, b: V` → `out: bool`: whether they share a value (core 28) |
+| `interval_clamp(value_type: interval<T>)` | `interval: V, value: T` → `out: T`: value held inside, refused past an exclusive bound (core 28) |
 | `date_add()` | `date: date, days: Days, zone: zone` → `out: date`; declare `days` as an int descriptor in `count` |
 | `time_add(fn: add/sub)` | `at: timestamp, duration: Duration, zone: zone` → `out: timestamp`; declare `duration` as a duration descriptor |
 | `time_at()` | `date: date, time: time_of_day, zone: zone` → `out: timestamp` |
 | `time_parts()` | `at: timestamp, zone: zone` → `date: date, time: time_of_day` |
 | `time_between()` | `from: timestamp, to: timestamp` → `out: Duration`, the time left until `to`, zero once it isn't after `from`; declare `out` as a duration descriptor |
 | `format(value_type: object, text_key)` | `args: V` → `out: text` (plain, at most 16384 UTF-8 bytes) |
+| `join(value_type: list, separator)` | `items: V` of token or text_key text or a choice → `out: text` (plain, at most 16384 UTF-8 bytes) (core 28) |
 
 Record field and union case names must exist. `record_make` reserves `out` for its result; use
 `field_ports: {"out":"value"}` to build a record containing an out field. Aliases must name declared
@@ -765,6 +855,21 @@ maximum length; its result does not promise uniqueness or a minimum length. Filt
 uniqueness. Reduce folds left, returning initial for an empty list. Sort is stable and accepts int,
 decimal, duration, timestamp, date and time_of_day items. Group preserves item order within each key;
 its entry and group-size bounds are the input maximum length.
+
+**Compute ops (core 28, BRN-0130).** Every list function makes at most one pass over the list (distinct compares
+pairs), so its cost is bounded by the declared `max_items`, at most 1024; `count` and `find_first` run their program
+once per item at most, as map does. Nothing out of range panics: `at` past the end gives `found: false` and an absent
+`out`; a `slice` bound past the end stops at the end, and an end before the start gives no items; `min` and `max` of no
+items give unknown, and `sum` of none gives zero in the item's unit; an `append`, `concat` or `map_put` past
+`max_items` or `max_entries`, and a `join` past the out text's 16384 bytes, are refused when the result is checked
+against its port; a sum past the decimal range is `overflow`. `map_get(value_type: map)` takes `map: V, key: token` and
+gives `found: bool, out: optional<V.value>`; `map_put` takes `map, key, value: V.value` and gives `out: V`, replacing an
+entry already there; `map_keys` gives the keys as a unique token list in key order. `join`'s separator is one of none,
+space, comma, comma_space, dot, slash, colon, dash, underscore or pipe, never free text: display text comes from
+`format`. capc refuses a `format` whose template, in any locale, names a placeholder its args record doesn't declare or
+leaves one unclosed (`TXT_FORMAT_PLACEHOLDER`); before core 28 that was found only when it ran. `record_with` refuses a
+field its record doesn't declare (`T_RECORD_FIELD`, with the nearest names) and one named `record` or `out`.
+`examples/valid/compute-ops.json` uses every one; each has a refused example `examples/invalid/compute-*.json`.
 
 Date addition uses signed civil days in the supplied zone. Time addition uses elapsed milliseconds;
 subtraction selects `fn: sub`. `time_at` and `time_parts` use the zone's offset in force at the instant,
@@ -877,6 +982,13 @@ ends at or before this one's left edge, and `above` when it ends at or before th
 when that box lies wholly within this one, `overlapping` when the two share any area, and `distance` is the
 straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries, the most
 any list value may declare (`max_items` in `value-types.schema.json`), so it sets no tighter limit of its own.
+
+**Units in mul and div (V8, core 28).** add, sub, min, max, mod and compare need one unit. mul and div need a side in
+`none` or `ratio` (an int with no unit counts as none): mul may take it on either side, div only as `b`, and `out` takes
+the other side's unit, so 300 px by a ratio of 0.5 is 150 px. When both sides are none or ratio, a ratio side makes the
+result a ratio. px by px, percent by percent, none divided by px, or any product of two durations has no unit and is
+refused: capc says why (`T_OP_UNIT`) and the runtime refuses it too. The catalogue states it on math's type variable
+(`scale_when`). Derived units such as px per ms stay declared units that `convert` reaches, not products.
 
 A package declares more in its `units`, each id starting with its name and a hyphen (`acme-lux`). The validator
 refuses a value type, port or op naming a unit nobody declares, a unit declared twice, and a `convert` between
@@ -1548,7 +1660,15 @@ The renderers:
   none), sorted by `content.table.sort` until a heading is pressed, `content.table.page_size` to a page with a pager.
   Props: `key` names the field that identifies a row, `pinned` a true/false field whose rows draw first in the
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
-  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips. Pressing
+  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
+  `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
+  focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
+  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, in a column headed by `label_keys` for that
+  field (Chosen without one), named by the row's first and key columns
+  and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
+  field that turns a row's box off. A table with checks has no pressed rows. `headings_row` true takes the first
+  record as the headings (a file save's preview, `cas.file_save.rows`, whose columns are the file's own): each column is
+  headed by that record's value in it, a column whose heading is blank isn't drawn, and the rest are the rows. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
   row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
   `from` can react.
@@ -1618,7 +1738,7 @@ The app image carries `content` as the capsule has it, so these contracts also g
   only a chip's) label the values it may show: it shows the label of the value it reads, else the value itself.
 
 The contract names the port in the content renderers' format: `ports.value`, shape `value` (one plain value: a bool,
-whole number, decimal, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
+whole number, decimal, duration, text, choice or date). A switch, value field or chip declares it as an input and binds it like a
 content capsule's port: to a shared variable, or for a chip also to a program's output.
 
 A switch or value field sets its variable as a value the host keeps (the runtime's `keep` op), the way lasting values
@@ -1649,9 +1769,16 @@ An input may also declare and bind a `value` port (`ports.value`, shape `value`)
 value: a choice input marks the choice it reads and a date field shows its date, from the first draw. It only shows the
 value; a script on the input's event sets it. A field with no binding clears once its value is sent.
 
+A choice input's `menu` (on or off, off by default) draws its choices as a drop-down list one line high instead of a row
+of buttons, for more choices than fit across its capsule; picking one sends it at once, as a button does.
+
+A text or number input's `submit_key` (a text key) draws a button after the field, labelled with that text, which sends
+what is typed exactly as Enter does; a choice or date input sends at once and draws none. An input whose
+`layout.place_contents` is `fill` takes its capsule's whole width instead of the field's usual 24em.
+
 capc checks what the props can't say (`T_CONTROL`, `T_INPUT_CHOICES`, `T_INPUT_NUMBER`, `T_INPUT_VALUE`):
 
-- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number or a decimal;
+- a switch, value or chip declares its `value` port; a switch's is a bool, a value field's a whole number, a decimal or a duration;
   the port's shape (`T_PORT_SHAPE`), its binding (`T_PORT_UNBOUND`) and the binding's type (`T_BINDING_TYPE`) are the
   content renderers' checks;
 - a switch's or value field's port is bound to a shared variable, which outlasts a run;
@@ -1709,6 +1836,47 @@ A guarded `gesture.press` returns it to `docked`. The same fixture expresses dra
 release deltas, a bar's hidden/visible modes and compact/full layout switching.
 Drag events arrive once on release; pointer tracking remains the renderer's job.
 
+### Nested states, regions, history, waits and the state variable (BRN-0130, core 27)
+
+A state may name a `parent`, so states nest, at most 8 deep. A state with children is compound and names the
+`initial` child it starts in, unless it is `parallel`: then each child is a region, active at once (at most 8), and
+each region is a compound state with its own `initial`. A state with `history` (`shallow` or `deep`) sits in a
+compound state and has no children, actions or transitions of its own; a transition to it re-enters its parent with
+the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the
+first time. Entering a state enters its ancestors and default descendants, outermost first, running their entry
+actions; a transition leaves the active states inside its domain (the nearest compound state holding both its ends,
+its source excluded), deepest first, running their exit actions. An event takes at most one transition per active
+region: each active simple state, in path order, offers its highest-priority eligible transition for the event, or
+else its nearest ancestor's, and one that would leave a state an earlier one leaves is passed over.
+
+A transition names `after_ms` instead of an event to wait: the host wakes the machine (`Session::machine_wake`, the
+wasm ABI's `machine_wake`) on its recorded time, never the wall clock, and the wait fires once its source has been
+active that long; leaving the source cancels it. Each run reports `due`, when the next wait falls due, and every run of
+a machine that waits needs a recorded time. Waits stay out of the unguarded-cycle check, since each needs a later wake.
+
+`state_variable` names a plain text variable the machine owns. Every run that succeeds sets it to the current state:
+each active simple state's dotted path (`working.task.review`), sorted and joined by `, `, which is just the state's
+name for a flat machine. A shared one is read through a variable binding like any shared variable, so other logic and
+the renderer show it; no set step may write it. capc refuses a state variable that isn't the machine's own plain text
+variable or is too short for every simple state's path.
+
+A machine that lives in an app (by home, in its `logic` host) and that no capsule's machine setting names is the
+app's own: the app starts it with the session, sends it each press on a control and each event the host raises (with
+`event.capsule` the capsule the event came from), and wakes its waits when they fall due. The Gallery's State machine
+panel (`cas.pages.showcase.machine`) is one.
+
+capc's budget bound for a nested machine counts one transition per simple state and every state's exit and entry
+actions once.
+
+| Example | What it checks |
+|---|---|
+| `casmachines.work` in [state-machines.json](examples/valid/state-machines.json) | Nesting, a parallel state, shallow and deep history, waits and a state variable a program reads |
+| [machine-after.json](examples/invalid/machine-after.json) | A transition both waits and names an event (`L_MACHINE_AFTER`) |
+| [machine-nesting.json](examples/invalid/machine-nesting.json) | A state nested inside itself (`L_MACHINE_PARENT`; deeper than 8 is `L_MACHINE_DEPTH`) |
+| [machine-region.json](examples/invalid/machine-region.json) | A parallel region with no initial state (`L_MACHINE_REGION`) |
+| [machine-history.json](examples/invalid/machine-history.json) | A history state outside a compound state (`L_MACHINE_HISTORY`) |
+| [machine-state-variable.json](examples/invalid/machine-state-variable.json) | A state variable that isn't the machine's own variable (`L_MACHINE_STATE_VARIABLE`) |
+
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0024 ARC-0011 IMP-0009 -->
 ## App image
 
@@ -1724,7 +1892,7 @@ against it before the compiler emits one. An image holds:
 | `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
 | `programs` | Each program's nodes in evaluation order (every node after the nodes that feed it, ties broken by capsule id), its wires and its verdict. |
 | `scripts` | Each script's steps; its flow graph as edges (step, exit, step), a catch edge keeping the error `codes` it handles; its data wires between steps; and its `finally` entry, when it has one. |
-| `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules; its transitions (from, to, event, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; the capsules it owns; and its wires. |
+| `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules and, as declared, its parent, initial child, parallel flag and history kind; its transitions (from, to, an event or an `after_ms` wait, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; its pinned state variable, when it has one; the capsules it owns; and its wires. |
 | `text` | Per locale, every world text entry (from text documents and packages) that the image names. Catalogue text comes with the catalogue version. |
 | `effects` | Each package effect action the image's effect steps take, keyed by id: its handler, `moves_money` and `needs_approval` as its package declares them, and its source. Core actions come with the core version and are never listed; the runtime refuses an image that lists one. |
 | `zone_rules` | The tzdata release (`tzdata`) and, keyed by the name as written, the rules of each zone a typed value of the image names (a setting value, a state-field default or an op value of zone type, walked as for `schema_index`), copied from `tzdata/zones.json`; a link carries its target's rules. Each zone has its initial offset, its transitions as `[UTC second, offset]` pairs through 2037 (or a year past its last dated rule), and its ongoing yearly `rule` after them, or null. Offsets and savings are less than a day either way, change times within a day before to two days after midnight, and instants within the years 0000 to 9999; the runtime refuses an image outside them when it loads, so reading the rules can't overflow. UTC and the fixed Etc/GMT offsets are never listed. An image that names no other zone has no `zone_rules`. |

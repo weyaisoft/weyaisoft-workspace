@@ -13,7 +13,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
+import { givenImage, hostsFor, keepsHome, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
 import { layoutLocked, shellsOf, withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -22,9 +22,9 @@ import { mapRows, type MapRow } from './app-map'
 import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
-import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
-import { HelpPanel, useHelp } from './help'
-import { AboutPanel } from './about'
+import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, portInput, useFrame, useFrameState, type Form, type Frame } from './frame'
+import { useDialog, type DialogAsk } from './dialog'
+import { OpenDialog } from './dialog-screens'
 // trace: TST-0018
 import { FoldContext, foldable, useFolds, type Folds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
@@ -39,19 +39,23 @@ import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { boundProgram, contentValues, readsPorts } from './content'
 import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
-import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
+import { RedrawContext, useRedraw, withBanner } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { acting } from './interact'
 import { HistoryContext, useHistoryMemory } from './history'
-import { AppMissing, appTiles, openingApp } from './launcher'
+import { appHref, appTiles, openingApp } from './launcher'
+import './fonts.css'
 import './style.css'
 import './workbench.css'
 import { MachineTrace } from './machine-trace'
+import { LiveRuns } from './live-runs'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
 import type { RequestsView } from './requests'
+import { sizeStyle } from './sizes'
+import { failure, said, word } from './words'
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -147,6 +151,17 @@ const heldLogic = (image: AppImage, capsule: Capsule) => capsule.home?.host === 
 const rootsIn = (image: AppImage, unplaced: ReadonlyMap<string, string>) => Object.entries(image.capsules)
   .filter(([id, c]) => c.renderer === 'app' && (!c.home || unplaced.has(id))).map(([id]) => id).sort()
 export const appRoots = (image: AppImage) => rootsIn(image, scene(image).unplaced)
+
+// The app a page draws: the one the address names (?app=); with none, the one holding the store's launcher
+// (src/launcher.tsx). Issue #648: an address naming an app the store doesn't hold, with no refused entry to say why, is
+// a link that went stale or was mistyped: the app holding the launcher is drawn, with the cas.app_missing dialog naming
+// what was asked (src/dialog-screens.tsx). Closing it puts that app's address in place of the one asked.
+export function drawnApp(image: AppImage, refusedFrom: AppImage, locale: string, appId: string | undefined, roots = appRoots(image)) {
+  const opening = openingApp(image, locale, roots)
+  const asked = appId !== undefined && !roots.includes(appId) && roots.includes(opening)
+    && !refusedEntriesOf(refusedFrom).some(entry => entry.id === appId) ? appId : undefined
+  return { root: asked !== undefined ? opening : appId ?? opening, asked }
+}
 function scene(image: AppImage, root?: string): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>(), unplaced = new Map<string, string>()
   const order = new Map<string, number>(), placed = new Map<string, Placement>(), quiet = new Set<string>()
@@ -167,13 +182,13 @@ function scene(image: AppImage, root?: string): Scene {
         // A well-formed capsule-id/host target whose place is gone (a stored target that outlived the capsule or
         // host it names) isn't an error: the capsule goes home in its own order, and follows the target again once
         // a later image has that place. Its home is then checked as an explicit home is.
-        const gone = target !== 'home' && target !== 'float' && target !== undefined && !exists(where.parent, where.host)
+        const gone = !keepsHome(target) && !exists(where.parent, where.host)
           && capsule.home !== undefined
         if (gone) where = { ...where, parent: capsule.home!.capsule, host: capsule.home!.host }
-        if (!exists(where.parent, where.host)) throw Error('Placement names an unknown capsule or host.')
+        if (!exists(where.parent, where.host)) throw failure('cas.placement.unknown')
         if ((target === 'home' || gone) && capsule.home?.revision !== loaded(where.parent)!.declaration.revision)
-          throw Error('The compiled home revision does not match its capsule.')
-        if (target !== 'home' && target !== 'float' && target !== undefined && !gone) targeted.add(id)
+          throw failure('cas.placement.home_revision')
+        if (!keepsHome(target) && !gone) targeted.add(id)
       }
     } catch (error) {
       errors.set(id, (error as Error).message)
@@ -205,23 +220,23 @@ function scene(image: AppImage, root?: string): Scene {
     const apps = loop.filter(member => image.capsules[member].renderer === 'app')
     const moved = loop.filter(member => targeted.has(member))
     if (apps.length) for (const member of apps) {
-      placed.delete(member); notes.delete(member); unplaced.set(member, `Placement contains a cycle: ${names}.`); looped.add(member)
+      placed.delete(member); notes.delete(member); unplaced.set(member, said('cas.placement.cycle.named', { names })); looped.add(member)
     } else if (moved.length) for (const member of moved) {
       targeted.delete(member)
       const home = image.capsules[member].home
       if (home && exists(home.capsule, home.host)) {
         placed.set(member, { parent: home.capsule, host: home.host, order: placed.get(member)!.order })
-        notes.set(member, `Placement target loops back to it (${names}), so it is drawn at home.`)
+        notes.set(member, said('cas.placement.loop.home', { names }))
       } else {
-        const why = `Placement target loops back to it (${names}), and its home is not a place the frame draws.`
+        const why = said('cas.placement.loop.lost', { names })
         placed.delete(member); errors.set(member, why); unplaced.set(member, why); looped.add(member)
       }
     } else {
       for (const member of loop) {
         placed.delete(member); notes.delete(member)
-        errors.set(member, 'Placement contains a cycle.'); unplaced.set(member, 'Placement contains a cycle.')
+        errors.set(member, said('cas.placement.cycle')); unplaced.set(member, said('cas.placement.cycle'))
       }
-      unplaced.set(loop[0], `Placement contains a cycle: ${names}.`)
+      unplaced.set(loop[0], said('cas.placement.cycle.named', { names }))
       looped.add(loop[0])
       for (const member of loop.slice(1)) quiet.add(member)
     }
@@ -309,7 +324,7 @@ const drawNothing = () => {}
 export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, storeState = fresh, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
   // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
-  const commands = useCommandLines(compiled, store, locale, barRuntime?.hand)
+  const commands = useCommandLines(compiled, store, locale, barRuntime?.hand, barRuntime?.press)
   // So does the History page's read, its rollback panel and where its focus was (src/history.tsx).
   const history = useHistoryMemory()
   // While a command line's text reads to steps, the shell draws what saving them would give (goal 5); otherwise, and once
@@ -361,9 +376,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
   }, [previewing, barRuntime, reads, watch, saved])
   const source = fitted.image
-  // The app drawn is the one the address names (?app=); with none, the one holding the store's launcher (src/launcher.tsx).
   const roots = useMemo(() => appRoots(source), [source])
-  const root = appId ?? openingApp(source, locale, roots)
+  const { root, asked } = drawnApp(source, compiled ?? saved, locale, appId, roots)
+  const [answered, setAnswered] = useState(false)
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws in place as it does for a live update.
@@ -428,14 +443,28 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }), [])
   const stored = useMemo(() => ({ errors: given, root, mark, undrawn: given.filter(error => error.capsule !== root && !drawn.has(error.capsule)) }),
     [given, root, mark, drawn])
-  const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
-    .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
-  // A ?page= naming a page whose own entry is broken (left out, or with no drawable home) shows the first page; that
-  // page's error shows on the root, so the rest of the app is still drawn (goal 6).
-  const shownPage = useMemo(() => pageId !== undefined && !pages.includes(pageId) &&
-    (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
-  [pageId, pages, compiled, saved, layout])
-  const frame = useFrameState(root, pages, shownPage, frameRuntime, barSizes)
+  // Every page placed in the app, at any depth (IMP-0005: a page inside Viewport), in drawing order.
+  const pages = useMemo(() => {
+    const found: string[] = [], seen = new Set<string>()
+    const walk = (id: string) => {
+      if (seen.has(id)) return
+      seen.add(id)
+      for (const ids of layout.children.get(id)?.values() ?? []) for (const child of ids) {
+        if (image.capsules[child].renderer === 'page') found.push(child)
+        walk(child)
+      }
+    }
+    walk(root)
+    return found
+  }, [image, layout, root])
+  // A ?page= naming no page this app places shows the first page, as Back to such an entry does (frame.tsx): one whose
+  // own entry is broken (left out, or with no drawable home), whose error shows on the root so the rest of the app is
+  // still drawn (goal 6), and an address CAS wrote for a page since removed (issue 703).
+  // The address names a page by its id or by its name (frame.tsx pageName); useFrameState resolves it.
+  const frame = useFrameState(root, pages, pageId, frameRuntime, barSizes)
+  // The browser tab is named after the app it shows, as the app names itself (its title in the locale's text table).
+  const appTitle = useMemo(() => { try { return capsuleTitle(image, locale, root) } catch { return undefined } }, [image, locale, root])
+  useEffect(() => { if (appTitle) document.title = appTitle }, [appTitle])
   // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
   // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
   // machine or script of it failed, otherwise the state its frame shows (goal 21: stale, loading or empty), or ready.
@@ -460,17 +489,19 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own. A live run reads the world
   // as saved, so what it names resolves there, even when it fires (a script timer's wake, goal 28d) while a command previews.
   const handled = useEffectHandlers(barRuntime, saved, locale, pages, frame.choosePage, elements.current, root, signals, store?.address, commands.reread)
-  // Issue #659: with a requests capsule drawn in this app, the saves and the app's notices are its to draw; without one
-  // they show above the frame, with the store's own notes.
+  const fileSave = handled.save
+  // Issue #659: with a requests capsule drawn in this app, the app's notices and the count of saves waiting are its to
+  // draw; without one the notices show above the frame, with the store's own notes. A save itself is always the
+  // cas.file_save dialog's (issue 752).
   const asks = useMemo(() => {
     const seen = new Set<string>(), queue = [root]
     for (let at; (at = queue.pop()) !== undefined;) for (const ids of layout.children.get(at)?.values() ?? [])
       for (const id of ids) if (!seen.has(id)) { seen.add(id); queue.push(id) }
     return [...seen].some(id => image.capsules[id]?.renderer === 'requests')
   }, [layout, root, image])
-  const requests = useMemo(() => asks ? { saves: handled.saves, waiting: handled.waiting, approved: handled.approved, notices: handled.notices } : undefined,
-    [asks, handled.saves, handled.waiting, handled.approved, handled.notices])
-  const effectNotices = asks ? undefined : handled.all
+  const requests = useMemo(() => asks ? { waiting: handled.waiting, approved: handled.approved, notices: handled.notices } : undefined,
+    [asks, handled.waiting, handled.approved, handled.notices])
+  const effectNotices = asks ? undefined : handled.notices
   // The app map's Locate (goal 23): shows a capsule's page and focuses it; its notice shows with the others.
   const located = useLocate(image, locale, pages, frame.choosePage, elements.current, root)
   const shownNotices = effectNotices || located.notice ? <>{notices}{effectNotices}{located.notice}</> : notices
@@ -510,7 +541,19 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
-  const help = useHelp(image, root, elements.current)
+  // Goal 24d: while History's redraw shows, its banner (the cas.redraw dialog capsule) is open over the app.
+  const redraw = useContext(RedrawContext)
+  // A file save waiting for approval (goal 28e) asks first: the cas.file_save dialog shows it, one at a time.
+  const forced: DialogAsk | undefined = fileSave ? { target: 'file_save', subject: root }
+    : redraw?.state?.drawn ? { target: 'redraw', subject: root }
+    : asked !== undefined && !answered ? { target: 'missing', subject: root } : undefined
+  const dismiss = useCallback(() => {
+    if (forced?.target === 'file_save') { fileSave?.dismiss(); return }
+    if (forced?.target === 'redraw') { redraw?.back(); return }
+    setAnswered(true)
+    window.history.replaceState(window.history.state, '', appHref(root))
+  }, [forced?.target, redraw, root, fileSave])
+  const dialog = useDialog(image, root, elements.current, forced)
   // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) {
@@ -520,31 +563,31 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     const raw = (id: string) => { const entry = table[id]; return object(entry) ? entry : undefined }
     const why = refusedEntriesOf(compiled ?? saved).filter(entry => appId !== undefined ? entry.id === appId
       : !object(raw(entry.id)?.home)).map(entry => ` ${entry.message}`).join('')
-    // Issue #648: an address naming an app the store doesn't hold, with nothing refused to say why, is a link that went
-    // stale or was mistyped: it says so and leads to the store's launcher.
-    const home = appId === undefined || why ? undefined : openingApp(source, locale, roots)
-    if (home !== undefined && home !== appId && roots.includes(home))
-      return <>{notices}<AppMissing image={source} locale={locale} asked={appId!} home={home} /></>
-    return <>{notices}<p role="alert">{`The image has no matching app capsule.${why}`}</p></>
+    return <>{notices}<p role="alert">{said('cas.app.none', { why })}</p></>
   }
   if (theme.error) return <>{notices}<p role="alert">{theme.error}</p></>
   if (setting(image.capsules[root], 'placement.shown') === false)
     return <>{notices}{given.map((error, index) => <p key={index} role="alert">{`${error.capsule}: ${error.message}`}</p>)}</>
-  // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
+  // An open dialog and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
     <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><StoreStateContext.Provider value={states}>
     <RequestsContext.Provider value={requests}>
-    <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} /></ThemeShapeContext.Provider>
+    <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} />
+      {/* BRN-0124: an open dialog capsule (About, Help, Rename, Hide, Save layout, Settings) beside the app root, outside
+          every capsule, with its screen (src/dialog.tsx, src/dialog-screens.tsx). */}
+      {dialog.open && <OpenDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
+        frame={frame} style={theme.style} close={dialog.close} root={root} elements={elements.current}
+        follow={menu.follow} dismiss={forced ? dismiss : undefined} asked={asked} revision={redraw?.state?.revision} save={fileSave?.screen}>
+        <Draw id={dialog.open.id} ancestors={[root]} /></OpenDialog>}
+    </ThemeShapeContext.Provider>
     </RequestsContext.Provider></StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} follow={menu.follow} />}
-    {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-    <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
   </LayoutContext.Provider></DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
@@ -585,8 +628,31 @@ export function distributeWeight(available: number | undefined,
 // always the sequence's first ones. Each measurement takes one step from the children's own widths, never the shares
 // the weight gives them: another gives way while the row is wider than the host, and the last one comes back when its
 // full width, remembered from before it gave way, fits again. So one width always settles on the same row.
+// REQ-0004 (setting catalogue 12): a host's grid tracks from its capsule's layout.columns and layout.place_contents.
+// Columns share the width equally, or sit at their own width when the capsule centres what it holds. A capsule whose
+// contents fill it shares its height between its rows by each child's layout.weight (a row takes its heaviest child's);
+// a weight of 0 keeps a row at its content's height.
+const placeContents = (place: unknown) => place === 'centre' || place === 'fill' ? place : undefined
+export function hostTracks(owner: Capsule, children: Capsule[]): CSSProperties {
+  const columns = Math.max(1, Math.min(12, Math.floor(numberSetting(owner, 'layout.columns', 1))))
+  const place = setting(owner, 'layout.place_contents'), style: CSSProperties = {}
+  // Issue #659: each column takes its share of the row by the layout.weight of the first row's child in it (a summary
+  // beside a wider chart); with every weight 1 they share it equally.
+  if (columns > 1) style.gridTemplateColumns = place === 'centre' ? `repeat(${columns}, max-content)`
+    : Array.from({ length: columns }, (_, n) => `minmax(0, ${Math.max(1, children[n] ? numberSetting(children[n], 'layout.weight', 1) : 1)}fr)`).join(' ')
+  if (place === 'fill' && children.length) {
+    const rows: number[] = []
+    children.forEach((child, index) => {
+      const row = Math.floor(index / columns)
+      rows[row] = Math.max(rows[row] ?? 0, numberSetting(child, 'layout.weight', 1))
+    })
+    style.gridTemplateRows = rows.map(weight => weight > 0 ? `minmax(max-content, ${weight}fr)` : 'max-content').join(' ')
+  }
+  return style
+}
+
 function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, tracks, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
-  sequence: readonly string[]; framed?: boolean; tracks?: string;
+  sequence: readonly string[]; framed?: boolean; tracks?: CSSProperties;
   children: (rows: HostRows, flows: Map<string, CSSProperties>, gave: ReadonlySet<string>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
   const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
@@ -757,14 +823,18 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
     for (const cell of container.children) observer?.observe(cell)
     for (const cell of container.querySelectorAll('[data-capsule-id]')) observer?.observe(cell)
     window.addEventListener('resize', measure)
+    // Issue 812: the children are fixed at their shares, so a web font that arrives after this measurement (Inter, or a
+    // theme's other face the first time it draws) changes their text without resizing any box and no observer fires.
+    // Allocate again whenever the document's fonts finish loading, from the text's natural widths in the drawn font.
+    const fonts = typeof document.fonts?.addEventListener === 'function' ? document.fonts : undefined
+    fonts?.addEventListener('loadingdone', measure)
     return () => {
-      observer?.disconnect(); window.removeEventListener('resize', measure)
+      observer?.disconnect(); window.removeEventListener('resize', measure); fonts?.removeEventListener('loadingdone', measure)
       for (const [element, style] of changed) { element.style.width = style.width; element.style.height = style.height }
     }
   }, [owner, host, gap, structure, image, framed, children, sequence, count])
   return framed ? children(layout, flows, gave) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
-    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap, gridTemplateColumns: tracks }}>
-    {children(layout, flows, gave)}</div>
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ ...tracks, gap }}>{children(layout, flows, gave)}</div>
 }
 
 // What the drawing components draw from: the image, its scene and locale, and what is worked out once per image. They
@@ -787,44 +857,47 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
     // capsule alone (src/capsule-machines.ts); nothing watches a program no capsule draws.
     // So do the programs its content ports read (a chip's or a text's bound output, goal 28d): a countdown redraws as it
-    // steps.
+    // steps. And the programs its children's shown ports read: this capsule draws which children are shown (arrange), so a
+    // button shown once a countdown reaches zero appears as the clock moves on, with no script run (FAIL-0118).
     const watch = frame.machines?.watch, stamp = frame.machines?.stamp
+    const childShown = [...layout.children.get(id)?.values() ?? []].flat()
+      .map(child => boundProgram(image.capsules[child], 'shown'))
     const programs = (watch ? [...new Set([...drawsOutputs(image, capsule, form) ? [id] : [],
-      ...(capsule?.ports ?? []).filter(port => port.direction === 'in').map(port => boundProgram(capsule, port.name))
-        .filter((program): program is string => program !== undefined)])] : []).join('\n')
+      ...(capsule?.ports ?? []).filter(port => port.direction === 'in').map(port => boundProgram(capsule, port.name)), ...childShown]
+      .filter((program): program is string => program !== undefined))] : []).join('\n')
     useSyncExternalStore(useCallback((notify: () => void) => {
       const stops = watch && programs ? programs.split('\n').map(program => watch(program, notify)) : []
       return () => { for (const stop of stops) stop() }
     }, [watch, programs]), () => programs ? programs.split('\n').map(program => stamp?.(program) ?? 0).join(',') : '')
-    if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
+    if (ancestors.includes(id)) throw failure('cas.placement.cycle')
     // The root isn't placed anywhere, so a placement error of its own (it shows on it as a stored-value error does) never
     // stands in for what it draws.
     if (ancestors.length > 0 && layout.errors.has(id)) throw Error(layout.errors.get(id))
     if (problem) throw Error(problem)
     // A type with no renderer (a named layout, ticket 2536) is data the shell never draws.
     const renderer = capsule.renderer
-    if (renderer === undefined) throw Error(`${id} has no renderer, so it is never drawn.`)
+    if (renderer === undefined) throw failure('cas.render.none', { capsule: id })
     const RendererComponent = registry[renderer], contract = contracts[renderer]
     if (!Object.hasOwn(registry, renderer) || !RendererComponent || !contract)
-      throw Error(`Unknown renderer: ${renderer}.`)
-    if (!object(capsule.settings) || !object(capsule.declaration.type)) throw Error('The compiled capsule fields have not arrived.')
-    const title = capsuleTitle(image, locale, id)
+      throw failure('cas.render.unknown', { renderer })
+    if (!object(capsule.settings) || !object(capsule.declaration.type)) throw failure('cas.render.fields')
+    const title = frame.title?.(id, capsuleTitle(image, locale, id)) ?? capsuleTitle(image, locale, id)
     const content = capsule.declaration.content
-    if (content !== undefined && !object(content)) throw Error('Renderer content must be an object.')
+    if (content !== undefined && !object(content)) throw failure('cas.render.content')
     // As the capsule schema has it: props and nothing else.
-    if (content !== undefined && Object.keys(content).some(key => key !== 'props')) throw Error('Renderer content holds only props.')
+    if (content !== undefined && Object.keys(content).some(key => key !== 'props')) throw failure('cas.render.content.props')
     const inputs = resolveProps(renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
-    if (!Array.isArray(capsule.ports)) throw Error('The compiled ports have not arrived.')
+    if (!Array.isArray(capsule.ports)) throw failure('cas.render.ports')
     // Each port as a renderer reads it: a name, a direction and a value type (goal 6).
     if (!capsule.ports.every(port => object(port) && typeof port.name === 'string' && typeof port.direction === 'string'
-      && object(port.value_type))) throw Error('A compiled port is malformed.')
+      && object(port.value_type))) throw failure('cas.render.port')
     if (renderer === 'bar') barSettings(capsule, frame.phone)
     // A bad binding throws here, inside this capsule's boundary (ticket 1877).
     const bound = renderer === 'setting_field' ? boundSetting(image, capsule, locale, stored.errors) : undefined
     const hosts: Record<string, ReactNode> = {}
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
-      if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
+      if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw failure('cas.placement.cycle')
       const gap = numberSetting(capsule, 'layout.child_gap', 16)
       const floats = (child: string) => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child)
       // Floats hold no place, and the app's bar slots keep their own edge spacing. Use the arranged (visible) order.
@@ -918,14 +991,17 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       // The placed children that can give way in a one-row host, in the order they do (ticket 2427).
       const sequence = collapseSequence(image.capsules, placed.filter(child => child.form === 'full' &&
         image.capsules[child.id].renderer !== 'bar').map(child => child.id))
-      // Issue #659: layout.columns lays the host's children out in that many columns, each as wide as its share of
-      // the first row's layout.weight (a summary beside a wider chart).
-      const columns = Math.min(12, Math.max(1, Math.round(numberSetting(capsule, 'layout.columns', 1))))
-      const tracks = columns > 1 ? Array.from({ length: columns }, (_, n) =>
-        `minmax(0, ${Math.max(1, placed[n] ? numberSetting(image.capsules[placed[n].id], 'layout.weight', 1) : 1)}fr)`).join(' ') : undefined
-      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed} tracks={tracks}>
+      const tracks = hostTracks(capsule, placed.map(child => image.capsules[child.id]))
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}
+        tracks={tracks}>
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
+    // BRN-0124: a member list inside a dialog (src/dialog.tsx) draws what its dialog's screen lists there (Settings'
+    // fields) in its first host.
+    const members = frame.members?.(id), first = hostsFor(capsule)[0]
+    if (members !== undefined && first !== undefined)
+      hosts[first] = <div className={`capsule-host host-${first}`} data-host={first} style={{ display: 'grid',
+        gap: `${numberSetting(capsule, 'layout.child_gap', 16)}px` }}>{members}</div>
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(renderer, form), opacity: capsuleOpacity(capsule) })
     // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
@@ -933,9 +1009,9 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const count = countBadge(image, capsule, program => frame.machines?.count?.(program))
     // Goal 28a: a version 2 table, chart or text reads its bound input ports, and a table's row selection is raised into
     // the scripts that start on table.row_selected (src/content.ts).
-    const values = readsPorts(renderer) ? contentValues(capsule, port => frame.machines?.input?.(id, port)) : undefined
-    const select = renderer === 'table' && frame.machines?.raise
-      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined
+    const values = readsPorts(renderer) ? contentValues(capsule, port => portInput(frame, id, port)) : undefined
+    const select = renderer !== 'table' ? undefined : frame.select?.(id) ?? (frame.machines?.raise
+      ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined)
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
@@ -943,10 +1019,10 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         status={status} count={count} values={values} select={select} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
+        world={renderer === 'history' || renderer === 'command' || renderer === 'script_text' || renderer === 'app_map' ? { image, locale } : undefined}
         apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
         requests={renderer === 'requests' ? requests : undefined}
-        act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
+        act={renderer === 'control' || renderer === 'input' ? frame.act?.(id) ?? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
@@ -994,9 +1070,10 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
     const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
-    const state = capsuleState({ error: alerted, stale: storeState.stale, loading: overdue,
+    // A capsule in a dialog shows the dialog's values, not the store's, so it is never stale or loading (src/dialog.tsx).
+    const state = capsuleState({ error: alerted, stale: !frame.inDialog && storeState.stale, loading: !frame.inDialog && overdue,
       empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length,
-        readsPorts(capsule.renderer) ? frame.machines?.input?.(id, 'rows') : undefined) })
+        readsPorts(capsule.renderer) ? portInput(frame, id, 'rows') : undefined) })
     useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
     const shownState = state === 'ready' || state === 'error' ? undefined : state
     // The Loading or Stale word describes the capsule, so moving to it by Tab says so too, not only reading it in order.
@@ -1012,7 +1089,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
     let title: string | undefined
-    try { title = capsuleTitle(image, locale, id) } catch { /* Content reports a missing title inside its boundary. */ }
+    try { title = capsuleTitle(image, locale, id); title = frame.title?.(id, title) ?? title } catch { /* Content reports a missing title inside its boundary. */ }
     // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
     // alerts are still drawn and announced inside the icon.
     const { shape, problem } = shapeOf(capsule, form, alerted && !gaveWay)
@@ -1024,13 +1101,17 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // context that would trap children beneath the frame's floating bars.
     const priority = floats ? floatRanks.get(id)! : stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
+    // Issue 679: its layout.width and layout.height and their bounds, for any capsule drawn in full in its host. A
+    // floating capsule sizes itself (stacking.tsx), and an alert takes the height it needs.
+    const sized = floats || shape !== 'full' ? undefined : sizeStyle(capsule, alerted)
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
       data-editing={id === frame.root && !layoutLocked(image, id) ? '' : undefined}
-      data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
-      aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, ...framelessStyle(capsule),
+      data-place-contents={placeContents(setting(capsule, 'layout.place_contents'))}
+      data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={frame.inDialog ? -1 : 0}
+      aria-label={floating ? `${title ?? ''} (${word(image, locale, floatingLabel)})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
+      style={{ ...style, ...sized, ...extra.style, ...framelessStyle(capsule),
         ...(numberSetting(capsule, 'layout.padding', -1) >= 0 ? { padding: numberSetting(capsule, 'layout.padding', -1) } : {}),
         // Issue #659: a capsule's layout.min_height above the catalogue's 40 px floor is the least height it is drawn at.
         ...(numberSetting(capsule, 'layout.min_height', 40) > 40 ? { minHeight: numberSetting(capsule, 'layout.min_height', 40) } : {}),
@@ -1052,15 +1133,18 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         after={<Children id={id} ancestors={ancestors} form={shape} />}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
-        {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
-          hide={image.text[locale]?.['cas.trace.hide']?.text} />}
-        {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
+        {runtimeTrace && <MachineTrace trace={runtimeTrace} word={(key, values) => word(image, locale, key, values)} />}
+        {frame.machines?.runsFor && <LiveRuns runs={frame.machines.runsFor(id)} dropped={frame.machines.droppedFor?.(id) ?? 0}
+          cancel={run => frame.machines?.cancelRun?.(run)}
+          title={step => { try { return capsuleTitle(image, locale, step) } catch { return step } }}
+          word={(key, values) => word(image, locale, key, values)} />}
+        {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {word(image, locale, floatingLabel)}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
       {/* Outside the boundary, so a capsule whose content fails can still be moved. */}
       {(!floats || movable(capsule)) && <MoveGrip id={id} docked={!floats}
-        label={image.text[locale]?.[MOVE_KEY]?.text ?? 'Move'} />}
-      {floats && <ResizeGrip id={id} capsule={capsule} label={image.text[locale]?.['cas.app.resize']?.text ?? 'Resize'} />}
+        label={word(image, locale, MOVE_KEY)} />}
+      {floats && <ResizeGrip id={id} capsule={capsule} label={word(image, locale, 'cas.app.resize')} />}
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>
@@ -1136,10 +1220,11 @@ export function App() {
   // read-only (src/redraw.tsx); live updates keep reaching now, drawn again on Back.
   const redraw = useRedraw(live.active ? live.view?.store?.address : undefined)
   const then = redraw.state?.drawn
-  const shown = then ? { ...view, image: then.image, compiled: then.compiled, errors: then.errors } : view
+  // The banner over it is the platform's cas.redraw capsule as now has it, which an image from before it may lack.
+  const shown = then ? { ...view, image: withBanner(then.image, view.image), compiled: then.compiled, errors: then.errors } : view
   // Goal 28f: the app the page draws, as ImageView picks it, so only that app's scripts start (src/launcher.tsx).
-  const opened = useMemo(() => shown.image && (query.get('app') ?? openingApp(shown.image, locale, appRoots(shown.image))),
-    [shown.image, query, locale])
+  const opened = useMemo(() => shown.image && drawnApp(shown.image, shown.compiled ?? shown.image, locale, query.get('app') ?? undefined).root,
+    [shown.image, shown.compiled, query, locale])
   const barRuntime = useBarRuntime(shown.image, locale, shown.compiled, view.store, opened)
   // Goal 21: the store is stale while its live updates are disconnected or its last read failed.
   const storeState = useMemo(() => ({ stale: !!live.offline || !!live.problem, reading: live.reading }), [live.offline, live.problem, live.reading])
@@ -1163,16 +1248,16 @@ export function App() {
     async function load() {
       try {
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
-        if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
+        if (!response.ok) throw failure('cas.app.load.image', { status: response.status })
         const image = await readImage(await response.json())
         // With ?values= (a list of stored setting values) and ?profile=, the image is drawn with them fitted in, as the
         // store-backed app draws its stored values: the runtime opens the image as given (goal 24f).
         const at = query.get('values')
         if (at === null) { if (!controller.signal.aborted) setLoaded({ image }); return }
         const profile = query.get('profile')
-        if (!profile) throw Error('An image drawn with stored values names their profile (?profile=).')
+        if (!profile) throw failure('cas.app.load.profile')
         const reply = await fetch(at, { signal: controller.signal })
-        if (!reply.ok) throw Error(`Cannot load stored values: HTTP ${reply.status}.`)
+        if (!reply.ok) throw failure('cas.app.load.values', { status: reply.status })
         const drawn = withStoredValues(image, storedValues(await reply.json(), profile), profile)
         if (!controller.signal.aborted) setLoaded({ image: drawn.image, compiled: image, errors: drawn.errors })
       } catch (error) { if (!controller.signal.aborted) setLoaded({ error: (error as Error).message }) }
@@ -1185,16 +1270,15 @@ export function App() {
   if (!installed.current) return null
   // The app root draws the store's notes in its own flow (ticket 2645), so they lie over no bar or capsule.
   // A newer type version waits for a restart (goal 20): the app keeps drawing what it started on.
-  const waiting = live.waiting?.map(({ type, version }) => `${type} revision ${version}`).join(', ')
+  const waiting = live.waiting?.map(({ type, version }) => said('cas.live.waiting.type', { type, version })).join(', ')
   const notices = live.problem || live.offline || waiting ? <>
     {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
-    {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
-    {waiting && <p role="status" className="live-status live-waiting">{`${live.waiting!.length > 1 ? 'Newer types are' : 'A newer type is'} waiting for a restart: ${waiting}. Their capsules stay as they are until you reload the app.`}</p>}
+    {live.offline && <p role="status" className="live-status">{said('cas.live.offline')}</p>}
+    {waiting && <p role="status" className="live-status live-waiting">{said(live.waiting!.length > 1 ? 'cas.live.waiting.many' : 'cas.live.waiting.one', { types: waiting })}</p>}
   </> : undefined
   return shown.image ? <RedrawContext.Provider value={redraw}>
     <ImageView image={shown.image} locale={locale} barRuntime={barRuntime} storedErrors={shown.errors} store={view.store}
       compiled={shown.compiled} notices={then ? undefined : notices} storeState={live.active ? storeState : undefined}
       appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
-    {then && <RedrawBanner revision={redraw.state!.revision} words={imageWords(view.image, locale)} back={redraw.back} />}
   </RedrawContext.Provider> : null
 }

@@ -1,0 +1,68 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.wed.serves",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896478973
+ },
+ "text": {
+  "title_key": "blank.week.wed.serves.title",
+  "intent": "How many Wednesday's dinner is for.",
+  "description": "A number with less and more: the servings Wednesday's recipe is scaled to."
+ },
+ "home": {
+  "capsule": "blank.week.wed",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "decimal",
+    "unit": "none"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.wednesday-servings"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

@@ -1,0 +1,259 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.file_save.rows",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.files.preview.title",
+    "intent": "Show the first rows the file holds.",
+    "description": "The file's first rows, under its own first row's headings."
+  },
+  "home": {
+    "capsule": "cas.file_save",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "plain": true,
+      "headings_row": true
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 512,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "c01": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c02": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c03": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c04": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c05": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c06": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c07": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c08": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c09": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c10": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c11": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c12": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c13": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c14": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c15": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c16": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c17": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c18": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c19": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c20": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c21": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c22": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c23": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c24": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c25": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c26": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c27": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c28": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c29": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c30": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c31": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c32": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "context",
+        "ref": "rows"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "has_rows"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 5,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

@@ -1,0 +1,86 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.summary-due",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713447497
+ },
+ "text": {
+  "title_key": "blank.today.summary-due.title",
+  "intent": "Say what the plants need while today's round is still open.",
+  "description": "The line under the greeting while the watering list shows: how many plants are dry at the root, from the Thirsty plants variable."
+ },
+ "home": {
+  "capsule": "blank.today.head",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "design.parts": {
+   "body": {
+    "base": {
+     "font_size": 17,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "thirsty",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 0,
+    "max": 100,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.watering-list-shown"
+   }
+  },
+  {
+   "port": "thirsty",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.thirsty-plants"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.summary-due.body"
+  }
+ }
+}

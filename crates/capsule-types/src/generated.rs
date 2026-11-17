@@ -41,6 +41,9 @@ pub mod trace {
     pub struct TraceStepsItem {
         #[serde(rename = "capsule")]
         pub capsule: super::value_types::DottedId,
+        /// The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+        #[serde(rename = "at", default, deserialize_with = "crate::present")]
+        pub at: Option<crate::Integer>,
         #[serde(rename = "op")]
         pub op: super::capsule::OpName,
         #[serde(rename = "inputs")]
@@ -1076,6 +1079,8 @@ pub mod app_image {
         pub wires: Vec<Wire>,
         #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
         pub verdict: Option<ProgramVerdict>,
+        #[serde(rename = "access", default, deserialize_with = "crate::present")]
+        pub access: Option<Access>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1125,6 +1130,9 @@ pub mod app_image {
         #[serde(rename = "source")]
         pub source: Source,
     }
+
+    /// Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+    pub type Access = Vec<CapsuleId>;
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -1188,10 +1196,7 @@ pub mod app_image {
         pub source: Source,
     }
 
-    /// Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-    pub type Access = Vec<CapsuleId>;
-
-    /// A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
+    /// A state machine as declared: on run start the initial state is entered with its ancestors and default descendants, outermost first, running their entry actions; on an event, each active region takes at most one transition, the highest priority eligible one from its simple state or else the nearest ancestor that has one, leaving the states inside the transition's domain (exit actions, deepest first) and entering its target (entry actions, outermost first), each list in order. A wake takes the after_ms transitions due by its recorded time the same way. A state_variable is set to the current state after every run that succeeds.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Machine {
@@ -1213,6 +1218,9 @@ pub mod app_image {
         /// Sorted by target capsule, then target port.
         #[serde(rename = "wires")]
         pub wires: Vec<Wire>,
+        /// The owned text variable each successful run sets to the current state, pinned.
+        #[serde(rename = "state_variable", default, deserialize_with = "crate::present")]
+        pub state_variable: Option<Action>,
         #[serde(rename = "access", default, deserialize_with = "crate::present")]
         pub access: Option<Access>,
         #[serde(rename = "source")]
@@ -1228,6 +1236,18 @@ pub mod app_image {
         /// In run order.
         #[serde(rename = "exit")]
         pub exit: Vec<Action>,
+        /// As declared: the state it sits in.
+        #[serde(rename = "parent", default, deserialize_with = "crate::present")]
+        pub parent: Option<super::value_types::Token>,
+        /// As declared: a compound state's default child.
+        #[serde(rename = "initial", default, deserialize_with = "crate::present")]
+        pub initial: Option<super::value_types::Token>,
+        /// As declared: its children are regions, active at once.
+        #[serde(rename = "parallel", default, deserialize_with = "crate::present")]
+        pub parallel: Option<bool>,
+        /// As declared: a shallow or deep history state.
+        #[serde(rename = "history", default, deserialize_with = "crate::present")]
+        pub history: Option<MachineStatesValueHistory>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1244,6 +1264,15 @@ pub mod app_image {
         pub source: Source,
     }
 
+    /// As declared: a shallow or deep history state.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum MachineStatesValueHistory {
+        #[serde(rename = "shallow")]
+        Shallow,
+        #[serde(rename = "deep")]
+        Deep,
+    }
+
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct MachineTransitionsItem {
@@ -1251,9 +1280,12 @@ pub mod app_image {
         pub from: super::value_types::Token,
         #[serde(rename = "to")]
         pub to: super::value_types::Token,
-        /// The catalogued event id.
-        #[serde(rename = "event")]
-        pub event: super::value_types::DottedId,
+        /// The catalogued event id; absent on a wait.
+        #[serde(rename = "event", default, deserialize_with = "crate::present")]
+        pub event: Option<super::value_types::DottedId>,
+        /// A wait instead of an event: how long its source is active, on the recorded time, before a wake takes it.
+        #[serde(rename = "after_ms", default, deserialize_with = "crate::present")]
+        pub after_ms: Option<crate::Integer>,
         #[serde(rename = "priority")]
         pub priority: crate::Integer,
         /// The owned boolean output port that must read true.
@@ -1420,7 +1452,7 @@ pub mod app_image {
 
     json_const!(
         /// Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references capc counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change (ref) or event (from, a list naming a capsule at each position). binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; capc's app_image tests check it against the compiler's deletion check.
-        ResidualReferences = r#"{"op_params":[{"ops":["use","map","filter","reduce","group"],"param":"component"},{"ops":["set"],"param":"variable"},{"ops":["effect"],"param":"compensate"},{"ops":["trigger"],"param":"ref","when_on":["button","change"]},{"ops":["trigger"],"param":"from","when_on":["event"]},{"ops":["state_get","state_set"],"param":"capsule"},{"ops":["timer_start","timer_cancel"],"param":"timer"}],"binding_kinds":["variable"],"typed":["ref to capsule","menu link","keymap target capsule or menu","keymap target set value, by its setting's value type"]}"#
+        ResidualReferences = r#"{"op_params":[{"ops":["use","map","filter","count","find_first","reduce","group"],"param":"component"},{"ops":["set"],"param":"variable"},{"ops":["effect"],"param":"compensate"},{"ops":["trigger"],"param":"ref","when_on":["button","change"]},{"ops":["trigger"],"param":"from","when_on":["event"]},{"ops":["state_get","state_set"],"param":"capsule"},{"ops":["timer_start","timer_cancel"],"param":"timer"}],"binding_kinds":["variable"],"typed":["ref to capsule","menu link","keymap target capsule or menu","keymap target set value, by its setting's value type"]}"#
     );
 
     /// How the image carries each field of the capsule schema. Every one is in the declaration as written; those that hold references or need compiling also have the compiled form named here. app-image.test.mjs fails when the capsule schema has a field this list doesn't name, so a new field gets a decision, and a compiled form where ARC-0011 needs one.
@@ -1480,7 +1512,7 @@ pub mod app_image {
         /// As declared; a named layout's entries name capsules and settings by id, applied as the person's own values, so they aren't pinned.
         #[serde(rename = "layout", default, deserialize_with = "crate::present")]
         pub layout: Option<serde_json::Value>,
-        /// As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.
+        /// As declared; compiled to machines, with pinned actions, guards and state variable and sourced states and transitions.
         #[serde(rename = "machine", default, deserialize_with = "crate::present")]
         pub machine: Option<serde_json::Value>,
         /// As declared; compiled to the wires of programs, scripts or machines, pinned and sourced.
@@ -1951,6 +1983,8 @@ pub mod capsule {
         Select,
         #[serde(rename = "fallback")]
         Fallback,
+        #[serde(rename = "is_known")]
+        IsKnown,
         #[serde(rename = "cache")]
         Cache,
         #[serde(rename = "variable")]
@@ -1979,14 +2013,22 @@ pub mod capsule {
         RecordGet,
         #[serde(rename = "record_make")]
         RecordMake,
+        #[serde(rename = "record_with")]
+        RecordWith,
         #[serde(rename = "map")]
         Map,
         #[serde(rename = "filter")]
         Filter,
+        #[serde(rename = "count")]
+        Count,
+        #[serde(rename = "find_first")]
+        FindFirst,
         #[serde(rename = "reduce")]
         Reduce,
         #[serde(rename = "sort")]
         Sort,
+        #[serde(rename = "list")]
+        List,
         #[serde(rename = "group")]
         Group,
         #[serde(rename = "optional_make")]
@@ -2005,6 +2047,10 @@ pub mod capsule {
         IntervalMath,
         #[serde(rename = "interval_contains")]
         IntervalContains,
+        #[serde(rename = "interval_overlaps")]
+        IntervalOverlaps,
+        #[serde(rename = "interval_clamp")]
+        IntervalClamp,
         #[serde(rename = "date_add")]
         DateAdd,
         #[serde(rename = "time_add")]
@@ -2017,12 +2063,20 @@ pub mod capsule {
         TimeBetween,
         #[serde(rename = "format")]
         Format,
+        #[serde(rename = "join")]
+        Join,
         #[serde(rename = "records_find")]
         RecordsFind,
         #[serde(rename = "records_put")]
         RecordsPut,
         #[serde(rename = "records_remove")]
         RecordsRemove,
+        #[serde(rename = "map_get")]
+        MapGet,
+        #[serde(rename = "map_put")]
+        MapPut,
+        #[serde(rename = "map_keys")]
+        MapKeys,
         #[serde(rename = "csv_read")]
         CsvRead,
         #[serde(rename = "csv_write")]
@@ -2096,7 +2150,7 @@ pub mod capsule {
         /// A named layout (a capsule of type layout, owned by the person who saved it): their name for it and one entry per personal value they held for a placement or layout setting (placement.*, layout.* except layout.locked, and state.fold_kept) when they saved it. Applying it writes the entries as their own values in one change set and resets their values for those settings it doesn't list; previewing draws them without saving. Each entry names an existing capsule, a setting of those groups and a value that fits the setting's value type, at most once per capsule and setting.
         #[serde(rename = "layout", default, deserialize_with = "crate::present")]
         pub layout: Option<CapsuleLayout>,
-        /// State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+        /// State-machine declaration. States nest by parent (at most 8 deep); a parallel state keeps each child region active at once (at most 8 regions); a history state returns its compound parent to the child (shallow) or descendants (deep) it had when last left. An event takes at most one transition per active region: each active simple state offers the highest-priority eligible transition for the event from itself, else from its nearest ancestor that has one, and one that would leave a state an earlier one leaves is passed over. A transition leaves the active states inside its domain (the nearest compound state holding both ends, the source excluded), deepest first, running their exit actions, then enters its target, its ancestors inside the domain and each compound state's initial child and each parallel state's regions below, outermost first, running their entry actions, in array order; the same event is not re-checked from the new states. An after_ms transition waits instead of naming an event: the host wakes the machine on its recorded time, never the wall clock, and the transition fires once its source has been active that long; leaving the source cancels it. A state_variable, a text variable the machine owns, is set to the current state after every run that succeeds, so other logic and the renderer can read it. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
         #[serde(rename = "machine", default, deserialize_with = "crate::present")]
         pub machine: Option<CapsuleMachine>,
         /// Logic. A program capsule's wiring between its children's ports. Output to input; one writer per input; types (and units) must match.
@@ -2375,20 +2429,24 @@ pub mod capsule {
         StateMachine(OpStateMachine),
         RecordGet(OpRecordGet),
         RecordMake(OpRecordMake),
-        MapFilterGroup(OpMapFilterGroup),
+        RecordWith(OpRecordWith),
+        MapEtc(OpMapEtc),
         Reduce(OpReduce),
         RecordsFindRecordsPutRecordsRemove(OpRecordsFindRecordsPutRecordsRemove),
+        MapGetMapPutMapKeys(OpMapGetMapPutMapKeys),
         CsvRead(OpCsvRead),
         CsvWrite(OpCsvWrite),
         Sort(OpSort),
+        List(OpList),
         OptionalMakeOptionalRead(OpOptionalMakeOptionalRead),
         UnionMakeUnionRead(OpUnionMakeUnionRead),
         IntervalMake(OpIntervalMake),
-        IntervalReadIntervalContains(OpIntervalReadIntervalContains),
+        IntervalReadEtc(OpIntervalReadEtc),
         IntervalMath(OpIntervalMath),
         DateAddEtc(OpDateAddEtc),
         TimeAdd(OpTimeAdd),
         Format(OpFormat),
+        Join(OpJoin),
         Branch(OpBranch),
         BranchUnion(OpBranchUnion),
         BranchRanges(OpBranchRanges),
@@ -2546,11 +2604,29 @@ pub mod capsule {
         RecordMake,
     }
 
+    /// A copy of record with each field in fields replaced by the input of that name.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpMapFilterGroup {
+    pub struct OpRecordWith {
         #[serde(rename = "name")]
-        pub name: OpMapFilterGroupName,
+        pub name: OpRecordWithName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ObjectType,
+        #[serde(rename = "fields")]
+        pub fields: Vec<super::value_types::Token>,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpRecordWithName {
+        #[serde(rename = "record_with")]
+        RecordWith,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpMapEtc {
+        #[serde(rename = "name")]
+        pub name: OpMapEtcName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::ListType,
         #[serde(rename = "component")]
@@ -2560,11 +2636,15 @@ pub mod capsule {
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpMapFilterGroupName {
+    pub enum OpMapEtcName {
         #[serde(rename = "map")]
         Map,
         #[serde(rename = "filter")]
         Filter,
+        #[serde(rename = "count")]
+        Count,
+        #[serde(rename = "find_first")]
+        FindFirst,
         #[serde(rename = "group")]
         Group,
     }
@@ -2609,6 +2689,25 @@ pub mod capsule {
         RecordsPut,
         #[serde(rename = "records_remove")]
         RecordsRemove,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpMapGetMapPutMapKeys {
+        #[serde(rename = "name")]
+        pub name: OpMapGetMapPutMapKeysName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::MapType,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpMapGetMapPutMapKeysName {
+        #[serde(rename = "map_get")]
+        MapGet,
+        #[serde(rename = "map_put")]
+        MapPut,
+        #[serde(rename = "map_keys")]
+        MapKeys,
     }
 
     /// csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
@@ -2692,6 +2791,8 @@ pub mod capsule {
         pub value_type: super::value_types::ListType,
         #[serde(rename = "order")]
         pub order: OpSortOrder,
+        #[serde(rename = "by", default, deserialize_with = "crate::present")]
+        pub by: Option<super::value_types::Token>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -2706,6 +2807,47 @@ pub mod capsule {
         Asc,
         #[serde(rename = "desc")]
         Desc,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpList {
+        #[serde(rename = "name")]
+        pub name: OpListName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "fn")]
+        pub fn_: OpListFn,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpListName {
+        #[serde(rename = "list")]
+        List,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpListFn {
+        #[serde(rename = "length")]
+        Length,
+        #[serde(rename = "at")]
+        At,
+        #[serde(rename = "contains")]
+        Contains,
+        #[serde(rename = "slice")]
+        Slice,
+        #[serde(rename = "append")]
+        Append,
+        #[serde(rename = "concat")]
+        Concat,
+        #[serde(rename = "distinct")]
+        Distinct,
+        #[serde(rename = "sum")]
+        Sum,
+        #[serde(rename = "min")]
+        Min,
+        #[serde(rename = "max")]
+        Max,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2765,19 +2907,23 @@ pub mod capsule {
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct OpIntervalReadIntervalContains {
+    pub struct OpIntervalReadEtc {
         #[serde(rename = "name")]
-        pub name: OpIntervalReadIntervalContainsName,
+        pub name: OpIntervalReadEtcName,
         #[serde(rename = "value_type")]
         pub value_type: super::value_types::IntervalType,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum OpIntervalReadIntervalContainsName {
+    pub enum OpIntervalReadEtcName {
         #[serde(rename = "interval_read")]
         IntervalRead,
         #[serde(rename = "interval_contains")]
         IntervalContains,
+        #[serde(rename = "interval_overlaps")]
+        IntervalOverlaps,
+        #[serde(rename = "interval_clamp")]
+        IntervalClamp,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2807,6 +2953,8 @@ pub mod capsule {
         Min,
         #[serde(rename = "max")]
         Max,
+        #[serde(rename = "intersect")]
+        Intersect,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2864,6 +3012,48 @@ pub mod capsule {
     pub enum OpFormatName {
         #[serde(rename = "format")]
         Format,
+    }
+
+    /// Joins token, text-key or choice items with a catalogued separator; never display text.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpJoin {
+        #[serde(rename = "name")]
+        pub name: OpJoinName,
+        #[serde(rename = "value_type")]
+        pub value_type: super::value_types::ListType,
+        #[serde(rename = "separator")]
+        pub separator: OpJoinSeparator,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpJoinName {
+        #[serde(rename = "join")]
+        Join,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpJoinSeparator {
+        #[serde(rename = "none")]
+        None,
+        #[serde(rename = "space")]
+        Space,
+        #[serde(rename = "comma")]
+        Comma,
+        #[serde(rename = "comma_space")]
+        CommaSpace,
+        #[serde(rename = "dot")]
+        Dot,
+        #[serde(rename = "slash")]
+        Slash,
+        #[serde(rename = "colon")]
+        Colon,
+        #[serde(rename = "dash")]
+        Dash,
+        #[serde(rename = "underscore")]
+        Underscore,
+        #[serde(rename = "pipe")]
+        Pipe,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2963,10 +3153,13 @@ pub mod capsule {
     pub struct OpWait {
         #[serde(rename = "name")]
         pub name: OpWaitName,
-        #[serde(rename = "event")]
-        pub event: super::value_types::DottedId,
+        #[serde(rename = "event", default, deserialize_with = "crate::present")]
+        pub event: Option<super::value_types::DottedId>,
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<crate::Integer>,
+        /// Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+        #[serde(rename = "duration_ms", default, deserialize_with = "crate::present")]
+        pub duration_ms: Option<crate::Integer>,
     }
 
     json_const!(
@@ -3000,6 +3193,8 @@ pub mod capsule {
         Sample,
         #[serde(rename = "peak")]
         Peak,
+        #[serde(rename = "is_known")]
+        IsKnown,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3049,7 +3244,7 @@ pub mod capsule {
         Return,
     }
 
-    /// A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file.
+    /// A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file; from core 22 (BRN-0141), folder for open_folder and list_folder, read for read_folder_file and csv_read, write for save_to_folder.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpScript {
@@ -3057,6 +3252,12 @@ pub mod capsule {
         pub name: OpScriptName,
         #[serde(rename = "max_effects")]
         pub max_effects: crate::Integer,
+        /// Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+        #[serde(rename = "on_retrigger", default, deserialize_with = "crate::present")]
+        pub on_retrigger: Option<OpScriptOnRetrigger>,
+        /// Core 26: the most runs of a parallel script at once; only with on_retrigger parallel, which needs it.
+        #[serde(rename = "max_parallel", default, deserialize_with = "crate::present")]
+        pub max_parallel: Option<crate::Integer>,
         #[serde(rename = "files", default, deserialize_with = "crate::present")]
         pub files: Option<Vec<OpScriptFilesItem>>,
     }
@@ -3065,12 +3266,31 @@ pub mod capsule {
         OpScriptName = r#""script""#
     );
 
+    /// Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpScriptOnRetrigger {
+        #[serde(rename = "queue")]
+        Queue,
+        #[serde(rename = "drop")]
+        Drop,
+        #[serde(rename = "restart")]
+        Restart,
+        #[serde(rename = "parallel")]
+        Parallel,
+    }
+
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum OpScriptFilesItem {
         #[serde(rename = "open")]
         Open,
         #[serde(rename = "save")]
         Save,
+        #[serde(rename = "folder")]
+        Folder,
+        #[serde(rename = "read")]
+        Read,
+        #[serde(rename = "write")]
+        Write,
     }
 
     /// Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.
@@ -3087,7 +3307,7 @@ pub mod capsule {
         OpCacheName = r#""cache""#
     );
 
-    /// A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime.
+    /// A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime. as_of (core 21, #742) is the day the starting value was written for, in a zone: until something sets the variable, every date and timestamp in its starting value is moved by the whole days from that day to the day it is read, in that zone, so seeded data keeps its place relative to today. Its by (core 33) moves them by whole calendar months or years instead.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpVariable {
@@ -3101,11 +3321,38 @@ pub mod capsule {
         pub lifetime: Lifetime,
         #[serde(rename = "audience")]
         pub audience: Audience,
+        #[serde(rename = "as_of", default, deserialize_with = "crate::present")]
+        pub as_of: Option<OpVariableAsOf>,
     }
 
     json_const!(
         OpVariableName = r#""variable""#
     );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpVariableAsOf {
+        /// YYYY-MM-DD, a valid calendar date.
+        #[serde(rename = "date")]
+        pub date: String,
+        /// A zone the pinned tzdata has, such as Europe/London, or UTC.
+        #[serde(rename = "zone")]
+        pub zone: String,
+        /// Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
+        #[serde(rename = "by", default, deserialize_with = "crate::present")]
+        pub by: Option<OpVariableAsOfBy>,
+    }
+
+    /// Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpVariableAsOfBy {
+        #[serde(rename = "day")]
+        Day,
+        #[serde(rename = "month")]
+        Month,
+        #[serde(rename = "year")]
+        Year,
+    }
 
     /// Runs a program or script by reference, either pinned to an exact revision or following the component's latest. Its ports are exactly that component's interface ports.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3339,6 +3586,8 @@ pub mod capsule {
     pub enum OpCompareCmp {
         #[serde(rename = "eq")]
         Eq,
+        #[serde(rename = "ne")]
+        Ne,
         #[serde(rename = "lt")]
         Lt,
         #[serde(rename = "le")]
@@ -3404,6 +3653,12 @@ pub mod capsule {
         Min,
         #[serde(rename = "max")]
         Max,
+        #[serde(rename = "mod")]
+        Mod,
+        #[serde(rename = "abs")]
+        Abs,
+        #[serde(rename = "neg")]
+        Neg,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3574,17 +3829,20 @@ pub mod capsule {
         pub value: serde_json::Value,
     }
 
-    /// State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+    /// State-machine declaration. States nest by parent (at most 8 deep); a parallel state keeps each child region active at once (at most 8 regions); a history state returns its compound parent to the child (shallow) or descendants (deep) it had when last left. An event takes at most one transition per active region: each active simple state offers the highest-priority eligible transition for the event from itself, else from its nearest ancestor that has one, and one that would leave a state an earlier one leaves is passed over. A transition leaves the active states inside its domain (the nearest compound state holding both ends, the source excluded), deepest first, running their exit actions, then enters its target, its ancestors inside the domain and each compound state's initial child and each parallel state's regions below, outermost first, running their entry actions, in array order; the same event is not re-checked from the new states. An after_ms transition waits instead of naming an event: the host wakes the machine on its recorded time, never the wall clock, and the transition fires once its source has been active that long; leaving the source cancels it. A state_variable, a text variable the machine owns, is set to the current state after every run that succeeds, so other logic and the renderer can read it. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct CapsuleMachine {
-        /// At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded.
+        /// At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded. Names are unique across the machine, nested ones included.
         #[serde(rename = "states")]
         pub states: Vec<CapsuleMachineStatesItem>,
         #[serde(rename = "initial")]
         pub initial: super::value_types::Token,
         #[serde(rename = "max_steps_per_event")]
         pub max_steps_per_event: crate::Integer,
+        /// A variable the machine owns, of text value type with format plain, long enough for every simple state's dotted path joined by ", ". Every run that succeeds sets it to the current state; no set step may.
+        #[serde(rename = "state_variable", default, deserialize_with = "crate::present")]
+        pub state_variable: Option<super::value_types::DottedId>,
         /// At most 256 transitions.
         #[serde(rename = "transitions")]
         pub transitions: Vec<CapsuleMachineTransitionsItem>,
@@ -3599,6 +3857,27 @@ pub mod capsule {
         pub entry: Vec<super::value_types::DottedId>,
         #[serde(rename = "exit")]
         pub exit: Vec<super::value_types::DottedId>,
+        /// The compound or parallel state this one sits in; a state without one is top-level. The chain of parents is at most 8 deep and never loops.
+        #[serde(rename = "parent", default, deserialize_with = "crate::present")]
+        pub parent: Option<super::value_types::Token>,
+        /// A compound state's child entered when the state is entered without a target inside it. Required on a state with children, unless it is parallel; refused anywhere else.
+        #[serde(rename = "initial", default, deserialize_with = "crate::present")]
+        pub initial: Option<super::value_types::Token>,
+        /// True: every child is a region, active at once, each a compound state with its own initial. At most 8 regions.
+        #[serde(rename = "parallel", default, deserialize_with = "crate::present")]
+        pub parallel: Option<bool>,
+        /// A history state: a transition to it re-enters its parent with the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the first time. It sits in a compound, not parallel, state, has no children, actions or outgoing transitions, and is never active itself.
+        #[serde(rename = "history", default, deserialize_with = "crate::present")]
+        pub history: Option<CapsuleMachineStatesItemHistory>,
+    }
+
+    /// A history state: a transition to it re-enters its parent with the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the first time. It sits in a compound, not parallel, state, has no children, actions or outgoing transitions, and is never active itself.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum CapsuleMachineStatesItemHistory {
+        #[serde(rename = "shallow")]
+        Shallow,
+        #[serde(rename = "deep")]
+        Deep,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -3608,8 +3887,12 @@ pub mod capsule {
         pub from: super::value_types::Token,
         #[serde(rename = "to")]
         pub to: super::value_types::Token,
-        #[serde(rename = "event")]
-        pub event: super::value_types::DottedId,
+        /// The catalogued event it takes. A transition names exactly one of event and after_ms.
+        #[serde(rename = "event", default, deserialize_with = "crate::present")]
+        pub event: Option<super::value_types::DottedId>,
+        /// Instead of an event: how long its source must have been active, on the run's recorded time, before a wake takes it. At most 2147483647 ms, about 24.8 days.
+        #[serde(rename = "after_ms", default, deserialize_with = "crate::present")]
+        pub after_ms: Option<crate::Integer>,
         #[serde(rename = "priority")]
         pub priority: crate::Integer,
         #[serde(rename = "guard", default, deserialize_with = "crate::present")]
@@ -3668,7 +3951,7 @@ pub mod core_schema {
         Timer,
     }
 
-    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum EffectActionHandler {
         #[serde(rename = "notice")]
@@ -3681,6 +3964,8 @@ pub mod core_schema {
         Signals,
         #[serde(rename = "files")]
         Files,
+        #[serde(rename = "change")]
+        Change,
     }
 
     /// What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -3819,7 +4104,7 @@ pub mod core_schema {
         pub type_vars: Option<std::collections::BTreeMap<String, TypeVar>>,
         #[serde(rename = "ports")]
         pub ports: Vec<PortSignature>,
-        /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+        /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
         #[serde(rename = "ports_from", default, deserialize_with = "crate::present")]
         pub ports_from: Option<OpSignaturePortsFrom>,
         /// A script step: only a step capsule runs it, inside a script.
@@ -3836,7 +4121,7 @@ pub mod core_schema {
         pub exits_from: Option<OpSignatureExitsFrom>,
     }
 
-    /// What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit.
+    /// What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct TypeVar {
@@ -3848,6 +4133,8 @@ pub mod core_schema {
         pub kinds_when: Option<TypeVarKindsWhen>,
         #[serde(rename = "unit_param", default, deserialize_with = "crate::present")]
         pub unit_param: Option<super::value_types::Token>,
+        #[serde(rename = "scale_when", default, deserialize_with = "crate::present")]
+        pub scale_when: Option<TypeVarScaleWhen>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -3911,7 +4198,16 @@ pub mod core_schema {
         pub kinds: Vec<ValueKind>,
     }
 
-    /// One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, including nested paths such as value_type.with_best.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TypeVarScaleWhen {
+        #[serde(rename = "param")]
+        pub param: super::value_types::Token,
+        #[serde(rename = "values")]
+        pub values: Vec<super::value_types::Token>,
+    }
+
+    /// One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PortSignature {
@@ -3928,7 +4224,7 @@ pub mod core_schema {
         #[serde(rename = "many", default, deserialize_with = "crate::present")]
         pub many: Option<bool>,
         #[serde(rename = "only_when", default, deserialize_with = "crate::present")]
-        pub only_when: Option<std::collections::BTreeMap<String, String>>,
+        pub only_when: Option<std::collections::BTreeMap<String, PortSignatureOnlyWhenValue>>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -3961,12 +4257,12 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct PortSignatureTypeValueTypeEtc {
-        /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+        /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
         #[serde(rename = "from")]
         pub from: PortSignatureTypeValueTypeEtcFrom,
     }
 
-    /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+    /// value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum PortSignatureTypeValueTypeEtcFrom {
         #[serde(rename = "value_type")]
@@ -3997,9 +4293,24 @@ pub mod core_schema {
         ListItem,
         #[serde(rename = "optional_item")]
         OptionalItem,
+        #[serde(rename = "optional_map_value")]
+        OptionalMapValue,
+        #[serde(rename = "map_value")]
+        MapValue,
+        #[serde(rename = "map_keys")]
+        MapKeys,
+        #[serde(rename = "interval_width")]
+        IntervalWidth,
     }
 
-    /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum PortSignatureOnlyWhenValue {
+        String(String),
+        Array(Vec<String>),
+    }
+
+    /// Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpSignaturePortsFrom {
@@ -4023,6 +4334,8 @@ pub mod core_schema {
         Action,
         #[serde(rename = "record_fields")]
         RecordFields,
+        #[serde(rename = "with_fields")]
+        WithFields,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -4110,7 +4423,7 @@ pub mod core_schema {
         pub id: super::value_types::DottedId,
         #[serde(rename = "purpose")]
         pub purpose: String,
-        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
         #[serde(rename = "handler")]
         pub handler: EffectActionHandler,
         #[serde(rename = "ports")]
@@ -4122,6 +4435,9 @@ pub mod core_schema {
         /// How long an approval request stays open; 3600000 (one hour) when absent.
         #[serde(rename = "request_lifetime_ms", default, deserialize_with = "crate::present")]
         pub request_lifetime_ms: Option<crate::Integer>,
+        /// At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+        #[serde(rename = "rate_limit", default, deserialize_with = "crate::present")]
+        pub rate_limit: Option<EffectActionRateLimit>,
     }
 
     /// A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.
@@ -4134,6 +4450,16 @@ pub mod core_schema {
         pub value_type: super::value_types::PortType,
         #[serde(rename = "purpose", default, deserialize_with = "crate::present")]
         pub purpose: Option<String>,
+    }
+
+    /// At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct EffectActionRateLimit {
+        #[serde(rename = "count")]
+        pub count: crate::Integer,
+        #[serde(rename = "per_ms")]
+        pub per_ms: crate::Integer,
     }
 
     /// An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.
@@ -4149,9 +4475,12 @@ pub mod core_schema {
         /// The change set the action makes.
         #[serde(rename = "change")]
         pub change: String,
+        /// What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+        #[serde(rename = "needs", default, deserialize_with = "crate::present")]
+        pub needs: Option<ActionNeeds>,
     }
 
-    /// One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.
+    /// One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ActionArgument {
@@ -4159,6 +4488,8 @@ pub mod core_schema {
         pub name: super::value_types::Token,
         #[serde(rename = "values")]
         pub values: ActionArgumentValues,
+        #[serde(rename = "words", default, deserialize_with = "crate::present")]
+        pub words: Option<Vec<super::value_types::Token>>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
@@ -4167,7 +4498,31 @@ pub mod core_schema {
         SettingsOn,
         #[serde(rename = "setting_value")]
         SettingValue,
+        #[serde(rename = "capsule")]
+        Capsule,
+        #[serde(rename = "title")]
+        Title,
     }
+
+    /// What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ActionNeeds {
+        #[serde(rename = "settings_on", default, deserialize_with = "crate::present")]
+        pub settings_on: Option<Vec<super::value_types::DottedId>>,
+        #[serde(rename = "drawn", default, deserialize_with = "crate::present")]
+        pub drawn: Option<ActionNeedsDrawn>,
+        #[serde(rename = "pressable", default, deserialize_with = "crate::present")]
+        pub pressable: Option<ActionNeedsPressable>,
+    }
+
+    json_const!(
+        ActionNeedsDrawn = r#"true"#
+    );
+
+    json_const!(
+        ActionNeedsPressable = r#"true"#
+    );
 }
 
 /// Types from design.schema.json (urn:capsuleer:design:1).
@@ -5154,8 +5509,8 @@ pub mod package {
 pub mod renderer_contracts {
 
     json_const!(
-        /// What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
-        RendererContracts = r#"{"schema":"capsuleer/renderer-contracts@1","renderers":{"app":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings. Its logic host holds the app's scripts, programs, variables and state machines, which it never draws."},"app_map":{"version":1,"props":{"view":{"purpose":"What it draws. capsules - the image's capsules as a tree by home, with titles, ids and a search field. types - each capsule type in the capability matrix with its renderer, forms, parts, hosts, events and actions. drives - what drives what in the matrix, by event, op, effect and value type.","value_type":{"kind":"choice","values":["capsules","types","drives"]},"required":false,"default":"capsules"}}},"bar":{"version":1,"props":{"about":{"purpose":"True makes the bar's title the app's brand, a button that opens the About panel; false leaves it plain text. The bar reads everything else from settings and draws its body host.","value_type":{"kind":"bool"},"required":false,"default":false}}},"cell":{"version":1,"props":{},"no_props":"Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."},"chart":{"version":2,"ports":{"rows":{"purpose":"The points it draws, one record per x value: a list of records bound to a shared variable or a program's output. With it, x and y must be given; without it the capsule draws its empty state.","shape":"records","needs":["x","y"]}},"props":{"kind":{"purpose":"How each series is drawn: line, bar (bars side by side per x value) or area (filled under its line).","value_type":{"kind":"choice","values":["line","bar","area"]},"required":false,"default":"line"},"x":{"purpose":"The record field along the x axis: a timestamp, date, number or label. content.chart.range windows a timestamp axis to its last 1, 6 or 24 hours.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"field_of":"rows","field_kinds":["timestamp","date","int","decimal","text","choice"],"default":null},"y":{"purpose":"The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit.","value_type":{"kind":"list","item":{"kind":"text","max_bytes":64,"format":"token"},"min_items":0,"max_items":50,"unique":true},"required":false,"field_of":"rows","field_kinds":["int","decimal"],"default":[]},"label_keys":{"purpose":"Each series' legend name, as a text key by record field. A series without one is named by its field name.","value_type":{"kind":"map","value":{"kind":"text","max_bytes":128,"format":"text_key"},"max_entries":64},"required":false,"default":{},"field_of":"rows"}}},"command":{"version":1,"props":{},"no_props":"Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why."},"control":{"version":2,"ports":{"value":{"purpose":"What a switch flips, a value field edits or a chip shows: one plain value. A switch's and a value field's is bound to a shared variable, which they set; a chip's may also be a program's output. A button reads none.","shape":"value"}},"props":{"kind":{"purpose":"Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number. chip - shows its value.","value_type":{"kind":"choice","values":["button","switch","value","chip"]},"required":false,"default":"button"},"choices":{"purpose":"A chip's labels for the values it may show: each value token and the text key of its label. The chip shows the label of the value it reads, else the value itself. Only a chip takes them.","value_type":{"kind":"list","item":{"kind":"object","fields":{"value":{"kind":"text","max_bytes":64,"format":"token"},"label_key":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":["value","label_key"]},"max_items":64},"required":false,"default":[]}}},"dock":{"version":1,"props":{},"no_props":"Takes no props. It draws one capsule from its tabs host at a time and the rest as tabs or icons, each labelled by its own text.title_key; its form and look are settings."},"frame":{"version":1,"props":{},"no_props":"Takes no props. Its heading is text.title_key, its body is the capsules in its children host, and its status line, toolbar, fold, edges and look are settings and Design parts."},"group":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings."},"history":{"version":1,"props":{},"no_props":"Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why."},"input":{"version":1,"ports":{"value":{"purpose":"What the field shows as its current value, bound to a shared variable or a program's output: a choice input marks the choice it reads, a date input shows the date. It shows the value only; scripts set it.","shape":"value"}},"props":{"kind":{"purpose":"What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.","value_type":{"kind":"choice","values":["text","number","date","choice"]},"required":false,"default":"text"},"choices":{"purpose":"A choice input's options, in order: the value token it sends and the text key of its label. Only a choice input takes them, and it needs at least one.","value_type":{"kind":"list","item":{"kind":"object","fields":{"value":{"kind":"text","max_bytes":64,"format":"token"},"label_key":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":["value","label_key"]},"max_items":64},"required":false,"default":[]},"whole":{"purpose":"A number input that takes whole numbers only: a number with a fraction is refused before it is sent. Only a number input takes it.","value_type":{"kind":"bool"},"required":false,"default":false},"min":{"purpose":"The smallest number a number input takes, itself included: a smaller one is refused before it is sent. None by default. Only a number input takes it.","value_type":{"kind":"optional","of":{"kind":"decimal","unit":"none"}},"required":false,"default":null},"max":{"purpose":"The largest number a number input takes, itself included: a larger one is refused before it is sent. None by default. Only a number input takes it.","value_type":{"kind":"optional","of":{"kind":"decimal","unit":"none"}},"required":false,"default":null}}},"keymap":{"version":1,"props":{},"no_props":"Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."},"launcher":{"version":1,"props":{},"no_props":"Takes no props. It reads the image: one tile per app root, with the root's appearance.icon as its mark, its title and its purpose_key text (its intent when it has none), the app it sits in first and marked as open, the rest by name; choosing a tile opens that app. Compact, it is the app switcher: a button naming the app that is open, whose menu lists the same apps and leads to the app that holds a full launcher."},"requests":{"version":1,"props":{},"no_props":"Takes no props. It draws what waits for the person in the app that is open, read from the runtime, not the image: each file save to approve with its preview, Approve and Deny, then Choose where to save; and each notice the app gave, with Dismiss. As an icon it draws its mark and how many wait."},"shell":{"version":1,"props":{},"no_props":"Takes no props. It draws nothing of its own: the capsules in its contents host are drawn in the frame of whichever app is open, beside that app's own, each by its own renderer."},"logic_graph":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."},"logic_node":{"version":1,"props":{},"no_props":"Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."},"menu":{"version":1,"props":{},"no_props":"Takes no props. Its items are the setting content.menu.items and how it opens is content.menu.opens."},"page":{"version":1,"props":{"lead_key":{"purpose":"A line under the page's title saying what the page is for, as a text key; none draws the title alone. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}}},"setting_field":{"version":1,"props":{"inverted":{"purpose":"For an on or off setting: true counts it as on while the setting is off, so a switch named for what the setting stops (Edit layout, for layout.locked) reads the right way. The setting is its family binding.","value_type":{"kind":"bool"},"required":false,"default":false},"hint_key":{"purpose":"In the toolbar form, the line beside its title while its on or off setting is on, as a text key.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}}},"tab":{"version":1,"props":{},"no_props":"Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."},"table":{"version":2,"ports":{"rows":{"purpose":"The records it draws, in order: a list of records bound to a shared variable or a program's output. Without it the capsule draws its empty state.","shape":"records"}},"props":{"key":{"purpose":"The record field that identifies a row. Selecting a row raises table.row_selected with this field's value as text as its key; without it the key is empty.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["text","int","choice","date"]},"pinned":{"purpose":"A true/false record field marking pinned rows, which draw first in the pinned_row part while content.table.pinned_first is on.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["bool"]},"label_keys":{"purpose":"Each column's heading, as a text key by record field. A column without one is headed by its field name.","value_type":{"kind":"map","value":{"kind":"text","max_bytes":128,"format":"text_key"},"max_entries":64},"required":false,"default":{},"field_of":"rows"},"tones":{"purpose":"A tone for values of the records' choice fields: each value named draws its chip in the theme's colour for that tone (accent, gain, warning or loss); neutral, and any value not named, stays plain.","value_type":{"kind":"map","value":{"kind":"choice","values":["neutral","accent","gain","warning","loss"]},"max_entries":64},"required":false,"default":{},"values_of":"rows"}}},"text":{"version":2,"props":{"body_key":{"purpose":"The text it shows under its title, as a text key. Each {name} in it is filled from the capsule's input port of that name; blank lines split paragraphs.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}},"placeholders":"body_key"}}}"#
+        /// What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, submit_key gives a text or number field a button that sends what is typed, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+        RendererContracts = r#"{"schema":"capsuleer/renderer-contracts@1","renderers":{"app":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings. Its logic host holds the app's scripts, programs, variables and state machines, which it never draws."},"app_map":{"version":1,"props":{"view":{"purpose":"What it draws. capsules - the image's capsules as a tree by home, with titles, ids and a search field. types - each capsule type in the capability matrix with its renderer, forms, parts, hosts, events and actions. drives - what drives what in the matrix, by event, op, effect and value type.","value_type":{"kind":"choice","values":["capsules","types","drives"]},"required":false,"default":"capsules"}}},"bar":{"version":1,"props":{"about":{"purpose":"True makes the bar's title the app's brand, a button that opens the About panel; false leaves it plain text. The bar reads everything else from settings and draws its body host.","value_type":{"kind":"bool"},"required":false,"default":false}}},"cell":{"version":1,"props":{},"no_props":"Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."},"chart":{"version":2,"ports":{"rows":{"purpose":"The points it draws, one record per x value: a list of records bound to a shared variable or a program's output. With it, x and y must be given; without it the capsule draws its empty state.","shape":"records","needs":["x","y"]}},"props":{"kind":{"purpose":"How each series is drawn: line, bar (bars side by side per x value) or area (filled under its line).","value_type":{"kind":"choice","values":["line","bar","area"]},"required":false,"default":"line"},"x":{"purpose":"The record field along the x axis: a timestamp, date, number or label. content.chart.range windows a timestamp axis to its last 1, 6 or 24 hours.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"field_of":"rows","field_kinds":["timestamp","date","int","decimal","text","choice"],"default":null},"y":{"purpose":"The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit. Durations are drawn on an axis of hours and minutes.","value_type":{"kind":"list","item":{"kind":"text","max_bytes":64,"format":"token"},"min_items":0,"max_items":50,"unique":true},"required":false,"field_of":"rows","field_kinds":["int","decimal","duration"],"default":[]},"label_keys":{"purpose":"Each series' legend name, as a text key by record field. A series without one is named by its field name.","value_type":{"kind":"map","value":{"kind":"text","max_bytes":128,"format":"text_key"},"max_entries":64},"required":false,"default":{},"field_of":"rows"}}},"command":{"version":1,"props":{},"no_props":"Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why."},"control":{"version":2,"ports":{"value":{"purpose":"What a switch flips, a value field edits or a chip shows: one plain value. A switch's and a value field's is bound to a shared variable, which they set; a chip's may also be a program's output. A button reads none.","shape":"value"}},"props":{"kind":{"purpose":"Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number or a duration (shown as a time, stepped a minute at a time). chip - shows its value.","value_type":{"kind":"choice","values":["button","switch","value","chip"]},"required":false,"default":"button"},"choices":{"purpose":"A chip's labels for the values it may show: each value token and the text key of its label. The chip shows the label of the value it reads, else the value itself. Only a chip takes them.","value_type":{"kind":"list","item":{"kind":"object","fields":{"value":{"kind":"text","max_bytes":64,"format":"token"},"label_key":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":["value","label_key"]},"max_items":64},"required":false,"default":[]}}},"dock":{"version":1,"props":{},"no_props":"Takes no props. It draws one capsule from its tabs host at a time and the rest as tabs or icons, each labelled by its own text.title_key; its form and look are settings."},"frame":{"version":1,"props":{},"no_props":"Takes no props. Its heading is text.title_key, its body is the capsules in its children host, and its status line, toolbar, fold, edges and look are settings and Design parts."},"group":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings."},"history":{"version":1,"props":{},"no_props":"Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why."},"input":{"version":1,"ports":{"value":{"purpose":"What the field shows as its current value, bound to a shared variable or a program's output: a choice input marks the choice it reads, a date input shows the date. It shows the value only; scripts set it.","shape":"value"}},"props":{"kind":{"purpose":"What it takes and the event it raises: text (input.text), number (input.number), date (input.date) on Enter, or choice (input.choice) when a new choice is picked.","value_type":{"kind":"choice","values":["text","number","date","choice"]},"required":false,"default":"text"},"choices":{"purpose":"A choice input's options, in order: the value token it sends and the text key of its label. Only a choice input takes them, and it needs at least one.","value_type":{"kind":"list","item":{"kind":"object","fields":{"value":{"kind":"text","max_bytes":64,"format":"token"},"label_key":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":["value","label_key"]},"max_items":64},"required":false,"default":[]},"menu":{"purpose":"A choice input that draws its choices as a drop-down list, one line high, instead of a row of buttons: for more choices than fit across its capsule, such as a recipe for each day of a week. Only a choice input takes it.","value_type":{"kind":"bool"},"required":false,"default":false},"whole":{"purpose":"A number input that takes whole numbers only: a number with a fraction is refused before it is sent. Only a number input takes it.","value_type":{"kind":"bool"},"required":false,"default":false},"min":{"purpose":"The smallest number a number input takes, itself included: a smaller one is refused before it is sent. None by default. Only a number input takes it.","value_type":{"kind":"optional","of":{"kind":"decimal","unit":"none"}},"required":false,"default":null},"max":{"purpose":"The largest number a number input takes, itself included: a larger one is refused before it is sent. None by default. Only a number input takes it.","value_type":{"kind":"optional","of":{"kind":"decimal","unit":"none"}},"required":false,"default":null},"submit_key":{"purpose":"The text key of a button drawn after a text or number field, which sends what is typed as Enter does. None by default: Enter alone sends it. A choice or date input sends at once and draws none.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":160,"format":"text_key"}},"required":false,"default":null}}},"keymap":{"version":1,"props":{},"no_props":"Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."},"launcher":{"version":1,"props":{},"no_props":"Takes no props. It reads the image: one tile per app root, with the root's appearance.icon as its mark, its title and its purpose_key text (its intent when it has none), the app it sits in first and marked as open, the rest by name; choosing a tile opens that app. Compact, it is the app switcher: a button naming the app that is open, whose menu lists the same apps and leads to the app that holds a full launcher."},"requests":{"version":1,"props":{},"no_props":"Takes no props. It draws what waits for the person in the app that is open, read from the runtime, not the image: each file save to approve with its preview, Approve and Deny, then Choose where to save; and each notice the app gave, with Dismiss. As an icon it draws its mark and how many wait."},"shell":{"version":1,"props":{},"no_props":"Takes no props. It draws nothing of its own: the capsules in its contents host are drawn in the frame of whichever app is open, beside that app's own, each by its own renderer."},"logic_graph":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."},"logic_node":{"version":1,"props":{},"no_props":"Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."},"menu":{"version":1,"props":{},"no_props":"Takes no props. Its items are the setting content.menu.items and how it opens is content.menu.opens."},"page":{"version":1,"props":{"lead_key":{"purpose":"A line under the page's title saying what the page is for, as a text key; none draws the title alone. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}}},"script_text":{"version":1,"props":{},"no_props":"Takes no props. It reads the image: a choice of every script in it, by title, and the chosen script as text, one line per capsule in its steps host with its op, settings, ports and bindings, then its flow and wires. With a store the text can be edited and saved: it is read back into capsules and saved as one checked change set, and a refusal names the line it is about."},"setting_field":{"version":1,"props":{"inverted":{"purpose":"For an on or off setting: true counts it as on while the setting is off, so a switch named for what the setting stops (Edit layout, for layout.locked) reads the right way. The setting is its family binding.","value_type":{"kind":"bool"},"required":false,"default":false},"hint_key":{"purpose":"In the toolbar form, the line beside its title while its on or off setting is on, as a text key.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}}},"tab":{"version":1,"props":{},"no_props":"Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."},"table":{"version":2,"ports":{"rows":{"purpose":"The records it draws, in order: a list of records bound to a shared variable or a program's output. Without it the capsule draws its empty state.","shape":"records"}},"props":{"key":{"purpose":"The record field that identifies a row. Selecting a row raises table.row_selected with this field's value as text as its key; without it the key is empty.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["text","int","choice","date"]},"pinned":{"purpose":"A true/false record field marking pinned rows, which draw first in the pinned_row part while content.table.pinned_first is on.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["bool"]},"label_keys":{"purpose":"Each column's heading, as a text key by record field. A column without one is headed by its field name.","value_type":{"kind":"map","value":{"kind":"text","max_bytes":128,"format":"text_key"},"max_entries":64},"required":false,"default":{},"field_of":"rows"},"tones":{"purpose":"A tone for values of the records' choice fields: each value named draws its chip in the theme's colour for that tone (accent, gain, warning or loss); neutral, and any value not named, stays plain.","value_type":{"kind":"map","value":{"kind":"choice","values":["neutral","accent","gain","warning","loss"]},"max_entries":64},"required":false,"default":{},"values_of":"rows"},"plain":{"purpose":"True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.","value_type":{"kind":"bool"},"required":false,"default":false},"checks":{"purpose":"A true/false record field: a check box at the start of each row shows it, named by the row's first and key columns; pressing the box sends the row's key as selecting a row does, and rows are not selected by a press.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["bool"]},"checks_off":{"purpose":"A true/false record field that turns a row's check box off, for a row that can't be chosen; the row's other columns say why.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":64,"format":"token"}},"required":false,"default":null,"field_of":"rows","field_kinds":["bool"]},"headings_row":{"purpose":"True takes the first record as the headings, as a file's preview does: each column is headed by that record's value in it and a column whose heading is blank is not drawn; the rest are the rows.","value_type":{"kind":"bool"},"required":false,"default":false}}},"text":{"version":2,"props":{"body_key":{"purpose":"The text it shows under its title, as a text key. Each {name} in it is filled from the capsule's input port of that name; blank lines split paragraphs.","value_type":{"kind":"optional","of":{"kind":"text","max_bytes":128,"format":"text_key"}},"required":false,"default":null}},"placeholders":"body_key"}}}"#
     );
 }
 
@@ -5258,7 +5613,7 @@ pub mod renderer_props {
     pub struct Port {
         #[serde(rename = "purpose")]
         pub purpose: String,
-        /// records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+        /// records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
         #[serde(rename = "shape")]
         pub shape: PortShape,
         /// Optional props that must be given when the capsule declares this port.
@@ -5266,7 +5621,7 @@ pub mod renderer_props {
         pub needs: Option<Vec<super::value_types::Token>>,
     }
 
-    /// records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+    /// records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum PortShape {
         #[serde(rename = "records")]

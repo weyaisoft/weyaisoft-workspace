@@ -26,6 +26,7 @@
 import { resolvedSetting, type AppImage, type Capsule } from './image'
 import { saveSettings } from './store'
 import type { FoldStore } from './fold'
+import { said as catalogue, failure } from './words'
 
 export const SHOWN = 'placement.shown'
 export const ASK = 'lifecycle.ask_before_remove'
@@ -57,14 +58,14 @@ export function isTransient(image: AppImage, capsule: Capsule): boolean {
 // given by Hide only.
 export function shownReason(word: (key: string) => string, store: FoldStore | undefined, locked: boolean | undefined,
   refused: string | undefined, isProtected = false, notRemovable = false): string | undefined {
-  if (!store) return said(word, 'cas.setting.no_store', 'Read-only without a store')
-  if (locked) return said(word, 'cas.layout.locked', 'The layout is locked')
+  if (!store) return said(word, 'cas.setting.no_store')
+  if (locked) return said(word, 'cas.layout.locked')
   return lifecycleReason(word, isProtected, notRemovable) ?? refused
 }
-const said = (word: (key: string) => string, key: string, fallback: string) => { try { return word(key) } catch { return fallback } }
+const said = (word: (key: string) => string, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const lifecycleReason = (word: (key: string) => string, isProtected: boolean, notRemovable: boolean) =>
-  isProtected ? said(word, 'cas.setting.protected', 'Protected')
-    : notRemovable ? said(word, 'cas.setting.not_removable', "This capsule can't be removed") : undefined
+  isProtected ? said(word, 'cas.setting.protected')
+    : notRemovable ? said(word, 'cas.setting.not_removable') : undefined
 
 // Hide's lifecycle refusals hold for anything else that would hide a capsule: a command (src/command.tsx), a saved layout
 // (src/layouts.tsx), a History rollback and History's Undo (src/rollback.tsx). before and after are the image as drawn
@@ -96,6 +97,6 @@ export async function saveShown(store: FoldStore, id: string, shown: boolean, do
     && v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
   await saveSettings(store.address, store.revision, [{ capsule: id, setting: SHOWN, value: shown, replaces_revision: revision(SHOWN) },
     ...dontAsk ? [{ capsule: id, setting: ASK, value: false, replaces_revision: revision(ASK) }] : []],
-    `${shown ? 'Restore' : 'Hide'} ${id}`)
-  if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
+    catalogue(shown ? 'cas.intent.restore' : 'cas.intent.hide', { capsule: id }))
+  if (store.refresh && !await store.refresh()) throw failure('cas.store.unread_after')
 }

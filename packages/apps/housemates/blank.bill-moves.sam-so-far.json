@@ -1,0 +1,62 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bill-moves.sam-so-far",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794884025060
+ },
+ "text": {
+  "title_key": "blank.bill-moves.sam-so-far.title",
+  "intent": "Sam's balance before this bill.",
+  "description": "Reads sam from the record it is given."
+ },
+ "home": {
+  "capsule": "blank.bill-moves",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "record_get",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "priya": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "tom": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "sam": {
+      "kind": "decimal",
+      "unit": "none"
+     },
+     "jess": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "priya",
+     "tom",
+     "sam",
+     "jess"
+    ]
+   },
+   "field": "sam"
+  }
+ }
+}

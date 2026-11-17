@@ -10,9 +10,11 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # git_test_support, beside this file.
 import housekeeping as hk
 from git_test_support import isolate_git_environment
 
@@ -190,6 +192,24 @@ class HousekeepingTests(unittest.TestCase):
         self.assertTrue((wt / "spike.txt").exists())
         self.assertIn("wt-branch", self.git("branch", "--format=%(refname:short)").split())
 
+    def test_tidy_measures_and_checks_only_worktrees_whose_work_is_merged(self):
+        kept = self.repo_with_worktree("spike", 30, merged=False)
+        done = self.temp / "done" / "wt"
+        done.parent.mkdir()
+        self.git("worktree", "add", "-q", "-b", "done-branch", str(done), "main")
+        age(self.temp / "done", 30)
+        for name in ("loose-1", "loose-2"):
+            self.make(name, 30)
+        measured, checked = [], []
+        newest_mtime, dirty = hk.newest_mtime, hk.dirty
+        with patch.object(hk, "newest_mtime", lambda path: measured.append(Path(path).name) or newest_mtime(path)), \
+                patch.object(hk, "dirty", lambda path: checked.append(Path(path).name) or dirty(path)), \
+                patch.object(hk, "size_of", side_effect=AssertionError("the tidy never needs sizes")):
+            removed = hk.tidy_git(self.root, quarantine=self.quarantine)
+        self.assertEqual((measured, checked), (["done"], ["wt"]))  # Not the unmerged spike, nor loose scratch.
+        self.assertEqual(removed, {"branches": ["done-branch"], "worktrees": ["wt"]})
+        self.assertTrue((kept / "spike.txt").is_file())
+
     def test_untracked_files_keep_a_worktree_whatever_the_status_setting(self):
         wt = self.repo_with_worktree("runs", 30)
         self.git("config", "status.showUntrackedFiles", "no")
@@ -274,7 +294,7 @@ class ProcessTests(unittest.TestCase):
             {"ProcessId": 12, "ParentProcessId": 998, "Name": "python3.exe",
              "CommandLine": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\python3.exe -"},
             {"ProcessId": 13, "ParentProcessId": 997, "Name": "pythonw.exe",
-             "CommandLine": r"pythonw E:\Projects\InterChat\workers.py --base http://127.0.0.1:3212"},
+             "CommandLine": r"pythonw E:\Projects\Workbench\workers.py --base http://127.0.0.1:3212"},
             {"ProcessId": 14, "ParentProcessId": 1, "Name": "node.exe", "CommandLine": r"node D:\Projects\Other\serve.mjs"},
             {"ProcessId": 15, "ParentProcessId": 996, "Name": "python.exe",
              "CommandLine": r"python D:\Projects\Example\temp\hung.py -"},
@@ -292,7 +312,7 @@ class ProcessTests(unittest.TestCase):
         self.assertNotIn(14, by_pid)
         self.assertNotIn(15, by_pid)
         self.assertNotIn(16, by_pid)  # its parent is alive, so the worker is in use
-        self.assertEqual(detached, {"InterChat": 1})
+        self.assertEqual(detached, {"Workbench": 1})
 
     def ours_abandoned(self):
         return self.procs() + [
@@ -339,7 +359,7 @@ class ProcessTests(unittest.TestCase):
         self.assertIsNone(hk.parse_cim_date(None))
 
     def test_owner_comes_from_the_project_folder_named(self):
-        self.assertEqual(hk.owner_of(r"pythonw E:\Projects\InterChat\workers.py"), "InterChat")
+        self.assertEqual(hk.owner_of(r"pythonw E:\Projects\Workbench\workers.py"), "Workbench")
         self.assertEqual(hk.owner_of("node D:/Projects/weyaisoft-web/server/serve.mjs"), "weyaisoft-web")
         self.assertIsNone(hk.owner_of("python -c pass"))
 

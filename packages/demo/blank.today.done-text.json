@@ -1,0 +1,72 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.done-text",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707206642
+ },
+ "text": {
+  "title_key": "blank.today.done-text.title",
+  "intent": "Say the round is done and when the next is due.",
+  "description": "The done note's text: the list is watered and the next round is due on Friday."
+ },
+ "home": {
+  "capsule": "blank.today.done",
+  "host": "children"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_size": 16,
+     "font_weight": 500
+    }
+   },
+   "body": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "layout.padding": 0
+ },
+ "ports": [
+  {
+   "name": "next_round",
+   "direction": "in",
+   "value_type": {
+    "kind": "date"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "next_round",
+   "source": {
+    "kind": "output",
+    "ref": "blank.today-words/next_round"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "body_key": "blank.today.done-text.body"
+  }
+ }
+}

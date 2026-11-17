@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.ask",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.ask.title",
+    "help_key": "cas.pages.showcase.runs.ask.help",
+    "intent": "Show a live wait for an event.",
+    "description": "A row of the Run behaviour panel: show a live wait for an event."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.runs",
+    "host": "children"
+  },
+  "values": {
+    "placement.order": 4,
+    "placement.display": "full",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

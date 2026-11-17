@@ -1,0 +1,33 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.history.list",
+ "type": {
+  "id": "history",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794877469530
+ },
+ "text": {
+  "title_key": "blank.history.list.title",
+  "intent": "List the store's saved changes, newest first, with who made each.",
+  "description": "The store's history: one row for each saved change, newest first, with its revision, the time it was saved, its maker and its intent."
+ },
+ "home": {
+  "capsule": "blank.history",
+  "host": "main"
+ },
+ "values": {
+  "behaviour.foldable": false,
+  "behaviour.pop_out": false
+ }
+}

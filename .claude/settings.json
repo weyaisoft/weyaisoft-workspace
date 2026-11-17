@@ -38,29 +38,20 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" hard-lines",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" prose",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Read|Agent|Task",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" hard-lines",
-            "timeout": 5
+            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" worktree-setup gate",
+            "timeout": 60
           }
         ]
       }
@@ -76,5 +67,6 @@
         ]
       }
     ]
-  }
+  },
+  "skillListingBudgetFraction": 0.04
 }

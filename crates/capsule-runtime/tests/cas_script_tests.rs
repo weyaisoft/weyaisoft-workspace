@@ -82,3 +82,29 @@ fn script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs() {
     assert_eq!(back["status"], "refused", "{back}");
     assert!(back["refusal"]["reason"].as_str().unwrap().contains("before the trigger before it"), "{back}");
 }
+
+/// BRN-0130 O3: the CAS build runs the image's test capsules through capt (packages/cas/emit.mjs). It passes the
+/// committed image, and fails, naming the test, once a test's expectation is wrong.
+#[test]
+fn capt_passes_the_cas_tests_and_fails_the_build_on_a_failing_one() {
+    let capt = |image: &[u8]| {
+        let dir = std::env::temp_dir().join(format!("capt-{}-{}", std::process::id(), image.len()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("image.json");
+        std::fs::write(&path, image).unwrap();
+        let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_capt"));
+        command.arg(&path).arg("cas.");
+        #[cfg(windows)] { use std::os::windows::process::CommandExt; command.creation_flags(0x08000000); }
+        let out = command.output().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let (passed, said) = capt(IMAGE);
+    assert!(passed, "{said}");
+    assert!(said.contains("PASS cas.tests.tally.check_in"), "{said}");
+    let mut json: Json = serde_json::from_slice(IMAGE).unwrap();
+    json["capsules"]["cas.tests.tally.check_in"]["declaration"]["test"]["expect"]["writes"] = serde_json::json!({"cas.pages.tally.tonight.count": "49"});
+    let (passed, said) = capt(&serde_json::to_vec(&json).unwrap());
+    assert!(!passed, "{said}");
+    assert!(said.contains("FAIL cas.tests.tally.check_in"), "{said}");
+}

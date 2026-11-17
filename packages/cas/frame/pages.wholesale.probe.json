@@ -1,0 +1,228 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.probe",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.probe.title",
+    "help_key": "cas.pages.wholesale.probe.help",
+    "intent": "Show the roaster drum's temperature, riding out short gaps in the probe's feed.",
+    "description": "A program drawn compact whose status line gives the roaster drum's temperature from the probe's world variable. A cache keeps the last reading through a gap in the feed for up to 30 seconds, and the line says it is the last reading; once the gap is longer, the line says there is no reading."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.present",
+        "port": "present"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.live",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.present",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.live",
+        "port": "then"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.gap",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.live",
+        "port": "else"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.zero",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.present",
+        "port": "fallback"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.live",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.kept",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.kept",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.args",
+        "port": "celsius"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.args",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.fresh",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.args",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.held",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.present",
+        "port": "present"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.line",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.fresh",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.line",
+        "port": "then"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.held",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.line",
+        "port": "else"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.window",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.stale",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.said",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.stale",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe.said",
+        "port": "otherwise"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.wholesale.probe.said",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.wholesale.probe",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 0,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "design.parts": {
+      "status_line": {
+        "base": {
+          "font_size": 22,
+          "font_weight": 700,
+          "text_colour": {
+            "token": "text"
+          }
+        }
+      },
+      "title": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          },
+          "font_weight": 600
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

@@ -1,6 +1,7 @@
 # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013
-# Schema gaps and compiler faults found while building CAS. scripts/failure_log.py checks this file against
-# templates/schemas/failure-log.schema.json; PRD/README.md says how to add an entry.
+# What the platform couldn't do (BRN-0126): wrong capsules, schema gaps, compiler faults and gaps in the code that draws or runs capsules.
+# scripts/failure_log.py checks this file against templates/schemas/failure-log.schema.json. The workflow skill
+# (.claude/skills/workflow/SKILL.md, Failure log) says when to add an entry; the pre-push hook refuses a fix without one.
 schema_version: 1
 failures:
   - id: FAIL-0001
@@ -180,3 +181,855 @@ failures:
     status: closed
     fix: PR 508
     test: {file: crates/capsule-runtime/tests/machines.rs, name: a_machines_event_inputs_are_public_only_when_every_event_it_receives_declares_them}
+  # FAIL-0023 to FAIL-0031 were back-filled on 2026-11-15 from the pull requests and issues merged since FAIL-0022.
+  - id: FAIL-0023
+    date: '2026-11-13'
+    kind: schema_gap
+    what_failed: 'An event trigger couldn''t say which capsules it listens to, so a script on table.row_selected, input.*, signal.*, layout.box or state.changed ran for every capsule that raised the event, across apps (Door''s "Last in" picked up Shopping''s items; issue 584).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 623: core 17, an event trigger names its capsules in from; capc refuses it without from (L_TRIGGER) or naming a capsule that doesn''t raise the event (L_TRIGGER_SOURCE)'
+    test: {file: crates/capsule-runtime/tests/event_sources.rs, name: a_row_selected_in_another_table_does_not_run_wholesales_script}
+    examples: [capsuleer-schemas/examples/invalid/event-trigger-unsourced.json, capsuleer-schemas/examples/invalid/event-trigger-wrong-source.json, capsuleer-schemas/examples/invalid/test-trigger-wrong-source.json]
+  - id: FAIL-0024
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A test capsule could check only which steps ran, not the value a set step wrote, and couldn''t start a trigger later than the recording, so "check-in adds one" or "the wake adds a pot" couldn''t be tested (issue 598).'
+    concerns: {schema: capsuleer-schemas/schemas/test.schema.json}
+    status: closed
+    fix: 'PR 614: expect.writes and a trigger''s at, checked by capc (X_TEST_WRITE, X_TEST_RECORDING) and run by run_test'
+    test: {file: crates/capsule-runtime/tests/cas_script_tests.rs, name: script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs}
+    examples: [capsuleer-schemas/examples/invalid/test-write-not-set.json, capsuleer-schemas/examples/invalid/test-trigger-before-start.json]
+  - id: FAIL-0025
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A set step''s catch exit couldn''t read why the step failed, so when csv_read refused a whole file the Expenses page couldn''t say why and showed nothing (issue 634).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 631: core 18 gives a set step''s catch error_code and error_reason, as state_set has'
+    test: {file: crates/capsule-runtime/tests/cas_script_tests.rs, name: every_cas_script_has_a_passing_test_capsule}
+    examples: [packages/cas/frame/tests.spending.refused.json]
+  - id: FAIL-0026
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'No setting could centre what a capsule holds: capc refuses layout.align on an app and nothing drew it, so the blank world''s first capsule couldn''t sit in the middle of the screen.'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 675: setting catalogue 11 adds layout.place_contents (start, centre), drawn for any capsule'
+    test: {file: crates/capsule-compiler/tests/catalogue_changes.rs, name: the_shipped_migration_loads_with_the_catalogue}
+    examples: [packages/blank/app.json]
+  - id: FAIL-0027
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A capsule''s contents couldn''t fill it, so Viewport couldn''t fill the screen and a banner and main couldn''t stack like a website (IMP-0003 walkthrough).'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 677: setting catalogue 12 adds fill to layout.place_contents, rows sharing the height by layout.weight'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0028
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'The page type locked all of placement, placement.order with it, so once pages could sit in any capsule a page couldn''t be ordered among its siblings and a banner beside the pages couldn''t go above them (issue 688).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 695: core 20 turns placement.order on in the page type''s policy; the rest of placement stays locked'
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: every_example_passes_or_gives_its_pinned_refusal}
+    examples: [capsuleer-schemas/examples/valid/page-order.json, capsuleer-schemas/examples/invalid/page-placement-locked.json]
+  - id: FAIL-0029
+    date: '2026-11-14'
+    kind: wrong_capsule
+    what_failed: 'The words the app''s own code draws in any world (a capsule''s menu, Move, Rename, Help, the Map) lived only in CAS''s frame package, so the blank world''s menu showed "Missing text in en-GB." instead of opening (issue 696).'
+    concerns: {schema: capsuleer-schemas/catalogue/text.en-GB.json}
+    status: closed
+    fix: 'PR 699: the 382 platform words move to the catalogue text every world loads, and a store refresh brings them into existing stores'
+    test: {file: scripts/tests/test_dev_store_refresh.py, name: test_696_a_store_lacking_the_platforms_words_gets_them_and_a_frame_held_copy_is_replaced}
+  - id: FAIL-0030
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc refused a shown port on a table, chart, control or input (T_PORT_UNKNOWN) and on a text with a body (TXT_PLACEHOLDER_PORT), so logic could hide a panel but not a table; found building the Fernhouse demo.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 710: the content-port and placeholder checks leave the shown port out; it must still be bound'
+    test: {file: crates/capsule-compiler/src/types.rs, name: the_shown_port_is_no_content_input}
+  - id: FAIL-0031
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc''s refusal of two scripts setting one variable (L_VARIABLE_WRITERS) named neither the variable nor the scripts, so the change couldn''t be fixed from the refusal (BRN-0108).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 717: the refusal names the variable and every script that sets it, and says how to fix it'
+    test: {file: crates/capsule-compiler/tests/variable_writers.rs, name: two_scripts_setting_one_variable_are_refused_naming_the_variable_and_both_scripts}
+  - id: FAIL-0032
+    date: '2026-11-09'
+    kind: platform_code
+    what_failed: 'Every store read built a new image and the renderer rebuilt the whole drawn tree for it, so a key pressed then was lost and state inside capsules started over (main''s keyboard-reach and rollback runs failed).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 515: the drawing components are made once and read the image from context, so a new image redraws the tree in place'
+    test: {file: app/src/rollback.test.tsx, name: 'a store update from elsewhere redraws the page in place and keeps the open panel, its choices and focus'}
+  - id: FAIL-0033
+    date: '2026-11-13'
+    kind: platform_code
+    what_failed: 'A button pressed or a switch flipped while a command preview showed reached the live session, so previewing a change could press a real control (issue 592).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 589: a press or switch in a preview reaches nothing live'
+    test: {file: app/src/preview-apart.test.tsx, name: 'a button pressed or a switch flipped while a preview shows reaches nothing live; with the preview cleared it does'}
+  - id: FAIL-0034
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A person or world value''s save was lost when the page reloaded before it landed (issue 599).'
+    concerns: {code: app/src/lasting.ts}
+    status: closed
+    fix: 'PR 602: a value whose save had not landed is kept and sent from the next page, never over a newer one'
+    test: {file: app/src/lasting.test.ts, name: 'a person value whose save had not landed when the page closed is saved by the next page, never over a newer one (#599)'}
+  - id: FAIL-0035
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'Two pages on one profile that changed a saved list at once dropped one page''s item, the later save winning over the other (issue 603).'
+    concerns: {code: app/src/lasting.ts}
+    status: closed
+    fix: 'PR 602: a save over a value another page saved since is refused, then made again over the stored value so both changes land'
+    test: {file: app/src/lasting.test.ts, name: 'two pages on one profile that change a list at once: the later save is refused, never dropping the other''s item (#603)'}
+  - id: FAIL-0036
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A script run had no recorded time, so a script run by a button could not start a timer or read the clock, and nothing woke a script when its timer came due (Tea page, issue 595).'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 606: script runs are recorded at the wall clock''s time, and the session wakes each script timer''s triggers at its due time with no input'
+    test: {file: app/capsule-machines.test.mjs, name: 'Steep starts a timer that wakes the tea script a minute later, with no input, and the page changes'}
+  - id: FAIL-0037
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'Two pages on one device both woke the same script timer, so it fired twice (issue 608).'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 606: a timer''s due time is taken once between the pages on a device'
+    test: {file: app/capsule-machines.test.mjs, name: 'two pages on one device wake a script timer once between them'}
+  - id: FAIL-0038
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The renderer drew layout.width, layout.height and their bounds only for floating capsules and bar bodies, so a size set on any other capsule did nothing (issue 679).'
+    concerns: {code: app/src/sizes.ts}
+    status: closed
+    fix: 'PR 682: sizes.ts draws width, height and bounds for any capsule drawn in full; a value at its catalogue default draws nothing'
+    test: {file: app/src/sizes.test.tsx, name: 'a capsule draws its own width, height and bounds; one that never sets them, or sets auto, draws none'}
+  - id: FAIL-0039
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The renderer never drew layout.columns, which the catalogue already had, so apps could not sit side by side (IMP-0003 walkthrough).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 677: a host''s grid tracks come from its capsule''s layout.columns and layout.place_contents. Proved by screenshots in the PR; the test left only checks the setting is stored, refused out of range and undone, not that it is drawn'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0040
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The store''s undo_change_set refused everything but a person''s value saves, so an agent could not undo its own capsule put, delete or text change.'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: 'PR 677: undo_change_set takes the maker and undoes capsule puts, deletes and replaced text from the change log; a capsule or text written before the log began is still refused, saying why'
+    test: {file: crates/capsule-store/tests/undo.rs, name: an_agents_capsule_and_text_changes_are_undone_and_redone_by_the_agent}
+  - id: FAIL-0041
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The agent tool changed whichever of the blank world and CAS''s world started last, not the one it was told to (issue 681).'
+    concerns: {code: scripts/agent-tool/world.ts}
+    status: closed
+    fix: 'PR 677: the tool changes the world named by CAS_WORLD, blank by default'
+    test: {file: app/convex/agent-tool.test.ts, name: "the tool changes the blank world it is told to, never CAS's world because CAS started last (issue 681)"}
+  - id: FAIL-0042
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A press worked only on a button control, pages sat only directly in the app root, and a capsule''s shown port was not drawn, so a press could not open a page under a shared banner or hide a capsule (IMP-0005 walkthrough).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 685: a click, Enter or Space presses any capsule a button trigger names; each capsule that holds pages draws one; a capsule whose shown port is bound is drawn only while it is true'
+    test: {file: app/src/frame.test.tsx, name: 'a capsule holding pages draws one of them beside its other children; a pressed or hidden capsule follows its logic'}
+  - id: FAIL-0043
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The agent tool''s set_setting type refused to turn a capsule into a page, because the new type has no children host and the capsule''s children stayed in the old one.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 685: changing a capsule''s type moves its children into the new type''s host in the same change set'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent wires a press to open a page, then adds, changes and removes logic, each a checked change of its own'}
+  - id: FAIL-0044
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A blank world''s seed was loaded before the change log began, so the first change to its first capsule could not be undone (issue 687).'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'PR 693: dev_store puts the seed in as one checked change set made by dev-store, and marks the store loaded only once that lands'
+    test: {file: app/convex/agent-tool.test.ts, name: "an agent's first changes to the seed's first capsule undo back to the seed (issue 687)"}
+  - id: FAIL-0045
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'An address naming an app the store does not hold showed a dead end with no way to the launcher (issue 648).'
+    concerns: {code: app/src/launcher.tsx}
+    status: closed
+    fix: 'PR 641: the page says there is no such app and links to All apps'
+    test: {file: app/src/App.test.tsx, name: 'an address naming no app of the store says so over the launcher app, and All apps takes its address'}
+  - id: FAIL-0046
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'The renderers wrote fixed words (a pager''s count, a row count, a chart''s month names, a bool''s Yes and No) as unkeyed text in one language, and bound data was not marked as data, so the screen check failed on main (issues 588, 596).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 597: the table, chart and text body key their fixed words and mark bound data with data-filled'
+    test: {file: app/text-keys-screen.test.mjs, name: 'a fixed word planted beside the table pager numbers is refused'}
+  - id: FAIL-0047
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A statement saved in Windows-1252 (a pound sign as byte A3) was refused as not UTF-8 when opened (issue 636).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: a file opens as UTF-8 first, else Windows-1252, and control bytes are refused'
+    test: {file: app/src/file-effects.test.tsx, name: 'a statement saved in Windows-1252 opens as the text it holds'}
+  - id: FAIL-0048
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A save_file whose write failed after approval left the request done with nothing written (issue 640).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: the request turns failed, saying why, and the empty file chosen is removed; only a file save settled done can turn failed'
+    test: {file: app/src/file-effects.test.tsx, name: 'a write that fails after the approval leaves the request failed, saying why, and removes the empty file chosen'}
+  - id: FAIL-0049
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'Chromium''s save picker emptied an existing file before the approval was recorded, so a refused save still wiped it (issue 647).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: the approval is recorded before the picker opens'
+    test: {file: app/src/file-effects.test.tsx, name: 'an existing file is never emptied for a save whose approval the store refuses (#647)'}
+  - id: FAIL-0050
+    date: '2026-11-14'
+    kind: platform_code
+    what_failed: 'A slow approval record outlasted the press''s user activation, so the save picker refused to open (issue 650).'
+    concerns: {code: app/src/file-effects.tsx}
+    status: closed
+    fix: 'PR 631: Approve records the approval, then Choose where to save opens the picker in its own press'
+    test: {file: app/src/file-effects.test.tsx, name: 'the save picker opens in the press of Choose where to save, so a slow approval record cannot outlast its activation (#650)'}
+  - id: FAIL-0051
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Choosing a page changed only React state: no history entry and an unchanged address, so Back stayed greyed and a reload or shared link lost the page (issue 703).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 706: choosePage pushes ?page=<id> and a popstate listener shows the page the entry names'
+    test: {file: app/src/frame.test.tsx, name: 'choosing a page records it in the address, and Back and Forward show the page they return to'}
+  - id: FAIL-0052
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Theme fonts named inter and serif but CAS shipped neither, so each machine drew its own fallback; a large title part was cut at the bottom; and a clicked tab kept a 3 px focus ring.'
+    concerns: {code: app/src/keys.ts}
+    status: closed
+    fix: 'PR 711: CAS ships Inter and Source Serif 4, a title takes 1.5 times its own font size, and the focus ring skips focus a click gave. Only the focus ring has a test; the fonts and titles were proved by before and after captures in the PR'
+    test: {file: app/src/keys.test.tsx, name: 'focus a click gives keeps the focus ring off until a key is pressed or focus moves on'}
+  - id: FAIL-0053
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The agent tool could not say what a setting does or how pages, order and History work, so a fresh agent had to read the app''s source to build a page under a banner.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 702: list_types gives each setting its label and help, and the tool descriptions and instructions explain order, pages and History'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0054
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The agent tool had no way to make a variable, bind a port to one, add a rule or wire, give an app a theme of its own, make a navigation entry or write text, so it could not build a real app from the blank world.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 712: add_variable, bind, add_rule, wire, add_theme, create with stands_for and set_text, each one checked change set'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent keeps records: a variable a table shows, and a script whose rules make a record from what was typed and put it in'}
+  - id: FAIL-0055
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'What an agent built in a running world could not be exported as a seed, and a world could not be opened by name, so the demo lived only in one machine''s store.'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'PR 713: cas.py --export writes the built capsules, text and themes as a seed folder, and --world NAME opens a world by name'
+    test: {file: scripts/tests/test_dev_store.py, name: test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back}
+  - id: FAIL-0056
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every store save made the app throw away its running logic and start fresh, because the store re-sends the compiled image with only the world revision changed and the app counted that as a new app; a cache or any held value was lost on each update.'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
+    test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0057
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A status line could not start a new line, so a capsule giving two facts (where it is, and where the capsule it names is) had one long line that wrapped wherever it ran out of room, leaving a lone "16 px away" at 1440 px.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 732: the status line keeps a line break written in its text (white-space: pre-line), so the where-it-is relation has a line of its own'
+    test: {file: app/gallery-browser.test.mjs, name: 'each Gallery capsule draws the parts its form has'}
+  - id: FAIL-0058
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The agent tool could add rules and wires only to a script, so words that follow the state (a greeting by the hour, a count, the next round''s date) could not be worked out by a program and shown in a text, table or chart.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 718: add_rule and wire work in a program''s nodes, add_output declares and feeds an output, and bind takes a program output as a port''s source'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent makes a program whose output a text shows: rules in its nodes, an output fed by one, and a text bound to it'}
+  - id: FAIL-0059
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An input had no way to draw a send button, so a journal note could be saved only with Enter, and a text input kept a fixed width in a full-width card.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 730: the input contract takes submit_key, a button after the field that sends as Enter does, and a filled input takes its capsule''s width'
+    test: {file: app/input-submit-browser.test.mjs, name: 'a submit_key button sends what is typed as Enter does, and a filled input is as wide as its capsule'}
+  - id: FAIL-0060
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table''s sort mark sat before the label on number columns and after it on the rest, small and faint, and every cell took tabular figures, so Fiddle-leaf fig showed a gap round its hyphen.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 720: the mark follows the label on every column at 11 px and 0.6 opacity, and only number cells take tabular figures'
+    test: {file: app/table-look-browser.test.mjs, name: 'every column''s sort mark follows its label and is plain to see; only number cells take tabular figures'}
+  - id: FAIL-0061
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every text''s body was held to 72ch, framed or not, so a notice in a full-width bar broke at about 620 px; and a paragraph or a wrapped heading could end on one word.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 721: a framed text fills its frame while bare prose keeps 72ch, paragraphs wrap pretty (balance where a browser lacks it) and headings balance'
+    test: {file: app/text-measure-browser.test.mjs, name: 'a framed text fills its frame, bare prose keeps a reading measure, and neither leaves a lone last word'}
+  - id: FAIL-0062
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A percent series'' y axis had no %, and a line chart''s last x label was centred on the plot''s edge, so it touched the card''s edge.'
+    concerns: {code: app/src/chart.tsx}
+    status: closed
+    fix: 'PR 722: the y axis writes % for a percent series, and a line chart''s last x label ends at the plot''s edge'
+    test: {file: app/chart-axis-browser.test.mjs, name: 'a line chart''s last x label ends at the plot''s edge, and a percent series writes % on its y axis'}
+  - id: FAIL-0063
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A left or right bar scrolled away with a long page, so its navigation went out of view.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 723: a side bar is sticky and at most a window tall on screens 700 px and taller'
+    test: {file: app/side-bar-sticky-browser.test.mjs, name: 'a left bar stays in view, a window tall, while a page three windows long scrolls to its end'}
+  - id: FAIL-0064
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The address named a page by its whole id (page=blank.today), and the browser tab said Capsuleer whatever the app was called.'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
+    test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}
+  - id: FAIL-0065
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An alert had no attention level: every notice a script raised showed and was announced the same way, so nothing could be listed quietly or put first as urgent (BRN-0139).'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 738: attention.level (quiet, normal, urgent) at setting catalogue 13; an alert takes its capsule''s level, urgent first and announced at once, quiet listed unannounced, ties by capsule id'
+    test: {file: app/src/effect-handlers.test.tsx, name: 'an alert shows at the attention level of its capsule: urgent first and announced at once, quiet listed unannounced'}
+  - id: FAIL-0066
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The command bar''s suggestions kept the parser''s order: nothing counted which ones a person used, so nothing could rank by use (BRN-0139).'
+    concerns: {code: app/src/command.tsx}
+    status: closed
+    fix: 'PR 744: each suggestion a saved command used counts once more in the command line''s person-lifetime state field suggestion_uses, saved with the command; suggestions come most used first, ties in the parser''s order'
+    test: {file: app/src/command-line.test.tsx, name: 'a suggestion used in saved commands ranks first once the app opens again on the store'}
+  - id: FAIL-0067
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A variable''s starting value had no way to say which day it was written for, so seeded dates (the demo''s last watering round, last-watered days, moisture readings) stayed fixed and went stale, and Fernhouse''s holiday notice named a day already past (#742).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 748: core 21 gives a variable as_of {date, zone}; until it is set, the runtime moves every date and timestamp in its starting value by the days from that day to today'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: 'a_starting_value_written_as_of_a_day_moves_its_dates_to_the_day_it_is_read'}
+  - id: FAIL-0068
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A command entered just after opening the bottom bar was refused with R_WORLD_REVISION: the command line saved at the revision the app image was emitted at, which lags the change set the bar keeps on opening (issue 746).'
+    concerns: {code: app/src/command.tsx}
+    status: closed
+    fix: 'PR 751: a command saves at the world revision read before its values, and one refused because the world or a row moved is made again from a fresh read and sent again (decision save-conflicts); Enter before the line could read its text no longer counts as a preview the world moved away from'
+    test: {file: app/src/command.test.ts, name: 'a command straight after the bar keeps a value saves, though the image lags and though the value lands mid-command'}
+  - id: FAIL-0069
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'History''s rollback panel showed a capsule renamed since the chosen revision as "Name Trade →" with nothing after the arrow: its name then was unset, and the setting''s empty default was shown instead of the title it goes back to.'
+    concerns: {code: app/src/rollback.tsx}
+    status: closed
+    fix: '9b462b192cd553b8e9028905f33e05b86398b01f: a name with no value on one side shows the title the capsule falls back to on that side'
+    test: {file: app/src/rollback.test.tsx, name: 'a rename going back names the title it goes back to, not a blank'}
+  - id: FAIL-0070
+    date: '2026-11-15'
+    kind: wrong_capsule
+    what_failed: 'No capsule in CAS declared state.history or had a field for it, so the opt-in live-state history (BRN-0134) could not be switched on anywhere, though History''s Where was it? told people to switch on Keep history in a capsule''s settings.'
+    concerns: {capsule: cas.floating}
+    status: closed
+    fix: '70c12427735e6921d85ca180b2e4221dc5c967bd: the floating note declares state.history (off), state.history_keep and state.history_count, with a Settings field for each that its own Settings shows too'
+    test: {file: app/src/live-history.test.tsx, name: 'CAS offers Keep history: the floating note''s settings switch it on with its retention, for the person alone'}
+  - id: FAIL-0071
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An app could reach the person''s files only one picked file at a time: no effect granted a folder, listed it, read a file in it or saved into it, so a folder of statements had to be picked file by file (BRN-0141).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 762: core 22 adds open_folder, list_folder, read_folder_file and save_to_folder and the folder.listed event; capc checks a script declares them and that a folder is a group capsule; the app holds the grant per group capsule while the page is open, reads only plain names in it and previews a save before it writes'
+    test: {file: app/src/file-effects.test.tsx, name: 'read_folder_file reads only a file directly in the folder granted to that capsule'}
+  - id: FAIL-0072
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The frame could not draw a capsule as a dialog or give one what it was opened about, so About and Help were hand-written React screens with English fallbacks in the code (BRN-0124); and a text paragraph that was one whole filled value was drawn bold, as a figure within prose.'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 755: a capsule whose placement.target is about or help is a dialog the frame draws while it is open, its ports taking what the frame knows of its subject and its capsules reading them through context bindings; About and Help are the cas.about and cas.help capsules; a whole-value paragraph takes the body''s weight'
+    test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do, Reset and Set among it'}
+  - id: FAIL-0073
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table could not be drawn as a plain list to read: every table had sort buttons and marks on each heading, a row count under it and pressable rows, so Help''s two actions looked like a data grid (PR 755 orchestrator review of evidence/BRN-0124/help-after.png).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 755: the table renderer contract takes plain (bool, default false); a plain table draws its headings as labels that do not sort, no row count, and rows that are neither focus stops nor selected, with its outer columns flush to the text around it; cas.help.actions sets it'
+    test: {file: app/src/content.test.tsx, name: 'a plain table draws headings without sorting, no row count and rows that aren''t pressed'}
+  - id: FAIL-0074
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A script could not be read or edited as text: BRN-0111 says a text view shows and edits a script as text, and no renderer, text form or save path existed, so a script could only be changed capsule by capsule.'
+    concerns: {code: app/src/script-text.ts}
+    status: closed
+    fix: 'PR 765: core 23 adds the script_text type and renderer; CAS''s Map page shows any script as text and saves an edit as one checked change set that rewrites its capsules, naming the line of any refusal'
+    test: {file: app/src/script-text.test.ts, name: 'reads every script CAS and the demo ship back as itself, changing nothing'}
+  - id: FAIL-0075
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Since the command bar counts suggestion uses in each command''s change set (#744), no CAS command could be undone: the store refused to undo any change set holding person state, and History offered no Undo (found in the BRN-0135 live walk).'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: '3e1fa6f83da66884c28e3463efa21c64f75551c8: the store''s undo leaves person state as it is and puts back the values, capsules and text the set changed; a set of person state alone has nothing to undo; History offers Undo for such entries'
+    test: {file: crates/capsule-store/tests/undo.rs, name: an_undo_puts_back_the_values_and_leaves_person_state_as_it_is}
+  - id: FAIL-0076
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'The command line could only set or reset a capsule''s own values, and named capsules by id alone: the core catalogue had no action to focus, move, show, hide, rename or press a capsule, so a person could not order a capsule by the title they see (BRN-0135).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 772: core 24 adds focus, hide, move, press, rename and show, each with the settings it needs on and whether it must be drawn or pressable, so capc lists it only where a capsule can take it; the command parser offers and reads capsules by their shown title, and an order writes what the menus write under the same checks'
+    test: {file: crates/capsule-runtime/tests/command.rs, name: orders_name_their_capsule_and_arguments}
+  - id: FAIL-0077
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A chained command previewed nothing while its next step was being typed: the half-typed step was refused, so the whole text drew no effect and the steps already finished disappeared from the screen (BRN-0135 live walk).'
+    concerns: {code: app/src/command.tsx}
+    status: closed
+    fix: 'PR 772: while a step is refused, the command line previews the steps before its colon and says Enter waits for this one to finish'
+    test: {file: app/src/command-line.test.tsx, name: 'a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts'}
+  - id: FAIL-0078
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A log step ended its run refused ("runs in a later stage"), program evaluations could not be traced, a failed script run in the app showed its reason but no trace, traces held no step times, and test capsules ran only under cargo test, not when CAS was built (BRN-0130 O1-O3, D5).'
+    concerns: {code: crates/capsule-runtime/src/script.rs}
+    status: closed
+    fix: '86a25129dc1ff5a4f2790fffc1cb4ee594241372: the log step goes on and writes only to the trace; each traced step records its recorded time; Evaluation::trace traces a program; the app traces script runs and shows a failed one''s trace under its alert; capt runs the test capsules on every CAS build'
+    test: {file: crates/capsule-runtime/tests/scripts.rs, name: 'a_log_step_goes_on_and_writes_its_message_to_the_trace'}
+  - id: FAIL-0079
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Effect limits held only in capc: at run time an emit counted against no max_effects (a program''s or its script''s), and no action had a rate limit, so a script could raise notices as fast as a person pressed (BRN-0130 J5).'
+    concerns: {code: crates/capsule-runtime/src/script.rs}
+    status: closed
+    fix: 'cac95174f93f17d9a9e17bc018892b4feee3d63c: the runtime counts each emit against every max_effects around it (a program declaring none may emit nothing), and core 25 lets an action declare rate_limit (notify: 5 in 10 s); one more fails its step with the new rate_limited code, compensations excepted'
+    test: {file: crates/capsule-runtime/tests/scripts.rs, name: 'an_action_over_its_rate_limit_is_refused_across_the_sessions_runs'}
+  - id: FAIL-0080
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A dialog capsule could only show what the frame knew of its subject: no control or field in it could act, no title could carry a value, and no list in it could hold another renderer''s capsules, so Rename, Hide, Save layout and Settings stayed hand-written React screens with English in the code (BRN-0124, issue 752).'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 778: a dialog''s screen supplies values for its ports and a control for each; a button, switch or field bound by context to a dialog port takes that control (press, set, typed value, Enter, disabled, invalid), a group whose members port binds to one draws what the screen lists there, a title fills {port} from its ports, the control the screen names takes focus, Enter takes its action, and the dialog''s title and describing lines are its heading and description; Rename, Hide, Save layout and Settings are the cas.rename, cas.hide, cas.save_layout and cas.settings_dialog capsules'
+    test: {file: app/src/shown.test.tsx, name: 'Don''t ask again saves the person''s lifecycle.ask_before_remove = false beside placement.shown, as one change set'}
+  - id: FAIL-0081
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc refused a switch whose value binds by context (T_CONTROL wants a shared variable), so a switch in a dialog capsule could not be set by the dialog that holds it: Hide''s Don''t ask again could not be a capsule (issue 752).'
+    concerns: {capsule: cas.hide.dont_ask}
+    status: closed
+    fix: 'PR 778: a switch inside a dialog capsule (one up its homes whose placement.target names a dialog) may bind its value by context to one of the dialog''s ports; anywhere else it still needs a shared variable'
+    test: {file: crates/capsule-compiler/tests/dialog_controls.rs, name: 'a_switch_in_a_dialog_binds_by_context_and_outside_one_is_still_refused'}
+  - id: FAIL-0082
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A dialog capsule opened only when a person asked for one and was always modal, so the page an address naming a missing app showed and History''s redraw banner stayed hand-written React with their own words and styles (BRN-0124, issue 752).'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 780: the app opens a dialog by itself while it lasts (missing, over the app holding the launcher; redraw, during History''s redraw), its screen closing it; redraw is a banner, not modal, with the app inert beside it and Escape anywhere returning; the redraw draws now''s banner capsule into the image of then; they are the cas.app_missing and cas.redraw capsules'
+    test: {file: app/src/redraw.test.tsx, name: 'How it looked… draws the app as of that revision, read-only, and Back to now returns focus to it'}
+  - id: FAIL-0083
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table could not offer a choice per row, and a dialog could not be given what it was opened for or the control to give focus back to, so Roll back stayed a hand-written panel of check box rows under History''s entries and the command bar''s requests (BRN-0124, issue 752).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 787: the table renderer takes checks and checks_off, a check box per row named by its first and key columns that sends the row''s key; in a dialog a table whose rows bind to a dialog port sends it to that port''s control; a dialog can be asked with facts for its screen and the control that opened it; Roll back is the cas.rollback dialog capsule'
+    test: {file: app/src/content.test.tsx, name: 'a table with checks draws a named check box per row that sends its key; checks_off turns one off'}
+  - id: FAIL-0084
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A script could not say what a trigger does while its run is under way (BRN-0130, research T5): one queue policy held for every script, there was no drop, restart or parallel, and the app never queued at all.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: '4fa1d0db80b1f044ea7c99a6c297926e979e6b3b: core 26 adds the script on_retrigger (queue, drop, restart, parallel with max_parallel); the runtime honours it for live runs and in a recorded batch, the app runs scripts live so it does too, and capc refuses parallel on a script that writes (L_ON_RETRIGGER)'
+    test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: on_retrigger_queues_drops_restarts_or_runs_in_parallel}
+  - id: FAIL-0085
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Waits, debounce and throttle worked only from a finished recording: the app gave a script no events or time to wait on, so a wait step in the app ended unknown_input, and no wait could simply wait a duration.'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'da8a15cec6099c96fc4acefabc8fe2c704f36dad: the runtime keeps a live run waiting where its recording runs out and takes it again from its start, with the values it started from, over the events and host time the app records; the app wakes it at the time the runtime gives and hands it the events it waits for; core 26 adds a wait for a duration_ms (L_WAIT_KIND)'
+    test: {file: app/src/live-runs.test.ts, name: 'a press starts its script live: it waits at its wait and finishes when the app''s clock reaches it'}
+  - id: FAIL-0086
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A running or waiting script could not be cancelled (BRN-0130, research P3): neither the host nor a person could stop it, so nothing undid its effects or ended it with the code cancelled.'
+    concerns: {code: crates/capsule-runtime/src/live.rs}
+    status: closed
+    fix: '4fa1d0db80b1f044ea7c99a6c297926e979e6b3b: cancelling a run ends it where it waits with cancelled, past every catch exit, after its finally path and the undos of its completed effects, committing nothing; a queued run is removed before it starts; the app shows a Cancel link on each run under way; capc refuses a wait''s catch that lists cancelled (L_CATCH_CANCELLED)'
+    test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: cancelling_a_waiting_run_ends_it_cancelled_past_its_catch_with_its_undos_and_no_writes}
+  - id: FAIL-0087
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc did not work out a script''s worst-case step count, so a script whose loops and calls could take more steps than its logic.step_budget compiled (BRN-0130, research D1); and a program had no step or time meter at run time.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: '4fa1d0db80b1f044ea7c99a6c297926e979e6b3b: capc counts each step along the costliest path, a loop body times its passes, a call as the called script''s worst case and an undo, and refuses a script over its declared or catalogued budget (L_STEP_BUDGET); the runtime meters a program''s nodes against logic.step_budget and its recorded time against logic.time_budget_ms'
+    test: {file: crates/capsule-compiler/tests/run_behaviour.rs, name: the_worst_case_multiplies_nested_loops_and_counts_calls_and_undos}
+  - id: FAIL-0088
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A live run is taken again from its start at each event or wake, and the rate_limit window (PR 769) counted the effects it had already handed over again each time, so a run that notified before a debounce failed rate_limited at its sixth event (PR 779 review B).'
+    concerns: {code: crates/capsule-runtime/src/live.rs}
+    status: closed
+    fix: 'eec55d2f4606a78f178123c194a16230f7eb081f: effects a resumed run handed over in an earlier attempt skip the rate check, since they were counted when handed'
+    test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: a_resumed_run_counts_its_handed_notice_once_against_the_rate_limit}
+  - id: FAIL-0089
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table could only head its columns from its record type, so a file save''s preview, whose columns are the file''s own, could not be drawn by a capsule, and the approval stayed a hand-written panel with English in its code (BRN-0124, issue 752).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 794: the table renderer takes headings_row, which heads the columns from the first record and leaves out a column with no heading; a file save waiting for approval is the cas.file_save dialog capsule the app shows over itself, one save at a time, with every word from the catalogue'
+    test: {file: app/src/content.test.tsx, name: 'a table with headings_row heads its columns from the first record and leaves out a column with no heading'}
+  - id: FAIL-0090
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A state machine could not wait: no transition fired after a time in a state, so a timed step such as a lamp dimming or a notice timing out had to live in a script timer outside the machine (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds after_ms transitions; a wake takes those due by the run''s recorded time, leaving the state cancels them, and each run reports when the next falls due so the app wakes the machine then'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'a_wait_fires_on_a_wake_once_its_state_has_been_active_that_long_and_leaving_the_state_cancels_it'}
+  - id: FAIL-0091
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'States could not nest: a machine with a task inside a mode had to repeat every transition for every combination of states (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds a state''s parent and a compound state''s initial child; entering enters ancestors and defaults outermost first, leaving goes deepest first, and capc refuses an unknown or looping parent, nesting deeper than 8 and a compound state without an initial child'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'entering_a_nested_parallel_state_enters_each_region_outermost_first_and_names_every_active_simple_state'}
+  - id: FAIL-0092
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A machine could be in only one state at a time, so two independent parts of one behaviour (a task and a lamp) needed two machines kept in step by hand (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds parallel states whose regions are active at once; an event takes at most one transition per region, and capc refuses a region without an initial state and more than 8 regions'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'one_event_takes_a_transition_in_each_region_that_has_one'}
+  - id: FAIL-0093
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A machine could not return to where it was: leaving a compound state and coming back always started it again from its first child (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds shallow and deep history states; a transition to one restores the child or every descendant its parent had when last left, and capc refuses history outside a compound state'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'shallow_history_returns_to_the_child_and_deep_history_to_every_descendant'}
+  - id: FAIL-0094
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'A machine''s current state could not be wired: no other logic or renderer could read which state it was in (BRN-0130).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 777: core 27 adds a machine''s state_variable, a plain text variable it owns that every successful run sets to its current state; the Gallery''s State machine panel shows it, and capc refuses one that isn''t the machine''s own long enough plain text variable'
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: 'the_state_variable_holds_the_current_state_and_other_logic_reads_it'}
+  - id: FAIL-0095
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'Capsule logic could not copy a record with a field changed, work over a list (length, an item by place, membership, a slice, append, concat, distinct, sum, min, max, sort by a field, count or find the first match) or read and change a map: the core catalogue had no op for any of them (BRN-0130 V3, V4).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 783: core 28 adds record_with, a list op with ten bounded functions, sort by, count and find_first as list calls, and map_get, map_put and map_keys, in capc and the runtime; empty or out-of-range input gives found false, unknown or a coded refusal, never a panic'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: list_functions_stay_inside_their_bounds}
+  - id: FAIL-0096
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'Capsule logic could not join tokens into text, test whether two ranges overlap, intersect them, measure their width or clamp a value into one, and a format template naming a field its args lack was refused only when it ran (BRN-0130 V5, V10).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 783: core 28 adds join (catalogued separators only), interval_overlaps, interval_clamp, interval_math intersect and interval_read width; capc refuses a format placeholder its args do not declare (TXT_FORMAT_PLACEHOLDER)'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: intervals_overlap_intersect_measure_and_clamp}
+  - id: FAIL-0097
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'Capsule logic could not ask whether a value is known, test not-equal, or take an absolute value, a negation or a remainder, and mul and div needed one unit on both sides, so px could not be scaled by a ratio while px by px passed (BRN-0130 V1, V8, V12).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 783: core 28 adds is_known, compare ne and math mod, abs and neg; mul and div follow the scale rule (a none or ratio side, out in the other side''s unit) in capc (T_OP_UNIT) and the runtime'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: mul_and_div_follow_the_scale_rule}
+  - id: FAIL-0098
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'Dragging a top or bottom bar''s resize grip at desktop width did nothing visible when the bar was drawn taller than its stored thickness (cas.header''s 10 tabs wrap to two rows: drawn 113 px, stored 72), because the drag started from the stored thickness and a 40 px drag set 112, below the drawn height (issue 811).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 823: the grip''s drag starts from the bar''s drawn height at every width, not only on a phone, so the bar follows the pointer and saves drawn plus drag'
+    test: {file: app/bar-size-browser.test.mjs, name: 'dragging a CAS bar''s grip saves its thickness for the person and a reload keeps it'}
+  - id: FAIL-0099
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'A row of capsules sharing free space by layout.weight took each child''s width from the first layout, before the web font (Inter) had loaded, then fixed the children at those shares; when the font arrived no box resized, so the allocation was never redone and the shares stayed based on the fallback font''s text widths, off by up to about 1 px (issue 812).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 824: the spacing host allocates again when the document''s fonts finish loading (the fonts loadingdone event), so a font that arrives after the first layout, including a theme''s other face the first time it draws, gives shares from the drawn text'
+    test: {file: app/layout-weight-browser.test.mjs, name: 'D2 default equal weights and all-zero weights in a row at ${width}px'}
+  - id: FAIL-0100
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'A page opened from the address (?page=) that a live update removed came back when a later update restored it: the app resolved the address against the current pages before the frame state saw it, so the page that was shown was never seen as removed and was never dropped (issue 728; since 775b0ae2).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 826: useFrameState takes the address as given and resolves it against the old and the new pages itself, so a removed address page is dropped and stays dropped, while an address naming no page still opens on the first page'
+    test: {file: app/src/live-store.test.tsx, name: 'a live refresh drops a removed page selected by %s, even if it later returns'}
+  - id: FAIL-0101
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'An open hover bar closed when a dialog drawn by dialog.tsx (About, Help, Rename and the rest) closed: the dialog handed focus back to its opener after the dialog element was gone, and the bar read that move as focus leaving it, so it shut although the dialog had held it open (issue 818).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 830: while a dialog hands focus back (data-focus-returning, set by dialog.tsx around the focus move) the frame counts the dialog as still covering it, so the bar the dialog held stays open'
+    test: {file: app/about-browser.test.mjs, name: 'D3 About holds an already open bar through pointer leave and window blur, using the loaded theme'}
+  - id: FAIL-0102
+    date: '2026-11-16'
+    kind: schema_gap
+    what_failed: 'A tool script for the agent harness (BRN-0152) could not take the agent tool''s operations as effect steps: core.schema.json''s effect handler list was closed (S_ENUM, a handler is notice, navigate, request, signals or files), the catalogue had no effect for any of them (rename came back R_UNKNOWN_NAME, since effect steps resolve only against effects, and the rename action writes the person''s own layer), and an effect returns no value.'
+    concerns: {schema: capsuleer-schemas/schemas/core.schema.json}
+    status: closed
+    fix: 'PR 848: core.schema.json''s handler list takes change, and core 29 adds a change effect for each agent tool operation, with read effects and create raising catalogued result events a script waits on and returns'
+    examples: [capsuleer-schemas/examples/valid/agent-tools.json, capsuleer-schemas/examples/invalid/effect-handler-unknown.json, capsuleer-schemas/examples/invalid/agent-tool-input-unwired.json, capsuleer-schemas/examples/invalid/agent-tool-action-not-effect.json, capsuleer-schemas/examples/invalid/agent-tool-result-type.json]
+  - id: FAIL-0103
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The app map''s What drives what view said "a kind this view can''t read" for four op ports (interval_read.width, map_get.out, map_keys.out, map_put.value): core 28 (PR 783) gave core.schema.json the port type sources interval_width, optional_map_value, map_keys and map_value, and the view''s list of sources it has words for was not given them (issue 852).'
+    concerns: {code: app/src/app-map.tsx}
+    status: closed
+    fix: 'PR 855: the view''s FROM list takes the four sources and the catalogue text gives each its words, so every port in the real matrix reads in words'
+    test: {file: app/src/map-drives.test.tsx, name: 'every event, op, effect and port group in the matrix is one row, in the matrix order'}
+  - id: FAIL-0104
+    date: '2026-11-16'
+    kind: schema_gap
+    what_failed: 'The agent''s builder skill (packages/agent, REQ-0007) could not say how a text names a placeholder in its own words: a text entry has no way to write a literal brace, so "a text''s {placeholder}" in the skill''s body_key text was refused as a placeholder naming no input port (TXT_PLACEHOLDER_PORT). The skill says it in words instead; the bind tool''s description, which is not text-table text, keeps the braces.'
+    concerns: {schema: capsuleer-schemas/schemas/text.schema.json}
+    status: open
+  - id: FAIL-0105
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The owner''s check TST-0003 failed at its step 5: the agent changed its own skill with set_text and History listed it as the agent''s, but offered no Undo, though BRN-0147 says each agent change can be undone. The store''s undo_change_set refused anyone but the change set''s own maker, so a person could not undo an agent''s change, and History offered Undo only on the person''s own value saves.'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: 'PR 861: undo_change_set lets a person undo any agent''s change set (an agent still only its own), with the same checks, as a change set made by the person; History offers Undo exactly where the store would (the person''s own or an agent''s, changing capsules, text or values and no themes, catalogues or types)'
+    test: {file: crates/capsule-store/tests/undo.rs, name: 'a_person_undoes_an_agents_change_and_it_shows_as_theirs'}
+  - id: FAIL-0106
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The agent tool could not read a capsule''s text back: no tool returned a text entry, so in TST-0003 the agent rebuilt its skill from the package file and set_text, which replaces the whole entry, would have overwritten any live edit made since the world was seeded.'
+    concerns: {code: scripts/agent-tool/sight.ts}
+    status: closed
+    fix: 'PR 867: tree returns each capsule''s own en-GB text entries (an entry belongs to the longest capsule id its key starts with), and the tree tool''s description and the builder skill say to read it before set_text'
+    test: {file: app/src/agent-sight.test.ts, name: 'tree gives each capsule its own text, none of a child capsule''s, and reads the builder skill back'}
+  - id: FAIL-0107
+    date: '2026-11-16'
+    kind: wrong_capsule
+    what_failed: 'The packaged builder skill (agent.claude.skills.build.body) was 1,977 characters against the store''s 2,000 a text entry may hold, so the agent could add one line to its own skill and the second was refused (violates maxLength), and it said nowhere where its skills are or how to add more.'
+    concerns: {capsule: agent.claude.skills.build}
+    status: closed
+    fix: 'PR 873: the builder skill keeps all its teaching (tightened to 1,900 characters), and a second text capsule in agent.claude.skills, Your skills, says where the agent''s skills are and how to add another (create, set_text, content.props.body_key, placement.order); the tool joins them in placement order'
+    test: {file: app/convex/agent-tool.test.ts, name: 'the agent adds a skill, a text capsule in its Skills group, and its words follow the two packaged skills in the instructions'}
+  - id: FAIL-0108
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'REQ-0008''s canvas could not draw a running-order line (a thick line from one step''s exit to another step) as a checked change: the agent tool''s logic rebuilt a script''s flow only as one straight line of next exits (scripts/agent-tool/logic.ts rejoin), the wire effect joins ports, not exits, and core 29 had no effect for it, so neither a person nor the agent could join a branch step''s then or else to a step.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 887: core 30 adds the order effect on the change handler (script, from {step, exit}, to), logic.ts its operation (one checked change set replacing the line already leaving that exit, with History words and refusals from the text catalogue), packages/agent its order tool script, and scripts/dev_store.py brings each later addition to packages/agent into a store that took the package in before it, once'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent joins a branch step''s then exit to another step, replaces that line, and is refused a step outside the script'}
+  - id: FAIL-0109
+    date: '2026-11-16'
+    kind: schema_gap
+    what_failed: 'REQ-0008''s canvas could not keep the position of an app or a page: core.json''s app and page policies lock the whole placement group (group:placement locked; a page turns only placement.order back on), so the store refused placement.map_position on either with A_SETTING_POLICY ("setting placement.map_position is locked for type page"), from the canvas and the agent''s set_setting alike. ARC-0005 point 1 had read the policies as leaving the placement group on for every type but layout. Found in IMP-0012''s live check: dragging Tea''s Guide page was refused, its reason shown and the box put back; a group, script or program moves and keeps its place.'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 892: core 31 turns placement.map_position on in the app and page type policies, every other placement setting staying locked for both, with Jot and its home page holding a position in examples/valid/several-apps.json'
+    test: {file: crates/capsule-compiler/tests/map_settings.rs, name: an_app_and_a_page_keep_a_map_position_and_the_rest_of_their_placement_stays_locked}
+  - id: FAIL-0110
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The Map page''s Canvas view (IMP-0012, PR 888) kept a dropped box at its dropped place until an image held exactly those coordinates. When the person dragged a box and pressed the toolbar''s Undo before the move''s image arrived, or anything else gave the box another position first, the next image never held the dropped place, so the box stayed drawn there for as long as the canvas was mounted, though the store had undone or replaced the move (automatic review on PR 888, app/src/map-canvas.tsx line 232).'
+    concerns: {code: app/src/map-canvas.tsx}
+    status: closed
+    fix: 'PR 891: each drop keeps the world revision its set_setting made (the operation''s result), and its place goes once the canvas draws an image of that revision or newer (the image''s own revision, which the live store gives beside its world revision: the store moves the world on at the commit and the image only once emitted), which holds the move or whatever undid or replaced it; an image from before the move still leaves the box where it was dropped'
+    test: {file: app/src/map-canvas.test.tsx, name: 'a dropped box goes where the image says once the image is of its move''s world or newer: %s'}
+  - id: FAIL-0111
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The Map page''s Canvas view ran each of the person''s operations (app/src/map-operations.ts runOperation) as soon as it was made, and none was made again when the world moved on. A drag''s save takes about a second to reach the store, so an Undo pressed in that time read History before the move was in it and undid the person''s earlier change; when it landed first the move was refused with R_WORLD_REVISION, and when the move landed first the Undo still undid the earlier change (live check of PR 891 on the Ubuntu PC, issue 895). A move was also refused whenever any other change reached the store between its read and its save.'
+    concerns: {code: app/src/map-operations.ts}
+    status: closed
+    fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
+    test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0112
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs each housemate''s balance worked out from the list of bills, which takes the logic engine''s list ops (map, filter, count, find_first, group, reduce): each runs a program once per item, and capc checks that program''s own ports (item in, and accumulator for reduce, then out). The agent tool could give a program only outputs (add_output), and wire refused a wire from the program''s own port ("isn''t in <program>, so a wire there can''t reach it"), so no agent could build the program a list op runs, though the compiler and runtime run one (CAS''s spending merge does, by hand).'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 912: core 32 adds the add_input effect on the change handler (program, name, value_type), logic.ts its operation (a program gains an in port in one checked change set) and lets wire take a program''s own input as its from, packages/agent its add_input tool, and scripts/dev_store.py AGENT_ADDITIONS brings it into a store that took the package in before it'
+    test: {file: app/convex/agent-logic.test.ts, name: 'FAIL-0112: an agent gives a program an input, so a list op runs it per item: map and reduce over a list of records'}
+  - id: FAIL-0113
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) shows money worked out by logic (each housemate''s balance, a bill''s share, the payments that settle up), and a decimal the runtime works out is written in its shortest form, so £12.50 showed as 12.5 and £2,400.00 as 2400, in texts, tables and charts alike. Rounding to 0.01 (the round op''s quantum) didn''t help: the runtime''s round gave the value without the quantum''s places (crates/capsule-runtime/src/ops.rs round, value.rs round_to), so no logic could show pence.'
+    concerns: {code: crates/capsule-runtime/src/ops.rs}
+    status: closed
+    fix: 'PR 917: round writes its result to its quantum''s decimal places (Decimal::written_to), so a sum rounded to 0.01 shows its pence; the value, its equality and order are unchanged'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: clamp_and_round}
+  - id: FAIL-0114
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'The agent tool could not make a choice input (found building Shelf, IMP-0020). Each set_setting is one checked change, and create put every setting it was given into the capsule''s values, refusing content.props.<name> as an unknown setting. A choice input needs its kind and its choices together: content.props.kind choice on a text input was refused (a choice input lists at least one choice) and content.props.choices before it was refused too (a text input takes no choices).'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 918: create takes content.props.<name> entries in its settings as the capsule''s content props, as set_setting takes them, so a capsule starts with props that only hold together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0114: create takes content props in its settings, so a choice input starts with its kind and its choices'}
+  - id: FAIL-0115
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'A variable''s as_of (core 21, #742) could only move its dates by whole days, so seeded data in months could not stay current (found building Shelf, IMP-0020): a series of months written as first-of-month dates (pages read each month) moved by, say, 33 days stopped being month starts, so the chart no longer labelled months and the last entry was no longer this month; and no variable could hold "this month" or "this year" as the day it is read.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 920: as_of takes by, day (absent), month or year (core 33); with month or year Image::starting moves every date and timestamp by the whole calendar months or years from as_of''s month or year to the one it is read in, keeping its day of the month (the month''s last when it has fewer); change_variable takes it'
+    test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day}
+  - id: FAIL-0116
+    date: '2026-11-17'
+    kind: compiler_fault
+    what_failed: 'Tempo (IMP-0018) keeps its session log to its newest 499 sessions before adding one (list slice, then records_put), so a full log never refuses a session. capc refused the wire from the slice to records_put''s items with L_WIRE_TYPE ("joins different value types or units"): a slice, filter or distinct gives its list back with min_items 0 (types.rs derived, filtered_list), and same_type compared that with the same list declared without min_items as a different type, though no min_items already means none. So a slice or filter of a list could not be wired into anything typed by the list itself.'
+    concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
+    status: closed
+    fix: 'PR 921: normalise (crates/capsule-compiler/src/types.rs) drops a list''s min_items 0, its default, as it drops unique false, so same_type takes the two as one type; capsuleer-schemas/matrix/drives.json regenerated (capc matrix), where filter''s list output now joins the other ports of that list type'
+    test: {file: crates/capsule-compiler/src/types.rs, name: a_list_with_min_items_zero_is_the_same_type_as_one_with_none}
+  - id: FAIL-0118
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A capsule whose shown port is bound to a timed program''s output stayed as it was when the clock moved that output on. Building Tempo (IMP-0018), the clock card''s Start break button and its labels are shown by the face program''s outputs, which follow the clock: at zero the Today card''s texts moved on but the buttons and labels did not, so Start break never appeared until a script run changed a variable. The parent that draws a capsule decides which of its children are shown (app/src/frame.tsx arrange), but each capsule watched only the programs its own in-ports read (app/src/App.tsx Content), so no step of the program redrew the parent.'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: '44546a04a3c373e2e5539760e0a3c27442e13e25: Content also watches the programs bound to the shown ports of the children it hosts, so a step that changes a child''s shown redraws the capsule that arranges it'
+    test: {file: app/src/shown-follows-program.test.tsx, name: 'a capsule whose shown port follows a timed program shows and hides as the program steps, with no script run'}
+  - id: FAIL-0119
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'scripts/dev_store.py world_package (scripts/cas.py --export) writes every capsule it exports at revision 1, but left a list op''s pin to the program it runs per item at the revision that program reached while being built. Tempo (IMP-0018) exported its Week program with filters, reduces and a count pinning revisions 5, 6 and 9, and a world seeded from the export refused each one: R_COMPONENT_REVISION, "filter pins a future component revision" (app/convex/apps-world.test.ts).'
+    concerns: {code: scripts/dev_store.py}
+    status: closed
+    fix: 'f2448f75c762a3a2e1cb882dc637cdb677244548: world_package puts a list op''s revision back to 1 when the program it names is in the export too; a pin to a program the export leaves out (the Agent''s) is kept'
+    test: {file: scripts/tests/test_dev_store.py, name: test_an_exported_list_op_pins_the_revision_its_exported_program_is_written_at}
+  - id: FAIL-0120
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) ticks a settle-up payment once the money has gone across, through a table with checks. The table headed its box column with the fixed word Chosen and read no label for it, so the column could not say Paid?; label_keys named the checks field and was ignored.'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 923: a table with checks heads its box column by label_keys for the checks field, as any other column; without one it stays Chosen'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0120: a table with checks heads its box column by label_keys for the checks field'}
+  - id: FAIL-0121
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A table marked the row selected by its place in the bound list (app/src/table.tsx), so when the selected record left the rows another record took its place and its mark (found building Shelf, IMP-0020): finishing, starting or putting back the chosen book took it off its shelf, and the book that moved into its place was drawn selected while the card beside the table said to choose a book.'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 925: the table keeps the selected row''s key with its place, and a table with a key field marks the row whose key it is, so a record that leaves takes its mark with it and one that moves keeps it; a table without one marks by place as before'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0121: a selected row is marked by its key, so a row that takes its place when it leaves isn''t selected'}
+  - id: FAIL-0122
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Housemates (IMP-0019) needs choice inputs (who paid a bill, its category). An input becomes a choice input with two content props, kind choice and its choices, and capc checks them together: a text input takes no choices, and a choice input needs at least one. The agent tool''s set_setting set one content prop per checked change (content.props.<name>), so either order was refused ("a text input takes no choices", "a choice input lists at least one choice") and no agent could make a choice input; create''s settings take catalogue settings only.'
+    concerns: {code: scripts/agent-tool/tools.ts}
+    status: closed
+    fix: 'PR 919: set_setting with content.props takes an object of props by name, set in one checked change, each null taking one away, so an input''s kind and choices change together'
+    test: {file: app/convex/agent-tool.test.ts, name: 'FAIL-0122: an agent sets an input''s kind and choices together in one change, as neither alone passes'}
+  - id: FAIL-0123
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Tempo (IMP-0018), a focus timer built through the agent tool, keeps its session lengths, daily goal and focus time by day as durations, which a text already shows as a timer face (25:00). A value control bound to a duration variable showed its milliseconds (1500000), its Less and More stepped them by one, and a typed 25 set 25 ms; a chart of a duration series labelled its y axis in milliseconds (0, 5m, 10m), so neither the Settings page''s lengths nor the Week page''s focus by day could be shown or set as times. capc refused both before they were drawn: a value control bound to a duration (T_PORT_SHAPE, T_CONTROL ''a value field''s value is a whole number or a decimal'') and a chart naming a duration field in y (T_FIELD_KIND, renderer-contracts.json chart y field_kinds int and decimal).'
+    concerns: {code: app/src/interact.tsx}
+    status: closed
+    fix: 'PR 915: a value control bound to a duration shows it as a timer face does (content.ts clockTime), takes whole minutes or a time typed as m:ss or h:mm:ss (clockMs), refusing anything else with the whole-number words, and Less and More step it by a minute; a chart whose first series is a duration steps its y axis in whole minutes or hours and labels it as the values are written, 30:00 or 1:00:00 (chart.tsx timeTicks, clockTime); capc takes a duration on a value port and a value field (types.rs PLAIN, T_CONTROL), and the chart contract''s y takes duration fields'
+    test: {file: app/src/duration-values.test.tsx, name: 'a value control bound to a duration shows it as a timer face, takes minutes or a typed time, and steps by a minute'}
+  - id: FAIL-0124
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A chart drew each x label whole under its point (app/src/chart.tsx), so category labels wider than their slot ran into one another (found building Streaks, IMP-0021): the Progress page''s chart of each habit''s current and best streak, x by habit name, printed "Meditate for 10 minutes" over "Drink 2 litres of water" and its neighbours, unreadable.'
+    concerns: {code: app/src/chart.tsx}
+    status: closed
+    fix: 'PR 933: a category label is fitted to the room to the next labelled point, whole when it fits, else on two lines broken at spaces, cut short with an ellipsis when it still runs over and kept whole as its tooltip; widths are measured in the axis''s drawn font, and the plot makes room below only when a label takes two lines'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0124: a chart fits each category label to its slot, on two lines or cut short, so names never run together'}
+  - id: FAIL-0125
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A table row''s check box (the checks prop, app/src/table.tsx) had no style of its own in app/src/style.css, so it drew as the browser''s 13 px box in the browser''s blue whatever the app''s theme (found building Streaks, IMP-0021): the Today page''s one-press tick for each habit, the app''s main control, was the one thing on the page outside its theme.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 934: style.css gives a table row''s check box the theme''s accent (accent-color) and 18 px, so it is drawn in the app''s theme like the rest of the table'
+    test: {file: app/table-check-browser.test.mjs, name: 'FAIL-0125: a table row''s check box takes the theme''s accent and a size of its own'}
+  - id: FAIL-0126
+    date: '2026-11-17'
+    kind: schema_gap
+    what_failed: 'Mise (IMP-0022) plans each day''s dinner with a choice input over every recipe in the book (eleven choices). A choice input draws its choices only as one row of buttons (app/src/interact.tsx, .input-choices inline-flex, nowrap), and the input contract had no other form, so in a day''s card the row ran far past the capsule and over the next days'' cards, every label overlapping.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 936: the input contract gains menu; a choice input with menu on draws its choices as a drop-down list as wide as its capsule, marking the bound value and sending a new choice at once'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0126: a choice input with menu on is a drop-down list that marks the bound choice and sends a new one'}
+  - id: FAIL-0127
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) shows a recipe''s method as a plain table of numbered steps, each a sentence or two. The renderer draws every table cell on one line (app/src/style.css, .table-grid td white-space nowrap), so a step longer than its column ran past the frame''s edge and was cut off mid-word, with no way to read the rest; a plain table is one to read (content.props.plain), not to work in.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 932: a plain table''s cells wrap within their column (white-space normal, overflow-wrap anywhere, aligned to the top); a table to work in keeps one line a row'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0127: a plain table wraps a long cell instead of cutting it off; a table to work in keeps one line a row'}
+  - id: FAIL-0128
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'Mise (IMP-0022) has a full-width beetroot top bar and its app''s padding set to 0, but an 8 px strip of the page''s background showed above the bar on every page. The app capsule hides its title (appearance.show_title false, as every app the agent built does), yet its contents host kept the 8 px top margin that spaces a host from its capsule''s title (app/src/style.css, .capsule-host margin-top), so nothing an app sets could bring a top bar to the window''s top edge.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 939: an app with its title hidden starts its contents at its top edge ([data-renderer="app"] > .capsule-heading[hidden] + .capsule-host, margin-top 0), so a full-width top bar reaches the window''s top; with the title shown, and in every other capsule, the host keeps its margin'
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0128: an app with its title hidden starts its contents at its top edge; with its title shown they keep their space'}
+  - id: FAIL-0129
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A value a person changed in an app (Shelf''s yearly goal, Mise''s Servings, issue 935) was lost when the page was closed while its save was under way: the save''s call (app/src/lasting.ts through saveLasting, app/src/store.ts) was a plain fetch, which the browser cancels with the page, and the store drops a call whose client went away (its log shows the mutation as 499), so the value never reached the store. The same browser sent it again on its next open (issue 599''s unsaved list), but another browser or device never saw it, and nothing told the person. A save that meets the store''s job runner takes about 1.6 s instead of 0.44 s (write conflicts on the job table, retried by the store), which widens the window.'
+    concerns: {code: app/src/lasting.ts}
+    status: closed
+    fix: 'PR 946: a lasting save goes out with keepalive (unless its body is over the browser''s 64 KiB keepalive limit), so it reaches the store though the tab is closed or reloaded while it is under way; while any change is not yet settled the page asks before it is left (beforeunload, app/src/bar-runtime.ts), since closing the browser itself still cancels a call under way'
+    test: {file: app/src/lasting.test.ts, name: 'a save goes out with keepalive, so it is kept though the page closes while it is under way, and a leave is held until it settles (#935)'}

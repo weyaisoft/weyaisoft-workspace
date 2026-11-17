@@ -1,0 +1,122 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.book.method.steps",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894839385
+ },
+ "text": {
+  "title_key": "blank.book.method.steps.title",
+  "intent": "The open recipe's method steps.",
+  "description": "Each step of the method in order."
+ },
+ "home": {
+  "capsule": "blank.book.method",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "n",
+   "text"
+  ],
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "design.parts": {
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 12,
+     "font_weight": 600
+    }
+   },
+   "cell": {
+    "base": {
+     "font_size": 14,
+     "padding": [
+      7,
+      10,
+      7,
+      10
+     ]
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "recipe": {
+       "kind": "text",
+       "max_bytes": 64,
+       "format": "token"
+      },
+      "n": {
+       "kind": "int",
+       "min": 0,
+       "max": 100000,
+       "unit": "count"
+      },
+      "text": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "recipe",
+      "n",
+      "text"
+     ]
+    },
+    "max_items": 300
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "output",
+    "ref": "blank.recipe-card/method"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "label_keys": {
+    "n": "blank.book.method.steps.label.n",
+    "text": "blank.book.method.steps.label.text"
+   },
+   "plain": true
+  }
+ }
+}

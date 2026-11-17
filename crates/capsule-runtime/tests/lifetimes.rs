@@ -263,3 +263,73 @@ fn a_machine_local_survives_exactly_its_lifetimes_boundaries_per_instance() {
     assert_eq!(started(&mut reopened, Some("c")), point(0, 0));
     assert_eq!(started(&mut Session::new(&image, "en-GB"), None), point(0, 0));
 }
+
+/// #742: a variable whose starting value is written as of a day, in a zone, and a script that returns it unset.
+fn seeded() -> Image {
+    let mut docs = compiler_support::base();
+    let vt = json!({"kind":"list","item":{"kind":"object","fields":{"day":{"kind":"date"},"at":{"kind":"timestamp"}},"required":["day","at"]},"max_items":4});
+    let mut script = probe(&docs, "script", "qa.read", json!({"name":"script","max_effects":0}), None);
+    script["ports"] = json!([{"name":"out","direction":"out","value_type":vt}]);
+    script["flow"] = json!([edge("qa.read.go", "qa.read.end")]);
+    script["wires"] = json!([wire("qa.seeded", "value", "qa.read.end", "out")]);
+    // 12 Nov 2026 08:10 in London (GMT), written three days before 15 Nov.
+    let mut v = probe(&docs, "variable", "qa.seeded", json!({"name":"variable","value_type":vt,
+        "value":[{"day":"2026-11-12","at":1_794_471_000_000_i64}],"lifetime":"person","audience":"local",
+        "as_of":{"date":"2026-11-15","zone":"Europe/London"}}), Some("qa.read"));
+    v["ports"] = json!([{"name":"value","direction":"out","value_type":vt}]);
+    let caps = [script, v, probe(&docs, "step", "qa.read.go", json!({"name":"trigger","on":"call"}), Some("qa.read")),
+        probe(&docs, "step", "qa.read.end", json!({"name":"return"}), Some("qa.read"))];
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+    compiled(&docs)
+}
+
+#[test]
+fn a_starting_value_written_as_of_a_day_moves_its_dates_to_the_day_it_is_read() {
+    let image = seeded();
+    let day = |ms: i64| image.starting("qa.seeded", Some(ms)).unwrap().to_json();
+    // Read on the day it was written for, or with no time: as written.
+    let written = json!([{"day":"2026-11-12","at":1_794_471_000_000_i64}]);
+    assert_eq!(image.starting("qa.seeded", None).unwrap().to_json(), written);
+    assert_eq!(day(1_794_787_199_000), written, "23:59:59 on 15 Nov is still that day");
+    // 20 Nov 2026 10:00 GMT: five days on, so 17 Nov at 08:10.
+    assert_eq!(day(1_795_168_800_000), json!([{"day":"2026-11-17","at":1_794_471_000_000_i64 + 5 * 86_400_000}]));
+    // 1 Jul 2027 00:30 BST is still 30 Jun in UTC, but the day is London's: 228 days on, 28 Jun at 08:10 BST (07:10 UTC).
+    assert_eq!(day(1_814_398_200_000), json!([{"day":"2027-06-28","at":1_814_166_600_000_i64}]));
+    // A run reads it moved too, at the run's time; set, it would be the person's value as set.
+    let mut session = Session::new(&image, "en-GB");
+    let run = session.run("qa.read", "qa.read.go", &Inputs::new().at(1_795_168_800_000)).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.outputs["out"], Runtime::Known(image.starting("qa.seeded", Some(1_795_168_800_000)).unwrap()));
+}
+
+/// FAIL-0115: a variable written as of a day that moves by whole calendar months or years, not days.
+fn seeded_by(by: &str, value: Json) -> Image {
+    let mut docs = compiler_support::base();
+    let vt = json!({"kind":"list","item":{"kind":"object","fields":{"day":{"kind":"date"},"at":{"kind":"timestamp"}},"required":["day","at"]},"max_items":4});
+    let mut v = probe(&docs, "variable", "qa.monthly", json!({"name":"variable","value_type":vt,"value":value,"lifetime":"person","audience":"shared",
+        "as_of":{"date":"2026-11-17","zone":"Europe/London","by":by}}), None);
+    v["ports"] = json!([{"name":"value","direction":"out","value_type":vt}]);
+    docs.push((v["id"].as_str().unwrap().to_string(), v));
+    compiled(&docs)
+}
+
+#[test]
+fn fail_0115_a_starting_value_written_as_of_a_day_moves_by_whole_months_or_years_keeping_its_day() {
+    // 31 Oct and 1 Nov 2026, 09:00 in London (GMT), written on 17 Nov 2026 to move by months.
+    let written = json!([{"day":"2026-10-31","at":1_793_437_200_000_i64},{"day":"2026-11-01","at":1_793_437_200_000_i64 + 86_400_000}]);
+    let image = seeded_by("month", written.clone());
+    let read = |ms: i64| image.starting("qa.monthly", Some(ms)).unwrap().to_json();
+    // Later the same month, as written; the next day in London (1 Dec 00:30 GMT), a month on.
+    assert_eq!(read(1_796_079_600_000), written, "30 Nov is still November");
+    assert_eq!(read(1_796_085_000_000), json!([{"day":"2026-11-30","at":1_796_029_200_000_i64},{"day":"2026-12-01","at":1_796_029_200_000_i64 + 86_400_000}]),
+        "31 Oct has no 31 Nov, so it takes November's last day; 1 Nov becomes 1 Dec");
+    // 3 Feb 2027: three months on, so 31 Jan and 1 Feb at 09:00 GMT.
+    assert_eq!(read(1_801_648_800_000), json!([{"day":"2027-01-31","at":1_801_386_000_000_i64},{"day":"2027-02-01","at":1_801_386_000_000_i64 + 86_400_000}]));
+    // 15 Jun 2027: seven months on, into summer time: 31 May and 1 Jun at 09:00 BST (08:00 UTC).
+    assert_eq!(read(1_813_057_200_000), json!([{"day":"2027-05-31","at":1_811_750_400_000_i64},{"day":"2027-06-01","at":1_811_836_800_000_i64}]));
+    // By year: 5 Mar 2027 is a year on, whatever the month.
+    let yearly = seeded_by("year", json!([{"day":"2026-01-01","at":1_793_437_200_000_i64}]));
+    assert_eq!(yearly.starting("qa.monthly", Some(1_804_240_800_000)).unwrap().to_json(),
+        json!([{"day":"2027-01-01","at":1_793_437_200_000_i64 + 365 * 86_400_000}]));
+    assert_eq!(yearly.starting("qa.monthly", Some(1_796_079_600_000)).unwrap().to_json(), json!([{"day":"2026-01-01","at":1_793_437_200_000_i64}]));
+}

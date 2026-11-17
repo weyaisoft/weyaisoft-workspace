@@ -1,0 +1,59 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.answer",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.answer.title",
+    "help_key": "cas.tests.showcase.runs.answer.help",
+    "intent": "Check cas.pages.showcase.runs.ask.answer_script.",
+    "description": "A test of cas.pages.showcase.runs.ask.answer_script on a press of its button."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.ask.answer_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.runs.ask.answer_script.pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.runs.ask.answer"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.showcase.runs.ask.answer_script.pressed",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.runs.ask.answer_script.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

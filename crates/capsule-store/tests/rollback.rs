@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 const SAVED_MS: u64 = 1793950000000;
 
 fn sources() -> Vec<(String, String)> {
-    embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
+    embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect()
 }
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
@@ -105,6 +105,24 @@ fn a_capsule_new_since_goes_and_takes_the_capsules_still_naming_it() {
     let saved: Value = serde_json::from_str(&logged.change_set).unwrap();
     assert_eq!(saved["delete"].as_array().unwrap().iter().map(|d| d["id"].as_str().unwrap()).collect::<Vec<_>>(), vec!["spec.room", "spec.child"]);
     assert!(saved["put"].as_array().unwrap().is_empty() && saved["check_only"] == false);
+}
+
+/// BRN-0147: Roll back to here puts back what an agent's change sets put or deleted, as the person rolling back, like
+/// anyone else's: the store lists capsules by what the log holds, never by who changed them.
+#[test]
+fn an_agents_capsule_changes_are_listed_and_rolled_back_by_a_person() {
+    let mut store = loaded();
+    let start = store.metadata.revision;
+    let (room, _) = pair(&store);
+    let mut agent = change(&store, "mia", json!([{"capsule":room,"replaces_revision":null}]), json!([]), json!([]));
+    agent["made_by"] = json!({"kind":"agent","id":"claude"});
+    apply_change_set(&mut store, "agent", &agent.to_string(), &mut NoMeter).unwrap();
+    let listed = plan(&mut store, start, &[]);
+    assert_eq!(listed.listed.iter().map(|c| (c.id.as_str(), c.now, c.then)).collect::<Vec<_>>(), vec![("spec.room", true, "absent")]);
+    roll(&mut store, start, "spec.room");
+    assert!(body(&store, "spec.room").is_none());
+    let logged = &store.log[&store.metadata.revision];
+    assert_eq!(serde_json::from_str::<Value>(&logged.made_by).unwrap(), json!({"kind":"person","id":"mia"}));
 }
 
 #[test]
@@ -287,7 +305,7 @@ fn a_store_restarted_after_a_full_check_deleted_capsules_takes_the_next_change()
     let mut restarted = store.clone();
     save(&mut restarted, json!([{"capsule":room,"replaces_revision":null}]), json!([]));
     assert!(body(&restarted, "spec.room").is_some());
-    let mut binding = capsule_compiler::Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE)
+    let mut binding = capsule_compiler::Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &embedded::WITH_EXAMPLES)
         .state_binding(store.metadata.revision);
     binding.catalogues = store.metadata.catalogues.clone();
     capsule_compiler::Session::restore_state(&store.checked.as_ref().unwrap().bytes, &binding).unwrap_or_else(|e| panic!("restored: {e}"));

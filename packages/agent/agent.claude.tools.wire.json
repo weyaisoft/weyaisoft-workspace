@@ -1,0 +1,161 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.wire",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.wire.title",
+    "intent": "Wire one port into another inside a script or a program.",
+    "description": "Wires a port of a rule or trigger into a port of a rule or step in the same script, or between rules of the same program, as one checked change made by the agent; a port takes one wire, so this replaces any wire already into it. Inputs: from, the port the wire comes from, and to, the port it goes into, each an object {capsule, port}. Optional: script, the script, or program in its place."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "script",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "program",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "capsule": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "port": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          }
+        },
+        "required": [
+          "capsule",
+          "port"
+        ]
+      },
+      "required": true
+    },
+    {
+      "name": "to",
+      "direction": "in",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "capsule": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "port": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          }
+        },
+        "required": [
+          "capsule",
+          "port"
+        ]
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.wire.start",
+      "exit": "next",
+      "to": "agent.claude.tools.wire.do"
+    },
+    {
+      "from": "agent.claude.tools.wire.do",
+      "exit": "next",
+      "to": "agent.claude.tools.wire.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.wire",
+        "port": "script"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.wire.do",
+        "port": "script"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.wire",
+        "port": "program"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.wire.do",
+        "port": "program"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.wire",
+        "port": "from"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.wire.do",
+        "port": "from"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.wire",
+        "port": "to"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.wire.do",
+        "port": "to"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

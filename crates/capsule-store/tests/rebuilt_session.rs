@@ -11,7 +11,7 @@ const SAVED_MS: u64 = 1793950000000;
 const PANEL: (&str, &str) = ("lifetimes.panel", "person");
 
 fn loaded() -> MemoryStore {
-    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
+    let sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
     store.clock_ms = SAVED_MS;
@@ -57,7 +57,7 @@ fn steps() -> [(&'static str, Step); 4] {
             let c = change(s, "ann", json!([]), json!([]), json!([]), json!([{"capsule":PANEL.0,"field":PANEL.1,"profile":"ann","revision":1}]));
             apply(s, &c)
         }),
-        ("undo", |s| undo_change_set(s, 2, "mia", &mut NoMeter)),
+        ("undo", |s| undo_change_set(s, 2, &Maker::person("mia"), &mut NoMeter)),
     ]
 }
 /// The store as rows and log: what a restart keeps, without the checkpoint or the cached session.

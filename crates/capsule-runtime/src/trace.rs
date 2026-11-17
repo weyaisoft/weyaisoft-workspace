@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0013 IMP-0011
 //! A script run's trace (REQ-0037, REQ-0041): each step it took, with its op, the values wired into it and out of it,
-//! and how it ended, written as a capsuleer/trace@1 document capc accepts. What a trace must hide comes from the image,
+//! the recorded time it was taken at, and how it ended, written as a capsuleer/trace@1 document capc accepts. What a trace must hide comes from the image,
 //! where emit wrote the checker's own confidentiality labels (REQ-0051): a value whose port, origin or source is
 //! confidential is recorded redacted, with its handle where only one secret can arrive. A value that carries a secret
 //! is redacted whatever the labels say, so no secret leaves the runtime through a trace.
@@ -38,12 +38,31 @@ pub(crate) struct Traced {
     /// Input port, the one wire's source that fed it, and the value.
     inputs: Vec<(String, PortKey, Runtime)>,
     outputs: Vec<(String, Runtime)>,
+    /// The run's recorded clock reading when the step was taken (D5), when the run has a clock.
+    pub(crate) at: Option<i64>,
 }
 
 impl Traced {
+    /// A program's node as it was worked out: each input one wire fed with one value, each output it gave, the code it
+    /// failed with, and the evaluation's recorded time. A program's nodes don't run one after another, so none ends
+    /// the trace; what a secret decides or reaches is hidden by the labels as a step's is.
+    pub(crate) fn node(id: &str, program: &crate::Program, read: &BTreeMap<String, Vec<Runtime>>, outs: &crate::ops::Outs, code: Option<&str>, at: Option<i64>) -> Self {
+        let mut record = Self::new(id);
+        record.done = true;
+        record.code = code.map(Into::into);
+        record.at = at;
+        for (port, values) in read {
+            let mut feeding = program.wires.iter().filter(|w| w.to.0 == id && w.to.1 == *port);
+            if let (Some(wire), None, [value]) = (feeding.next(), feeding.next(), values.as_slice()) {
+                record.inputs.push((port.clone(), wire.from.clone(), value.clone()));
+            }
+        }
+        record.outputs = outs.iter().map(|(port, value)| (port.clone(), value.clone())).collect();
+        record
+    }
     /// A step as it begins. One stopped before it was taken (over a budget) keeps no inputs or outputs.
     pub(crate) fn new(id: &str) -> Self {
-        Self { capsule: id.into(), exit: None, code: None, done: false, open_at_end: false, last: false, hidden: false, inputs: vec![], outputs: vec![] }
+        Self { capsule: id.into(), exit: None, code: None, done: false, open_at_end: false, last: false, hidden: false, inputs: vec![], outputs: vec![], at: None }
     }
     /// The inputs the step read on this visit. An input is recorded only where one wire it reads feeds it and gave
     /// one value, so its source is fixed; a trace's ports need not be complete.
@@ -167,10 +186,11 @@ fn has_secret(v: &Value) -> bool {
     }
 }
 
-/// The trace document of a run of `script` (a script or a machine) that took `steps`, named `run_id`.
+/// The trace document of a run of `script` (a script or a machine), or an evaluation of a program, that took `steps`,
+/// named `run_id`.
 pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &str) -> Result<Json, Refusal> {
     crate::value::owned_text("DottedId", "run id", run_id).map_err(|e| Refusal::new("R_TRACE", e.reason))?;
-    let table = if image.machines.contains_key(script) { "machines" } else { "scripts" };
+    let table = if image.machines.contains_key(script) { "machines" } else if image.programs.contains_key(script) { "programs" } else { "scripts" };
     let access = &image.json[table][script]["access"];
     if !access.is_array() {
         return Err(Refusal::new("R_TRACE", format!("the image carries no access set for {script}: emit it again to trace its runs")));
@@ -224,6 +244,11 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
         } else {
             entry["exit"] = json!(step.exit);
             entry["error_code"] = json!(step.code);
+        }
+        // The recorded time the step was taken at (D5): the clock a run reads is the host's recording, so replay is
+        // exact and the trace shows when each step happened.
+        if let Some(at) = step.at {
+            entry["at"] = json!(at);
         }
         if op["name"] == "log" {
             entry["log"] = json!({"level": op["level"], "message_key": op["message_key"]});

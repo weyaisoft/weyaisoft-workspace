@@ -4,6 +4,7 @@
 import { createContext, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { object, setting, type AppImage, type Capsule, type Fields } from './image'
 import type { Raised } from './keys'
+import { failure, said } from './words'
 import { saveState, type StoreAddress, type StoredLasting, type StoredState, type StoredValue, type StoredValueError } from './store'
 
 // A capsule folds when its resolved behaviour.foldable is true, and starts folded when behaviour.folded_default is too.
@@ -37,8 +38,10 @@ export const FoldContext = createContext<Folds>({ folded: () => false, toggle: (
 // the profile's person-state rows, read at load and again after each live update (src/live-store.ts). refresh reads
 // them again, at least as new as the store's revision when it is called (ticket 1741). values are the stored setting
 // values read with them, with their revisions, which a moved floating capsule's save replaces (ticket 1901). lasting
-// are the world's and the profile's person- and world-lifetime variable values (decision variable_lifetimes).
-export interface FoldStore { address: StoreAddress; revision: number; rows: StoredState[]; values?: StoredValue[]
+// are the world's and the profile's person- and world-lifetime variable values (decision variable_lifetimes). image is
+// the world revision of the store's image drawn with them, which stays behind revision until the store has emitted a
+// commit's image (a capsule's own values, such as a set_setting's, are in the image, not the stored values).
+export interface FoldStore { address: StoreAddress; revision: number; image?: number; rows: StoredState[]; values?: StoredValue[]
   lasting?: StoredLasting[]; refresh?: () => Promise<FoldStore | undefined> }
 
 // Which capsules are folded. Device folds use localStorage; unavailable storage leaves them in the session. Otherwise
@@ -68,7 +71,7 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
   const [errors, setErrors] = useState<StoredValueError[]>(() => (store?.rows ?? []).filter(r => r.field === FIELD)
     .map(r => [r.capsule, r] as const).filter(([id, row]) =>
     Object.hasOwn(image.capsules, id) && saved(id) && typeof row.value !== 'boolean').map(([id, row]) =>
-    ({ capsule: id, setting: 'state.fold_kept', message: `The stored fold ${JSON.stringify(row.value)} is ignored: it is not true or false.` })))
+    ({ capsule: id, setting: 'state.fold_kept', message: said('cas.fold.stored.ignored', { value: JSON.stringify(row.value) }) })))
   const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map())
   // The latest drawn folds, so a second toggle before the redraw starts from the first.
   const shown = useRef(changed)
@@ -116,18 +119,18 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
         if (stale.current && latest.current?.refresh) {
           stale.current = false
           const read = await latest.current.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw failure('cas.store.unread_before')
           latest.current = read
         }
         const snapshot = latest.current ?? store
         await saveState(store.address, snapshot.revision, { capsule: id, field: FIELD, value, replaces_revision: row(id)?.revision ?? null },
-          `${value ? 'Fold' : 'Unfold'} ${id}`)
+          said(value ? 'cas.intent.fold' : 'cas.intent.unfold', { capsule: id }))
         setErrors(previous => previous.filter(error => error.capsule !== id))
       } catch (error) {
         dropped.current.set(id, turn + 1)
         show(id, kept(id))
         setErrors(previous => [...previous.filter(error => error.capsule !== id),
-          { capsule: id, setting: 'state.fold_kept', message: `The fold was not saved, so it is back as it was. ${(error as Error).message}` }])
+          { capsule: id, setting: 'state.fold_kept', message: said('cas.fold.failed', { reason: (error as Error).message }) }])
       } finally { settled() }
     })
   }, [image, elements, store, saved, kept, show, device, key])

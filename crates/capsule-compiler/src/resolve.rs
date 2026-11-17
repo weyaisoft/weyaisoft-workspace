@@ -15,7 +15,11 @@ use std::sync::Arc;
 use std::ops::{Deref, DerefMut, Index};
 use crate::checkpoint::{Codec, Reader, Sink};
 const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
-const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
+/// The input port any drawn capsule may have, bound to a bool variable: the renderer draws the capsule only while it is
+/// true (app/src/frame.tsx), so logic can show and hide it. It is no content input, so a renderer's contract ports and a
+/// text body's placeholders leave it out.
+const SHOWN_PORT: &str = "shown";
+const LIST_CALLS: &[&str] = &["map", "filter", "count", "find_first", "reduce", "group"];
 #[path = "types.rs"]
 mod types;
 #[path = "contrast.rs"]
@@ -794,7 +798,8 @@ impl World {
     /// Goal 28f (#629): a store holds several apps, and each keeps its logic and data to itself. A capsule belongs to the
     /// app at the top of its home chain; a chain that ends at anything else is loose, and joins the app its references
     /// reach. Every reference but a capsule's own home (which is how it joins) and a use of a loose component (a shared
-    /// program or script, whose runs are the caller's) ties the two ends together, and no tie may join two apps: a
+    /// program or script, whose runs are the caller's, refused only once the component is tied to another app) ties the
+    /// two ends together, and no tie may join two apps: a
     /// capsule in one app that names one in another, or loose logic that both name, is refused with R_APP_REACH.
     fn app_reach(&self, errors: &mut Vec<Diagnostic>) {
         let capsules = self.table("capsule");
@@ -849,6 +854,7 @@ impl World {
             group.entry(top).or_insert(top);
             if app(top) { holds.insert(top, top); }
         }
+        let mut uses: Vec<(&str, String, &str, &str, &str)> = vec![];
         for (id, e) in capsules.iter() {
             if held_of(id).is_some() { continue; }
             let Some(Some(own)) = tops.get(id.as_str()).copied() else { continue };
@@ -861,7 +867,10 @@ impl World {
                 if path == "home.capsule" { continue; }
                 let Some((&target, Some(other))) = tops.get_key_value(target.as_str()).map(|(k, v)| (k, *v)) else { continue };
                 if shell(own) || shell(other) { continue; } // R_SHELL_REACH, above
-                if path == "logic.op.component" && !app(other) { continue; }
+                if path == "logic.op.component" && !app(other) {
+                    uses.push((id.as_str(), format!("{}.{path}", e.path), target, own, other));
+                    continue;
+                }
                 let (a, b) = (find(&group, own), find(&group, other));
                 if a == b { continue; }
                 match (holds.get(a).copied(), holds.get(b).copied()) {
@@ -880,6 +889,24 @@ impl World {
                     }
                 }
             }
+        }
+        // A loose component is shared only while it is tied to no app. Once its own references tie it to one (a shared
+        // script naming an app's folder, BRN-0141), a use of it from another app reaches that app and is refused, and a
+        // loose caller of it joins that app, so a chain of uses can't hide the tie.
+        loop {
+            let mut moved = false;
+            uses.retain(|(id, at, target, own, other)| {
+                let (a, b) = (find(&group, own), find(&group, other));
+                let Some(y) = holds.get(b).copied() else { return true };
+                match holds.get(a).copied() {
+                    Some(x) if x == y => {}
+                    Some(x) => issue(errors, "R_APP_REACH", id, at, format!("{id} uses {target}, which names a capsule of app {y}, from app {x}"),
+                        "Keep each app's logic and data in it: name only capsules of the same app, and put logic two apps need in each."),
+                    None => { group.insert(a, b); moved = true; }
+                }
+                false
+            });
+            if !moved { break; }
         }
     }
     /// Held revisions (decision use_revision_latest): each holds an earlier revision of a component that an exact
@@ -1304,7 +1331,7 @@ impl World {
                     errors,
                 );
             }
-            if ["use", "map", "filter", "reduce", "group"].contains(&name) {
+            if name == "use" || LIST_CALLS.contains(&name) {
                 if let Some(comp) = self.get("capsule", s(&o["component"])) {
                     let kind = self.op(comp);
                     let accepted = if name == "use" {
@@ -1419,7 +1446,8 @@ impl World {
                     }
                 }
             }
-            if name == "emit" || EVENT_WAITS.contains(&name) {
+            // A wait naming no event waits for its duration_ms (core 26); logic checks it names one or the other.
+            if name == "emit" || (EVENT_WAITS.contains(&name) && !(name == "wait" && o.get("event").is_none())) {
                 self.need_matching(errors, "event", s(&o["event"]), id, &format!("{p}.event"), |e| {
                     name != "emit" || (list(&e["raised_by"]).iter().any(|v| v == "logic")
                         && (e["needs_approval"] != true || o["needs_approval"] == true))
@@ -1460,7 +1488,8 @@ impl World {
                 }
             }
             if name == "state_machine" {
-                for (i, tr) in list(&c["machine"]["transitions"]).iter().enumerate() {
+                // A wait (after_ms) names no event; L_MACHINE_AFTER refuses a transition with neither.
+                for (i, tr) in list(&c["machine"]["transitions"]).iter().enumerate().filter(|(_, tr)| tr.get("event").is_some()) {
                     self.need(
                         errors,
                         "event",
@@ -1642,7 +1671,7 @@ impl World {
         for (id, e) in self.table("capsule") {
             let o = &e.value["logic"]["op"];
             let (Some(component), Some(r)) = (o["component"].as_str(), o["revision"].as_i64()) else { continue };
-            if held_of(component).is_some() || !["use", "map", "filter", "reduce", "group"].contains(&s(&o["name"])) {
+            if held_of(component).is_some() || !(o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"]))) {
                 continue;
             }
             let held = held_id(component, component, r);
@@ -2824,7 +2853,7 @@ fn holds_kept(w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
         .filter_map(|(_, e)| {
             let o = &e.value["logic"]["op"];
             let component = o["component"].as_str()?;
-            if !["use", "map", "filter", "reduce", "group"].contains(&s(&o["name"])) { return None; }
+            if !(o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"]))) { return None; }
             match held_of(component) {
                 Some((_, c, r)) => Some((c.to_string(), r)),
                 None => Some((component.to_string(), o["revision"].as_i64()?)),
@@ -2875,7 +2904,7 @@ fn components_raised(d: &Value, path: &str, touched: &BTreeSet<&str>, w: &World,
     let mut pinned: BTreeMap<String, (f64, Vec<String>)> = BTreeMap::new();
     for (id, c) in trial.table("capsule") {
         let o = trial.op(&c.value);
-        if !matches!(s(&o["name"]), "use" | "map" | "filter" | "reduce" | "group") { continue; }
+        if !(o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"]))) { continue; }
         let (Some(component), Some(r)) = (o["component"].as_str(), integer(&o["revision"])) else { continue };
         if held_of(component).is_some() { continue; }
         if w.get("capsule", component).and_then(|x| integer(&x["revision"])) == Some(r) && !touched.contains(component) {
@@ -3639,7 +3668,7 @@ mod tests {
 /// field of the op it writes (a use, map, filter, reduce or group's component, a set's variable, an effect's
 /// compensation, a state read or write's capsule, a timer, a button or change trigger's ref, an event trigger's from), its
 /// wires' ends, its
-/// variable bindings, its flow and its machine's entry and exit actions and guards. A delete is refused while any of these
+/// variable bindings, its flow and its machine's entry and exit actions, guards and state variable. A delete is refused while any of these
 /// names the deleted capsule (R_DELETE_USED), and a rollback adds the capsules they name or that name it (goal 24c). A
 /// type's own op carries only its name, never a capsule field, so only an op the capsule writes is read.
 pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
@@ -3656,7 +3685,7 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
     }
     let o = if c["logic"]["op"].is_object() { c["logic"]["op"].clone() } else { Value::Null };
     let field = match s(&o["name"]) {
-        "use" | "map" | "filter" | "reduce" | "group" => Some("component"),
+        "use" | "map" | "filter" | "count" | "find_first" | "reduce" | "group" => Some("component"),
         "set" => Some("variable"),
         "effect" => Some("compensate"),
         "state_get" | "state_set" => Some("capsule"),
@@ -3667,6 +3696,13 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
     if let Some(f) = field {
         if let Some(id) = o[f].as_str() {
             refs.push((format!("logic.op.{f}"), id.into()));
+        }
+    }
+    // A constant whose value is a capsule names that capsule, so it joins the capsule's app (BRN-0141: a folder effect
+    // reaches only a group capsule of its own app).
+    if o["name"] == "const" && o["value_type"]["kind"] == "ref" && o["value_type"]["to"] == "capsule" {
+        if let Some(id) = o["value"].as_str() {
+            refs.push(("logic.op.value".into(), id.into()));
         }
     }
     if o["name"] == "trigger" && o["on"] == "event" {
@@ -3707,6 +3743,9 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
             if let Some(id) = tr["guard"]["capsule"].as_str() {
                 refs.push((format!("machine.transitions[{i}].guard.capsule"), id.into()));
             }
+        }
+        if let Some(id) = m["state_variable"].as_str() {
+            refs.push(("machine.state_variable".into(), id.into()));
         }
     }
     refs

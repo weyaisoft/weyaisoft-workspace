@@ -2,7 +2,7 @@
 use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
 
-fn baseline() -> Value { json!(embedded::BASELINE) }
+fn baseline() -> Value { json!(*embedded::WITH_EXAMPLES) }
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &baseline().to_string(), true).unwrap();

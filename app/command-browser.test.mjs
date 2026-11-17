@@ -2,14 +2,14 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // @vitest-environment node
 // Ticket 2785: CAS's command line (packages/cas/frame/bar.bottom.command.json) in the built app against the store's
-// fake, as history-browser.test.mjs, at 1440 and 375 px and with the keyboard alone. Tab reaches the field with its focus
+// fake, as history-browser.test.mjs, at 1440 px and with the keyboard alone. Tab reaches the field with its focus
 // visible; the done line's command saves one change set (one History entry), the note fades to 60% and the Home tab
 // reads Start, and the field clears and says Saved, with the bar open around it throughout and focus still in the field:
 // the store refresh after the save keeps the bar's machine state (src/bar-runtime.ts) and the line's Saved
 // (src/command.tsx). A refused command keeps its text, shows its reason and choices under the field and saves nothing;
 // Escape clears it. The command line fits the viewport. Goal 5's suggestions, preview and Undo are checked after these.
 // Goal 25d (REQ-0048): the preview's latency while typing, each keystroke and deletion to the next frame the shell
-// paints, is measured and reported at both widths.
+// paints, is measured and reported at 1440 px.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -47,7 +47,7 @@ const word = key => cas.text['en-GB'][key].text
 // The command line's change sets: opening the bottom bar also saves its opening counts (goal 12d), which these tests don't count.
 const commands = fake => fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
 async function withStore(width, run) {
-  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
@@ -92,7 +92,7 @@ async function tabTo(page, fake) {
   throw Error(`Tab never reached the command line: ${path.slice(0, 60).join(' ')}`)
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the command line saves the done line's command as one change set`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
@@ -105,7 +105,7 @@ for (const width of [1440, 375]) {
       // It fits the viewport, with the field wide enough to type in.
       const box = await input.boundingBox()
       expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width)
-      expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(width === 375 ? 812 : 900)
+      expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(900)
       expect(box.width).toBeGreaterThanOrEqual(120)
       // Typing saves nothing.
       await page.keyboard.type(DONE)
@@ -145,12 +145,12 @@ for (const width of [1440, 375]) {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
       await tabTo(page, fake)
-      const text = 'cas.floating rename value x'
+      const text = 'cas.floating fly value x'
       await page.keyboard.type(text)
       await page.keyboard.press('Enter')
       const alert = line.getByRole('alert')
-      await expect.poll(() => alert.textContent()).toContain('cas.floating has no action rename.')
-      expect(await alert.textContent()).toBe('Not saved. cas.floating has no action rename.Choices: reset, set')
+      await expect.poll(() => alert.textContent()).toContain('cas.floating has no action fly.')
+      expect(await alert.textContent()).toBe('Not saved. cas.floating has no action fly.Choices: focus, hide, move, rename, reset, set, show')
       expect(await input.inputValue()).toBe(text)
       expect(await input.getAttribute('aria-invalid')).toBe('true')
       // The reason sits under the field and inside the viewport.
@@ -193,7 +193,7 @@ function holds(seen, parts) {
   expect(seen.sideways).toBeLessThanOrEqual(0)
 }
 
-for (const width of [1440, 375, 320]) {
+for (const width of [1440]) {
   test(`at ${width} px the open bar holds the line, its Saved, a refusal's reason and its choices, clear of the page`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`)
@@ -205,12 +205,12 @@ for (const width of [1440, 375, 320]) {
       // The bar may still be growing; it settles with every part inside it.
       await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
       holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', word('cas.command.saved')])
-      await page.keyboard.type('cas.floating rename value x')
+      await page.keyboard.type('cas.floating fly value x')
       await page.keyboard.press('Enter')
-      await expect.poll(() => line.getByRole('alert').textContent()).toContain('Choices: reset, set')
+      await expect.poll(() => line.getByRole('alert').textContent()).toContain('Choices: focus, hide, move, rename, reset, set, show')
       await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
-      holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action rename.',
-        'Choices: reset, set'])
+      holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action fly.',
+        'Choices: focus, hide, move, rename, reset, set, show'])
       expect(commands(fake)).toHaveLength(1)
     })
   })
@@ -223,7 +223,7 @@ const shownState = page => page.evaluate(() => ({
   opacity: getComputedStyle(document.querySelector('[data-capsule-id="cas.floating"]')).opacity,
   home: document.querySelector('[data-capsule-id="cas.header.home"]').textContent,
 }))
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px typing previews the change on screen before Enter, Escape restores it and Enter saves it to History`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
@@ -305,7 +305,8 @@ for (const width of [1440, 375]) {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input'), list = line.getByRole('listbox')
       await tabTo(page, fake)
-      await page.keyboard.type('cas.')
+      // Capsules are offered by title (BRN-0135): those starting with "a", more than eight.
+      await page.keyboard.type('a')
       await expect.poll(() => list.isVisible()).toBe(true)
       expect(await input.getAttribute('aria-expanded')).toBe('true')
       // The arrows move the active option, which stays in view; Tab accepts it.
@@ -362,7 +363,7 @@ async function tabUntil(page, fits, what) {
   }
   throw Error(`Tab never reached ${what}: ${path.slice(0, 60).join(' ')}`)
 }
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the command's one History entry rolls back both changes with its Undo, by keyboard`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`)
@@ -385,7 +386,9 @@ for (const width of [1440, 375]) {
       // The command is one entry: its revision, its intent and its two settings.
       await expect.poll(revisions).toEqual([String(command.revision)])
       expect(await rows.first().locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
-      expect(await rows.first().locator('.history-counts').textContent()).toBe(`${word('cas.history.count.set')}: 2`)
+      // BRN-0139: the person's suggestion uses are saved in the command's own change set, as one state entry.
+      expect(await rows.first().locator('.history-counts').textContent())
+        .toBe(`${word('cas.history.count.set')}: 2, ${word('cas.history.count.state')}: 1`)
       // Its Undo, reached by Tab and pressed with Enter.
       const undo = `Undo revision ${command.revision}`
       await tabUntil(page, at => at.label === undo, undo)

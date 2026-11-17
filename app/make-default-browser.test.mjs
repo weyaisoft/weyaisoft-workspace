@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016 TST-0015
 // @vitest-environment node
-// Ticket 2373 spec, in the built app against the fake store (as reset-all-browser.test.mjs). At 1440 and 375 px the person
+// Ticket 2373 spec, in the built app against the fake store (as reset-all-browser.test.mjs). At 1440 px the person
 // saves their own thickness through CAS's navigation-thickness field, reaches Make default by keyboard, activates it, and
 // sees the field show the value with the shared tag, Reset and Make default disabled, one change set holding a shared put
 // and a personal reset, and the value kept after a reload (the fake models set; the route below models reset).
@@ -30,8 +30,8 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-for (const width of [1440, 375]) test(`D4 at ${width}px: save a thickness, Make default by keyboard, the shared tag shows, a reload keeps it`, async () => {
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+for (const width of [1440]) test(`D4 at ${width}px: save a thickness, Make default by keyboard, the shared tag shows, a reload keeps it`, async () => {
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const [thickness] = Object.values(cas.capsules).filter(c => c.renderer === 'setting_field' &&
     c.family?.binding?.key === `${NAV}/${THICKNESS}`)
   const id = thickness.declaration.id

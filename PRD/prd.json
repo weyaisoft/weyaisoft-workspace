@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 1,
+  "revision": 13,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -28,6 +28,321 @@
         {
           "revision": 1,
           "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0002",
+      "revision": 1,
+      "kind": "goal",
+      "title": "Goal 29: build an app live with an agent",
+      "description": "From a blank world, an agent builds the owner's walkthrough live in CAS through a tool, seeing what it built, with every step on screen as it happens. Comes before the agent harness and the 10 apps (BRN-0148).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Goal for the walkthrough."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Goal agreed 14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0003",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "A blank world with one capsule",
+      "description": "Starting CAS on a new, blank world shows one capsule in the middle of the screen saying 'This is your first capsule. Tell your agent what you would like to do with it.' and nothing else (BRN-0146). No example app or CAS frame capsule is in that world. Today's CAS world is untouched in its own store.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0146"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "First step of the walkthrough."
+        },
+        {
+          "id": "BRN-0146",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Only the first capsule shows."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0004",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "An agent changes the running world through a tool",
+      "description": "An agent can, in the running CAS: create a capsule of any drawable type inside any other; rename it; move it into another; set any of its settings (size, alignment, weight, style and design parts, shown or hidden, text and values); delete it; add or change logic, such as a press that opens a page; and undo its last change. Each change is one checked world change set marked as made by the agent, lands at once (BRN-0147), shows on screen without a restart and appears in History. A refused change returns the compiler's reason to the agent.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Every walkthrough step after the first."
+        },
+        {
+          "id": "BRN-0147",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Changes land straight away with undo."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0005",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The agent sees what it built",
+      "description": "An agent can get a screenshot of the running world at a given size, the positions of capsules (box, centre, corners, which capsule each is inside, left of, above, overlapping), and the tree of what is inside what. Positions come from CAS's own box map, not a guess.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The agent checks each step."
+        },
+        {
+          "id": "BRN-0122",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "BRN-0122: the agent can see its world."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0006",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "Gaps are fixed in the platform",
+      "description": "Anything the walkthrough shows CAS can't do is fixed in CAS, its schemas or its compiler so any agent can do it; never by hand-written capsule files, a special case for the walkthrough, or host code drawing what a capsule should (BRN-0124).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0124",
+        "BRN-0145"
+      ],
+      "links": [
+        {
+          "id": "BRN-0145",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "How gaps found by the walkthrough are handled."
+        },
+        {
+          "id": "BRN-0124",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "No cheating: everything is a capsule. Revision 3 adds evidence that the remaining hand-written dialogs became platform dialog capsules; gaps are still fixed in the platform, so no change needed."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0007",
+      "revision": 3,
+      "kind": "goal",
+      "title": "The agent's tools and skills are capsules it can read and improve",
+      "description": "The agent called claude has an Agent capsule in the world holding its skills (text capsules) and its tools (one script per operation the agent tool offers). The tool list and instructions the agent sees come from those capsules, and the agent can change its own tools and skills through the same checked, undoable change sets as anything else. First part of the agent harness (BRN-0121).",
+      "status": "verified",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "BRN-0152",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Goal for the harness's tools and skills, from existing types; revision 2 says how a tool does its operation (change effects, core 29), which the goal already covers."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Goal from the owner's request on 16 Nov to get the harness tools and skills sorted; read back and settled on wwud."
+        },
+        {
+          "revision": 2,
+          "summary": "Live check after PRs 867 and 873 passed"
+        },
+        {
+          "revision": 3,
+          "summary": "TST-0003 passed live (evidence/TST-0003) and the agent read and grew its own skills live on main b347cbf5 (evidence/REQ-0007)"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "evidence/REQ-0007/README.md",
+          "check": "Live check on the Ubuntu PC on main b347cbf5: the agent added a line to its builder skill, added a paragraph past one entry as a new skill, and a new session's instructions held both; History lists each change as the agent's (sessions, tree read, server instructions and screenshot beside the report)",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "id": "REQ-0008",
+      "revision": 3,
+      "kind": "requirement",
+      "title": "A 2D map on the Map page where capsules are laid out and built",
+      "description": "1. A new view on CAS's Map page shows the capsules inside one capsule (apps, groups, programs, scripts, text and the rest) as boxes on a flat canvas.\n2. A person drags boxes where they want them and they stay there; each box's position is kept as a setting on that capsule. No new capsule type is added (standing rule BRN-0151).\n3. A person builds on the canvas: creates a capsule inside the one being viewed; moves or deletes a box; drags a wire from one port to another (thin wires carry values in programs, thick lines carry running order in scripts); and links any two capsules with a link that says how they relate, such as depends on or part of. A link is itself a capsule of an existing type, with settings naming the two capsules it joins.\n4. Opening a box goes inside it; a breadcrumb goes back out.\n5. Every gesture is the same checked change the agent's tools make, so it is listed in History and can be undone; the agent reads the same positions and links.\n6. Not included: live values shown on wires, and the 3D view.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "BRN-0153",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
+        },
+        {
+          "id": "BRN-0154",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "BRN-0153 and BRN-0154 only moved from draft to accepted; their content is unchanged."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Read back to the owner on 16 Nov; awaits his answer. Draft with a mockup for him to approve or correct."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner approved the mockup with one correction, which is made"
+        },
+        {
+          "revision": 3,
+          "summary": "The owner accepted the read-back and mockup on 16 Nov (thats fine), with the move handles removed from the mockup"
+        }
+      ],
+      "evidence": [],
+      "mockup": {
+        "path": "PRD/mockups/REQ-0008.html",
+        "approval": {
+          "state": "approved",
+          "date": "2026-11-16",
+          "note": "owner: thats fine except on the mocks the little anchor points that are shown are fucking annoying. The move handles on the tabs, navigation and Map panel, and the selected box's corner handles, were removed before this approval was recorded."
+        }
+      }
+    },
+    {
+      "id": "REQ-0009",
+      "revision": 3,
+      "kind": "requirement",
+      "title": "Six real apps, each built by an agent from capsules and opened as a world of its own",
+      "description": "Ten apps, each a real, useful app that looks finished and differs from the others in look and in what it does (BRN-0155). Each is built live by an agent through the agent tool from the blank world, entirely from capsules, as Fernhouse was, and exported into packages/apps/<name>/, so scripts/cas.py --world <name> opens it in a store of its own. Each has its own theme, pages a person moves between, data that stays when the page is reloaded, and logic that does the app's own work (scripts on presses, programs that work things out, timers or files where the app needs them); none is a thin shell over sample text. Each has a page, docs/apps/<name>.md, saying what it is for and how to use it, with screenshots at 1440 by 900 taken from a freshly seeded world. Where the platform cannot do what an app needs, the gap is fixed in the platform with a failure log entry (REQ-0006), not worked round in the app. Desktop only. The six, an agent-made choice of the orchestrator (17 Nov) made to cover different uses and features, cut from ten by the owner the same day (BRN-0160): Tempo (a focus timer with a session log), Housemates (a shared house's bills and who owes whom), Shelf (a reading log), Streaks (a habit tracker), Mise (recipes and a week's meals with a shopping list), Lifts (a workout log with personal bests and a rest timer).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0121",
+        "BRN-0124",
+        "BRN-0145",
+        "BRN-0148",
+        "BRN-0155",
+        "BRN-0156",
+        "BRN-0160"
+      ],
+      "links": [
+        {
+          "id": "BRN-0155",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The owner's request for ten real, different apps with screenshots and instructions."
+        },
+        {
+          "id": "BRN-0156",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Built now, before the agent harness."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "A gap an app meets is fixed in the platform."
+        },
+        {
+          "id": "BRN-0160",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Six apps, not ten."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Turns the owner's request (BRN-0155) into a requirement the builds and his check can trace to."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner cut the apps to six (BRN-0160)."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner's cut."
         }
       ],
       "evidence": []

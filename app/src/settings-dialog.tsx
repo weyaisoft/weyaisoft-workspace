@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 REQ-0032 ARC-0015 IMP-0016 IMP-0018 TST-0015
-import { Component, useContext, useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Component, useContext, useEffect, useMemo, type CSSProperties, type ReactNode } from 'react'
 import { hostsFor, numberSetting, placement, rendererContracts, resolveProps, setting, text, type AppImage } from './image'
 import { boundSetting, SettingAnnouncer, SettingEditContext } from './setting-field'
 import { capsuleTitle } from './rename'
@@ -7,10 +7,10 @@ import { renderers } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { withStoredValues, type StoredValueError } from './store'
 import { displayForm } from './forms'
+import type { Screen } from './dialog'
+import { word } from './words'
 
-export function noSettingsReason(image: AppImage, locale: string): string {
-  try { return text(image, locale, 'cas.setting.none') } catch { return 'No settings for this capsule' }
-}
+export const noSettingsReason = (image: AppImage, locale: string) => word(image, locale, 'cas.setting.none')
 
 // Fields on an inactive page are reachable too. Follow resolved placement to this app, excluding hidden ancestors,
 // detached fields and cycles. A disappeared target falls back to home, just as the app's scene does.
@@ -72,41 +72,23 @@ class FieldBoundary extends Component<{ reset: unknown; children: ReactNode }, {
   render() { return this.state.error ? <p role="alert" className="capsule-error">{this.state.error.message}</p> : this.props.children }
 }
 
-export function SettingsPanel({ image, locale, capsule, fields, style, close }: {
-  image: AppImage; locale: string; capsule: string; fields: string[]; style?: CSSProperties; close: () => void
-}) {
-  const dialog = useRef<HTMLDialogElement>(null), closeButton = useRef<HTMLButtonElement>(null), id = useId()
+// The Settings screen (BRN-0124, issue 752): the cas.settings_dialog capsule draws the subject's title and a group
+// whose members port binds to its fields port; this lists the setting fields bound to the subject there, each drawn by
+// its own renderer with the page's editing context, so drafts, pending writes and refusals are the same field's in both
+// places. It closes once the subject has no fields left. While the dialog is open the page's announcer (App.tsx) is
+// inert, so a copy inside it speaks the fields' refusals; it mounts empty and unmounts with the dialog.
+export function useSettingsScreen(image: AppImage, locale: string, root: string, capsule: string, close: () => void): Screen {
   const { store } = useContext(SettingEditContext)
   const errors = useMemo(() => store?.values ? withStoredValues(image, store.values, store.address.profile).errors : [], [image, store])
-  useEffect(() => {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal()
-    closeButton.current?.focus()
-  }, [])
-  useEffect(() => { if (!fields.length) { dialog.current?.close(); close() } }, [fields.length, close])
-  const shut = () => { dialog.current?.close(); close() }
-  let closeLabel = 'Close'
-  try { closeLabel = text(image, locale, 'keys.close') } catch { /* Keep the dialog usable without the keymap words. */ }
-  return <dialog ref={dialog} className="help-panel settings-panel" style={style} data-over-frame="" aria-labelledby={`${id}-title`}
-    onCancel={event => { event.preventDefault(); shut() }} onKeyDown={event => {
-      if (event.key !== 'Tab') return
-      const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]')]
-        .filter(control => control.getClientRects().length > 0)
-      const edge = event.shiftKey ? controls[0] : controls.at(-1)
-      if (document.activeElement === edge) {
-        event.preventDefault()
-        ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
-      }
-    }}>
-    <header className="help-head"><h2 id={`${id}-title`}>{capsuleTitle(image, locale, capsule)}</h2>
-      <button ref={closeButton} type="button" onClick={shut}>{closeLabel}</button></header>
-    <div className="help-body settings-fields">
+  const fields = useMemo(() => fieldsFor(image, locale, root, capsule), [image, locale, root, capsule])
+  useEffect(() => { if (!fields.length) close() }, [fields.length, close])
+  return useMemo((): Screen => ({
+    facts: port => port === 'fields' ? fields : undefined,
+    members: { fields: <>
       {fields.map(field => <FieldBoundary key={field} reset={image.capsules[field]}>
         <DialogField image={image} locale={locale} id={field} errors={errors} />
       </FieldBoundary>)}
-    </div>
-    {/* While the dialog is open the page's announcer (App.tsx) is inert, so this copy speaks the fields' refusals; it
-        mounts empty and unmounts with the dialog. */}
-    <SettingAnnouncer />
-  </dialog>
+      <SettingAnnouncer />
+    </> },
+  }), [image, locale, fields, errors])
 }

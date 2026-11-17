@@ -1,0 +1,100 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.ask.script",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.ask.script.title",
+    "help_key": "cas.pages.showcase.runs.ask.script.help",
+    "intent": "Wait for an answer.",
+    "description": "Starts on Ask and waits for gesture.press; the press that comes first (Answer's) lets it go on. A press of Ask while it waits is dropped."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0,
+      "on_retrigger": "drop"
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.runs.ask.script.pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.ask.script.hold"
+    },
+    {
+      "from": "cas.pages.showcase.runs.ask.script.hold",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.ask.script.say"
+    },
+    {
+      "from": "cas.pages.showcase.runs.ask.script.hold",
+      "exit": "catch",
+      "to": "cas.pages.showcase.runs.ask.script.late",
+      "codes": [
+        "timeout"
+      ]
+    },
+    {
+      "from": "cas.pages.showcase.runs.ask.script.say",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.ask.script.end"
+    },
+    {
+      "from": "cas.pages.showcase.runs.ask.script.late",
+      "exit": "next",
+      "to": "cas.pages.showcase.runs.ask.script.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.ask.script.heard",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.ask.script.say",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.ask.script.none",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.ask.script.late",
+        "port": "value"
+      }
+    }
+  ],
+  "values": {
+    "logic.time_budget_ms": 20000,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

@@ -1,0 +1,24 @@
+[init] session 807c782d-b618-4c2a-99f2-de04a6713c20, cas tools 24, servers [{'name': 'cas', 'status': 'connected', 'source': 'dynamic'}, {'name': 'phone-display', 'status': 'connected', 'source': 'plugin'}]
+
+[tool_use] ToolSearch {"query": "select:mcp__cas__delete,mcp__cas__set_setting", "max_results": 2}
+
+[tool_result] [{"type": "tool_reference", "tool_name": "mcp__cas__delete"}, {"type": "tool_reference", "tool_name": "mcp__cas__set_setting"}]
+
+[tool_use] mcp__cas__set_setting {"capsule": "agent.claude.tools.delete", "setting": "text.description", "value": "Deletes a capsule and every capsule inside it, as one checked change made by the agent. Wording changed for the TST-0003 rerun check. Input: capsule, the capsule to delete."}
+
+[tool_result] [{"type": "text", "text": "{\n \"revision\": 2,\n \"intent\": \"Set text.description of delete to \\\"Deletes a capsule and every capsule inside it, as one checked change made by the agent. Wording changed for the TST-0003 rerun check. Input: capsule, the capsule to delete.\\\"\",\n \"capsule\": \"agent.claude.tools.delete\"\n}"}, {"type": "text", "text": "World: cas (capsuleer-dev at http://127.0.0.1:3299)"}]
+
+The store accepted the change. Its reply:
+
+```
+{
+ "revision": 2,
+ "intent": "Set text.description of delete to \"Deletes a capsule and every capsule inside it, as one checked change made by the agent. Wording changed for the TST-0003 rerun check. Input: capsule, the capsule to delete.\"",
+ "capsule": "agent.claude.tools.delete"
+}
+World: cas (capsuleer-dev at http://127.0.0.1:3299)
+```
+
+I changed only that one setting. The new wording is now in the world. I haven't checked whether my own tool list picks it up, because I loaded the tool before the change. A fresh session, or reloading the cas tools, would show whether the agent-facing `delete` description now has the "TST-0003 rerun check" sentence.
+
+[result] success turns=3 error=False

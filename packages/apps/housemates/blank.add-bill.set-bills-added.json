@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill.set-bills-added",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886417430
+ },
+ "text": {
+  "title_key": "blank.add-bill.set-bills-added.title",
+  "intent": "Sets blank.bills-added to the out of blank.add-bill.number.",
+  "description": "A step of blank.add-bill. Sets blank.bills-added to the out of blank.add-bill.number."
+ },
+ "home": {
+  "capsule": "blank.add-bill",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.bills-added"
+  }
+ }
+}

@@ -4,7 +4,7 @@
 // trace: IMP-0008 REQ-0025 REQ-0026
 // trace: IMP-0015 IMP-0022 REQ-0027 REQ-0029 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0013
 // trace: REQ-0030 IMP-0017
-use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
+use super::{nearest, World, EVENT_WAITS, LIST_CALLS, SHOWN_PORT};
 use crate::{
     entries, integer, list, s,
     schema::{same, Schemas},
@@ -153,11 +153,27 @@ pub(super) fn props(
         }
     }
 }
-/// The value kinds a port of shape value takes (goal 28b): one plain value.
-const PLAIN: [&str; 6] = ["bool", "int", "decimal", "text", "choice", "date"];
+/// The value kinds a port of shape value takes (goal 28b): one plain value. A duration is one too (FAIL-0123): a value
+/// field shows and edits it as a time.
+const PLAIN: [&str; 7] = ["bool", "int", "decimal", "duration", "text", "choice", "date"];
+/// The dialog targets a capsule's placement.target can name (app/src/image.ts DIALOG_TARGETS, BRN-0124).
+const DIALOG_TARGETS: [&str; 10] = ["about", "help", "rename", "hide", "save_layout", "settings", "missing", "redraw", "rollback", "file_save"];
+/// Whether a capsule sits inside a dialog capsule: one up its homes whose placement.target names a dialog.
+fn in_dialog(w: &World, c: &Value) -> bool {
+    let mut at = c["home"]["capsule"].as_str();
+    for _ in 0..64 {
+        let Some(home) = at.and_then(|id| w.get("capsule", id)) else { return false };
+        if home["values"]["placement.target"].as_str().is_some_and(|t| DIALOG_TARGETS.contains(&t)) {
+            return true;
+        }
+        at = home["home"]["capsule"].as_str();
+    }
+    false
+}
+
 /// Goal 28b: what a control's kind (renderer-contracts.json control v2) and an input's kind need beyond their props and
 /// ports (content_ports checks the value port's shape and that it is bound). A switch, value or chip reads its value
-/// port, so declares it: a switch's is a bool, a value field's a whole number or a decimal. A switch or value field sets
+/// port, so declares it: a switch's is a bool, a value field's a whole number, a decimal or a duration. A switch or value field sets
 /// it, so it is bound to a shared variable that outlasts a run, as the host keeps only such values. Only a chip takes
 /// choices (labels for its values). A choice input lists at least one choice, each value once, and no other input lists
 /// any. Only a number input takes whole, min and max (the engine refuses what they rule out, app/src/entries.ts), and an
@@ -181,8 +197,8 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
         let vt = s(&ports[i]["value_type"]["kind"]);
         if kind == "switch" && vt != "bool" {
             issue(errors, "T_CONTROL", id, &at, "control: a switch's value is a bool");
-        } else if kind == "value" && !["int", "decimal"].contains(&vt) {
-            issue(errors, "T_CONTROL", id, &at, "control: a value field's value is a whole number or a decimal");
+        } else if kind == "value" && !["int", "decimal", "duration"].contains(&vt) {
+            issue(errors, "T_CONTROL", id, &at, "control: a value field's value is a whole number, a decimal or a duration");
         }
         if kind == "chip" {
             labelled(id, &format!("{path}.content.props.choices"), list(&props["choices"]), "T_CONTROL", "control", errors);
@@ -190,6 +206,11 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
         }
         let Some((n, b)) = list(&c["bindings"]).iter().enumerate().find(|(_, b)| b["port"] == "value") else { return };
         let at = format!("{path}.bindings[{n}].source");
+        // FAIL-0079: a switch inside a dialog capsule may bind its value by context to one of the dialog's ports, which the
+        // dialog's platform code sets (app/src/dialog.tsx); nothing else outlasts a run there.
+        if b["source"]["kind"] == "context" && in_dialog(w, c) {
+            return;
+        }
         if b["source"]["kind"] != "variable" {
             issue(errors, "T_CONTROL", id, &format!("{at}.kind"), format!("control: a {kind} sets its value, so its value port is bound to a shared variable"));
         } else if w.get("capsule", s(&b["source"]["ref"])).is_some_and(|v| w.op(v)["lifetime"] == "run") {
@@ -266,7 +287,7 @@ fn content_ports(renderer: &str, contract: &Value, c: &Value, cap: &str, path: &
                 issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a list of records"));
             }
             if port["shape"] == "value" && !PLAIN.contains(&s(&p["value_type"]["kind"])) {
-                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a bool, whole number, decimal, text, choice or date"));
+                issue(errors, "T_PORT_SHAPE", cap, &format!("{path}.ports[{i}].value_type"), format!("{renderer}: input port {name} must be a bool, whole number, decimal, duration, text, choice or date"));
             }
             for need in list(&port["needs"]).iter().map(s).filter(|need| c["content"]["props"].get(*need).is_none_or(Value::is_null)) {
                 issue(errors, "T_PORT_NEEDS", cap, &format!("{path}.content.props"), format!("{renderer}: input port {name} needs prop {need}"));
@@ -275,7 +296,7 @@ fn content_ports(renderer: &str, contract: &Value, c: &Value, cap: &str, path: &
     }
     for (i, p) in &inputs {
         let name = s(&p["name"]);
-        if contract["ports"].get(name).is_none() && contract.get("placeholders").is_none() {
+        if contract["ports"].get(name).is_none() && contract.get("placeholders").is_none() && name != SHOWN_PORT {
             issue(errors, "T_PORT_UNKNOWN", cap, &format!("{path}.ports[{i}]"), format!("{renderer}: reads no input port {name}"));
             errors.last_mut().unwrap().nearest = nearest(name, entries(&contract["ports"]).map(|(n, _)| n.as_str()));
         } else if !list(&c["bindings"]).iter().any(|b| b["port"] == p["name"]) {
@@ -424,6 +445,10 @@ pub(super) fn normalise(vt: &Value) -> Value {
         "list" => {
             if vt["unique"] == false {
                 v.as_object_mut().unwrap().remove("unique");
+            }
+            // No min_items is none: a slice, filter or distinct gives its list back with min_items 0, the same type.
+            if vt["min_items"] == 0 {
+                v.as_object_mut().unwrap().remove("min_items");
             }
             v["item"] = normalise(&vt["item"]);
         }
@@ -1126,7 +1151,48 @@ fn derived(w: &World, o: &Value, from: &str) -> Value {
         }
         "list_item" => vt["item"].clone(),
         "optional_item" => optional(&vt["item"]),
+        "map_value" => vt["value"].clone(),
+        "optional_map_value" => optional(&vt["value"]),
+        "map_keys" if vt.is_object() => {
+            json!({"kind":"list","item":{"kind":"text","max_bytes":64,"format":"token"},"max_items":vt["max_entries"].as_i64().unwrap_or(1024),"unique":true})
+        }
+        "interval_width" => optional(&width(&vt["of"])),
         _ => Value::Null,
+    }
+}
+/// The type of hi minus lo for an interval of `of` (core 28): a number in of's unit from zero up to its span, or a
+/// duration for durations and timestamps. Null for any other kind.
+fn width(of: &Value) -> Value {
+    let span = |lo: &Value, hi: &Value| match (lo.as_i64(), hi.as_i64()) {
+        (Some(lo), Some(hi)) => json!(hi.saturating_sub(lo).max(0)),
+        _ => json!(9_007_199_254_740_991_i64),
+    };
+    match s(&of["kind"]) {
+        "int" => {
+            let mut t = json!({"kind":"int","min":0,"max":span(&of["min"], &of["max"])});
+            if of["unit"].is_string() {
+                t["unit"] = of["unit"].clone();
+            }
+            t
+        }
+        "decimal" => json!({"kind":"decimal","unit":of["unit"],"min":"0"}),
+        "duration" => json!({"kind":"duration","min_ms":0,"max_ms":span(&of["min_ms"], &of["max_ms"])}),
+        "timestamp" => json!({"kind":"duration","min_ms":0,"max_ms":9_007_199_254_740_991_i64}),
+        _ => Value::Null,
+    }
+}
+/// The unit a mul or div gives from its sides' units, or None when the scale rule (V8, core 28) refuses them: one side
+/// must be none or ratio (absent counts as none), and the result takes the other side's unit; div needs that side to be
+/// b. Mirrors the runtime's rule in capsule-runtime ops.rs.
+pub(crate) fn scaled_unit(f: &str, a: Option<&str>, b: Option<&str>) -> Option<Option<String>> {
+    let free = |u: Option<&str>| matches!(u, None | Some("none" | "ratio"));
+    let own = |u: Option<&str>| u.map(str::to_string);
+    match f {
+        "mul" if free(a) && free(b) => Some(if a == Some("ratio") || b == Some("ratio") { Some("ratio".into()) } else { own(a.or(b)) }),
+        "mul" if free(a) => Some(own(b)),
+        "mul" if free(b) => Some(own(a)),
+        "div" if free(b) => Some(own(a)),
+        _ => None,
     }
 }
 fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
@@ -1150,7 +1216,11 @@ fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
                 } else {
                     at.to_string()
                 };
-                s(v) == text
+                // One value, or any of a list of them (core 28: list's fn picks its ports).
+                match v.as_array() {
+                    Some(any) => any.iter().any(|v| s(v) == text),
+                    None => s(v) == text,
+                }
             })
         })
         .map(|p| {
@@ -1167,6 +1237,8 @@ fn signature(w: &World, c: &Value, o: &Value, e: &Value) -> Option<Vec<Value>> {
             if o["each"]==true { for p in &mut ps { p["type"]=json!({"kind":"list","item":p["type"],"max_items":o["max_items"]}); } } ps
         },
         "record_fields" => entries(&o["value_type"]["fields"]).map(|(field,t)| json!({"name":o["field_ports"].get(field).cloned().unwrap_or(json!(field)),"direction":"in","type":t,"required":list(&o["value_type"]["required"]).contains(&json!(field))})).collect(),
+        // record_with (core 28): one required input per replaced field, of that field's own type.
+        "with_fields" => list(&o["fields"]).iter().filter_map(|f| o["value_type"]["fields"].get(s(f)).map(|t| json!({"name":f,"direction":"in","type":t,"required":true}))).collect(),
         "script_outputs" => given(&container(w,c).map(|c| declared(w,c).into_iter().filter(|p| p["direction"]=="out").collect::<Vec<_>>()).unwrap_or_default(),&from["direction"]),
         "action" => given(w.get("effect",s(&o["action"])).map(|e| list(&e["ports"])).unwrap_or(&[]),&from["direction"]),
         "event" => { let event=if o["name"]=="emit" || EVENT_WAITS.contains(&s(&o["name"])) {s(&o["event"])} else if o["on"]=="button" {"gesture.press"} else if o["on"]=="change" {"state.changed"} else if o["on"]=="timer" {""} else {s(&o["ref"])}; given(w.get("event",event).map(|e| list(&e["payload"])).unwrap_or(&[]),&from["direction"]) },
@@ -1296,7 +1368,10 @@ fn ports(
                 continue;
             };
             if let Some(previous) = bound.get(v) {
-                if !same_type(previous, vt) {
+                // Under scale_when (math's mul and div, V8) the ports share a kind; their units follow the scale rule,
+                // checked below once every port is seen.
+                let shared = if scaling(e, &o, v) { previous["kind"] == vt["kind"] } else { same_type(previous, vt) };
+                if !shared {
                     issue(
                         errors,
                         "T_SHARED_TYPE",
@@ -1342,6 +1417,34 @@ fn ports(
             );
         }
     }
+    // The scale rule (V8): a mul or div needs a none or ratio side and gives the other side's unit on out.
+    let mut scaled_out = None;
+    if let Some(v) = sig.iter().find_map(|p| p["type"].as_str().filter(|v| scaling(e, &o, v))) {
+        let unit = |port: &str| {
+            sig.iter().find(|p| p["name"] == port && p["type"] == v)
+                .and_then(|_| declarations.iter().find(|d| d["name"] == port))
+                .map(|d| d["value_type"]["unit"].as_str())
+        };
+        if let (Some(a), Some(b)) = (unit("a"), unit("b")) {
+            let f = s(&o["fn"]);
+            let none = |u: Option<&str>| u.unwrap_or("none").to_string();
+            match scaled_unit(f, a, b) {
+                None => {
+                    issue(errors, "T_OP_UNIT", id, &format!("{path}.logic.op.fn"), format!(
+                        "{f} of {} by {} has no unit: {} needs b in none or ratio{}, so out takes the other side's unit",
+                        none(a), none(b), f, if f == "mul" { " (or a)" } else { "" }));
+                    errors.last_mut().unwrap().fix = "Convert one side to ratio or none first, or use add, sub, min or max, which need one unit.".into();
+                }
+                Some(want) => {
+                    scaled_out = Some(want.clone());
+                    if let Some(got) = unit("out").filter(|got| got.map(str::to_string) != want) {
+                        issue(errors, "T_OP_UNIT", id, &format!("{path}.logic.op.fn"), format!(
+                            "{f} of {} by {} gives {}, but out is declared in {}", none(a), none(b), none(want.as_deref()), none(got)));
+                    }
+                }
+            }
+        }
+    }
     let mut result = vec![];
     for p in &sig {
         let d = declarations.iter().find(|d| d["name"] == p["name"]);
@@ -1354,6 +1457,15 @@ fn ports(
             Value::Null
         } else {
             t.clone()
+        };
+        // An undeclared out of a mul or div takes the unit the scale rule gives.
+        let vt = match (&scaled_out, d) {
+            (Some(unit), None) if p["name"] == "out" && vt.is_object() => {
+                let mut vt = vt;
+                match unit { Some(u) => vt["unit"] = json!(u), None => { vt.as_object_mut().map(|o| o.remove("unit")); } }
+                vt
+            }
+            _ => vt,
         };
         if vt.is_null() {
             issue(
@@ -1392,6 +1504,11 @@ fn ports(
         }
     }
     result
+}
+/// Whether a type variable's ports follow the scale rule on this capsule's op (its scale_when names the op's param value).
+fn scaling(e: &Value, o: &Value, v: &str) -> bool {
+    let when = &e["type_vars"][v]["scale_when"];
+    when.is_object() && list(&when["values"]).contains(&o[s(&when["param"])])
 }
 // The value kinds a type variable allows on this capsule's op; None when it allows any.
 fn kinds<'a>(e: &'a Value, o: &Value, v: &str) -> Option<&'a Value> {
@@ -1799,6 +1916,14 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     &mut values,
                 );
             }
+            // A variable's as_of is the day its starting value was written for, in its zone (#742): a calendar date
+            // and a zone the pinned tzdata has, so the runtime can move the value's dates to today.
+            if name == "variable" && o.get("as_of").is_some() {
+                for (field, kind) in [("date", "date"), ("zone", "zone")] {
+                    let at = format!("{op_path}.as_of.{field}");
+                    value(w, schemas, &json!({ "kind": kind }), &o["as_of"][field], id, &at, errors, &mut values);
+                }
+            }
             let timeout = if name == "effect" {
                 Some("logic.effect_timeout_ms")
             } else if EVENT_WAITS.contains(&name) {
@@ -1892,6 +2017,19 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     issue(errors,"T_RECORD_FIELD",id,&op_path,"record_make field ports must name declared fields, be unique and avoid output out");
                 }
             }
+            // record_with (core 28): each replaced field is declared, named once, and no input named record or out.
+            if name == "record_with" {
+                for (i, f) in list(&o["fields"]).iter().enumerate() {
+                    let field = s(f);
+                    let at = format!("{op_path}.fields[{i}]");
+                    if o["value_type"]["fields"].get(field).is_none() {
+                        issue(errors, "T_RECORD_FIELD", id, &at, format!("record_with names {field}, which is no field of its record"));
+                        errors.last_mut().unwrap().nearest = nearest(field, entries(&o["value_type"]["fields"]).map(|(k, _)| k.as_str()));
+                    } else if ["record", "out"].contains(&field) {
+                        issue(errors, "T_RECORD_FIELD", id, &at, format!("record_with can't replace a field named {field}: its input would share the name of the record input or the out output; build the record with record_make"));
+                    }
+                }
+            }
             if ["union_make", "union_read"].contains(&name)
                 && o["value_type"]["cases"].get(s(&o["case"])).is_none()
             {
@@ -1904,6 +2042,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 );
             }
             if name == "interval_math"
+                && o["fn"] != "intersect"
                 && !["int", "decimal", "duration"].contains(&s(&o["value_type"]["of"]["kind"]))
             {
                 issue(
@@ -1963,7 +2102,49 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     }
                 }
             }
+            // sort by (core 28): a required ordered field of the record items.
+            if name == "sort" && o["by"].is_string() {
+                let item = &o["value_type"]["item"];
+                let by = s(&o["by"]);
+                let reason = if item["kind"] != "object" {
+                    Some(format!("sort by {by} needs a list of records, not of {}", s(&item["kind"])))
+                } else if item["fields"].get(by).is_none() {
+                    Some(format!("sort by {by}: {by} is no field of its records"))
+                } else if !list(&item["required"]).iter().any(|f| f == by) {
+                    Some(format!("sort by {by}: {by} is not a required field, so an item may have none"))
+                } else if !ORDERED.contains(&s(&item["fields"][by]["kind"])) {
+                    Some(format!("sort by {by}: {by} is a {} field, which has no order", s(&item["fields"][by]["kind"])))
+                } else { None };
+                if let Some(reason) = reason {
+                    issue(errors, "T_OP_KIND", id, &format!("{op_path}.by"), reason);
+                    if item["fields"].is_object() && item["fields"].get(by).is_none() {
+                        errors.last_mut().unwrap().nearest = nearest(by, entries(&item["fields"]).map(|(k, _)| k.as_str()));
+                    }
+                }
+            }
+            // list (core 28): sum adds numbers; min and max need ordered items.
+            if name == "list" {
+                let kind = s(&o["value_type"]["item"]["kind"]);
+                let allowed: &[&str] = match s(&o["fn"]) {
+                    "sum" => &["int", "decimal", "duration"],
+                    "min" | "max" => ORDERED,
+                    _ => &[],
+                };
+                if !allowed.is_empty() && !allowed.contains(&kind) {
+                    issue(errors, "T_OP_KIND", id, &format!("{op_path}.fn"), format!("list {} needs {} items, not {kind}", s(&o["fn"]), allowed.join(", ")));
+                }
+            }
+            // join (core 28) is for ids and tokens: token or text_key text, or a choice; display text comes from format.
+            if name == "join" {
+                let item = &o["value_type"]["item"];
+                if !(item["kind"] == "choice" || item["kind"] == "text" && ["token", "text_key"].contains(&s(&item["format"]))) {
+                    let what = if item["kind"] == "text" { format!("{} text", s(&item["format"])) } else { s(&item["kind"]).to_string() };
+                    issue(errors, "T_OP_KIND", id, &format!("{op_path}.value_type.item"), format!("join takes token or text_key text or a choice, not {what}"));
+                    errors.last_mut().unwrap().fix = "Join ids and tokens only; build display text with format and a text key.".into();
+                }
+            }
             if name == "sort"
+                && o["by"].is_null()
                 && !ORDERED.contains(&s(&o["value_type"]["item"]["kind"]))
             {
                 issue(
@@ -1983,7 +2164,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                         .map(|p| p["value_type"].clone())
                         .unwrap_or(Value::Null);
                     let out = match name {
-                        "filter" => json!({"kind":"bool"}),
+                        "filter" | "count" | "find_first" => json!({"kind":"bool"}),
                         "group" => json!({"kind":"text","max_bytes":64,"format":"token"}),
                         "reduce" => o["result_type"].clone(),
                         _ => result.clone(),
@@ -2565,6 +2746,22 @@ mod tests {
         let undeclared = errors.iter().find(|e| e.code == "T_TYPE_VARIABLE").expect("an undeclared type variable is named");
         assert_eq!((undeclared.message.as_str(), undeclared.path.as_str()), ("undeclared type variable T", "probe-op.json"));
     }
+    /// Logic may show and hide any drawn capsule through its shown port (a bool variable binding, app/src/frame.tsx), a
+    /// table or chart too: the port is no content input, so the contract's ports leave it alone, but it must be bound.
+    #[test]
+    fn the_shown_port_is_no_content_input() {
+        let contract = json!({"ports": {"rows": {"shape": "records"}}});
+        let table = |port: &str, bindings: Value| json!({"ports": [{"name": port, "direction": "in", "value_type": {"kind": "bool"}}], "bindings": bindings});
+        let bound = |port: &str| json!([{"port": port, "source": {"kind": "variable", "ref": "probe.shown"}}]);
+        let codes = |c: &Value| {
+            let mut errors = vec![];
+            content_ports("table", &contract, c, "probe", "$", &mut errors);
+            errors.iter().map(|e| e.code).collect::<Vec<_>>()
+        };
+        assert!(codes(&table("shown", bound("shown"))).is_empty());
+        assert_eq!(codes(&table("shown", json!([]))), ["T_PORT_UNBOUND"]);
+        assert_eq!(codes(&table("records", bound("records"))), ["T_PORT_UNKNOWN"]);
+    }
     #[test]
     fn cached_format_compile_errors_are_preserved() {
         for _ in 0..2 {
@@ -2751,6 +2948,16 @@ mod tests {
             &json!({"kind":"list","unique":false}),
             &json!({"kind":"list"})
         ));
+    }
+    #[test]
+    fn a_list_with_min_items_zero_is_the_same_type_as_one_with_none() {
+        // FAIL-0116: list slice (and filter, distinct) gives its list back with min_items 0, which no wire could join to
+        // a port of the list's own type, such as records_put's items.
+        let list = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500});
+        let sliced = json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":0});
+        assert!(same_type(&list, &sliced));
+        assert!(same_type(&json!({"kind":"optional","of":list}), &json!({"kind":"optional","of":sliced})));
+        assert!(!same_type(&list, &json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":500,"min_items":1})));
     }
     #[test]
     fn inherited_signature_unifies_compare_inputs_and_suggests_ports() {

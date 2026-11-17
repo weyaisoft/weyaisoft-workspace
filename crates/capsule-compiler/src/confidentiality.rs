@@ -267,7 +267,7 @@ fn receivers<'a>(w: &'a World, capsules: impl Iterator<Item = (&'a String, &'a s
             }
         }
         // A state machine receives the events its transitions name; its capsules read their payload through it.
-        for t in list(&e.value["machine"]["transitions"]) {
+        for t in list(&e.value["machine"]["transitions"]).iter().filter(|t| t["event"].is_string()) {
             receivers.entry(id.as_str()).or_default().push((id, t["event"].as_str()));
         }
     }
@@ -395,12 +395,20 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
             if t["guard"].is_object() {
                 g.connect(port(s(&t["guard"]["capsule"]), s(&t["guard"]["port"])), node);
             }
-            g.connect(("fired_event", s(&t["event"]), ""), node);
+            // A wait (after_ms) fires on the recorded time, which no secret decides.
+            if t["event"].is_string() {
+                g.connect(("fired_event", s(&t["event"]), ""), node);
+            }
         }
         for st in list(&c["machine"]["states"]) {
             for action in list(&st["entry"]).iter().chain(list(&st["exit"])) {
                 g.connect(node, pc(s(action)));
             }
+        }
+        // The state variable holds the state the machine decides, as a set step's variable holds its value.
+        if let Some(variable) = c["machine"]["state_variable"].as_str() {
+            g.connect(node, port(variable, "value"));
+            g.connect(node, ("fired_variable", variable, ""));
         }
     }
     let event = event_of(name, o);

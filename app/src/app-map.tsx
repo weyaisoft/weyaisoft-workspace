@@ -41,9 +41,11 @@ import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { moveUp } from './store'
+import { failure, said } from './words'
 import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
 import { decimal } from './spatial'
 import { MoveContext } from './stacking'
+import { Canvas, type MapMode } from './map-canvas'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
 // person's value, and final when its lifecycle.restorable resolves false, so the row offers no Restore and says why.
@@ -269,7 +271,7 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   return { id, path, nodes: [...nodes.values()], wires, self, order, lines }
 }
 
-export function AppMap({ view }: { view: RendererView }) {
+export function AppMap({ view, mode = 'structure' }: { view: RendererView; mode?: MapMode }) {
   const rows = view.map ?? []
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<string>()
@@ -429,7 +431,7 @@ export function AppMap({ view }: { view: RendererView }) {
     } catch (error) {
       refocus.current = undefined
       if (latest.current.find(row => row.id === id)?.hidden)
-        setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
+        setFailures(previous => new Map(previous).set(id, said('cas.map.restore.failed', { reason: (error as Error).message })))
     } finally { restoring.current = false }
   }
   // One Move up at a time, as Restore; the new image drops the row's offer, and focus in the Map stays on its row.
@@ -442,10 +444,10 @@ export function AppMap({ view }: { view: RendererView }) {
     setActive(id)
     try {
       await moveUp(store.address, store.revision, declaration as Fields, revision)
-      if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
+      if (store.refresh && !await store.refresh()) throw failure('cas.store.unread_after')
     } catch (error) {
       refocus.current = undefined
-      setRefusals(previous => new Map(previous).set(id, `The use was not moved up. ${(error as Error).message}`))
+      setRefusals(previous => new Map(previous).set(id, said('cas.map.move_up.failed', { reason: (error as Error).message })))
     } finally { restoring.current = false }
   }
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -453,6 +455,9 @@ export function AppMap({ view }: { view: RendererView }) {
     event.preventDefault()
     zoomOut()
   }
+  // IMP-0012: the Canvas view draws the same zoom as boxes (src/map-canvas.tsx); Escape and the breadcrumb zoom it out.
+  if (mode === 'canvas' && image) return <div ref={body} className="app-map" onKeyDown={escape}>
+    <Canvas view={view} image={image} locale={view.world?.locale ?? 'en-GB'} zoom={zoomed?.id} go={zoomTo} /></div>
   return <div ref={body} className="app-map" onKeyDown={escape}>{zoomed
     ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} reach={reach} arrived={arrived}
       locate={view.locate && locate} unlocated={unlocated} />
@@ -504,8 +509,7 @@ function Zoom({ view, zoom, title, go, reach, arrived, locate, unlocated }: { vi
   const name = (at: MapEnd) => `${at.capsule}.${at.port}`
   const fill = (key: string, gaps: Record<string, string>) =>
     Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), view.word(key))
-  // An image built before the self-wire's word existed keeps the English one.
-  let selfWord = 'Through: {from} to {to}'
+  let selfWord = said('cas.map.self_wire')
   try { const words = view.word('cas.map.self_wire'); if (words.trim()) selfWord = words } catch { /* The image predates the key. */ }
   const passes = (wire: MapSelf, index: number) => <p key={index} className="app-map-ports" data-map-self="">
     {selfWord.replaceAll('{from}', () => wire.from).replaceAll('{to}', () => wire.to)}</p>
@@ -616,14 +620,15 @@ const BOX = { height: 36, pass: 8, gapX: 56, gapY: 16, pad: 8, char: 7, lane: 10
 const ARROW = { value: 7, order: 10 }
 const MIN_SCALE = 0.8
 type Slot = { key: string; id?: string; prev: string[] }
-function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) => string; label: string }) {
-  const marker = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const holder = useRef<HTMLDivElement>(null)
-  const [scrolls, setScrolls] = useState(false)
-  const [fit, setFit] = useState(0)
-  const ids = zoom.nodes.map(node => node.id), key = (line: MapLine) => `${line.kind}:${line.from}>${line.to}`
+const lineKey = (line: MapLine) => `${line.kind}:${line.from}>${line.to}`
+// The diagram's columns (IMP-0012: the canvas places a box with no map position by them too): each box a column further
+// along its lines than the ones it follows, a line that skips columns taking a pass slot in each column it crosses, and
+// each column after the first ordered by where its slots' lines come from, so lines cross less. A line back (a loop,
+// found by a walk in node order) takes no part in the columns.
+export function diagramColumns(ids: readonly string[], lines: readonly MapLine[]) {
+  const key = lineKey
   const out = new Map(ids.map(id => [id, [] as MapLine[]])), state = new Map<string, 'open' | 'done'>(), back = new Set<MapLine>()
-  for (const line of zoom.lines) out.get(line.from)?.push(line)
+  for (const line of lines) out.get(line.from)?.push(line)
   const walk = (id: string) => {
     state.set(id, 'open')
     for (const line of out.get(id)!) {
@@ -633,7 +638,7 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     state.set(id, 'done')
   }
   for (const id of ids) if (!state.has(id)) walk(id)
-  const forward = zoom.lines.filter(line => !back.has(line)), rank = new Map(ids.map(id => [id, 0]))
+  const forward = lines.filter(line => !back.has(line)), rank = new Map(ids.map(id => [id, 0]))
   for (let changed = true; changed;) {
     changed = false
     for (const line of forward) if (rank.get(line.from)! + 1 > rank.get(line.to)!) { rank.set(line.to, rank.get(line.from)! + 1); changed = true }
@@ -661,6 +666,15 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     if (index > 0) column.sort((a, b) => mean(a) === mean(b) ? 0 : mean(a) < mean(b) ? -1 : 1)
     column.forEach((slot, row) => place.set(slot.key, row))
   })
+  return { columns, chains, back, forward, rank }
+}
+function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) => string; label: string }) {
+  const marker = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const holder = useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = useState(false)
+  const [fit, setFit] = useState(0)
+  const ids = zoom.nodes.map(node => node.id), key = lineKey
+  const { columns, chains, back, forward, rank } = diagramColumns(ids, zoom.lines)
   // A loop turns down through the gap after its start's column and the gap before its end's: starts on tracks from the
   // gap's left, ends on tracks from its right, so each vertical run has an x of its own and the gaps widen to fit them.
   const lanes = [...back], starts = columns.map(() => 0).concat(0), ends = columns.map(() => 0).concat(0)
@@ -759,13 +773,17 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
 // Goal 16 (REQ-0050, decision matrix_in_app_map): an app_map whose view input is types draws the capability matrix
 // (capsuleer-schemas/matrix), generated from the same schemas the image was built and checked against, so it agrees with
 // the image readImage accepted. One row per capsule type, a disclosure that opens to its renderer, forms, parts, what
-// each host can hold, the events it can raise and the actions it accepts (the actions the command bar offers for its
-// capsules). The matrix loads on first draw, in its own chunk.
+// each host can hold, the setting groups it has, the events it can raise, the actions it accepts (the actions the command
+// bar offers for its capsules) and the abilities it can switch on (BRN-0136: its on/off settings, such as
+// behaviour.spatial or the behaviour.signal_* settings), a line for each setting group, each saying whether it starts on.
+// The matrix loads on first draw, in its own chunk.
+export interface Ability { setting: string; on: boolean }
 export interface TypeRow {
   id: string; renderer?: string; forms: string[]; parts: string[]; hosts: { name: string; accepts: string[] }[]
-  events: string[]; actions: string[]
+  groups: string[]; events: string[]; actions: string[]; abilities: Ability[]
 }
-interface MatrixTypes { types: { id: string; renderer?: string; forms: string[]; events_raised: string[]; actions_accepted: string[] }[] }
+interface MatrixTypes { types: { id: string; renderer?: string; forms: string[]; setting_groups?: string[]; events_raised: string[]
+  actions_accepted: string[]; switchable_abilities?: { setting: string; default: unknown }[] }[] }
 interface MatrixContains { types: { type: string; parts: { name: string }[]; hosts: { name: string; accepts: string[] }[] }[] }
 export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[] {
   const held = new Map(contains.types.map(each => [each.type, each]))
@@ -773,8 +791,19 @@ export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[
     const inside = held.get(each.id)
     return { id: each.id, ...(each.renderer === undefined ? {} : { renderer: each.renderer }), forms: each.forms,
       parts: inside?.parts.map(part => part.name) ?? [], hosts: inside?.hosts.map(host => ({ name: host.name, accepts: host.accepts })) ?? [],
-      events: each.events_raised, actions: each.actions_accepted }
+      groups: each.setting_groups ?? [], events: each.events_raised, actions: each.actions_accepted,
+      abilities: (each.switchable_abilities ?? []).map(ability => ({ setting: ability.setting, on: ability.default === true })) }
   })
+}
+// A type's abilities by setting group, in the order they come: [group, the abilities in it].
+export function abilityGroups(abilities: readonly Ability[]): [group: string, abilities: Ability[]][] {
+  const groups = new Map<string, Ability[]>()
+  for (const ability of abilities) {
+    const at = ability.setting.indexOf('.')
+    const group = at > 0 ? ability.setting.slice(0, at) : ''
+    groups.set(group, [...groups.get(group) ?? [], ability])
+  }
+  return [...groups]
 }
 export const loadTypeRows = () => Promise.all([import('../../capsuleer-schemas/matrix/types.json'),
   import('../../capsuleer-schemas/matrix/contains.json')]).then(([types, contains]) => typeRows(types.default, contains.default))
@@ -789,19 +818,29 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
     load().then(found => { if (live) setRows(found) }, (error: Error) => { if (live) setFailed(error.message) })
     return () => { live = false }
   }, [load])
+  const say = useMemo(() => mapSay(view.word), [view.word])
   if (failed !== undefined) return <p role="alert" className="capsule-error">{`${view.word('cas.map.types_failed')} ${failed}`}</p>
   if (!rows) return <p role="status" className="app-map-none">{view.word('cas.map.types_loading')}</p>
   const none = view.word('cas.map.type_none')
   const line = (key: string, list: readonly string[], gaps: Record<string, string> = {}) =>
-    <p className="app-map-ports">{fillWords(view.word(key), { ...gaps, list: list.length > 0 ? list.join(', ') : none })}</p>
+    <p className="app-map-ports">{say(key, { ...gaps, list: list.length > 0 ? list.join(', ') : none })}</p>
+  // An ability's name within its group, marked when it starts on.
+  const ability = (group: string, each: Ability) => {
+    const name = group ? each.setting.slice(group.length + 1) : each.setting
+    return each.on ? say('cas.map.type_ability_on', { name }) : name
+  }
   return <ul className="app-map-types" aria-label={view.title}>{rows.map(row => <li key={row.id} data-map-type={row.id}>
     <details><summary data-focus-stop=""><code>{row.id}</code></summary>
       {line('cas.map.type_renderer', row.renderer === undefined ? [] : [row.renderer])}
       {line('cas.map.type_forms', row.forms)}
       {line('cas.map.type_parts', row.parts)}
       {row.hosts.map(host => <Fragment key={host.name}>{line('cas.map.type_host', host.accepts, { host: host.name })}</Fragment>)}
+      {line('cas.map.type_groups', row.groups)}
       {line('cas.map.type_events', row.events)}
       {line('cas.map.type_actions', row.actions)}
+      {row.abilities.length === 0 ? line('cas.map.type_abilities_none', [])
+        : abilityGroups(row.abilities).map(([group, list]) => <p key={group} className="app-map-ports" data-map-abilities={group}>
+          {say('cas.map.type_abilities', { group, list: list.map(each => ability(group, each)).join(', ') })}</p>)}
     </details></li>)}</ul>
 }
 
@@ -813,6 +852,8 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
 // ports, with the op ports that give it and the ones that take it. Each is a closed row in its section, which opens to
 // its lines. It loads in its own chunk, as the Types view does. The witnesses of a port group (the test capsules that prove
 // a pairing) are evidence for the checker and are not drawn.
+// BRN-0136: the matrix's dead-end report (report.json's discovery gaps) comes first, a row each for an event nothing
+// listens to or an action nothing can trigger, opening to what it is and, for an event, the capsule types that raise it.
 // A port's type: a value type, a type variable's name, a rule for working it out ({from}), or a list of a type variable.
 type PortType = Record<string, unknown> | string
 interface TypeVar { kinds?: string[]; kinds_when?: { kinds?: string[]; param?: string; values?: string[] }; unit?: string; unit_param?: string }
@@ -824,9 +865,12 @@ interface MatrixDrives {
   effects: { id: string; purpose: string; handler: string; needs_approval: boolean; moves_money: boolean; request_lifetime_ms?: number
     ports: { name: string; value_type: PortType }[] }[]
   port_groups: { value_type: PortType; inputs: { op: string; port: string }[]; outputs: { op: string; port: string }[] }[]
+  discovery_gaps?: { kind: string; id: string }[]
 }
 export interface DriveRow { id: string; purpose?: string; lines: [key: string, list: string[]][] }
-export interface DriveSection { key: 'events' | 'ops' | 'effects' | 'values'; rows: DriveRow[] }
+export interface DriveSection { key: 'dead_ends' | 'events' | 'ops' | 'effects' | 'values'; rows: DriveRow[] }
+// The kinds of dead end the report names; each has a word, and one it doesn't know says so.
+const GAPS = ['event_without_receiver', 'action_without_trigger']
 // A port's type in short words: its kind and what sets it apart - the names it is made of (an object's fields, a union's
 // cases, a choice's values), its unit, format, target, bounds, size limits and whether it is unique or carries its best -
 // then what it holds (a list's item, an optional's or interval's value, a map's values), so each detail sits by the kind it
@@ -836,7 +880,8 @@ const NUMBER = /^-?\d+(\.\d+)?$/
 // Where an op's further exits come from (exits_from), as core.schema.json's rules say; each has a word.
 const EXITS_FROM = ['branch_arms']
 const FROM = ['value_type', 'variable', 'inner', 'field', 'case_value', 'optional_case', 'optional_inner', 'list_result',
-  'filtered_list', 'groups', 'result_type', 'state_field', 'list_item', 'optional_item']
+  'filtered_list', 'groups', 'result_type', 'state_field', 'list_item', 'optional_item', 'map_value', 'optional_map_value', 'map_keys',
+  'interval_width']
 export function kindWords(say: Say, type: unknown, vars: Record<string, TypeVar> = {}): string {
   if (typeof type === 'string') {
     const found = vars[type] ?? {}, when = found.kinds_when
@@ -896,7 +941,11 @@ export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
   const source = (from: { source: string; direction?: string } | undefined) => from === undefined ? []
     : [from.direction === undefined ? from.source : say('cas.map.drive_source', { source: from.source,
       direction: say(from.direction === 'in' ? 'cas.map.drive_inputs' : 'cas.map.drive_outputs') })]
+  const raisers = new Map(drives.events.map(event => [event.id, event.producer_types]))
   return [
+    { key: 'dead_ends', rows: (drives.discovery_gaps ?? []).map(gap => ({ id: gap.id, lines: [
+      ['cas.map.drive_gap', [say(GAPS.includes(gap.kind) ? `cas.map.drive_gap_${gap.kind}` : 'cas.map.drive_gap_unknown')]],
+      ...(gap.kind === 'event_without_receiver' ? [['cas.map.drive_producers', raisers.get(gap.id) ?? []] as [string, string[]]] : [])] })) },
     { key: 'events', rows: drives.events.map(event => ({ id: event.id, lines: [['cas.map.drive_raised_by', event.raised_by],
       ['cas.map.drive_producers', event.producer_types], ['cas.map.drive_receivers', event.receivers],
       ['cas.map.drive_script_types', event.script_types], ['cas.map.drive_payload', event.payload.map(each => port(each.name, each.value_type))]] })) },
@@ -916,7 +965,8 @@ export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
       ['cas.map.drive_from', ends(group.outputs)], ['cas.map.drive_into', ends(group.inputs)]] })) },
   ]
 }
-export const loadDrives = () => import('../../capsuleer-schemas/matrix/drives.json').then(drives => drives.default as unknown as MatrixDrives)
+export const loadDrives = () => Promise.all([import('../../capsuleer-schemas/matrix/drives.json'), import('../../capsuleer-schemas/matrix/report.json')])
+  .then(([drives, report]) => ({ ...drives.default, discovery_gaps: report.default.discovery_gaps }) as unknown as MatrixDrives)
 
 export function MapDrives({ view, load = loadDrives }: { view: RendererView; load?: () => Promise<MatrixDrives> }) {
   const [drives, setDrives] = useState<MatrixDrives>()
@@ -927,8 +977,8 @@ export function MapDrives({ view, load = loadDrives }: { view: RendererView; loa
     // A file without the four lists is refused with a reason rather than drawn half or thrown inside a render.
     load().then(found => {
       if (!live) return
-      const lists = found && typeof found === 'object' ? [found.events, found.ops, found.effects, found.port_groups] : []
-      if (lists.length === 4 && lists.every(Array.isArray)) setDrives(found)
+      const lists = found && typeof found === 'object' ? [found.events, found.ops, found.effects, found.port_groups, found.discovery_gaps ?? []] : []
+      if (lists.length === 5 && lists.every(Array.isArray)) setDrives(found)
       else setFailed(view.word('cas.map.drive_shape'))
     }, (error: Error) => { if (live) setFailed(error.message) })
     return () => { live = false }
@@ -940,11 +990,12 @@ export function MapDrives({ view, load = loadDrives }: { view: RendererView; loa
   return <div className="app-map-drives">{sections.map(section => <section key={section.key} aria-label={say(`cas.map.drive_${section.key}`)}
     data-map-drives={section.key}>
     <p className="app-map-wires-title" role="heading" aria-level={3}>{say(`cas.map.drive_${section.key}`)}</p>
-    <ul className="app-map-types">{section.rows.map((row, at) => <li key={`${at}:${row.id}`} data-map-drive={row.id}>
-      <details><summary data-focus-stop=""><code>{row.id}</code></summary>
-        {row.purpose && <p className="app-map-ports">{row.purpose}</p>}
-        {row.lines.map(([key, list]) => <p key={key} className="app-map-ports">{say(key, { list: list.length > 0 ? list.join(', ') : none })}</p>)}
-      </details></li>)}</ul>
+    {section.rows.length === 0 ? <p className="app-map-none">{none}</p>
+      : <ul className="app-map-types">{section.rows.map((row, at) => <li key={`${at}:${row.id}`} data-map-drive={row.id}>
+        <details><summary data-focus-stop=""><code>{row.id}</code></summary>
+          {row.purpose && <p className="app-map-ports">{row.purpose}</p>}
+          {row.lines.map(([key, list]) => <p key={key} className="app-map-ports">{say(key, { list: list.length > 0 ? list.join(', ') : none })}</p>)}
+        </details></li>)}</ul>}
   </section>)}</div>
 }
 
@@ -961,7 +1012,7 @@ export function mapSay(word: RendererView['word']): Say {
 // The map's words for a box, from its text table; an image built before the word existed keeps the English.
 export function boxTemplate(word: RendererView['word']) {
   try { const found = word('cas.map.box'); if (found.trim()) return found } catch { /* The image predates the key. */ }
-  return 'At {x}, {y} px, {width} × {height} px'
+  return said('cas.map.box')
 }
 
 // A box in those words, each value as layout.box gives it.

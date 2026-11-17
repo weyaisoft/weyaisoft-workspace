@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.undo",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.undo.title",
+    "intent": "Take back the agent's last change that is not yet undone.",
+    "description": "Undoes the agent's last change not yet undone, as a new change in History; called again, it steps further back. It fails when the agent has no change of its own left to undo. It takes no inputs."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [],
+  "flow": [
+    {
+      "from": "agent.claude.tools.undo.start",
+      "exit": "next",
+      "to": "agent.claude.tools.undo.do"
+    },
+    {
+      "from": "agent.claude.tools.undo.do",
+      "exit": "next",
+      "to": "agent.claude.tools.undo.end"
+    }
+  ],
+  "wires": [],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.delete.do",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.delete.do.title",
+    "intent": "Does the tool's operation through the change handler.",
+    "description": "Takes the change handler's effect of the same name with the tool's inputs."
+  },
+  "home": {
+    "capsule": "agent.claude.tools.delete",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "effect",
+      "action": "delete",
+      "moves_money": false,
+      "needs_approval": false
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

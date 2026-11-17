@@ -1,0 +1,91 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.bills.category",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885682507
+ },
+ "text": {
+  "title_key": "blank.bills.category.title",
+  "intent": "Choose what kind of bill it is.",
+  "description": "Rent, utilities, groceries, household or eating out; Spending adds the bills up by it."
+ },
+ "home": {
+  "capsule": "blank.bills.fields.right",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "choice",
+   "choices": [
+    {
+     "value": "rent",
+     "label_key": "blank.bills.category.rent"
+    },
+    {
+     "value": "utilities",
+     "label_key": "blank.bills.category.utilities"
+    },
+    {
+     "value": "groceries",
+     "label_key": "blank.bills.category.groceries"
+    },
+    {
+     "value": "household",
+     "label_key": "blank.bills.category.household"
+    },
+    {
+     "value": "eating_out",
+     "label_key": "blank.bills.category.eating_out"
+    }
+   ]
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.bill-category"
+   }
+  }
+ ]
+}

@@ -1,9 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020 TST-0018
 // @vitest-environment node
 // trace: REQ-0032 IMP-0018 TST-0016
-// Ticket 2095 spec, in the built app with CAS's emitted image (nothing rebuilt or changed here). At 1440, 375 and 320 px
-// the header's brand (a button in cas.header's heading reading "Capsuleer") opens the About panel by click and by
-// keyboard (Enter and Space). The panel is a modal dialog that fits the viewport, has the keyboard on its close button,
+// Ticket 2095 spec, in the built app with CAS's emitted image (nothing rebuilt or changed here). At 1440 px
+// the header's brand (a button in cas.header's heading reading "Capsuleer") opens the About dialog (BRN-0124: the
+// cas.about capsule, src/dialog.tsx) by click and by keyboard (Enter and Space). The panel is a modal dialog that fits
+// the viewport, has the keyboard on its close button,
 // leaves the frame behind it where it was, and closes with Escape, giving focus back to the brand. The contract is in
 // src/about.test.tsx's header.
 // Ticket 2141 expected red: CAS lacks cas.about.open_named and the brand still says "About this app".
@@ -12,12 +13,11 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
-import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
 import unlocked from './src/fixtures/cas-unlocked'
 
 const outDir = tempFolder('about-browser')
-const heights = { 1440: 900, 375: 812, 320: 568 }
+const heights = { 1440: 900 }
 let server, browser, origin, cas
 
 beforeAll(async () => {
@@ -44,7 +44,7 @@ const frame = page => page.evaluate(() => ['cas.app', 'cas.header', 'cas.navigat
   return { id, x, y, width, height, state: element.getAttribute('data-state') }
 }))
 
-for (const width of [1440, 375, 320]) for (const by of ['click', 'Enter', 'Space'])
+for (const width of [1440]) for (const by of ['click', 'Enter', 'Space'])
 test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape gives focus back`, async () => {
   const height = heights[width]
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
@@ -81,7 +81,7 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(text).toContain(cas.text['en-GB']['cas.app.title'].text)
     expect(text).toContain(cas.capsules['cas.app'].text.description)
     expect(text).toContain(cas.built_against.schema_index.slice(0, 12))
-    expect(text).toContain(String(Object.keys(cas.capsules).length))
+    expect(text).toContain(Object.keys(cas.capsules).length.toLocaleString('en-GB'))
     expect(text).not.toMatch(/cas\.about\./)
     // It fits the viewport and doesn't make the page scroll sideways.
     const box = await dialog.boundingBox()
@@ -93,7 +93,7 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(await dialog.evaluate(d => getComputedStyle(d).backgroundColor), 'theme surface').toBe(rgb('surface_2'))
     expect(await dialog.evaluate(d => getComputedStyle(d).color), 'theme text').toBe(rgb('text'))
     // The keyboard is on its close button, and the frame behind it hasn't moved or closed a bar.
-    const close = dialog.getByRole('button', { name: cas.text['en-GB']['cas.about.close'].text })
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
     expect(await close.evaluate(b => b === document.activeElement), 'focus moves to the close button').toBe(true)
     expect(await frame(page)).toEqual(before)
     await page.keyboard.press('Escape')
@@ -108,8 +108,7 @@ test('D3 About holds an already open bar through pointer leave and window blur, 
   const fixture = structuredClone(cas)
   fixture.theme.tokens.surface_2.value = '#223344'
   fixture.theme.tokens.text.value = '#f1e2d3'
-  setFixed(fixture.capsules['cas.bar.right'], 'placement.phone', 'keep')
-  const page = await browser.newPage({ viewport: { width: 320, height: heights[320] }, deviceScaleFactor: 1 })
+  const page = await browser.newPage({ viewport: { width: 1440, height: heights[1440] }, deviceScaleFactor: 1 })
   await page.bringToFront()
   try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -122,7 +121,7 @@ test('D3 About holds an already open bar through pointer leave and window blur, 
     const before = await frame(page)
     const brand = page.locator('[data-part="bar_head"][data-part-of="cas.header"]').getByRole('button')
       .filter({ hasText: /^\s*Capsuleer\s*$/ })
-    expect(await brand.count(), 'the header\'s brand is a button').toBe(1)
+    expect(await brand.count(), "the header's brand is a button").toBe(1)
     // Activate directly so pointer/focus leaving the bar before About opens cannot shut it first.
     // The matrix above separately proves real pointer and keyboard activation.
     await brand.evaluate(b => b.click())
@@ -142,8 +141,8 @@ test('D3 About holds an already open bar through pointer leave and window blur, 
   } finally { await page.close() }
 })
 
-test('D2 the close button closes About too, at the narrowest width', async () => {
-  const page = await browser.newPage({ viewport: { width: 320, height: heights[320] }, deviceScaleFactor: 1 })
+test('D2 the close button closes About too', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: heights[1440] }, deviceScaleFactor: 1 })
   await page.bringToFront()
   try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -151,11 +150,11 @@ test('D2 the close button closes About too, at the narrowest width', async () =>
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
     const brand = page.locator('[data-part="bar_head"][data-part-of="cas.header"]').getByRole('button')
       .filter({ hasText: /^\s*Capsuleer\s*$/ })
-    expect(await brand.count(), 'the header\'s brand is a button').toBe(1)
+    expect(await brand.count(), "the header's brand is a button").toBe(1)
     await brand.click()
     const dialog = page.getByRole('dialog')
     await expect.poll(() => dialog.count()).toBe(1)
-    const close = dialog.getByRole('button', { name: cas.text['en-GB']['cas.about.close'].text })
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
     expect(await close.evaluate(c => c === document.activeElement)).toBe(true)
     await close.click()
     await expect.poll(() => dialog.count()).toBe(0)

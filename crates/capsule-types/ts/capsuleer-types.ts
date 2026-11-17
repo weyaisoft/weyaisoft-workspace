@@ -27,6 +27,10 @@ export namespace trace {
 
   export interface TraceStepsItem {
     capsule: value_types.DottedId;
+    /**
+     * The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+     */
+    at?: number;
     op: capsule.OpName;
     inputs: Record<string, TraceStepsItemInputsValue>;
     outputs: Record<string, TraceStepsItemOutputsValue>;
@@ -745,6 +749,7 @@ export namespace app_image {
      */
     wires: Array<Wire>;
     verdict?: ProgramVerdict;
+    access?: Access;
     source: Source;
   }
 
@@ -772,6 +777,11 @@ export namespace app_image {
     port: value_types.Token;
     source: Source;
   }
+
+  /**
+   * Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+   */
+  export type Access = Array<CapsuleId>;
 
   export interface Script {
     revision: number;
@@ -822,12 +832,7 @@ export namespace app_image {
   }
 
   /**
-   * Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-   */
-  export type Access = Array<CapsuleId>;
-
-  /**
-   * A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
+   * A state machine as declared: on run start the initial state is entered with its ancestors and default descendants, outermost first, running their entry actions; on an event, each active region takes at most one transition, the highest priority eligible one from its simple state or else the nearest ancestor that has one, leaving the states inside the transition's domain (exit actions, deepest first) and entering its target (entry actions, outermost first), each list in order. A wake takes the after_ms transitions due by its recorded time the same way. A state_variable is set to the current state after every run that succeeds.
    */
   export interface Machine {
     revision: number;
@@ -849,6 +854,10 @@ export namespace app_image {
      * Sorted by target capsule, then target port.
      */
     wires: Array<Wire>;
+    /**
+     * The owned text variable each successful run sets to the current state, pinned.
+     */
+    state_variable?: Action;
     access?: Access;
     source: Source;
   }
@@ -862,6 +871,22 @@ export namespace app_image {
      * In run order.
      */
     exit: Array<Action>;
+    /**
+     * As declared: the state it sits in.
+     */
+    parent?: value_types.Token;
+    /**
+     * As declared: a compound state's default child.
+     */
+    initial?: value_types.Token;
+    /**
+     * As declared: its children are regions, active at once.
+     */
+    parallel?: boolean;
+    /**
+     * As declared: a shallow or deep history state.
+     */
+    history?: MachineStatesValueHistory;
     source: Source;
   }
 
@@ -874,13 +899,22 @@ export namespace app_image {
     source: Source;
   }
 
+  /**
+   * As declared: a shallow or deep history state.
+   */
+  export type MachineStatesValueHistory = "shallow" | "deep";
+
   export interface MachineTransitionsItem {
     from: value_types.Token;
     to: value_types.Token;
     /**
-     * The catalogued event id.
+     * The catalogued event id; absent on a wait.
      */
-    event: value_types.DottedId;
+    event?: value_types.DottedId;
+    /**
+     * A wait instead of an event: how long its source is active, on the recorded time, before a wake takes it.
+     */
+    after_ms?: number;
     priority: number;
     /**
      * The owned boolean output port that must read true.
@@ -1009,6 +1043,8 @@ export namespace app_image {
           "use",
           "map",
           "filter",
+          "count",
+          "find_first",
           "reduce",
           "group"
         ];
@@ -1148,7 +1184,7 @@ export namespace app_image {
      */
     layout?: unknown;
     /**
-     * As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.
+     * As declared; compiled to machines, with pinned actions, guards and state variable and sourced states and transitions.
      */
     machine?: unknown;
     /**
@@ -1502,7 +1538,7 @@ export namespace capsule_type {
  */
 export namespace capsule {
 
-  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "map" | "filter" | "reduce" | "sort" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "records_find" | "records_put" | "records_remove" | "csv_read" | "csv_write" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
+  export type OpName = "log" | "state_machine" | "program" | "input" | "const" | "disabled" | "clock" | "compare" | "range" | "member" | "math" | "clamp" | "round" | "convert" | "all" | "any" | "not" | "count_in_window" | "timer" | "cycle" | "latch" | "sample" | "peak" | "emit" | "select" | "fallback" | "is_known" | "cache" | "variable" | "use" | "script" | "trigger" | "branch" | "loop" | "set" | "return" | "effect" | "fail" | "wait" | "record_get" | "record_make" | "record_with" | "map" | "filter" | "count" | "find_first" | "reduce" | "sort" | "list" | "group" | "optional_make" | "optional_read" | "union_make" | "union_read" | "interval_make" | "interval_read" | "interval_math" | "interval_contains" | "interval_overlaps" | "interval_clamp" | "date_add" | "time_add" | "time_at" | "time_parts" | "time_between" | "format" | "join" | "records_find" | "records_put" | "records_remove" | "map_get" | "map_put" | "map_keys" | "csv_read" | "csv_write" | "state_get" | "state_set" | "debounce" | "throttle" | "timer_start" | "timer_cancel" | "secret";
 
   /**
    * The one schema every capsule is an instance of: screen capsules, bars, pages, controls, table cells, setting fields, and data and logic capsules alike. A capsule has every setting in the catalogue; this record holds only what is not a setting (its identity, home, ports, bindings, logic and wires) plus sparse instance values. Groups: identity, text, content, structure, placement, layout, behaviour, lifecycle, appearance, design, interaction, attention, data, logic, settings, access, state. Settings carry the configurable part of every group; see the setting catalogue.
@@ -1566,7 +1602,7 @@ export namespace capsule {
      */
     layout?: CapsuleLayout;
     /**
-     * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+     * State-machine declaration. States nest by parent (at most 8 deep); a parallel state keeps each child region active at once (at most 8 regions); a history state returns its compound parent to the child (shallow) or descendants (deep) it had when last left. An event takes at most one transition per active region: each active simple state offers the highest-priority eligible transition for the event from itself, else from its nearest ancestor that has one, and one that would leave a state an earlier one leaves is passed over. A transition leaves the active states inside its domain (the nearest compound state holding both ends, the source excluded), deepest first, running their exit actions, then enters its target, its ancestors inside the domain and each compound state's initial child and each parallel state's regions below, outermost first, running their entry actions, in array order; the same event is not re-checked from the new states. An after_ms transition waits instead of naming an event: the host wakes the machine on its recorded time, never the wall clock, and the transition fires once its source has been active that long; leaving the source cancels it. A state_variable, a text variable the machine owns, is set to the current state after every run that succeeds, so other logic and the renderer can read it. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
      */
     machine?: CapsuleMachine;
     /**
@@ -1730,7 +1766,7 @@ export namespace capsule {
   /**
    * The logic engine's catalogued vocabulary. Every op's parameters, ports, exits and state are in the catalogue's ops.
    */
-  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpMapFilterGroup | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpCsvRead | OpCsvWrite | OpSort | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadIntervalContains | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
+  export type Op = OpStateGetStateSet | OpTimerStartTimerCancel | OpDebounce | OpThrottle | OpStateMachine | OpRecordGet | OpRecordMake | OpRecordWith | OpMapEtc | OpReduce | OpRecordsFindRecordsPutRecordsRemove | OpMapGetMapPutMapKeys | OpCsvRead | OpCsvWrite | OpSort | OpList | OpOptionalMakeOptionalRead | OpUnionMakeUnionRead | OpIntervalMake | OpIntervalReadEtc | OpIntervalMath | OpDateAddEtc | OpTimeAdd | OpFormat | OpJoin | OpBranch | OpBranchUnion | OpBranchRanges | OpFail | OpWait | OpDisabledEtc | OpProgram | OpLog | OpSelectFallbackReturn | OpScript | OpCache | OpVariable | OpUse | OpTrigger | OpLoop | OpSet | OpEffect | OpSecret | OpInput | OpConst | OpCompare | OpRange | OpMember | OpMath | OpRound | OpConvert | OpCountInWindow | OpTimer | OpCycle | OpEmit;
 
   export interface OpStateGetStateSet {
     name: OpStateGetStateSetName;
@@ -1790,14 +1826,25 @@ export namespace capsule {
 
   export type OpRecordMakeName = "record_make";
 
-  export interface OpMapFilterGroup {
-    name: OpMapFilterGroupName;
+  /**
+   * A copy of record with each field in fields replaced by the input of that name.
+   */
+  export interface OpRecordWith {
+    name: OpRecordWithName;
+    value_type: value_types.ObjectType;
+    fields: Array<value_types.Token>;
+  }
+
+  export type OpRecordWithName = "record_with";
+
+  export interface OpMapEtc {
+    name: OpMapEtcName;
     value_type: value_types.ListType;
     component: string;
     revision: number;
   }
 
-  export type OpMapFilterGroupName = "map" | "filter" | "group";
+  export type OpMapEtcName = "map" | "filter" | "count" | "find_first" | "group";
 
   export interface OpReduce {
     name: OpReduceName;
@@ -1816,6 +1863,13 @@ export namespace capsule {
   }
 
   export type OpRecordsFindRecordsPutRecordsRemoveName = "records_find" | "records_put" | "records_remove";
+
+  export interface OpMapGetMapPutMapKeys {
+    name: OpMapGetMapPutMapKeysName;
+    value_type: value_types.MapType;
+  }
+
+  export type OpMapGetMapPutMapKeysName = "map_get" | "map_put" | "map_keys";
 
   /**
    * csv: how the file writes dates (date_format) and amounts: a currency symbol before a decimal field's number, and thousands grouped by commas.
@@ -1858,11 +1912,22 @@ export namespace capsule {
     name: OpSortName;
     value_type: value_types.ListType;
     order: OpSortOrder;
+    by?: value_types.Token;
   }
 
   export type OpSortName = "sort";
 
   export type OpSortOrder = "asc" | "desc";
+
+  export interface OpList {
+    name: OpListName;
+    value_type: value_types.ListType;
+    fn: OpListFn;
+  }
+
+  export type OpListName = "list";
+
+  export type OpListFn = "length" | "at" | "contains" | "slice" | "append" | "concat" | "distinct" | "sum" | "min" | "max";
 
   export interface OpOptionalMakeOptionalRead {
     name: OpOptionalMakeOptionalReadName;
@@ -1888,12 +1953,12 @@ export namespace capsule {
 
   export type OpIntervalMakeName = "interval_make";
 
-  export interface OpIntervalReadIntervalContains {
-    name: OpIntervalReadIntervalContainsName;
+  export interface OpIntervalReadEtc {
+    name: OpIntervalReadEtcName;
     value_type: value_types.IntervalType;
   }
 
-  export type OpIntervalReadIntervalContainsName = "interval_read" | "interval_contains";
+  export type OpIntervalReadEtcName = "interval_read" | "interval_contains" | "interval_overlaps" | "interval_clamp";
 
   export interface OpIntervalMath {
     name: OpIntervalMathName;
@@ -1903,7 +1968,7 @@ export namespace capsule {
 
   export type OpIntervalMathName = "interval_math";
 
-  export type OpIntervalMathFn = "add" | "sub" | "min" | "max";
+  export type OpIntervalMathFn = "add" | "sub" | "min" | "max" | "intersect";
 
   export interface OpDateAddEtc {
     name: OpDateAddEtcName;
@@ -1927,6 +1992,19 @@ export namespace capsule {
   }
 
   export type OpFormatName = "format";
+
+  /**
+   * Joins token, text-key or choice items with a catalogued separator; never display text.
+   */
+  export interface OpJoin {
+    name: OpJoinName;
+    value_type: value_types.ListType;
+    separator: OpJoinSeparator;
+  }
+
+  export type OpJoinName = "join";
+
+  export type OpJoinSeparator = "none" | "space" | "comma" | "comma_space" | "dot" | "slash" | "colon" | "dash" | "underscore" | "pipe";
 
   export interface OpBranch {
     name: OpBranchName;
@@ -1982,8 +2060,12 @@ export namespace capsule {
    */
   export interface OpWait {
     name: OpWaitName;
-    event: value_types.DottedId;
+    event?: value_types.DottedId;
     timeout_ms?: number;
+    /**
+     * Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+     */
+    duration_ms?: number;
   }
 
   export type OpWaitName = "wait";
@@ -1992,7 +2074,7 @@ export namespace capsule {
     name: OpDisabledEtcName;
   }
 
-  export type OpDisabledEtcName = "disabled" | "clock" | "clamp" | "all" | "any" | "not" | "latch" | "sample" | "peak";
+  export type OpDisabledEtcName = "disabled" | "clock" | "clamp" | "all" | "any" | "not" | "latch" | "sample" | "peak" | "is_known";
 
   export interface OpProgram {
     name: OpProgramName;
@@ -2022,17 +2104,30 @@ export namespace capsule {
   export type OpSelectFallbackReturnName = "select" | "fallback" | "return";
 
   /**
-   * A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file.
+   * A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file; from core 22 (BRN-0141), folder for open_folder and list_folder, read for read_folder_file and csv_read, write for save_to_folder.
    */
   export interface OpScript {
     name: OpScriptName;
     max_effects: number;
+    /**
+     * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+     */
+    on_retrigger?: OpScriptOnRetrigger;
+    /**
+     * Core 26: the most runs of a parallel script at once; only with on_retrigger parallel, which needs it.
+     */
+    max_parallel?: number;
     files?: Array<OpScriptFilesItem>;
   }
 
   export type OpScriptName = "script";
 
-  export type OpScriptFilesItem = "open" | "save";
+  /**
+   * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+   */
+  export type OpScriptOnRetrigger = "queue" | "drop" | "restart" | "parallel";
+
+  export type OpScriptFilesItem = "open" | "save" | "folder" | "read" | "write";
 
   /**
    * Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.
@@ -2045,7 +2140,7 @@ export namespace capsule {
   export type OpCacheName = "cache";
 
   /**
-   * A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime.
+   * A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime. as_of (core 21, #742) is the day the starting value was written for, in a zone: until something sets the variable, every date and timestamp in its starting value is moved by the whole days from that day to the day it is read, in that zone, so seeded data keeps its place relative to today. Its by (core 33) moves them by whole calendar months or years instead.
    */
   export interface OpVariable {
     name: OpVariableName;
@@ -2053,9 +2148,30 @@ export namespace capsule {
     value: unknown;
     lifetime: Lifetime;
     audience: Audience;
+    as_of?: OpVariableAsOf;
   }
 
   export type OpVariableName = "variable";
+
+  export interface OpVariableAsOf {
+    /**
+     * YYYY-MM-DD, a valid calendar date.
+     */
+    date: string;
+    /**
+     * A zone the pinned tzdata has, such as Europe/London, or UTC.
+     */
+    zone: string;
+    /**
+     * Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
+     */
+    by?: OpVariableAsOfBy;
+  }
+
+  /**
+   * Core 33 (FAIL-0115): what its dates move by. day (absent): the whole days from that day to the day it is read. month or year: the whole calendar months or years from that day's month or year to the one it is read in, each date keeping its day of the month, or the month's last day when it has fewer, so a series of months keeps its months.
+   */
+  export type OpVariableAsOfBy = "day" | "month" | "year";
 
   /**
    * Runs a program or script by reference, either pinned to an exact revision or following the component's latest. Its ports are exactly that component's interface ports.
@@ -2214,7 +2330,7 @@ export namespace capsule {
 
   export type OpCompareName = "compare";
 
-  export type OpCompareCmp = "eq" | "lt" | "le" | "gt" | "ge";
+  export type OpCompareCmp = "eq" | "ne" | "lt" | "le" | "gt" | "ge";
 
   export interface OpRange {
     name: OpRangeName;
@@ -2238,7 +2354,7 @@ export namespace capsule {
 
   export type OpMathName = "math";
 
-  export type OpMathFn = "add" | "sub" | "mul" | "div" | "min" | "max";
+  export type OpMathFn = "add" | "sub" | "mul" | "div" | "min" | "max" | "mod" | "abs" | "neg";
 
   export interface OpRound {
     name: OpRoundName;
@@ -2344,15 +2460,19 @@ export namespace capsule {
   }
 
   /**
-   * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+   * State-machine declaration. States nest by parent (at most 8 deep); a parallel state keeps each child region active at once (at most 8 regions); a history state returns its compound parent to the child (shallow) or descendants (deep) it had when last left. An event takes at most one transition per active region: each active simple state offers the highest-priority eligible transition for the event from itself, else from its nearest ancestor that has one, and one that would leave a state an earlier one leaves is passed over. A transition leaves the active states inside its domain (the nearest compound state holding both ends, the source excluded), deepest first, running their exit actions, then enters its target, its ancestors inside the domain and each compound state's initial child and each parallel state's regions below, outermost first, running their entry actions, in array order; the same event is not re-checked from the new states. An after_ms transition waits instead of naming an event: the host wakes the machine on its recorded time, never the wall clock, and the transition fires once its source has been active that long; leaving the source cancels it. A state_variable, a text variable the machine owns, is set to the current state after every run that succeeds, so other logic and the renderer can read it. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
    */
   export interface CapsuleMachine {
     /**
-     * At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded.
+     * At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded. Names are unique across the machine, nested ones included.
      */
     states: Array<CapsuleMachineStatesItem>;
     initial: value_types.Token;
     max_steps_per_event: number;
+    /**
+     * A variable the machine owns, of text value type with format plain, long enough for every simple state's dotted path joined by ", ". Every run that succeeds sets it to the current state; no set step may.
+     */
+    state_variable?: value_types.DottedId;
     /**
      * At most 256 transitions.
      */
@@ -2363,12 +2483,40 @@ export namespace capsule {
     name: value_types.Token;
     entry: Array<value_types.DottedId>;
     exit: Array<value_types.DottedId>;
+    /**
+     * The compound or parallel state this one sits in; a state without one is top-level. The chain of parents is at most 8 deep and never loops.
+     */
+    parent?: value_types.Token;
+    /**
+     * A compound state's child entered when the state is entered without a target inside it. Required on a state with children, unless it is parallel; refused anywhere else.
+     */
+    initial?: value_types.Token;
+    /**
+     * True: every child is a region, active at once, each a compound state with its own initial. At most 8 regions.
+     */
+    parallel?: boolean;
+    /**
+     * A history state: a transition to it re-enters its parent with the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the first time. It sits in a compound, not parallel, state, has no children, actions or outgoing transitions, and is never active itself.
+     */
+    history?: CapsuleMachineStatesItemHistory;
   }
+
+  /**
+   * A history state: a transition to it re-enters its parent with the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the first time. It sits in a compound, not parallel, state, has no children, actions or outgoing transitions, and is never active itself.
+   */
+  export type CapsuleMachineStatesItemHistory = "shallow" | "deep";
 
   export interface CapsuleMachineTransitionsItem {
     from: value_types.Token;
     to: value_types.Token;
-    event: value_types.DottedId;
+    /**
+     * The catalogued event it takes. A transition names exactly one of event and after_ms.
+     */
+    event?: value_types.DottedId;
+    /**
+     * Instead of an event: how long its source must have been active, on the run's recorded time, before a wake takes it. At most 2147483647 ms, about 24.8 days.
+     */
+    after_ms?: number;
     priority: number;
     guard?: PortRef;
   }
@@ -2402,9 +2550,9 @@ export namespace core_schema {
   export type TriggerKindName = "call" | "event" | "button" | "clock" | "change" | "timer";
 
   /**
-   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
    */
-  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals" | "files";
+  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals" | "files" | "change";
 
   /**
    * What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -2502,7 +2650,7 @@ export namespace core_schema {
     type_vars?: Record<string, TypeVar>;
     ports: Array<PortSignature>;
     /**
-     * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+     * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
      */
     ports_from?: OpSignaturePortsFrom;
     /**
@@ -2524,13 +2672,14 @@ export namespace core_schema {
   }
 
   /**
-   * What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit.
+   * What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.
    */
   export interface TypeVar {
     unit?: value_types.Token;
     kinds?: Array<ValueKind>;
     kinds_when?: TypeVarKindsWhen;
     unit_param?: value_types.Token;
+    scale_when?: TypeVarScaleWhen;
   }
 
   export type ValueKind = "bool" | "int" | "decimal" | "text" | "choice" | "colour" | "length" | "duration" | "timestamp" | "ref" | "list" | "map" | "object" | "optional" | "union" | "interval" | "date" | "time_of_day" | "zone" | "signal" | "style" | "menu" | "keymap";
@@ -2541,8 +2690,13 @@ export namespace core_schema {
     kinds: Array<ValueKind>;
   }
 
+  export interface TypeVarScaleWhen {
+    param: value_types.Token;
+    values: Array<value_types.Token>;
+  }
+
   /**
-   * One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, including nested paths such as value_type.with_best.
+   * One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.
    */
   export interface PortSignature {
     name: value_types.Token;
@@ -2556,7 +2710,7 @@ export namespace core_schema {
      * An input that accepts several wires.
      */
     many?: boolean;
-    only_when?: Record<string, string>;
+    only_when?: Record<string, PortSignatureOnlyWhenValue>;
   }
 
   export type PortSignatureDirection = "in" | "out";
@@ -2574,25 +2728,27 @@ export namespace core_schema {
 
   export interface PortSignatureTypeValueTypeEtc {
     /**
-     * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+     * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
      */
     from: PortSignatureTypeValueTypeEtcFrom;
   }
 
   /**
-   * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.
+   * value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).
    */
-  export type PortSignatureTypeValueTypeEtcFrom = "value_type" | "variable" | "inner" | "field" | "case_value" | "optional_case" | "optional_inner" | "list_result" | "filtered_list" | "groups" | "result_type" | "state_field" | "list_item" | "optional_item";
+  export type PortSignatureTypeValueTypeEtcFrom = "value_type" | "variable" | "inner" | "field" | "case_value" | "optional_case" | "optional_inner" | "list_result" | "filtered_list" | "groups" | "result_type" | "state_field" | "list_item" | "optional_item" | "optional_map_value" | "map_value" | "map_keys" | "interval_width";
+
+  export type PortSignatureOnlyWhenValue = string | Array<string>;
 
   /**
-   * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.
+   * Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.
    */
   export interface OpSignaturePortsFrom {
     source: OpSignaturePortsFromSource;
     direction?: OpSignaturePortsFromDirection;
   }
 
-  export type OpSignaturePortsFromSource = "interface" | "component" | "script_outputs" | "event" | "action" | "record_fields";
+  export type OpSignaturePortsFromSource = "interface" | "component" | "script_outputs" | "event" | "action" | "record_fields" | "with_fields";
 
   export type OpSignaturePortsFromDirection = "in" | "out";
 
@@ -2639,7 +2795,7 @@ export namespace core_schema {
     id: value_types.DottedId;
     purpose: string;
     /**
-     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).
+     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).
      */
     handler: EffectActionHandler;
     ports: Array<EffectParameter>;
@@ -2649,6 +2805,10 @@ export namespace core_schema {
      * How long an approval request stays open; 3600000 (one hour) when absent.
      */
     request_lifetime_ms?: number;
+    /**
+     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+     */
+    rate_limit?: EffectActionRateLimit;
   }
 
   /**
@@ -2658,6 +2818,14 @@ export namespace core_schema {
     name: value_types.Token;
     value_type: value_types.PortType;
     purpose?: string;
+  }
+
+  /**
+   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+   */
+  export interface EffectActionRateLimit {
+    count: number;
+    per_ms: number;
   }
 
   /**
@@ -2671,17 +2839,35 @@ export namespace core_schema {
      * The change set the action makes.
      */
     change: string;
+    /**
+     * What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+     */
+    needs?: ActionNeeds;
   }
 
   /**
-   * One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.
+   * One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.
    */
   export interface ActionArgument {
     name: value_types.Token;
     values: ActionArgumentValues;
+    words?: Array<value_types.Token>;
   }
 
-  export type ActionArgumentValues = "settings_on" | "setting_value";
+  export type ActionArgumentValues = "settings_on" | "setting_value" | "capsule" | "title";
+
+  /**
+   * What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+   */
+  export interface ActionNeeds {
+    settings_on?: Array<value_types.DottedId>;
+    drawn?: ActionNeedsDrawn;
+    pressable?: ActionNeedsPressable;
+  }
+
+  export type ActionNeedsDrawn = true;
+
+  export type ActionNeedsPressable = true;
 }
 
 /**
@@ -3208,7 +3394,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, submit_key gives a text or number field a button that sends what is typed, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3303,7 +3489,7 @@ export namespace renderer_contracts {
             default: null;
           };
           y: {
-            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit.";
+            purpose: "The numeric record fields drawn as series, one line, bar set or area each, in order; content.chart.max_lines draws the first that many. They share one unit. Durations are drawn on an axis of hours and minutes.";
             value_type: {
               kind: "list";
               item: {
@@ -3319,7 +3505,8 @@ export namespace renderer_contracts {
             field_of: "rows";
             field_kinds: [
               "int",
-              "decimal"
+              "decimal",
+              "duration"
             ];
             default: [];
           };
@@ -3355,7 +3542,7 @@ export namespace renderer_contracts {
         };
         props: {
           kind: {
-            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number. chip - shows its value.";
+            purpose: "Which control it is. button - runs each script whose button trigger names it, on a click, Enter or Space. switch - flips its value, a bool. value - edits its value, a number or a duration (shown as a time, stepped a minute at a time). chip - shows its value.";
             value_type: {
               kind: "choice";
               values: [
@@ -3469,6 +3656,14 @@ export namespace renderer_contracts {
             required: false;
             default: [];
           };
+          menu: {
+            purpose: "A choice input that draws its choices as a drop-down list, one line high, instead of a row of buttons: for more choices than fit across its capsule, such as a recipe for each day of a week. Only a choice input takes it.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
           whole: {
             purpose: "A number input that takes whole numbers only: a number with a fraction is refused before it is sent. Only a number input takes it.";
             value_type: {
@@ -3496,6 +3691,19 @@ export namespace renderer_contracts {
               of: {
                 kind: "decimal";
                 unit: "none";
+              };
+            };
+            required: false;
+            default: null;
+          };
+          submit_key: {
+            purpose: "The text key of a button drawn after a text or number field, which sends what is typed as Enter does. None by default: Enter alone sends it. A choice or date input sends at once and draws none.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 160;
+                format: "text_key";
               };
             };
             required: false;
@@ -3555,6 +3763,11 @@ export namespace renderer_contracts {
             default: null;
           };
         };
+      };
+      script_text: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It reads the image: a choice of every script in it, by title, and the chosen script as text, one line per capsule in its steps host with its op, settings, ports and bindings, then its flow and wires. With a store the text can be edited and saved: it is read back into capsules and saved as one checked change set, and a refusal names the line it is about.";
       };
       setting_field: {
         version: 1;
@@ -3668,6 +3881,56 @@ export namespace renderer_contracts {
             default: Record<string, never>;
             values_of: "rows";
           };
+          plain: {
+            purpose: "True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+          checks: {
+            purpose: "A true/false record field: a check box at the start of each row shows it, named by the row's first and key columns; pressing the box sends the row's key as selecting a row does, and rows are not selected by a press.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          checks_off: {
+            purpose: "A true/false record field that turns a row's check box off, for a row that can't be chosen; the row's other columns say why.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          headings_row: {
+            purpose: "True takes the first record as the headings, as a file's preview does: each column is headed by that record's value in it and a column whose heading is blank is not drawn; the rest are the rows.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
         };
       };
       text: {
@@ -3773,7 +4036,7 @@ export namespace renderer_props {
   export interface Port {
     purpose: string;
     /**
-     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+     * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
      */
     shape: PortShape;
     /**
@@ -3783,7 +4046,7 @@ export namespace renderer_props {
   }
 
   /**
-   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, text, choice or date.
+   * records: a list whose item is a record (an object value type). value: one plain value, a bool, whole number, decimal, duration, text, choice or date.
    */
   export type PortShape = "records" | "value";
 

@@ -58,7 +58,9 @@ const read = async (ctx: QueryCtx, op: string, args: Keyed, profile?: string) =>
 export const apply_change_set = mutation({ args: { ...KEY, name: v.string(), change_set: v.string() }, handler: (ctx, args) => write(ctx, 'apply_change_set', args) })
 export const apply_command = mutation({ args: { ...KEY, name: v.string(), change_set: v.string(), profile: v.string(), requests: v.string() },
   handler: (ctx, args) => write(ctx, 'apply_command', args) })
-export const undo_change_set = mutation({ args: { ...KEY, revision: v.number(), profile: v.string() }, handler: (ctx, args) => write(ctx, 'undo_change_set', args) })
+// An agent undoes its own change with maker 'agent' and its id as profile; a person leaves maker out.
+export const undo_change_set = mutation({ args: { ...KEY, revision: v.number(), profile: v.string(), maker: v.optional(v.union(v.literal('person'), v.literal('agent'))) },
+  handler: (ctx, args) => write(ctx, 'undo_change_set', args) })
 export const rollback_capsules = mutation({ args: { ...KEY, revision: v.number(), capsules: v.array(v.string()), change_set: v.string() },
   handler: (ctx, args) => write(ctx, 'rollback_capsules', args) })
 export const record_live_state = mutation({

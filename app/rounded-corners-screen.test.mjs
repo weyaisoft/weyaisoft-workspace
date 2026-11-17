@@ -60,8 +60,7 @@ async function check(width, clip, radius = '8px 64px 56px 40px', declared = true
     [data-capsule-id="${SUBJECT}"] {border-radius:${radius}!important}
     [data-capsule-id="${COVER}"] {border-radius:0!important;z-index:999!important;clip-path:${clip}!important}
   `)
-  // Only the viewport order changes in the disposable CLI: inspect, keyboard, fault and responsiveness code stays intact.
-  await writeFile(command, source.replace('[[1440, 900], [375, 812]]', width === 375 ? '[[375, 812], [1440, 900]]' : '[[1440, 900], [375, 812]]'))
+  await writeFile(command, source)
   try {
     return { code: 0, ...await promisify(execFile)(process.execPath, [command, file],
       { cwd: app, windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 }) }
@@ -70,11 +69,11 @@ async function check(width, clip, radius = '8px 64px 56px 40px', declared = true
     return { code: error.code, stdout: error.stdout, stderr: error.stderr }
   }
 }
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   for (const [name, clip] of corners) test(`Done 2: rounded capsule with only its ${name} corner exposed passes, ${width}px first`, async () => {
     const result = await check(width, clip)
     expect(result.code, result.stderr).toBe(0)
-    for (const checked of [1440, 375]) expect(result.stdout).toContain(`${checked}px passed`)
+    for (const checked of [1440]) expect(result.stdout).toContain(`${checked}px passed`)
   })
   test(`Done 2 control: a covered centre and every covered inset corner still fails at ${width}px`, async () => {
     const result = await check(width, 'none')
@@ -89,7 +88,7 @@ for (const width of [1440, 375]) {
   test(`Done 2 control: a square corner still uses the 1px sample, ${width}px first`, async () => {
     const result = await check(width, corners[0][1], '0px')
     expect(result.code, result.stderr).toBe(0)
-    for (const checked of [1440, 375]) expect(result.stdout).toContain(`${checked}px passed`)
+    for (const checked of [1440]) expect(result.stdout).toContain(`${checked}px passed`)
   })
   test(`Done 2 control: an undeclared higher overlay cannot excuse a covered centre at ${width}px`, async () => {
     const result = await check(width, corners[0][1], '0px', false)

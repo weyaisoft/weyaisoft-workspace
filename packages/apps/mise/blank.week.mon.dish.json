@@ -1,0 +1,116 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.week.mon.dish",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794896395193
+ },
+ "text": {
+  "title_key": "blank.week.mon.dish.title",
+  "intent": "Choose the recipe for Monday.",
+  "description": "A choice of every recipe in the book, or nothing planned, for Monday's dinner."
+ },
+ "home": {
+  "capsule": "blank.week.mon",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "layout.padding": 0,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 13,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "choice",
+   "choices": [
+    {
+     "value": "dal",
+     "label_key": "blank.week.dish.dal"
+    },
+    {
+     "value": "pasta",
+     "label_key": "blank.week.dish.pasta"
+    },
+    {
+     "value": "tacos",
+     "label_key": "blank.week.dish.tacos"
+    },
+    {
+     "value": "curry",
+     "label_key": "blank.week.dish.curry"
+    },
+    {
+     "value": "risotto",
+     "label_key": "blank.week.dish.risotto"
+    },
+    {
+     "value": "roast",
+     "label_key": "blank.week.dish.roast"
+    },
+    {
+     "value": "shakshuka",
+     "label_key": "blank.week.dish.shakshuka"
+    },
+    {
+     "value": "stirfry",
+     "label_key": "blank.week.dish.stirfry"
+    },
+    {
+     "value": "soup",
+     "label_key": "blank.week.dish.soup"
+    },
+    {
+     "value": "salmon",
+     "label_key": "blank.week.dish.salmon"
+    },
+    {
+     "value": "none",
+     "label_key": "blank.week.dish.none"
+    }
+   ],
+   "menu": true
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "text",
+    "max_bytes": 64,
+    "format": "token"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.monday-dinner"
+   }
+  }
+ ]
+}

@@ -9,10 +9,11 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { BarRuntime } from './bar-runtime'
 import type { Capsule, Fields } from './image'
-import { bindingOf } from './content'
+import { bindingOf, clockMs, clockTime } from './content'
 import type { RendererView } from './renderers'
 import { Icon, glyphFor } from './forms'
 import { bounds, type Refusal } from './entries'
+import { said as catalogue } from './words'
 
 // What a control or input acts on, worked out by the engine for the capsule it draws.
 export interface Act {
@@ -27,6 +28,12 @@ export interface Act {
   set(value: unknown): string | undefined
   // An input's value into its event: why the capsule doesn't take it, or undefined once it is raised.
   enter(value: unknown): Refusal | 'not_started' | undefined
+  // BRN-0124: inside a dialog capsule (src/dialog.tsx), what a text input holds as it is typed, and whether the control
+  // or input can be used now (a Save that is saving, say). Elsewhere neither is given.
+  draft?(value: string): void
+  disabled?: boolean
+  // A dialog's field whose value the dialog refused (src/dialog.tsx); its refusal is the dialog's alert.
+  invalid?: boolean
 }
 
 export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act {
@@ -37,31 +44,27 @@ export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act
     bound: binding !== undefined,
     valueType: capsule.ports.find(port => port.name === 'value')?.value_type,
     // setVariable gives undefined once the value is set, so only a missing session says it hasn't started.
-    set: value => variable === undefined ? 'It is bound to no variable.'
+    set: value => variable === undefined ? catalogue('cas.control.unbound')
       : machines?.setVariable ? machines.setVariable(variable, value) : NOT_STARTED[1],
     enter: value => machines?.enter ? machines.enter(id, value) : 'not_started',
   }
 }
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: readonly [string, string]) => { try { return word(key) } catch { return english } }
-const NOT_STARTED = ['cas.input.not_started', 'Not sent: the app\'s logic hasn\'t started yet.'] as const
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
+const NOT_STARTED = 'cas.input.not_started' as const
 const WORDS = {
-  less: ['cas.control.less', 'Less'], more: ['cas.control.more', 'More'], yes: ['cas.control.yes', 'Yes'], no: ['cas.control.no', 'No'],
-  not_number: ['cas.input.not_number', 'Type a number, like 12 or 3.5.'], not_whole: ['cas.input.not_whole', 'Type a whole number, like 4.'],
-  not_date: ['cas.input.not_date', 'Pick a whole date.'], not_taken: ['cas.input.not_taken', 'Not sent: this field doesn\'t take that value.'],
+  less: 'cas.control.less', more: 'cas.control.more', yes: 'cas.control.yes', no: 'cas.control.no',
+  not_number: 'cas.input.not_number', not_whole: 'cas.input.not_whole',
+  not_date: 'cas.input.not_date', not_taken: 'cas.input.not_taken',
   not_started: NOT_STARTED,
 } as const
 // What a number input takes, said when it refuses a number: whole or not, from its min, up to its max, or both.
-const RULES: Record<string, string> = {
-  number_from: 'Type a number from {min} up.', number_to: 'Type a number up to {max}.', number_between: 'Type a number from {min} to {max}.',
-  whole_from: 'Type a whole number from {min} up.', whole_to: 'Type a whole number up to {max}.', whole_between: 'Type a whole number from {min} to {max}.',
-}
 function rule(word: Word, inputs: Fields): string {
   const { whole, min, max } = bounds(inputs)
   if (min === undefined && max === undefined) return said(word, whole ? WORDS.not_whole : WORDS.not_number)
   const key = `${whole ? 'whole' : 'number'}_${min === undefined ? 'to' : max === undefined ? 'from' : 'between'}`
-  return said(word, [`cas.input.${key}`, RULES[key]]).replace('{min}', min ?? '').replace('{max}', max ?? '')
+  return said(word, `cas.input.${key}`).replace('{min}', min ?? '').replace('{max}', max ?? '')
 }
 function why(word: Word, inputs: Fields, refused: Refusal | 'not_started'): string {
   if (refused === 'not_number' || refused === 'not_whole' || refused === 'below' || refused === 'above') return rule(word, inputs)
@@ -115,7 +118,8 @@ export function ControlRenderer(v: RendererView) {
   // Issue #659: a titled button whose appearance.icon names a glyph draws it before the title (Choose a CSV file).
   const glyph = v.readSetting('appearance.icon')
   if (kind === 'button')
-    return face(<button type="button" className="control-button" data-focus-stop="" aria-label={named} {...v.part('label')} onClick={act.press}>
+    return face(<button type="button" className="control-button" data-focus-stop="" aria-label={named} {...v.part('label')} onClick={act.press}
+      disabled={act.disabled} aria-disabled={act.disabled || undefined}>
       {titled ? <>{typeof glyph === 'string' && glyph !== 'capsule' &&
         <svg className="capsule-glyph" viewBox="0 0 16 16" aria-hidden="true">{glyphFor(glyph)}</svg>}{v.title}</>
         : <Icon name={glyph} title={v.title} part={v.part('icon')} />}</button>)
@@ -123,7 +127,7 @@ export function ControlRenderer(v: RendererView) {
     const on = act.value === true
     return face(<span className="control-switch-row">
       <button type="button" role="switch" aria-checked={on} aria-label={named} className="control-switch" data-focus-stop=""
-        onClick={() => setRefusal(act.set(!on))}>
+        disabled={act.disabled} aria-disabled={act.disabled || undefined} onClick={() => setRefusal(act.set(!on))}>
         <span className="control-switch-track" {...v.part('value')}><span className="control-switch-thumb" /></span>
         <span className="control-switch-label" hidden={!titled} {...v.part('label')}>{v.title}</span>
       </button>
@@ -138,22 +142,37 @@ export function ControlRenderer(v: RendererView) {
         {label ? v.word(String(label.label_key)) : shown(v.word, act.value, act.valueType?.kind)}</span>
     </span>)
   }
-  // value: a number field with Less and More beside it; Enter or leaving the field sets the variable.
+  // value: a number field with Less and More beside it; Enter or leaving the field sets the variable. A duration shows as
+  // a timer face does (25:00), takes minutes or a time typed that way, and Less and More step it a minute at a time.
   const whole = act.valueType?.kind === 'int'
-  const current = act.value === undefined || act.value === null ? undefined : String(act.value)
-  const put = (text: string) => {
-    const number = decimal(text)
-    if (number === undefined || (whole && number.includes('.'))) { setRefusal(said(v.word, WORDS.not_number)); return }
-    const reason = act.set(whole ? Number(number) : number)
+  const timed = act.valueType?.kind === 'duration'
+  const current = act.value === undefined || act.value === null ? undefined
+    : timed && typeof act.value === 'number' ? clockTime(act.value) : String(act.value)
+  const save = (value: unknown) => {
+    const reason = act.set(value)
     setRefusal(reason)
     if (reason === undefined) setDraft(undefined)
   }
-  const nudge = (by: 1 | -1) => { if (current !== undefined) put(step(current, by)) }
+  const put = (text: string) => {
+    if (timed) {
+      const ms = clockMs(text)
+      if (ms === undefined) { setRefusal(said(v.word, WORDS.not_whole)); return }
+      save(ms)
+      return
+    }
+    const number = decimal(text)
+    if (number === undefined || (whole && number.includes('.'))) { setRefusal(said(v.word, WORDS.not_number)); return }
+    save(whole ? Number(number) : number)
+  }
+  const nudge = (by: 1 | -1) => {
+    if (timed) { if (typeof act.value === 'number') save(Math.max(0, act.value + by * 60_000)); return }
+    if (current !== undefined) put(step(current, by))
+  }
   return face(<span className="control-value">
     <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
     <span className="control-value-box" {...v.part('value')}>
       <button type="button" className="control-step" aria-label={said(v.word, WORDS.less)} data-focus-stop="" onClick={() => nudge(-1)}>−</button>
-      <input id={id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} data-focus-stop=""
+      <input id={id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} data-focus-stop="" data-timed={timed || undefined}
         value={draft ?? current ?? ''} aria-label={named} aria-invalid={refusal ? true : undefined}
         onChange={event => { setDraft(event.target.value); setRefusal(undefined) }}
         onKeyDown={event => {
@@ -189,6 +208,18 @@ export function InputRenderer(v: RendererView) {
   if (kind === 'choice') {
     // A bound choice input marks the value it reads; one with no binding marks the last choice it sent.
     const on = act.bound ? current : picked
+    // FAIL-0126: menu draws the choices as a drop-down list, for more than fit across the capsule as a row of buttons.
+    if (v.inputs.menu === true)
+      return <label className="input-field input-menu" {...v.part('field')}>
+        <span hidden={!titled} {...v.part('label')}>{v.title}</span>
+        <select value={on ?? ''} data-focus-stop="" aria-label={titled ? undefined : v.title} {...v.part('value')}
+          aria-invalid={refusal ? true : undefined} aria-describedby={refusal ? `${id}-refusal` : undefined}
+          onChange={event => { const value = event.currentTarget.value; if (enter(value)) setPicked(value) }}>
+          {on === undefined || on === '' ? <option value="" disabled hidden /> : null}
+          {choices.map(choice => <option key={String(choice.value)} value={String(choice.value)}>{v.word(String(choice.label_key))}</option>)}
+        </select>
+        {refused}
+      </label>
     return <fieldset className="input-field input-choice" aria-label={titled ? undefined : v.title} {...v.part('field')} aria-describedby={refusal ? `${id}-refusal` : undefined}>
       <legend hidden={!titled} {...v.part('label')}>{v.title}</legend>
       <span className="input-choices" {...v.part('value')}>
@@ -211,30 +242,37 @@ export function InputRenderer(v: RendererView) {
       if (value === undefined) { setRefusal(rule(v.word, v.inputs)); return }
     } else if (kind === 'text') {
       value = raw.trim()
-      if (!value) return
+      // A dialog's field (act.draft) sends what it holds, empty too: its dialog decides (src/dialog.tsx).
+      if (!value && !act.draft) return
     }
     if (enter(value)) { setDraft(undefined); typed.current = false }
   }
   const key = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape' && draft !== undefined) {
+    // In a dialog Escape closes the dialog, draft and all (src/dialog.tsx).
+    if (event.key === 'Escape' && draft !== undefined && !act.draft) {
       event.preventDefault(); setDraft(undefined); setRefusal(undefined); typed.current = false; return
     }
     if (event.key === 'Enter') { event.preventDefault(); commit(event.currentTarget.value); return }
     if (event.key !== 'Tab' && event.key !== 'Shift') typed.current = true
   }
-  return <span className="input-field" {...v.part('field')}>
-    <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
-    <input id={id} type={kind === 'date' ? 'date' : 'text'}
+  // A text or number field's own send button (submit_key), which sends what is typed as Enter does.
+  const submit = (kind === 'text' || kind === 'number') && typeof v.inputs.submit_key === 'string' ? v.inputs.submit_key : undefined
+  const field = <input id={id} type={kind === 'date' ? 'date' : 'text'}
       inputMode={kind === 'number' ? bounds(v.inputs).whole ? 'numeric' : 'decimal' : undefined}
       maxLength={kind === 'text' ? 1024 : undefined} autoComplete="off" spellCheck={kind === 'text'} data-focus-stop=""
-      value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal ? true : undefined}
+      value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal || act.invalid ? true : undefined} disabled={act.disabled}
       aria-describedby={refusal ? `${id}-refusal` : undefined}
       // A pointer opens the calendar, so what changes next is a pick, not typing.
       onPointerDown={() => { typed.current = false }}
       onChange={event => {
-        setDraft(event.target.value); setRefusal(undefined)
+        setDraft(event.target.value); setRefusal(undefined); act.draft?.(event.target.value)
         if (kind === 'date' && !typed.current && event.target.value) commit(event.target.value)
       }} onKeyDown={key} {...v.part('value')} />
+  return <span className="input-field" {...v.part('field')}>
+    <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
+    {submit === undefined ? field : <span className="input-row">{field}
+      <button type="button" className="input-submit" data-focus-stop="" onClick={() => commit(draft ?? current)}>{v.word(submit)}</button>
+    </span>}
     {refused}
   </span>
 }

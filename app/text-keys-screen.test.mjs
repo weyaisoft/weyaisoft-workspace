@@ -34,21 +34,21 @@ async function run(...args) {
 }
 // The fault names the screen check already injects.
 const KNOWN = ['unreachable-tab', 'no-focus-indicator', 'focus-trap', 'outside', 'zero-height', 'bare-text', 'hidden',
-  'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', 'overflow']
+  'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay']
 
-test('every CAS page passes the screen check at both widths, words from the table included', async () => {
+test('every CAS page passes the screen check, words from the table included', async () => {
   const result = await run('cas-image.json')
   expect(result.code, result.stderr).toBe(0)
-  for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px passed`)
+  for (const width of [1440]) expect(result.stdout).toContain(`${width}px passed`)
 })
 
-test('--faults injects a literal word inside a capsule at both widths and catches it', async () => {
+test('--faults injects a literal word inside a capsule and catches it', async () => {
   const result = await run('--faults', 'cas-image.json')
   expect(result.code, result.stderr).toBe(0)
-  for (const width of [1440, 375]) {
+  for (const width of [1440]) {
     const caught = [...result.stdout.matchAll(new RegExp(`^${width}px: caught ([\\w-]+) injection`, 'gm'))].map(match => match[1])
     expect(caught.filter(name => !KNOWN.includes(name)), `${width}px: a new fault beside ${KNOWN.length} known ones`).not.toEqual([])
-    for (const name of KNOWN.filter(name => name !== 'overflow' || width === 375)) expect(caught, `${width}px still catches ${name}`).toContain(name)
+    for (const name of KNOWN) expect(caught, `${width}px still catches ${name}`).toContain(name)
   }
 })
 

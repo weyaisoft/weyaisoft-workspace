@@ -2,7 +2,7 @@
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 TST-0023
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! Stage two: a script's run from one of its triggers, step by step along its flow (lib.rs says what it covers).
-use crate::{admit, call_arguments, call_outputs, checked_outputs, interface, natural, ops::Outs, recorded_time, s, value::REFUSED, Emit, Image, Ins, Inputs, PortKey, Refusal, Resolved, Runtime, Session, Stats, Value, Writes};
+use crate::{admit, call_arguments, call_outputs, checked_outputs, interface, natural, ops::Outs, recorded_time, s, value::{RATE_LIMITED, REFUSED}, Emit, Image, Ins, Inputs, PortKey, Refusal, Resolved, Runtime, Session, Stats, Value, Writes};
 use std::{cell::Cell, collections::{BTreeMap, BTreeSet}, rc::Rc};
 
 /// The run-rules codes a run's budgets end it with, and the code for a value a step needed that was unknown.
@@ -83,6 +83,7 @@ pub struct Recording {
     kept: BTreeMap<String, Runtime>,
     state_held: BTreeMap<String, Runtime>,
     throttle_windows: BTreeMap<String, i64>,
+    rate_windows: BTreeMap<String, Vec<i64>>,
     chain: Option<crate::queue::Chain>,
     image: u64,
 }
@@ -183,13 +184,24 @@ pub(crate) struct Frame {
     pub(crate) sets: u64,
 }
 pub(crate) struct EffectBudget { script: String, limit: u64, taken: Cell<u64> }
+impl EffectBudget {
+    pub(crate) fn new(owner: &str, limit: u64) -> Self { Self { script: owner.into(), limit, taken: Cell::new(0) } }
+    /// Takes one effect or emit from every budget, or none when one of them has none left: the reason names it.
+    pub(crate) fn charge(budgets: &[Rc<EffectBudget>]) -> Result<(), String> {
+        if let Some(full) = budgets.iter().find(|b| b.taken.get() >= b.limit) {
+            return Err(format!("{} took more than its max_effects of {}", full.script, full.limit));
+        }
+        for budget in budgets { budget.taken.set(budget.taken.get() + 1); }
+        Ok(())
+    }
+}
 impl Frame {
     pub(crate) fn new(image: &Image, script: &str, path: String, interface: BTreeMap<String, Runtime>, ancestors: &[Rc<EffectBudget>]) -> Self {
         // A machine declares no max_effects: its effects are bounded by its run's step budget, one per action.
         let max_effects = if image.machines.contains_key(script) { u64::MAX }
             else { natural(&image.capsules[script].op["max_effects"]).expect("a loaded script has a compiled effect budget") };
         let mut budgets = ancestors.to_vec();
-        budgets.push(Rc::new(EffectBudget { script: script.into(), limit: max_effects, taken: Cell::new(0) }));
+        budgets.push(Rc::new(EffectBudget::new(script, max_effects)));
         let sc = &image.body(script);
         let outputless = sc.members.iter()
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
@@ -216,13 +228,7 @@ impl Frame {
         self.stamps.as_ref()?.get(key).filter(|at| **at > mark).and_then(|_| self.values.get(key))
     }
     fn effect(&self) -> Result<(), Stop> {
-        for budget in &self.budgets {
-            if budget.taken.get() >= budget.limit {
-                return Err(fail(REFUSED, format!("{} took more than its max_effects of {}", budget.script, budget.limit)));
-            }
-        }
-        for budget in &self.budgets { budget.taken.set(budget.taken.get() + 1); }
-        Ok(())
+        EffectBudget::charge(&self.budgets).map_err(|reason| fail(REFUSED, reason))
     }
 }
 
@@ -284,7 +290,7 @@ impl Walk<'_> {
         self.now = self.now.into_iter().chain(at).max();
     }
     fn horizon(&self) -> Option<i64> {
-        self.now.into_iter().chain(self.inputs.clock.last().copied())
+        self.now.into_iter().chain(self.inputs.clock.last().copied()).chain(self.inputs.until)
             .chain(self.inputs.events.iter().map(|(_, at, _)| *at))
             .chain(self.inputs.completions.iter().map(|(_, at, _)| *at)).max()
     }
@@ -356,6 +362,7 @@ impl<'a> Session<'a> {
             return Err(Refusal::new("R_TRIGGER", format!("{trigger} listens only to {from}, and the event came from {came}")));
         }
         let mut walk = self.walk(script, inputs)?;
+        self.live.begin_run();
         self.made_files.clear();
         let started = inputs.trace.then(|| self.started(script, trigger, inputs));
         self.start_taint();
@@ -387,6 +394,7 @@ impl<'a> Session<'a> {
             }
             let state = self.commit_state(writes.state);
             committed = !changed.is_empty() || !kept.is_empty() || !state.is_empty();
+            self.live.committed(&changed, kept.keys(), &state);
             self.kept.extend(kept);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
@@ -417,6 +425,7 @@ impl<'a> Session<'a> {
             kept: public(&self.kept, |key| !self.marked("kept", key)),
             state_held: public(&self.state_held, |key| !self.marked("statefield", key)),
             throttle_windows: public(&self.throttle_windows, own("throttle")),
+            rate_windows: public(&self.rate_windows, |key| !self.marked("rate", key)),
             chain: self.chain_so_far(), image: self.image.loaded }
     }
 
@@ -434,6 +443,7 @@ impl<'a> Session<'a> {
         session.kept = recording.kept.clone();
         session.state_held = recording.state_held.clone();
         session.throttle_windows = recording.throttle_windows.clone();
+        session.rate_windows = recording.rate_windows.clone();
         session.queue = recording.chain.clone().map(|chain| crate::queue::Queue::replaying(&recording.script, chain, recording.inputs.at));
         session.run(&recording.script, &recording.trigger, &recording.inputs)
     }
@@ -446,7 +456,8 @@ impl<'a> Session<'a> {
             Some(Stop::Expired(id)) => Some(Runtime::error("timeout", format!("{id} exceeded its recorded deadline"))),
             _ => None,
         };
-        let compensation_failures = if failure.is_some() { self.compensate(frame, walk) } else { vec![] };
+        // A run that waits live has not ended: nothing is undone until it does (src/live.rs).
+        let compensation_failures = if failure.is_some() && !self.live.suspended() { self.compensate(frame, walk) } else { vec![] };
         (failure, compensation_failures)
     }
 
@@ -461,7 +472,7 @@ impl<'a> Session<'a> {
             };
             crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{owner} {id} is not a whole number")))
         };
-        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
+        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats { meter: Some(crate::live::Meter::new(self, owner, inputs, false)?), ..Stats::default() }, now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
     }
 
     /// Validates the recorded clock and every recording before a run can change session state, even an unused or
@@ -540,6 +551,8 @@ impl<'a> Session<'a> {
     /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
         let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
+        // A run that waits live stops where it waits; its finally path runs when it ends (src/live.rs).
+        if self.live.suspended() { return outcome; }
         if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         let cleanup = self.image.body(&f.script).finally.clone();
         if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
@@ -605,7 +618,7 @@ impl<'a> Session<'a> {
             let edge = match taken {
                 Ok(exit) => image.body(&f.script).edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
                 Err(Stop::Fail(code, reason)) => {
-                    if self.chain_exhausted() { return Err(Stop::Fail(code, reason)); }
+                    if self.chain_exhausted() || self.live.uncaught(&code) { return Err(Stop::Fail(code, reason)); }
                     self.clear_byte_failure();
                     if image.body(&f.script).finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
                         return Err(Stop::Fail(code, reason));
@@ -653,7 +666,7 @@ impl<'a> Session<'a> {
             Err(Stop::Expired(_)) => (None,Some("timeout")),
         };
         self.test_outcome(id,exit,code);
-        if let (Some(traced), Some(slot)) = (&mut w.traced, slot) { traced[slot].finish(self.image, f, mark, exit, code); }
+        if let (Some(traced), Some(slot)) = (&mut w.traced, slot) { traced[slot].finish(self.image, f, mark, exit, code); traced[slot].at = w.now; }
         result
     }
 
@@ -765,6 +778,9 @@ impl<'a> Session<'a> {
                 }
                 Err(Stop::Return)
             }
+            // O2: a log step writes only to the run's trace (its level, message key and the values wired into it,
+            // recorded as any step's are); it changes nothing and goes on.
+            "log" => Ok("next"),
             "fail" => {
                 let key = s(&op["reason_key"]);
                 Err(fail(s(&op["code"]), image.text(&self.locale, key).unwrap_or(key)))
@@ -780,6 +796,8 @@ impl<'a> Session<'a> {
     /// One unit of a run's work within its step, time and chain budgets: a script step, or a machine's transition
     /// dispatch or action.
     pub(crate) fn take(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
+        // A trigger that restarts the script cancels this run before its next step (on_retrigger restart, src/live.rs).
+        if let Some(stop) = self.cancel_point() { return Err(stop); }
         w.advance(w.reading(w.taken.len()));
         w.expired()?;
         if w.taken.len() as i64 >= w.step_budget {
@@ -878,6 +896,8 @@ impl<'a> Session<'a> {
             }
             return Ok(());
         }
+        // An emit this rule raises, through any program it uses too, counts against this frame's max_effects and its callers'.
+        let outer = std::mem::replace(&mut self.emit_budgets, f.budgets.clone());
         let result = (|| {
             let read = self.ins(f, id, w)?;
             w.stats.nodes += 1;
@@ -897,6 +917,7 @@ impl<'a> Session<'a> {
                 None => Ok(()),
             }
         })();
+        self.emit_budgets = outer;
         f.working.remove(id);
         // Record the complete attempt, including input reads and lazy calls. Cached rereads above do not
         // evaluate again; node() leaves outcome capture to its script or program evaluator.
@@ -931,7 +952,9 @@ impl<'a> Session<'a> {
             let mut read = self.ins_except(f,timer,input,w)?;
             if let Some(input) = input { read.values.insert(input.into(),vec![Runtime::Known(Value::Signal)]); }
             w.stats.nodes += 1;
+            let outer = std::mem::replace(&mut self.emit_budgets, f.budgets.clone());
             let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
+            self.emit_budgets = outer;
             let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });
             f.put(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
             match failure.or(error) {
@@ -973,7 +996,7 @@ impl<'a> Session<'a> {
 
     /// A set step: its variable takes the value, for the rest of the run (a local one) or once the run ends without
     /// an error (a shared one).
-    fn set(&mut self, path: &str, id: &str, variable: &str, v: Value, owners: Vec<Rc<crate::ValueBytes>>) -> Result<(), Stop> {
+    pub(crate) fn set(&mut self, path: &str, id: &str, variable: &str, v: Value, owners: Vec<Rc<crate::ValueBytes>>) -> Result<(), Stop> {
         let Some(var) = self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable") else {
             return Err(fail(REFUSED, format!("{id} sets {variable}, which is not a variable in the image")));
         };
@@ -1089,6 +1112,20 @@ impl<'a> Session<'a> {
         let deadline = start + limit;
         let c = &self.image.capsules[id];
         let kind = s(&c.op["name"]);
+        // A wait that names no event waits for its duration_ms (BRN-0130, research T3): it ends once the recording
+        // reaches that time, and has no timeout of its own.
+        if kind == "wait" && c.op["event"].is_null() {
+            let duration = crate::value::integer(&c.op["duration_ms"]).filter(|n| *n > 0)
+                .ok_or_else(|| fail(REFUSED, format!("{id}: a wait names an event or a duration_ms")))?;
+            let until = start.saturating_add(duration);
+            if w.horizon().is_some_and(|at| at >= until) {
+                w.advance(Some(until));
+                return w.expired();
+            }
+            w.advance(w.horizon());
+            w.expired()?;
+            return Err(self.undecided(id, until, format!("{id}: recording ends before its {duration} ms have passed")));
+        }
         let duration = if kind == "wait" { 0 } else {
             crate::value::integer(&c.op["duration_ms"]).filter(|n| *n > 0)
                 .ok_or_else(|| fail(REFUSED, format!("{id}: invalid duration_ms")))?
@@ -1131,11 +1168,34 @@ impl<'a> Session<'a> {
         if horizon > deadline {
             Err(fail("timeout", format!("{id}: no matching event by its recorded deadline")))
         } else {
-            // A finite recording that ends while waiting cannot prove either success or a timeout.
-            let reason = format!("{id}: recording ends before an event or timeout");
-            self.test_refuse(id,&reason);
-            Err(fail(UNKNOWN_INPUT,reason))
+            // A finite recording that ends while waiting cannot prove either success or a timeout; a live run waits
+            // there until the host has more (src/live.rs). The earliest that could decide it: a quiet period's end, else
+            // the deadline's passing.
+            let wake = end.filter(|until| *until <= deadline).unwrap_or(deadline + 1);
+            Err(self.undecided(id, wake, format!("{id}: recording ends before an event or timeout")))
         }
+    }
+
+    /// J5: an action with a rate_limit is handed to the host at most count times in any per_ms of recorded time across
+    /// this Session's runs; one more fails with rate_limited and isn't handed on. A run with no recorded time can't be
+    /// placed in the window, so it fails closed, except in a test capsule's run, whose stubs answer every effect and
+    /// hand nothing on. Compensations are exempt (see effect). The window is session state: a run a secret decided
+    /// taints it.
+    fn rate(&mut self, action: &str, now: Option<i64>) -> Result<(), Stop> {
+        let Some(&(count, per_ms)) = self.image.rate_limits.get(action) else { return Ok(()) };
+        if now.is_none() && self.test.is_some() { return Ok(()); }
+        let Some(now) = now else {
+            return Err(fail(RATE_LIMITED, format!("{action} has a rate_limit, and the run has no recorded time to count it by")));
+        };
+        self.peek("rate", action);
+        let times = self.rate_windows.entry(action.into()).or_default();
+        times.retain(|at| *at > now.saturating_sub(per_ms) && *at <= now);
+        if times.len() as u64 >= count {
+            return Err(fail(RATE_LIMITED, format!("{action} was taken {count} times in the last {per_ms} ms, its rate_limit")));
+        }
+        times.push(now);
+        self.touch("rate", action);
+        Ok(())
     }
 
     /// An effect step asks the host for an action, then reads its recorded completion when provided.
@@ -1160,7 +1220,10 @@ impl<'a> Session<'a> {
         }
         let request = format!("@effect{}",w.effects.len());
         self.byte_publish(&f.path,&request,&ports,read.arguments()).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-        if let Err(error) = f.effect() {
+        // An undo isn't held to the rate limit: refusing it would leave half of what the run did in place. Nor is an effect a
+        // live run handed over before it waited, which was counted then (src/live.rs).
+        let limited = if w.compensating.is_some() || self.live.handed_before(w.effects.len()) { Ok(()) } else { self.rate(action, w.now) };
+        if let Err(error) = limited.and_then(|()| f.effect()) {
             if let Some(budget) = &mut self.bytes {
                 for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }
             }
@@ -1295,7 +1358,9 @@ impl<'a> Session<'a> {
         let image = self.image;
         let (interface,interface_bytes) = arguments;
         if image.programs.contains_key(component) {
+            let outer = std::mem::replace(&mut self.emit_budgets, f.budgets.clone());
             let run = self.enter(component, path, &interface, interface_bytes.clone(), w.inputs, &mut w.stack, &mut w.stats, &mut w.emits);
+            self.emit_budgets = outer;
             return match run.failure {
                 Some((code, reason)) => Err(Stop::Fail(code, reason)),
                 None => Ok((run.outputs,run.output_bytes)),

@@ -71,7 +71,9 @@ test('an icon name outside the set is the capsule\'s own error, never another gl
   const { at } = draw(formsImage(base, { 'forms.icon': { 'appearance.icon': 'star' } }))
   expect(within(at('forms.icon')!).queryByRole('img')).toBeNull()
   expect(within(at('forms.icon')!).getByRole('alert').textContent)
-    .toBe(`appearance.icon must be one of ${core.icons.join(', ')}.`)
+    .toBe(`appearance.icon must be one of ${iconNames.join(', ')}.`)
+  expect(iconNames, 'the set the error names holds the glyphs a capsule can ask for').toEqual(expect.arrayContaining(['capsule', 'home', 'settings', 'help', 'notes', 'activity', 'reference']))
+  expect(iconNames, 'the glyphs drawn are the icons capc lets a capsule ask for (core.json icons)').toEqual(core.icons)
   expect(screen.getAllByRole('alert')).toHaveLength(1)
 })
 

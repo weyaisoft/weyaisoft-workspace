@@ -1,0 +1,81 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.long",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.long.title",
+    "help_key": "cas.tests.showcase.runs.long.help",
+    "intent": "Check cas.pages.showcase.runs.long.script.",
+    "description": "A test of cas.pages.showcase.runs.long.script on a press of its button."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.long.script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.runs.long.script.pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.runs.long.press"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.showcase.runs.long.line.said": "The long job finished."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.showcase.runs.long.script.begin",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.showcase.runs.long.script.undo",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.showcase.runs.long.script.finish",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    },
+    "recording": {
+      "at": 1794700800000,
+      "clock": [
+        1794700800000,
+        1794700800000,
+        1794700800000,
+        1794700825000
+      ],
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.records.line",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.records.line.title",
+    "help_key": "cas.pages.showcase.records.line.help",
+    "intent": "Write the status line.",
+    "description": "This rule writes the results into the status line. It is one node of the records showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.records",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "format",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          },
+          "moisture": {
+            "kind": "decimal",
+            "unit": "percent"
+          },
+          "plants": {
+            "kind": "text",
+            "max_bytes": 16384,
+            "format": "plain"
+          },
+          "basil": {
+            "kind": "optional",
+            "of": {
+              "kind": "decimal",
+              "unit": "percent"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "moisture",
+          "plants",
+          "basil"
+        ]
+      },
+      "text_key": "cas.pages.showcase.records.text"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

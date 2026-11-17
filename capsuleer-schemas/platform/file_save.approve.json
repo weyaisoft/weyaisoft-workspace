@@ -1,0 +1,96 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.file_save.approve",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.files.approve",
+    "intent": "Approve the save.",
+    "description": "Records the approval, then offers Choose where to save."
+  },
+  "home": {
+    "capsule": "cas.file_save.actions",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "kind": "button"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "value",
+      "source": {
+        "kind": "context",
+        "ref": "approve"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "show_approve"
+      }
+    }
+  ],
+  "values": {
+    "placement.moves": "nowhere",
+    "placement.order": 1,
+    "placement.display": "inline",
+    "design.parts": {
+      "label": {
+        "base": {
+          "background": {
+            "token": "accent"
+          },
+          "text_colour": {
+            "token": "surface"
+          },
+          "font_weight": 600,
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            16,
+            6,
+            16
+          ]
+        },
+        "hover": {
+          "shadow": "glow"
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

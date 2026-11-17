@@ -1,0 +1,233 @@
+{
+ "page": "http://127.0.0.1:5310/?store=http://127.0.0.1:3310&db=capsuleer-blank&profile=owner",
+ "screen": {
+  "width": 1440,
+  "height": 900
+ },
+ "boxes": [
+  {
+   "id": "blank.app",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "centre": {
+    "x": 720,
+    "y": 450
+   },
+   "corners": {
+    "topLeft": {
+     "x": 0,
+     "y": 0
+    },
+    "topRight": {
+     "x": 1440,
+     "y": 0
+    },
+    "bottomRight": {
+     "x": 1440,
+     "y": 900
+    },
+    "bottomLeft": {
+     "x": 0,
+     "y": 900
+    }
+   },
+   "parent": null
+  },
+  {
+   "id": "blank.first",
+   "box": {
+    "x": 24,
+    "y": 32,
+    "width": 1392,
+    "height": 844
+   },
+   "centre": {
+    "x": 720,
+    "y": 454
+   },
+   "corners": {
+    "topLeft": {
+     "x": 24,
+     "y": 32
+    },
+    "topRight": {
+     "x": 1416,
+     "y": 32
+    },
+    "bottomRight": {
+     "x": 1416,
+     "y": 876
+    },
+    "bottomLeft": {
+     "x": 24,
+     "y": 876
+    }
+   },
+   "parent": "blank.app"
+  },
+  {
+   "id": "blank.banner",
+   "box": {
+    "x": 37,
+    "y": 77,
+    "width": 1366,
+    "height": 104.5
+   },
+   "centre": {
+    "x": 720,
+    "y": 129.25
+   },
+   "corners": {
+    "topLeft": {
+     "x": 37,
+     "y": 77
+    },
+    "topRight": {
+     "x": 1403,
+     "y": 77
+    },
+    "bottomRight": {
+     "x": 1403,
+     "y": 181.5
+    },
+    "bottomLeft": {
+     "x": 37,
+     "y": 181.5
+    }
+   },
+   "parent": "blank.first"
+  },
+  {
+   "id": "blank.tabs-nav",
+   "box": {
+    "x": 50,
+    "y": 122,
+    "width": 1340,
+    "height": 46.5
+   },
+   "centre": {
+    "x": 720,
+    "y": 145.25
+   },
+   "corners": {
+    "topLeft": {
+     "x": 50,
+     "y": 122
+    },
+    "topRight": {
+     "x": 1390,
+     "y": 122
+    },
+    "bottomRight": {
+     "x": 1390,
+     "y": 168.5
+    },
+    "bottomLeft": {
+     "x": 50,
+     "y": 168.5
+    }
+   },
+   "parent": "blank.banner"
+  },
+  {
+   "id": "blank.main",
+   "box": {
+    "x": 37,
+    "y": 197.5,
+    "width": 1366,
+    "height": 665.5
+   },
+   "centre": {
+    "x": 720,
+    "y": 530.25
+   },
+   "corners": {
+    "topLeft": {
+     "x": 37,
+     "y": 197.5
+    },
+    "topRight": {
+     "x": 1403,
+     "y": 197.5
+    },
+    "bottomRight": {
+     "x": 1403,
+     "y": 863
+    },
+    "bottomLeft": {
+     "x": 37,
+     "y": 863
+    }
+   },
+   "parent": "blank.first"
+  },
+  {
+   "id": "blank.app-1",
+   "box": {
+    "x": 517.8125,
+    "y": 446.25,
+    "width": 300,
+    "height": 200
+   },
+   "centre": {
+    "x": 667.8125,
+    "y": 546.25
+   },
+   "corners": {
+    "topLeft": {
+     "x": 517.8125,
+     "y": 446.25
+    },
+    "topRight": {
+     "x": 817.8125,
+     "y": 446.25
+    },
+    "bottomRight": {
+     "x": 817.8125,
+     "y": 646.25
+    },
+    "bottomLeft": {
+     "x": 517.8125,
+     "y": 646.25
+    }
+   },
+   "parent": "blank.main"
+  },
+  {
+   "id": "blank.app-2",
+   "box": {
+    "x": 833.8125,
+    "y": 446.25,
+    "width": 88.359375,
+    "height": 200
+   },
+   "centre": {
+    "x": 877.9921875,
+    "y": 546.25
+   },
+   "corners": {
+    "topLeft": {
+     "x": 833.8125,
+     "y": 446.25
+    },
+    "topRight": {
+     "x": 922.171875,
+     "y": 446.25
+    },
+    "bottomRight": {
+     "x": 922.171875,
+     "y": 646.25
+    },
+    "bottomLeft": {
+     "x": 833.8125,
+     "y": 646.25
+    }
+   },
+   "parent": "blank.main"
+  }
+ ]
+}

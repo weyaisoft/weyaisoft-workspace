@@ -1,0 +1,76 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.numbers.scaled",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.numbers.scaled.title",
+    "help_key": "cas.pages.showcase.numbers.scaled.help",
+    "intent": "Work out mul.",
+    "description": "This rule scales the width by the ratio, keeping px. It is one node of the numbers showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.numbers",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "math",
+      "fn": "mul"
+    }
+  },
+  "ports": [
+    {
+      "name": "a",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "px"
+      }
+    },
+    {
+      "name": "b",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "ratio"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "px"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

@@ -6,7 +6,7 @@ use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
 
 fn loaded() -> MemoryStore {
-    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
+    let sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
     store

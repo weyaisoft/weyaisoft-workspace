@@ -43,7 +43,7 @@ impl Meter for Timings {
 fn root()->PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 /// The capsules the installed examples bring, which every generated world holds before its generated ones.
 fn baseline()->usize {
-    embedded::BASELINE.iter().map(|(_,t)| serde_json::from_str::<Value>(t).unwrap())
+    embedded::WITH_EXAMPLES.iter().map(|(_,t)| serde_json::from_str::<Value>(t).unwrap())
         .map(|v| if v["schema"] == "capsuleer/capsule@1" { 1 } else { v["capsules"].as_array().map_or(0,Vec::len) }).sum()
 }
 /// The small world: the baseline and 500 generated capsules, so the generator's ten-capsule change always has generated
@@ -80,7 +80,7 @@ fn inputs(world:&Path)->Vec<(String,String)> {
 }
 fn loaded(world:&Path)->MemoryStore {
     let mut store=MemoryStore::default();
-    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(world)).collect();
+    let docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(world)).collect();
     let plan = native::plan_load(&docs,4096).unwrap();
     for (sequence, batch) in plan.iter().enumerate() {
         load_world_batch(&mut store,&json!({"sequence":sequence,"total":plan.len(),"documents":batch}).to_string(),sequence+1==plan.len()).unwrap();
@@ -97,7 +97,7 @@ fn repetitive_text() -> (String, String) {
 /// Ticket 1142, done 2-3: raw checkpoints fail the size assertion. Both load paths must keep the same compressed bytes.
 #[test]
 fn batched_and_full_loads_keep_only_the_same_compressed_checkpoint() {
-    let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(), t.to_string())).collect();
+    let mut docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(), t.to_string())).collect();
     let extra = repetitive_text();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":docs}).to_string(), false).unwrap();
@@ -117,7 +117,7 @@ fn batched_and_full_loads_keep_only_the_same_compressed_checkpoint() {
 /// Ticket 1142, done 2-3: the refusal preserves every table and saved byte; raw storage still fails.
 #[test]
 fn a_refused_batch_preserves_the_compressed_checkpoint_and_tables() {
-    let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(), t.to_string())).collect();
+    let mut docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(), t.to_string())).collect();
     let extra = repetitive_text();
     docs.push(extra.clone());
     let mut store = MemoryStore::default();
@@ -133,7 +133,7 @@ fn a_refused_batch_preserves_the_compressed_checkpoint_and_tables() {
 
 #[test]
 fn setting_keys_pull_the_declaring_package_into_the_load_batch() {
-    let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).collect();
+    let mut docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).collect();
     let template = docs.iter().map(|(_,text)| serde_json::from_str::<Value>(text).unwrap())
         .flat_map(|d| if d["schema"] == "capsuleer/capsule@1" { vec![d] } else { d["capsules"].as_array().cloned().unwrap_or_default() })
         .find(|c| c["id"] == "monitor.damp.minimum").unwrap();
@@ -166,8 +166,8 @@ fn setting_keys_pull_the_declaring_package_into_the_load_batch() {
 fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
     for size in [small(),2000] {
         let world = generated(size);
-        let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
-        let template = embedded::BASELINE.iter().map(|(_,text)| serde_json::from_str::<Value>(text).unwrap())
+        let mut docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        let template = embedded::WITH_EXAMPLES.iter().map(|(_,text)| serde_json::from_str::<Value>(text).unwrap())
             .flat_map(|d| if d["schema"] == "capsuleer/capsule@1" { vec![d] } else { d["capsules"].as_array().cloned().unwrap_or_default() })
             .find(|c| c["id"] == "monitor.damp.minimum").unwrap();
         for (id,other) in [("loadcycle.a","loadcycle.b"),("loadcycle.b","loadcycle.a")] {
@@ -239,7 +239,7 @@ fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
 #[test]
 fn load_cache_ahead_of_a_rolled_back_prefix_is_discarded() {
     let world = generated(small());
-    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let plan = native::plan_load(&docs,1).unwrap();
     assert!(plan.len() > 1);
     let wire = |sequence: usize| json!({"sequence":sequence,"total":plan.len(),"documents":plan[sequence]}).to_string();
@@ -260,10 +260,10 @@ fn load_cache_ahead_of_a_rolled_back_prefix_is_discarded() {
 #[test]
 fn refused_ordered_batch_preserves_the_checked_prefix_and_capc_report() {
     let mut store = MemoryStore::default();
-    load_world_batch(&mut store,&json!({"sequence":0,"total":2,"documents":embedded::BASELINE}).to_string(),false).unwrap();
+    load_world_batch(&mut store,&json!({"sequence":0,"total":2,"documents":*embedded::WITH_EXAMPLES}).to_string(),false).unwrap();
     let bad = json!({"schema":"capsuleer/package@1","name":"loadprobe","version":"1.0.0","publisher":"Load regression",
         "requires":{"schema_versions":{},"renderers":[]},"units":[{"id":"outside","dimension":"count","scale":"1"}]}).to_string();
-    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain([("bad-metadata".into(),bad.clone())]).collect();
+    let docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain([("bad-metadata".into(),bad.clone())]).collect();
     let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
     let expected = report(&full.check_documents(&[],0));
     assert_eq!(native::plan_load(&docs,4096).unwrap_err(),expected);
@@ -295,7 +295,7 @@ fn fingerprint(store:&MemoryStore)->u64 {
 fn diagnostic_shaped_source_names_keep_store_and_checkpoint_in_agreement() {
     for package_name in ["package.json", "outer.capsules[7]"] {
         for alias_first in [false, true] {
-            let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
+            let mut sources: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
             let package = sources.iter().position(|(_, text)| {
                 let doc: Value = serde_json::from_str(text).unwrap();
                 doc["schema"] == "capsuleer/package@1" && doc["capsules"].as_array().unwrap().iter().any(|c| c["id"] == "climate.app")
@@ -357,7 +357,7 @@ fn reports_match_capc_and_refusals_dry_runs_and_faults_write_nothing() {
     let world=generated(small()); let mut store=loaded(&world);
     assert_eq!(store.capsules.len(),small());
     let reconstructed=materialize(store.rows()).unwrap();
-    let originals:Vec<_>=embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let originals:Vec<_>=embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     assert_eq!(reconstructed.len(),originals.len());
     for ((name,body),(original,text)) in reconstructed.iter().zip(&originals) {
         assert_eq!(name,original);
@@ -427,7 +427,7 @@ fn incomplete_and_refused_loads_cannot_be_applied() {
 #[test]
 fn duplicate_source_names_refuse_loading_without_writes() {
     let world = generated(small());
-    let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let mut sources: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let packages: Vec<_> = sources.iter().enumerate().filter_map(|(i, (_, text))|
         (serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").then_some(i)).collect();
     let (first, second) = (packages[0], packages[1]);
@@ -437,7 +437,7 @@ fn duplicate_source_names_refuse_loading_without_writes() {
     assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
     assert!(error.contains(&format!("positions {first} and {second}")), "{error}");
     assert_eq!(store, before);
-    let clean: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
+    let clean: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(),t.to_string())).collect();
     load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":clean}).to_string(), false).unwrap();
     let before = store.clone();
     let batch = json!({"sequence":1,"total":2,"documents":[clean[0]]});
@@ -450,7 +450,7 @@ fn duplicate_source_names_refuse_loading_without_writes() {
 fn generated_source_name_collisions_preserve_tables_and_the_warm_session() {
     let world = generated(small());
     for suffix in ["put[1].capsule", "text.fr-FR"] {
-        let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        let mut sources: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
         let source = sources.iter_mut().find(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
         source.0 = format!("collision@1.{suffix}");
         let mut store = MemoryStore::default(); load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
@@ -553,7 +553,7 @@ fn reused_change_names_keep_new_capsule_and_text_documents_unique_after_restart(
 #[test]
 fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
     let world = generated(small());
-    let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let mut sources: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     sources.push(("unicode-source.json".into(), json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{"spike.chunk.title":"雪🙂".repeat(500)}}).to_string()));
     let mut expected = MemoryStore::default();
     load_world_batch(&mut expected,&json!(sources).to_string(),true).unwrap();
@@ -597,7 +597,7 @@ fn measure_load_calls() {
     let world = PathBuf::from(std::env::var("S4_WORLD").unwrap());
     let refused = std::env::var("S4_LOAD_REFUSED").as_deref() == Ok("1");
     let batch_capsules: usize = std::env::var("S4_LOAD_BATCH_CAPSULES").unwrap_or_else(|_| "4096".into()).parse().unwrap();
-    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let plan = native::plan_load(&docs,batch_capsules).unwrap();
     drop(docs);
     let mut store = MemoryStore::default();
@@ -621,7 +621,7 @@ fn measure_load_calls() {
         // batches, which the Fork keeps in the host, outside the module's 2 GiB.
     }
     if refused {
-        let mut bad = serde_json::from_str::<Value>(embedded::BASELINE.iter()
+        let mut bad = serde_json::from_str::<Value>(embedded::WITH_EXAMPLES.iter()
             .find(|(name,_)| name.ends_with("contrast-edges.json")).unwrap().1).unwrap();
         bad["id"] = json!("load.refused");
         bad["values"]["design.parts"]["title"]["base"]["text_colour"] = json!("#ffffff");
@@ -638,7 +638,7 @@ fn measure_load_calls() {
             "loaded_capsules":store.capsules.len(),"accepted":result.is_ok(),"over_60_seconds":seconds>60.0}));
         std::io::stdout().flush().unwrap();
         let actual: Value = serde_json::from_str(&result.unwrap_err()).unwrap();
-        let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        let mut docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
         docs.push(bad);
         let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
         assert_eq!(actual,serde_json::from_str::<Value>(&report(&full.check_documents(&[],0))).unwrap());
@@ -648,7 +648,7 @@ fn measure_load_calls() {
         return;
     }
     assert!(store.metadata.ready);
-    let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let docs: Vec<_> = embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let values = |docs: Vec<(String,String)>| docs.into_iter().map(|(n,t)| (n,serde_json::from_str::<Value>(&t).unwrap())).collect::<Vec<_>>();
     assert!(values(materialize(store.rows()).unwrap()) == values(docs.clone()));
     let mut full = Session::from_documents(embedded::SCHEMAS,embedded::INDEX,&borrowed(&docs));
@@ -728,7 +728,7 @@ fn measure_audit() {
 #[ignore]
 fn export_fixture() {
     let world=PathBuf::from(std::env::var("S4_WORLD").unwrap());
-    let docs:Vec<_>=embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let docs:Vec<_>=embedded::WITH_EXAMPLES.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let accepted=change(&world,false).to_string();
     let refused=change(&world,true).to_string();
     let batches = native::plan_load(&docs,4096).unwrap();

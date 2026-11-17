@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shopping-changes.set-in-the-basket-2",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794894047493
+ },
+ "text": {
+  "title_key": "blank.shopping-changes.set-in-the-basket-2.title",
+  "intent": "Sets blank.in-the-basket to [].",
+  "description": "A step of blank.shopping-changes. Sets blank.in-the-basket to []."
+ },
+ "home": {
+  "capsule": "blank.shopping-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.in-the-basket"
+  }
+ }
+}

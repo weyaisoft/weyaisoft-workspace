@@ -9,12 +9,12 @@ const BATCH: usize = 1;
 
 fn loaded() -> MemoryStore {
     let mut store = MemoryStore::default();
-    load_world_batch(&mut store, &json!(embedded::BASELINE).to_string(), true).unwrap();
+    load_world_batch(&mut store, &json!(*embedded::WITH_EXAMPLES).to_string(), true).unwrap();
     emit_app_image(&mut store).unwrap();
     store
 }
 fn batches() -> usize {
-    let docs: Vec<(String, String)> = embedded::BASELINE.iter().filter(|(_, t)| !t.contains("\"capsuleer/change-set@1\""))
+    let docs: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().filter(|(_, t)| !t.contains("\"capsuleer/change-set@1\""))
         .map(|(n, t)| (n.to_string(), t.to_string())).collect();
     native::plan_load(&docs, BATCH).unwrap().len()
 }

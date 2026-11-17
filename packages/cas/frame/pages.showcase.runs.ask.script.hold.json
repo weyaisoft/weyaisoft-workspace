@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.ask.script.hold",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.ask.script.hold.title",
+    "help_key": "cas.pages.showcase.runs.ask.script.hold.help",
+    "intent": "Wait for a press.",
+    "description": "Waits up to fifteen seconds for gesture.press; a live run waits here until the app hears one."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.runs.ask.script",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "wait",
+      "event": "gesture.press",
+      "timeout_ms": 15000
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

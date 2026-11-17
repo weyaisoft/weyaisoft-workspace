@@ -8,7 +8,7 @@
     "title_key": "cas.pages.map.types.title",
     "help_key": "cas.pages.map.types.help",
     "intent": "Show what every capsule type can do, contain and drive, from the capability matrix.",
-    "description": "The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, the events it can raise and the actions it accepts. It sits first on the Map page, folded, so the capsule tree stays one Tab stop away."
+    "description": "The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, its setting groups, the events it can raise, the actions it accepts and the abilities it can switch on (its on/off settings, by setting group). It sits first on the Map page, folded, so the capsule tree stays one Tab stop away."
   },
   "home": { "capsule": "cas.pages.map", "host": "main" },
   "content": { "props": { "view": "types" } },

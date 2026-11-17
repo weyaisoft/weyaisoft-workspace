@@ -2,24 +2,43 @@
 
 Reads one hook event (JSON) on stdin. Before a tool call it blocks what crosses a hard line; at Stop it
 blocks a reply that holds a timescale. The lines: secrets, visible child processes, force-push and
-history rewrites, writes outside the repository, tests without fail-fast, models outside agents.json,
-timescales, and changes to the owner's global rules made without his approval. Separately, shell checks stop a command that is certain to fail (an over-long Bash command on
+history rewrites, writes outside the repository, tests without fail-fast (made fail-fast by the hook itself where it
+can rewrite the command safely), models outside agents.json (and effort
+max on a T3 delegate call), the question popup tools, timescales, and changes to the owner's global rules made
+without his approval. In a Fleet project with scripts/records.py, a PRD record written by hand (an edit, a
+script, sed -i, a redirect) is handed back every time with the records command for it (the records check). Separately,
+shell checks stop a command that is certain to fail (an over-long Bash command on
 Windows, a cmdlet in Bash, Bash syntax in PowerShell) before it runs, and give the rest as advice that never blocks.
+The wait check (poll_waits.py beside this file, when present) hands back a call that only polls what the host can
+wait on. The routing check (machine_routes.py beside this file, when present; bootstrap/SERVER.md#routing) rewrites a
+server start to its fleet-server start, and a kill of one of the thread's fleet-server servers to its stop, or hands
+the call back with the exact command when it cannot be rewritten safely.
 
-No model call, no network, no child process. The rules are narrow on purpose: a wrong block costs more
+No model call, no network, no child process of its own. The rules are narrow on purpose: a wrong block costs more
 than a missed edge. A rule that raises is skipped and logged; a hook that breaks allows the action. Every
 run appends one line to the Fleet event log (bootstrap/EVENTS.md): the decision and the rule names, never
 the command text. After the verdict, an allowed call also gets the pre-tool reminders (reminders.py beside this
-file, when present; bootstrap/REMINDERS.md), which may hand the call back once with the reminder as the reason;
+file, when present; bootstrap/REMINDERS.md), which hand the call back once with the reminder as the reason (context
+added beside a call reaches the model only after it has run), or go beside it for the few that need not come first;
+a call that runs gets one output (act) with its changed input and the context added beside it;
 the PostToolUse, PostCompact and UserPromptSubmit events go to them alone (the last to name skills the owner's
-message calls for), and an unblocked Stop goes to them after the hard lines.
+message calls for), and a Stop goes to them for the final reply's skill check (one block shared with the hard
+lines) and, when nothing blocked, for the record of handed-back calls not made again. A sub-agent start that runs gets the
+brief header (brief_header.md beside this file) added to the start of its brief and, after it, the reminders' line
+naming the skills the brief covers and does not name, in the same output.
 Every Stop then goes to the turn-end reflection question (reflections.py beside this file, when present;
 bootstrap/REFLECTIONS.md), which may block the stop once to ask the agent why something in the turn happened.
+After a pull request merge in any repo, the post-merge companion (post_merge.py beside this file, when present) starts
+a detached, hidden run (the only child process here): for a Fleet PR on the kit's home PC the one that makes the change
+live on both PCs, whose session it holds at Stop while that run is going and once when it failed; for any other repo
+with a checkout on this PC the removal of that repo's merged worktrees and branches, whose failure the session hears
+once at its next prompt, never as a block.
 A project's own copy of this file stays silent for an event the PC's installed copy is registered to answer, so
 a call is checked and logged once.
 Usage: hard_lines.py [--host claude|codex]
 """
 
+import fnmatch
 import json
 import math
 import os
@@ -33,6 +52,9 @@ import time
 _EVENTS = None
 _REMINDERS = None
 _REFLECTIONS = None
+_POST_MERGE = None
+_POLL_WAITS = None
+_ROUTES = None
 
 
 def events_module():
@@ -80,17 +102,43 @@ def companion(file_name, module_name):
     return module
 
 
+def reminders_module():
+    """The pre-tool reminders (reminders.py beside this file), loaded once, or None."""
+    global _REMINDERS
+    if _REMINDERS is None:
+        _REMINDERS = False
+        _REMINDERS = companion('reminders.py', 'fleet_reminders')
+    return _REMINDERS or None
+
+
 def reminder(entry, *args):
     """Run one entry point of the pre-tool reminders (reminders.py beside this file). Never raises; returns '' when
     there is nothing to add."""
-    global _REMINDERS
     try:
-        if _REMINDERS is None:
-            _REMINDERS = False
-            _REMINDERS = companion('reminders.py', 'fleet_reminders')
-        return (getattr(_REMINDERS, entry)(sys.modules[__name__], *args) or '') if _REMINDERS else ''
+        module = reminders_module()
+        return (getattr(module, entry)(sys.modules[__name__], *args) or '') if module else ''
     except Exception:
         return ''
+
+
+def routes_module():
+    """The routing check (machine_routes.py beside this file), loaded once, or None."""
+    global _ROUTES
+    if _ROUTES is None:
+        _ROUTES = False
+        _ROUTES = companion('machine_routes.py', 'fleet_machine_routes')
+    return _ROUTES or None
+
+
+def route(event, host):
+    """The routing check for a shell call (bootstrap/SERVER.md#routing): a rewrite or a hand-back, else None. A failure
+    is skipped and logged in event['_errors']."""
+    try:
+        module = routes_module()
+        return module.check(sys.modules[__name__], event, host) if module else None
+    except Exception as error:
+        event.setdefault('_errors', []).append('route: ' + type(error).__name__)
+        return None
 
 
 def reflection(event, host, blocked):
@@ -106,6 +154,34 @@ def reflection(event, host, blocked):
         return None
 
 
+def poll_wait(event, host):
+    """The wait check (poll_waits.py beside this file, bootstrap/SHELL.md#waits): (shape, reason) to hand back a call
+    that only polls what the host can wait on, else None. A failure is skipped and logged in event['_errors']."""
+    global _POLL_WAITS
+    try:
+        if _POLL_WAITS is None:
+            _POLL_WAITS = False
+            _POLL_WAITS = companion('poll_waits.py', 'fleet_poll_waits')
+        return _POLL_WAITS.check(sys.modules[__name__], event, host) if _POLL_WAITS else None
+    except Exception as error:
+        event.setdefault('_errors', []).append('poll_wait: ' + type(error).__name__)
+        return None
+
+
+def post_merge(entry, event, host):
+    """One entry point of the post-merge companion (post_merge.py beside this file): 'merged' after a tool call,
+    'held' at Stop (the reason the turn may not end, or ''), 'noted' at the next prompt (a one-time note, or '').
+    Never raises."""
+    global _POST_MERGE
+    try:
+        if _POST_MERGE is None:
+            _POST_MERGE = False
+            _POST_MERGE = companion('post_merge.py', 'fleet_post_merge')
+        return (getattr(_POST_MERGE, entry)(sys.modules[__name__], event, host) or '') if _POST_MERGE else ''
+    except Exception:
+        return ''
+
+
 # Bash tool heredoc commands on Windows: under 6,000 characters 0 of 6,797 failed to parse, 6,000-8,000 16 of 96,
 # over 8,000 51 of 51; without a heredoc, 1 of 5 over 5,000 failed the same way.
 LONG_COMMAND = 6000
@@ -113,6 +189,9 @@ MAX_DEPTH = 3  # Nested shells (bash -c "...") are read this deep.
 SHELL_TOOLS = ('shell', 'exec_command', 'shell_command', 'local_shell', 'container.exec')
 WRITE_TOOLS = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 AGENT_TOOLS = ('Agent', 'Task', 'spawn_agent')
+DELEGATE_TOOL = 'mcp__t3-code__delegate_task'  # T3's sub-agent start: its model is target.model, effort in target.options.
+QUESTION_TOOLS = ('AskUserQuestion', 'request_user_input')  # The question popups of Claude Code and Codex.
+QUESTION = 'Questions go inline in plain text, never a popup: ask it in your reply, with your suggested default.'
 PATCHED = re.compile(r'^\*\*\* (Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$', re.M)
 
 
@@ -191,9 +270,9 @@ def read_token(s, i, ps):
 def parse_shell(command, ps=False):
     """Simple commands in a command line, as dicts: words, redirects (write targets), heredoc (body or None),
     piped (its output feeds the next command), background (a lone & after it, or after the pipeline it is in, starts
-    it detached)."""
+    it detached), spans (each word's (start, end) in the text, for a rewrite that edits one word)."""
     stages, pending = [], []
-    new = lambda: {'words': [], 'redirects': [], 'heredoc': None, 'piped': False, 'background': False}
+    new = lambda: {'words': [], 'redirects': [], 'heredoc': None, 'piped': False, 'background': False, 'spans': []}
     cur = new()
     s, i, n = command, 0, len(command)
 
@@ -263,6 +342,7 @@ def parse_shell(command, ps=False):
         elif c == '>' or c == '&':  # '&' here is the start of '&>'.
             if cur['words'] and cur['words'][-1].isdigit() and i > 0 and s[i - 1].isdigit():
                 cur['words'].pop()  # The 2 of 2>file.
+                cur['spans'].pop()
             j = i + 1
             while s[j:j + 1] in ('>', '|', '&'):
                 j += 1
@@ -279,6 +359,7 @@ def parse_shell(command, ps=False):
             token, i = read_token(s, i, ps)
             if i > start:
                 cur['words'].append(token)
+                cur['spans'].append((start, i))
             else:
                 i += 1
     end()
@@ -333,7 +414,7 @@ def nested(name, args):
     return None
 
 
-CD = ('cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl')
+CD = ('cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl', 'push-location', 'pop-location')
 
 
 def commands(text, ps=False, depth=0, known=True, moves=()):
@@ -376,8 +457,14 @@ def shell_text(event):
     if name.endswith('PowerShell'):
         return 'PowerShell', command
     if name.endswith('Bash') or name in SHELL_TOOLS:
-        return 'Bash', command
+        # Codex names every shell call Bash, but on Windows its exec_command runs the command in PowerShell.
+        return ('PowerShell' if windows() and codex_event(event) else 'Bash'), command
     return None, None
+
+
+def codex_event(event):
+    """Whether Codex sent the event: main() records the host it detected; Codex's own events carry a turn_id."""
+    return event.get('_host', 'codex' if 'turn_id' in event else 'claude') == 'codex'
 
 
 def file_writes(event, cwd):
@@ -1069,6 +1156,295 @@ def fail_fast(item):
     return []
 
 
+# The flag each runner's fail-fast line asks for (fail_fast above), added by the hook itself: after the runner's word,
+# and after the subcommand it needs first (unittest discover, vitest run, go test). cargo's --no-fail-fast is dropped.
+FAIL_FAST_FLAGS = {'pytest': '-x', 'unittest': '-f', 'vitest': '--bail=1', 'jest': '--bail', 'go': '-failfast',
+                   'ctest': '--stop-on-failure'}
+RUNNER_WORDS = {'pytest': ('pytest', 'py.test'), 'unittest': ('unittest',), 'vitest': ('vitest',), 'jest': ('jest',),
+                'go': ('go',), 'ctest': ('ctest',)}
+SUBCOMMANDS = {'unittest': ('discover',), 'vitest': ('run', 'watch', 'related', 'dev'), 'go': ('test',)}
+
+
+def fail_fast_edit(command, stage, name, args):
+    """(start, end, replacement) in the command that makes one simple command fail-fast, or None when its words
+    cannot be placed."""
+    runner, rest = test_target(name, args)
+    words, spans = stage['words'], stage.get('spans') or []
+    if len(spans) != len(words) or (runner not in FAIL_FAST_FLAGS and runner != 'cargo'):
+        return None
+    at = len(words) - len(rest) - 1  # The runner's own word, as test_target found it (not a --with pytest value).
+    if at < 0:
+        return None
+    if runner == 'cargo':
+        at = next((k for k in range(at, len(words)) if words[k] == '--no-fail-fast'), None)
+        if at is None:
+            return None
+        start = spans[at][0]
+        while start > 0 and command[start - 1] in ' \t':
+            start -= 1
+        return start, spans[at][1], ''
+    if base_name(words[at]) not in RUNNER_WORDS[runner]:
+        return None
+    if at + 1 < len(words) and words[at + 1] in SUBCOMMANDS.get(runner, ()):
+        at += 1
+    return spans[at][1], spans[at][1], ' ' + FAIL_FAST_FLAGS[runner]
+
+
+def fail_fast_rewrite(command, ps=False):
+    """(the command with each test run that is not fail-fast made fail-fast, [the runners changed]), or None when
+    nothing needs it or a run that needs it cannot be rewritten safely: inside a nested shell (bash -c, cmd /c,
+    powershell -Command), or with a word the hook cannot place."""
+    edits, runners = [], []
+    for stage in parse_shell(command, ps):
+        name, args = program(stage['words'])
+        if not name:
+            continue
+        inner = nested(name, args)
+        if inner:
+            if any(fail_fast(item) for item in commands(inner[0], inner[1])):
+                return None
+            continue
+        if not fail_fast({'name': name, 'args': args}):
+            continue
+        edit = fail_fast_edit(command, stage, name, args)
+        if edit is None:
+            return None
+        edits.append(edit)
+        runners.append(test_target(name, args)[0])
+    if not edits:
+        return None
+    for start, end, text in sorted(edits, reverse=True):
+        command = command[:start] + text + command[end:]
+    return command, runners
+
+
+def fail_fast_fix(event):
+    """(the tool input with its command made fail-fast, [runners]) for a shell call the hook can make fail-fast
+    itself, or None. Only a command given as text is rewritten (Codex requires a string command in a rewritten input);
+    one given as a list of arguments keeps the block, and so does a rewrite that would still miss the line."""
+    tool, command = shell_text(event)
+    tool_input = event.get('tool_input')
+    if not tool or not isinstance(tool_input, dict):
+        return None
+    key = 'command' if isinstance(tool_input.get('command'), str) else 'cmd' if isinstance(tool_input.get('cmd'), str) \
+        else None
+    if not key:
+        return None
+    fixed = fail_fast_rewrite(command, tool == 'PowerShell')
+    if not fixed or any(fail_fast(item) for item in commands(fixed[0], tool == 'PowerShell')):
+        return None
+    return dict(tool_input, **{key: fixed[0]}), fixed[1]
+
+
+def fail_fast_note(runners):
+    """The context line that says what the hook changed in the call."""
+    changes = ', '.join(dict.fromkeys('dropped --no-fail-fast from cargo' if r == 'cargo' else
+                                      'added %s to %s' % (FAIL_FAST_FLAGS[r], 'go test' if r == 'go' else r)
+                                      for r in runners))
+    return ('Fleet hard line (fail-fast): tests run fail-fast, so the hook %s, and the call ran with that change. Add '
+            'the flag yourself.' % changes)
+
+
+# --------------------------------------------------------------------------------------------------
+# Project line: tests by name only (FLEET_TESTS_BY_NAME=on in the project's .env)
+# --------------------------------------------------------------------------------------------------
+
+TESTS_BY_NAME_KEY = 'FLEET_TESTS_BY_NAME'
+# pytest options that take a separate value, so the value is not read as a test target.
+PYTEST_VALUE_FLAGS = ('-k', '-m', '-p', '-c', '-o', '-W', '--rootdir', '--confcutdir', '--basetemp', '--deselect',
+                      '--ignore', '--ignore-glob', '--tb', '--durations', '--maxfail', '--log-level', '--junitxml',
+                      '--cov', '--cov-report', '--import-mode', '-n', '--dist')
+UNITTEST_VALUE_FLAGS = ('-k', '--durations')
+
+
+def tests_by_name_on(cwd):
+    """FLEET_TESTS_BY_NAME=on (or 1, true, yes) for this project: the process environment, then the project's own
+    .env. Not master.env: it is one project's rule, never every project's."""
+    value = os.environ.get(TESTS_BY_NAME_KEY) or ''
+    module = events_module()
+    if not value and module:
+        root = module.git_root(cwd)
+        value = (module.read_env(os.path.join(root, '.env')) if root else {}).get(TESTS_BY_NAME_KEY) or ''
+    return str(value).strip().lower() in ('on', '1', 'true', 'yes')
+
+
+def test_targets(args, value_flags):
+    """The positional arguments of a test runner: its targets, with option values left out."""
+    targets, skip = [], False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg.startswith('-'):
+            skip = arg in value_flags
+        else:
+            targets.append(arg)
+    return targets
+
+
+def named_test(runner, target):
+    """Whether one target names a single test: unittest's package.module.Class.test_name, or pytest's
+    path::test_name / path::Class::test_name (a parametrised test_name[case] included)."""
+    if runner == 'unittest':
+        parts = target.split('.')
+        return len(parts) >= 3 and parts[-1].startswith('test') and parts[-2][:1].isupper() and \
+            '/' not in target and '\\' not in target
+    nodes = target.split('::')
+    return len(nodes) >= 2 and nodes[-1].split('[', 1)[0].startswith('test')
+
+
+# The owner's testing mode for a project, set only by his own /testing command (testing_command, at UserPromptSubmit in a
+# main thread): scoped refuses every unittest or pytest run that does not name each test, full lets wide runs through.
+# Kept in the repository's shared Git folder, so one setting covers the project, its worktrees and their sub-agents.
+# Unset: scoped where FLEET_TESTS_BY_NAME is on, else no project line (the owner's global testing rules apply).
+MODE_FILE = 'fleet-testing-mode.json'
+MODES = ('full', 'scoped')
+TESTING_COMMAND = re.compile(r'^\s*(?:/testing(?=\s|$)(?P<plain>[^\n]*)|<command-message>testing</command-message>\s*'
+                             r'<command-name>/testing</command-name>(?:\s*<command-args>(?P<args>.*?)</command-args>)?)',
+                             re.S)
+
+
+def mode_path(cwd):
+    """The project's testing-mode file in its shared Git folder, or None outside Git."""
+    module = events_module()
+    root = module.git_root(cwd) if module else None
+    if not root:
+        return None
+    own, shared = module.git_dirs(root) or (None, None)
+    folder = shared or own
+    return os.path.join(folder, MODE_FILE) if folder else None
+
+
+def testing_mode(cwd):
+    """(mode, where it came from): ('full' | 'scoped', 'set by /testing') from the owner's command, else ('scoped',
+    FLEET_TESTS_BY_NAME) where that is on, else (None, 'not set')."""
+    path = mode_path(cwd)
+    try:
+        with open(path, encoding='utf-8') as stream:
+            stored = json.load(stream)
+        if isinstance(stored, dict) and stored.get('mode') in MODES:
+            return stored['mode'], 'set by /testing'
+    except (OSError, ValueError, TypeError):
+        pass
+    if tests_by_name_on(cwd):
+        return 'scoped', TESTS_BY_NAME_KEY + ' is on'
+    return None, 'not set'
+
+
+def mode_line(mode, origin):
+    if mode == 'full':
+        return 'full (%s): wide and full test runs are allowed in this project.' % origin
+    if mode == 'scoped':
+        return ('scoped (%s): only named tests run in this project (tests.module.Class.test_name or path::test_name); '
+                'any wider unittest or pytest run is refused.' % origin)
+    return 'not set: the global testing rules apply, with no project check on how tests are named.'
+
+
+def testing_command(event):
+    """(reason code, context) for the owner's /testing --full, --scoped or --mode, or None for any other message. Only a message
+    typed in a main thread counts: a sub-agent's or a delegated child's prompt is its lead's text, never the owner's."""
+    prompt = event.get('prompt')
+    match = TESTING_COMMAND.match(prompt) if isinstance(prompt, str) else None
+    if not match:
+        return None
+    if event.get('agent_id') or (os.environ.get('T3CODE_THREAD_ID') or '').startswith('thread:delegated-task:'):
+        return 'not-owner', ('Fleet testing mode: /testing changes nothing here. Only the owner sets it, in a main '
+                             'thread. Tell whoever sent this.')
+    words = (match.group('plain') if match.group('plain') is not None else match.group('args') or '').split()
+    cwd = str(event.get('cwd') or os.getcwd())
+    path = mode_path(cwd)
+    wanted = [w[2:] for w in words if w in ('--full', '--scoped', '--mode')]
+    if len(wanted) != 1:
+        return 'bad-arguments', ('Fleet testing mode: /testing takes one of --full, --scoped or --mode. Tell the '
+                                 'owner that in one line and do nothing else.')
+    if wanted[0] in MODES:
+        if not path:
+            return 'no-repository', ('Fleet testing mode: this folder is not in a Git repository, so there is no '
+                                     'project mode to set. Tell the owner.')
+        temporary = path + '.tmp'
+        with open(temporary, 'w', encoding='utf-8') as stream:
+            json.dump({'mode': wanted[0], 'set': time.strftime('%Y-%m-%dT%H:%M:%S%z')}, stream)
+        os.replace(temporary, path)
+        mode, origin = testing_mode(cwd)
+        return 'set-' + mode, ('Fleet testing mode: the owner set this project to %s Tell him the mode in one line, '
+                               'then carry on. It holds until he types /testing again.' % mode_line(mode, origin))
+    mode, origin = testing_mode(cwd)
+    return 'reported', 'Fleet testing mode for this project: %s Tell the owner the mode in one line.' % mode_line(
+        mode, origin)
+
+
+def tests_by_name(item, cwd):
+    """The project line for a unittest or pytest run in a project with FLEET_TESTS_BY_NAME on: every target must name
+    one test. A whole module, class, file or folder, a -k pattern, unittest discover or a run with no target is
+    refused, every time, while the project's testing mode is scoped (testing_mode)."""
+    runner, args = test_target(item['name'], item['args'])
+    if runner not in ('unittest', 'pytest'):
+        return []
+    if any(a in ('--help', '-h', '--version', '--collect-only', '--co') for a in flags(args)):
+        return []
+    if testing_mode(working_folder(item, cwd) or cwd)[0] != 'scoped':  # The project the runner starts in, after any cd.
+        return []
+    if runner == 'unittest' and args[:1] == ['discover']:
+        wide = ['discover']
+    else:
+        targets = test_targets(args, UNITTEST_VALUE_FLAGS if runner == 'unittest' else PYTEST_VALUE_FLAGS)
+        wide = [t for t in targets if not named_test(runner, t)] or ([] if targets else ['no target'])
+        if '-k' in args:
+            wide.append('-k')
+    if not wide:
+        return []
+    form = 'tests.module.Class.test_name' if runner == 'unittest' else 'path/test_file.py::test_name'
+    return ['This project runs tests by name only (testing mode scoped): %s does not name one test. Run the named '
+            'tests that assert the behaviour you changed, each as %s. A wider run needs the owner to type /testing '
+            '--full himself; ask him, never set it yourself.' % (', '.join(wide[:4]), form)]
+
+
+MODE_OWNER = ('Only the owner sets the testing mode, by typing /testing --full or /testing --scoped himself. Leave '
+              '%s alone and never pass /testing to another session; ask him if a wider run is needed.' % MODE_FILE)
+TESTING_LINE = re.compile(r'^[ \t]*(?:/testing|<command-name>/testing</command-name>)(?=\s|$)', re.M)
+
+
+def mode_file(word, folder=''):
+    """Whether a path word names the testing-mode file, its temporary copy or a glob that takes it, in any case. A glob
+    counts only in a Git folder, or one it cannot read (a variable, or a cd it cannot follow: folder None), so
+    rm -rf build/* is fine."""
+    word = word.strip('"\'').replace('\\', '/')
+    parent, _, name = word.rpartition('/')
+    name = name.lower()
+    if name.startswith(MODE_FILE[:-len('.json')]):
+        return True
+    if not any(c in name for c in '*?[') or not (
+            fnmatch.fnmatchcase(MODE_FILE, name) or fnmatch.fnmatchcase(MODE_FILE + '.tmp', name)):
+        return False
+    if any(mark in parent for mark in '$%`'):
+        return True
+    if word.startswith('/') or re.match(r'[A-Za-z]:/', word):
+        where = parent or '/'
+    elif folder is None:
+        return True
+    else:
+        where = os.path.join(folder, os.path.expanduser(parent)) if parent else folder
+    last = os.path.basename(os.path.normpath(where.replace('\\', '/'))).lower()
+    return last.endswith('.git') or fnmatch.fnmatchcase('.git', last)
+
+
+def mode_change(item, cwd):
+    """The project line for an agent's own change to the testing mode: a shell write, move or removal of the mode file
+    (sed -i included), or an agent CLI handed a message with a line that starts /testing, which that session's prompt
+    hook would take as the owner's. Reading or naming the file is fine."""
+    targets = [word for word, _ in write_targets(item)]
+    pattern = IN_PLACE.get(item['name'])
+    if pattern and any(pattern.fullmatch(a) for a in item['args']):
+        targets += [a for a in item['args'] if not a.startswith('-')]
+    folder = working_folder(item, cwd)
+    if any(mode_file(word, folder) for word in targets):
+        return [MODE_OWNER]
+    following = program(item['next']['words'])[0] if item['next'] else None
+    if (item['name'] or '') in AGENT_CLIS or following in AGENT_CLIS:
+        if any(TESTING_LINE.search(text) for text in item['args'] + [item['stage']['heredoc'] or ''] if text):
+            return [MODE_OWNER]
+    return []
+
+
 # --------------------------------------------------------------------------------------------------
 # Hard line: only models in agents.json
 # --------------------------------------------------------------------------------------------------
@@ -1099,6 +1475,14 @@ def model_allowed(value, allowed):
 def model_message(value, allowed):
     return 'Model %s is not in agents.json (allowed: %s). Use one of those or ask the user.' % (
         value, ', '.join(sorted(allowed)))
+
+
+def delegate_effort(target):
+    """The effort a T3 delegate call sets in target.options, which is an object or a list of {id, value}, or ''."""
+    options = target.get('options')
+    pairs = options.items() if isinstance(options, dict) else (
+        (item.get('id'), item.get('value')) for item in options if isinstance(item, dict)) if isinstance(options, list) else ()
+    return next((str(value) for key, value in pairs if 'effort' in str(key).lower()), '')
 
 
 def cli_models(item):
@@ -1272,6 +1656,30 @@ def stdin_multiprocessing(command, tool, host):
     return None
 
 
+INTERPRETER = re.compile(r'(?:python|pypy)[0-9.]*|py|node')
+RUNS_SOMETHING = ('-c', '-m', '-e', '-p', '--eval', '--print', '-', '-h', '-?', '--help', '-V', '-v', '--version',
+                  '--check', '-i', '--interactive')
+
+
+def bare_interpreter(command, tool, host):
+    """Stopped on every host: python or node with no script, no code and nothing fed to it opens an interactive
+    prompt. A tool call cannot type into it, and with no console Python's prompt fails and retries without end,
+    writing errors until the disk is full. A value-taking flag such as -X utf8 reads as a script here: a miss."""
+    items = commands(without_heredoc_bodies(command), tool == 'PowerShell')
+    if '<' in code_only(command, tool == 'PowerShell'):
+        return None  # Input redirected or a here-string: something is fed to it.
+    fed = False
+    for item in items:
+        name, args, stage = item['name'], item['args'], item['stage']
+        if name and INTERPRETER.fullmatch(name) and not fed and stage.get('heredoc') is None and \
+                all(a.startswith('-') and a.lower() not in RUNS_SOMETHING for a in args):
+            return Stop('%s with no script starts an interactive prompt, which a tool call cannot use: on Windows it '
+                        'fails and retries without end, filling the disk with errors. Give it a script file, -c "code" '
+                        'or -m module.' % name)
+        fed = bool(stage.get('piped'))
+    return None
+
+
 VERBS = ('Add', 'Clear', 'Compare', 'Compress', 'ConvertFrom', 'ConvertTo', 'Copy', 'Disable', 'Enable', 'Expand',
          'Export', 'Find', 'ForEach', 'Format', 'Get', 'Group', 'Import', 'Install', 'Invoke', 'Join', 'Measure', 'Move',
          'New', 'Out', 'Pop', 'Push', 'Read', 'Register', 'Remove', 'Rename', 'Resolve', 'Restart', 'Select', 'Set',
@@ -1341,6 +1749,7 @@ def bash_in_powershell(command, tool, host):
 ADVICE = [
     (long_command, 'always'),
     (stdin_multiprocessing, 'always'),
+    (bare_interpreter, 'always'),
     (powershell_in_bash, 'failure'),
     (backslash_path, 'failure'),
     (bash_in_powershell, 'failure'),
@@ -1369,6 +1778,441 @@ def advise(event, host):
             names.append(rule.__name__)
             lines.append(str(text))
     return names, '\n'.join('Shell advice: ' + line for line in lines), stops
+
+
+# --------------------------------------------------------------------------------------------------
+# Records check: a PRD record in an adopted project changes only through its records command (bootstrap/UPGRADING.md)
+# --------------------------------------------------------------------------------------------------
+
+RECORDS_SCRIPT = ('scripts', 'records.py')
+RECORD_ID = re.compile(r'\b(?:BRN|REQ|ARC|IMP|TST)-[0-9]{4,}\b')
+_RECORD_NAMES = {}
+
+
+def record_names(root):
+    """The record names (paths without extension, from the root) the project's schemas list under x-fleet-records,
+    when the project is adopted (.fleet/project.json) and has the records command; else an empty set."""
+    key = norm(root)
+    if key not in _RECORD_NAMES:
+        names = set()
+        folder = os.path.join(root, 'templates', 'schemas')
+        if os.path.isfile(os.path.join(root, '.fleet', 'project.json')) and \
+                os.path.isfile(os.path.join(root, *RECORDS_SCRIPT)) and os.path.isdir(folder):
+            for entry in sorted(os.listdir(folder)):
+                if entry.endswith('.schema.json'):
+                    try:
+                        with open(os.path.join(folder, entry), encoding='utf-8') as stream:
+                            listed = json.load(stream).get('x-fleet-records') or []
+                    except (OSError, ValueError, AttributeError):
+                        continue
+                    names.update(str(name) for name in listed if isinstance(name, str))
+        _RECORD_NAMES[key] = names
+    return _RECORD_NAMES[key]
+
+
+def record_of(path):
+    """(repository root, record name) when path is one of an adopted project's records, else None."""
+    stem, extension = os.path.splitext(path)
+    if extension.lower() not in ('.json', '.yaml', '.yml'):
+        return None
+    root = repo_root(os.path.dirname(os.path.abspath(path)))
+    if not root or not inside(path, root):
+        return None
+    relative = os.path.relpath(os.path.normpath(plain(stem)), root).replace('\\', '/')
+    for name in record_names(root):
+        if os.path.normcase(name) == os.path.normcase(relative):
+            return root, name
+    return None
+
+
+def records_python(root):
+    """The interpreter the project's hooks use, found as scripts/fleet_hook.sh finds it."""
+    configured = os.environ.get('FLEET_PYTHON')
+    if configured and os.path.isfile(configured):
+        return configured
+    try:
+        with open(os.path.join(root, '.fleet', 'python'), encoding='utf-8') as stream:
+            configured = stream.readline().strip()
+        if configured and os.path.isfile(configured):
+            return configured
+    except OSError:
+        pass
+    for parts in (('bin', 'python'), ('Scripts', 'python.exe')):
+        candidate = os.path.join(str(Path.home()), '.fleet', 'python', *parts)
+        if os.path.isfile(candidate):
+            return candidate
+    return 'python'
+
+
+def shell_word(text):
+    """One word quoted for Bash and PowerShell alike where it can be."""
+    text = str(text)
+    if text and re.fullmatch(r'[\w@%+=:,./-]+', text):
+        return text
+    if "'" not in text:
+        return "'" + text + "'"
+    return '"' + re.sub(r'(["\\$`])', r'\\\1', text) + '"'
+
+
+def records_line(root, cwd, args):
+    script = 'scripts/records.py' if norm(cwd) == norm(root) else os.path.join(root, *RECORDS_SCRIPT)
+    return ' '.join(shell_word(word.replace('\\', '/')) for word in [records_python(root), script, *args])
+
+
+def parse_record(text, path):
+    if path.lower().endswith('.json'):
+        return json.loads(text)
+    import yaml  # The Fleet interpreter has it; without it the edit is named by its commands' forms only.
+    return yaml.safe_load(text)
+
+
+def edited_text(event, path):
+    """(text before, text after) of a Write, Edit or MultiEdit on path, or None when it cannot be worked out."""
+    name = str(event.get('tool_name') or '').rsplit('__', 1)[-1]
+    tool_input = event.get('tool_input') if isinstance(event.get('tool_input'), dict) else {}
+    try:
+        with open(path, encoding='utf-8', newline='') as stream:
+            before = stream.read()
+    except OSError:
+        before = None
+    if name == 'Write':
+        return before, str(tool_input.get('content') or '')
+    if before is None:
+        return None
+    edits = [tool_input] if name == 'Edit' else [e for e in tool_input.get('edits') or [] if isinstance(e, dict)]
+    after = before
+    for edit in edits:
+        old, new = str(edit.get('old_string') or ''), str(edit.get('new_string') or '')
+        if not old or old not in after:
+            return None
+        after = after.replace(old, new) if edit.get('replace_all') else after.replace(old, new, 1)
+    return before, after
+
+
+def item_commands(old, new):
+    """records.py argument lists that make planning item `old` (None for a new one) into `new`."""
+    history = [entry for entry in new.get('history') or [] if isinstance(entry, dict)]
+    added = history[len(old.get('history') or []):] if old else history[:1]
+    why = added[-1].get('summary') if added else '<why>'
+    identity = str(new.get('id'))
+    if old is None:
+        args = ['add', identity, '--kind', new.get('kind'), '--title', new.get('title'),
+                '--description', new.get('description')]
+        if new.get('status') not in (None, 'draft'):
+            args += ['--status', new['status']]
+        for link in new.get('links') or []:
+            args += ['--link', link.get('id'), link.get('relation'), link.get('review_note') or '<note>']
+        for source in new.get('sources') or []:
+            args += ['--source', source.get('ref'), source.get('checked')]
+        for step in new.get('steps') or []:
+            args += ['--step', step]
+        if new.get('mockup'):
+            args.append('--mockup')
+        return [args + ['--why', why]]
+    found = []
+    fields = []
+    for field in ('title', 'description', 'status', 'kind'):
+        if new.get(field) != old.get(field):
+            fields += ['--' + field, new.get(field)]
+    if new.get('steps') != old.get('steps'):
+        for step in new.get('steps') or []:
+            fields += ['--step', step]
+    if fields:
+        found.append(['set', identity, *fields, '--why', why])
+    before = {(link.get('id'), link.get('relation')): link for link in old.get('links') or []}
+    after = {(link.get('id'), link.get('relation')): link for link in new.get('links') or []}
+    reviewed = {}
+    for key, link in after.items():
+        if key not in before:
+            found.append(['link', identity, key[0], key[1], '--note', link.get('review_note') or '<note>', '--why', why])
+        elif link != before[key]:
+            reviewed.setdefault(link.get('review_note') or '<note>', []).append(key[0])
+    for key in before:
+        if key not in after:
+            found.append(['unlink', identity, key[0], key[1], '--why', why])
+    for note, targets in reviewed.items():
+        found.append(['review', identity, *targets, '--note', note])
+    for entry in (new.get('evidence') or [])[len(old.get('evidence') or []):]:
+        found.append(['evidence', identity, '--path', entry.get('path'), '--check', entry.get('check'), '--why', why])
+    for entry in (new.get('sources') or [])[len(old.get('sources') or []):]:
+        found.append(['source', identity, '--ref', entry.get('ref'), '--checked', entry.get('checked'), '--why', why])
+    if new.get('mockup') != old.get('mockup') and isinstance(new.get('mockup'), dict):
+        approval = new['mockup'].get('approval') or {}
+        args = ['mockup', identity, '--state', approval.get('state')]
+        args += ['--date', approval['date']] if approval.get('date') else []
+        args += ['--note', approval['note']] if approval.get('note') else []
+        found.append(args + ['--why', why])
+    return found
+
+
+FILL_IN = re.compile(r'^\s*<[^<>]*>\s*$')  # A value to fill in; records.py refuses one left as printed.
+
+
+def fill_missing(lines):
+    """The commands with each value the edit left out (None) shown as a placeholder, never as the word None."""
+    return [[('<%s>' % str(args[k - 1]).lstrip('-') if k and str(args[k - 1]).startswith('--') else '<value>')
+             if word is None else word for k, word in enumerate(args)] for args in lines]
+
+
+def tree_commands(name, before, after, path=()):
+    """put, append and remove argument lists that make `before` into `after` (decisions, pitfalls, adoption)."""
+    if before == after:
+        return []
+    dotted = '.'.join(map(str, path))
+    if isinstance(before, dict) and isinstance(after, dict):
+        found = []
+        for key, value in after.items():
+            if key not in before:
+                found.append(['put', name, '.'.join(map(str, path + (key,))), json.dumps(value, ensure_ascii=False)])
+            else:
+                found += tree_commands(name, before[key], value, path + (key,))
+        found += [['remove', name, '.'.join(map(str, path + (key,)))] for key in before if key not in after]
+        return found
+    if isinstance(before, list) and isinstance(after, list):
+        if len(after) > len(before) and after[:len(before)] == before:
+            found = []
+            for value in after[len(before):]:
+                if name in ('decisions', 'pitfalls') and path == (name,) and isinstance(value, dict) and \
+                        {'date', 'text', 'files'} <= set(value) and set(value) <= {'date', 'text', 'why', 'fix', 'files'}:
+                    extra = ['--why', value.get('why')] if name == 'decisions' else ['--fix', value.get('fix')]
+                    found.append([name[:-1], '--text', value.get('text'), *extra,
+                                  *[word for f in value.get('files') or [] for word in ('--file', f)], '--date', value.get('date')])
+                else:
+                    found.append(['append', name, dotted, json.dumps(value, ensure_ascii=False)])
+            return found
+        if len(after) == len(before):
+            return [args for k, (old, new) in enumerate(zip(before, after)) for args in tree_commands(name, old, new, path + (k,))]
+    return [['put', name, dotted, json.dumps(after, ensure_ascii=False)]] if path else []
+
+
+def edit_commands(name, before, after):
+    """records.py argument lists for a whole edit of record `name`, or None when one cannot be worked out."""
+    if isinstance(before, dict) and isinstance(after, dict) and isinstance(after.get('items'), list) and \
+            isinstance(before.get('items'), list):
+        found = [['document', name.rsplit('/', 1)[-1], '--' + field, after.get(field)]
+                 for field in ('status', 'title') if after.get(field) != before.get(field)]
+        old = {item.get('id'): item for item in before['items'] if isinstance(item, dict)}
+        for item in after['items']:
+            if isinstance(item, dict) and item != old.get(item.get('id')):
+                found += item_commands(old.get(item.get('id')), item)
+        return found
+    if isinstance(before, dict) and isinstance(after, dict):
+        return tree_commands(name.rsplit('/', 1)[-1], before, after)
+    return None
+
+
+# What a script or one-line edit was doing, by the record fields it names, and the command form for it.
+FIELD_FORMS = [
+    (re.compile(r'''\bitems['"]?\]?\s*\.(?:append|insert|extend|push)\(|^- id: (?:BRN|REQ|ARC|IMP|TST)-''', re.M),
+     ['add', '<PREFIX>', '--kind', '<kind>', '--title', '<title>', '--description', '<description>', '--link', '<ID>',
+      '<relation>', '<note>', '--why', '<why>']),
+    (re.compile(r'\b(?:title|description|status|kind|steps)\b'), ['set', '{id}', '{fields}', '--why', '<why>']),
+    (re.compile(r'''\blinks['"]?\]?\s*\.(?:append|insert|extend|push)\('''),
+     ['link', '{id}', '<TARGET>', '<relation>', '--note', '<note>', '--why', '<why>']),
+    (re.compile(r'\b(?:reviewed_revision|review_note)\b'), ['review', '{id}', '--note', '<note>']),
+    (re.compile(r'\bevidence\b'), ['evidence', '{id}', '--path', '<file in Git>', '--check', '<check>', '--why', '<why>']),
+    (re.compile(r'\bsources\b'), ['source', '{id}', '--ref', '<ref>', '--checked', '<date>', '--why', '<why>']),
+    (re.compile(r'\b(?:mockup|approval)\b'), ['mockup', '{id}', '--state', 'approved', '--why', '<why>']),
+]
+
+
+def form_commands(names, text):
+    """records.py argument lists in the form a shell edit of the named records calls for, with its item IDs."""
+    found = []
+    planning = [name for name in names if name not in ('decisions', 'pitfalls', 'PRD/adoption')]
+    if planning:
+        ids = list(dict.fromkeys(RECORD_ID.findall(text)))[:3] or ['<ID>']
+        for pattern, args in FIELD_FORMS:
+            if pattern.search(text):
+                fields = [word for field in ('title', 'description', 'status', 'kind') if re.search(r'\b%s\b' % field, text)
+                          for word in ('--' + field, '<%s>' % field)]
+                fields += ['--step', '<step>'] if re.search(r'\bsteps\b', text) else []
+                for identity in ids if '{id}' in args else [None]:
+                    found.append([w for word in args for w in (fields if word == '{fields}' else
+                                                               [identity if word == '{id}' else word])])
+        if re.search(r'\bs([/#|,]).+\1.*\1', text) and not found:
+            found.append(['set', ids[0], '--replace', '<old text>', '<new text>', '--why', '<why>'])
+        if not found:
+            found.append(['set', ids[0], '--description', '<text>', '--why', '<why>'])
+    if 'decisions' in names:
+        found.append(['decision', '--text', '<decision>', '--why', '<why>', '--file', '<path>'])
+    if 'pitfalls' in names:
+        found.append(['pitfall', '--text', '<what goes wrong>', '--fix', '<fix>', '--file', '<path>'])
+    if 'PRD/adoption' in names:
+        found.append(['put', 'adoption', '<field>', '<value>'])
+        found.append(['append', 'adoption', 'checks', '<JSON entry>'])
+    return found
+
+
+def record_file(root, name):
+    """The record's file name from the root, with the extension it has on disk."""
+    for extension in ('.json', '.yaml', '.yml'):
+        if os.path.isfile(os.path.join(root, name + extension)):
+            return name + extension
+    return name
+
+
+def records_message(root, cwd, opening, lines, exact):
+    head = (opening + ' Change PRD records with the records command: it keeps revisions, history and origin_ids in step '
+            'and validates every record before it writes (a refused change writes nothing), so no validator run is '
+            'needed after it. ')
+    if exact:
+        head += 'This edit is:'
+    else:
+        head += 'The command for this kind of edit (fill in the <> parts; `--help` on each lists its options):'
+    body = [records_line(root, cwd, [str(word) for word in args]) for args in lines]
+    text = head + '\n' + '\n'.join('  ' + line for line in body)
+    if len(text) > 7000:
+        text = text[:7000].rsplit('\n', 1)[0] + '\n  ... (more commands; run the ones above first)'
+    return text
+
+
+CODE_WRITE = re.compile(
+    r'\bopen\(\s*(?P<open>[^,()]+(?:\([^()]*\))?)\s*,\s*(?:mode\s*=\s*)?[rbt]*(?P<q>[\'"])[rbt]*[wax+]'
+    r'|(?P<path>(?:pathlib\.)?Path\(\s*(?P<pq>[\'"])(?P<plit>[^\'"]*)(?P=pq)\s*\)|[A-Za-z_]\w*|\))\s*\.\s*'
+    r'(?:write_text|write_bytes|open\(\s*(?P<oq>[\'"])[rbt]*[wax+])'
+    r'|\b(?:writeFileSync|writeFile|appendFileSync)\(\s*(?P<node>[^,()]+)'
+    r'|\b(?:os\.replace|os\.rename|shutil\.copy\w*|shutil\.move)\(\s*[^,()]+,\s*(?P<dest>[^,()]+)')
+LITERAL = re.compile(r'''^\s*[rbfu]{0,2}(['"])(.*)\1\s*$''', re.S | re.I)
+
+
+def code_writes(code):
+    """The targets a script writes: each a literal path, the text 'record' for a PRD f-string, or None (unknown)."""
+    assigned = {}
+    for match in re.finditer(r'''^\s*([A-Za-z_]\w*)\s*=\s*(?:(?:pathlib\.)?Path\()?\s*[rbu]{0,2}(['"])([^'"\n]*)\2''',
+                             code, re.M):
+        assigned.setdefault(match.group(1), match.group(3))
+    targets = []
+    for match in CODE_WRITE.finditer(code):
+        if match.group('plit') is not None:
+            targets.append(match.group('plit'))
+            continue
+        expression = (match.group('open') or match.group('path') or match.group('node') or match.group('dest') or '').strip()
+        literal = LITERAL.match(expression)
+        if literal and not (expression.lower().startswith('f') and '{' in literal.group(2)):
+            targets.append(literal.group(2))
+        elif re.search(r'PRD[\\/]+\{', expression):
+            targets.append('record')
+        elif expression in assigned:
+            targets.append(assigned[expression])
+        else:
+            targets.append(None)
+    return targets
+
+
+def record_named(text, names):
+    """Records of the project that a script or command names: by file name, or PRD/{...}.json in an f-string."""
+    found = []
+    for name in sorted(names):
+        base = re.escape(name.rsplit('/', 1)[-1])
+        if re.search(r'(?<![\w.-])%s\.(?:json|ya?ml)\b' % base, text):
+            found.append(name)
+    if re.search(r'PRD[\\/]+\{[^}]*\}\.(?:json|ya?ml)', text):
+        found += [name for name in sorted(names) if name.startswith('PRD/') and name not in found]
+    return found
+
+
+def code_records(code, root, cwd):
+    """The records a script writes (by name), or []: a write whose target is a record, or one whose target it cannot
+    tell in a script that names a record and writes nothing else by name."""
+    names = record_names(root)
+    if not names or not re.search(r'\.(?:json|ya?ml)\b', code):
+        return []
+    named = record_named(code, names)
+    if not named:
+        return []
+    targets = code_writes(code)
+    hit = []
+    for target in targets:
+        if target == 'record':
+            hit = named
+        elif target:
+            found = record_of(target if os.path.isabs(target) else os.path.join(cwd, target))
+            if found and found[1] not in hit:
+                hit.append(found[1])
+    if hit:
+        return hit
+    if None in targets and not any(t for t in targets if t and t != 'record'):
+        return named
+    return []
+
+
+def shell_records(event, cwd):
+    """(records written, the command text) for a shell call that writes a record by hand."""
+    tool, command = shell_text(event)
+    if not tool or not re.search(r'\.(?:json|ya?ml)\b', command):
+        return None
+    written = []
+    for item in commands(command, tool == 'PowerShell'):
+        if item['name'] == 'git':  # Restoring a record from Git is version control, not an edit.
+            continue
+        folder = working_folder(item, cwd)
+        here = folder or cwd
+        targets = [word for word, _ in write_targets(item)]
+        pattern = IN_PLACE.get(item['name'])
+        if pattern and any(pattern.fullmatch(a) for a in item['args']):
+            targets += [a for a in item['args'] if not a.startswith('-')]
+        for word in targets:
+            path = resolve(word, here, folder is not None)
+            found = record_of(path) if path else None
+            if found:
+                written.append(found)
+        root = repo_root(here)
+        for _, code in inline_code(item):
+            if root:
+                written += [(root, name) for name in code_records(code, root, here)]
+    return (written, command) if written else None
+
+
+def records_check(event):
+    """[(rule, message)] when a call writes a PRD record of an adopted project by hand. Never raises."""
+    try:
+        if (event.get('hook_event_name') or 'PreToolUse') != 'PreToolUse':
+            return []
+        cwd = str(event.get('cwd') or os.getcwd())
+        name = str(event.get('tool_name') or '').rsplit('__', 1)[-1]
+        if name in WRITE_TOOLS or name == 'apply_patch':
+            for path, new, old in file_writes(event, cwd):
+                found = record_of(path)
+                if found:
+                    root, record = found
+                    lines, exact = None, False
+                    texts = edited_text(event, path) if name != 'apply_patch' else None
+                    if texts and texts[0] is not None:
+                        try:
+                            lines = fill_missing(edit_commands(record, parse_record(texts[0], path),
+                                                               parse_record(texts[1], path)) or [])
+                            exact = bool(lines) and not any(FILL_IN.match(str(word)) for args in lines for word in args)
+                        except Exception:
+                            lines = None
+                    if not lines:
+                        lines = form_commands([record], (new or '') + '\n' + (old or ''))
+                    return [('records', records_message(
+                        root, cwd, '%s is a PRD record.' % os.path.relpath(path, root).replace('\\', '/'), lines, exact))]
+                lang = LANGUAGES.get(os.path.splitext(path)[1].lower())
+                root = repo_root(cwd)
+                if lang and root and (inside(path, os.path.join(root, 'temp')) or not inside(path, root)):
+                    texts = edited_text(event, path) if name != 'apply_patch' else None
+                    after = texts[1] if texts else new
+                    before = texts[0] if texts and texts[0] else ''
+                    hit = [r for r in code_records(after, root, cwd) if r not in code_records(before, root, cwd)]
+                    if hit:
+                        return [('records', records_message(
+                            root, cwd, '%s writes the PRD record %s by hand.' % (
+                                os.path.basename(path), ', '.join(record_file(root, r) for r in hit)),
+                            form_commands(hit, after), False))]
+            return []
+        found = shell_records(event, cwd)
+        if found:
+            written, command = found
+            root = written[0][0]
+            names = list(dict.fromkeys(record for _, record in written))
+            return [('records', records_message(
+                root, cwd, 'This command writes the PRD record %s by hand.' % ', '.join(
+                    record_file(root, name) for name in names), form_commands(names, command), False))]
+    except Exception as error:
+        event.setdefault('_errors', []).append('records_check: ' + type(error).__name__)
+    return []
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1467,33 +2311,53 @@ def rules_target(path, removal=False):
     return False
 
 
+SHARE_READERS = ('grep', 'rg', 'cat', 'head', 'tail', 'less', 'more', 'findstr', 'select-string', 'get-content',
+                 'type', 'git', 'gh')
+# Functions of the rules module that write the rules folder for the share with the home PC.
+SHARE_CODE = re.compile(r'share[_-]serve|\bshare\s*\(|keep_state|save_json|republish')
+
+
 def runs_rules_hook(item):
     """Whether a command runs the owner rules' prompt-hook entry point, the only path that approves a rule: the module
-    under any name with prompt-hook, the Codex adapter that runs it, or Python or Node code that calls it."""
+    under any name with prompt-hook, the Codex adapter that runs it, or Python or Node code that calls it or a function
+    that decides. Also the share with the home PC, whose receiving side (share-serve) takes a state to merge: any
+    command but a reader that names share-serve (ssh to the home included), the module run with share, or code that
+    calls the share functions."""
     name, args = item['name'] or '', item['args']
     runs_python = bool(PYTHON.fullmatch(name)) or name.endswith('.py') or name in RUN_WRAPPERS
     if runs_python and 'prompt-hook' in args:
         return True
+    if name.lower() not in SHARE_READERS and any('share-serve' in a for a in args):
+        return True
+    if runs_python and 'share' in args and any(re.search(r'owner[_-]rules', a) for a in [name, *args]):
+        return True
     if name in ('node', 'bun', 'deno') and any(base_name(a) == 'owner_rules_hook.cjs' for a in args):
         return True
     runs_code = bool(PYTHON.fullmatch(name)) or name == 'node'  # Else a heredoc written to a file.
-    return any((runs_code or 'owner_rules' in text) and re.search(r'prompt[_-]hook|owner_decides', text)
-               for _, text in inline_code(item))
+    return any(((runs_code or 'owner_rules' in text) and re.search(r'prompt[_-]hook|(?:owner|plain)_decides', text))
+               or ('owner_rules' in text and SHARE_CODE.search(text)) for _, text in inline_code(item))
 
 
 AGENT_CLIS = ('claude', 'codex', 'gemini', 'opencode', 'aider', 'cursor-agent', 'qwen', 'goose', 'amp', 'crush')
-DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+rules?[ \t]+#?\d', re.I | re.M)  # As owner_rules.DECISION.
-OWNER_WORDS = ('Only the owner writes "approve rule N" or "reject rule N": a session started with those words would '
-               'take them as his. Show him the proposal and let him reply.')
+# As owner_rules.DECISION, on any line: "approve rule 7", and "approve 7" with no word rule.
+DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+(?:rules?[ \t]+)?#?\d', re.I | re.M)
+# A first line that opens with a plain approval or rejection ("yes, I approve that", "approved"): wider than
+# owner_rules.PLAIN, so whatever that reads as the owner's decision is blocked here.
+PLAIN_LINE = re.compile(r'^[ \t]*(?:(?:yes|yeah|yep|yup|ok|okay|sure|i|fucking|bloody)\W+)*(?:approved?|reject(?:ed)?)\b', re.I)
+OWNER_WORDS = ('Only the owner approves or rejects a rule ("approve N", or a plain "yes, I approve that"): a session '
+               'started with those words would take them as his. Show him the proposal and let him reply.')
 
 
 def passes_decision(item):
     """Whether a command hands an agent CLI (claude -p, codex exec, ...) a message with a line that starts with the
-    owner's approval words: that session's prompt hook would take them as the owner's."""
+    owner's approval words, or that opens with a plain approval: that session's prompt hook would take them as the
+    owner's."""
     following = program(item['next']['words'])[0] if item['next'] else None
     if (item['name'] or '') not in AGENT_CLIS and following not in AGENT_CLIS:
         return False
-    return any(DECISION_LINE.search(text) for text in item['args'] + [item['stage']['heredoc'] or ''] if text)
+    texts = [text for text in item['args'] + [item['stage']['heredoc'] or ''] if text]
+    first = [next((line for line in text.splitlines() if line.strip()), '') for text in texts]
+    return any(DECISION_LINE.search(text) for text in texts) or any(PLAIN_LINE.match(line) for line in first)
 
 
 IN_PLACE = {'sed': re.compile(r'-[nErsuz]*i\S*|--in-place\S*'), 'perl': re.compile(r'-[pnlaswE0-9]*i\S*')}
@@ -1504,7 +2368,9 @@ def working_folder(item, cwd):
     folder = cwd
     for name, args in item.get('moves', ()):
         words = [a for a in args if not a.startswith('-')]
-        if name == 'popd' or '-' in args or not words:
+        if name in ('cd', 'chdir') and len(words) > 1 and words[0].lower() == '/d':
+            words = words[1:]  # cmd's cd /d <folder>: the switch is not the folder.
+        if name in ('popd', 'pop-location') or '-' in args or not words:
             return None
         folder = resolve(home_word(words[0]), folder, True)
         if folder is None:
@@ -1551,6 +2417,8 @@ def check_shell(cwd, root, tool, command, attempt):
         found += tagged('history', attempt(history_rewrite, item))
         found += tagged('hidden', attempt(hidden_shell, item))
         found += tagged('fail-fast', attempt(fail_fast, item))
+        found += tagged('tests-by-name', attempt(tests_by_name, item, cwd))
+        found += tagged('tests-by-name', attempt(mode_change, item, cwd))
         found += attempt(command_rules, item, cwd)  # In a repository or not: the rules live in the home folder.
         if root:
             found += attempt(command_models, item, root)
@@ -1623,6 +2491,8 @@ def check_writes(event, cwd, root, attempt):
                           'files.' % os.path.basename(path)))
         for rule in (write_rules, write_secret, write_children, write_timescale):
             found += attempt(rule, path, new, old, root)
+        if attempt(mode_file, path):  # An edit tool's write to the testing-mode file.
+            found.append(('tests-by-name', MODE_OWNER))
     return found
 
 
@@ -1652,14 +2522,25 @@ def check_tool(event, host):
     tool, command = shell_text(event)
     if tool:
         found += attempt(check_shell, cwd, root, tool, command, attempt)
+        if tool == 'PowerShell' and name != 'PowerShell':
+            # Codex's exec_command can pick another shell (its shell argument, e.g. Git Bash) but hands the hook only
+            # the command, so a Codex call on Windows is read as Bash as well: neither shell's escapes hide a breach.
+            found += [item for item in attempt(check_shell, cwd, root, 'Bash', command, attempt) if item not in found]
     if name in WRITE_TOOLS or name == 'apply_patch':
         found += attempt(check_writes, event, cwd, root, attempt)
     if name == 'Read' and is_env_file(str(tool_input.get('file_path') or '')):
         found.append(('secrets', 'Reading an .env file prints its secrets into the session. ' + ENV_ADVICE))
-    if name in AGENT_TOOLS and root and tool_input.get('model'):
+    if name in QUESTION_TOOLS:
+        found.append(('question', QUESTION))
+    target = tool_input.get('target') if isinstance(tool_input.get('target'), dict) else {}
+    delegate = str(event.get('tool_name') or '') == DELEGATE_TOOL
+    model = tool_input.get('model') if name in AGENT_TOOLS else target.get('model') if delegate else None
+    if model and root:
         allowed = attempt(allowed_models, root) or None
-        if allowed is not None and not model_allowed(tool_input['model'], allowed):
-            found.append(('model', model_message(tool_input['model'], allowed)))
+        if allowed is not None and not model_allowed(model, allowed):
+            found.append(('model', model_message(model, allowed)))
+    if delegate and delegate_effort(target).strip().lower() == 'max':
+        found.append(('effort', 'Effort max is not allowed for sub-agents. Use high, or xhigh for complex work.'))
     return found
 
 
@@ -1678,7 +2559,7 @@ def check_stop(event):
     return []
 
 
-DECISIONS = {'deny': 'blocked', 'block': 'blocked', 'advice': 'reminded', 'error': 'allowed'}
+DECISIONS = {'deny': 'blocked', 'block': 'blocked', 'advice': 'reminded', 'rewrite': 'injected', 'error': 'allowed'}
 HOOK_EVENTS = ('PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'Stop')
 
 
@@ -1693,17 +2574,26 @@ def log(host, event, entry, started=None):
             reason, detail = None, None
         else:
             decision = DECISIONS.get(entry['decision'], 'failed')
-            names = entry.get('lines') or entry.get('stops') or entry.get('rules') or []
+            names = entry.get('lines') or entry.get('stops') or entry.get('waits') or entry.get('routes') or \
+                entry.get('rules') or []
             code = names[0] if names else {'error': 'rule-error', 'failed': 'hook-error'}.get(entry['decision'])
             stops = ', '.join(entry.get('stops') or [])
             blocked = ('Crossed a hard line: ' + ', '.join(entry['lines']) + (
                 '; a shell check also stopped it: ' + stops if stops else '')) if entry.get('lines') else (
-                'A shell check stopped the call before it ran: ' + stops)
+                ('A records check' if entry.get('stops') == ['records'] else 'A shell check') +
+                ' stopped the call before it ran: ' + stops) if stops else (
+                'Handed back a poll the host can wait on') if entry.get('waits') else (
+                'Handed back to run through the kit\'s tool: ' + ', '.join(entry.get('routes') or []))
             reason = {'blocked': blocked,
+                      'injected': 'Rewrote the call to run through the kit\'s tool: ' + ', '.join(entry['routes'])
+                      if entry.get('routes') and not entry.get('lines') else
+                      'Rewrote the call to cross no hard line: ' + ', '.join(entry.get('lines') or []) + (
+                          '; shell advice: ' + ', '.join(entry['rules']) if entry.get('rules') else ''),
                       'reminded': 'Shell advice: ' + ', '.join(names),
                       'allowed': 'A rule failed and was skipped; the call was allowed',
                       'failed': 'The hook broke; the action was allowed'}.get(decision)
-            detail = {key: entry[key] for key in ('lines', 'stops', 'rules', 'errors') if entry.get(key)}
+            detail = {key: entry[key] for key in ('lines', 'stops', 'waits', 'poll', 'routes', 'rules', 'errors')
+                      if entry.get(key)}
         log_event('hard-lines', kind if kind in HOOK_EVENTS else 'PreToolUse', decision, code, reason,
                   hook_input=event, host=host, started=started, detail=detail)
     except Exception:
@@ -1724,38 +2614,176 @@ def respond(event, host):
     if event.get('is_interrupt'):
         return None, None
     if kind == 'Stop':
+        # One hand-back at most: a hard line and the skills the reply calls for (reminders.replied, once per turn)
+        # share the same block, in that order, and the reflection question waits for a later stop.
         blocks = check_stop(event)
-        if blocks:
-            return ({'decision': 'block', 'reason': 'Fleet hard line (' + blocks[0][0] + '): ' + blocks[0][1]},
-                    {'decision': 'block', 'lines': [line for line, _ in blocks]})
+        named = reminder('replied', event, host)
+        held = post_merge('held', event, host)  # A Fleet merge not yet live on both PCs (post_merge.py).
+        reasons = ['Fleet hard line (' + blocks[0][0] + '): ' + blocks[0][1]] if blocks else []
+        reasons += [named] if named else []
+        reasons += [held] if held else []
+        if reasons:
+            return ({'decision': 'block', 'reason': '\n\n'.join(reasons)},
+                    {'decision': 'block', 'lines': [line for line, _ in blocks]} if blocks else None)
         return None, None
     blocks = check_tool(event, host) if kind == 'PreToolUse' else []
+    # A test run that is not fail-fast is made fail-fast by the hook itself rather than blocked, when it can be rewritten
+    # safely; otherwise the fail-fast line blocks it as before.
+    fix = fail_fast_fix(event) if any(line == 'fail-fast' for line, _ in blocks) else None
+    if fix:
+        blocks = [pair for pair in blocks if pair[0] != 'fail-fast']
     names, text, stops = advise(event, host)
+    # A PRD record written by hand in an adopted project is handed back every time, naming its records command.
+    records = records_check(event) if kind == 'PreToolUse' else []
+    waits = poll_wait(event, host) if kind == 'PreToolUse' else None
     errors = event.get('_errors') or []
-    if blocks or stops:
-        # A shell check's stop is not a hard line: its own prefix tells the agent which it is. Both share one deny.
+    if blocks or stops or records or waits:
+        # A shell check's stop is not a hard line: its own prefix tells the agent which it is. All share one deny.
         reason = '\n'.join(['Fleet hard line (%s): %s' % pair for pair in blocks] +
-                           ['Fleet shell check, not run (%s): %s' % pair for pair in stops])
+                           ['Fleet shell check, not run (%s): %s' % pair for pair in stops] +
+                           ['Fleet records check, not run (%s): %s' % pair for pair in records] +
+                           (['Fleet wait check, not run (poll-wait): ' + waits[1]] if waits else []))
+        stops = stops + records
         return ({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                         'permissionDecisionReason': reason}},
                 {'decision': 'deny', 'lines': sorted({line for line, _ in blocks}), 'stops': [name for name, _ in stops],
-                 'errors': errors})
+                 'waits': ['poll-wait'] if waits else [], 'poll': waits[0] if waits else None, 'errors': errors})
+    # A rewrite is only ever of a call that does nothing but start or stop a server, so it never meets a fail-fast fix,
+    # which needs a test run in the call: beside one, a server start is handed back.
+    routed = route(event, host) if kind == 'PreToolUse' else None
+    errors = event.get('_errors') or []
+    if routed and routed['action'] == 'hand-back':
+        return ({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                        'permissionDecisionReason': 'Fleet routing, not run (%s): %s' % (
+                                            routed['kind'], routed['reason'])}},
+                {'decision': 'deny', 'routes': ['route-' + routed['kind']], 'errors': errors})
+    if routed:
+        # The reminders judge the call that runs: a fleet-server start or stop, which follows the machine rules.
+        event['tool_input'] = routed['input']
+    note = fail_fast_note(fix[1]) if fix else routed['note'] if routed else ''
+    if fix:
+        event['_rewritten'] = fix[1]  # The reminders judge the call as it was given, and say it was changed.
     # The pre-tool reminders run only for a call that was allowed, after the hard-line and shell-check verdicts.
-    # Both share one additionalContext, which the host caps at 10,000 characters: the reminders get what is left.
-    got = reminder('before', event, host, 9000 - len(text) - 2 if text else 9000) if kind == 'PreToolUse' else ''
+    # All share one additionalContext, which the host caps at 10,000 characters: the reminders get what is left.
+    used = sum(len(part) + 2 for part in (note, text) if part)
+    got = reminder('before', event, host, 9000 - used) if kind == 'PreToolUse' else ''
     extra = got.get('text') or '' if isinstance(got, dict) else ''
-    advice = {'decision': 'advice', 'rules': names, 'errors': errors} if text else (
-        {'decision': 'error', 'errors': errors} if errors else None)
+    added = {'line': got['line'], 'skills': got.get('skills') or []} if isinstance(got, dict) and got.get('line') else None
+    entry = {'decision': 'rewrite' if fix or routed else 'advice', 'lines': ['fail-fast'] if fix else [],
+             'routes': ['route-' + routed['kind']] if routed else [], 'rules': names,
+             'errors': errors} if fix or routed or text else ({'decision': 'error', 'errors': errors} if errors else None)
     if extra and got.get('hand_back'):
         # A hand-back: this call does not run; the reminder (and any shell advice) is the reason the model reads
-        # before its next action, and its repeat of the call passes with the usual output.
+        # before its next action, since context beside the call would reach it only after the call had run. Its repeat
+        # of the call passes (rewritten again if it still needs the fail-fast flag).
         reason = '\n\n'.join(part for part in (extra, text) if part)
+        entry = {'decision': 'advice', 'rules': names, 'errors': errors} if text else (
+            {'decision': 'error', 'errors': errors} if errors else None)
         return ({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
-                                        'permissionDecisionReason': reason}}, advice)
-    if text or extra:
-        context = '\n\n'.join(part for part in (text, extra) if part)
-        return {'hookSpecificOutput': {'hookEventName': kind, 'additionalContext': context}}, advice
-    return None, advice
+                                        'permissionDecisionReason': reason}}, entry)
+    # Every other call runs, as one act: the input the hook changed (a test run made fail-fast, a sub-agent brief with
+    # its header and skills line) and the context it adds, in one output.
+    updated = with_brief_header(event, host, added) if kind == 'PreToolUse' else None
+    return act(kind, host, updated or (fix[0] if fix else routed['input'] if routed else None), (note, text, extra)), entry
+
+
+def act(kind, host, updated, parts):
+    """The one output for a call that runs: its changed input (updatedInput) and the context added beside it
+    (additionalContext), or None when there is neither."""
+    output = {'hookEventName': kind}
+    if updated:
+        output['updatedInput'] = updated
+        if host == 'codex':  # Codex takes a rewritten input only with allow; Claude keeps its own permission flow.
+            output['permissionDecision'] = 'allow'
+    context = '\n\n'.join(part for part in parts if part)
+    if context:
+        output['additionalContext'] = context
+    return {'hookSpecificOutput': output} if len(output) > 1 else None
+
+
+BRIEF_HEADER_FILE = 'brief_header.md'
+BRIEF_HEADER_KEY = 'FLEET_BRIEF_HEADER'
+BRIEF_KEYS = {'Agent': 'prompt', 'Task': 'prompt', 'spawn_agent': 'message', 'mcp__t3-code__delegate_task': 'task'}
+
+
+def brief_header_off(cwd):
+    """FLEET_BRIEF_HEADER=off (or 0, false, no), read like FLEET_REMINDERS: environment, project .env, master.env."""
+    value = os.environ.get(BRIEF_HEADER_KEY) or ''
+    module = events_module()
+    if not value and module:
+        root = module.git_root(cwd)
+        value = ((module.read_env(os.path.join(root, '.env')) if root else {}).get(BRIEF_HEADER_KEY)
+                 or module.master_env().get(BRIEF_HEADER_KEY) or '')
+    return str(value).strip().lower() in ('off', '0', 'false', 'no')
+
+
+def read_brief_header(event, host, key, started):
+    """The brief header's text, or '' when it is switched off, missing (a project's own copy of this hook leaves briefs
+    alone) or unreadable (logged)."""
+    if brief_header_off(str(event.get('cwd') or os.getcwd())):
+        return ''
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), BRIEF_HEADER_FILE)
+    if not os.path.isfile(path):
+        return ''
+    try:
+        with open(path, encoding='utf-8-sig') as stream:
+            header = stream.read().replace('\r\n', '\n').strip()
+    except (OSError, ValueError):
+        header = ''
+    if not header:
+        log_event('brief-header', 'PreToolUse', 'failed', 'header-unreadable',
+                  'The brief header file could not be read; the brief was left as it is', hook_input=event,
+                  host=host, started=started, detail={'field': key})
+    return header
+
+
+# A role sentence that opens a brief ("Act as the implementation sub-agent for this task."): the skills line goes
+# after it. T3 puts its own before the brief it is given, so there the line follows the header.
+ROLE_SENTENCE = re.compile(r'Act as (?:the|an?) [^\n.]{1,80}\.(?=\s|$)')
+
+
+def with_brief_header(event, host, added=None):
+    """The tool input with the brief header (brief_header.md beside this file) at the start of a sub-agent brief and,
+    when the reminders give one, the line naming the skills the brief leaves out after the header and any role
+    sentence that opens the brief; or None to leave the call as it is: not a launch tool, no brief, nothing to add.
+    The header is not added when switched off, unreadable or already at the start. Logs whether it added the header
+    or found it there, and the skills it added, never the brief. added: {'line', 'skills'} from the reminders, or
+    None. Never raises."""
+    started = time.perf_counter()
+    line = (added or {}).get('line') or ''
+    try:
+        tool_name = str(event.get('tool_name') or '')
+        key = BRIEF_KEYS.get(tool_name if tool_name.startswith('mcp__') else tool_name.rsplit('__', 1)[-1])
+        tool_input = event.get('tool_input')
+        if not key or not isinstance(tool_input, dict) or not isinstance(tool_input.get(key), str):
+            return None
+        brief = tool_input[key]
+        header = read_brief_header(event, host, key, started)
+        head = ''
+        if header and brief.replace('\r\n', '\n').lstrip().startswith(header):
+            log_event('brief-header', 'PreToolUse', 'nothing', 'already-present',
+                      'The brief already starts with the header', hook_input=event, host=host, started=started,
+                      detail={'field': key})
+            if line:
+                head, brief = header, brief.replace('\r\n', '\n').lstrip()[len(header):].lstrip()
+        elif header:
+            log_event('brief-header', 'PreToolUse', 'injected', 'added', 'Added the header to the start of the brief',
+                      hook_input=event, host=host, started=started, detail={'field': key})
+            head = header
+        if not head and not line:
+            return None
+        if line:
+            role = ROLE_SENTENCE.match(brief.lstrip())
+            if role:
+                head = (head + '\n\n' if head else '') + role.group().strip()
+                brief = brief.lstrip()[role.end():].lstrip()
+            head = (head + '\n\n' if head else '') + line
+            log_event('reminders', 'PreToolUse', 'injected', 'brief',
+                      'Added a line naming the skills the sub-agent brief leaves out', hook_input=event, host=host,
+                      started=started, detail={'category': 'brief', 'field': key, 'skills': added.get('skills') or []})
+        return dict(tool_input, **{key: head + '\n\n' + brief})
+    except Exception:
+        return None
 
 
 HOOK_TOKEN = re.compile(r"'[^']*'|\"[^\"]*\"|[^\s'\"]+")
@@ -1810,11 +2838,17 @@ def answered_elsewhere(event, host):
             if matcher and matcher != '*' and tool and not re.fullmatch(matcher, tool):
                 continue
             for hook in entry.get('hooks') or []:
-                for key in ('command', 'commandWindows'):
-                    for runtime, runs in registered_copies(str(hook.get(key) or '')):
-                        if os.path.samefile(runtime, mine):  # Any spelling of this very file: the PC's own copy.
-                            return False
-                        elsewhere = elsewhere or runs
+                found = [copy for key in ('command', 'commandWindows')
+                         for copy in registered_copies(str(hook.get(key) or ''))]
+                args = hook.get('args')
+                if isinstance(args, list):  # Exec form: the program is the command, the runtime one of its args.
+                    program = str(hook.get('command') or '')
+                    found += [(str(arg), can_run(program)) for arg in args if HOOK_FILE.search(str(arg)) and
+                              os.path.isabs(str(arg)) and os.path.isfile(str(arg))]
+                for runtime, runs in found:
+                    if os.path.samefile(runtime, mine):  # Any spelling of this very file: the PC's own copy.
+                        return False
+                    elsewhere = elsewhere or runs
         return elsewhere
     except Exception:
         return False
@@ -1831,14 +2865,31 @@ def main(argv=None):
         if not isinstance(event, dict):
             raise ValueError('The event is not a JSON object')
         host = detect_host(event, argv)
+        event['_host'] = host  # Read by shell_text: the shell behind Codex's Bash tool depends on the host.
         if answered_elsewhere(event, host):
             return 0  # No output and no log line: the PC's own copy gives both.
         kind = event.get('hook_event_name')
-        if kind in ('PostToolUse', 'PostCompact'):  # Only the reminders listen here; the hard lines have nothing to say.
+        if kind in ('PostToolUse', 'PostCompact'):  # The reminders and the post-merge start; no hard line here.
+            if kind == 'PostToolUse':
+                post_merge('merged', event, host)
             reminder('after' if kind == 'PostToolUse' else 'compacted', event, host)
             return 0
         if kind == 'UserPromptSubmit':  # The owner's message: the reminders may name skills; never a block.
             output = reminder('prompted', event, host)
+            note = post_merge('noted', event, host)  # A merged cleanup that failed, told once (post_merge.py).
+            try:
+                mode = testing_command(event)  # The owner's /testing --full, --scoped or --mode.
+            except Exception as error:
+                mode = 'failed', 'Fleet testing mode: the command failed (%s); the mode is unchanged. Tell the owner.' % (
+                    type(error).__name__)
+            if mode:
+                log_event('testing-mode', 'UserPromptSubmit', 'failed' if mode[0] == 'failed' else 'recorded', mode[0],
+                          None, hook_input=event, host=host, started=started)
+                note = '\n\n'.join(filter(None, (mode[1], note)))
+            if note:
+                told = ((output or {}).get('hookSpecificOutput') or {}).get('additionalContext')
+                output = dict(output or {}, hookSpecificOutput={'hookEventName': 'UserPromptSubmit',
+                                                                'additionalContext': '\n\n'.join(filter(None, (told, note)))})
             if output:
                 sys.stdout.write(json.dumps(output) + '\n')
                 sys.stdout.flush()

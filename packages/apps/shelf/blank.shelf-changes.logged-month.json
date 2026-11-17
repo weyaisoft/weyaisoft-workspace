@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.shelf-changes.logged-month",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794887133206
+ },
+ "text": {
+  "title_key": "blank.shelf-changes.logged-month.title",
+  "intent": "This month's entry with its new total.",
+  "description": "A month entry for this month with the pages read in it."
+ },
+ "home": {
+  "capsule": "blank.shelf-changes",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "record_make",
+   "value_type": {
+    "kind": "object",
+    "fields": {
+     "month": {
+      "kind": "date"
+     },
+     "pages": {
+      "kind": "decimal",
+      "unit": "none"
+     }
+    },
+    "required": [
+     "month",
+     "pages"
+    ]
+   }
+  }
+ },
+ "bindings": [
+  {
+   "port": "month",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.this-month"
+   }
+  }
+ ]
+}

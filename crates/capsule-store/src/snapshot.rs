@@ -194,7 +194,9 @@ pub fn call(request: &Value) -> Result<Outcome, String> {
         "apply_change_set" => apply_change_set(s, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &mut NoMeter).map(|_| Value::Null),
         "apply_command" => apply_command(s, &arg::<String>(args, "name")?, &arg::<String>(args, "change_set")?, &arg::<String>(args, "profile")?,
             &arg::<String>(args, "requests")?, &mut NoMeter).map(|_| Value::Null),
-        "undo_change_set" => undo_change_set(s, arg(args, "revision")?, &arg::<String>(args, "profile")?, &mut NoMeter).map(|_| Value::Null),
+        // The maker undoing: a person by profile, or an agent (maker "agent") by its id in profile.
+        "undo_change_set" => undo_change_set(s, arg(args, "revision")?, &Maker { kind: arg::<Option<String>>(args, "maker")?.unwrap_or_else(|| "person".into()),
+            id: arg::<String>(args, "profile")? }, &mut NoMeter).map(|_| Value::Null),
         "rollback_capsules" => rollback(s, arg(args, "revision")?, &arg::<Vec<String>>(args, "capsules")?, &arg::<String>(args, "change_set")?, false, &mut NoMeter)
             .map(|_| Value::Null),
         "record_live_state" => record_live_state(s, &arg::<String>(args, "profile")?, &arg::<String>(args, "capsule")?, &arg::<String>(args, "record")?,

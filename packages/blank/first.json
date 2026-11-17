@@ -1,0 +1,30 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "blank.first",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "blank.first.title",
+    "help_key": "blank.first.help",
+    "intent": "Greet the owner in a new world and say what to do next.",
+    "description": "The one capsule a blank world starts with, in the middle of the screen."
+  },
+  "home": {
+    "capsule": "blank.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1794614400000
+  }
+}

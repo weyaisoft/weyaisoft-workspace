@@ -1,0 +1,76 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where.share",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.share.title",
+    "help_key": "cas.pages.showcase.where.share.help",
+    "intent": "Make the rounded fraction.",
+    "description": "The stored fraction with each value rounded to two places."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.where",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "record_make",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "x": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "y": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "width": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "height": {
+            "kind": "decimal",
+            "unit": "ratio"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      }
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

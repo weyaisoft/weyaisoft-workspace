@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.set-last-round",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707866395
+ },
+ "text": {
+  "title_key": "blank.watering-round.set-last-round.title",
+  "intent": "Sets blank.last-round to the out of blank.watering-round.last.",
+  "description": "A step of blank.watering-round. Sets blank.last-round to the out of blank.watering-round.last."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.last-round"
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.pause",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880556089
+ },
+ "text": {
+  "title_key": "blank.timer.pause.title",
+  "intent": "Pause the running session; the countdown holds.",
+  "description": "A button on the clock card. Pause the running session; the countdown holds. Shown only when it applies."
+ },
+ "home": {
+  "capsule": "blank.timer.controls",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 2,
+  "placement.display": "inline",
+  "design.parts": {
+   "label": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "text_colour": {
+      "token": "text"
+     },
+     "font_weight": 500,
+     "font_size": 14,
+     "radius": 40,
+     "padding": [
+      8,
+      18,
+      8,
+      18
+     ]
+    },
+    "hover": {
+     "background": {
+      "token": "line_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "button"
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.face/pause"
+   }
+  }
+ ]
+}

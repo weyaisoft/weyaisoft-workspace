@@ -15,10 +15,14 @@ export function TextBody({ view, body }: { view: RendererView; body: string }) {
   const types: Record<string, ValueType | undefined> = {}
   for (const port of view.ports) if (port.direction === 'in') types[port.name] = port.value_type
   const values = view.values ?? {}, say = sayFrom(view.word)
+  // A paragraph that is one value and nothing else (a capsule's help text, filled whole) is the paragraph's text, not a
+  // figure within it, so it takes the body's own weight (BRN-0124).
   return <div className="text-body" {...view.part('body')}>
-    {body.split(/\n\s*\n/).map((paragraph, n) => <p key={n}>
-      {fill(paragraph, values, types, say).map((part, i) => part.filled
-        ? <span key={i} className="text-value" data-filled="">{drawn(part.parts ?? [])}</span> : part.text)}
-    </p>)}
+    {body.split(/\n\s*\n/).map((paragraph, n) => {
+      const parts = fill(paragraph, values, types, say), whole = parts.length === 1 && parts[0].filled
+      return <p key={n}>{parts.map((part, i) => part.filled
+        ? <span key={i} className={whole ? 'text-value text-value-whole' : 'text-value'} data-filled="">{drawn(part.parts ?? [])}</span>
+        : part.text)}</p>
+    })}
   </div>
 }

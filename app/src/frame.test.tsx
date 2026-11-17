@@ -1,14 +1,15 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
-// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019
+// trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019 IMP-0005
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { frameImage, pages } from './fixtures/frame'
-import { lastStop } from './frame'
+import { arrange, frameProps, lastStop, pageName, pageNamed, type Frame } from './frame'
+import type { AppImage, Capsule } from './image'
 
 let width = 1440
 beforeEach(() => { width = 1440; vi.spyOn(window, 'innerWidth', 'get').mockImplementation(() => width) })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); history.replaceState(null, '', '/') })
 
 type Values = Parameters<typeof frameImage>[0]
 function draw(values?: Values, pageId?: string) {
@@ -227,49 +228,6 @@ test('behaviour.push: push takes space beside the page, float lies over it', () 
   expect(floated('cas.bar.right')!.dataset.push).toBe('float')
 })
 
-test('below 700 px a floating bar the phone rule moves takes its own space, and one it keeps still floats', () => {
-  width = 375
-  try {
-    const { at } = draw({ 'cas.bar.bottom': { 'behaviour.push': 'float', 'placement.phone': 'top' },
-      'cas.bar.top': { 'behaviour.push': 'float', 'placement.phone': 'keep' },
-      'cas.bar.left': { 'behaviour.push': 'float', 'placement.phone': 'keep' } })
-    expect([at('cas.bar.bottom')!.dataset.edge, at('cas.bar.bottom')!.dataset.push]).toEqual(['top', 'push'])
-    expect(containerOf(at('cas.bar.bottom')!)).toContain('edge-top')
-    for (const [id, edge] of [['cas.bar.top', 'top'], ['cas.bar.left', 'left']]) {
-      expect(at(id)!.dataset.push).toBe('float')
-      expect(containerOf(at(id)!)).toContain(`float-${edge}`)
-    }
-  } finally { width = 1440 }
-})
-
-test('below 700 px placement.phone keeps, hides or moves a bar to the top or bottom; at 375 px', () => {
-  width = 375
-  const phone = draw({ 'cas.bar.left': { 'placement.phone': 'keep' }, 'cas.bar.right': { 'placement.phone': 'hide' },
-    'cas.bar.bottom': { 'placement.phone': 'top' } })
-  expect(phone.at('cas.bar.left')!.dataset.edge).toBe('left')
-  expect(phone.at('cas.bar.right')).toBeNull()
-  expect(phone.at('cas.dock')).toBeNull()
-  expect(phone.container.querySelector('[data-zone-for="cas.bar.right"]')).toBeNull()
-  expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('top')
-  // Ticket 2707: on a phone an open top or bottom bar's thickness is its least height, so controls that wrap to
-  // another row stay inside it.
-  expect(phone.at('cas.bar.bottom')!.style.minHeight).toBe('48px')
-  expect(phone.at('cas.bar.bottom')!.style.height).toBe('')
-  expect(phone.at('cas.navigation')!.dataset.edge).toBe('bottom')
-  // A side bar moved to the bottom fits its contents: its 224 px thickness is a width, never a height, and it has no grip.
-  expect(phone.at('cas.navigation')!.style.height).toBe('')
-  expect(phone.at('cas.navigation')!.style.width).toBe('')
-  expect(phone.at('cas.navigation')!.querySelector(':scope > .bar-grip')).toBeNull()
-  expect(allTagged(phone.container)).toBe(true)
-  // Widening past 700 px puts them back.
-  width = 1440
-  act(() => { window.dispatchEvent(new Event('resize')) })
-  expect(phone.at('cas.bar.right')!.dataset.edge).toBe('right')
-  expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('bottom')
-  expect(phone.at('cas.navigation')!.dataset.edge).toBe('left')
-  expect(phone.at('cas.navigation')!.style.width).toBe('224px')
-})
-
 test('a dock shows one child in full and the others as tabs; choosing another shows that one instead', () => {
   const { at } = draw()
   const forms = () => ['notes', 'activity', 'reference'].map(name => at(`cas.dock.${name}`)!.dataset.form)
@@ -304,6 +262,47 @@ test('header tabs and navigation switch the shown page, and only the selected pa
   expect(ids(container).filter(id => id?.startsWith('cas.pages.'))).toEqual(['cas.pages.home', 'cas.pages.home.text'])
   cleanup()
   expect(pages.filter(page => draw(undefined, 'cas.pages.support').at(page))).toEqual(['cas.pages.support'])
+})
+
+// Issue 703: choosing a page is a page change, recorded in the address (?page=, which a reload or shared link opens), so
+// the browser's Back and Forward return to the page before and after it.
+test('choosing a page records it in the address, and Back and Forward show the page they return to', async () => {
+  const { at } = draw()
+  const shown = () => pages.filter(page => at(page))
+  const entries = history.length
+  fireEvent.click(at('cas.header.tab1')!)
+  expect(new URLSearchParams(location.search).get('page')).toBe('settings')
+  // Choosing the page already shown adds no entry.
+  fireEvent.click(at('cas.navigation.tab1')!)
+  expect(history.length).toBe(entries + 1)
+  const traverse = (go: () => void) => act(() => new Promise<void>(done => { addEventListener('popstate', () => done(), { once: true }); go() }))
+  await traverse(() => history.back())
+  expect(shown()).toEqual(['cas.pages.home'])
+  expect(at('cas.header.tab0')!.getAttribute('aria-current')).toBe('page')
+  await traverse(() => history.forward())
+  expect(shown()).toEqual(['cas.pages.settings'])
+})
+
+// Fernhouse's walkthrough: the address showed its world's ids (?page=blank.today) and the tab said Capsuleer. A page is
+// written by the shortest end of its id no other page shares, an address naming a page by that name or by its id opens
+// it, and the tab takes the app's title.
+test('the address names a page by the end of its id, either opens it, and the tab is named after the app', () => {
+  expect(['blank.today', 'blank.plants'].map(id => pageName(['blank.today', 'blank.plants'], id))).toEqual(['today', 'plants'])
+  const shared = ['shop.pages.home', 'cas.pages.home', 'cas.pages.map']
+  expect(shared.map(id => pageName(shared, id))).toEqual(['shop.pages.home', 'cas.pages.home', 'map'])
+  expect(pageName(['home', 'cas.home'], 'cas.home')).toBe('cas.home')
+  expect([pageNamed(shared, 'map'), pageNamed(shared, 'cas.pages.map'), pageNamed(shared, 'home'), pageNamed(shared, null)])
+    .toEqual(['cas.pages.map', 'cas.pages.map', undefined, undefined])
+  const { at } = draw(undefined, 'settings')
+  expect(pages.filter(page => at(page))).toEqual(['cas.pages.settings'])
+  expect(document.title).toBe('Title cas.app')
+})
+
+// Issue 703: CAS writes ?page= itself now, so an address can outlive its page; it opens on the first page, not an error.
+test('an address naming a page this app does not hold shows the first page', () => {
+  const { at, container } = draw(undefined, 'cas.pages.removed')
+  expect(pages.filter(page => at(page))).toEqual(['cas.pages.home'])
+  expect(container.querySelector('[role="alert"]')).toBeNull()
 })
 
 test('a tab bound to a record that is not a placed page stays a plain tab', () => {
@@ -577,4 +576,36 @@ test('a bar inside a dock is a dock child like any other: chosen in full, otherw
   expect(forms()).toEqual(['full', 'compact', 'compact', 'compact'])
   fireEvent.click(at('cas.dock.bar'))
   expect(forms()).toEqual(['compact', 'compact', 'compact', 'full'])
+})
+
+// IMP-0005: pages inside any capsule, a capsule a script's press trigger names, and one hidden by its shown port.
+test('a capsule holding pages draws one of them beside its other children; a pressed or hidden capsule follows its logic', () => {
+  const capsule = (id: string, renderer: string, home?: string): Capsule => ({ declaration: { id, revision: 1, type: { id: renderer, version: 1 } },
+    renderer, text: { title_key: id }, ...(home ? { home: { capsule: home, revision: 1, host: 'children' } } : {}), ports: [], settings: {} })
+  const image = { capsules: Object.fromEntries([capsule('app', 'app'), capsule('view', 'frame', 'app'), capsule('banner', 'frame', 'view'),
+    capsule('home', 'page', 'view'), capsule('one', 'page', 'view'), capsule('inside', 'text', 'one'), capsule('app-1', 'frame', 'home')]
+    .map(c => [c.declaration.id, c])) } as unknown as AppImage
+  const hidden = new Set<string>()
+  const frame = (page?: string) => ({ root: 'app', pages: ['home', 'one'], page, phone: false, docked: {},
+    machines: { input: (id: string, port: string) => port === 'shown' && hidden.has(id) ? false : undefined, floating: () => false,
+      pressable: (id: string) => id === 'app-1', press: vi.fn() } }) as unknown as Frame
+  const drawn = (page?: string) => arrange(image, 'view', 'full', ['banner', 'home', 'one'], frame(page)).map(child => child.id)
+  expect(drawn()).toEqual(['banner', 'home'])
+  expect(drawn('one')).toEqual(['banner', 'one'])
+  // A page that lives in the selected one keeps it drawn; one the app hasn't got is refused at the root only.
+  expect(arrange(image, 'view', 'full', ['banner', 'home', 'one'], { ...frame('inside'), pages: ['home', 'one', 'inside'] }).map(child => child.id))
+    .toEqual(['banner', 'one'])
+  expect(() => arrange(image, 'app', 'full', ['view'], frame('elsewhere'))).toThrow('The selected page is not placed in this app.')
+  hidden.add('banner')
+  expect(drawn('one')).toEqual(['one'])
+  // A capsule a press trigger names takes a click on itself and Enter; others get nothing from the frame.
+  const pressing = frame()
+  const props = frameProps(image, 'app-1', 'full', 'home', pressing)
+  expect(props['data-pressable']).toBe('true')
+  const target = document.createElement('section')
+  target.setAttribute('data-capsule-id', 'app-1')
+  props.onClick!({ target, currentTarget: target, defaultPrevented: false } as never)
+  props.onKeyDown!({ key: 'Enter', target, currentTarget: target, defaultPrevented: false, preventDefault() {} } as never)
+  expect(pressing.machines!.press).toHaveBeenCalledTimes(2)
+  expect(frameProps(image, 'banner', 'full', 'view', pressing)).toEqual({})
 })

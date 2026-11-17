@@ -11,6 +11,7 @@ import core from '../../capsuleer-schemas/catalogue/core.json'
 import { hostsFor, numberSetting, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
 import { settingDefinition } from './store'
 import { capsuleLabel } from './rename'
+import { said, word } from './words'
 
 export interface Place { target: string; label: string }
 // Only the app selected by ImageView controls the whole layout, never a child or another loaded app.
@@ -32,7 +33,7 @@ export const layoutLocked = (image: AppImage, root: string) => !!image.capsules[
   || shellsOf(image, root).some(id => setting(image.capsules[id], 'layout.locked') === true))
 
 export function layoutLockReason(image: AppImage, locale: string): string {
-  try { return text(image, locale, 'cas.layout.locked') } catch { return 'The layout is locked' }
+  return word(image, locale, 'cas.layout.locked')
 }
 interface HostType { name: string; accepts?: string[]; max_children?: number; label_key?: string }
 const TARGET = /^[^/]+\/[^/]+$/
@@ -63,13 +64,13 @@ export function withTargets(image: AppImage, session: ReadonlyMap<string, Sessio
 export function moveReason(image: AppImage, capsule: Capsule, locale: string, id = 'placement.target'): string | undefined {
   const entry = settingEntry(image, capsule, id), own = entry?.layers?.personal as Fields | undefined
   const definition = settingDefinition(image, id)
-  const blocked = entry?.policy === 'locked' || own?.closed === 'locked' ? ['cas.setting.locked', 'Locked by its type']
+  const blocked = entry?.policy === 'locked' || own?.closed === 'locked' ? 'cas.setting.locked'
     : !entry || entry.policy === 'off' || !(Array.isArray(definition?.scopes) && definition.scopes.includes('personal'))
       || !own || Object.hasOwn(own, 'closed')
-      ? ['cas.setting.not_personal', "Can't take a personal value"]
+      ? 'cas.setting.not_personal'
       : entry.layers?.global_override && Object.hasOwn(entry.layers.global_override, 'value')
-        ? ['cas.setting.overridden', 'Pinned by a global override'] : undefined
-  if (blocked) { try { return text(image, locale, blocked[0]) } catch { return blocked[1] } }
+        ? 'cas.setting.overridden' : undefined
+  if (blocked) return word(image, locale, blocked)
 }
 
 // The places capsule id may move to; undefined when its move rule or its personal placement policy forbids it.
@@ -125,8 +126,9 @@ function placesOf(image: AppImage) {
   }
   return { loaded, hostType, exists, parentOf, holds, held }
 }
-const wordIn = (image: AppImage, locale: string, key: unknown, fallback: string) => {
-  try { return text(image, locale, String(key)) } catch { return fallback }
+// A word of the image's table; else the given fallback (a host's own name), else the shipped catalogue's.
+const wordIn = (image: AppImage, locale: string, key: unknown, fallback?: string) => {
+  try { return text(image, locale, String(key)) } catch { return fallback ?? said(String(key)) }
 }
 
 export function placesFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>, session?: string): Place[] | undefined {
@@ -134,7 +136,7 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
   const moving = loaded(id)
   const moves = moving && setting(moving, 'placement.moves')
   if (!moving || moves === 'nowhere' || moveReason(image, moving, locale)) return undefined
-  const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
+  const word = (key: unknown, fallback?: string) => wordIn(image, locale, key, fallback)
   const homeKey = moving.home && loaded(moving.home.capsule) ? `${moving.home.capsule}/${moving.home.host}` : undefined
   const target = session ?? setting(moving, 'placement.target')
   const parent = target === 'float' ? undefined : parentOf(moving, target)
@@ -160,8 +162,8 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     return type.max_children === undefined || held(key) < type.max_children
   }
   const label = (key: string): string => {
-    if (key === 'home') return word('cas.place.home', 'Home')
-    if (key === 'float') return word('cas.place.float', 'Float')
+    if (key === 'home') return word('cas.place.home')
+    if (key === 'float') return word('cas.place.float')
     const [at, host] = key.split('/'), c = loaded(at)!
     return `${capsuleLabel(image, locale, at)}: ${word(hostType(c, host)?.label_key, host)}`
   }
@@ -205,16 +207,22 @@ export function stepsFor(image: AppImage, id: string, locale: string, drawn: Rea
     .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
   const at = siblings.indexOf(id)
   if (!host || at < 0) return []
-  const step = (by: -1 | 1, key: string, fallback: string): Step[] => {
+  // The host's pages are drawn one at a time in one place (frame.tsx arrange), so the page on screen stands for all of
+  // them, hidden ones too: they move together and keep their own order, or the host would open on another page (#688).
+  const pages = Object.entries(image.capsules).filter(([at, c]) => c.renderer === 'page' && setting(c, 'placement.shown') !== false
+    && !afloat(at, c) && parentOf(c) === host)
+    .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
+  const step = (by: -1 | 1, key: string): Step[] => {
     const next = at + by
     if (next < 0 || next >= siblings.length) return []
-    const sequence = [...siblings]
-    ;[sequence[at], sequence[next]] = [sequence[next], sequence[at]]
+    const swapped = [...siblings]
+    ;[swapped[at], swapped[next]] = [swapped[next], swapped[at]]
+    const sequence = [...new Set(swapped.flatMap(capsule => pages.includes(capsule) ? pages : [capsule]))]
     const writes = sequence.map((capsule, value) => ({ capsule, value })).filter(w => order(loaded(w.capsule)!) !== w.value)
     if (writes.some(w => moveReason(image, loaded(w.capsule)!, locale, 'placement.order'))) return []
-    return [{ label: wordIn(image, locale, key, fallback), writes }]
+    return [{ label: wordIn(image, locale, key), writes }]
   }
-  return [...step(-1, 'cas.place.earlier', 'Earlier'), ...step(1, 'cas.place.later', 'Later')]
+  return [...step(-1, 'cas.place.earlier'), ...step(1, 'cas.place.later')]
 }
 
 // ---------- swapping with a capsule in another host (ticket 2083) ----------
@@ -228,7 +236,7 @@ export interface Swap { label: string; writes: { capsule: string; target: string
 export function swapsFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>,
   floating: (id: string) => boolean = () => false): Swap[] {
   const { loaded, hostType, parentOf } = places(image)
-  const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
+  const word = (key: unknown, fallback?: string) => wordIn(image, locale, key, fallback)
   const order = (c: Capsule) => numberSetting(c, 'placement.order', 0)
   const placed = (at: string, c: Capsule) => drawn.has(at) && setting(c, 'placement.shown') !== false && !floating(at)
     && setting(c, 'placement.target') !== 'float'
@@ -261,4 +269,56 @@ export function swapsFor(image: AppImage, id: string, locale: string, drawn: Rea
     const label = `${capsuleLabel(image, locale, at)} (${capsuleLabel(image, locale, holder)}: ${word(hostType(parent, host)?.label_key, host)})`
     return [{ label, writes: [{ capsule: id, target: there, order: order(c) }, { capsule: at, target: here, order: order(moving) }] }]
   })
+}
+
+// ---------- beside or into another capsule (BRN-0135) ----------
+// A command's move puts the capsule after, before or next to (after) another capsule, in the host that capsule sits in
+// now, or into it, last among its contents in the first of its hosts Move offers. The host must be one Move offers
+// (placesFor, so placement.moves and move_to, the host's accepts and max_children, and the capsule's personal
+// placement.target all hold), or the one the capsule is in now, where only its order changes. Orders are written as
+// Earlier and Later write them: 0, 1, 2 ... in the new order, for the capsule and each capsule whose order changes, and
+// each of those must take a personal placement.order (moveReason). drawn is what the image draws; a float holds no place
+// and gives none beside it. A refusal is its reason, in words.
+export type BesideWord = 'after' | 'before' | 'next_to' | 'into'
+export type Beside = { writes: { capsule: string; target?: string; order: number }[] } | { refused: string }
+export function moveBeside(image: AppImage, id: string, word: BesideWord, other: string, locale: string,
+  drawn: ReadonlySet<string>): Beside {
+  const { loaded, parentOf } = places(image)
+  const moving = loaded(id), there = loaded(other)
+  const label = (at: string) => Object.hasOwn(image.capsules, at) ? capsuleLabel(image, locale, at) : at
+  const said = (key: string, values: Record<string, string>) =>
+    wordIn(image, locale, key).replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all)
+  const nowhere = (): Beside => ({ refused: said('cas.command.no_place', { capsule: label(id),
+    place: wordIn(image, locale, `cas.command.place.${word}`), other: label(other) }) })
+  if (!moving || !there) return nowhere()
+  const blocked = setting(moving, 'placement.moves') === 'nowhere' ? wordIn(image, locale, 'cas.command.immovable')
+    : moveReason(image, moving, locale) ?? moveReason(image, moving, locale, 'placement.order')
+  if (blocked) return { refused: `${label(id)}: ${blocked}` }
+  const afloat = (c: Capsule) => setting(c, 'placement.target') === 'float'
+  const now = afloat(moving) ? undefined : parentOf(moving)
+  const homeKey = moving.home && `${moving.home.capsule}/${moving.home.host}`
+  const offered = (placesFor(image, id, locale, drawn) ?? []).map(p => p.target === 'home' ? homeKey : p.target)
+  let host: string | undefined
+  if (word === 'into') host = now?.startsWith(`${other}/`) ? now : offered.find(key => key?.startsWith(`${other}/`))
+  else {
+    const beside = afloat(there) ? undefined : parentOf(there)
+    host = beside && (beside === now || offered.includes(beside)) ? beside : undefined
+  }
+  if (!host) return nowhere()
+  const order = (c: Capsule) => numberSetting(c, 'placement.order', 0)
+  const siblings = Object.entries(image.capsules).filter(([at, c]) => at !== id && drawn.has(at)
+    && setting(c, 'placement.shown') !== false && !afloat(c) && parentOf(c) === host)
+    .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
+  const beside = siblings.indexOf(other)
+  if (word !== 'into' && beside < 0) return nowhere()
+  const at = word === 'into' ? siblings.length : beside + (word === 'before' ? 0 : 1)
+  const sequence = [...siblings.slice(0, at), id, ...siblings.slice(at)]
+  const writes = sequence.map((capsule, value) => ({ capsule, order: value }))
+    .filter(w => w.capsule === id || order(loaded(w.capsule)!) !== w.order)
+  for (const w of writes) {
+    const reason = w.capsule === id ? undefined : moveReason(image, loaded(w.capsule)!, locale, 'placement.order')
+    if (reason) return { refused: `${label(w.capsule)}: ${reason}` }
+  }
+  const target = host === now ? undefined : host === homeKey ? 'home' : host
+  return { writes: writes.map(w => w.capsule === id && target !== undefined ? { ...w, target } : w) }
 }

@@ -58,9 +58,10 @@ test('the count badge is the capsule\'s count output, in its heading in compact 
   expect(badge(compact)?.textContent).toBe('2')
   expect(badge(compact)?.parentElement?.classList.contains('capsule-heading')).toBe(true)
   expect(badge(compact)?.dataset.partOf).toBe(COMPACT)
-  // Only a capsule that declares the output asks the runtime for it.
-  expect(new Set(asked)).toEqual(new Set([COMPACT, RUNNING]))
-  // No other Gallery capsule declares a count output, and here the running capsule's program gives none.
+  // Only a capsule that declares the output asks the runtime for it: the compact and running capsules, and the Run
+  // behaviour showcase's drop and queue lines, whose count badge is the row's finished runs (BRN-0130, core 26).
+  expect(new Set(asked)).toEqual(new Set([COMPACT, RUNNING, `${GALLERY}.runs.drop.line`, `${GALLERY}.runs.queue.line`]))
+  // No other Gallery capsule declares a count output, and here the programs other than the compact one give none.
   expect(view.container.querySelectorAll('[data-part="count_badge"]')).toHaveLength(1)
   cleanup()
   const icon = image()
@@ -132,8 +133,11 @@ test('only a capsule drawing its status or count watches its program, and a step
     stamp: program => program === RUNNING ? stamp : 0 }
   const view = draw(image(), watching)
   // The lifetimes capsule (goal 12d), the one that knows where it is (goal 14) and the signals showcase (goal 15) draw
-  // their status lines too.
-  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING, `${GALLERY}.kept`, `${GALLERY}.where`, `${GALLERY}.signals`]))
+  // their status lines too, as do the compute showcases (lists, numbers, ranges, records; core 28), the state machine's
+  // state and the Run behaviour rows (core 26 and 27), each a program with a status or count output.
+  const showcases = ['kept', 'where', 'signals', 'lists', 'numbers', 'ranges', 'records', 'machine.state',
+    'runs.ask.line', 'runs.drop.line', 'runs.heavy.line', 'runs.long.line', 'runs.queue.line']
+  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING, ...showcases.map(name => `${GALLERY}.${name}`)]))
   const badge = () => view.at(RUNNING).querySelector('[data-part="count_badge"]')?.textContent
   expect(badge()).toBe('1')
   act(() => { value = 2; stamp = 1; notifies[watched.lastIndexOf(RUNNING)]() })

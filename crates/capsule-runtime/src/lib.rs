@@ -38,7 +38,10 @@
 //! boundary's integer rule: 3 and 3.0 alike, never 3.5. A local variable starts at its
 //! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
 //! without an error. An effect step
-//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
+//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them, an emit
+//! counting as one in its script's budget and its callers' (and in each program's own max_effects as it is evaluated,
+//! zero when it declares none); an action with a rate_limit is handed on at most count times in any per_ms of recorded
+//! time across the Session's runs, compensations excepted, else the step fails with rate_limited (J5). The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
@@ -88,8 +91,10 @@
 //! records by its key field's value as text, as a table's key is (goal 28c).
 //! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
 //! host with its fixed handler, and an action in neither ends the run refused.
-//! Left for later stages: the store write of shared variables, a program's
-//! max_effects and traces; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
+//! A program evaluation the host asks to trace gives a capsuleer/trace@1 document of its own nodes
+//! ([`Evaluation::trace`]). Lasting values (session, device, person, world) are handed to the host to keep
+//! ([`Session::lasting`]); the app saves person and world ones in the store. Left for later stages: waking a program
+//! (rather than a script's timer trigger) when a timer or cycle comes due,
 //! which the host does by evaluating it again. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -101,6 +106,7 @@
 pub mod command;
 mod digest;
 mod files;
+mod live;
 mod machine;
 mod ops;
 mod queue;
@@ -114,6 +120,7 @@ use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
+pub use live::{LiveReport, LiveRun, LiveState};
 pub use machine::MachineRun;
 pub use script::{Effect, Recording, ScriptRun};
 pub use queue::{Chain, QueueBatch};
@@ -195,6 +202,8 @@ pub struct Image {
     /// The effect actions an effect step can take, the core's and the image's: id to (handler, moves_money,
     /// needs_approval).
     actions: BTreeMap<String, (String, bool, bool)>,
+    /// The actions that declare a rate_limit (J5): id to (count, per_ms).
+    rate_limits: BTreeMap<String, (u64, i64)>,
     /// Core units and the image's package units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// The zone rules the image pins, by zone name.
@@ -450,7 +459,78 @@ fn wire_end(capsules: &BTreeMap<String, Capsule>, owner: &str, members: &[String
     Ok(key)
 }
 
+/// Moves every date and timestamp in a value: a date's day number by `day`, a timestamp by `timestamp`, which keeps
+/// its time on the zone's clock. None when one would leave its range.
+fn moved(v: Value, day: &dyn Fn(i64) -> Option<i64>, timestamp: &dyn Fn(i64) -> Option<i64>) -> Option<Value> {
+    let each = |x: Value| moved(x, day, timestamp);
+    Some(match v {
+        Value::Date(d) => Value::Date(value::Date::checked(day(d.0)?)?),
+        Value::Timestamp(t) => Value::Timestamp(timestamp(t)?),
+        Value::List(items) => Value::List(items.into_iter().map(each).collect::<Option<_>>()?),
+        Value::Record(m) => Value::Record(m.into_iter().map(|(k, x)| each(x).map(|x| (k, x))).collect::<Option<_>>()?),
+        Value::Map(m) => Value::Map(m.into_iter().map(|(k, x)| each(x).map(|x| (k, x))).collect::<Option<_>>()?),
+        Value::Optional(Some(x)) => Value::Optional(Some(Box::new(each(*x)?))),
+        Value::Union { case, value } => Value::Union { case, value: Box::new(each(*value)?) },
+        Value::Interval(i) => {
+            let value::Interval { lo, hi, lo_inclusive, hi_inclusive, best } = *i;
+            let bound = |b: Option<Value>| b.map(each).map_or(Some(None), |x| x.map(Some));
+            Value::Interval(Box::new(value::Interval { lo: bound(lo)?, hi: bound(hi)?, lo_inclusive, hi_inclusive, best: bound(best)? }))
+        }
+        other => other,
+    })
+}
+
 impl Image {
+    /// A variable's starting value as read at `at` (ms since 1970), or why it has none. With as_of (#742), the day the
+    /// value was written for in a zone, every date and timestamp in it moves by the whole days from that day to the
+    /// day `at` falls on in that zone, a timestamp keeping its time on the zone's clock; so data seeded on one day
+    /// stands in the same place relative to whatever day it is read. Without `at`, or without as_of, it is as written.
+    /// With as_of's by month (or year), they move instead by the whole calendar months (or years) from that day's month
+    /// (or year) to the one `at` falls in, each keeping its day of the month, or the month's last day when it has fewer
+    /// (FAIL-0115): so a series of months written as of a day keeps its months, the last one always the current month.
+    pub fn starting(&self, variable: &str, at: Option<i64>) -> Result<Value, String> {
+        let op = &self.capsules.get(variable).filter(|c| c.op["name"] == "variable").ok_or_else(|| format!("{variable} is not a variable in the image"))?.op;
+        let written = Value::parse(&op["value_type"], &op["value"])?;
+        let (Some(at), Some(day)) = (at, op["as_of"]["date"].as_str().and_then(value::Date::parse)) else { return Ok(written) };
+        let zone = op["as_of"]["zone"].as_str().unwrap_or_default();
+        let rules = self.zones.get(zone);
+        let offset = |t: i64| time::fixed_offset(zone).or_else(|| rules.map(|r| r.offset_at(t)));
+        let now = offset(at).ok_or_else(|| format!("as_of names zone {zone}, whose rules the image doesn't pin"))?;
+        let today = at.checked_add(now).ok_or("as_of: the time read overflows")?.div_euclid(time::DAY_MS);
+        let month = |d: i64| { let (y, m, _) = time::civil_from_days(d); y * 12 + m - 1 };
+        let by = op["as_of"]["by"].as_str().unwrap_or("day");
+        let (days, months) = match by {
+            "day" => (today - day.0, 0),
+            "month" => (0, month(today) - month(day.0)),
+            "year" => (0, (time::civil_from_days(today).0 - time::civil_from_days(day.0).0) * 12),
+            other => return Err(format!("as_of moves by day, month or year, not {other}")),
+        };
+        if days == 0 && months == 0 { return Ok(written); }
+        // A day number moved: by days, or by months keeping its day of the month (the month's last when it has fewer).
+        let shift = |d: i64| -> Option<i64> {
+            if months == 0 { return d.checked_add(days); }
+            let (_, _, dd) = time::civil_from_days(d);
+            let to = month(d).checked_add(months)?;
+            let (y, m) = (to.div_euclid(12), to.rem_euclid(12) + 1);
+            Some(time::days_from_civil(y, m, dd.min(time::month_days(y, m))))
+        };
+        // The same time on the zone's clock on the moved day: one the clocks skip keeps the offset it had; one they
+        // repeat takes the earlier instant.
+        let timestamp = |t: i64| {
+            let was = offset(t)?;
+            let here = t.checked_add(was)?;
+            let local = shift(here.div_euclid(time::DAY_MS))?.checked_mul(time::DAY_MS)?.checked_add(here.rem_euclid(time::DAY_MS))?;
+            Some(match (time::fixed_offset(zone), rules) {
+                (Some(o), _) => local - o,
+                (None, Some(r)) => r.instants(local).first().copied().unwrap_or(local - was),
+                (None, None) => return None,
+            })
+        };
+        let shifted = moved(written, &shift, &timestamp).ok_or("as_of: a date or timestamp moved to today leaves its range")?;
+        shifted.conforms(&op["value_type"])?;
+        Ok(shifted)
+    }
+
     pub fn load(bytes: &[u8]) -> Result<Self, Refusal> {
         let mut json: Json = serde_json::from_slice(bytes).map_err(|e| Refusal::new("R_JSON", e.to_string()))?;
         // The image is host data too: the whole of it is checked against the app-image schema by the shared checker,
@@ -581,6 +661,9 @@ impl Image {
         let flags = |a: &Json| (s(&a["handler"]).to_string(), a["moves_money"] == true, a["needs_approval"] == true);
         let mut actions: BTreeMap<String, (String, bool, bool)> = list(&core["effects"]).iter()
             .map(|a| (s(&a["id"]).to_string(), flags(a))).collect();
+        let rate = |a: &Json| Some((natural(&a["rate_limit"]["count"])?, i64::try_from(natural(&a["rate_limit"]["per_ms"])?).ok()?));
+        let mut rate_limits: BTreeMap<String, (u64, i64)> = list(&core["effects"]).iter()
+            .filter_map(|a| Some((s(&a["id"]).to_string(), rate(a)?))).collect();
         // The package effect actions the image's steps take, which the schema has checked; core actions only come
         // with the core.
         for (id, a) in entries(&json["effects"]) {
@@ -588,10 +671,11 @@ impl Image {
                 return Err(Refusal::new("R_CATALOGUE", format!("image effect {id} is a core action, which only the shipped core catalogue defines")));
             }
             actions.insert(id.clone(), flags(a));
+            if let Some(limit) = rate(a) { rate_limits.insert(id.clone(), limit); }
         }
         static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, rate_limits, units, zones, settings: settings.clone(), left_out, loaded })
     }
 
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry
@@ -802,6 +886,9 @@ pub struct Inputs {
     stored: BTreeMap<(String, String, String), Json>,
     /// The content of each file the person picked that the run may read, by the SHA-256 of its bytes (goal 28e).
     files: BTreeMap<String, String>,
+    /// How far the host's recording reaches (BRN-0130): a live run's host time, so a wait reads no event before it as
+    /// missing and times out only once it has passed.
+    until: Option<i64>,
     trace: bool,
 }
 impl Inputs {
@@ -836,6 +923,12 @@ impl Inputs {
     /// executions of a step consume separate completions, in timestamp order.
     pub fn effect_completed(mut self, step: &str, at: i64, outputs: Json) -> Self {
         self.completions.push((step.into(), at, outputs));
+        self
+    }
+    /// The host's time the recording reaches (BRN-0130): every event and completion up to it is recorded, so a wait
+    /// with nothing by then has none, and one whose deadline is before it has timed out.
+    pub fn recorded_until(mut self, ms: i64) -> Self {
+        self.until = Some(ms);
         self
     }
     /// A value for a bound port, an input op's out, a variable's value or a program's interface input.
@@ -913,6 +1006,11 @@ fn recorded_time(inputs: &Inputs) -> Result<(), Refusal> {
         }
         last = Some(*t);
     }
+    if let Some(until) = inputs.until {
+        if inputs.at.is_none_or(|at| until < at) || !matches!(admit(&json!({"kind":"timestamp"}), &Input::Json(json!(until))), Runtime::Known(_)) {
+            return Err(Refusal::new("R_TIME", "the recording's end (until) must be a timestamp at or after the run's start"));
+        }
+    }
     for records in [&inputs.events, &inputs.completions] {
         let mut last = inputs.at.ok_or_else(|| Refusal::new("R_TIME", "timed host inputs need the run's start time (at)"));
         for (_, at, _) in records {
@@ -959,8 +1057,25 @@ pub struct Evaluation {
     /// Nodes evaluated and wires read, components included.
     pub nodes: usize,
     pub wires: usize,
+    /// Each of the program's own nodes as it was worked out, when the host asked for a trace (O1).
+    traced: Option<Vec<trace::Traced>>,
 }
 impl Evaluation {
+    /// The evaluation as a capsuleer/trace@1 document named `run_id`, redacted as the image's confidentiality labels
+    /// say: the program's own nodes in evaluation order, each with the values wired into it, the values it gave, the
+    /// code it failed with and the recorded time. A component's inner nodes are its own; the use that called it is
+    /// recorded. Refused when the host didn't ask to trace ([`Inputs::traced`]) or the run id is malformed.
+    pub fn trace(&self, image: &Image, run_id: &str) -> Result<Json, Refusal> {
+        let Some(steps) = &self.traced else {
+            return Err(Refusal::new("R_TRACE", "the evaluation wasn't traced: ask for it with Inputs::traced"));
+        };
+        trace::document(image, &self.program, steps, run_id)
+    }
+    /// Whether a secret could decide or reach any of the program's own nodes, by the image's labels: then its failure
+    /// may say what its trace withholds, and a host shows neither.
+    pub fn reached_secret(&self, image: &Image) -> bool {
+        image.programs.get(&self.program).is_some_and(|p| p.order.iter().any(|id| trace::secret(image, id)))
+    }
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
         self.values.get(&(capsule.to_string(), port.to_string()))
     }
@@ -991,6 +1106,9 @@ struct Run {
 struct Stats {
     nodes: usize,
     wires: usize,
+    /// The program meter (BRN-0130, src/live.rs): the most nodes, and for a program the host evaluates, the most
+    /// recorded time, an evaluation may take.
+    meter: Option<live::Meter>,
 }
 
 /// The same argument expansion for a value use and a use in a script's flow.
@@ -1273,6 +1391,8 @@ pub struct Session<'a> {
     /// Each started (machine, instance) pair's state and locals; None is the default instance.
     machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
+    /// Each rate-limited action's recorded times in this Session, oldest first, within its last per_ms (J5).
+    rate_windows: BTreeMap<String, Vec<i64>>,
     test: Option<Box<test::Test>>,
     /// The shared variables and machine instances that script and machine runs a secret decided left behind or could
     /// have written (REQ-0037), by taint_key. A run that reads one is decided by it too. (Op state, earlier values and
@@ -1288,11 +1408,18 @@ pub struct Session<'a> {
     crossed: std::cell::Cell<bool>,
     /// Content csv_write made in the run under way, by hash (goal 28e); the run hands it on in ScriptRun::files.
     made_files: BTreeMap<String, String>,
+    /// The max_effects budgets an emit worked out now counts against: each script frame around it (its own and its
+    /// callers') and each program being evaluated, outermost first. An emit over any of them is refused.
+    emit_budgets: Vec<std::rc::Rc<script::EffectBudget>>,
+    /// The traced program evaluation's nodes so far, while one is under way (O1).
+    traced: Option<Vec<trace::Traced>>,
+    /// Live runs and how the run under way waits or is cancelled (BRN-0130, src/live.rs).
+    live: live::Live,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new() }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), rate_windows: BTreeMap::new(), test: None,
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new(), emit_budgets: vec![], traced: None, live: live::Live::default() }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
@@ -1539,8 +1666,9 @@ impl<'a> Session<'a> {
         recorded_time(inputs)?;
         self.bytes = Some(ByteBudget::new(image,program,inputs)?);
         let interface = interface(image, program, inputs);
-        let mut stats = Stats::default();
+        let mut stats = Stats { meter: Some(live::Meter::new(self, program, inputs, true)?), ..Stats::default() };
         let path = format!("{program}/");
+        self.traced = inputs.trace.then(Vec::new);
         let run = match self.byte_owned(&interface,ByteOwners::new()) {
             Ok(mut owners) => self.program(program, &path, &interface, &mut owners, inputs, &mut vec![program.to_string()], &mut stats),
             Err(error) => Run { failure: Some(error), ..Run::default() },
@@ -1550,12 +1678,23 @@ impl<'a> Session<'a> {
         let verdict = p.verdict.as_ref().map(|key| {
             failure.clone().or_else(|| run.ports.get(key).or_else(|| (key.0 == program).then(|| run.outputs.get(&key.1)).flatten()).cloned()).unwrap_or_else(|| Runtime::unknown("the verdict port has no value"))
         });
-        Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires })
+        let traced = self.traced.take();
+        Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires, traced })
     }
 
     fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
         let image = self.image;
         let p = &image.programs[program];
+        // A program's own max_effects (none declared is zero) bounds its emits, its components' included.
+        self.emit_budgets.push(std::rc::Rc::new(script::EffectBudget::new(program, natural(&image.capsules[program].op["max_effects"]).unwrap_or(0))));
+        let run = self.program_nodes(program, p, path, interface, interface_bytes, inputs, stack, stats);
+        self.emit_budgets.pop();
+        run
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn program_nodes(&mut self, program: &str, p: &Program, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
+        let image = self.image;
         let mut run = Run::default();
         if self.chain_exhausted() {
             run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
@@ -1578,6 +1717,11 @@ impl<'a> Session<'a> {
             if !self.chain_step() {
                 run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
                 self.test_producer_outcome(id,Some(queue::CHAIN_BUDGET));
+                break;
+            }
+            if let Some((code, reason)) = stats.meter.as_ref().and_then(|meter| meter.over(stats.nodes, inputs)) {
+                self.test_producer_outcome(id,Some(code));
+                run.failure = Some((code.into(), reason));
                 break;
             }
             let c = &image.capsules[id];
@@ -1621,6 +1765,12 @@ impl<'a> Session<'a> {
                 failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
             }
             self.test_producer_outcome(id,failure.as_ref().map(|(code,_)| code.as_str()));
+            // The traced program's own nodes only: a component's are inside the use that called it.
+            if stack.len() == 1 {
+                if let Some(traced) = &mut self.traced {
+                    traced.push(trace::Traced::node(id, p, &admitted.values, &outs, failure.as_ref().map(|(code,_)| code.as_str()), inputs.at));
+                }
+            }
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {
@@ -1691,7 +1841,7 @@ impl<'a> Session<'a> {
                 aliases = owners;
                 outputs
             },
-            "map" | "filter" | "reduce" | "group" => self.list_op(c, id, read, inputs, path, stack, stats, emits),
+            "map" | "filter" | "count" | "find_first" | "reduce" | "group" => self.list_op(c, id, read, inputs, path, stack, stats, emits),
             "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
             _ => {
                 let cx = Ctx { image, locale: &self.locale, at: inputs.at, files: &inputs.files };
@@ -1719,6 +1869,15 @@ impl<'a> Session<'a> {
             }
             let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
             return (outs,Some(error));
+        }
+        if fx.emit.is_some() {
+            if let Err(reason) = script::EffectBudget::charge(&self.emit_budgets) {
+                let emit = fx.emit.take().unwrap();
+                if let Some(budget) = &mut self.bytes {
+                    for port in emit.payload.keys() { budget.slots.remove(&format!("{path}@emit{id}:{}#{port}",emits.len())); }
+                }
+                return (outs, Some((value::REFUSED.into(), reason)));
+            }
         }
         if fx.emit.is_some() && self.test.is_some() {
             let emit = fx.emit.take().unwrap();
@@ -1785,7 +1944,7 @@ impl<'a> Session<'a> {
         let Some(c) = self.image.capsules.get(id).filter(|c| c.op["name"] == "variable") else {
             return Runtime::error(value::REFUSED, format!("{id} is not a variable in the image"));
         };
-        let starting = || Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
+        let starting = || self.image.starting(id, inputs.at).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
         let shared = c.op["audience"] == "shared";
         let outlasts = !shared && outlasts_run(self.image, id);
         let kept = || { self.peek("kept", id); self.kept.get(id).cloned() };
@@ -1932,7 +2091,8 @@ impl<'a> Session<'a> {
         (call_outputs(c, &image.capsules[&component], results, failure),owners)
     }
 
-    /// map, filter, reduce and group: the component runs once per item, in order, through item (and accumulator) to out.
+    /// map, filter, count, find_first, reduce and group: the component runs once per item, in order, through item (and
+    /// accumulator) to out. find_first stops at the first item it keeps.
     #[allow(clippy::too_many_arguments)]
     fn list_op(&mut self, c: &Capsule, id: &str, read: &ReadInputs, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Outs {
         let ins = &read.values;
@@ -1951,7 +2111,7 @@ impl<'a> Session<'a> {
                 ("reduce", None) => return Err(Runtime::unknown("input initial has no writer")),
                 _ => None,
             };
-            let (mut kept, mut groups) = (vec![], BTreeMap::<String, Vec<Value>>::new());
+            let (mut kept, mut groups, mut first) = (vec![], BTreeMap::<String, Vec<Value>>::new(), None);
             let arguments = read.arguments();
             let mut accumulator_bytes = arguments.get("initial").cloned().unwrap_or_default();
             for (i, item) in items.into_iter().enumerate() {
@@ -1973,22 +2133,40 @@ impl<'a> Session<'a> {
                 };
                 match (name, out) {
                     ("map", v) => kept.push(v),
-                    ("filter", Value::Bool(keep)) => {
+                    ("filter" | "count", Value::Bool(keep)) => {
                         if keep {
                             kept.push(item)
                         }
                     }
+                    ("find_first", Value::Bool(keep)) => {
+                        if keep {
+                            first = Some(item);
+                            break;
+                        }
+                    }
                     ("reduce", v) => acc = Some(v),
                     ("group", Value::Text(key)) => groups.entry(key).or_default().push(item),
-                    (_, v) => return Err(Runtime::error(value::REFUSED, format!("{component} gave {} where {name} needs {}", v.kind(), if name == "filter" { "a bool" } else { "a text key" }))),
+                    (_, v) => return Err(Runtime::error(value::REFUSED, format!("{component} gave {} where {name} needs {}", v.kind(), if matches!(name, "filter" | "count" | "find_first") { "a bool" } else { "a text key" }))),
                 }
             }
             Ok(match name {
                 "reduce" => acc.expect("reduce starts from initial"),
                 "group" => Value::Map(groups.into_iter().map(|(k, v)| (k, Value::List(v))).collect()),
+                "count" => Value::Int { value: kept.len() as i64, unit: Some("count".into()) },
+                "find_first" => Value::Optional(first.map(Box::new)),
                 _ => Value::List(kept),
             })
         })();
-        Outs::from([("out".to_string(), result.map_or_else(|r| r, Runtime::Known))])
+        let mut outs = Outs::new();
+        if name == "find_first" {
+            let found = match &result {
+                Ok(Value::Optional(first)) => Runtime::Known(Value::Bool(first.is_some())),
+                Ok(_) => Runtime::Known(Value::Bool(false)),
+                Err(r) => r.clone(),
+            };
+            outs.insert("found".to_string(), found);
+        }
+        outs.insert("out".to_string(), result.map_or_else(|r| r, Runtime::Known));
+        outs
     }
 }

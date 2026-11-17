@@ -1,0 +1,154 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.spending.folder_listed",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.spending.folder_listed.title",
+    "help_key": "cas.tests.spending.folder_listed.help",
+    "intent": "Check a folder listed is kept.",
+    "description": "folder.listed for the page's folder keeps the folder's name and its two files."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.spending.files_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "items",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "initial",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.write",
+        "port": "items",
+        "value": []
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.spending.files_script.listed",
+        "payload": {
+          "capsule": "cas.pages.spending.folder",
+          "name": "Statements",
+          "files": [
+            {
+              "name": "march.csv",
+              "type": "text/csv",
+              "size": 200
+            },
+            {
+              "name": "notes.txt",
+              "type": "text/plain",
+              "size": 12
+            }
+          ]
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.spending.files_script.keep_folder_name",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.keep_folder_files",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.listed_end",
+          "exit": null
+        }
+      ],
+      "writes": {
+        "cas.pages.spending.folder_name": "Statements",
+        "cas.pages.spending.folder_files": [
+          {
+            "name": "march.csv",
+            "type": "text/csv",
+            "size": 200
+          },
+          {
+            "name": "notes.txt",
+            "type": "text/plain",
+            "size": 12
+          }
+        ]
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.spending.files_script.open",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.open_folder",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.list",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.read_file",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save_folder",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

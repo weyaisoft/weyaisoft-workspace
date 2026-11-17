@@ -30,7 +30,8 @@ beforeAll(async () => {
   specifications = await runner.globTestSpecifications(filter)
   // Discover independently of Vitest include/exclude so excluding a troublesome file cannot make this pass.
   const top = await readdir(app), source = await readdir(join(app, 'src'), { recursive: true })
-  files = [...top, ...source.map(path => `src/${slash(path)}`)]
+  const convex = await readdir(join(app, 'convex'), { recursive: true })
+  files = [...top, ...source.map(path => `src/${slash(path)}`), ...convex.map(path => `convex/${slash(path)}`)]
     .filter(path => /\.test\.(?:mjs|tsx?)$/.test(path)).sort()
 }, 30000)
 afterAll(async () => { await runner?.close() })

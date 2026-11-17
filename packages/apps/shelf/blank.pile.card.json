@@ -1,0 +1,71 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.pile.card",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794886014612
+ },
+ "text": {
+  "title_key": "blank.pile.card.title",
+  "intent": "Shows the book chosen on the pile and what can be done with it.",
+  "description": "The chosen To read book: its title, author, length and when it was added, its note, and buttons to start reading it or take it off the pile."
+ },
+ "home": {
+  "capsule": "blank.pile.side",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.child_gap": 8,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      26,
+      30,
+      26,
+      30
+     ]
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "output",
+    "ref": "blank.cards/pile_found"
+   }
+  }
+ ]
+}

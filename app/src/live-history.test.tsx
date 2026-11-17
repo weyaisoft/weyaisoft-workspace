@@ -11,9 +11,10 @@ import type { AppImage, Capsule } from './image'
 import { schemaDigests } from './schema-digest'
 import { confirmLive, forgetSession, historyCapsules, liveStateAt, liveStateInSecond, liveStateOf, retentionOf, useLiveHistory } from './live-history'
 import { ukWall } from './history-diff'
-import { liveHistoryAsOf, recordLiveState, type LiveBox, type StoreAddress } from './store'
+import { liveHistoryAsOf, recordLiveState, withStoredValues, type LiveBox, type StoreAddress } from './store'
+import { fieldsFor } from './settings-dialog'
 import { live } from './fixtures/live-connection'
-import { fakeStore, STORE, DB, PROFILE, storeQuery, callOf, type FakeStore } from './fixtures/store'
+import { fakeStore, STORE, DB, PROFILE, storeQuery, callOf, stored, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
@@ -63,6 +64,22 @@ test('a capsule keeps a live history only when it switches on state.history, and
   expect(liveStateOf(hidden, LIST)['state.history']).toBe(true)
   expect(Object.keys(liveStateOf(hidden, LIST))).not.toContain(setting)
   expect(Object.keys(liveStateOf(hidden, LIST))).toEqual(Object.keys(liveStateOf(hidden, LIST)).sort())
+})
+
+test('CAS offers Keep history: the floating note\'s settings switch it on with its retention, for the person alone', async () => {
+  const drawn = await image(), NOTE = 'cas.floating'
+  // Off until the person switches it on, from the note's own Settings (its right-click menu) as from the Settings page.
+  expect(historyCapsules(drawn)).toEqual([])
+  expect(fieldsFor(drawn, 'en-GB', 'cas.app', NOTE).filter(id => id.startsWith('cas.pages.settings.note-history')))
+    .toEqual(['cas.pages.settings.note-history', 'cas.pages.settings.note-history-keep', 'cas.pages.settings.note-history-count'])
+  const mine = [stored(NOTE, 'state.history', 'personal', true), stored(NOTE, 'state.history_keep', 'personal', 'count'),
+    stored(NOTE, 'state.history_count', 'personal', 3)]
+  const { image: on, errors } = withStoredValues(drawn, mine, PROFILE)
+  expect(errors).toEqual([])
+  expect(historyCapsules(on)).toEqual([NOTE])
+  expect(retentionOf(on, NOTE)).toEqual({ keep: 'count', count: 3 })
+  // Another person's switch leaves this person's note unrecorded.
+  expect(historyCapsules(withStoredValues(drawn, mine.map(v => ({ ...v, person: 'someone.else' })), PROFILE).image)).toEqual([])
 })
 
 test('the store keeps a capsule\'s records as the retention says and answers a time with the record then, or the range', async () => {

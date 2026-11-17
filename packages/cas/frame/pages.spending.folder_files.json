@@ -1,0 +1,114 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.folder_files",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.folder_files.title",
+    "help_key": "cas.pages.spending.folder_files.help",
+    "intent": "List the folder's files.",
+    "description": "The files directly in the folder granted to the page, each with its name, type and size, as folder.listed gave them; the folder's table shows them."
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "name": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "type": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "size": {
+              "kind": "int",
+              "min": 0,
+              "max": 1099511627776,
+              "unit": "count"
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "size"
+          ]
+        },
+        "max_items": 1000
+      },
+      "value": [],
+      "audience": "shared",
+      "lifetime": "session"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "out",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "name": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "type": {
+              "kind": "text",
+              "max_bytes": 255,
+              "format": "plain"
+            },
+            "size": {
+              "kind": "int",
+              "min": 0,
+              "max": 1099511627776,
+              "unit": "count"
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "size"
+          ]
+        },
+        "max_items": 1000
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

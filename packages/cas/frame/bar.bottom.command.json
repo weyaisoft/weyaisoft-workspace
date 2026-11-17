@@ -5,7 +5,7 @@
     "id": "command",
     "version": 1
   },
-  "revision": 2,
+  "revision": 3,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -31,6 +31,34 @@
         "kind": "bool"
       },
       "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    },
+    "suggestion_uses": {
+      "value_type": {
+        "kind": "list",
+        "max_items": 256,
+        "item": {
+          "kind": "object",
+          "required": [
+            "choice",
+            "uses"
+          ],
+          "fields": {
+            "choice": {
+              "kind": "text",
+              "max_bytes": 160,
+              "format": "plain"
+            },
+            "uses": {
+              "kind": "int",
+              "min": 1,
+              "max": 1000000
+            }
+          }
+        }
+      },
+      "default": [],
       "lifetime": "person",
       "audience": "local"
     }

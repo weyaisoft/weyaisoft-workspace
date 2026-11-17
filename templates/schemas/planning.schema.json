@@ -1,5 +1,11 @@
 {
   "type": "object",
+  "x-fleet-records": [
+    "PRD/brainstorm",
+    "PRD/prd",
+    "PRD/architecture",
+    "PRD/implementation"
+  ],
   "additionalProperties": false,
   "properties": {
     "schema_version": {

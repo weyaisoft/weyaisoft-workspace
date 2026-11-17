@@ -1,0 +1,39 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.name-task.on-blank-timer-task-field",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794881771200
+ },
+ "text": {
+  "title_key": "blank.name-task.on-blank-timer-task-field.title",
+  "intent": "Starts blank.name-task on input.text from Task.",
+  "description": "The trigger step of blank.name-task: input.text from Task starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.name-task",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "event",
+   "ref": "input.text",
+   "from": [
+    "blank.timer.task-field"
+   ]
+  }
+ }
+}

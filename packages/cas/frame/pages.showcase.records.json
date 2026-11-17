@@ -1,0 +1,229 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.records",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.records.title",
+    "help_key": "cas.pages.showcase.records.help",
+    "intent": "Show the record and map ops at work.",
+    "description": "A program drawn compact whose status line gives a record_with copy, a map_put, the map's keys joined, and a map_get."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.plant",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.watered",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.watered_to",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.watered",
+        "port": "moisture"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.watered",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.name",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.watered",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.moisture",
+        "port": "record"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.board",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.put",
+        "port": "map"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.mint",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.put",
+        "port": "key"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.mint_moisture",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.put",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.put",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.keys",
+        "port": "map"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.keys",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.join",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.put",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.basil",
+        "port": "map"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.basil_key",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.basil",
+        "port": "key"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.name",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.facts",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.moisture",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.facts",
+        "port": "moisture"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.join",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.facts",
+        "port": "plants"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.basil",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.facts",
+        "port": "basil"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.facts",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records.line",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.records.line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.records",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 23,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

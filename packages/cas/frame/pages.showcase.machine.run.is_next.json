@@ -1,0 +1,75 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.machine.run.is_next",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.machine.run.is_next.title",
+    "help_key": "cas.pages.showcase.machine.run.is_next.help",
+    "intent": "Guard the Next step transitions.",
+    "description": "Compares the pressed capsule with the Next step button."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.machine.run",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "compare",
+      "cmp": "eq"
+    }
+  },
+  "ports": [
+    {
+      "name": "a",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      }
+    },
+    {
+      "name": "b",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.timer.board",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880450804
+ },
+ "text": {
+  "title_key": "blank.timer.board.title",
+  "intent": "Lay the clock and today's progress side by side.",
+  "description": "Two columns on the Timer page: the clock card on the left and the Today card on the right."
+ },
+ "home": {
+  "capsule": "blank.timer",
+  "host": "main"
+ },
+ "values": {
+  "appearance.frameless": true,
+  "appearance.show_title": false,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "layout.columns": 2,
+  "layout.child_gap": 20,
+  "placement.order": 1
+ }
+}

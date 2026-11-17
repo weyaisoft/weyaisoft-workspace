@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.settings",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794880117183
+ },
+ "text": {
+  "title_key": "blank.settings.title",
+  "intent": "Set the lengths of focus and breaks and the daily goal.",
+  "description": "The Settings page: focus length, short and long break lengths, how many focus sessions come before a long break, and the daily focus goal."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 4,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

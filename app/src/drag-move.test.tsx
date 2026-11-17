@@ -261,7 +261,7 @@ test.each([
 
 test('D1 CAS\'s emitted image and text table carry the grip\'s cas.app.move word', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
-  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  const source = JSON.parse(await readFile('../capsuleer-schemas/catalogue/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
   expect(source.entries[MOVE]).toMatch(/\S/)
   expect((cas as unknown as AppImage).text['en-GB'][MOVE]?.text).toBe(source.entries[MOVE])
 })

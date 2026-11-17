@@ -63,7 +63,7 @@ fn emits(emits: &[Emit]) -> Json {
 fn machine(run: &MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
-        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables)})
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables),"due":run.due})
 }
 /// A result without the session-wide lasting values.
 fn bare(mut result: Json) -> Json {
@@ -135,7 +135,7 @@ fn the_default_instance_keeps_todays_requests_results_and_inspect_shape() {
         &Inputs::new().at(AT).json("casmachines.bar.allowed", "out", json!(true))).unwrap();
     assert_eq!(bare(ok(press(id, None, true))), machine(&pressed), "a default-instance result has exactly today's fields");
     let alone = inspect(id);
-    assert_eq!(alone["machines"][BAR], json!({"state":"visible","variables":outs(&pressed.variables)}), "today's shape");
+    assert_eq!(alone["machines"][BAR], json!({"state":"visible","variables":outs(&pressed.variables),"due":null}), "today's shape");
     ok(start(id, Some("cas.bar.right")));
     let beside = inspect(id);
     assert_eq!(beside["machines"][BAR]["state"], "visible");

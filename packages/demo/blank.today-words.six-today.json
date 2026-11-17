@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words.six-today",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713327655
+ },
+ "text": {
+  "title_key": "blank.today-words.six-today.title",
+  "intent": "Find six o'clock today as a moment in time.",
+  "description": "Today's date at six in the home zone, compared with the time now to choose the greeting."
+ },
+ "home": {
+  "capsule": "blank.today-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "time_at"
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.numbers",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.numbers.title",
+    "help_key": "cas.tests.showcase.numbers.help",
+    "intent": "Check the numbers showcase's status line gives what its number ops work out.",
+    "description": "300 px by 0.5 is 150 px, -12 px is 12 px either way, 17 mod 5 is 2, 17 differs from 5, and the lowest of no readings is unknown."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.numbers",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "300 px at 0.5 is 150 px; -12 px is 12 px away, opposite 12 px; 17 mod 5 is 2; 17 ne 5 is true; the lowest of no readings is known: false"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

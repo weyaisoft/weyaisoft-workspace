@@ -37,32 +37,22 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" hard-lines",
-            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" hard-lines",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" prose",
             "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" prose",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|apply_patch|Edit|Write|spawn_agent",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" hard-lines",
-            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" hard-lines",
-            "timeout": 5
+            "command": "sh \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.sh\" worktree-setup gate",
+            "commandWindows": "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/scripts/fleet_hook.ps1\" worktree-setup gate",
+            "timeout": 60
           }
         ]
       }

@@ -721,9 +721,10 @@ test('a script run made again later leaves what it left when it ran, a timer\'s 
 // finds the device has moved on, and takes what the first left instead of running the script again.
 test('two pages on one device wake a script timer once between them', async () => {
   const storage = deviceStorage(), woken = []
+  // A script runs as a live run where the session has them (BRN-0130), else through run; either way the wake is counted.
   const counting = name => ({ open(...given) {
-    const session = runtime.open(...given), run = session.run
-    session.run = (script, trigger, ...rest) => {
+    const session = runtime.open(...given), runs = session.live ?? session, run = runs.run
+    runs.run = (script, trigger, ...rest) => {
       const done = run(script, trigger, ...rest)
       if (trigger === 'cas.pages.tea.brew_script.done') woken.push(name)
       return done
@@ -745,4 +746,65 @@ test('two pages on one device wake a script timer once between them', async () =
     expect([two.status(POT), two.input(POTS_CHIP, 'value'), keptDue(other)]).toEqual(['Ready. Pour it now.', '1', null])
     expect([one.status(POT), one.input(POTS_CHIP, 'value')]).toEqual(['Ready. Pour it now.', '1'])
   } finally { one.close(); two.close() }
+})
+
+// BRN-0120: Wholesale's roaster probe reads the probe's world variable through a cache. A program with a cache runs on the
+// wall clock, stepped each second, so through a gap in the feed (the variable holds none) it shows the last reading,
+// marked as the last one, until that is 30 seconds old, then says there is no reading; a new reading shows again.
+test('the roaster probe keeps its last reading through a gap in the feed for 30 seconds, then says there is none', () => {
+  const PROBE = 'cas.pages.wholesale.probe', READING = `${PROBE}.reading`
+  const { lasting, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  let revision = 0
+  // The probe's feed writes the world value, and the page takes the store's new rows, as a live update does.
+  const feed = value => {
+    revision++
+    lasting.adopt({ address: { store: 'http://store.test', db: 'capsuleer', profile: 'ann' }, revision, rows: [],
+      lasting: [{ variable: READING, value, revision }], refresh: async () => undefined })
+    machines.retake()
+  }
+  const stale = 'No reading from the roaster probe in the last 30 seconds. Check the probe.'
+  try {
+    expect(timedPrograms(cas).get(PROBE)).toBe(1000)
+    const stop = machines.watch(PROBE, () => {})
+    expect(machines.status(PROBE)).toBe(stale)
+    feed('212.5')
+    vi.advanceTimersByTime(1000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 212.5 °C')
+    feed(null)
+    vi.advanceTimersByTime(1000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 212.5 °C, the last reading: the probe has gone quiet')
+    vi.advanceTimersByTime(27_000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 212.5 °C, the last reading: the probe has gone quiet')
+    vi.advanceTimersByTime(3000)
+    expect(machines.status(PROBE)).toBe(stale)
+    feed('208')
+    vi.advanceTimersByTime(1000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 208 °C')
+    stop()
+  } finally { machines.close() }
+})
+
+// BRN-0130: the Gallery's State machine panel. Its machine lives in CAS's logic host, so it starts with the session;
+// the panel's buttons reach it through guards on the pressed capsule, its lamp dims on a wait the session wakes on time,
+// and Start after Pause resumes the task through a history state. The status line reads the machine's state variable.
+test('the Gallery machine starts idle, enters both regions on Start, dims on time and resumes its task through history', () => {
+  const { drawn, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  const P = 'cas.pages.showcase.machine', status = () => machines.status(`${P}.state`)
+  try {
+    expect(status()).toBe('Machine state: idle')
+    expect(machines.pressed(`${P}.start`)).toBe(1)
+    expect(status()).toBe('Machine state: working.lamp.lit, working.task.draft')
+    vi.advanceTimersByTime(3_999)
+    expect([status(), drawn.count]).toEqual(['Machine state: working.lamp.lit, working.task.draft', 0])
+    vi.advanceTimersByTime(1)
+    expect([status(), drawn.count]).toEqual(['Machine state: working.lamp.dim, working.task.draft', 1])
+    machines.pressed(`${P}.next`)
+    expect(status()).toBe('Machine state: working.lamp.dim, working.task.review')
+    machines.pressed(`${P}.pause`)
+    expect([status(), vi.getTimerCount()]).toEqual(['Machine state: idle', 0])
+    machines.pressed(`${P}.start`)
+    expect(status()).toBe('Machine state: working.lamp.lit, working.task.review')
+    expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+  expect(vi.getTimerCount()).toBe(0)
 })

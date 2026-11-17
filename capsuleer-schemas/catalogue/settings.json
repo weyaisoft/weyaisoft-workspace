@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 10,
+ "version": 14,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -491,6 +491,95 @@
    "help_key": "setting.placement.phone.help"
   },
   {
+   "id": "placement.map_position",
+   "group": "placement",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "object",
+     "fields": {
+      "x": {
+       "kind": "int",
+       "min": 0,
+       "max": 10000,
+       "unit": "px"
+      },
+      "y": {
+       "kind": "int",
+       "min": 0,
+       "max": 10000,
+       "unit": "px"
+      }
+     },
+     "required": [
+      "x",
+      "y"
+     ]
+    }
+   },
+   "default": null,
+   "scopes": [
+    "shared"
+   ],
+   "label_key": "setting.placement.map_position.label",
+   "since": 14,
+   "help_key": "setting.placement.map_position.help"
+  },
+  {
+   "id": "structure.link_from",
+   "group": "structure",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "ref",
+     "to": "capsule"
+    }
+   },
+   "default": null,
+   "scopes": [
+    "shared"
+   ],
+   "label_key": "setting.structure.link_from.label",
+   "since": 14,
+   "help_key": "setting.structure.link_from.help"
+  },
+  {
+   "id": "structure.link_to",
+   "group": "structure",
+   "value_type": {
+    "kind": "optional",
+    "of": {
+     "kind": "ref",
+     "to": "capsule"
+    }
+   },
+   "default": null,
+   "scopes": [
+    "shared"
+   ],
+   "label_key": "setting.structure.link_to.label",
+   "since": 14,
+   "help_key": "setting.structure.link_to.help"
+  },
+  {
+   "id": "structure.link_relation",
+   "group": "structure",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "depends_on",
+     "part_of"
+    ]
+   },
+   "default": "depends_on",
+   "scopes": [
+    "shared"
+   ],
+   "label_key": "setting.structure.link_relation.label",
+   "since": 14,
+   "help_key": "setting.structure.link_relation.help"
+  },
+  {
    "id": "layout.width",
    "group": "layout",
    "value_type": {
@@ -944,6 +1033,26 @@
    "label_key": "setting.layout.align.label",
    "since": 1,
    "help_key": "setting.layout.align.help"
+  },
+  {
+   "id": "layout.place_contents",
+   "group": "layout",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "start",
+     "centre",
+     "fill"
+    ]
+   },
+   "default": "start",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.layout.place_contents.label",
+   "since": 11,
+   "help_key": "setting.layout.place_contents.help"
   },
   {
    "id": "layout.layer",
@@ -1951,6 +2060,26 @@
    "label_key": "setting.attention.edge_highlight.label",
    "since": 1,
    "help_key": "setting.attention.edge_highlight.help"
+  },
+  {
+   "id": "attention.level",
+   "group": "attention",
+   "value_type": {
+    "kind": "choice",
+    "values": [
+     "quiet",
+     "normal",
+     "urgent"
+    ]
+   },
+   "default": "normal",
+   "scopes": [
+    "shared",
+    "personal"
+   ],
+   "label_key": "setting.attention.level.label",
+   "since": 13,
+   "help_key": "setting.attention.level.help"
   },
   {
    "id": "data.stale_after_s",

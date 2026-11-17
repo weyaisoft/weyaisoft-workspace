@@ -1,0 +1,1464 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.add-bill",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794885956542
+ },
+ "text": {
+  "title_key": "blank.add-bill.title",
+  "intent": "Add the bill the form describes.",
+  "description": "When the bill is named and sent, works out each share and what it moves on every balance, numbers it, dates it today, puts it in Bills and clears the amount."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.add-bill.on-blank-bills-what",
+   "exit": "next",
+   "to": "blank.add-bill.set-bills"
+  },
+  {
+   "from": "blank.add-bill.set-bills",
+   "exit": "next",
+   "to": "blank.add-bill.set-bills-added"
+  },
+  {
+   "from": "blank.add-bill.set-bills-added",
+   "exit": "next",
+   "to": "blank.add-bill.set-bill-amount"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-priya",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-tom",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-sam",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-jess",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-sam-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-sam-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-sam-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.payer-sam-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-tom-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-tom-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-tom-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.payer-tom-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-priya-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-priya-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-priya",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-priya-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.rent-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-rent",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.utilities-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-utilities",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.groceries-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-groceries",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.household-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-household",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.eating-out-token",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.is-eating-out",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.eating-out-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-household-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.household-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-household-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-household",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-household-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.category-household-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-groceries-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.groceries-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-groceries-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-groceries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-groceries-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.category-groceries-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-utilities-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.utilities-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-utilities-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-utilities",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-utilities-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.category-utilities-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-rent-or-later",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.rent-choice",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-rent-or-later",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-rent",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.category-rent-or-later",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.ways-with-tom",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.ways-with-tom",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.ways-with-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.ways-with-sam",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.ways-with-sam",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-counts",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-counts",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.ways-with-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.ways-with-jess",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-counts",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.ways-with-jess",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.divided",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.divided",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.divided",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.share",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-share-if-in",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-share-if-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-owes",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-owes",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-priya",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-owes",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-share-if-in",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-share-if-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-owes",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-owes",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-owes",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-share-if-in",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-share-if-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-owes",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-owes",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-owes",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-share-if-in",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-share-if-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-owes",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.none",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-owes",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-owes",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.owed-with-tom",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.owed-with-tom",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.owed-with-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.owed-with-sam",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.owed-with-sam",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.owed-with-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.owed-with-jess",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.owed-with-jess",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-pays-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-pays-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.owed-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-priya",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-pays-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-pays-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.owed-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-pays-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-pays-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.owed-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-owes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-pays-in",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-pays-in",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-move",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.owed-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-move",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-move",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.today",
+    "port": "at"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.london",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.today",
+    "port": "zone"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.one-more",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.number",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "amount"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.category-rent-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "category"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "d_jess"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "d_priya"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "d_sam"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-move",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "d_tom"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.today",
+    "port": "date"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "date"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.payer-priya-or-later",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "paid_by"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "share"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "split"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.on-blank-bills-what",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.add-bill.record",
+    "port": "what"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.record",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.bills-now",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.bills-now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.set-bills",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.set-bills-added",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.set-bill-amount.value",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.set-bill-amount",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.whole",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.ways-with-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.whole",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.amount",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.leftover",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.whole",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.leftover",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.carried-share",
+    "port": "a"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.leftover",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.carried-share",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-paid-and-shares",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-jess",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-paid-and-shares",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-paid-and-shares",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-paid-and-shares",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-sam",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-paid-and-shares",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-paid-and-shares",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-paid-and-shares",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-tom",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-paid-and-shares",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-paid-and-shares",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-shares",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.is-priya",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-shares",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.payer-shares",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.payer-out",
+    "port": "in"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.payer-out",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-carries",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-carries",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-carries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-carries",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-carries",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-carries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-carries",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.no",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-carries",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-own-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.carried-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-own-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.payer-out",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-own-share",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-own-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.carried-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-own-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-carries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-own-share",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-own-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.carried-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-own-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-carries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-own-share",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-own-share",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.carried-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-own-share",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-carries",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-own-share",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.priya-own-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.priya-share-if-in",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.tom-own-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.tom-share-if-in",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.sam-own-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.sam-share-if-in",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.add-bill.jess-own-share",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.add-bill.jess-share-if-in",
+    "port": "then"
+   }
+  }
+ ]
+}

@@ -13,8 +13,8 @@
   "text": {
     "title_key": "cas.pages.gallery.where.status.title",
     "help_key": "cas.pages.showcase.where.status.help",
-    "intent": "Put the box into the status line.",
-    "description": "Formats the box into the program's status line."
+    "intent": "Put the three lines into the status line.",
+    "description": "Joins the box line, the share line and the beside line into the program's status line."
   },
   "home": {
     "capsule": "cas.pages.showcase.where",
@@ -26,42 +26,31 @@
       "value_type": {
         "kind": "object",
         "fields": {
-          "x": {
-            "kind": "decimal",
-            "unit": "px"
+          "at": {
+            "kind": "text",
+            "max_bytes": 16384,
+            "format": "plain"
           },
-          "y": {
-            "kind": "decimal",
-            "unit": "px"
+          "share": {
+            "kind": "text",
+            "max_bytes": 16384,
+            "format": "plain"
           },
-          "width": {
-            "kind": "decimal",
-            "unit": "px"
-          },
-          "height": {
-            "kind": "decimal",
-            "unit": "px"
+          "beside": {
+            "kind": "text",
+            "max_bytes": 16384,
+            "format": "plain"
           }
         },
         "required": [
-          "x",
-          "y",
-          "width",
-          "height"
+          "at",
+          "share",
+          "beside"
         ]
       },
       "text_key": "cas.pages.showcase.where.line"
     }
   },
-  "bindings": [
-    {
-      "port": "args",
-      "source": {
-        "kind": "variable",
-        "ref": "cas.pages.showcase.where.box"
-      }
-    }
-  ],
   "values": {
     "behaviour.foldable": false,
     "behaviour.pop_out": false

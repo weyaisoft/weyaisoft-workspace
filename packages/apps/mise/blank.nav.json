@@ -1,0 +1,68 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794893432678
+ },
+ "text": {
+  "title_key": "blank.nav.title",
+  "intent": "The top bar: the app's name and its three pages.",
+  "description": "A beetroot band across the top with the app's name and a tab for each page: This week, Recipes and Shopping."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "layout.edge": "top",
+  "layout.thickness": 60,
+  "behaviour.foldable": false,
+  "placement.order": 0,
+  "design.parts": {
+   "bar": {
+    "base": {
+     "background": {
+      "token": "accent"
+     },
+     "radius": 0,
+     "padding": [
+      0,
+      36,
+      0,
+      36
+     ]
+    }
+   },
+   "bar_name": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 26,
+     "font_weight": 700,
+     "letter_spacing": -1,
+     "text_colour": {
+      "token": "surface_2"
+     },
+     "padding": [
+      0,
+      44,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ }
+}

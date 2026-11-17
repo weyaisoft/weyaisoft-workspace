@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today-words.five-o-clock",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713324968
+ },
+ "text": {
+  "title_key": "blank.today-words.five-o-clock.title",
+  "intent": "Name five in the morning, where the greeting changes.",
+  "description": "The time of day five in the morning; the greeting changes there."
+ },
+ "home": {
+  "capsule": "blank.today-words",
+  "host": "nodes"
+ },
+ "logic": {
+  "op": {
+   "name": "const",
+   "value_type": {
+    "kind": "time_of_day"
+   },
+   "value": 18000000
+  }
+ }
+}

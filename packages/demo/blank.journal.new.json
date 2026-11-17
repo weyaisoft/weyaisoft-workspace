@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.journal.new",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708539336
+ },
+ "text": {
+  "title_key": "blank.journal.new.title",
+  "intent": "Hold the field for writing a note.",
+  "description": "A panel with the Add a note field and a line saying Enter saves it."
+ },
+ "home": {
+  "capsule": "blank.journal",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "layout.child_gap": 10,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   }
+  }
+ }
+}

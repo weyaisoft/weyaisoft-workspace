@@ -23,20 +23,23 @@ const KEY = 'a'.repeat(64)
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); vi.stubEnv('CAS_STORE_KEY', KEY) })
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllEnvs() })
 
-// The documents scripts/dev_store.py loads: the baseline crates/capsule-store/build.rs embeds, in its order, then every
-// JSON file in packages/cas/frame/, sorted by name. Each is named by its path from the repository root.
+// The documents scripts/dev_store.py loads for CAS's world: the baseline crates/capsule-store/build.rs embeds, in its
+// order, then the schema examples it lists apart from the baseline (EXAMPLES), then every JSON file in packages/cas/frame/,
+// sorted by name. Each is named by its path from the repository root.
 const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsuleer-schemas/**/*.json', '../../packages/cas/frame/*.json'],
   { query: '?raw', import: 'default', eager: true }) as Record<string, string>).map(([path, text]) => [path.replace(/^\.\.\/\.\.\//, ''), text]))
 function world(): [string, string][] {
   const catalogue = [...build.matchAll(/"(catalogue\/[^"]+\.json)"/g)].map(m => m[1])
   const folders = [...build.matchAll(/paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)/g)].map(m => m[1])
-  expect(catalogue.length && folders.length && build.includes('paths.extend(migrations(&schemas.join("catalogue")));')).toBeTruthy()
+  // The example folders build.rs embeds as EXAMPLES, apart from the baseline.
+  const examples = [...build.matchAll(/for file in files\(&schemas\.join\("([^"]+)"\)\) \{ out\.push_str\(&entry\(&file\)\); \}/g)].map(m => m[1])
+  expect(catalogue.length && folders.length && examples.length && build.includes('paths.extend(migrations(&schemas.join("catalogue")));')).toBeTruthy()
   // The JSON files directly in a folder, sorted by name.
   const json = (folder: string) => Object.keys(FILES).filter(p => p.startsWith(`${folder}/`) && !p.slice(folder.length + 1).includes('/')).sort()
   const migrations = Object.keys(FILES).map(p => /^capsuleer-schemas\/catalogue\/setting-migration-(\d+)\.json$/.exec(p))
     .filter(m => m !== null).sort((a, b) => Number(a![1]) - Number(b![1])).map(m => m![0])
   const paths = [...catalogue.map(n => `capsuleer-schemas/${n}`), ...migrations, ...folders.flatMap(f => json(`capsuleer-schemas/${f}`)),
-    ...json('packages/cas/frame')]
+    ...examples.flatMap(f => json(`capsuleer-schemas/${f}`)), ...json('packages/cas/frame')]
   return paths.map(p => [p, FILES[p]])
 }
 const WORLD = world()

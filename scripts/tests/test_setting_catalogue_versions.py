@@ -101,7 +101,7 @@ class ShippedCatalogueTests(unittest.TestCase):
         # catalogue_release), so each version from 2 below the shipped one keeps its exact catalogue in releases/.
         records = {record["version"]: record["sha256"] for record in self.ledger["versions"]}
         releases = sorted(path.name for path in (CATALOGUE / "releases").glob("*.json"))
-        self.assertEqual(releases, [f"settings-{v}.json" for v in range(2, self.catalogue["version"])])
+        self.assertEqual(releases, sorted(f"settings-{v}.json" for v in range(2, self.catalogue["version"])))
         for version in range(2, self.catalogue["version"]):
             with self.subTest(version=version):
                 release = read(f"releases/settings-{version}.json")
@@ -124,8 +124,30 @@ class ShippedCatalogueTests(unittest.TestCase):
 # Version 17 adds event sources (from) for triggers on events that name their capsule (#584), and version 18 the file
 # effects open_file and save_file, the file.opened event, the csv_read and csv_write ops, and a set step's error_code
 # and error_reason, so its catch can say why (goal 28e). Version 19 gives the app type its logic host and adds the
-# launcher type (goal 28f). Version 20 adds the shell and requests types, the launcher's compact form (the app
-# switcher) and the icons list capc checks appearance.icon against (issue #659).
+# launcher type (goal 28f). Version 20 lets a page take placement.order, so it is ordered among the capsules that share
+# its parent like any other (#688); the rest of placement stays locked for a page. Version 21 gives a variable its
+# as_of, the day its starting value was written for, so seeded dates move to today until the variable is set (#742).
+# Version 22 adds folder access (BRN-0141): the open_folder, list_folder, read_folder_file and save_to_folder effects and
+# the folder.listed event, a granted folder being a group capsule.
+# Version 23 adds the script_text type and renderer: any script shown, edited and saved as text (BRN-0111).
+# Version 24 adds the focus, hide, move, press, rename and show actions a command can give a capsule, and what an
+# action needs to be in a capsule's capability list (BRN-0135).
+# Version 28 adds the compute ops (BRN-0130): record_with, count, find_first, list, map_get, map_put, map_keys, join,
+# interval_overlaps and interval_clamp; sort by a field, intersect, an interval's width, compare's ne, math's mod, abs
+# and neg; and the scale rule for mul and div (V8).
+# Version 29 adds the change handler (BRN-0152): a write effect for each of the agent tool's change operations, the
+# list_types, tree, positions and screenshot read effects, and the capsule.created, types.listed, tree.read,
+# positions.read and screenshot.taken events they raise.
+# Version 30 adds the order effect (REQ-0008, IMP-0011): one exit of a step joined to another step of the same script
+# in its running order, replacing the line already leaving that exit.
+# Version 31 turns placement.map_position on for the app and page types (REQ-0008, IMP-0017), whose policies lock the
+# rest of the placement group, so an app or a page keeps its place on the Map page's canvas.
+# Version 32 adds the add_input effect (REQ-0009, FAIL-0112): a program gains an input port its rules read by wire, so
+# the agent can make the item program a list op (map, filter, count, find_first, group, reduce) runs once per item.
+# Version 33 gives a variable's as_of a by (FAIL-0115): its dates move by whole days, or by whole calendar months or
+# years, so a series of months written as of a day keeps its months.
+# Version 34 adds the shell and requests types, the launcher's compact form (the app switcher) and the icons list
+# capc checks appearance.icon against (#659).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -144,7 +166,21 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  17: "ad7106a114f9ac5035e342e16d8f56d6d9b910e1ac44ec38ed59e042248b2202",
                  18: "9d80a703f2cbfb8fba594f4472491b0926f9095a833443b479fc330669144328",
                  19: "1b95e207e1366dd0fd5c1ae26f883136a6d927020ffa76be156112c678bc7c4c",
-                 20: "a28344acf4ac0be18b8d00fa5487902224d557e382b96a3d8240a9f9df0bf883"}
+                 20: "065fbf0e527fadb2c806ce15ac3b4e53ebb4374fc525c2a50f9c1b2cbe292114",
+                 21: "97a98381ac8a2ff36d725f8e2207fea0bcabf79fbe16eade626471e3d316a041",
+                 22: "a1dc30e14c11dde5eab4dffcccb4298763da6daf927ff1b6901e3bf21817b792",
+                 23: "7a24f87e29845ac4c78bfc07fec378dc747b1bffa3cc0e21dde5da8913ef9832",
+                 24: "274118a03529722f6d54dff8010ed5fe8df220e22d19a0af7b7d06499cf8a1e6",
+                 25: "87e7504a64407c8cfa94697f340ee6347876720bd0921cc8abccdc709685c3f4",
+                 26: "f9531be4aa7eb4c39c2ef29b63b6649f79d49e8fe8f1644beef0752a504e0eb2",
+                 27: "df4f170713ffeb771429b80e24afd35ed94117d6c6aec0a4b27ad03228764abe",
+                 28: "9abc0a3e84475c54c9e94694bbdb1998650c4df3af182a885585ae3b7e52b83e",
+                 29: "2b5234000c4f7ce7853a4b5ee48d9c63735c18e1d31558f3ce8d56571ed6bf70",
+                 30: "649a35d2b37c0a8bc8e8e6e92066b1be7a799ce13e5520f94ab2ae57a884d727",
+                 31: "e77f140c749c3af2d876c40986b54237d145d12bae4d5eb4b9412f61c43adc3c",
+                 32: "bdd947b2ba9f44c6add95d27dd1ec439a0769310c3a06fa84a58e43ddb01d6c9",
+                 33: "bb461475683d8d186123e590f28d56471afff622e2dbb129e27a835a8cd87429",
+                 34: "84fb40be4fbab7e84bcf17c0a8b7593bf25161fc5340e0928032f70969ad3f2e"}
 
 
 class ShippedCoreTests(unittest.TestCase):

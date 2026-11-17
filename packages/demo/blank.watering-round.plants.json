@@ -1,0 +1,225 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.plants",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794724232999
+ },
+ "text": {
+  "title_key": "blank.watering-round.plants.title",
+  "intent": "Choose the plants as watered when the round is marked done, as due when a new one starts.",
+  "description": "While the watering list shows, the round is being marked done, so the collection becomes the watered one; otherwise a new round starts and it goes back to the plants due."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "select"
+  }
+ },
+ "ports": [
+  {
+   "name": "when",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  },
+  {
+   "name": "then",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "light": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "every": {
+       "kind": "int",
+       "min": 1,
+       "max": 60,
+       "unit": "count"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "healthy",
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "light",
+      "every",
+      "watered",
+      "state"
+     ]
+    },
+    "max_items": 50
+   }
+  },
+  {
+   "name": "else",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "light": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "every": {
+       "kind": "int",
+       "min": 1,
+       "max": 60,
+       "unit": "count"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "healthy",
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "light",
+      "every",
+      "watered",
+      "state"
+     ]
+    },
+    "max_items": 50
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "light": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "every": {
+       "kind": "int",
+       "min": 1,
+       "max": 60,
+       "unit": "count"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "healthy",
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "light",
+      "every",
+      "watered",
+      "state"
+     ]
+    },
+    "max_items": 50
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "when",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.watering-list-shown"
+   }
+  },
+  {
+   "port": "then",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.collection-watered"
+   }
+  },
+  {
+   "port": "else",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.collection-due"
+   }
+  }
+ ]
+}

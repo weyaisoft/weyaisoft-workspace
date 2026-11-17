@@ -1,0 +1,365 @@
+// trace: REQ-0008 ARC-0005 IMP-0012 BRN-0124
+// IMP-0012: on CAS's Map page the map's Structure | Canvas switch shows the zoom as boxes at their placement.map_position,
+// or where the zoom diagram's columns put them, with ports, thin value wires, thick running order and links as labelled
+// curves. Open, a double-click or Enter goes inside a box and the breadcrumb comes back out. Dragging a box saves its
+// position as the person (set_setting); the toolbar's Undo runs the person's undo and History shows the History page.
+// The operations themselves are proved against a real store in app/convex/agent-tool.test.ts; here the store's side of
+// runOperation is the boundary, so what the canvas sends is checked. The order tests (issue 895) run the real runOperation
+// and operations against a store stand-in that answers a save when the test says.
+import '@testing-library/jest-dom/vitest'
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import type { AppImage } from './image'
+import { live } from './fixtures/live-connection'
+import { autoPlaces, boxHeight, canvasLevel, lastOwnChange, SIZE } from './map-canvas'
+import { StoreRefused } from './store'
+import { word, type Fills } from './words'
+import cas from '../cas-image.json'
+import demo from '../demo-image.json'
+
+const run = vi.hoisted(() => vi.fn())
+const storeCall = vi.hoisted(() => vi.fn())
+vi.mock('./map-operations', () => ({ runOperation: run }))
+vi.mock('./store', async original => ({ ...await original<typeof import('./store')>(), callStore: storeCall }))
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
+  has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
+
+beforeEach(async () => {
+  live.reset()
+  run.mockReset()
+  storeCall.mockReset()
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}] as unknown as DOMRectList)
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+const MAP = 'cas.pages.map', TEA = 'tea.app', SCRIPT = 'cas.pages.tea.brew_script', GUIDE = 'tea.pages.guide'
+const image = () => structuredClone(cas) as unknown as AppImage
+const say = (key: string, values?: Fills) => word(cas as unknown as AppImage, 'en-GB', key, values)
+const tree = () => document.querySelector<HTMLElement>('[data-capsule-id="cas.pages.map.tree"]')!
+const box = (id: string) => tree().querySelector<HTMLElement>(`[data-map-canvas-box="${CSS.escape(id)}"]`)!
+// A capsule's own value of a setting, as capc compiles a declaration's values (its own layer); capc lists a setting on a
+// capsule only where some layer gives it a value.
+const own = (drawn: AppImage, id: string, setting: string, value: unknown) => {
+  const entry = drawn.capsules[id].settings[setting] ??= { policy: 'on', layers: {} }
+  entry.layers = { ...entry.layers, own: { value } }
+}
+// A store the canvas saves through; its address names the person.
+const store = { address: { store: 'http://store.test', db: 'dev', profile: 'person.one' }, revision: 14, rows: [], values: [],
+  refresh: vi.fn(async () => undefined) }
+const canvas = (drawn = image(), withStore = false) => {
+  const view = render(<ImageView image={drawn} pageId={MAP} {...withStore && { store }} />)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.views.canvas') }))
+  return view
+}
+// jsdom has no PointerEvent, so a pointer event is a mouse event carrying its pointerId, as the browser's does.
+const pointer = (type: string, pointerId: number, clientX: number, clientY: number) =>
+  Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY }), { pointerId })
+const press = (id: string, pointerId: number, x: number, y: number) => fireEvent(box(id), pointer('pointerdown', pointerId, x, y))
+const follow = (type: string, pointerId: number, x: number, y: number) => act(async () => { window.dispatchEvent(pointer(type, pointerId, x, y)) })
+const open = (id: string) => { fireEvent.focus(box(id)); fireEvent.keyDown(box(id), { key: 'Enter' }) }
+
+test('the switch sits in the map\'s heading; Canvas draws the store\'s apps as boxes and Structure the tree again', () => {
+  render(<ImageView image={image()} pageId={MAP} />)
+  const switcher = within(tree()).getByRole('group', { name: say('cas.map.view') })
+  expect(switcher.closest('.capsule-heading')).not.toBeNull()
+  expect(within(switcher).getByRole('button', { name: say('cas.map.views.structure') })).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(within(switcher).getByRole('button', { name: say('cas.map.views.canvas') }))
+  expect(tree().querySelector('[role="tree"]')).toBeNull()
+  const apps = [...tree().querySelectorAll('[data-map-canvas-box]')].map(each => each.getAttribute('data-map-canvas-box')!)
+  expect(apps).toContain(TEA)
+  expect(apps).toContain('cas.app')
+  expect(apps.every(id => (cas as unknown as AppImage).capsules[id].renderer === 'app')).toBe(true)
+  expect(box(TEA)).toHaveTextContent(say('cas.map.canvas.inside.many', { count: 4 }))
+  fireEvent.click(within(switcher).getByRole('button', { name: say('cas.map.views.structure') }))
+  expect(tree().querySelector('[role="tree"]')).not.toBeNull()
+})
+
+test('a box with a map position is drawn there; one without is placed by the diagram\'s columns', () => {
+  const drawn = image()
+  own(drawn, SCRIPT, 'placement.map_position', { x: 640, y: 300 })
+  canvas(drawn)
+  open(TEA)
+  expect(box(SCRIPT)).toHaveStyle({ left: '640px', top: '300px' })
+  const places = autoPlaces(canvasLevel(drawn, TEA, 'en-GB', say))
+  expect(box(GUIDE)).toHaveStyle({ left: `${places.get(GUIDE)!.x}px`, top: `${places.get(GUIDE)!.y}px` })
+  expect(places.get(GUIDE)!.x).toBe(SIZE.left)
+})
+
+test('a map position shipped in the CAS or demo world draws its box clear of every other box (IMP-0017 review)', () => {
+  // Jot's example position once sat on CAS's own app box (and the climate app's in the demo world) on the top level.
+  for (const shipped of [cas, demo] as unknown as AppImage[]) {
+    for (const at of [undefined, 'pair.jot.app']) {
+      const level = canvasLevel(shipped, at, 'en-GB', say), auto = autoPlaces(level)
+      const drawn = level.boxes.map(each => ({ id: each.id, saved: each.saved !== undefined, h: boxHeight(each), ...each.saved ?? auto.get(each.id)! }))
+      expect(drawn.some(each => each.saved)).toBe(true)
+      for (const a of drawn.filter(each => each.saved)) for (const b of drawn) if (a.id !== b.id)
+        expect(a.x < b.x + SIZE.width && b.x < a.x + SIZE.width && a.y < b.y + b.h && b.y < a.y + a.h, `${a.id} over ${b.id}`).toBe(false)
+    }
+  }
+})
+
+test('Enter, a double-click or Open goes inside a box; the breadcrumb and Escape come back out', () => {
+  canvas()
+  open(TEA)
+  expect(tree().querySelector(`[data-map-crumb="${TEA}"]`)).toHaveAttribute('aria-current', 'location')
+  fireEvent.doubleClick(box(SCRIPT))
+  expect(tree().querySelector(`[data-map-crumb="${SCRIPT}"]`)).toHaveAttribute('aria-current', 'location')
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'Escape' })
+  expect(tree().querySelector(`[data-map-crumb="${TEA}"]`)).toHaveAttribute('aria-current', 'location')
+  press(SCRIPT, 1, 0, 0)
+  const actions = within(tree()).getByRole('toolbar', { name: say('cas.map.canvas.actions', { title: box(SCRIPT).getAttribute('aria-label')! }) })
+  fireEvent.click(within(actions).getByRole('button', { name: say('cas.map.canvas.open') }))
+  expect(tree().querySelector(`[data-map-crumb="${SCRIPT}"]`)).toHaveAttribute('aria-current', 'location')
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.all') }))
+  expect(box(TEA)).toBeInTheDocument()
+})
+
+test('a script\'s canvas draws thin value wires, thick running order from each exit, and its ports; no handles anywhere', () => {
+  canvas()
+  open(TEA)
+  open(SCRIPT)
+  const wires = [...tree().querySelectorAll<SVGPathElement>('[data-map-canvas-wire]')]
+  expect(wires.some(each => each.dataset.mapCanvasWire === 'value' && each.classList.contains('map-canvas-value'))).toBe(true)
+  expect(wires.some(each => each.dataset.mapCanvasWire === 'order' && each.classList.contains('map-canvas-order'))).toBe(true)
+  const level = canvasLevel(cas as unknown as AppImage, SCRIPT, 'en-GB', say)
+  const step = level.boxes.find(each => each.exits.length > 0)!
+  for (const exit of step.exits) expect(box(step.id).querySelector(`[data-map-canvas-port="exit:${exit}"]`)).toHaveTextContent(exit)
+  const ported = level.boxes.find(each => each.outs.length > 0)!
+  expect(box(ported.id).querySelector(`[data-map-canvas-port="out:${ported.outs[0].name}"]`)).not.toBeNull()
+  expect(tree().querySelector('[data-map-canvas] :is([data-docked-grip], [class*="handle"], [class*="grip"])')).toBeNull()
+})
+
+test('a link is a curve labelled with its relation between the boxes it joins, not a box', () => {
+  const drawn = image()
+  const idea = (id: string) => {
+    drawn.capsules[id] = structuredClone(drawn.capsules[GUIDE])
+    Object.assign(drawn.capsules[id], { declaration: { ...drawn.capsules[id].declaration, id, type: { id: 'text', version: 1 } },
+      home: { capsule: TEA, revision: 1, host: 'contents' }, renderer: 'text', ports: [] })
+  }
+  for (const id of ['plan.form', 'plan.slots', 'plan.link']) idea(id)
+  own(drawn, 'plan.link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.link', 'structure.link_to', 'plan.slots')
+  own(drawn, 'plan.link', 'structure.link_relation', 'part_of')
+  canvas(drawn)
+  open(TEA)
+  expect(box('plan.link')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.link"]')).toHaveClass('map-canvas-part_of')
+  expect(tree().querySelector('[data-map-canvas-chip="plan.link"]')).toHaveTextContent(say('cas.map.canvas.relation.part_of'))
+  // The layout puts the link's two ends in columns one after the other.
+  expect(Number.parseInt(box('plan.slots').style.left)).toBeGreaterThan(Number.parseInt(box('plan.form').style.left))
+})
+
+test('a link or binding whose end is in a hidden capsule, or is another link, draws no line, and the canvas still draws', () => {
+  const drawn = image()
+  const idea = (id: string) => {
+    drawn.capsules[id] = structuredClone(drawn.capsules[GUIDE])
+    Object.assign(drawn.capsules[id], { declaration: { ...drawn.capsules[id].declaration, id, type: { id: 'text', version: 1 } },
+      home: { capsule: TEA, revision: 1, host: 'contents' }, renderer: 'text', ports: [] })
+  }
+  for (const id of ['plan.form', 'plan.gone', 'plan.link', 'plan.meta', 'plan.hidden_link']) idea(id)
+  // A transient capsule the person hid (src/shown.ts): gone for them, so the map draws no box for it.
+  for (const [name, value] of [['lifecycle.transient', true], ['placement.shown', false], ['lifecycle.removable', true], ['lifecycle.protected', false]] as const)
+    drawn.capsules['plan.gone'].settings[name] = { policy: 'on', layers: { own: { value } } } as never
+  own(drawn, 'plan.hidden_link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.hidden_link', 'structure.link_to', 'plan.gone')
+  own(drawn, 'plan.link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.link', 'structure.link_to', GUIDE)
+  own(drawn, 'plan.meta', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.meta', 'structure.link_to', 'plan.link')
+  ;(drawn.capsules[GUIDE].declaration as Record<string, unknown>).bindings = [{ port: 'x', source: { kind: 'variable', ref: 'plan.gone' } }]
+  canvas(drawn)
+  open(TEA)
+  expect(box('plan.form')).toBeInTheDocument()
+  expect(box('plan.gone')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.link"]')).not.toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.hidden_link"]')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.meta"]')).toBeNull()
+})
+
+test('dragging a box by its body saves where it was dropped as the person\'s set_setting, and a refusal puts it back', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  open(TEA)
+  const start = { x: Number.parseInt(box(SCRIPT).style.left), y: Number.parseInt(box(SCRIPT).style.top) }
+  press(SCRIPT, 7, 100, 100)
+  await follow('pointermove', 7, 230, 160)
+  expect(box(SCRIPT)).toHaveStyle({ left: `${start.x + 130}px`, top: `${start.y + 60}px` })
+  await follow('pointerup', 7, 240, 170)
+  const at = { x: start.x + 140, y: start.y + 70 }
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: SCRIPT, setting: 'placement.map_position', value: at },
+    expect.anything(), 'en-GB')
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  expect(box(SCRIPT)).toHaveStyle({ left: `${at.x}px`, top: `${at.y}px` })
+  // A press that doesn't move is a selection, not a move.
+  run.mockClear()
+  press(GUIDE, 8, 10, 10)
+  await follow('pointerup', 8, 11, 11)
+  expect(run).not.toHaveBeenCalled()
+  expect(box(GUIDE)).toHaveAttribute('data-selected')
+  // Refused: the box goes back and the reason shows on the canvas.
+  run.mockResolvedValue({ content: [{ type: 'text', text: 'Nothing was written.' }], isError: true })
+  const guide = { left: box(GUIDE).style.left, top: box(GUIDE).style.top }
+  press(GUIDE, 9, 0, 0)
+  await follow('pointermove', 9, 50, 50)
+  await follow('pointerup', 9, 50, 50)
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent('Nothing was written.'))
+  expect(box(GUIDE)).toHaveStyle(guide)
+})
+
+// The store gives out a commit's image a while after it: the canvas keeps a dropped box where it was dropped until it
+// draws a world at least as new as the move's own revision, and from then draws what that world holds, even when that
+// never shows the dropped place (an Undo, or another position given to the box, before the move's image arrived).
+test.each([
+  ['an Undo puts the box back', undefined],
+  ['another position is given to the box', { x: 900, y: 40 }],
+])('a dropped box goes where the image says once the image is of its move\'s world or newer: %s', async (_, after) => {
+  run.mockImplementation(async (_address: unknown, action: string) => ({ content: [{ type: 'text',
+    text: JSON.stringify(action === 'undo' ? { undid: 15, intent: 'Set' } : { revision: 15, intent: 'Set', capsule: SCRIPT }) }] }))
+  const view = canvas(image(), true)
+  open(TEA)
+  const start = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 4, 100, 100)
+  await follow('pointermove', 4, 200, 150)
+  await follow('pointerup', 4, 200, 150)
+  const dropped = { left: `${Number.parseInt(start.left) + 100}px`, top: `${Number.parseInt(start.top) + 50}px` }
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  // An image of the world from before the move doesn't send the box back while the move's image is still to come.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 14 }} />)
+  expect(box(SCRIPT)).toHaveStyle(dropped)
+  if (!after) fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(run).toHaveBeenCalledTimes(after ? 1 : 2))
+  // The next image is of the world after the Undo (or the other change): it never held the dropped place.
+  const next = image()
+  if (after) own(next, SCRIPT, 'placement.map_position', after)
+  view.rerender(<ImageView image={next} pageId={MAP} store={{ ...store, revision: 16 }} />)
+  expect(box(SCRIPT)).toHaveStyle(after ? { left: `${after.x}px`, top: `${after.y}px` } : start)
+})
+
+// The store's revision moves on at the move's commit, its image (which holds a capsule's own values) only once emitted:
+// a read in between draws the old image at the move's world revision, and the box stays where it was dropped.
+test('a dropped box stays where it was dropped while the store is at its move\'s revision but its image is older', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: JSON.stringify({ revision: 15, intent: 'Set', capsule: SCRIPT }) }] })
+  const view = canvas(image(), true)
+  open(TEA)
+  const start = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 5, 100, 100)
+  await follow('pointermove', 5, 200, 150)
+  await follow('pointerup', 5, 200, 150)
+  const dropped = { left: `${Number.parseInt(start.left) + 100}px`, top: `${Number.parseInt(start.top) + 50}px` }
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 15, image: 14 }} />)
+  expect(box(SCRIPT)).toHaveStyle(dropped)
+  const moved = image()
+  own(moved, SCRIPT, 'placement.map_position', { x: Number.parseInt(dropped.left), y: Number.parseInt(dropped.top) })
+  view.rerender(<ImageView image={moved} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(box(SCRIPT)).toHaveStyle(dropped)
+})
+
+test('a box dragged past the canvas top left saves 0, 0, the least placement.map_position takes', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  open(TEA)
+  press(SCRIPT, 3, 500, 500)
+  await follow('pointermove', 3, -900, -900)
+  await follow('pointerup', 3, -900, -900)
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: SCRIPT, setting: 'placement.map_position', value: { x: 0, y: 0 } },
+    expect.anything(), 'en-GB')
+})
+
+test('the toolbar\'s Undo runs the person\'s undo, and History shows the History page', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  const bar = within(tree()).getByRole('toolbar', { name: say('cas.map.canvas.toolbar') })
+  expect(bar).toHaveTextContent(say('cas.map.canvas.revision', { revision: 14 }))
+  fireEvent.click(within(bar).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'undo', {}, expect.anything(), 'en-GB'))
+  fireEvent.click(within(bar).getByRole('button', { name: say('cas.map.canvas.history') }))
+  await waitFor(() => expect(document.querySelector('[data-capsule-id="cas.pages.revisions.list"]')).not.toBeNull())
+})
+
+test('the last own change is the person\'s newest that no undo of theirs has undone', () => {
+  const entry = (revision: number, name: string, id = 'p') => ({ revision, name, made_by: { kind: 'person', id }, saved_ms: 0, intent: name,
+    counts: {} as never })
+  expect(lastOwnChange([entry(5, 'undo.4'), entry(4, 'set'), entry(3, 'set', 'q'), entry(2, 'move')], 'p')?.revision).toBe(2)
+  expect(lastOwnChange([entry(1, 'undo.1')], 'p')).toBeUndefined()
+})
+
+// A store stand-in for the order tests (issue 895): it holds the world's revision and History, gives client_world with the
+// dragged capsule and the setting it takes, and refuses a change set whose base revision the world has moved on from, as
+// the store does. A change set waits for answer() before it is taken, as a save that takes a while to reach the store;
+// with moveFirst the agent's change lands while the first one waits.
+type Line = { revision: number; name: string; made_by: { kind: string; id: string }; intent: string }
+function standIn(moveFirst = false) {
+  const me = { kind: 'person', id: store.address.profile }
+  const world = { revision: 14, history: [{ revision: 13, name: 'person.set_setting', made_by: me, intent: 'Set' }] as Line[], undid: [] as number[] }
+  let answer = () => {}, sets = 0
+  const answered = new Promise<void>(resolve => { answer = resolve })
+  const doc = (value: unknown) => JSON.stringify(value)
+  storeCall.mockImplementation(async (_address: unknown, name: string, args: Record<string, unknown>) => {
+    if (name === 'client_world') return doc({ world_revision: world.revision, documents: [
+      ['capsule', doc({ schema: 'capsuleer/capsule@1', id: SCRIPT, revision: 1, type: { id: 'script', version: 1 } })],
+      ['settings', doc({ schema: 'capsuleer/setting-catalogue@1', settings: [{ id: 'placement.map_position' }] })]] })
+    if (name === 'history') return [...world.history].reverse()
+    if (name === 'undo_change_set') {
+      world.undid.push(args.revision as number)
+      world.history.push({ revision: ++world.revision, name: `undo.${String(args.revision)}`, made_by: me, intent: 'Undo' })
+      return null
+    }
+    if (name !== 'apply_change_set') throw new Error(name)
+    await answered
+    if (moveFirst && sets++ === 0) world.history.push({ revision: ++world.revision, name: 'agent.set_setting', made_by: { kind: 'agent', id: 'agent.claude' }, intent: 'Set' })
+    const set = JSON.parse(args.change_set as string) as { base_world_revision: number; made_by: Line['made_by']; intent: string }
+    if (set.base_world_revision !== world.revision) throw new StoreRefused('{"refusals":[{"code":"R_WORLD_REVISION"}]}',
+      `R_WORLD_REVISION: the change set is based on revision ${set.base_world_revision}; the world is at ${world.revision}`)
+    world.history.push({ revision: ++world.revision, name: args.name as string, made_by: set.made_by, intent: set.intent })
+    return null
+  })
+  return { world, answer }
+}
+const realOperations = async () => {
+  store.refresh.mockClear()
+  run.mockImplementation((await vi.importActual<typeof import('./map-operations')>('./map-operations')).runOperation)
+}
+const dragScript = async (pointerId: number) => {
+  press(SCRIPT, pointerId, 100, 100)
+  await follow('pointermove', pointerId, 200, 150)
+  await follow('pointerup', pointerId, 200, 150)
+}
+
+test('an Undo pressed while a drag\'s save is still out undoes that drag once it lands, and the drag is not refused', async () => {
+  await realOperations()
+  const { world, answer } = standIn()
+  canvas(image(), true)
+  open(TEA)
+  await dragScript(11)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+  expect(world.undid).toEqual([])
+  answer()
+  await waitFor(() => expect(world.undid).toEqual([15]))
+  expect(world.history.map(line => [line.revision, line.name])).toEqual([[13, 'person.set_setting'], [15, 'person.set_setting'], [16, 'undo.15']])
+  expect(within(tree()).queryByRole('alert')).toBeNull()
+})
+
+test('a drag whose world moved on before its save arrived is made again on the newer world, not refused', async () => {
+  await realOperations()
+  const { world, answer } = standIn(true)
+  canvas(image(), true)
+  open(TEA)
+  const start = { x: Number.parseInt(box(SCRIPT).style.left), y: Number.parseInt(box(SCRIPT).style.top) }
+  answer()
+  await dragScript(12)
+  await waitFor(() => expect(world.revision).toBe(16))
+  expect(world.history.at(-1)).toMatchObject({ revision: 16, name: 'person.set_setting', made_by: { kind: 'person', id: store.address.profile } })
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  expect(within(tree()).queryByRole('alert')).toBeNull()
+  expect(box(SCRIPT)).toHaveStyle({ left: `${start.x + 100}px`, top: `${start.y + 50}px` })
+})

@@ -90,6 +90,10 @@ pub struct ChangeSetLog {
 /// Who made a logged change set, as its made_by names them.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Maker { pub kind: String, pub id: String }
+impl Maker {
+    pub fn person(id: &str) -> Self { Maker { kind: "person".into(), id: id.into() } }
+    pub fn agent(id: &str) -> Self { Maker { kind: "agent".into(), id: id.into() } }
+}
 /// How many entries of each kind a logged change set holds: text counts its keys across locales, state its state and
 /// state_reset entries.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -636,9 +640,9 @@ pub fn setting_values_as_of_time(store: &impl Backend, time_ms: u64, capsule: Op
     setting_values_as_of(store, revision_at(store, time_ms, person)?, capsule, person)
 }
 
-/// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it.
-const UNDO_REFUSES: [(&str, &str); 10] = [("put","capsules put"), ("delete","capsules deleted"), ("text","text"), ("state","person state"),
-    ("state_reset","person state"), ("lasting","lasting values"), ("lasting_reset","lasting values"), ("themes","themes"),
+/// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it. Person state isn't
+/// among them (BRN-0135): an undo leaves it as it is (see undo_change_set).
+const UNDO_REFUSES: [(&str, &str); 5] = [("lasting","lasting values"), ("lasting_reset","lasting values"), ("themes","themes"),
     ("catalogues","setting catalogues"), ("types","types")];
 fn text_keys(change: &Value) -> usize { change["text"].as_object().map_or(0, |locales| locales.values().filter_map(Value::as_object).map(|keys| keys.len()).sum()) }
 fn logged(row: &ChangeSetLog) -> Option<Value> { serde_json::from_str(&row.change_set).ok().filter(Value::is_object) }
@@ -661,43 +665,74 @@ fn changed_at(log: &[ChangeSetLog], address: &str, after: u64) -> Option<u64> {
         || list(&change["set"]).iter().any(|e| setting_id(&e["value"]) == address) || list(&change["reset"]).iter().any(|e| setting_id(e) == address)))
         .map(|row| row.revision)
 }
-/// Undo (REQ-0046, ticket 2782): the logged change set at `revision`, made by the person `profile`, undone as one new
-/// change set named undo.<revision> that puts back what its set and reset entries replaced. apply_change_set checks and
-/// saves it like any other, so it is a new revision, logged with the person as its maker and the log is never
-/// rewritten. A set that replaced nothing becomes a reset of the value it wrote; one that replaced a stored revision,
-/// and a reset, become a set back to the value written at that revision, found in the log. An undo is undone the same
-/// way (a redo). It is refused, as a report like the compiler's and with nothing written, when the set isn't the
-/// person's own, holds anything but set and reset entries, a value it wrote or removed has changed since, or a value it
-/// replaced was written before the log began.
-pub fn undo_change_set(store: &mut impl Backend, revision: u64, profile: &str, meter: &mut impl Meter) -> Result<String,String> {
+/// A capsule body without what every save moves on (its revision and its trace's world revision), so two bodies that
+/// differ only there compare equal.
+fn unmoved(v: &Value) -> Value {
+    let mut v = v.clone();
+    if let Some(o) = v.as_object_mut() { o.remove("revision"); }
+    if let Some(t) = v.get_mut("trace").and_then(Value::as_object_mut) { t.remove("world_revision"); }
+    v
+}
+/// The newest logged revision after `after` that put or deleted capsule `id`.
+fn capsule_changed_at(log: &[(u64, Value)], id: &str, after: u64) -> Option<u64> {
+    log.iter().rev().find(|(r, c)| *r > after && touches(c, id).is_some()).map(|(r, _)| *r)
+}
+/// The value the newest logged change set before `before` wrote for text `key` in `locale`.
+fn text_written(log: &[(u64, Value)], locale: &str, key: &str, before: u64) -> Option<String> {
+    log.iter().rev().filter(|(r, _)| *r < before).find_map(|(_, c)| c["text"][locale][key].as_str().map(String::from))
+}
+/// Undo (REQ-0046, ticket 2782; REQ-0004, BRN-0147): the logged change set at `revision`, undone by `maker` (a person by
+/// their profile, or an agent by its id): their own, or, for a person, any agent's, since each agent change can be undone
+/// from History. It is undone as one new change set named undo.<revision>, made by the one undoing it, that puts back
+/// what it changed. apply_change_set checks and saves it like any other, so it is a new revision in the log, which is
+/// never rewritten. A value set that replaced nothing becomes a reset of the value it wrote; one that replaced a stored
+/// revision, and a reset, become a set back to the value written at that revision, found in the log. A capsule it put
+/// goes back to its definition before it (definition_at): deleted when it was put new, put back otherwise; a capsule it
+/// deleted is put back. A text entry it replaced gets back the value the log wrote before; one it added stays, unused,
+/// since a change set can't remove text. An undo is undone the same way (a redo). Person state the set saved (a
+/// person's folds, or the command bar's suggestion uses saved with each command) stays as it is: it is the person's own
+/// working state, not what the change made, and a count every later command moves would otherwise stop the undo of any
+/// command but the last (BRN-0135). It is refused, as a report like the compiler's and with nothing written, when the set
+/// isn't the maker's own (or, for a person, an agent's), holds lasting values, themes, catalogues or types, changes only person state or nothing at all,
+/// anything it wrote or removed has changed since, or what it replaced was written before the log began.
+pub fn undo_change_set(store: &mut impl Backend, revision: u64, maker: &Maker, meter: &mut impl Meter) -> Result<String,String> {
     let name = format!("undo.{revision}");
     let refuse = |message: String| {
         let error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, "R_UNDO", "", &name, message);
         json!({"refusals":[error.json()],"skipped":[],"documents":0}).to_string()
     };
+    let profile = maker.id.as_str();
+    if !["person", "agent"].contains(&maker.kind.as_str()) {
+        return Err(refuse(format!("Only a person or an agent undoes its own change, not {} {profile}", maker.kind)));
+    }
     let mut log = store.log();
     log.sort_by_key(|row| row.revision);
     let row = log.iter().find(|row| row.revision == revision).ok_or_else(|| refuse(format!("No saved change has revision {revision}")))?;
     let change = logged(row).ok_or_else(|| refuse(format!("logged change set {revision} is not a JSON object")))?;
-    let maker: Value = serde_json::from_str(&row.made_by).unwrap_or(Value::Null);
-    if maker["kind"] != "person" || maker["id"] != profile {
-        return Err(refuse(format!("Revision {revision} isn't {profile}'s own change; only the person who made a change can undo it")));
+    // Text this revision added sits in a text document of its own, named as prepare names it.
+    let own_text = |locale: &str| format!("{}@{revision}.text.{locale}", row.name);
+    let made: Value = serde_json::from_str(&row.made_by).unwrap_or(Value::Null);
+    let own = made["kind"] == maker.kind.as_str() && made["id"] == profile;
+    if !own && !(maker.kind == "person" && made["kind"] == "agent") {
+        return Err(refuse(format!("Revision {revision} isn't {profile}'s own change; only the one who made a change, or a person for an agent's, can undo it")));
     }
     let mut kinds: Vec<&str> = vec![];
     for (field, kind) in UNDO_REFUSES {
-        let held = if field == "text" { text_keys(&change) > 0 } else { !list(&change[field]).is_empty() };
-        if held && !kinds.contains(&kind) { kinds.push(kind); }
+        if !list(&change[field]).is_empty() && !kinds.contains(&kind) { kinds.push(kind); }
     }
     if !kinds.is_empty() { return Err(refuse(format!("This change can't be undone yet: it changes {}", kinds.join(", ")))); }
-    if list(&change["set"]).is_empty() && list(&change["reset"]).is_empty() {
-        return Err(refuse(format!("Revision {revision} changes no values, so there is nothing to undo")));
+    if ["set", "reset", "put", "delete"].iter().all(|field| list(&change[*field]).is_empty()) && text_keys(&change) == 0 {
+        if ["state", "state_reset"].iter().any(|field| !list(&change[*field]).is_empty()) {
+            return Err(refuse(format!("Revision {revision} changes only person state, which an undo leaves as it is")));
+        }
+        return Err(refuse(format!("Revision {revision} changes nothing, so there is nothing to undo")));
     }
     let world = store.world();
     let changed = |v: &Value, address: &str| refuse(format!("{} {} changed again at revision {}; undo that first", v["capsule"].as_str().unwrap_or(""),
         v["setting"].as_str().unwrap_or(""), changed_at(&log, address, revision).unwrap_or(world.revision)));
     let before = || refuse(format!("History doesn't reach back to the value before revision {revision}"));
     let now = store.now_ms();
-    // The value put back is the one written then, saved now by the person undoing it.
+    // The value put back is the one written then, saved now by the one undoing it.
     let back = |mut value: Value, stored: u64| { value["revision"] = json!(stored); value["changed_ms"] = json!(now); value["changed_by"] = json!(profile); value };
     let (mut set, mut reset) = (vec![], vec![]);
     for entry in list(&change["set"]) {
@@ -727,8 +762,50 @@ pub fn undo_change_set(store: &mut impl Backend, revision: u64, profile: &str, m
         let old = written(&log, &address, removed, revision).ok_or_else(before)?;
         set.push(json!({"value":back(old, 1),"replaces_revision":null}));
     }
-    let undo = json!({"schema":"capsuleer/change-set@1","id":name.as_str(),"made_by":{"kind":"person","id":profile},"intent":format!("Undo revision {revision}"),
-        "base_world_revision":world.revision,"check_only":false,"put":[],"delete":[],"text":{},"state":[],"set":set,"reset":reset});
+    // Capsules and text, each put back as it was right before the revision, read from the log.
+    let mut parsed = vec![];
+    for row in &log { parsed.push((row.revision, logged(row).ok_or_else(|| refuse(format!("logged change set {} is not a JSON object", row.revision)))?)); }
+    let body = |id: &str| store.capsule(id).and_then(|row| serde_json::from_str::<Value>(&row.body).ok());
+    let produced = world.revision + 1;
+    let (mut put, mut delete) = (vec![], vec![]);
+    let touched = list(&change["put"]).iter().map(|e| (&e["capsule"]["id"], Some(&e["capsule"])))
+        .chain(list(&change["delete"]).iter().map(|e| (&e["id"], None)));
+    for (id, wrote) in touched {
+        let id = id.as_str().ok_or_else(|| refuse(format!("logged change set {revision} names a capsule with no id")))?;
+        let now = body(id);
+        // Unchanged since: the body it put, or still gone after its delete.
+        let held = match (wrote, &now) { (Some(w), Some(n)) => unmoved(w) == unmoved(n), (None, None) => true, _ => false };
+        if !held {
+            return Err(refuse(format!("{id} changed again at revision {}; undo that first", capsule_changed_at(&parsed, id, revision).unwrap_or(world.revision))));
+        }
+        let stored = now.as_ref().map(|v| v["revision"].clone());
+        match definition_at(&parsed, revision - 1, id, now.clone()) {
+            Definition::Body(mut b) => {
+                if let Some(stored) = stored.as_ref().and_then(Value::as_u64) { b["revision"] = json!(stored + 1); }
+                if b["trace"].is_object() { b["trace"]["world_revision"] = json!(produced); }
+                put.push(json!({"capsule": b, "replaces_revision": stored}));
+            }
+            Definition::Absent => if now.is_some() { delete.push(json!({"id": id, "revision": stored})); },
+            Definition::Unknown(why) => return Err(refuse(why)),
+        }
+    }
+    let mut text = serde_json::Map::new();
+    for (locale, entries) in change["text"].as_object().into_iter().flatten() {
+        for (key, value) in entries.as_object().into_iter().flatten() {
+            let held = store.text(&text_id(locale, key));
+            if held.as_ref().map(|r| r.value.as_str()) != value.as_str() {
+                return Err(refuse(format!("Text {key} ({locale}) changed again since revision {revision}; undo that first")));
+            }
+            let added = held.and_then(|r| store.document(r.document)).is_some_and(|d| d.name == own_text(locale));
+            match text_written(&parsed, locale, key, revision) {
+                Some(old) => { text.entry(locale.clone()).or_insert_with(|| json!({}))[key] = json!(old); }
+                None if added => {}
+                None => return Err(refuse(format!("Text {key} ({locale}) was last written before the log began, so its value before revision {revision} isn't known"))),
+            }
+        }
+    }
+    let undo = json!({"schema":"capsuleer/change-set@1","id":name.as_str(),"made_by":{"kind":maker.kind,"id":profile},"intent":format!("Undo revision {revision}"),
+        "base_world_revision":world.revision,"check_only":false,"put":put,"delete":delete,"text":text,"state":[],"set":set,"reset":reset});
     apply_change_set(store, &name, &undo.to_string(), meter)
 }
 
@@ -1957,16 +2034,18 @@ fn run_requestable(id: &str) -> Option<Value> {
     requestable(id).filter(|effect| effect["handler"] == "files")
 }
 /// Whether a port's value fits its declared type, for the shapes a run's request carries: text within max_bytes, a whole
-/// number within its range, and a record holding exactly its fields, each required one present and fitting.
-fn run_port_fits(vt: &Value, value: &Value) -> bool {
+/// number within its range, a record holding exactly its fields, each required one present and fitting, and a capsule
+/// the store holds (a folder save's group capsule, BRN-0141).
+fn run_port_fits(store: &impl Backend, vt: &Value, value: &Value) -> bool {
     match vt["kind"].as_str() {
+        Some("ref") if vt["to"] == "capsule" => value.as_str().is_some_and(|id| store.capsule(id).is_some()),
         Some("text") => value.as_str().is_some_and(|text| vt["max_bytes"].as_u64().is_none_or(|max| text.len() as u64 <= max)),
         Some("int") => value.as_i64().is_some_and(|n| vt["min"].as_i64().is_none_or(|min| n >= min) && vt["max"].as_i64().is_none_or(|max| n <= max)),
         Some("object") => {
             let (Some(fields), Some(given)) = (vt["fields"].as_object(), value.as_object()) else { return false };
             given.keys().all(|k| fields.contains_key(k))
                 && list(&vt["required"]).iter().all(|r| r.as_str().is_some_and(|r| given.contains_key(r)))
-                && given.iter().all(|(k, v)| run_port_fits(&fields[k], v))
+                && given.iter().all(|(k, v)| run_port_fits(store, &fields[k], v))
         }
         _ => false,
     }
@@ -1997,7 +2076,7 @@ pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) 
             let value = &ports[name];
             let hex = |h: &str| h.len() == 64 && h.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
             let hash_ok = value.get("hash").is_none_or(|h| h.as_str().is_some_and(hex));
-            if !run_port_fits(&port["value_type"], value) || !hash_ok {
+            if !run_port_fits(store, &port["value_type"], value) || !hash_ok {
                 return Err(format!("Request {at}: {value} doesn't fit {id}'s {name}."));
             }
         }
@@ -2011,10 +2090,11 @@ pub fn request_effects(store: &mut impl Backend, profile: &str, requests: &str) 
 /// reason when it ran and failed, refused when they denied it. Only its profile settles it, only while it awaits, and not
 /// once it has expired. A file save settled done may still turn failed, with the reason: the app settles it done before
 /// it opens the save picker, so that one denied or expired elsewhere touches no file (goal 28e), and a save then not
-/// chosen or not written says so. Any other effect settled done stays done.
+/// chosen or not written says so; a save into a granted folder likewise, before it writes (BRN-0141). Any other effect
+/// settled done stays done.
 pub fn settle_request(store: &mut impl Backend, id: u64, profile: &str, state: &str, reason: &str) -> Result<(),String> {
     let mut row = store.requests(profile).into_iter().find(|r| r.id == id).ok_or_else(|| format!("{profile:?} has no effect request {id}."))?;
-    let failed_after = row.effect == "save_file" && row.state == "done" && state == "failed";
+    let failed_after = matches!(row.effect.as_str(), "save_file" | "save_to_folder") && row.state == "done" && state == "failed";
     if row.state != "awaiting" && !failed_after { return Err(format!("Effect request {id} is already {}.", row.state)); }
     let now = store.now_ms();
     if now > row.expires_ms && !failed_after { return Err(format!("Effect request {id} expired before it was settled.")); }

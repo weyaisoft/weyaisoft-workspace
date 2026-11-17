@@ -1,0 +1,187 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where.moved.each",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.moved.each.title",
+    "help_key": "cas.pages.showcase.where.moved.each.help",
+    "intent": "Look at each reported relation.",
+    "description": "Runs its body once for each of the event's relations."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.where.moved",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "loop",
+      "kind": "for_each",
+      "max_iterations": 1024
+    }
+  },
+  "ports": [
+    {
+      "name": "items",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "object",
+          "fields": {
+            "capsule": {
+              "kind": "ref",
+              "to": "capsule"
+            },
+            "box": {
+              "kind": "object",
+              "fields": {
+                "x": {
+                  "kind": "decimal",
+                  "unit": "px"
+                },
+                "y": {
+                  "kind": "decimal",
+                  "unit": "px"
+                },
+                "width": {
+                  "kind": "decimal",
+                  "unit": "px"
+                },
+                "height": {
+                  "kind": "decimal",
+                  "unit": "px"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ]
+            },
+            "left_of": {
+              "kind": "bool"
+            },
+            "above": {
+              "kind": "bool"
+            },
+            "inside": {
+              "kind": "bool"
+            },
+            "overlapping": {
+              "kind": "bool"
+            },
+            "distance": {
+              "kind": "decimal",
+              "unit": "px"
+            }
+          },
+          "required": [
+            "capsule",
+            "box",
+            "left_of",
+            "above",
+            "inside",
+            "overlapping",
+            "distance"
+          ]
+        },
+        "max_items": 1024
+      }
+    },
+    {
+      "name": "item",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "capsule": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "box": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "width": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "height": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          },
+          "left_of": {
+            "kind": "bool"
+          },
+          "above": {
+            "kind": "bool"
+          },
+          "inside": {
+            "kind": "bool"
+          },
+          "overlapping": {
+            "kind": "bool"
+          },
+          "distance": {
+            "kind": "decimal",
+            "unit": "px"
+          }
+        },
+        "required": [
+          "capsule",
+          "box",
+          "left_of",
+          "above",
+          "inside",
+          "overlapping",
+          "distance"
+        ]
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

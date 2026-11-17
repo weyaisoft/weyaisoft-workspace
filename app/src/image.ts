@@ -8,6 +8,7 @@ import core from '../../capsuleer-schemas/catalogue/core.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import contracts from '../../capsuleer-schemas/schemas/renderer-contracts.json'
 import { readTheme, type Theme } from './theme'
+import { failure, said } from './words'
 
 export type Fields = Record<string, unknown>
 export interface Capsule {
@@ -47,6 +48,8 @@ export interface Contract {
 export const rendererContracts: Record<string, Contract> = contracts.const.renderers
 export const catalogueRenderers = core.renderers
 const defaults = new Map(catalogue.settings.map(s => [s.id, s.default]))
+/** A catalogue setting's default value, or undefined when the catalogue has no such setting. */
+export const catalogueDefault = (id: string): unknown => defaults.get(id)
 
 export function object(value: unknown): value is Fields {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -71,19 +74,19 @@ export const givenImage = (image: AppImage): unknown => givenImages.get(image) ?
 // capc remains the compiler and schema validator; loading a raw world here is never supported.
 export async function readImage(value: unknown): Promise<AppImage> {
   if (!object(value) || value.schema !== 'capsuleer/app-image@1' || value.format_version !== 1)
-    throw Error('Expected a compiled app image in format 1.')
+    throw failure('cas.image.format')
   const against = value.built_against
   if (!object(against) || against.core !== core.version || against.setting_catalogue !== catalogue.version)
-    throw Error('The image and renderer catalogue versions differ. Recompile the image.')
+    throw failure('cas.image.catalogue')
   if (typeof against.schema_index !== 'string' || !/^[a-f0-9]{64}$/.test(against.schema_index))
-    throw Error('The image has no valid schema digest. Recompile the image.')
+    throw failure('cas.image.digest')
   const theme = readTheme(value.theme)
   if (value.themes !== undefined) {
-    if (!object(value.themes) || !Object.hasOwn(value.themes, theme.id)) throw Error('The image has no valid theme list. Recompile the image.')
+    if (!object(value.themes) || !Object.hasOwn(value.themes, theme.id)) throw failure('cas.image.themes')
     for (const [id, each] of Object.entries(value.themes))
-      if (readTheme(each).id !== id) throw Error(`The image theme ${id} is filed under another id. Recompile the image.`)
+      if (readTheme(each).id !== id) throw failure('cas.image.theme_id', { theme: id })
   }
-  if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
+  if (!object(value.capsules) || !object(value.text)) throw failure('cas.image.tables')
   const table = value.capsules
   // A held copy (decision use_revision_latest) is filed under the capsule's id, its component's and the revision held. The
   // runtime runs it for the use that pins it; the app draws, lists and edits only today's capsules, so it leaves it out.
@@ -103,17 +106,17 @@ export async function readImage(value: unknown): Promise<AppImage> {
       (renderer !== undefined && typeof renderer !== 'string')
   })
   const capsules = Object.fromEntries(Object.entries(table).filter(([id]) => !broken.includes(id) && !held.includes(id)))
-  if (Object.keys(capsules).length === 0) throw Error('The image has no valid capsule entry.')
+  if (Object.keys(capsules).length === 0) throw failure('cas.image.no_capsule')
   const given = value as unknown as AppImage
   const { schemaDigests } = await import('./schema-digest')
   if (!(await schemaDigests(given)).has(against.schema_index))
-    throw Error('The image and renderer schema digests differ. Recompile the image.')
+    throw failure('cas.image.digests')
   if (broken.length === 0 && held.length === 0) return given
   const image = { ...given, capsules } as AppImage
   if (broken.length > 0) refusedEntries.set(image, broken.map(id => {
     const home = (table[id] as Fields | null)?.home
     const place = object(home) && typeof home.capsule === 'string' && Object.hasOwn(capsules, home.capsule) ? home.capsule : undefined
-    return { id, message: `Invalid compiled capsule entry: ${id}.`, ...(place === undefined ? {} : { place }) }
+    return { id, message: said('cas.image.entry', { capsule: id }), ...(place === undefined ? {} : { place }) }
   }))
   givenImages.set(image, value)
   return image
@@ -121,7 +124,7 @@ export async function readImage(value: unknown): Promise<AppImage> {
 
 export function text(image: AppImage, locale: string, key: string): string {
   const entry = image.text[locale]?.[key]
-  if (!entry || typeof entry.text !== 'string') throw Error(`Missing text in ${locale}.`)
+  if (!entry || typeof entry.text !== 'string') throw failure('cas.text.missing', { locale })
   return entry.text
 }
 
@@ -205,32 +208,48 @@ function fits(type: Fields, value: unknown): boolean {
         required.every(key => Object.hasOwn(value, key))
     }
     // An input kind no contract uses yet must get a reader before use.
-    default: throw Error(`Unsupported renderer input kind: ${String(type.kind)}.`)
+    default: throw failure('cas.render.input.kind', { kind: String(type.kind) })
   }
 }
 
 export function resolveProps(id: string, contract: Contract, supplied: unknown): Readonly<Fields> {
-  if (!object(supplied)) throw Error(`${id}: content.props must be an object.`)
+  if (!object(supplied)) throw failure('cas.render.props', { renderer: id })
   for (const key of Object.keys(supplied))
-    if (!Object.hasOwn(contract.props, key)) throw Error(`${id}: unknown input ${key}.`)
+    if (!Object.hasOwn(contract.props, key)) throw failure('cas.render.input.unknown', { renderer: id, input: key })
   const result: Fields = Object.create(null)
   for (const [name, input] of Object.entries(contract.props)) {
-    if (!Object.hasOwn(supplied, name) && input.required) throw Error(`${id}: missing required input ${name}.`)
+    if (!Object.hasOwn(supplied, name) && input.required) throw failure('cas.render.input.missing', { renderer: id, input: name })
     const value = Object.hasOwn(supplied, name) ? supplied[name] : input.default
-    if (!fits(input.value_type, value)) throw Error(`${id}: invalid input ${name}.`)
+    if (!fits(input.value_type, value)) throw failure('cas.render.input.invalid', { renderer: id, input: name })
     result[name] = structuredClone(value)
   }
   return Object.freeze(result)
 }
 
 export interface Placement { parent: string; host: string; order: number }
+// BRN-0124: a capsule whose placement.target names a dialog is one the frame draws over everything while it is open
+// (src/dialog.tsx), never in its home's host: about opens from the app's brand, about the app drawn; help opens from
+// the keymap's help action, about the capsule it was raised on; rename, hide, save_layout and settings open from a
+// capsule's menu, about that capsule; missing opens over the app holding the launcher when the address names an app the
+// store doesn't hold; redraw is the banner over History's redraw, about the app drawn; rollback opens from History's Roll
+// back and the command bar's requests, about the capsule it was opened from; file_save shows over the app drawn while a
+// file save waits for approval.
+export const DIALOG_TARGETS = ['about', 'help', 'rename', 'hide', 'save_layout', 'settings', 'missing', 'redraw', 'rollback', 'file_save'] as const
+export type DialogTarget = typeof DIALOG_TARGETS[number]
+export function dialogTarget(capsule: Capsule | undefined): DialogTarget | undefined {
+  const target = capsule && setting(capsule, 'placement.target')
+  return (DIALOG_TARGETS as readonly unknown[]).includes(target) ? target as DialogTarget : undefined
+}
+// A target that keeps the capsule at its home: home itself, a float, or a dialog.
+export const keepsHome = (target: unknown) => target === undefined || target === 'home' || target === 'float' ||
+  (DIALOG_TARGETS as readonly unknown[]).includes(target)
 export function placement(capsule: Capsule): Placement | undefined {
   const target = setting(capsule, 'placement.target')
   let parent = capsule.home?.capsule, host = capsule.home?.host
-  // A float keeps its logical home (and keyboard position), but no longer occupies a layout box there.
-  if (target !== 'home' && target !== 'float' && target !== undefined) {
+  // A float keeps its logical home (and keyboard position), but no longer occupies a layout box there; nor does a dialog.
+  if (!keepsHome(target)) {
     if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target))
-      throw Error('Placement target must be home, float or capsule-id/host.')
+      throw failure('cas.placement.target', { dialogs: DIALOG_TARGETS.join(', ') })
     ;[parent, host] = target.split('/')
   }
   if (!parent || !host) return undefined
@@ -264,6 +283,8 @@ function names(d: Fields): [string, string][] {
     : ['timer_start', 'timer_cancel'].includes(op.name as string) ? 'timer'
     : op.name === 'trigger' && ['button', 'change', 'timer'].includes(op.on as string) ? 'ref' : undefined
   if (field) at(field, op[field])
+  const valueType = (op.value_type ?? {}) as Fields
+  if (op.name === 'const' && valueType.kind === 'ref' && valueType.to === 'capsule') at('value', op.value)
   if (op.name === 'trigger' && op.on === 'event') for (const from of list(op.from)) at('from', from)
   for (const wire of list(d.wires)) for (const end of ['from', 'to']) at('wire', (wire[end] as Fields | undefined)?.capsule)
   for (const binding of list(d.bindings)) {

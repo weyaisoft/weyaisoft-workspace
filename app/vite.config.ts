@@ -12,7 +12,8 @@ const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
   'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
   'src/reset-all.test.tsx', 'src/drag-move.test.tsx', 'src/keep-focus.test.tsx', 'src/make-default.test.tsx',
-  'src/bar-size.test.tsx', 'src/command-line.test.tsx', 'src/shown.test.tsx', 'src/live-history.test.tsx']
+  'src/bar-size.test.tsx', 'src/command-line.test.tsx', 'src/shown.test.tsx', 'src/live-history.test.tsx',
+  'src/file-effects.test.tsx']
 // Leave room for the shared 10 s async assertions and real waits, even when the machine is loaded.
 const unitTestTimeout = 60000
 // The store's Convex functions (convex/) run in Convex's edge runtime; their tests use convex-test.
@@ -25,7 +26,7 @@ export default new WebAssembly.Module(readFileSync(${JSON.stringify(id)}))` : un
 
 export default defineConfig({
   plugins: [react(), registryCheck()],
-  server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release'] } },
+  server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release', '../scripts/agent-tool'] } },
   test: {
     environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1,
     // Issue 642: the run's own temp folder, checked empty and removed at the end; leftovers of dead runs cleared.
@@ -47,8 +48,10 @@ export default defineConfig({
         setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'],
         hookTimeout: 60000, expect: { poll: { timeout: 60000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
-      // The store module takes about a second a call on the CAS world.
+      // The store module takes about a second a call on the CAS world. This project does not extend the root config,
+      // so it names the shared setup itself (its worker-yield after each test, issue 817).
       { plugins: [wasmModule], test: { name: 'convex', include: convex, environment: 'edge-runtime', testTimeout: 120000,
+        setupFiles: ['./test-setup.mjs'],
         server: { deps: { inline: ['convex-test'] } }, sequence: { groupOrder: 3 } } },
     ],
   },

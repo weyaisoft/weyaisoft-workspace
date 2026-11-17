@@ -1,34 +1,29 @@
 <!-- fleet-rules -->
 # Capsuleer
-Talk: plain English, short, answer first. UK time. No timescales. Ask inline, no popups.
+User Asks should be one Task at a time.
+
+Memory:  Use Longmem properly.  Record, edit and supersede at the correct times.
 
 Hard lines
-- No secrets in code, commits or logs.
-- Every child process starts hidden.
-- No force-push or history rewrite.
-- No writes outside the repo (scratch and temp excepted).
-- Tests run fail-fast.
-- Only models in agents.json.
-- No timescales or time framing.
+- Do not reduce the users scope.
+- DO not expand the users scope.
+- Do read backs after a user request.
+- Push back if you think there is a better way of doing something, but do not implement it unless the user approves.
+- User Approvals do not approve everything.  If you are unsure what the user is approving ASK!
+- Briefs to lineage (delegated sub-agents) must not contradict the current API's rules, skills, hooks or newer project memories. Rerunning an old brief that bypasses any of these is strictly forbidden: check every rerun brief against them and discard it if it clashes. Where these systems clash with each other and cause problems, feed it back to the Fleet thread and report it to the user.
+
+Development
+- Always check for a skill before carrying out any work.  If there's no Skill and this work will be carried out more than once then create a skill for the work.
 
 Workflow
-- Orchestrator briefs -> implementor builds with proof -> review sized to risk.
-- Trivial: orchestrator's own review. Normal: reviewer A; B checks A's fixes only if they change behaviour.
-- Security, permissions, data loss: A and B alternate while fixes happen, max 5 loops.
-- Critical and security fixed now; edge cases -> triage issue.
-- Orchestrator final review (on screen for anything visible) -> merge.
-- Tests: scoped to the issue, fewest that prove it. No full runs unless asked.
-- Done means the owner can see and use it.
 - Tracking: GitHub issues, branches and PRs.
 
 Project facts
 - Repo: Capsuleer; default branch main.
 - Layout: README.md is the entry point, scripts/ holds maintained tools, temp/ is ignored scratch, .fleet/ is Fleet runtime (do not edit).
 - Commands, from the repo root. PY is temp/traceability-venv/Scripts/python.exe (setup: README Checks).
-  - Run CAS: PY -B scripts/cas.py (hidden; --stop stops it). First run npm ci --offline --cache vendor/npm in app/.
+  - Run CAS: PY -B scripts/cas.py (hidden; --stop stops it). First run npm ci --offline --cache vendor/npm in app/ (cache app/vendor/npm, tracked).
+  - Node: an official build, 22.18 or later (npm, and TypeScript for the agent tool). Ubuntu's nodejs package lacks both; README Setup fetches the pinned one into temp/node.
   - Python test: PY -B -m unittest -f scripts.tests.<module>
   - Rust test: cargo test --offline -p <crate>
   - App, in app/: npm run build; npm test -- <file> (builds the wasm first).
-
-Skills: workflow, testing, debugging, unslop. Load when the work calls for them.
-A Stop check sends a final reply back once for clear AI-prose tells; unslop covers the rest.

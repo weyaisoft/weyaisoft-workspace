@@ -23,6 +23,21 @@
       "date": "2026-11-14",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Added scripts/code_map.py; the SessionStart brief rebuilds the git-ignored .fleet/codemap.md."
+    },
+    {
+      "date": "2026-11-15",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Set skillListingBudgetFraction 0.04 in .claude/settings.json. Brought AGENTS.md and CLAUDE.md to the current rules template, keeping the project name and Project facts."
+    },
+    {
+      "date": "2026-11-16",
+      "version": "1.1.0",
+      "summary": "Refreshed the Fleet runtime with fleet --adopt: completion check, hard-lines, hook launchers, the records command (scripts/records.py) and the planning, decisions, pitfalls and adoption schemas; added the worktree setup hook (.githooks/post-checkout, scripts/fleet_worktree_setup.py); updated the kit's tests, which fixes test_records, test_housekeeping and test_code_map on main (issues 835, 836). Kept the project's edited CLAUDE.md and workflow skill. Turned on GitHub's delete-merged-branches setting."
+    },
+    {
+      "date": "2026-11-16",
+      "version": "1.1.0",
+      "summary": "Refreshed hard-lines, the test-run skill and the kit's housekeeping test with fleet --adopt (Fleet PR 249). Removed the project's retired testing skill (.claude and .agents copies): its one project edit, using app/shots.mjs for before-and-after captures, is in the workflow skill's Screenshots section, and the name now belongs to the owner's /testing command. The workflow skill points at testing-evaluating instead."
     }
   ]
 }

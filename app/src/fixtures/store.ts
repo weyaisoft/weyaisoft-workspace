@@ -22,7 +22,8 @@
 // person's own, and one whose every entry is another person's is left out. An entry given in history has no entries to
 // read, so it shows as given.
 // Ticket 2782 adds undo_change_set(revision, profile), as the store's (crates/capsule-store/src/lib.rs undo_change_set):
-// it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
+// it works out the inverse of the logged set and reset entries of the profile's own change set, or an agent's, from the
+// change sets it accepted (it holds no capsule definitions or text log, so it refuses capsules and text, which the store undoes), and
 // applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
 // Goal 1 adds apply_change_set's themes: each is checked as the store checks one and, saved, joins the image's themes
 // with the set's text.
@@ -87,15 +88,19 @@ export interface PlannedJson { id: string; now: boolean; then: 'present' | 'abse
 // Decision variable_lifetimes (12d): a stored person- or world-lifetime variable value; profile '' for a world value and
 // instance '' for none, as the store's LastingValue rows hold them.
 export interface LastingRow { variable: string; instance: string; profile: string; value: unknown; revision: number }
-// What an undo can't hold yet, by history count, as the store's refusal names it.
+// What an undo can't hold yet, by history count, as the store's refusal names it. Person state isn't among them: the
+// store's undo leaves it as it is (BRN-0135).
 const UNDO_REFUSES: [keyof HistoryEntry['counts'], string][] = [['put', 'capsules put'], ['delete', 'capsules deleted'], ['text', 'text'],
-  ['state', 'person state'], ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
+  ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
 export interface FakeStore {
   image?: unknown | null // The compiled image JSON; null when the store has emitted none yet.
   values?: ValueDocument[]
   // Ticket 1666: the profiles' stored person state, and the world revision app_image reports (3 unless given).
   state?: StateRow[]
   revision?: number
+  // Issue 746: the world revision the store's image was emitted at, held there as change sets land, as the store emits
+  // it in a later job; unless given the fake emits it at every world revision.
+  imageRevision?: number
   // An entry point's reply in place of the fake's: body is its value's JSON, or with status 530 the refusal's reason
   // (a ConvexError's data); any other status is that HTTP failure with body as its text.
   reply?: Partial<Record<Procedure, { status?: number; body: string }>>
@@ -235,14 +240,14 @@ export function fakeStore(store: FakeStore) {
     if (name === 'app_image' && store.image === undefined) throw Error('fakeStore: no image configured')
     let reply: unknown
     if (name === 'app_image') {
-      reply = store.image === null ? null : { singleton: 0, revision: world.revision, image: JSON.stringify(store.image) }
+      reply = store.image === null ? null : { singleton: 0, revision: store.imageRevision ?? world.revision, image: JSON.stringify(store.image) }
     } else if (name === 'client_world') {
       // Goal 26b: the fake holds an image and values, not the documents a world is built from, so it gives none, as a
       // store refuses one it can't build; the app then sends change sets unchecked (src/precheck.ts).
       return { refused: 'The fake store holds no documents, so it has no world to give.' }
     } else if (name === 'read_world_revision') {
-      // Ticket 1741: the store's WorldRevision row; the fake emits its image at every world revision, as app_image says.
-      reply = { singleton: 0, world_revision: world.revision, image_revision: store.image === null ? null : world.revision }
+      // Ticket 1741: the store's WorldRevision row, its image revision as app_image says.
+      reply = { singleton: 0, world_revision: world.revision, image_revision: store.image === null ? null : store.imageRevision ?? world.revision }
     } else if (name === 'history') {
       // history(limit, person): the newest entries the person may see first, never a change set's text (REQ-0022, REQ-0045).
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
@@ -257,8 +262,8 @@ export function fakeStore(store: FakeStore) {
       const [revision, profile] = body as [number, string], at = `undo.${revision}`
       const entry = world.log.find(e => e.revision === revision)
       if (!entry) return refused('R_UNDO', at, `No saved change has revision ${revision}`)
-      if (entry.made_by.kind !== 'person' || entry.made_by.id !== profile)
-        return refused('R_UNDO', at, `Revision ${revision} isn't ${profile}'s own change; only the person who made a change can undo it`)
+      if (entry.made_by.kind === 'person' ? entry.made_by.id !== profile : entry.made_by.kind !== 'agent')
+        return refused('R_UNDO', at, `Revision ${revision} isn't ${profile}'s own change; only the one who made a change, or a person for an agent's, can undo it`)
       const kinds = [...new Set(UNDO_REFUSES.filter(([count]) => entry.counts[count] > 0).map(([, kind]) => kind))]
       if (kinds.length) return refused('R_UNDO', at, `This change can't be undone yet: it changes ${kinds.join(', ')}`)
       if (!entry.counts.set && !entry.counts.reset) return refused('R_UNDO', at, `Revision ${revision} changes no values, so there is nothing to undo`)
@@ -459,6 +464,10 @@ export function fakeStore(store: FakeStore) {
       else {
         let id: unknown
         try { id = JSON.parse(body[2] as string).id } catch { return refused('S_PARSE', `rollback.${revision}`, 'the change set is not JSON') }
+        // As undo's: the store applies the change set as a write of its own, so the fake lists it as an apply_change_set call.
+        const args = { name: id, change_set: body[2] }
+        calls.push({ url: `${STORE}/api/mutation`, method: 'POST', body: { path: 'store:apply_change_set', args: [args], format: 'convex_encoded_json' },
+          headers: {}, name: 'apply_change_set', args })
         return handle('apply_change_set', [id, body[2]])
       }
     } else if (name === 'person_state') {
@@ -636,8 +645,9 @@ export function fakeStore(store: FakeStore) {
   // Each setting_values call's decoded [capsule, person] arguments.
   const valueReads = () => calls.map(named).filter(call => call.name === 'setting_values' && call.args)
     .map(call => [argument(call.args!.capsule), argument(call.args!.person)])
-  // Ticket 1666: each apply_change_set call's parsed change set, and each person_state call's decoded arguments.
-  const changeSets = () => calls.map(named).filter(call => call.name === 'apply_change_set' && typeof call.args?.change_set === 'string')
+  // Ticket 1666: each change set the app sent, parsed, and each person_state call's decoded arguments. A change set goes in
+  // an apply_change_set call, or an apply_command call when a command names effects (goal 25c).
+  const changeSets = () => calls.map(named).filter(call => (call.name === 'apply_change_set' || call.name === 'apply_command') && typeof call.args?.change_set === 'string')
     .map(call => JSON.parse(call.args!.change_set as string) as Record<string, unknown>)
   const stateReads = () => calls.map(named).filter(call => call.name === 'person_state' && call.args)
     .map(call => [argument(call.args!.profile), argument(call.args!.capsule)])

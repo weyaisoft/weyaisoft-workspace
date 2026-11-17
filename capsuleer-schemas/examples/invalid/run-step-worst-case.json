@@ -1,0 +1,69 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-step-worst-case",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for a script whose worst case passes its step budget.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runsteps.sweep",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runsteps"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runsteps"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runsteps.sweep.title",
+          "intent": "Tell ten times.",
+          "description": "go, the loop, ten passes of tell and end: 13 steps at most, exactly its logic.step_budget."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 10
+          }
+        },
+        "values": {
+          "logic.step_budget": 12
+        },
+        "flow": [
+          {
+            "from": "runsteps.sweep.go",
+            "exit": "next",
+            "to": "runsteps.sweep.each"
+          },
+          {
+            "from": "runsteps.sweep.each",
+            "exit": "body",
+            "to": "runsteps.sweep.tell"
+          },
+          {
+            "from": "runsteps.sweep.each",
+            "exit": "done",
+            "to": "runsteps.sweep.end"
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

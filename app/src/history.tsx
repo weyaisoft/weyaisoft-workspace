@@ -5,9 +5,9 @@
 // each kind it held. The store never sends a change set's text. It reads again whenever the store's world revision
 // moves, so a save shows at the top. Without a store it says the store's reason (cas.setting.no_store), and a failed
 // read says why.
-// Ticket 2782: each of the person's own entries that holds only setting values set and reset has an Undo button. Pressing
-// it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, and a refusal
-// shows its reason on that row. Others' entries, and entries holding anything else, have none. Before asking the store, it
+// Ticket 2782: each entry the store would let the person undo (their own, or an agent's: offersUndo) has an Undo button.
+// Pressing it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, made by
+// the person, and a refusal shows its reason on that row. Other people's and the system's entries have none. Before asking the store, it
 // reads the values as of the revision before the entry and as of it, and refuses an undo that would newly hide a capsule
 // Hide can't (protected, or lifecycle.removable resolving false) with Hide's reason (src/rollback.tsx undoHideRefusal); a
 // failed read refuses it with the read's reason, and drawn without an image to check against it offers no Undo, so
@@ -24,10 +24,11 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { HISTORY_COUNTS, HISTORY_LIMIT, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
-import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
+import { askRollback, ROLLBACK_WORDS, undoHideRefusal } from './rollback'
 import { CompareTimes, type CompareState } from './history-diff'
 import { WhereWasIt, type WhereState } from './live-history'
 import { REDRAW_WORDS, RedrawContext } from './redraw'
+import { said as catalogue } from './words'
 
 export { HISTORY_LIMIT }
 
@@ -36,21 +37,19 @@ const TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 
 // A saved time as the page shows it: day, month, year and 24-hour time in Europe/London, e.g. "6 Nov 2026, 14:03".
 export const savedTime = (ms: number) => TIME.format(ms)
 
-// The text keys of the page's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+// The text keys of the page's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 const WORDS = {
-  revision: ['cas.history.revision', 'Revision {revision}'], none: ['cas.history.none', 'Nothing has been saved yet.'],
-  loading: ['cas.history.loading', 'Reading the history…'], failed: ['cas.history.failed', 'The history could not be read: {reason}'],
-  no_store: ['cas.setting.no_store', 'Read-only without a store'], no_counts: ['cas.history.count.none', 'No entries'],
-  undo: ['cas.history.undo', 'Undo'], undo_label: ['cas.history.undo.label', 'Undo revision {revision}'],
-  refused: ['cas.history.undo.refused', 'Not undone. {reason}'],
-} satisfies Record<string, [string, string]>
-const COUNT_WORDS: Record<typeof HISTORY_COUNTS[number], string> = { put: 'Capsules put', delete: 'Capsules deleted',
-  set: 'Values set', reset: 'Values reset', text: 'Text keys', state: 'State', themes: 'Themes', catalogues: 'Catalogue steps', types: 'Types' }
+  revision: 'cas.history.revision', none: 'cas.history.none',
+  loading: 'cas.history.loading', failed: 'cas.history.failed',
+  no_store: 'cas.setting.no_store', no_counts: 'cas.history.count.none',
+  undo: 'cas.history.undo', undo_label: 'cas.history.undo.label',
+  refused: 'cas.history.undo.refused',
+} satisfies Record<string, string>
 // Who made a set: a person by their id, anyone else with their kind.
-const MAKER_WORDS: Record<string, string> = { person: '{id}', agent: '{id} (agent)', system: '{id} (system)', package: '{id} (package)' }
+const MAKERS = new Set(['person', 'agent', 'system', 'package'])
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
 
@@ -59,23 +58,28 @@ export interface HistoryRow { revision: number; label: string; saved: string; is
 export function historyRows(entries: readonly HistoryEntry[], word: Word): HistoryRow[] {
   return entries.map(entry => {
     const { kind, id } = entry.made_by
-    const maker = fill(said(word, [`cas.history.maker.${kind}`, MAKER_WORDS[kind] ?? `{id} (${kind})`]), { id })
+    const maker = fill(said(word, MAKERS.has(kind) ? `cas.history.maker.${kind}` : 'cas.history.maker.other'), { id, kind })
     const counts = HISTORY_COUNTS.filter(count => entry.counts[count] > 0)
-      .map(count => `${said(word, [`cas.history.count.${count}`, COUNT_WORDS[count]])}: ${entry.counts[count]}`)
+      .map(count => fill(said(word, 'cas.history.count.of'), { count: said(word, `cas.history.count.${count}`), n: entry.counts[count] }))
     return { revision: entry.revision, label: fill(said(word, WORDS.revision), { revision: entry.revision }),
       saved: savedTime(entry.saved_ms), iso: new Date(entry.saved_ms).toISOString(), maker, intent: entry.intent || entry.name,
       counts: counts.length ? counts.join(', ') : said(word, WORDS.no_counts) }
   })
 }
 
-// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else,
-// as the store's undo_change_set allows (crates/capsule-store/src/lib.rs). The store checks again when it is pressed.
-export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_by.kind === 'person' && entry.made_by.id === profile &&
-  entry.counts.set + entry.counts.reset > 0 && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || entry.counts[count] === 0)
+// Whether an entry offers Undo to the profile, as the store's undo_change_set (crates/capsule-store/src/lib.rs) lets a
+// person undo one: the person's own or any agent's (BRN-0147), changing capsules, text or setting values, with no themes,
+// setting catalogues or types, which it can't undo yet. Person state saved beside them stays as it is, so it neither
+// offers nor stops an Undo (BRN-0135). The store checks again when it is pressed, and refuses with its reason (a later
+// change to what it changed, say, or a lasting value, which the counts don't tell apart from person state).
+const UNDONE = ['put', 'delete', 'set', 'reset', 'text'] as const, NOT_UNDONE = ['themes', 'catalogues', 'types'] as const
+export const offersUndo = (entry: HistoryEntry, profile: string) =>
+  (entry.made_by.kind === 'person' ? entry.made_by.id === profile : entry.made_by.kind === 'agent')
+  && UNDONE.some(count => entry.counts[count] > 0) && NOT_UNDONE.every(count => entry.counts[count] === 0)
 
 // A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
 // data-history-focus key), with whether focus should move there now.
-interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState
+interface HistoryState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState
   where?: WhereState }
 interface HistoryFocus { current?: string; move?: boolean }
 export interface HistoryMemory {
@@ -83,7 +87,7 @@ export interface HistoryMemory {
   update: (capsule: string, patch: (state: HistoryState) => Partial<HistoryState>) => void
   focus: Map<string, HistoryFocus>
 }
-const EMPTY: HistoryState = { off: new Set() }
+const EMPTY: HistoryState = {}
 export function useHistoryMemory(): HistoryMemory {
   const [states, setStates] = useState<ReadonlyMap<string, HistoryState>>(new Map())
   const focus = useRef(new Map<string, HistoryFocus>())
@@ -164,15 +168,6 @@ export function History({ view }: { view: RendererView }) {
     if (target && !target.matches(':disabled')) { focus.move = false; target.focus() }
   })
   const moveTo = (key: string) => { focus.current = key; focus.move = true }
-  const toggle = (revision: number) => {
-    const opening = state.open !== revision
-    update(() => ({ open: opening ? revision : undefined, off: new Set(), refusal: undefined, saving: false, seen: undefined, fresh: undefined }))
-    moveTo(opening ? `panel:${revision}` : `rollback:${revision}`)
-  }
-  const close = (revision: number) => {
-    update(() => ({ open: undefined, off: new Set(), refusal: undefined, saving: false, seen: undefined, fresh: undefined }))
-    moveTo(`rollback:${revision}`)
-  }
   if (!store) return <p className="history-note">{said(view.word, WORDS.no_store)}</p>
   // A redraw lists the entries as they stood right after its revision, read with its image (src/redraw.tsx).
   const past = redrawn?.drawn?.history
@@ -186,11 +181,8 @@ export function History({ view }: { view: RendererView }) {
     state={state.where ?? {}} set={patch => update(previous => ({ where: patch(previous.where ?? {}) }))} />
   if (!rows.length) return <div ref={list} className="history"><p className="history-note">{said(view.word, WORDS.none)}</p>{where}</div>
   const control = (revision: number, words: string, label?: string) => <button type="button" className="reset-link history-rollback"
-    data-focus-stop="" data-history-focus={`rollback:${revision}`} aria-label={label} aria-expanded={state.open === revision}
-    aria-controls={state.open === revision ? `${prefix}-rollback-${revision}` : undefined} onClick={() => toggle(revision)}>{words}</button>
-  const panel = (revision: number) => state.open === revision && view.world && <RollbackPanel revision={revision}
-    id={`${prefix}-rollback-${revision}`} store={store} world={view.world} word={view.word} state={state} set={update}
-    close={() => close(revision)} saved={() => { close(revision); setUndone(n => n + 1) }} />
+    data-focus-stop="" data-history-focus={`rollback:${revision}`} aria-label={label} aria-haspopup="dialog"
+    onClick={event => askRollback(event.currentTarget, revision)}>{words}</button>
   // The revision before the last entry listed: rolling back to it undoes that entry too.
   const last = rows[rows.length - 1].revision
   return <div ref={list} className="history">
@@ -221,12 +213,10 @@ export function History({ view }: { view: RendererView }) {
           {fill(said(view.word, REDRAW_WORDS.reading), { revision: row.revision })}</p>}
         {redrawn?.revision === row.revision && redrawn.error !== undefined && <p className="history-refusal" role="alert">
           {fill(said(view.word, REDRAW_WORDS.refused), { reason: redrawn.error })}</p>}
-        {panel(row.revision)}
       </li>
     })}
   </ol>
   <div className="history-before">
     {control(last - 1, fill(said(view.word, ROLLBACK_WORDS.before), { revision: last }))}
-    {panel(last - 1)}
   </div></div>
 }

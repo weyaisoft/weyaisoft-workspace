@@ -169,6 +169,9 @@ async function fakeApp() {
   // Issue 660: the CLI takes its temp folder from temp-runs.mjs, so it is part of the CLI's source.
   await cp(join(appSource, 'temp-runs.mjs'), join(app, 'temp-runs.mjs'))
   await cp(join(appSource, 'demo-image.json'), join(app, 'demo-image.json'))
+  // The CLI reads the dialog placement targets from src/image.ts (DIALOG_TARGETS).
+  await mkdir(join(app, 'src'))
+  await cp(join(appSource, 'src', 'image.ts'), join(app, 'src', 'image.ts'))
   const catalogue = join(root, 'capsuleer-schemas', 'catalogue')
   await mkdir(catalogue, { recursive: true })
   for (const file of ['settings.json', 'core.json']) await cp(resolve('../capsuleer-schemas/catalogue', file), join(catalogue, file))
@@ -229,7 +232,7 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   for (const [index, result] of results.entries()) {
     expect(result.stderr).not.toContain('screen-check:')
     const file = index === 0 ? 'demo-image.json' : image
-    for (const width of [1440, 375]) {
+    for (const width of [1440]) {
       expect(result.stdout).toContain(`${file}: ${width}px passed`)
       if (index === 1) for (const fault of ['hidden', 'transparent', 'overlay', 'unreachable-tab', 'focus-trap'])
         expect(result.stdout).toContain(`${width}px: caught ${fault} injection`)

@@ -1,0 +1,482 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "runretrigger",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.title",
+        "intent": "Counts a press once a second of quiet has passed.",
+        "description": "A trigger during its wait cancels the run under way and starts again (on_retrigger restart)."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0,
+          "on_retrigger": "restart"
+        }
+      },
+      "values": {
+        "logic.time_budget_ms": 5000
+      },
+      "flow": [
+        {
+          "from": "runretrigger.count.go",
+          "exit": "next",
+          "to": "runretrigger.count.hold"
+        },
+        {
+          "from": "runretrigger.count.hold",
+          "exit": "next",
+          "to": "runretrigger.count.keep"
+        },
+        {
+          "from": "runretrigger.count.keep",
+          "exit": "next",
+          "to": "runretrigger.count.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "runretrigger.count.yes",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "runretrigger.count.keep",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.go.title",
+        "intent": "Start on a call.",
+        "description": "The script's call trigger. One of the members of runretrigger.count."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.count",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count.hold",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.hold.title",
+        "intent": "Wait a second.",
+        "description": "A wait for a duration, with no event. One of the members of runretrigger.count."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "duration_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.count",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count.keep",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.keep.title",
+        "intent": "Note the count.",
+        "description": "Sets done to true. One of the members of runretrigger.count."
+      },
+      "logic": {
+        "op": {
+          "name": "set",
+          "variable": "runretrigger.count.done"
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.count",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.end.title",
+        "intent": "End the run.",
+        "description": "Returns. One of the members of runretrigger.count."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.count",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count.yes",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.yes.title",
+        "intent": "Give true.",
+        "description": "A constant. One of the members of runretrigger.count."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.count",
+        "host": "steps"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.count.done",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.count.done.title",
+        "intent": "Hold whether the count was noted.",
+        "description": "A shared variable. One of the members of runretrigger.count."
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": false,
+          "audience": "shared",
+          "lifetime": "device"
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.count",
+        "host": "steps"
+      },
+      "ports": [
+        {
+          "name": "value",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.watch",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.watch.title",
+        "intent": "Watch for a press, up to four at once.",
+        "description": "Writes nothing, so its runs may overlap (on_retrigger parallel)."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 0,
+          "on_retrigger": "parallel",
+          "max_parallel": 4
+        }
+      },
+      "flow": [
+        {
+          "from": "runretrigger.watch.go",
+          "exit": "next",
+          "to": "runretrigger.watch.look"
+        },
+        {
+          "from": "runretrigger.watch.look",
+          "exit": "next",
+          "to": "runretrigger.watch.end"
+        },
+        {
+          "from": "runretrigger.watch.look",
+          "exit": "catch",
+          "to": "runretrigger.watch.end",
+          "codes": [
+            "timeout"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.watch.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.watch.go.title",
+        "intent": "Start on a call.",
+        "description": "The script's call trigger. One of the members of runretrigger.watch."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.watch",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.watch.look",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.watch.look.title",
+        "intent": "Wait for a press.",
+        "description": "Times out after two seconds. One of the members of runretrigger.watch."
+      },
+      "logic": {
+        "op": {
+          "name": "wait",
+          "event": "gesture.press",
+          "timeout_ms": 2000
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.watch",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runretrigger.watch.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runretrigger"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runretrigger.watch.end.title",
+        "intent": "End the run.",
+        "description": "Returns. One of the members of runretrigger.watch."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runretrigger.watch",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.runretrigger.count.title": "count",
+    "capsule.runretrigger.count.go.title": "count go",
+    "capsule.runretrigger.count.hold.title": "count hold",
+    "capsule.runretrigger.count.keep.title": "count keep",
+    "capsule.runretrigger.count.end.title": "count end",
+    "capsule.runretrigger.count.yes.title": "count yes",
+    "capsule.runretrigger.count.done.title": "count done",
+    "capsule.runretrigger.watch.title": "watch",
+    "capsule.runretrigger.watch.go.title": "watch go",
+    "capsule.runretrigger.watch.look.title": "watch look",
+    "capsule.runretrigger.watch.end.title": "watch end"
+  }
+}

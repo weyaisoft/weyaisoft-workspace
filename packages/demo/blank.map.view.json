@@ -1,0 +1,33 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.map.view",
+ "type": {
+  "id": "app_map",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794877466248
+ },
+ "text": {
+  "title_key": "blank.map.view.title",
+  "intent": "Draw Fernhouse's capsules as a tree or on a canvas, and find one by name or id.",
+  "description": "The app map: every capsule in the world under its home, with search, and a canvas where they are laid out as boxes with their ports and wires and can be arranged."
+ },
+ "home": {
+  "capsule": "blank.map",
+  "host": "main"
+ },
+ "values": {
+  "behaviour.foldable": false,
+  "behaviour.pop_out": false
+ }
+}

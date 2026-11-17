@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 const SAVED_MS: u64 = 1793950000000;
 
 fn loaded() -> MemoryStore {
-    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
+    let sources: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(name, text)| (name.to_string(), text.to_string())).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
     store.clock_ms = SAVED_MS;

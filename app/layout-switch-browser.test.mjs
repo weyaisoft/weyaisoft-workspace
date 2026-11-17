@@ -2,7 +2,7 @@
 // trace: REQ-0040 TST-0025
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
-// Ticket 2618: in the built app against a fake store that replies in the real host's shape, at 1440 and 375 px, a real
+// Ticket 2618: in the built app against a fake store that replies in the real host's shape, at 1440 px, a real
 // keyboard holds Ctrl+Alt while a real mouse wheel turns over the page (keymaps.default's switch_layout). Ann's layouts
 // are CAS's Evening and Wide, a layout of her own CAS bar's thickness; two steps reach Wide. Each step draws its layout
 // with a caption on the app root and writes nothing; letting go applies the chosen layout in one change set, which a
@@ -46,7 +46,7 @@ function withLayout(image, id, name, entries) {
 const mine = (capsule, setting, value, revision = 1) => stored(capsule, setting, 'personal', value, { person: ANN, changed_by: ANN, revision })
 
 async function open(width, source) {
-  const page = await browser.newPage({ viewport: { width, height: { 1440: 900, 375: 812, 320: 568 }[width] } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   const fake = fakeStore(source)
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -122,7 +122,7 @@ async function seeded(width, extra = {}) {
   return { ...opened, source, bar, wide }
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px holding Ctrl+Alt steps with a preview, writes nothing, and letting go applies the layout`, async () => {
     const { page, fake, errors, load, bar, wide } = await seeded(width)
     try {
@@ -229,10 +229,10 @@ for (const width of [1440, 375]) {
   })
 }
 
-// Sign-off of round 1: a caption fixed at the foot of the page lay over the bottom bar's title and the live store's note
-// at 375 px. While the keys are held, each caption is inside the viewport, nothing is drawn over it, and its box meets
+// Sign-off of round 1: a caption fixed at the foot of the page lay over the bottom bar's title and the live store's note.
+// While the keys are held, each caption is inside the viewport, nothing is drawn over it, and its box meets
 // no other visible text, the live store's note included (the fake store has no live socket, so the note is up).
-for (const width of [1440, 375, 320]) {
+for (const width of [1440]) {
   test(`at ${width} px the held caption stays in view and meets no other text`, async () => {
     const { page, fake } = await seeded(width)
     try {

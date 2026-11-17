@@ -170,7 +170,10 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
             let open: Vec<_> = settings.iter().filter(|(sid, _)| policy(t, sid) != "off").collect();
             // The catalogue actions a capsule of this type accepts, by the rule its capability list follows (emit.rs).
             let on = settings.iter().filter(|(sid, _)| policy(t, sid) == "on").count();
-            let actions: Vec<_> = w.table("action").iter().filter(|(_, a)| accepts(&a.value, on)).map(|(id, _)| id.as_str()).collect();
+            // Any drawn capsule takes a press once a script's button trigger names it, so a drawn type lists press.
+            let (drawn, policy_on) = (!t["renderer"].is_null(), |setting: &str| policy(t, setting) == "on");
+            let actions: Vec<_> = w.table("action").iter().filter(|(_, a)| accepts(&a.value, on, &policy_on, drawn, drawn))
+                .map(|(id, _)| id.as_str()).collect();
             let mut forms: Vec<_> = list(&t["forms"]).iter().map(s).collect();
             forms.sort_by(|a, b| text_order(a, b));
             let mut groups: Vec<_> = open.iter().map(|(_, d)| s(&d["group"])).collect::<BTreeSet<_>>().into_iter().collect();
@@ -257,7 +260,7 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
     }
     contract_errors.sort_by(|a, b| text_order(a, b));
     contract_errors.dedup();
-    let actions_status = "Each type's actions_accepted are the catalogue actions its capsules' capability lists name: an action whose every argument takes a setting or a setting's value, which needs a setting the type's policy leaves on.";
+    let actions_status = "Each type's actions_accepted are the catalogue actions its capsules' capability lists name: an action whose every argument takes a setting or a setting's value, which needs a setting the type's policy leaves on, or a capsule or a capsule's name; and whose needs hold: each setting it writes at policy on, a type with a renderer, and for press a capsule a script's button trigger names, which any drawn type's capsule can be.";
     let gaps = discovery_gaps.len();
     let report = json!({"contract_errors":contract_errors,"discovery_gaps":discovery_gaps,"sources":sources,"actions_status":actions_status,
         "port_scope":"Concrete signature instances from checked examples. Each group pairs every output with every input at its exact value type and unit. Retain witness parameters and component/flow rules; raw signatures describe other parameterisations.",

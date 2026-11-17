@@ -10,6 +10,7 @@
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useContext } from 'react'
+import type { DialogAsk } from './dialog-ask'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import cas from './fixtures/cas-unlocked'
 import { CommandLine, CommandLineContext, useCommandLines, type CommandLines } from './command'
@@ -17,8 +18,11 @@ import type { FoldStore } from './fold'
 import { readImage, type AppImage } from './image'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { loadStoredValues } from './store'
+import { loadPersonState, loadStoredValues } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
+
+// A drawn capsule's capability list in CAS (core 24, BRN-0135): set and reset, and the orders it takes.
+const ACTIONS = ['focus', 'hide', 'move', 'rename', 'reset', 'set', 'show']
 
 const LINE = 'cas.bar.bottom.command', address = { store: STORE, db: DB, profile: PROFILE }
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
@@ -35,8 +39,9 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const view = { title: word('cas.bar.bottom.command.title'), inputs: {}, hosts: {}, form: 'full', readSetting: () => undefined, word, ports: [],
   part: (name: string) => ({ 'data-part': name, 'data-part-of': LINE }) } as unknown as RendererView
 let lines: CommandLines
-function Frame({ store, hand, world }: { store: FoldStore; hand?: CommandLines['hand']; world?: RendererView['world'] }) {
-  lines = useCommandLines(compiled, store, 'en-GB', hand)
+function Frame({ store, hand, world, press }: { store: FoldStore; hand?: CommandLines['hand']; world?: RendererView['world'];
+  press?: CommandLines['press'] }) {
+  lines = useCommandLines(compiled, store, 'en-GB', hand, press)
   const edits = useContext(SettingEditContext)
   return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
     <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
@@ -45,13 +50,16 @@ function Frame({ store, hand, world }: { store: FoldStore; hand?: CommandLines['
   </CommandLineContext.Provider></SettingEditContext.Provider>
 }
 // The line against the store's fake, the runtime module served where the field fetches it, once it can read text.
-async function line() {
-  const fake = fakeStore({ image: cas, revision: 3, values: [stored('cas.floating', 'placement.order', 'personal', 7, { revision: 2 })] })
+// Given a fake, the app opens again on that store as it is now: its revision, values and the profile's person state.
+// who is the store address, whose profile may be a Token, as CAS's are, so the store keeps its state.
+async function line(again?: ReturnType<typeof fakeStore>, who = address, props: Partial<Parameters<typeof Frame>[0]> = {}) {
+  const fake = again ?? fakeStore({ image: cas, revision: 3, values: [stored('cas.floating', 'placement.order', 'personal', 7, { revision: 2 })] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
-  const values = await loadStoredValues(address, fake.fetch)
-  const store: FoldStore = { address, revision: 3, rows: [], values, refresh: vi.fn(async () => undefined) }
-  render(<Frame store={store} />)
+  const values = await loadStoredValues(who, fake.fetch)
+  const store: FoldStore = { address: who, revision: fake.world.revision, rows: await loadPersonState(who, fake.fetch), values,
+    refresh: vi.fn(async () => undefined) }
+  render(<Frame store={store} {...props} />)
   const input = screen.getByRole('combobox')
   const type = (text: string) => fireEvent.change(input, { target: { value: text } })
   // The frame opens no runtime session until the person starts typing.
@@ -97,10 +105,24 @@ test('suggestions show under the field as a combobox; the arrows move the active
   expect(input).toHaveAttribute('aria-expanded', 'false')
   // Tab with no active option is the keymap's, and accepts nothing.
   type('cas.floating ')
-  expect(options()).toEqual(['reset', 'set'])
+  expect(options()).toEqual(ACTIONS)
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
   expect(input).toHaveValue('cas.floating ')
   expect(fake.changeSets()).toEqual([])
+})
+
+// BRN-0139 (issue 734): a suggestion used in saved commands ranks first, and still does once the app opens again.
+test('a suggestion used in saved commands ranks first once the app opens again on the store', async () => {
+  const owner = { ...address, profile: 'owner' }, first = await line(undefined, owner)
+  first.type('cas.floating ')
+  expect(first.options()).toEqual(ACTIONS)
+  first.type('cas.floating set setting behaviour.foldable value true')
+  fireEvent.keyDown(first.input, { key: 'Enter' })
+  expect(await screen.findByText(word('cas.command.saved'))).toBeInTheDocument()
+  cleanup()
+  const again = await line(first.fake, owner)
+  again.type('cas.floating ')
+  expect(again.options()).toEqual(['set', ...ACTIONS.filter(a => a !== 'set')])
 })
 
 test('Escape closes the suggestions first, then clears the text, and the arrows open them again', async () => {
@@ -113,7 +135,7 @@ test('Escape closes the suggestions first, then clears the text, and the arrows 
   expect(input).toHaveValue('cas.floating ')
   key('ArrowDown')
   expect(list()).toBeVisible()
-  expect(within(list()).getByRole('option', { name: 'reset' })).toHaveAttribute('aria-selected', 'true')
+  expect(within(list()).getByRole('option', { name: 'focus' })).toHaveAttribute('aria-selected', 'true')
   key('Escape')
   key('Escape')
   expect(input).toHaveValue('')
@@ -121,7 +143,7 @@ test('Escape closes the suggestions first, then clears the text, and the arrows 
   expect(fake.changeSets()).toEqual([])
 })
 
-test('text that reads to steps is previewed and said to be; incomplete text previews nothing; Enter alone saves', async () => {
+test('text that reads to steps is previewed and said to be; incomplete text previews only its finished steps; Enter alone saves', async () => {
   const { fake, input, type, key } = await line()
   const status = () => screen.queryByRole('status')
   type('cas.floating set setting appearance.opacity value')
@@ -140,14 +162,15 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
   type('cas.floating set setting appearance.opacity value 600')
   expect(lines.preview).toBeUndefined()
   expect(status()).toBeNull()
-  // So does text the save would refuse: a valid step, then a reset of a value the person doesn't hold, or a set of a
-  // setting with no value of their own. The parser refuses the whole of it.
+  // Text the save would refuse (a valid step, then a reset of a value the person doesn't hold, or a set of a setting with
+  // no value of their own) is refused whole by the parser; BRN-0135: the step before the ":" still previews, as it does
+  // while the next step is typed, and the status says only the steps so far show.
   for (const text of ['cas.floating set setting appearance.opacity value 60 : reset setting text.name',
     'cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true']) {
     type(text)
     expect(lines.parse!(text)).toMatchObject({ refused: { at: 9 } })
-    expect(lines.preview).toBeUndefined()
-    expect(status()).toBeNull()
+    expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 }])
+    expect(status()).toHaveTextContent(word('cas.command.sofar'))
   }
   // And so does a hide Hide would refuse: the parser reads it, but the map tree is protected, so the status never says Preview.
   type('cas.pages.map.tree set setting placement.shown value false')
@@ -174,9 +197,9 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
 
 test('editing the text clears an earlier refusal, so a preview never shows beside an old Not saved', async () => {
   const { fake, input, type, key } = await line()
-  type('cas.floating rename value x')
+  type('cas.floating fly value x')
   await act(async () => { key('Enter') })
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('cas.floating has no action rename.'))
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('cas.floating has no action fly.'))
   expect(input).toHaveAttribute('aria-invalid', 'true')
   type('cas.floating set setting appearance.opacity value 60')
   expect(screen.queryByRole('alert')).toBeNull()
@@ -189,7 +212,7 @@ test('editing the text clears an earlier refusal, so a preview never shows besid
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('the next expected token is an action of cas.floating'))
   key('ArrowDown')
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
-  expect(input).toHaveValue('cas.floating reset ')
+  expect(input).toHaveValue('cas.floating focus ')
   expect(screen.queryByRole('alert')).toBeNull()
   expect(fake.changeSets()).toEqual([])
 })
@@ -223,7 +246,7 @@ test('the command follows the focused capsule, and typing a name moves it onto t
   expect(section('cas.header.home')).toHaveAttribute('data-command-on')
   expect(section('cas.floating')).not.toHaveAttribute('data-command-on')
   type('cas.header.home ')
-  expect(options()).toEqual(['reset', 'set'])
+  expect(options()).toEqual(ACTIONS)
   // Leaving the field takes the mark away; coming back puts it back.
   act(() => input.blur())
   expect(document.querySelector('[data-command-on]')).toBeNull()
@@ -241,8 +264,8 @@ test('the command follows the focused capsule, and typing a name moves it onto t
 // Goal 25b: the preview is the text read on the store's current values, so it follows each update the shell reads; an
 // Enter on a world that moved since the preview, where the text reads to other steps, saves nothing and says so.
 test('the preview follows the store, and an Enter on a world that moved since asks for Enter again', async () => {
-  // The shell read the store at revision 3; since then the person named the Home tab Start on another device.
-  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Start')] })
+  // The shell read the store at revision 3; since then the person named the Home tab Dawn on another device.
+  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Dawn')] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
   const refresh = vi.fn(async () => undefined)
@@ -251,14 +274,14 @@ test('the preview follows the store, and an Enter on a world that moved since as
   const type = (text: string) => fireEvent.change(input, { target: { value: text } })
   type(' ')
   await waitFor(() => expect(lines.parse).toBeDefined())
-  type('Start set setting appearance.opacity value 60')
+  type('Dawn set setting appearance.opacity value 60')
   expect(lines.preview).toBeUndefined()
   await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.changed')))
   expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(screen.getByRole('status').id)
   expect(fake.changeSets()).toEqual([])
   expect(refresh).toHaveBeenCalledTimes(1)
-  expect(input).toHaveValue('Start set setting appearance.opacity value 60')
+  expect(input).toHaveValue('Dawn set setting appearance.opacity value 60')
   // The shell reads the store again: the preview now shows the command on Home.
   const values = await loadStoredValues(address, fake.fetch)
   rerender(<Frame store={{ address, revision: 4, rows: [], values, refresh }} />)
@@ -267,7 +290,23 @@ test('the preview follows the store, and an Enter on a world that moved since as
   await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
   expect(fake.changeSets()).toHaveLength(1)
-  expect(fake.changeSets()[0].intent).toBe('Command: Start set setting appearance.opacity value 60')
+  expect(fake.changeSets()[0].intent).toBe('Command: Dawn set setting appearance.opacity value 60')
+})
+
+// Issue 746: the line opens its runtime session once the person types, so a command entered at once, as after opening the
+// bottom bar (whose own change set moved the world), is sent before the line could read it: nothing was previewed or
+// shown to differ, so Enter saves what the text reads to on the latest world.
+test('Enter before the line could read its text saves the command on a world that moved since', async () => {
+  const fake = fakeStore({ image: cas, revision: 4, values: [] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  render(<Frame store={{ address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }} />)
+  const input = screen.getByRole('combobox')
+  fireEvent.change(input, { target: { value: 'cas.floating set setting appearance.opacity value 60' } })
+  expect(lines.parse).toBeUndefined()
+  await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets().map(change => change.intent)).toEqual(['Command: cas.floating set setting appearance.opacity value 60'])
 })
 
 test('a command naming an effect waits for approval, outlasts a restart, runs once approved and offers rollback once denied', async () => {
@@ -302,10 +341,14 @@ test('a command naming an effect waits for approval, outlasts a restart, runs on
   const offer = within(list()).getByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '4') })
   // Focus, which was on Deny, moves to the offer that took its place.
   await waitFor(() => expect(offer).toHaveFocus())
-  expect(offer).toHaveAttribute('aria-expanded', 'false')
+  // It asks for the Roll back dialog capsule (the app draws it, src/dialog.tsx) as of the revision before the command's,
+  // about the command line, with the offer to give focus back to.
+  expect(offer).toHaveAttribute('aria-haspopup', 'dialog')
+  const asked: DialogAsk[] = []
+  const ask = (event: Event) => asked.push((event as CustomEvent<DialogAsk>).detail)
+  document.addEventListener('capsule-dialog', ask)
   fireEvent.click(offer)
-  expect(offer).toHaveAttribute('aria-expanded', 'true')
-  expect(document.getElementById(offer.getAttribute('aria-controls')!)).toHaveClass('rollback-panel')
+  expect(asked).toEqual([{ target: 'rollback', subject: LINE, facts: { revision: 3 }, opener: offer }])
   expect(hand).not.toHaveBeenCalled()
   // Approve settles a request done, then runs its effect through the handlers, once.
   fireEvent.change(screen.getByRole('combobox'), { target: { value: 'open_capsule capsule cas.floating' } })
@@ -328,8 +371,8 @@ test('a command naming an effect waits for approval, outlasts a restart, runs on
   const offers = within(list()).getAllByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '6') })
   expect(offers).toHaveLength(2)
   fireEvent.click(offers[1])
-  expect(offers.map(o => o.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
-  expect(document.querySelectorAll('.rollback-panel')).toHaveLength(1)
+  expect(asked.at(-1)).toEqual({ target: 'rollback', subject: LINE, facts: { revision: 5 }, opener: offers[1] })
+  document.removeEventListener('capsule-dialog', ask)
 })
 
 test('without effect handlers an approved request settles as failed, saying why', async () => {
@@ -448,4 +491,49 @@ test('after every keystroke and every deletion the preview is what the text read
     check('cas.floating set setting appearance.opacity value 45'.slice(0, n))
   expect(lines.preview).toBeUndefined()
   expect(fake.changeSets()).toEqual([])
+})
+
+// BRN-0135 (core 24): orders chained by title preview as saving them would, deleting words takes their effect away, and
+// Enter saves one change set, then presses and moves focus in the command's order. A refused order says why and draws
+// nothing.
+test('a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts', async () => {
+  const hand = vi.fn(), press = vi.fn(() => true)
+  const { fake, input, type, key } = await line(undefined, address, { hand, press, world: { image: compiled, locale: 'en-GB' } })
+  const status = () => screen.getByRole('status')
+  // Steep goes first; The pot and Time left keep their orders (1 and 2), so only Steep's and While you wait's are written.
+  const moved = [{ capsule: 'cas.pages.tea.desk', action: 'set', setting: 'placement.order', value: 0 },
+    { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.order', value: 3 }]
+  const renamed = { capsule: 'cas.pages.tea.desk', action: 'set', setting: 'text.name', value: 'Brewing' }
+  const hidden = { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.shown', value: false }
+  const text = '"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hide : "Steep for a minute" press : "The pot" focus'
+  type(text)
+  expect(lines.preview).toEqual([...moved, renamed, hidden])
+  expect(status()).toHaveTextContent('Preview: Enter saves, then presses Steep for a minute, then moves focus to The pot. Escape clears')
+  // A step still being typed previews the steps before it, and says so; each step deleted takes its effect away.
+  type('"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hi')
+  expect(lines.preview).toEqual([...moved, renamed])
+  expect(status()).toHaveTextContent('Preview of the steps so far. Finish this one, then Enter saves')
+  type('"Steep" move before "The pot" : rename to "Brewing"')
+  expect(lines.preview).toEqual([...moved, renamed])
+  type('"Steep" move before "The pot"')
+  expect(lines.preview).toEqual(moved)
+  type('"Steep" focus')
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toHaveTextContent('Enter moves focus to Steep. Escape clears')
+  // A refused order says why and previews nothing.
+  type('"While you wait" move into "Steep for a minute"')
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toHaveTextContent("Enter can't save this: While you wait can't go into Steep for a minute.")
+  expect(fake.changeSets()).toEqual([])
+  expect(press).not.toHaveBeenCalled()
+  // Enter saves the whole command as one change set, then presses, then moves focus.
+  type(text)
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(status()).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(fake.changeSets()[0].intent).toBe(`Command: ${text}`)
+  expect(press).toHaveBeenCalledWith('cas.pages.tea.steep')
+  expect(hand).toHaveBeenCalledWith([expect.objectContaining({ action: 'open_capsule', handler: 'navigate',
+    ports: { capsule: { state: 'known', value: 'cas.pages.tea.pot' } } })], LINE)
+  expect(press.mock.invocationCallOrder[0]).toBeLessThan(hand.mock.invocationCallOrder[0])
 })

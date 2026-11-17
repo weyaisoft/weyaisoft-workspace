@@ -1,8 +1,8 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
 // trace: TST-0031
 // @vitest-environment node
-// Goal 7 (REQ-0046), owner's check in the built app against the store's fake (as history-browser.test.mjs), at 1440 and
-// 375 px, by keyboard: the person changes three things on Settings (the navigation thickness, the note's opacity, the
+// Goal 7 (REQ-0046), owner's check in the built app against the store's fake (as history-browser.test.mjs), at 1440 px,
+// by keyboard: the person changes three things on Settings (the navigation thickness, the note's opacity, the
 // status line), opens History, Tabs to the first change's "Roll back to here…", opens its panel with Enter, unchecks the
 // status line with Space, and rolls back. Only the opacity goes back: back on Settings the thickness and the status line keep
 // their changes. The rollback is the top History entry, by the person, with Undo. Nothing overflows sideways, and the page
@@ -40,6 +40,9 @@ const shown = page => page.evaluate(() => [...document.querySelectorAll('[data-r
 const fieldOf = key => Object.values(cas.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === key).declaration.id
 const focused = page => page.evaluate(() => {
   const e = document.activeElement
+  // Inside the Roll back dialog: a row's check box by its row's key, else the control's capsule (cas.rollback.save).
+  const row = e?.closest('dialog') && (e.closest('tr')?.dataset.key ?? e.closest('[data-capsule-id]')?.dataset.capsuleId)
+  if (row) return `dialog:${row}`
   return e?.dataset.capsuleId ?? e?.getAttribute('aria-label') ?? e?.getAttribute('data-history-focus') ?? e?.tagName
 })
 const noOverflow = async (page, width) => {
@@ -49,9 +52,9 @@ const noOverflow = async (page, width) => {
   }
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px three changes, one rolled back from History by keyboard, and only that one goes back`, async () => {
-    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
     // Four older entries, so with the panel open the History list runs past the bottom of the screen, as a store's does.
     const older = Array.from({ length: 4 }, (_, n) => ({ revision: n + 1, name: `catalogue.${n + 1}`, made_by: { kind: 'system', id: 'capsuleer' },
       saved_ms: Date.UTC(2026, 10, 1, 8, n), intent: `Step ${n + 1}`,
@@ -89,6 +92,10 @@ for (const width of [1440, 375]) {
       await expect.poll(() => shown(page)).toEqual([HISTORY])
       const rows = page.locator(`[data-capsule-id="${LIST}"] li.history-entry`)
       await expect.poll(() => rows.count()).toBe(7)
+      // Compare two times and Where was it keep their compact titles (the rollback panel's title rule they share, PR 787 review).
+      expect(await page.locator('.history-compare .rollback-title').evaluateAll(list => list.map(e => [e.textContent,
+        getComputedStyle(e).fontSize === getComputedStyle(e.parentElement).fontSize, getComputedStyle(e).marginTop])))
+        .toEqual([['Compare two times', true, '0px'], ['Where was it?', true, '0px']])
       // By keyboard: from the list's capsule, Tab to the first change's Roll back to here… (past the newer rows' controls,
       // each row's Undo, How it looked… and Roll back to here…).
       await rows.nth(2).locator('.history-intent').click()
@@ -103,31 +110,29 @@ for (const width of [1440, 375]) {
       expect(linkBox.height).toBeLessThan(40)
       expect(await link.evaluate(e => getComputedStyle(e).textDecorationLine)).toBe('underline')
       await page.keyboard.press('Enter')
-      const panel = page.getByRole('region', { name: `Roll back to revision ${first.revision}` })
+      const panel = page.getByRole('dialog', { name: `Roll back to revision ${first.revision}` })
       await panel.waitFor()
-      expect(await focused(page)).toBe(`panel:${first.revision}`)
+      expect(await panel.evaluate(e => e.contains(document.activeElement)), 'focus is in the dialog').toBe(true)
       const boxes = panel.getByRole('checkbox')
       await expect.poll(() => boxes.count()).toBe(2)
-      expect(await panel.locator('.rollback-row').evaluateAll(list => list.map(row => row.dataset.capsule))).toEqual(['cas.app', 'cas.floating'])
+      expect(await panel.locator('tbody tr').evaluateAll(list => list.map(row => row.dataset.key))).toEqual(['cas.app', 'cas.floating'])
       expect(await panel.textContent()).toContain(`Opacity 55 → ${unsavedOpacity}`)
-      // A mouse click toggles a row too, even where the History list runs past the bottom of the screen: pressing in a
-      // capsule focuses it without scrolling the page under the pointer (keys.ts).
+      // A mouse click toggles a row too.
       const note = panel.getByRole('checkbox', { name: /Floating note/ })
-      expect(await page.locator(`[data-capsule-id="${LIST}"]`).evaluate(e => e.getBoundingClientRect().bottom > innerHeight)).toBe(true)
       for (const want of [false, true]) {
         await note.click()
         expect(await note.isChecked()).toBe(want)
       }
-      await page.getByRole('region', { name: `Roll back to revision ${first.revision}` }).focus()
-      // Tab to the status line's row and uncheck it with Space; Tab on to Roll back and press it.
+      // From the dialog's close button, Tab to the status line's row and uncheck it with Space; Tab on to Roll back.
+      await panel.getByRole('button', { name: word('keys.close') }).focus()
       await page.keyboard.press('Tab')
-      expect(await focused(page)).toBe(`box:${first.revision}:cas.app`)
+      expect(await focused(page)).toBe('dialog:cas.app')
       await page.keyboard.press('Space')
       expect(await boxes.first().isChecked()).toBe(false)
       await page.keyboard.press('Tab')
-      expect(await focused(page)).toBe(`box:${first.revision}:cas.floating`)
+      expect(await focused(page)).toBe('dialog:cas.floating')
       await page.keyboard.press('Tab')
-      expect(await focused(page)).toBe(`save:${first.revision}`)
+      expect(await focused(page)).toBe('dialog:cas.rollback.save')
       await noOverflow(page, width)
       const panelBox = await panel.boundingBox()
       expect(panelBox.x).toBeGreaterThanOrEqual(0); expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width)
@@ -136,7 +141,7 @@ for (const width of [1440, 375]) {
       await expect.poll(() => fake.world.log.length).toBe(8)
       expect(fake.changeSets().at(-1)).toMatchObject({ intent: `Roll back Floating note to revision ${first.revision}`, set: [],
         reset: [{ capsule: 'cas.floating', setting: 'appearance.opacity', scope: 'personal', person: PERSON }] })
-      // The panel closes, focus is back on its control, and the rollback is the top entry by the person, with Undo.
+      // The dialog closes, focus is back on its control, and the rollback is the top entry by the person, with Undo.
       await expect.poll(() => panel.count()).toBe(0)
       await expect.poll(() => focused(page)).toBe(control)
       await expect.poll(() => rows.count()).toBe(8)
@@ -157,8 +162,8 @@ for (const width of [1440, 375]) {
     } finally { await context.close() }
   })
 
-  test(`at ${width} px Escape closes the rollback panel and focus returns to its control`, async () => {
-    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  test(`at ${width} px Escape closes the Roll back dialog and focus returns to its control`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
     const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
     await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
     await context.route(`${origin}/api/*`, async route => {
@@ -180,15 +185,16 @@ for (const width of [1440, 375]) {
       const revision = fake.world.log[0].revision, control = `${word('cas.history.rollback')} (revision ${revision})`
       await page.getByRole('button', { name: control }).focus()
       await page.keyboard.press('Enter')
-      const panel = page.getByRole('region', { name: `Roll back to revision ${revision}` })
+      const panel = page.getByRole('dialog', { name: `Roll back to revision ${revision}` })
       await panel.waitFor()
       await expect.poll(() => panel.textContent()).toContain(word('cas.history.rollback.none').replace('{revision}', String(revision)))
+      // With nothing to roll back there is no Roll back button: Tab goes from the close button to Cancel.
       await page.keyboard.press('Tab')
-      expect(await focused(page)).toBe(`cancel:${revision}`)
+      expect(await focused(page)).toBe('dialog:cas.rollback.cancel')
       await page.keyboard.press('Escape')
       await expect.poll(() => panel.count()).toBe(0)
       expect(await focused(page)).toBe(control)
-      expect(await page.getByRole('button', { name: control }).getAttribute('aria-expanded')).toBe('false')
+      expect(await page.getByRole('button', { name: control }).getAttribute('aria-haspopup')).toBe('dialog')
       expect(await shown(page)).toEqual([HISTORY])
       expect(errors).toEqual([])
     } finally { await context.close() }

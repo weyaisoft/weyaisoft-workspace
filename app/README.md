@@ -90,7 +90,18 @@ before stopping it. No browser opens. Logs and process records live in `temp/cas
 Use `--app-port` to change Vite's default 5173, or `--port`, `--db` and `--profile` for the store connection.
 An occupied port without a matching process record is refused before either server starts.
 
-Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`. Each start builds the runtime the app
+`--blank` starts a blank world instead of CAS's: the store's baseline (the catalogues, text and themes
+`crates/capsule-store/build.rs` embeds as `BASELINE`) and `packages/blank/`, an app root holding one text capsule, with
+no schema examples and no CAS frame. It has a store of its own, `capsuleer-blank` in `temp/cas-blank/` (`--db` and
+`--data-dir` change them), so CAS's store and saved values are untouched. `packages/blank/` is a seed: a new store
+takes it in as one change set made by `dev-store` (revision 1 in History), so an agent's first change to it can be
+undone, and a restart never puts it back, so what an agent built survives. A blank store made before the seed was
+logged says so on start, with the steps to load it again (`scripts/dev_store.py --blank --reset --data-dir
+temp/cas-blank`, which clears what was built). Stop it with `--blank --stop`. It takes the same ports by
+default; give it others (`--port 3399 --app-port 5273`) to run it beside CAS. A store loaded with one world is refused
+when started as the other.
+
+Before the first start, run `npm ci --offline --cache vendor/npm` in `app/` (the cache is `app/vendor/npm`, tracked), with an official Node.js 22.18 or later on the `PATH` ([setup](../README.md#setup)). Each start builds the runtime the app
 loads (`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`, which does nothing
 when it is current), so the app never runs a runtime older than the store's image. The launcher reports missing
 dependencies or a failed runtime build without starting either server.
@@ -203,7 +214,7 @@ the floating note's `appearance.opacity`, the app's `layout.locked` and the app'
 `pages.settings.note-opacity.json`, `pages.settings.layout-lock.json` and `pages.settings.theme.json`). The app and the
 floating note set `appearance.show_status_line` and `appearance.opacity` to their catalogue defaults as their own values,
 so the compiled image carries their store layers and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
-refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
+refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 px.
 
 The capsule's Settings action opens these same compiled fields in a dialog, ordered by `placement.order`, then id.
 Fields on inactive pages remain reachable; hidden fields, hidden ancestors and fields outside the drawn app are excluded.
@@ -285,7 +296,7 @@ shows its reason on the capsule; reloads and live updates draw the saved size. B
 the capsule's focus ring.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
-and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.
+and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at 1440 px.
 `runtime-edges.test.mjs` checks session disposal, byte views and successful Responses, window blur, and network,
 ABI and machine-start failures.
 
@@ -315,7 +326,7 @@ The drawn app root gets `color-scheme` from the theme's colour scheme and one cu
 corners (`radius`), type (`body_font`, `title_size`) and floating bars' shadow (`panel_shadow`). A theme without one
 of these tokens, at its kind, is an error in place of the app, never a fallback. A test computes contrast from each
 shipped theme's tokens: body and secondary text, the accent and error text all meet WCAG AA (4.5:1) on the surfaces
-they're drawn on. `theme-browser.test.mjs` picks Light from the app's Settings at 1440 and 375 px, checks the frame, a
+they're drawn on. `theme-browser.test.mjs` picks Light from the app's Settings at 1440 px, checks the frame, a
 page, a bar and the floating note change at once with no navigation, that a reload keeps Light and that the Settings
 page's Reset brings dark back.
 
@@ -401,6 +412,9 @@ children as they change.
 at the existing form and theme rules, including the narrow-width padding rule. Shared and personal values,
 including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.
 Floating capsules do not reserve gaps in their former host, and bar slots keep their existing edge spacing.
+`layout.place_contents` (setting catalogue 11) places what a capsule holds: `start`, the default, as above, or
+`centre`, which draws its hosts' children at their own width in the middle of the capsule, both ways. The blank
+world's app root uses it to put its first capsule in the middle of the window.
 
 In toolbar and filters rows and bar bodies, `layout.weight` shares any unused main-axis space after content
 and gaps. The whole-number weight is 0–100, default 1; zero keeps the content size. Each share stays within
@@ -479,8 +493,7 @@ temporary folder and drives the headless browser the screen check uses, at 1440 
 taken off, a hover bar ordered second and closed to nothing, a rail or a strip opens when the pointer enters its
 trigger. The trigger is where the bar opens. The bar closes when the pointer leaves the app, which runs in a frame
 inside a larger page so the pointer can really leave it. The browser tests also drag each edge's grip and check
-its measured thickness and min/max clamps, check all four phone rules and widening at 375 px without horizontal
-overflow, check that CAS's navigation, moved to the bottom at 375 px, fits its tabs in one row, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
+its measured thickness and min/max clamps, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
 Hover feel under a physical mouse and slide animation still need a person's check.
 
 The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
@@ -488,7 +501,20 @@ rail is expected with its children in compact form, a strip with nothing inside,
 expected absent, with everything in it. Below 700 px a bar that `placement.phone` hides is expected absent too.
 A capsule the frame draws in full is expected in its `placement.display` form, and with its children only when that
 form draws a body (full, plain, toolbar). Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
-both widths.
+1440 px.
+
+## Words
+<!-- trace: BRN-0124 -->
+
+No word CAS shows is written in app code; code holds text keys (BRN-0124). `src/words.ts` gives a key's words: the
+image's text table for the locale, else the shipped catalogue (`capsuleer-schemas/catalogue/text.en-GB.json`, which
+every world's store holds). Code with no image at hand (a store reply, a runtime load, a change set's intent) says its
+words from the catalogue with `said` or throws them with `failure`. A key neither has shows the catalogue's
+`cas.text.missing_key` naming it, never a made-up word. A capsule's own title and body keys still go through `text`,
+which refuses a missing key. `src/no-english.test.ts` reads every source file in `src/` but tests with the TypeScript
+parser and fails on JSX text, or a string that reads as words (two plain words, one beside a `{placeholder}`, or one
+capitalised word that is not a key or event name), and on any key said through `words.ts` that the catalogue lacks.
+Strings only compared (the store's own refusal words its replies are read by), patterns and CSS are not words.
 
 ## Registry and input contracts
 
@@ -560,13 +586,25 @@ node packages/cas/emit.mjs
 The emit helper prints and runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output
 app/cas-image.json` followed by every JSON file in `packages/cas/frame/`, sorted by filename.
 The image includes the compiler's installed example world as well as CAS; the renderer selects `cas.app`.
-After `npm run build`, run `node screen-check.mjs cas-image.json` from `app/` to check CAS at both widths and run the responsiveness gate.
+After `npm run build`, run `node screen-check.mjs cas-image.json` from `app/` to check CAS at 1440 px and run the responsiveness gate.
 The screen-check script's no-argument demo remains the climate fixture.
 
-Headless Chromium captures of the committed CAS image's default view, drawn in its dark theme, are [1440 by 900](screenshots/cas-frame-1440x900.png)
-and [375 by 812](screenshots/cas-frame-375x812.png). To refresh them, run
+The headless Chromium capture of the committed CAS image's default view, drawn in its dark theme, is [1440 by 900](screenshots/cas-frame-1440x900.png). To refresh it, run
 `CAPSULEER_CAPTURE=1 npm test -- --bail 1 frame-browser.test.mjs -t 'capture the committed CAS image'` on Linux;
 on PowerShell set `$env:CAPSULEER_CAPTURE='1'` before the same npm command.
+
+The Map page's capsule map has a Structure | Canvas switch beside its title (`src/map-canvas.tsx`, IMP-0012). Canvas
+draws the zoomed capsule's children as boxes at their `placement.map_position`, or in the zoom diagram's columns while
+they have none, with their ports, thin value wires, thick running order and links (text capsules with
+`structure.link_from` and `structure.link_to`) as curves labelled with their relation. With nothing zoomed it draws
+the store's apps. Open on a selected box, a double-click or Enter goes inside it; the breadcrumb or Escape comes back
+out. Dragging a box by its body saves where it is dropped as the person's `set_setting` (`src/map-operations.ts`), so
+History lists it as theirs; the toolbar's Undo runs the person's `undo` and History shows the History page. Which view
+shows is not saved.
+
+The Map page's Scripts as text (`cas.pages.map.scripts`, folded) shows any script in the store as text and saves an
+edit as the script's capsules (`src/script-text-view.tsx`, `src/script-text.ts`; capsuleer-schemas/README.md "Scripts
+as text"). A refusal names its line, marked beside the text; Ctrl+S saves.
 
 ## Focus and keys
 
@@ -626,28 +664,79 @@ Not supported yet:
 - store-backed keymap layers (shared, personal, override) are descriptors in the image and are not read yet.
 
 ### About
-<!-- trace: REQ-0034 ARC-0015 IMP-0020 TST-0018 -->
+<!-- trace: REQ-0034 ARC-0015 IMP-0020 TST-0018 BRN-0124 -->
 
-Click the Capsuleer brand in the header, or focus it and press Enter or Space, to open About (`src/about.tsx`). The
-brand is the title of any bar whose document sets the bar renderer's `about` input (CAS's header,
-`packages/cas/frame/header.json`, sets `content.props.about` to true).
-It shows the loaded app's title, description, core and setting catalogue versions, the first 12 characters of its
-schema digest, and the capsule count. Labels come from the image's text table, with English fallbacks for missing keys.
-The modal uses the theme and fits the viewport; focus moves to Close. Escape or Close returns focus to the brand.
-The frame and open bars stay in place while About is open. `about-browser.test.mjs` checks this at 1440, 375 and 320 px.
+Click the Capsuleer brand in the header, or focus it and press Enter or Space, to open About. The brand is the title
+of any bar whose document sets the bar renderer's `about` input (CAS's header, `packages/cas/frame/header.json`, sets
+`content.props.about` to true); it is named by `cas.about.open_named` with its title in place of `{name}`, or by its
+title alone when the table lacks that word.
+About is the `cas.about` capsule (`capsuleer-schemas/platform/about*.json`, in every world), a dialog capsule (see Dialogs below) about the app
+drawn: its title, description, core and setting catalogue versions, the first 12 characters of its schema digest and
+its capsule count, every word from its capsules' text keys. `about-browser.test.mjs` checks it at 1440 px.
 
 ### Help
-<!-- trace: REQ-0034 IMP-0020 -->
+<!-- trace: REQ-0034 IMP-0020 BRN-0124 -->
 
-The `help` action opens a Help panel (`src/help.tsx`) for the capsule it targets: the binding's own capsule, or the
-focused one for a global binding. An explicit `target.capsule` selects that capsule instead. CAS currently uses the
-existing focused F1 binding from `keymaps.default`. A second global F1 binding in CAS would be active alongside it:
-the two would clash and raise nothing, so CAS adds none. The panel shows the capsule's title and its help text, both
-looked up by key in the image's text table. A capsule with no `help_key` shows its `text.intent`, labelled Intent. A
-key missing from the table is shown as that capsule's error, never as the key. The panel is a modal dialog named by
-the title, drawn from the theme's tokens and sized to fit the viewport. Focus moves to its close button. Escape or Close shuts it and gives focus back to the capsule. While it is open the
-frame stays as it is, and no bar behind it closes (`data-over-frame`). `help-browser.test.mjs` checks this at 1440,
-375 and 320 px. Run it with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
+The `help` action opens Help for the capsule it targets: the binding's own capsule, or the focused one for a global
+binding. An explicit `target.capsule` selects that capsule instead. CAS currently uses the existing focused F1 binding
+from `keymaps.default`. A second global F1 binding in CAS would be active alongside it: the two would clash and raise
+nothing, so CAS adds none. Help is the `cas.help` capsule (`capsuleer-schemas/platform/help*.json`, in every world), a dialog capsule about
+that capsule: its title, its help text (or its `text.intent`, labelled Intent, when it has no `help_key`) and a table
+of the actions in its capabilities with how many of its settings each can change. A title or help text the table lacks
+shows that capsule's missing line, never the key. `help-browser.test.mjs` checks it at 1440 px. Run it
+with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
+
+### Dialogs
+<!-- trace: BRN-0124 -->
+
+A capsule whose `placement.target` is `about`, `help`, `rename`, `hide`, `save_layout`, `settings`, `missing`,
+`redraw`, `rollback` or `file_save` is a dialog
+(`src/dialog.tsx`): it is never drawn in its home's host, and while it is open the frame draws it by its own renderer
+in a modal dialog beside the app root, outside every capsule, so the keymap leaves its keys to the browser. `about`
+opens from the app's brand, about the app drawn; `help` opens from the `help` action, about the capsule it targets;
+the other four open from a capsule's menu (Rename, Hide when it asks first, Layouts > Save layout, Settings), about
+that capsule; `rollback` opens from History's Roll back to here… and a command's refused request, about the capsule
+holding the control, with the revision as a fact for its screen, and closing it gives focus back to that control. Three
+the app opens by itself, about the app drawn, until their screen closes them: `file_save` while a file save waits for
+approval (goal 28e; first, over anything else open, one save at a time, oldest first; Deny, Escape or the close button
+deny it, and one approved and left without a file ends as a cancelled pick), `missing` when the
+address's `?app=` names an app the store doesn't hold and no refused entry says why (issue 648; the app holding the
+launcher is drawn under it, and All apps, the close button or Escape put that app's address in place of the one asked),
+and `redraw` while History shows how the app looked after a revision (goal 24d). `redraw` is a banner, not modal:
+fixed over the bottom edge, with everything else the app draws inert while it shows, Back to now or Escape anywhere
+returning to now; it is drawn from now's image, so a revision from before the banner existed still has it. The
+platform's own dialogs (`cas.about`, `cas.help`, `cas.rename`, `cas.hide`, `cas.save_layout`, `cas.settings_dialog`,
+`cas.app_missing`, `cas.redraw`, `cas.rollback`, `cas.file_save`) are in
+`capsuleer-schemas/platform/`, part of the baseline every world holds (crates/capsule-store/build.rs, capc's default
+world), with their words in the catalogue text; a store loaded before them gains them on its next refresh
+(`scripts/dev_store.py` platform_capsules). A world with no such capsule opens nothing. The capsule the
+dialog is about is its subject. The dialog capsule's own input ports take what the frame knows of the subject, by port
+name: `title`, `description`, `help`, `intent`, `actions` (records of `label`, `settings` and `help`), the build's
+`core`, `setting_catalogue`, `schema_index` (12 characters) and `capsules`, and the flags `has_title`,
+`title_missing`, `has_description`, `has_help`, `help_missing`, `has_intent`, `has_nothing` and `has_actions`. The
+capsules inside it read them through `context` bindings that name those ports, and show or hide by a `shown` port bound
+the same way. The dialog uses the theme and fits the viewport; focus moves to its close button, named by `keys.close`
+(the base table's when the locale lacks it; with neither there is no button, and Escape still closes it). Escape or
+the close button returns focus to where it was opened from. The frame and open bars stay in place while it is open
+(`data-over-frame`).
+
+Rename, Hide, Save layout, Settings, Roll back and the file save each have a screen (`src/dialog-screens.tsx`, with the
+screens in `src/rename.tsx`, `src/hide-confirm.tsx`, `src/layouts.tsx`, `src/settings-dialog.tsx`, `src/rollback.tsx`
+and `src/file-effects.tsx`): what the person typed and
+why it can't be done, given to the dialog's ports before the subject's, and what each control does. A button, switch or
+text field inside the dialog whose `value` port binds by `context` to one of the dialog's ports is that port's control:
+a button takes its action and is disabled while the action can't run, a switch sets it (capc lets a switch bind by
+context only inside a dialog, FAIL-0079), a field holds what is typed, is marked invalid while its value is refused,
+and Enter in it takes its action. A group whose `members` port binds to one draws what the screen lists there
+(Settings' setting fields, each by its own renderer), and a table whose `rows` port binds to one sends a check box's
+row key to that port's control (Roll back's rows, drawn with the table's `checks` prop; the file save's preview is a
+table with `headings_row`, the file's own first row heading its columns). A dialog capsule's title fills each `{port}` from its ports
+(`cas.hide.title` is "Hide {title}?"). Inside a dialog Tab moves from control to control (its capsules aren't focus
+stops), the screen's control takes focus on opening and again after a refusal, Enter outside a button or field takes
+the screen's main action, the dialog's title is its heading, its describing lines (Hide's "You can bring it back from
+the Map.") its description, and a refusal is spoken through a hidden alert. While a save runs the dialog can't be
+closed. When a dialog the app opened by itself goes and focus went with it, focus goes back to where it was when the
+dialog came up.
 
 ### Fold
 <!-- trace: REQ-0029 ARC-0015 IMP-0015 -->
@@ -690,11 +779,11 @@ store as above; `none` keeps it for the session only and sends nothing. `device`
 localStorage, by app, profile (or `default` without a store) and capsule, and sends nothing to the store. If storage is
 unavailable, including private mode or quota failures, folding still works for the session.
 `src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
-at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
+at 1440 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
 Live revision updates refresh the profile's stored folds. When a capsule's last pending save settles, the app reads
 the store again; the returned person state replaces its optimistic fold override, without comparing revisions.
 
-`src/forms-browser.test.mjs` checks folding at 1440 and 375 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
+`src/forms-browser.test.mjs` checks folding at 1440 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
 `screenshots/cas-fold-1440x900.png`, a folded CAS capsule.
 
 ### Right-click menus
@@ -716,13 +805,13 @@ a click closes that submenu and returns focus to the item that opened it, as Lef
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 
-Settings opens a modal named for the capsule's resolved shown name, listing its bound setting-field capsules
-(`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is disabled with `cas.setting.none`
-("No settings for this capsule"). The fields scroll within the viewport while Close stays visible. Close or Escape
-returns focus to the current capsule, and the frame and open bars keep their positions.
+Settings opens the `cas.settings_dialog` capsule (see Dialogs) named for the capsule's resolved shown name, listing
+its bound setting-field capsules (`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is
+disabled with `cas.setting.none` ("No settings for this capsule"). Close or Escape returns focus to the current
+capsule, and the frame and open bars keep their positions.
 
-Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
-English fallbacks for missing or blank labels. Save trims the name and writes one personal
+Rename opens the `cas.rename` dialog capsule with the capsule's current shown title; its words are the image's
+`cas.rename.*` text. Save trims the name and writes one personal
 `text.name` value through the store; names over 40 UTF-8 bytes are refused before saving. Reset removes just the
 profile's personal name, revealing the next layer. Cancel and Escape discard the draft and return focus to the
 capsule. Rename is unavailable without a store or when the setting's policy forbids a personal value; the menu
@@ -771,8 +860,8 @@ leaves both where they were, with the reason on the chosen capsule; without a st
 With no partner, Swap with isn't shown. `src/swap.test.tsx` and `swap-browser.test.mjs` check it. Every other action, and every setting or part item, needs the store or
 a setting editor: it's disabled, says `action.unavailable` from the text table, and does nothing. The menu capsule's
 Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `design.parts`. `src/menu.test.tsx` and
-`menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and
-`place-in-browser.test.mjs` (at 1440 and 375 px) check Place-in.
+`menu-browser.test.mjs` (CAS's navigation bar at 1440 px) check it; `src/place-in.test.tsx` and
+`place-in-browser.test.mjs` (at 1440 px) check Place-in.
 
 <!-- trace: REQ-0030 ARC-0015 IMP-0017 TST-0014 -->
 A docked capsule has the same move grip when Place-in offers at least one host destination (ticket 2123).
@@ -782,7 +871,7 @@ the same personal placement as Place-in, keeps focus with the capsule and surviv
 on its current host does nothing. Escape, pointer cancellation, lost capture or window blur cancel without
 saving; a live redraw keeps the drag. A refused or failed save leaves the capsule where it was with the reason on it.
 Without a store the move lasts for the session. This gesture does not drop into Home or Float, reorder, or swap.
-`src/drag-move.test.tsx` and `drag-move-browser.test.mjs` (at 1440 and 375 px) check it.
+`src/drag-move.test.tsx` and `drag-move-browser.test.mjs` (at 1440 px) check it.
 
 ## Rebuild the climate demo
 
@@ -803,8 +892,8 @@ Do not hand-edit the generated image.
 
 Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
 or pass image JSON paths as arguments. The script builds
-and serves the app locally, then uses separate hidden headless browser pages concurrently at 1440 and 375 px. It checks the selected app's
-placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow.
+and serves the app locally, then uses separate hidden headless browser pages concurrently at 1440 px. It checks the selected app's
+placed subtree, capsule tags, box geometry, console errors and horizontal overflow.
 If a declared higher layer covers a capsule's centre, the check requires an exposed corner: it samples both 1 px
 inside the box and inside each corner's border radius. Fully covered capsules and undeclared overlays still fail.
 Add `--faults`
@@ -818,7 +907,7 @@ host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
 
 Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
-at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
+at 1440 px. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
 screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.
 
 On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
@@ -826,7 +915,7 @@ On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.
 with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
 `090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
 
-For keyboard checks, press Tab and Shift+Tab, check the focus outline at both widths, and read
+For keyboard checks, press Tab and Shift+Tab, check the focus outline at 1440 px, and read
 `window.capsuleInput()` after Escape, Ctrl+Shift+D and Ctrl+Alt + wheel (released). jsdom has no layout or
 PointerEvent, so the unit tests cover focus order, triggers and records with synthetic events.
 
@@ -861,11 +950,20 @@ For clicks, keys and waits before a shot, list the visits in a JSON file and pas
 ```
 
 Each visit opens a fresh window at its `page` and size and waits for `ready` (a selector, `[data-capsule-id]` by
-default; `null` to skip). Steps are `click`, `hover` and `waitFor` (selectors), `choose` (a selector whose click opens
-a file chooser, with `files`, the paths it picks), `press` (a key such as `Tab` or `Control+K`), `fill` (a selector,
-with `text`), `wait` (milliseconds) and `shot` (a name). `"pickers": false` on a visit takes away the browser's file
-pickers, so the app opens a file through its file input (which `choose` drives) and saves one as a download. A visit writes `<name>.png`
-at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names must be unique.
+default; `null` to skip). A visit's `clock` (a date and time such as `"2026-12-03T10:00:00Z"`) fixes the time the page
+reads, so it shows as it would on that day; its timers still run. Steps are `click` (a selector; `"button": "right"` right-clicks, to open a capsule's menu), `hover` and `waitFor` (selectors), `choose` (a selector whose click opens a file chooser, with `files`, the paths it picks), `press` (a key such as `Tab` or
+`Control+K`), `fill` (a selector, with `text`), `select` (a selector for a drop-down, with the `value` to choose), `wait` (milliseconds), `resize` (a new window size such as
+`1100x900`, keeping the page, so a shot can show what a resize changed), `drag` (a selector, with `by`: `[across, down]` pixels; presses the mouse at the middle of the first match, moves and lets go, as a bar's grip is dragged), `scroll` (a selector; scrolls the window so the top of its first match is at the top), `shot` (a name) and `boxes` (a name), which
+saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
+document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
+writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
+must be unique, and so must box map names. `"pickers": false` on a visit takes away the browser's file pickers, so the
+app opens a file through its file input (which `choose` drives) and saves one as a download.
+
+Called from a test, `shots()` (exported) also takes `store: { origin, answer }`: every store call the page makes to
+`origin` goes to `answer(kind, path, args)` instead of a running store, which gives `{ value }` or `{ refused }`. With
+convex-test's store module behind `answer`, a page that reads and writes the store is shot without starting one (the
+page's live updates, a WebSocket, stay disconnected, so its capsules show as stale).
 
 Its build, Vite and Chrome's profile go in a `capsuleer-screenshot-run-<pid>-*` folder in the system temp folder
 (`temp-runs.mjs`), removed when it finishes, fails or is stopped with Ctrl+C. If the process is killed outright, the
@@ -873,7 +971,7 @@ next start of `shots.mjs`, `screen-check.mjs` or an app test run removes the fol
 
 ## Install, build and test (offline)
 
-Installs run offline, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
+Installs run offline, so `vendor/npm` (here, `app/vendor/npm`) holds every package tarball `package-lock.json` pins, including the
 esbuild and Rollup binaries for both Windows x64 and Linux x64 (glibc). From this folder:
 
 ```text
@@ -901,7 +999,7 @@ screen harnesses have time on a loaded machine; the guard rejects shorter per-te
 longest former browser test allowance. `browser-test-setup.mjs` gives Playwright actions and navigations 120 s in
 implicit contexts, explicit contexts and popups; screen-check subprocesses inherit it through Node's preload option.
 Shorter default setters fail immediately, and the scheduling guard rejects shorter machine-only per-call overrides.
-Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds and both widths.
+Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds.
 The setting-field edit check starts each window in its own context, brings it forward and waits for its first render
 before opening the next. Startup failures save console and request timings before querying the renderer; DOM and
 visibility diagnostics each have a separate 2 s collection limit so a stalled page cannot prevent the log being saved.

@@ -190,11 +190,32 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 400
+        },
+        "needs": {
+          "description": "What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "settings_on": {
+              "type": "array",
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              }
+            },
+            "drawn": {
+              "const": true
+            },
+            "pressable": {
+              "const": true
+            }
+          }
         }
       }
     },
     "ActionArgument": {
-      "description": "One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.",
+      "description": "One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -208,8 +229,19 @@
         "values": {
           "enum": [
             "settings_on",
-            "setting_value"
+            "setting_value",
+            "capsule",
+            "title"
           ]
+        },
+        "words": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          }
         }
       }
     },
@@ -295,7 +327,7 @@
           }
         },
         "ports_from": {
-          "description": "Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.",
+          "description": "Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -309,7 +341,8 @@
                 "script_outputs",
                 "event",
                 "action",
-                "record_fields"
+                "record_fields",
+                "with_fields"
               ]
             },
             "direction": {
@@ -354,7 +387,7 @@
       }
     },
     "TypeVar": {
-      "description": "What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit.",
+      "description": "What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -399,11 +432,32 @@
         },
         "unit_param": {
           "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "scale_when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "param",
+            "values"
+          ],
+          "properties": {
+            "param": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              }
+            }
+          }
         }
       }
     },
     "PortSignature": {
-      "description": "One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, including nested paths such as value_type.with_best.",
+      "description": "One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -449,7 +503,7 @@
               ],
               "properties": {
                 "from": {
-                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.",
+                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).",
                   "enum": [
                     "value_type",
                     "variable",
@@ -464,7 +518,11 @@
                     "result_type",
                     "state_field",
                     "list_item",
-                    "optional_item"
+                    "optional_item",
+                    "optional_map_value",
+                    "map_value",
+                    "map_keys",
+                    "interval_width"
                   ]
                 }
               }
@@ -487,8 +545,22 @@
             "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
           },
           "additionalProperties": {
-            "type": "string",
-            "maxLength": 64
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              }
+            ]
           }
         }
       }
@@ -594,13 +666,14 @@
           "maxLength": 400
         },
         "handler": {
-          "description": "The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e).",
+          "description": "The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044). files: asks the person to pick a file to read or to save to, and reads or writes only that one (goal 28e). change: reads or changes the world's own declarations through the store's checked change-set path (apply_change_set and undo_change_set), never a person's layer; run by the agent tool, not the app (from core 29, BRN-0152).",
           "enum": [
             "notice",
             "navigate",
             "request",
             "signals",
-            "files"
+            "files",
+            "change"
           ]
         },
         "ports": {
@@ -620,6 +693,16 @@
           "description": "How long an approval request stays open; 3600000 (one hour) when absent.",
           "type": "integer",
           "minimum": 1
+        },
+        "rate_limit": {
+          "description": "At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "per_ms"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "per_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 }
+          }
         }
       }
     }

@@ -1,0 +1,927 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "drawer",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.shelf",
+   "type": {
+    "id": "group",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.shelf.title",
+    "intent": "Be the folder granted.",
+    "description": "The group capsule a folder the person picks is granted to."
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.files",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.files.title",
+    "intent": "Keep the folder's files.",
+    "description": "The files directly in the granted folder, as listed."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "type": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "size": {
+         "kind": "int",
+         "min": 0,
+         "max": 1099511627776,
+         "unit": "count"
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "size"
+       ]
+      },
+      "max_items": 1000
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "session"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.title",
+    "intent": "Grant a folder, list it, read a file in it and save into it.",
+    "description": "Asks the person to pick a folder, keeps its files as listed, reads one by name, and writes the listing into it once they approve."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 4,
+     "files": [
+      "folder",
+      "read"
+     ]
+    }
+   },
+   "flow": [
+    {
+     "from": "drawer.folder.choose",
+     "exit": "next",
+     "to": "drawer.folder.open"
+    },
+    {
+     "from": "drawer.folder.open",
+     "exit": "next",
+     "to": "drawer.folder.end"
+    },
+    {
+     "from": "drawer.folder.listed",
+     "exit": "next",
+     "to": "drawer.folder.keep"
+    },
+    {
+     "from": "drawer.folder.keep",
+     "exit": "next",
+     "to": "drawer.folder.end"
+    },
+    {
+     "from": "drawer.folder.again",
+     "exit": "next",
+     "to": "drawer.folder.list"
+    },
+    {
+     "from": "drawer.folder.list",
+     "exit": "next",
+     "to": "drawer.folder.end"
+    },
+    {
+     "from": "drawer.folder.pick",
+     "exit": "next",
+     "to": "drawer.folder.read"
+    },
+    {
+     "from": "drawer.folder.read",
+     "exit": "next",
+     "to": "drawer.folder.end"
+    },
+    {
+     "from": "drawer.folder.export",
+     "exit": "next",
+     "to": "drawer.folder.save"
+    },
+    {
+     "from": "drawer.folder.save",
+     "exit": "next",
+     "to": "drawer.folder.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "drawer.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.open",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.listed",
+      "port": "files"
+     },
+     "to": {
+      "capsule": "drawer.folder.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.list",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.me",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.read",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.read",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.march",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.read",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.name",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.write",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "drawer.folder.save",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "drawer.folder.write",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "drawer.folder.save",
+      "port": "file"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.choose",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.choose.title",
+    "intent": "Start when asked to choose a folder.",
+    "description": "Runs when the script is called to choose a folder."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.where",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.where.title",
+    "intent": "Name the folder capsule.",
+    "description": "The group capsule every folder effect names."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "drawer.shelf"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.open",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.open.title",
+    "intent": "Ask for a folder.",
+    "description": "open_folder: grants only the folder picked to the group capsule."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "open_folder",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.listed",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.listed.title",
+    "intent": "Start on the folder listed.",
+    "description": "A folder.listed trigger heard only from the group capsule."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "folder.listed",
+     "from": [
+      "drawer.shelf"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.keep.title",
+    "intent": "Keep the files.",
+    "description": "Sets the files to those listed."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "drawer.files"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.again",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.again.title",
+    "intent": "Start when asked to list again.",
+    "description": "Runs when the script is called to list the folder again."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.list",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.list.title",
+    "intent": "List the folder again.",
+    "description": "list_folder: lists the granted folder again."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "list_folder",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.pick",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.pick.title",
+    "intent": "Start when asked to read a file.",
+    "description": "Runs when the script is called to read march.csv."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.me",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.me.title",
+    "intent": "Name this script.",
+    "description": "The capsule read_folder_file names, which file.opened names back."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "drawer.folder"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.march",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.march.title",
+    "intent": "Name the file to read.",
+    "description": "The name of the file read from the folder."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "value": "march.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.read",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.read.title",
+    "intent": "Read a file in the folder.",
+    "description": "read_folder_file: reads march.csv directly in the granted folder."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "read_folder_file",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.export",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.export.title",
+    "intent": "Start when asked to save.",
+    "description": "Runs when the script is called to save the listing."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.name",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.name.title",
+    "intent": "Name the saved file.",
+    "description": "The name the listing is saved under."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "value": "listing.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.write",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.write.title",
+    "intent": "Write the listing as CSV.",
+    "description": "csv_write of the files listed."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_write",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "type": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "size": {
+         "kind": "int",
+         "min": 0,
+         "max": 1099511627776,
+         "unit": "count"
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "size"
+       ]
+      },
+      "max_items": 1000
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "items",
+     "source": {
+      "kind": "variable",
+      "ref": "drawer.files"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.save",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.save.title",
+    "intent": "Ask to save into the folder.",
+    "description": "save_to_folder: waits for approval of a preview."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "save_to_folder",
+     "moves_money": false,
+     "needs_approval": true
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "drawer.folder.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "drawer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "drawer"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.drawer.folder.end.title",
+    "intent": "End the run.",
+    "description": "Ends the run once its step is done."
+   },
+   "home": {
+    "capsule": "drawer.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.drawer.shelf.title": "shelf",
+  "capsule.drawer.files.title": "files",
+  "capsule.drawer.folder.title": "folder",
+  "capsule.drawer.folder.choose.title": "folder choose",
+  "capsule.drawer.folder.where.title": "folder where",
+  "capsule.drawer.folder.open.title": "folder open",
+  "capsule.drawer.folder.listed.title": "folder listed",
+  "capsule.drawer.folder.keep.title": "folder keep",
+  "capsule.drawer.folder.again.title": "folder again",
+  "capsule.drawer.folder.list.title": "folder list",
+  "capsule.drawer.folder.pick.title": "folder pick",
+  "capsule.drawer.folder.me.title": "folder me",
+  "capsule.drawer.folder.march.title": "folder march",
+  "capsule.drawer.folder.read.title": "folder read",
+  "capsule.drawer.folder.export.title": "folder export",
+  "capsule.drawer.folder.name.title": "folder name",
+  "capsule.drawer.folder.write.title": "folder write",
+  "capsule.drawer.folder.save.title": "folder save",
+  "capsule.drawer.folder.end.title": "folder end"
+ }
+}

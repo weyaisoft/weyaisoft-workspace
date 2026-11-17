@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "work": "ending a turn on a question",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [],
+  "prompt": [],
+  "reply": [
+    "ends-with-question",
+    "shall i",
+    "should i",
+    "want me to",
+    "say ok",
+    "say if",
+    "tell me the",
+    "do you want me",
+    "can i"
+  ]
+}

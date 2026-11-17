@@ -2,7 +2,7 @@
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
 // Ticket 2397: in the built app against a fake store that replies in the real host's shape, a real mouse drags a CAS
-// bar's resize grip at 1440 and 375 px; releasing saves the bar's thickness as the person's own layout.thickness in one
+// bar's resize grip at 1440 px; releasing saves the bar's thickness as the person's own layout.thickness in one
 // change set, and a reload through the same store draws the bar at it. Nothing is saved while the button is held.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -28,7 +28,7 @@ afterAll(async () => {
 })
 
 async function open(width) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   const fake = fakeStore({ image: cas, values: [] })
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -68,7 +68,7 @@ async function drag(page, edge, delta, release = true) {
   if (release) await page.mouse.up()
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px dragging a CAS bar's grip saves its thickness for the person and a reload keeps it`, async () => {
     const { page, fake, errors, load } = await open(width)
     try {

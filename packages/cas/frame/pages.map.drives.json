@@ -8,7 +8,7 @@
     "title_key": "cas.pages.map.drives.title",
     "help_key": "cas.pages.map.drives.help",
     "intent": "Show what drives what, from the capability matrix: events, steps, effects and the values that join ports.",
-    "description": "The app map's drives view: from the capability matrix, a section each for events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away."
+    "description": "The app map's drives view: from the capability matrix, a section each for its dead ends (an event nothing listens to, an action nothing can trigger, from report.json), events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away."
   },
   "home": { "capsule": "cas.pages.map", "host": "main" },
   "content": { "props": { "view": "drives" } },
