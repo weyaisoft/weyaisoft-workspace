@@ -382,6 +382,28 @@ class WithheldTests(unittest.TestCase):
         for withheld in ("wipe_everything", "secret_service", "private"):
             self.assertNotIn(withheld, e.exception.detail)
 
+    def test_a_failed_press_never_returns_a_value_its_check_quoted(self):
+        """PR 284 review B: a record check quotes the value it refuses as Python writes it ('C:\\\\private' doubles the
+        backslash, a number has no quotes, a bound value is not in the inputs as written), and act cut out only the
+        strings as written, so setting.change's failed run handed them to the agent."""
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        for n, (value, withheld) in enumerate([("C:\\private\\notes", "private"), (4242, "4242"),
+                                               ({"$setting": "voice_language"}, "en-gb")]):
+            self.store.create({"id": f"hud.programs.set{n}", "parent_id": "hud.programs", "kind": "button",
+                               "label": "Set", "description": "Sets.", "owner": "owner",
+                               "fields": {"label": "Set", "behaviour": f"hud.programs.set{n}.run", "does": "Sets."},
+                               "settings": {}, "permissions": []})
+            self.store.create({"id": f"hud.programs.set{n}.run", "parent_id": f"hud.programs.set{n}",
+                               "kind": "behaviour", "label": "Run", "description": "Runs it.", "owner": "owner",
+                               "fields": {"capability": "setting.change",
+                                          "inputs": {"setting": "voice_on", "value": value}},
+                               "settings": {}, "permissions": []})
+            with self.assertRaises(Refused) as e:  # voice_on is on or off: the store refuses the value and quotes it.
+                self.tools.call("agent:alpha", "act", {"node": f"hud.programs.set{n}", "action": "press"})
+            self.assertEqual(e.exception.code, "run_failed")
+            self.assertIn("is not of type 'boolean'", e.exception.detail)  # The rest is still said.
+            self.assertNotIn(withheld, e.exception.detail)
+
     def test_a_secret_is_never_returned(self):
         registry = Registry(self.store, secrets=Secrets(self.tmp / "secrets"))
         registry.apply("setting.linked_hosts", {"op": "add", "fields": {"name": "box", "ssh_target": "me@box",
