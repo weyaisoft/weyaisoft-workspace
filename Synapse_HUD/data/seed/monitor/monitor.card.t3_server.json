@@ -1,0 +1,76 @@
+{
+  "id": "monitor.card.t3_server",
+  "parent_id": "monitor.tab.agents",
+  "kind": "monitor_card",
+  "label": "T3",
+  "description": "T3's projects, the providers its threads use and the machines linked to it.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "T3",
+    "shape": "tiles",
+    "tiles": [
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": true
+        },
+        "label": "Projects",
+        "value": "{projects}"
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": false
+        },
+        "label": "Projects",
+        "value": "–",
+        "sub": [
+          "{why}",
+          "not connected"
+        ],
+        "warn": {
+          "field": "unknown",
+          "at": 1
+        }
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": true
+        },
+        "label": "Providers",
+        "value": "{providers_n}",
+        "sub": "{providers}"
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "connected": false
+        },
+        "label": "Providers",
+        "value": "–",
+        "sub": [
+          "{why}",
+          "not connected"
+        ],
+        "warn": {
+          "field": "unknown",
+          "at": 1
+        }
+      },
+      {
+        "source": "monitor.source.t3_machines",
+        "label": "Linked machines",
+        "value": "{n}",
+        "sub": [
+          "this PC + {n}: {names}",
+          "this PC only"
+        ]
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

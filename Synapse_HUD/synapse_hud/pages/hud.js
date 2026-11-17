@@ -17,7 +17,8 @@
   var sui = {group: null, q: "", open: {}, form: null, sure: null, drafts: {}};
   // The stack monitor panel's own page state (draw.js monitor): the chosen tab, kept while the window is shut and
   // opened again; a restart starts at the first tab (Synapse_Overlay monitor.py: tab is in memory only).
-  var mui = {tab: null};
+  // A logs card's Source, Lowest level and Pause picked but not yet applied (logs, by card) are the page's too.
+  var mui = {tab: null, logs: {}};
   // The Cameras panel's cards open or shut (draw.js cameraList): the page's own, by list node, as the overlay's groups.
   var cui = {};
 
@@ -263,6 +264,15 @@
     return m;
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
+  function monitorLogsOf(cardId) {  // The logs controls the monitor page drew on that card, or null.
+    var found = null;
+    ((model && model.monitor && model.monitor.tabs) || []).forEach(function (t) {
+      t.cards.forEach(function (c) {
+        if (c.id === cardId) c.blocks.forEach(function (b) { if (b.logs) found = b.logs; });
+      });
+    });
+    return found;
+  }
   // A picker entry of a node's menu that carries a list to pick from (Move to dock's docks), or null.
   function pickerOf(node, id) {
     var m = model && model.menus[node], found = null;
@@ -360,13 +370,42 @@
       var list = nodeOf(e), was = cui[list] || {}, open = cf.getAttribute("aria-expanded") === "true";
       cui[list] = Object.assign({}, was); cui[list][cf.dataset.cfold] = !open; redraw(); return;
     }
-    var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
-    if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
-    // A stack monitor row's control (a service's Restart or Unload): its card, the row by place and name, and which.
+    var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view; a thread's detail shown ends.
+    if (mt) {
+      if (model && model.monitor && model.monitor.detail) post(how(e, {type: "press", node: nodeOf(e), act: "back"}));
+      if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); }
+      return;
+    }
+    // A stack monitor row's control (Restart, Unload, Show, Logs): its card, the row by place and name, and which;
+    // Logs also shows its tab here.
     var ma = e.target.closest("[data-mact]");
     if (ma) {
+      if (ma.dataset.mgo) { mui.tab = ma.dataset.mgo; redraw(); }
       post(how(e, {type: "press", node: nodeOf(e), card: ma.dataset.mcard, row: Number(ma.dataset.mrow),
                    label: ma.dataset.mlabel, act: ma.dataset.mact}));
+      return;
+    }
+    var mb = e.target.closest("[data-mback]");  // Back from a thread's detail to the list.
+    if (mb) { post(how(e, {type: "press", node: nodeOf(e), act: "back"})); return; }
+    var ml = e.target.closest("[data-mlog]");  // A logs card's choice picked or Pause flipped: the page's until applied.
+    if (ml) {
+      var lc = ml.dataset.mcard; mui.logs[lc] = Object.assign({}, mui.logs[lc]);
+      mui.logs[lc][ml.dataset.mlog] = JSON.parse(ml.dataset.value); redraw(); return;
+    }
+    // A card's heading control (Connect, Open T3, Check, Apply the filter); Apply sends the logs card's controls.
+    var mc = e.target.closest("[data-mcact]");
+    if (mc) {
+      var cm = {type: "press", node: nodeOf(e), card: mc.dataset.mcard, act: mc.dataset.mcact};
+      var drawnLogs = monitorLogsOf(mc.dataset.mcard);
+      if (drawnLogs) {
+        var mine = mui.logs[cm.card] || {}, fid = "mlog:" + cm.card + ":search";
+        var pick = function (k, v) { return mine[k] !== undefined ? mine[k] : v; };
+        cm.values = {source: pick("source", drawnLogs.source.value), level: pick("level", drawnLogs.level.value),
+                     search: Object.prototype.hasOwnProperty.call(sui.drafts, fid) ? sui.drafts[fid] : drawnLogs.search.value || "",
+                     paused: pick("paused", drawnLogs.pause.value)};
+        delete mui.logs[cm.card]; delete sui.drafts[fid];
+      }
+      post(how(e, cm));
       return;
     }
     // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which. A

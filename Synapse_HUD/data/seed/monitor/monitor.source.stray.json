@@ -1,0 +1,29 @@
+{
+  "id": "monitor.source.stray",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Stray processes",
+  "description": "Model processes no service owns, read only when the owner presses Check; nothing is ended.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "pc.stray",
+    "on_demand": true,
+    "options": {
+      "names": [
+        "llama-server.exe",
+        "pythonw.exe",
+        "node.exe"
+      ],
+      "limit": 40,
+      "stray_words": {
+        "no_command": "(command line hidden)",
+        "parent_gone": "parent exited",
+        "unknown": "unknown"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

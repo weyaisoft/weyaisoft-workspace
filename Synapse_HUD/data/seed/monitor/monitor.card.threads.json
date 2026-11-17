@@ -1,0 +1,123 @@
+{
+  "id": "monitor.card.threads",
+  "parent_id": "monitor.tab.agents",
+  "kind": "monitor_card",
+  "label": "Threads",
+  "description": "T3's active threads: each one's state, provider and project, with Show for its detail and Open T3.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Threads",
+    "shape": "rows",
+    "acts": [
+      {
+        "id": "open_t3",
+        "label": "Open T3",
+        "icon": "icon.open",
+        "behaviour": "hud.monitor.view.open_t3",
+        "expand": true
+      }
+    ],
+    "notes": [
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "reason": "token"
+        },
+        "text": "Not connected.",
+        "instead": true
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "reason": "refused"
+        },
+        "text": "Not connected.",
+        "instead": true
+      },
+      {
+        "source": "monitor.source.t3_shell",
+        "where": {
+          "reason": "unknown"
+        },
+        "text": "Threads: unknown ({why})",
+        "tone": "warning",
+        "instead": true
+      }
+    ],
+    "rows": {
+      "source": "monitor.source.t3_shell",
+      "label": "{title}",
+      "sub": [
+        "{provider} · {project}",
+        "{provider}"
+      ],
+      "state": "{state}",
+      "warn": {
+        "field": "alert",
+        "at": 1
+      },
+      "max": 15,
+      "acts": [
+        {
+          "id": "view",
+          "label": "Show",
+          "icon": "icon.show",
+          "when": "view",
+          "detail": "monitor.card.threads"
+        }
+      ]
+    },
+    "empty": "No active threads.",
+    "detail": {
+      "title": "{title}",
+      "tiles": [
+        {
+          "label": "State",
+          "value": "{state}",
+          "warn": {
+            "field": "alert",
+            "at": 1
+          }
+        },
+        {
+          "label": "Provider",
+          "value": "{provider}"
+        },
+        {
+          "label": "Project",
+          "value": [
+            "{project}",
+            "unknown"
+          ]
+        },
+        {
+          "label": "Last progress",
+          "value": "{idle_min} min ago"
+        }
+      ],
+      "notes": [
+        {
+          "text": "Provider limit reached until {limit_until}",
+          "tone": "warning"
+        },
+        {
+          "text": "Last error: {error}",
+          "tone": "warning"
+        }
+      ],
+      "acts": [
+        {
+          "id": "open_t3",
+          "label": "Open T3",
+          "icon": "icon.open",
+          "behaviour": "hud.monitor.view.open_t3",
+          "expand": true
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

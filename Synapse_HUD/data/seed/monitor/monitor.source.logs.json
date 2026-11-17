@@ -1,0 +1,26 @@
+{
+  "id": "monitor.source.logs",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Logs",
+  "description": "The end of Synapse's own log and each service's log file, read-only, with anything that looks like a key masked.",
+  "order": 21,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "synapse.logs",
+    "options": {
+      "own": [
+        {
+          "name": "synapse",
+          "file": "host.log"
+        }
+      ],
+      "read_lines": 200,
+      "tail_bytes": 65536,
+      "line_max": 400
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

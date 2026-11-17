@@ -14,17 +14,25 @@ or unknown with the reason.
 Synapse: its own agents (principal records of the types the options name, each live, revoked or waiting on the owner by
 its asks) and services, after Synapse's own row: a service Synapse runs (its record says how, run_exe) has the state
 the Services panel shows, from the same runner (services_run.Runner.health); any other answers on its manual URL's
-loopback port or is down.
+loopback port or is down. Its logs: the end of Synapse's own log and each service's log_file, read-only, each line
+masked for anything that looks like a key or token. Stray processes: read only on Check, nothing ended.
+T3: its health from its own server-runtime.json and a loopback connect (no token); its threads, projects and
+providers from its loopback API with the owner's sealed read token, sent only in the Authorization header there; its
+linked machines from `t3 environment list --json` through the T3 provider record's command, run hidden.
 """
 from __future__ import annotations
 
 import ctypes
+import json
 import os
 import re
 import socket
 import sys
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit
 
 import psutil
@@ -370,7 +378,7 @@ def synapse_services(ctx, options):
     for rec in sorted(records, key=lambda r: (r.get("order", 0), r["fields"].get("name", ""))):
         name = rec["fields"].get("name") or rec["id"]
         base = {"id": rec["id"], "restart": bool(rec["fields"].get("restart_tool")),
-                "unload": bool(rec["fields"].get("unload_tool"))}
+                "unload": bool(rec["fields"].get("unload_tool")), "log": bool(rec["fields"].get("log_file"))}
         before = len(items)
         _service_item(ctx, rec, name, statuses, items, sl)
         if len(items) > before:
@@ -477,15 +485,367 @@ def linked_hosts(ctx, options):
     return {"items": items, "n": len(items)}, None
 
 
+# T3 (sources.py t3_runtime, t3_server, t3_shell, threads_of, t3_machines) -------------------------------------------
+
+T3_SHELL = "/api/orchestration/shell"  # T3's API: its shell snapshot (threads, projects), orchestration:read.
+T3_PROTOCOL = "2"  # The x-t3-orchestration-protocol T3's API speaks.
+HTTP_S = 2.0  # A GET on T3's loopback API waits this long (sources.py HTTP_S).
+BODY_MAX = 4 << 20  # T3's shell snapshot is tens of KB; a reply past this is refused (sources.py BODY_MAX).
+RUNNING = ("preparing", "starting", "running")  # T3 thread statuses that count as running (sources.py RUNNING).
+
+
+def t3_home(environ):
+    """T3's data folder: T3CODE_HOME, else %USERPROFILE%\\.t3 (delivery.py _home)."""
+    if environ.get("T3CODE_HOME"):
+        return Path(environ["T3CODE_HOME"])
+    return Path(environ.get("USERPROFILE") or Path.home()) / ".t3"
+
+
+def t3_runtime(environ):
+    """T3's server as its server-runtime.json says: ({host, port, version, started}, None) or (None, why not). A
+    missing file in an existing T3 folder means T3 is not running (the reason starts "T3 is not running")."""
+    home = t3_home(environ)
+    try:
+        doc = json.loads((home / "userdata" / "server-runtime.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, ("T3 is not running (no server-runtime.json)" if home.is_dir() else "T3 is not set up on this PC")
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None, "T3's server-runtime.json could not be read"
+    if not isinstance(doc, dict):
+        return None, "T3's server-runtime.json could not be read"
+    host, port = doc.get("host"), doc.get("port")
+    if host not in LOOPBACK or type(port) is not int or not 0 < port < 65536:
+        return None, "T3's server-runtime.json names no loopback port"
+    version = doc.get("serverVersion")
+    version = version if isinstance(version, str) and re.fullmatch(r"[!-~][ -~]{0,63}", version) else None
+    return {"host": host, "port": port, "version": version, "started": _iso(doc.get("startedAt"))}, None
+
+
+def _t3_origin(ctx):
+    """(T3's loopback origin, its runtime info) while it answers, else (None, info or None, why)."""
+    info, why = t3_runtime(ctx.environ)
+    if info is None:
+        return None, None, why
+    if not ctx.connect(info["host"], info["port"]):
+        return None, info, f"T3 does not answer on port {info['port']}"
+    host = f"[{info['host']}]" if ":" in info["host"] else info["host"]
+    return f"http://{host}:{info['port']}", info, None
+
+
+def t3_server(ctx, options):
+    """T3's health: up 1 and state ok with its version and uptime (or uptime_why), up 0 and state down with health
+    (down and why) while it is not running or does not answer, else unknown with the reason (sources.t3_server)."""
+    origin, info, why = _t3_origin(ctx)
+    if origin is None:
+        if info is None and not why.startswith("T3 is not running"):
+            return None, why
+        return {"up": 0, "state": "down", "health": f"down ({why})"}, None
+    out = {"up": 1, "state": "ok"}
+    if info["version"]:
+        out["version"] = info["version"]
+    if info["started"]:
+        out["uptime"] = duration(ctx.now() - info["started"])
+    else:
+        out["uptime_why"] = "T3 did not say when it started"
+    return out, None
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse every redirect: urllib would carry the Authorization header to wherever it points (sources.py)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "redirected", headers, fp)
+
+
+def http_json(url, headers=None, timeout=HTTP_S):
+    """(JSON value, None) for a GET on a loopback URL with no proxy and no redirects, else (None, why not); a reply
+    that is not JSON is refused. No reason quotes a header (sources.http_json)."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or parts.hostname not in LOOPBACK:
+        return None, "not a loopback http URL"
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    request = urllib.request.Request(url, headers=dict(headers or {}, Accept="application/json"))
+    try:
+        with opener.open(request, timeout=timeout) as reply:
+            body = reply.read(BODY_MAX + 1)
+    except urllib.error.HTTPError as e:
+        return None, f"it answered HTTP {e.code}"
+    except (OSError, ValueError) as e:
+        return None, f"no answer ({type(e).__name__})"
+    if len(body) > BODY_MAX:
+        return None, "its answer is too long"
+    try:
+        return json.loads(body.decode("utf-8")), None
+    except (UnicodeDecodeError, ValueError):
+        return None, "its answer is not JSON"
+
+
+def t3_shell(ctx, options, fetch=None):
+    """T3's threads, projects and providers from its API with the owner's read token (the options' sealed_in, sealed
+    in Settings, Monitor): connected with items (each thread), n, running, queued, waiting, projects and providers.
+    Not connected, so the cards say why in their own words: connected false, t3 (whether T3 answers) and reason token
+    (no token), refused (T3 answered 401 or 403) or unknown (T3 not answering, or its API failed) with why and unknown
+    1; no count is given then. The token goes only in the Authorization header to T3's own loopback origin; nothing
+    here quotes it (sources.t3_shell, threads_of; monitor.py gather, _unconnected)."""
+    words = options.get("t3_words") or {}
+    origin, _info, why = _t3_origin(ctx)
+    token = ctx.secret(options["sealed_in"]) if options.get("sealed_in") else None
+    if not token:
+        return {"connected": False, "reason": "token", "t3": origin is not None}, None
+    if origin is None:
+        return {"connected": False, "reason": "unknown", "t3": False, "why": "T3 is not answering", "unknown": 1}, None
+    value, why = (fetch or http_json)(origin + T3_SHELL, {"Authorization": f"Bearer {token}",
+                                                          "x-t3-orchestration-protocol": T3_PROTOCOL})
+    if why and ("HTTP 401" in why or "HTTP 403" in why):
+        return {"connected": False, "reason": "refused", "t3": True}, None
+    if not why and not (isinstance(value, dict) and isinstance(value.get("threads"), list)
+                        and isinstance(value.get("projects"), list)):
+        why = "answered in a shape this monitor does not read"
+    if why:
+        return {"connected": False, "reason": "unknown", "t3": True, "why": f"T3's API: {why}", "unknown": 1}, None
+    now = ctx.now()
+    titles = {p.get("id"): p.get("title") for p in value["projects"] if isinstance(p, dict)}
+    items = []
+    for t in value["threads"]:
+        if not isinstance(t, dict) or not isinstance(t.get("id"), str):
+            continue
+        status = one_line(t["status"], 20) if isinstance(t.get("status"), str) else "unknown"
+        pending = t.get("pendingRuntimeRequest")
+        waiting = (isinstance(pending, dict) and pending.get("blocking") is not False) or status == "waiting"
+        message = t.get("latestVisibleMessage") if isinstance(t.get("latestVisibleMessage"), dict) else {}
+        times = [x for x in (_iso(message.get("updatedAt")), _iso(t.get("updatedAt"))) if x is not None]
+        limit = _iso(t.get("usageLimitResetAt"))
+        error = one_line(mask(t.get("lastError") or ""), 200)
+        row = {"id": one_line(t["id"], 100), "title": one_line(t.get("title"), 120) or words.get("untitled", ""),
+               "status": status, "waiting": waiting, "state": words.get("waiting", status) if waiting else status,
+               "provider": one_line(t.get("providerInstanceId"), 40) or words.get("no_provider", ""),
+               "alert": 1 if waiting or error else 0, "view": True}
+        project = one_line(titles.get(t.get("projectId")), 60)
+        if project:
+            row["project"] = project
+        if times and status in RUNNING:
+            row["idle_min"] = int((now - max(times)) // 60)
+        if limit is not None and limit > now:
+            row["limit_until"], row["limit_at"] = local_time(limit, now), limit
+        if error:
+            row["error"] = error
+        items.append(row)
+    active = [p for p in value["projects"] if isinstance(p, dict) and not p.get("archivedAt")]
+    out = {"connected": True, "items": items, "n": len(items), "projects": len(active),
+           "running": sum(r["status"] in RUNNING and not r["waiting"] for r in items),
+           "queued": sum(r["status"] == "queued" for r in items), "waiting": sum(r["waiting"] for r in items),
+           "providers": _providers(items, words), "providers_n": len({r["provider"] for r in items})}
+    for row in items:
+        row.pop("limit_at", None)
+    return out, None
+
+
+def _providers(items, words):
+    """The providers the threads use, any at its limit with when it resets (monitor.py providers_text)."""
+    used = sorted({r["provider"] for r in items})
+    if not used:
+        return words.get("no_providers", "")
+    limited = {}
+    for r in items:
+        if r.get("limit_at"):
+            if r["limit_at"] >= limited.get(r["provider"], (0, ""))[0]:
+                limited[r["provider"]] = (r["limit_at"], r["limit_until"])
+    said = [fill_words(words.get("limited", "{provider}"), provider=p, until=limited[p][1]) if p in limited else p
+            for p in used]
+    return one_line(words.get("join", ", ").join(said), 300)
+
+
+def fill_words(template, **fields):
+    try:
+        return template.format(**fields)
+    except (KeyError, ValueError, IndexError):
+        return template
+
+
+def t3_machines(ctx, options):
+    """The machines linked to this PC's T3 (`t3 environment list --json` through the T3 provider record's own command,
+    run hidden): n, and names (the first names_max, joined) when there are any (sources.t3_machines)."""
+    if ctx.providers is None:
+        return None, "T3's command is not set up"
+    record = ctx.providers.record(options.get("provider") or "")
+    if record is None:
+        return None, "T3's command is not set up"
+    argv, run, why = ctx.providers.launch(record)
+    if argv is None:
+        return None, one_line(why, 200)
+    code, out, err = run([*argv, "environment", "list", "--json"], "", record["fields"].get("timeout_s") or 30)
+    if code is None:
+        return None, one_line(err, 200)
+    if code != 0:
+        return None, f"t3 exited {code}" if isinstance(code, int) else "t3 gave no answer in time"
+    try:
+        found = json.loads(out)
+    except ValueError:
+        return None, "t3's answer is not JSON"
+    if not isinstance(found, list):
+        return None, "t3 answered in a shape this monitor does not read"
+    names = [one_line(e.get("label") or e.get("name") or e.get("environmentId") or e.get("id"), 40) or "unnamed"
+             for e in found if isinstance(e, dict)]
+    value = {"n": len(names)}
+    if names:
+        value["names"] = ", ".join(names[:options.get("names_max", 6)])
+    return value, None
+
+
+# Stray processes (sources.stray, monitor.py _stray_check) -----------------------------------------------------------
+
+STRAY_FIELDS = ["pid", "ppid", "name", "cmdline", "create_time"]
+
+
+def pc_stray(ctx, options, iterate=None):
+    """Processes named in the options' names, or the .exe of a service Synapse can run (run_exe), that are not
+    Synapse's own process tree or a service it runs, newest first: items (pid, name, command masked, parent, started),
+    n (how many matched) and at (when it was read). Only read: nothing is ended."""
+    names = {n.lower() for n in options.get("names") or ()}
+    try:
+        services = [r for r in ctx.store.children("store.services") if r["kind"] == "service"]
+    except Exception as e:  # noqa: BLE001 - a reader never raises.
+        return None, f"the services could not be read ({type(e).__name__})"
+    names |= {PureWindowsPath(r["fields"]["run_exe"]).name.lower() for r in services if r["fields"].get("run_exe")}
+    held = {os.getpid()}
+    try:
+        held |= {p.pid for p in psutil.Process(os.getpid()).children(recursive=True)}
+    except psutil.Error:
+        pass
+    if ctx.runner is not None:
+        for r in services:
+            try:
+                pid = ctx.runner.health(r["id"]).get("pid")
+            except Exception:  # noqa: BLE001 - a service the runner does not hold has no pid.
+                pid = None
+            if pid:
+                held.add(pid)
+    seen, found = {}, []
+    try:
+        for proc in (iterate or psutil.process_iter)(STRAY_FIELDS):
+            info = proc.info
+            seen[info.get("pid")] = (info.get("name") or "", info.get("create_time") or 0)
+            if (info.get("name") or "").lower() in names and info.get("pid") not in held:
+                found.append(info)
+    except (OSError, psutil.Error) as e:
+        return None, f"the process list could not be read ({type(e).__name__})"
+    now, rows = ctx.now(), []
+    words = options.get("stray_words") or {}
+    for info in sorted(found, key=lambda i: i.get("create_time") or 0, reverse=True):
+        parent = seen.get(info.get("ppid"))
+        created = info.get("create_time") or 0
+        rows.append({"pid": info["pid"], "name": one_line(info.get("name"), 60),
+                     "command": one_line(mask(" ".join(info.get("cmdline") or [])), 300)
+                     or words.get("no_command", ""),
+                     "parent": (f"{one_line(parent[0], 60)} ({info['ppid']})" if parent and parent[1] <= created
+                                else words.get("parent_gone", "")),
+                     "started": local_time(created, now) if created else words.get("unknown", "")})
+    return {"items": rows[:options.get("limit", 40)], "n": len(rows), "at": local_time(now, now)}, None
+
+
+# Logs (sources.tail, level_of, mask; monitor.py _log_sources, _logs) ------------------------------------------------
+
+LEVELS = ("debug", "info", "warning", "error")
+MASKS = (  # (pattern, replacement): bearer and basic credentials, key=value secrets, key-shaped strings, long runs.
+    (re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}"), r"\1 ***"),
+    (re.compile(r"(?i)\b([a-z0-9_-]*(?:token|secret|passw(?:or)?d|api[_-]?key|auth)[a-z0-9_-]*)(\"?\s*[=:]\s*\"?)"
+                r"[^\s\"',;&]{4,}"), r"\1\2***"),
+    (re.compile(r"\b(?:sk|pk|rk|ghp|gho|ghs|ghu|github_pat|xox[abpr]|AKIA|AIza)[-_A-Za-z0-9]{12,}"), "***"),
+    (re.compile(r"\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}"), "***"),
+    (re.compile(r"\b[0-9A-Fa-f]{32,}\b"), "***"),
+    (re.compile(r"(?=[A-Za-z0-9+/_-]*[0-9])(?=[A-Za-z0-9+/_-]*[A-Za-z])[A-Za-z0-9+/_-]{32,}={0,2}"), "***"),
+)
+WORD_LEVELS = ((re.compile(r"(?i)\b(error|errors|failed|failure|exception|traceback|fatal|critical)\b"), "error"),
+               (re.compile(r"(?i)\b(warn|warning|refused|denied|timed out)\b"), "warning"),
+               (re.compile(r"(?i)\b(debug|trace)\b"), "debug"))
+
+
+def mask(text):
+    """text with strings that look like tokens or keys replaced by *** (sources.mask)."""
+    for pattern, replacement in MASKS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def level_of(line):
+    """A log line's level: its JSON level (or levelname) field when it has one, else from its words."""
+    if line.startswith("{"):
+        try:
+            value = json.loads(line)
+        except ValueError:
+            value = None
+        if isinstance(value, dict):
+            named = str(value.get("level") or value.get("levelname") or "").lower()
+            named = {"warn": "warning", "critical": "error", "fatal": "error", "trace": "debug"}.get(named, named)
+            if named in LEVELS:
+                return named
+    for pattern, level in WORD_LEVELS:
+        if pattern.search(line):
+            return level
+    return "info"
+
+
+def tail(path, count, tail_bytes, line_max):
+    """The last count lines of a log, masked and on one line each: (lines, None) or (None, why not). Opened
+    read-only and read from its end; nothing is kept but the lines returned, and nothing is written."""
+    try:
+        with open(path, "rb") as f:
+            size = f.seek(0, os.SEEK_END)
+            f.seek(max(0, size - tail_bytes))
+            data = f.read(tail_bytes)
+    except FileNotFoundError:
+        return None, "its log file is not there"
+    except OSError as e:
+        return None, f"its log file could not be read ({type(e).__name__})"
+    lines = data.decode("utf-8", "replace").splitlines()
+    if size > tail_bytes and lines:
+        lines = lines[1:]  # The first line read is cut part-way.
+    kept = [one_line(mask(line), line_max) for line in lines if line.strip()]
+    return kept[-count:] if count else [], None
+
+
+def synapse_logs(ctx, options):
+    """The end of each log: Synapse's own (the options' own, files in the HUD's runtime folder) and each service's
+    log_file, read-only and masked. sources: their names in order; items: each line read (source, text, level);
+    unread: each source that could not be read (source, why)."""
+    files = [(o["name"], (Path(ctx.runtime) / o["file"]) if ctx.runtime else None) for o in options.get("own") or ()]
+    try:
+        files += [(r["fields"].get("name") or r["id"], Path(r["fields"]["log_file"]))
+                  for r in sorted(ctx.store.children("store.services"), key=lambda r: (r.get("order", 0), r["id"]))
+                  if r["kind"] == "service" and r["fields"].get("log_file")]
+    except Exception as e:  # noqa: BLE001 - a reader never raises.
+        return None, f"the services could not be read ({type(e).__name__})"
+    items, unread, names = [], [], []
+    for name, path in files:
+        if name in names:
+            continue
+        names.append(name)
+        if path is None:
+            unread.append({"source": name, "why": "no runtime folder"})
+            continue
+        lines, why = tail(path, options.get("read_lines", 200), options.get("tail_bytes", 64 * 1024),
+                          options.get("line_max", 400))
+        if lines is None:
+            unread.append({"source": name, "why": why})
+            continue
+        items += [{"source": name, "text": line, "level": level_of(line)} for line in lines]
+    return {"sources": names, "items": items, "unread": unread, "n": len(items)}, None
+
+
 READERS = {
     "pc.cpu": pc_cpu,
     "pc.ram": pc_ram,
     "pc.uptime": pc_uptime,
     "pc.disks": pc_disks,
     "pc.gpus": pc_gpus,
+    "pc.stray": pc_stray,
     "synapse.agents": synapse_agents,
     "synapse.services": synapse_services,
+    "synapse.logs": synapse_logs,
     "linked.hosts": linked_hosts,
+    "t3.server": t3_server,
+    "t3.shell": t3_shell,
+    "t3.machines": t3_machines,
 }
 
 
@@ -493,12 +853,15 @@ class Context:
     """What the readers read with: the store, the permissions (pending asks), when Synapse started, the clock, the
     environment, the connect check (tests give stand-ins for the clock and connect only) and the services runner
     (services_run.Runner, or None): the state of each service Synapse runs, and the linked hosts (linked.LinkedHosts,
-    or None): what each linked host last answered."""
+    or None): what each linked host last answered. secret(key): a sealed secret's text for Synapse's own code (the T3
+    read token), never shown; providers (service/providers.Providers, or None): the T3 command; runtime: the HUD's
+    runtime folder (its own logs)."""
 
     def __init__(self, store, permissions=None, started=None, now=time.time, environ=None, connect=connects,
-                 runner=None, linked=None):
+                 runner=None, linked=None, secret=None, providers=None, runtime=None):
         self.store, self.permissions, self.now, self.connect, self.runner = store, permissions, now, connect, runner
-        self.linked = linked
+        self.linked, self.providers, self.runtime = linked, providers, runtime
+        self.secret = secret or (lambda key: None)
         self.environ = os.environ if environ is None else environ
         if started is None:
             try:

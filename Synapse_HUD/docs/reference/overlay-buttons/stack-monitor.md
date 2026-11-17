@@ -174,7 +174,7 @@ CARD remote-hosts "Linked hosts" (monitor.py:1168-1186): each linked host's stat
 
 ```
 CARD logs "Logs" (monitor.py:1188-1221, 1296-1307), action Apply the filter
-  controls: Source (All sources, synapse, each service with a log_file; 6 offered, the rest from each service's Logs
+  controls: Source (All sources, synapse, each service with a log_file; 12 offered, the rest from each service's Logs
   control), Lowest level (Debug, Info, Warning, Error; default monitor-log-level), Search (100 chars), Pause
   lines: newest 40 across the chosen sources at or above the level holding the search text (case ignored),
     "[<source>] <line>"; a source not read: "[<source>] unknown (<why>)"; none: "No lines match."; before the first

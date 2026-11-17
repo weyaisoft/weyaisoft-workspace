@@ -1,0 +1,35 @@
+{
+  "id": "monitor.card.stray",
+  "parent_id": "monitor.tab.services",
+  "kind": "monitor_card",
+  "label": "Stray processes",
+  "description": "Model processes no service owns, listed when the owner presses Check; nothing is ended.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Stray processes",
+    "sub": "Lists processes; ends none",
+    "shape": "rows",
+    "acts": [
+      {
+        "id": "check",
+        "label": "Check for stray processes",
+        "icon": "icon.check",
+        "reads": "monitor.source.stray"
+      }
+    ],
+    "rows": {
+      "source": "monitor.source.stray",
+      "label": "{name} (pid {pid})",
+      "state": "stray",
+      "tone": "warning",
+      "sub": "started {started} · parent {parent} · {command}",
+      "max": 10
+    },
+    "empty": "None found at {at}.",
+    "unread": "Not checked yet."
+  },
+  "settings": {},
+  "permissions": []
+}

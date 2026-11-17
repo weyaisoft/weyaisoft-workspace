@@ -1,0 +1,21 @@
+{
+  "id": "monitor.source.t3_machines",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Linked machines",
+  "description": "The machines linked to this PC's T3 (t3 environment list, run hidden through the T3 provider's command), read once a minute as they change rarely.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "t3.machines",
+    "options": {
+      "provider": "provider.t3",
+      "names_max": 6
+    }
+  },
+  "settings": {
+    "monitor_refresh": 60
+  },
+  "permissions": []
+}

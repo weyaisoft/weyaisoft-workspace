@@ -24,7 +24,12 @@
             "pc.gpus",
             "synapse.agents",
             "synapse.services",
-            "linked.hosts"
+            "linked.hosts",
+            "pc.stray",
+            "synapse.logs",
+            "t3.server",
+            "t3.shell",
+            "t3.machines"
           ]
         },
         "options": {
@@ -110,8 +115,155 @@
                 }
               },
               "description": "linked.hosts: a host's line, each part as Python's str.format over its fields."
+            },
+            "names": {
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_. -]{1,60}\\.[Ee][Xx][Ee]$"
+              },
+              "description": "pc.stray: the program names looked for (monitor.json stray names), with the .exe of each service Synapse can run."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "pc.stray: at most this many listed, newest first (sources.stray limit 40)."
+            },
+            "stray_words": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "no_command",
+                "parent_gone",
+                "unknown"
+              ],
+              "properties": {
+                "no_command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "parent_gone": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "unknown": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "description": "pc.stray: said for a hidden command line, a parent that exited, an unknown start time."
+            },
+            "own": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "file"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,39}$"
+                  },
+                  "file": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.-]{1,80}\\.log$"
+                  }
+                }
+              },
+              "description": "synapse.logs: Synapse's own logs, each a file in the HUD's runtime folder, before each service's log_file."
+            },
+            "read_lines": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "synapse.logs: the last lines kept of each log (monitor.py LOG_READ 200)."
+            },
+            "tail_bytes": {
+              "type": "integer",
+              "minimum": 1024,
+              "maximum": 1048576,
+              "description": "synapse.logs: read from each log's end at most (sources.py TAIL_BYTES 64 KB)."
+            },
+            "line_max": {
+              "type": "integer",
+              "minimum": 40,
+              "maximum": 2000,
+              "description": "synapse.logs: a line is clipped to this (sources.tail 400)."
+            },
+            "provider": {
+              "$ref": "urn:synapse-hud:node#/$defs/id",
+              "description": "t3.machines: the provider record whose command runs t3."
+            },
+            "names_max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "t3.machines: the linked machines named at most (sources.t3_machines 6)."
+            },
+            "t3_words": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "untitled",
+                "no_provider",
+                "waiting",
+                "no_providers",
+                "limited",
+                "join"
+              ],
+              "properties": {
+                "untitled": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "no_provider": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "waiting": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "no_providers": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "limited": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "join": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "description": "t3.shell: a thread with no title or provider, the waiting state, no providers in use, a provider at its limit ({provider}, {until}) and how providers are joined."
+            },
+            "sealed_in": {
+              "$ref": "urn:synapse-hud:node#/$defs/id",
+              "description": "t3.shell: the setting whose sealed value is T3's read token (orchestration:read), used only in the Authorization header to T3's own loopback API."
             }
           }
+        },
+        "on_demand": {
+          "type": "boolean",
+          "description": "Read only when the owner asks (a card's read control, such as Check), never on the refresh (Synapse_Overlay's stray check)."
         }
       }
     },
