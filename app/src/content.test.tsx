@@ -44,6 +44,26 @@ test('a table draws its rows pinned first, sorted, paged, and a pressed row is s
   expect(container.querySelectorAll('tbody tr')[2]).toHaveAttribute('aria-selected', 'true')
 })
 
+// FAIL-0121 (Shelf, IMP-0020): finishing the chosen book takes its row off the shelf; the book that moves into its place
+// isn't drawn as selected, and a selected row that only moves keeps its mark.
+test('FAIL-0121: a selected row is marked by its key, so a row that takes its place when it leaves isn\'t selected', () => {
+  const orders = variable('cas.pages.wholesale.orders') as Record<string, unknown>[]
+  const v = { ...view('cas.pages.wholesale.table', { rows: orders }), select: vi.fn() }
+  const { container, rerender } = render(<renderers.table {...v} />)
+  const row = (order: string) => container.querySelector(`tbody tr[data-key="${order}"]`)
+  fireEvent.click(row('AR-1141')!)
+  expect(row('AR-1141')).toHaveAttribute('aria-selected', 'true')
+  const place = [...container.querySelectorAll('tbody tr')].indexOf(row('AR-1141')!)
+  const without = orders.filter(order => order.order !== 'AR-1141')
+  rerender(<renderers.table {...{ ...v, values: { rows: without } }} />)
+  expect(row('AR-1141')).toBeNull()
+  expect(container.querySelectorAll('tbody tr')[place]).toHaveAttribute('aria-selected', 'false')
+  expect(container.querySelectorAll('tbody tr[aria-selected="true"]')).toHaveLength(0)
+  // Put back at the end of the list, it is still the one selected, wherever it is drawn.
+  rerender(<renderers.table {...{ ...v, values: { rows: [...without, orders.find(order => order.order === 'AR-1141')] } }} />)
+  expect(row('AR-1141')).toHaveAttribute('aria-selected', 'true')
+})
+
 // Review of PR 597: the footer is a flex row, so its count and word stay one inline element and read "18 rows", not
 // two flex items set apart by the gap.
 test('a table on one page draws its row count as one item of the footer', () => {

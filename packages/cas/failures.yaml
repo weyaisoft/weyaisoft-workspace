@@ -897,3 +897,10 @@ failures:
     status: closed
     fix: 'PR 896: runOperation runs the person''s operations one at a time, each after the one before has finished, and makes one again from a fresh read when the store refuses it because the world moved on (store.ts ATTEMPTS and moved), so every canvas operation takes effect in the order made'
     test: {file: app/src/map-canvas.test.tsx, name: 'an Undo pressed while a drag''s save is still out undoes that drag once it lands, and the drag is not refused'}
+  - id: FAIL-0121
+    date: '2026-11-17'
+    kind: platform_code
+    what_failed: 'A table marked the row selected by its place in the bound list (app/src/table.tsx), so when the selected record left the rows another record took its place and its mark (found building Shelf, IMP-0020): finishing, starting or putting back the chosen book took it off its shelf, and the book that moved into its place was drawn selected while the card beside the table said to choose a book.'
+    concerns: {code: app/src/table.tsx}
+    status: open
+    test: {file: app/src/content.test.tsx, name: 'FAIL-0121: a selected row is marked by its key, so a row that takes its place when it leaves isn''t selected'}
