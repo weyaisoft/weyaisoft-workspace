@@ -132,6 +132,9 @@ def base(store, root_id, view=None, theme=None):
         acts = f.get("acts")  # A service, camera or camera window list's controls; a layout list's is a map, no icons.
         icons.update(a.get("icon") for a in (acts if isinstance(acts, list) else []) if isinstance(a, dict))
     names = {n["kind"] for n in drawn.values()}
+    plus = root["kind"] == "dock" and len(drawn) == 1 and empty_key(store, tree, root_id)
+    if plus:
+        names.add("button")  # Its + key is drawn in the button style's looks (the accent icon of every dock key).
     out = {"root": root_id, "drawn": drawn, "names": names, "icons": icons, "vars": frame,
            "styles": {name: {"looks": styles[name]["looks"], "options": styles[name]["options"]}
                       for name in names | {"menu"} if name in styles},
@@ -142,6 +145,8 @@ def base(store, root_id, view=None, theme=None):
            "late": [], "pages": {}, "drawables": {},  # late: the pages' icons, added after the rest in this order.
            "tree": tree,  # Its cascades, read again by the menus (the store has not changed while the base is kept).
            "menus": {}}  # (node id, edit mode, the node's state) -> its menu: all of the view a menu reads (menu()).
+    if plus:
+        out["pages"]["empty_key"] = True  # Drawn as its + key (style.dock options.empty_key), out of edit mode too.
     views = [n for n in drawn.values() if n["kind"] == "settings_view"]
     if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.
         page = registry.page((view.get("notice") or {}).get("text"), notes)
@@ -315,14 +320,7 @@ def menu(store, tree, node_id, view=None):
     view = view or {}
     state, edit = (view.get("states") or {}).get(node_id), bool(view.get("edit"))
     node = store.get(node_id)
-    kind = store.kinds.by_name.get(node["kind"])
-    layers = []
-    default = kind["fields"].get("default_menu") if kind else None
-    if default and store.get(default) is not None:
-        layers.append(store.get(default))
-    for holder in tree.path(node_id):
-        if holder["kind"] == node["kind"]:
-            layers += [c for c in store.children(holder["id"]) if c["kind"] == "menu"]
+    layers = _layers(store, tree, node)
     if not layers:
         return None
     parent = store.get(node["parent_id"]) if node["parent_id"] else None
@@ -399,6 +397,35 @@ def menu(store, tree, node_id, view=None):
     if isinstance(note, str) and note:  # What a run from this menu is doing or said (Synapse_Overlay's dock note).
         menu_out["note"] = note
     return menu_out
+
+
+def _layers(store, tree, node):
+    """The menu records a node's menu is laid from, in order: its kind's default menu, then the menus held by each
+    ancestor of the same kind, then its own."""
+    kind = store.kinds.by_name.get(node["kind"])
+    layers = []
+    default = kind["fields"].get("default_menu") if kind else None
+    if default and store.get(default) is not None:
+        layers.append(store.get(default))
+    for holder in tree.path(node["id"]):
+        if holder["kind"] == node["kind"]:
+            layers += [c for c in store.children(holder["id"]) if c["kind"] == "menu"]
+    return layers
+
+
+def empty_key(store, tree, dock_id):
+    """Whether a top-level dock is drawn as its one empty-dock key (Synapse_Overlay panel.html buildUserDock): it
+    holds nothing drawn and its menu has an Add an app list (one of the owner's docks), locked or not; the page draws a +
+    on an unlocked one, a blank key on a locked one."""
+    dock = store.get(dock_id)
+    if dock is None or dock["kind"] != "dock" or dock["parent_id"] is not None:
+        return False
+    kinds = store.kinds.by_name
+    if any(c["kind"] != "menu" and (kinds.get(c["kind"]) or {}).get("fields", {}).get("render")
+           for c in store.children(dock_id)):
+        return False
+    return any(e["kind"] == "menu_entry" and "apps" in e["fields"]
+               for layer in _layers(store, tree, dock) for e in store.children(layer["id"]))
 
 
 def picks(store, tree, node, spec):

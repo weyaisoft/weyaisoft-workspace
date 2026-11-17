@@ -1,0 +1,99 @@
+2026-11-17 02:02:10 at start: hud.programs.icons: done {'icons': 0}
+2026-11-17 02:02:10 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Notepad', 'Paint']}
+2026-11-17 02:02:10 hud.ask: window 0x302a6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:10 hud.tip: window 0x302d8 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-17 02:02:10 hud.menu: window 0x302ac blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:10 hud.notifications: window 0x3029c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:10 hud.control: window 0x302ee blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:10 hud.programs: window 0x4030a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:10 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x10220
+2026-11-17 02:02:10 hud.programs: shown at [490, 638, 300, 66]; foreground 0x10220
+2026-11-17 02:02:10 raw mouse input on
+2026-11-17 02:02:10 hud.control: shown at [494, 18, 768, 66]; foreground 0x10220
+2026-11-17 02:02:26 hud.control: pressed hud.control.docks: done
+2026-11-17 02:02:26 hud.control: drawn 110 ms after the owner's press on hud.control
+2026-11-17 02:02:28 hud.control: chose hud.control.docks.menu.new (empty) for hud.control.docks: done
+2026-11-17 02:02:28 dock.7451211464: window 0x30316 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:29 hud.notifications: drawn 188 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:29 hud.control: drawn 203 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:29 hud.programs: drawn 235 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:29 dock.7451211464: drawn 250 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:29 dock.7451211464: shown at [607, 512, 66, 66]; foreground 0x10220
+2026-11-17 02:02:32 dock.2a4b86ee73: window 0x302f0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:32 hud.control: chose hud.control.docks.menu.new (most_used) for hud.control.docks: done
+2026-11-17 02:02:32 hud.notifications: drawn 188 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:32 hud.control: drawn 219 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:32 hud.programs: drawn 250 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:32 dock.2a4b86ee73: drawn 281 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:32 dock.2a4b86ee73: shown at [607, 386, 66, 66]; foreground 0x10220
+2026-11-17 02:02:32 dock.2a4b86ee73: drawn 31 ms after the program scan found dock.2a4b86ee73.notepad-2 open, dock.2a4b86ee73.paint-2 idle, dock.2a4b86ee73.snipping-tool-2 idle
+2026-11-17 02:02:39 hud.control: chose hud.control.docks.menu.new (scripts) for hud.control.docks: done
+2026-11-17 02:02:39 dock.37706bd6ac: window 0x602de blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:02:39 hud.notifications: drawn 172 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:39 hud.control: drawn 203 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:39 hud.programs: drawn 234 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:39 dock.2a4b86ee73: drawn 266 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:39 dock.37706bd6ac: drawn 281 ms after the owner's choose on hud.control's menu
+2026-11-17 02:02:39 dock.37706bd6ac: shown at [607, 260, 66, 66]; foreground 0x10220
+2026-11-17 02:02:42 hud.control: pressed hud.control.docks: done
+2026-11-17 02:03:04 hud.control: drawn 21531 ms after the owner's press on hud.control
+2026-11-17 02:03:04 dock.7451211464: + turned edit mode on
+2026-11-17 02:03:04 hud.notifications: drawn 109 ms after the owner's control on dock.7451211464
+2026-11-17 02:03:04 hud.control: drawn 125 ms after the owner's control on dock.7451211464
+2026-11-17 02:03:04 hud.programs: drawn 125 ms after the owner's control on dock.7451211464
+2026-11-17 02:03:04 dock.7451211464: drawn 141 ms after the owner's control on dock.7451211464
+2026-11-17 02:03:04 dock.2a4b86ee73: drawn 172 ms after the owner's control on dock.7451211464
+2026-11-17 02:03:04 dock.37706bd6ac: drawn 172 ms after the owner's control on dock.7451211464
+2026-11-17 02:03:23 dock.7451211464: drawn 83 ms after its own press (the page's own drawing)
+2026-11-17 02:03:40 dock.7451211464: drawn 83 ms after its own press (the page's own drawing)
+2026-11-17 02:03:57 dock.7451211464: chose dock.7451211464.menu.add_app ({1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\win32calc.exe) for dock.7451211464: running
+2026-11-17 02:03:59 dock.7451211464: drawn 31 ms after the program scan found dock.7451211464.calculator idle
+2026-11-17 02:05:08 dock.37706bd6ac: chose dock.37706bd6ac.menu.browse for dock.37706bd6ac with a file: running
+2026-11-17 02:05:09 dock.37706bd6ac: drawn 31 ms after the program scan found dock.37706bd6ac.stamp idle
+2026-11-17 02:05:28 hud.control: pressed hud.control.edit: done
+2026-11-17 02:05:28 hud.notifications: drawn 62 ms after the owner's press on hud.control
+2026-11-17 02:05:28 hud.control: drawn 78 ms after the owner's press on hud.control
+2026-11-17 02:05:28 hud.programs: drawn 94 ms after the owner's press on hud.control
+2026-11-17 02:05:28 dock.7451211464: drawn 109 ms after the owner's press on hud.control
+2026-11-17 02:05:28 dock.2a4b86ee73: drawn 109 ms after the owner's press on hud.control
+2026-11-17 02:05:28 dock.37706bd6ac: drawn 109 ms after the owner's press on hud.control
+2026-11-17 02:05:32 dock.37706bd6ac: pressed dock.37706bd6ac.stamp: running
+2026-11-17 02:05:32 dock.37706bd6ac: drawn 16 ms after the program scan found dock.37706bd6ac.stamp open
+2026-11-17 02:05:33 dock.37706bd6ac: drawn 16 ms after the program scan found dock.37706bd6ac.stamp idle
+2026-11-17 02:05:57 hud.control: pressed hud.control.docks: done
+2026-11-17 02:05:57 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-17 02:05:59 hud.control: chose hud.control.docks.menu.new (empty) for hud.control.docks: done
+2026-11-17 02:05:59 dock.6da04a33dc: window 0x50374 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-17 02:05:59 hud.notifications: drawn 219 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 hud.programs: drawn 344 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 hud.control: drawn 344 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 dock.7451211464: drawn 344 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 dock.2a4b86ee73: drawn 344 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 dock.37706bd6ac: drawn 344 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 dock.6da04a33dc: drawn 360 ms after the owner's choose on hud.control's menu
+2026-11-17 02:06:00 dock.6da04a33dc: shown at [607, 134, 66, 66]; foreground 0x302ac
+2026-11-17 02:06:03 hud.control: pressed hud.control.docks: done
+2026-11-17 02:06:06 hud.control: pressed hud.control.edit: done
+2026-11-17 02:06:06 hud.notifications: drawn 125 ms after the owner's press on hud.control
+2026-11-17 02:06:06 hud.control: drawn 140 ms after the owner's press on hud.control
+2026-11-17 02:06:06 hud.programs: drawn 156 ms after the owner's press on hud.control
+2026-11-17 02:06:06 dock.7451211464: drawn 187 ms after the owner's press on hud.control
+2026-11-17 02:06:06 dock.2a4b86ee73: drawn 218 ms after the owner's press on hud.control
+2026-11-17 02:06:06 dock.37706bd6ac: drawn 234 ms after the owner's press on hud.control
+2026-11-17 02:06:06 dock.6da04a33dc: drawn 250 ms after the owner's press on hud.control
+2026-11-17 02:06:44 dock.7451211464: chose dock.7451211464.calculator.menu.remove for dock.7451211464.calculator: done
+2026-11-17 02:06:44 dock.7451211464: drawn 203 ms after the owner's choose on dock.7451211464's menu
+2026-11-17 02:07:11 hud.notifications: drawn 187 ms after the owner's control on dock.7451211464
+2026-11-17 02:07:11 hud.control: drawn 187 ms after the owner's control on dock.7451211464
+2026-11-17 02:07:11 hud.programs: drawn 203 ms after the owner's control on dock.7451211464
+2026-11-17 02:07:11 dock.7451211464: drawn 203 ms after the owner's control on dock.7451211464
+2026-11-17 02:07:11 dock.2a4b86ee73: drawn 234 ms after the owner's control on dock.7451211464
+2026-11-17 02:07:11 dock.37706bd6ac: drawn 250 ms after the owner's control on dock.7451211464
+2026-11-17 02:07:13 hud.control: pressed hud.control.edit: done
+2026-11-17 02:07:13 hud.notifications: drawn 93 ms after the owner's press on hud.control
+2026-11-17 02:07:13 hud.control: drawn 109 ms after the owner's press on hud.control
+2026-11-17 02:07:13 hud.programs: drawn 125 ms after the owner's press on hud.control
+2026-11-17 02:07:13 dock.7451211464: drawn 125 ms after the owner's press on hud.control
+2026-11-17 02:07:13 dock.2a4b86ee73: drawn 140 ms after the owner's press on hud.control
+2026-11-17 02:07:13 dock.37706bd6ac: drawn 156 ms after the owner's press on hud.control
+2026-11-17 02:07:13 dock.6da04a33dc: drawn 156 ms after the owner's press on hud.control

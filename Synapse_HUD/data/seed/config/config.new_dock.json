@@ -1,0 +1,38 @@
+{
+  "id": "config.new_dock",
+  "parent_id": "store.config",
+  "kind": "new_dock",
+  "label": "New docks",
+  "description": "What the Docks menu's Make lines and the dock_new tool make (Synapse_Overlay control.py NEW_DOCKS, docks.py new, agent_tools.py dock_new), and where a new dock goes. The gap: Synapse_Overlay's Desk layout puts the owner's docks 96 px apart (docks.slot), a dock's own height (cell 32 + frame 2 x 12 = 56) plus 40 for its edit-mode title bar.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "makes": {
+      "empty": {
+        "template": "template.new_dock",
+        "agents": true,
+        "ask": "Make a new empty dock?"
+      },
+      "most_used": {
+        "template": "template.new_dock",
+        "runs": "menu.fill",
+        "agents": true,
+        "ask": "Make a new dock of your 10 most used apps?"
+      },
+      "scripts": {
+        "template": "template.scripts_dock"
+      }
+    },
+    "ask_title": "Synapse asks for your approval",
+    "id_prefix": "dock",
+    "placement": {
+      "after": "hud.programs",
+      "anchor": "bottom",
+      "gap": 40,
+      "direction": "column"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

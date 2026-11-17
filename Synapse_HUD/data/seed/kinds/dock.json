@@ -15,6 +15,31 @@
         "title": {
           "type": "string",
           "maxLength": 200
+        },
+        "numbered": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "words"
+          ],
+          "properties": {
+            "family": {
+              "$ref": "urn:synapse-hud:node#/$defs/name"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\{n\\}",
+              "description": "The dock's name until the owner renames it; {n} is its number. At most 40 characters, Synapse_Overlay's label limit (docks.py LABEL_MAX)."
+            },
+            "number": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "A dock Make makes (Synapse_Overlay docks.py new, dock_name): its kind of dock (family), numbered within that kind with the lowest number free, and the words it is named by (\"Programs {n}\", \"Scripts {n}\") until the owner renames it; Rename with nothing typed gives that name back."
         }
       }
     },

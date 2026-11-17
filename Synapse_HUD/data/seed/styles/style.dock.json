@@ -137,6 +137,12 @@
         "frequency": 0.9,
         "octaves": 2,
         "tone": 0.5
+      },
+      "empty_key": {
+        "icon": "icon.add",
+        "label": "Add an app",
+        "label_open": "Close the app picker",
+        "locked_label": "Locked and empty: unlock it with the padlock in edit mode to add apps"
       }
     }
   },

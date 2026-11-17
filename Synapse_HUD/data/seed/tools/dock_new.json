@@ -1,0 +1,77 @@
+{
+  "id": "tool.dock_new",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "dock_new",
+  "description": "Asks the owner to make a new dock of his (Synapse_Overlay's dock_new): kind empty (an empty dock, its + key adds apps) or most_used (filled with the 10 apps Windows has seen him use most). It asks him first in config.new_dock's words: call again with the same inputs and the grant his Approve gives; then the dock is made as the Docks menu's Make makes it and its id is returned. No tool makes a scripts dock.",
+  "order": 33,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "dock_new",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "empty",
+            "most_used"
+          ],
+          "default": "empty"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done"
+          ]
+        },
+        "dock": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "number": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "docks.new"
+  },
+  "settings": {},
+  "permissions": []
+}

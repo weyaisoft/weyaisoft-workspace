@@ -102,11 +102,17 @@
   function redraw() {
     if (!model) return;
     watchRatio();
+    // An empty dock's + pressed out of edit mode: once edit mode is drawn, Add an app opens; edit mode going off
+    // forgets it (Synapse_Overlay panel.html:3687-3688).
+    var editing = !!model.view.edit;
+    if (pendingAdd && editing) { pendingAdd = false; pickApps(); }
+    else if (!editing && wasEditing) pendingAdd = false;
+    wasEditing = editing;
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     // The open menu is not drawn here: it has a window of its own (menuSay).
     var view = Object.assign({}, model.view, {menu: null, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
-                                              motion: local.motion});
+                                              motion: local.motion, picking: appsOpen()});
     var f = model.view.frame || null;
     frame(f);
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
@@ -211,6 +217,30 @@
     var said = JSON.stringify(msg) + reads;
     if (said !== menuSaid) { menuSaid = said; post(msg); }
   }
+  // An empty dock's + (draw.js emptyKey; Synapse_Overlay panel.html:1513-1531): while its Add an app is open it closes
+  // it; in edit mode it opens the dock's menu at Add an app; out of edit mode it asks the host for edit mode (the owner's
+  // click, checked there) and Add an app opens once edit mode is drawn (redraw).
+  var pendingAdd = false, wasEditing = false;
+  function appsEntry() {
+    var m = model && model.menus[model.root], found = null;
+    (m ? m.sections : []).forEach(function (s) { s.entries.forEach(function (x) { if (x.apps) found = x.id; }); });
+    return found;
+  }
+  function appsOpen() { var a = appsEntry(); return !!(a && local.menu === model.root && local.pick === a); }
+  function pickApps() {
+    var a = appsEntry();
+    if (!a) return;
+    if (local.menu !== model.root) openMenu(model.root);
+    local.pick = a; menuSay();
+  }
+  function addApp(e) {
+    if (appsOpen()) { local.pick = null; menuSay(); redraw(); return; }
+    if (model.view.edit) { pickApps(); redraw(); return; }
+    pendingAdd = true;
+    post(how(e, {type: "control", node: model.root, control: "add_app"}));
+  }
+  // The + reads its open words while Add an app is open: drawn again when that changes.
+  function plusSay() { if (model && model.empty_key) redraw(); }
   // What the menu window says the owner did on it that only changes the menu (the host hands it here, the menu's owner):
   // open a picker, show a warning, arm a confirm line, or shut it. Only for the menu open now.
   function menuState(s) {
@@ -220,7 +250,7 @@
     else if (typeof s.confirm === "string" && warningOf(local.menu, s.confirm)) local.confirm = s.confirm;
     else if (typeof s.armed === "string" && confirmLine(local.menu, s.armed)) local.armed = s.armed;
     else return false;
-    menuSay();
+    menuSay(); plusSay();
     return true;
   }
   // A key's tooltip has a window of its own (host.py TIP_DOCK): the page says which key's tooltip shows, with the key's
@@ -358,9 +388,9 @@
     if (!local.menu) return;
     clearTimeout(menuTimer);
     var ms = menuMs();
-    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); return; }
+    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); plusSay(); return; }
     local.menuMotion = "leave"; menuSay();
-    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); }, Math.round(ms * 0.7));
+    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); plusSay(); }, Math.round(ms * 0.7));
   }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -386,6 +416,7 @@
     // A menu's entries are drawn and clicked in the menu window (menu.js), never here.
     var control = e.target.closest("[data-control]");
     // The title bar's ⋯ opens the dock's menu, or shuts it, as a right-click does (Synapse_Overlay host.py's popup).
+    if (control && control.dataset.control === "add_app") { addApp(e); return; }
     if (control && control.dataset.control === "menu") {
       var id = nodeOf(e);
       if (local.menu === id) closeMenu(); else if (id && model.menus[id]) openMenu(id);
@@ -582,7 +613,7 @@
       }
       if (e.key === "Tab" || (e.key === "Enter" && e.target.tagName !== "TEXTAREA")) { e.preventDefault(); e.target.blur(); return; }
     }
-    if (e.key === "Escape" && local.menu) { if (local.pick) { local.pick = null; menuSay(); } else closeMenu(); }
+    if (e.key === "Escape" && local.menu) { if (local.pick) { local.pick = null; menuSay(); plusSay(); } else closeMenu(); }
   });
 
   // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode, or

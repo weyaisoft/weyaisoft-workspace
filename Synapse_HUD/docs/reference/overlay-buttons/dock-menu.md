@@ -203,6 +203,24 @@ Browse, Rename, Fill with most used, Remove this dock (two presses), Close this 
 lock holding the frame and limiting the menus was built before (decision dock-controls). Still not in the HUD:
 
 - The "full" limit (59 apps): the HUD has no slot cap.
-- Scripts docks and their Browse for scripts.
-- An empty dock's + key that opens Add an app.
 - Rename committing on Enter, Tab or leaving the field: the HUD saves it by its check icon (decision settings-window).
+- A script slot's menu leaving out Bring to front and Layout (`docks.py:364-372`).
+
+Built on hud/new-dock ([docks.md](docks.md) has the table): scripts docks with their Browse for scripts, and the empty
+dock's + key. The + key, line by line from `synapse_overlay/host/panel.html:1513-1548` and `panel.html:3687-3688`:
+
+```
+drawn only when the dock holds no slot:
+  t.add (unlocked and not full):
+    picking = the picker is open AND edit mode is on         # panel.html:1517: out of edit mode it never reads Close
+    key "it add-big", icon add, title and aria-label "Close the app picker" if picking else "Add an app",
+      aria-expanded picking
+    click: picking -> op close (the picker shuts; the ⋯ menu stays)
+           edit mode on and the toolbar drawn -> openPicker(): shut a slot's menu, open the dock's ⋯ menu if shut,
+             op add if the picker is not open
+           else -> remember pick = true; post edit (the host turns edit mode on for every part)
+  else (locked): a blank key "it vacant", title "Locked and empty: unlock it with the padlock in edit mode to add apps",
+    no click
+edit(on) (panel.html:3687-3688): once edit mode is on and the toolbar drawn, a remembered pick opens the picker
+  (openPicker) and is forgotten; edit mode turning off forgets it
+```

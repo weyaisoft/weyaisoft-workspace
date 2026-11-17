@@ -4,7 +4,7 @@
   "kind": "menu_entry",
   "label": "Your docks",
   "description": "One line per dock that can be closed; choosing it opens a closed dock or closes an open one.",
-  "order": 0,
+  "order": 1,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

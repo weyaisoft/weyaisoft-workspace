@@ -1442,10 +1442,11 @@ class Host:
                 if self.view.hidden_by_everything(n["id"], keep_above, self._ids)]
 
     def _draws_something(self, dock_id):
-        """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
+        """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding),
+        unless it is one of the owner's docks, which shows its one empty-dock key (Synapse_Overlay's +)."""
         kinds = self.store.kinds.by_name
         return any(c["kind"] != "menu" and (kinds.get(c["kind"]) or {}).get("fields", {}).get("render")
-                   for c in self.store.children(dock_id))
+                   for c in self.store.children(dock_id)) or drawing.empty_key(self.store, self.tree, dock_id)
 
     def _open(self, dock_id):
         window = Window(self, dock_id)
@@ -2014,7 +2015,7 @@ class Host:
         bar = place.bar_shows(settings, self.view.edit)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
         where, grid = place.area(placement, monitors), settings.get("grid")
-        beside, beside_anchor = self._beside(placement)
+        beside, beside_anchor = self._beside(placement, size, scale, monitors)
         tall = drawn.get("bar")
         if bar and not place.resizable(settings) and isinstance(tall, (int, float)) and 0 < tall < drawn["dock_height"]:
             # A dock of buttons in edit mode: its row is placed as without the bar, and the bar goes above it.
@@ -2144,19 +2145,34 @@ class Host:
             self.log(f"{window.node_id}: {at[0]} kept at {list(at[1:])}" if at else
                      f"{window.node_id}: shrunk by Hide everything with no kept key known; placed by its anchor")
 
-    def _beside(self, placement):
+    def _beside(self, placement, size=None, scale=1.0, monitors=None, seen=()):
         """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing), and the
-        anchor it is placed from (place.anchor_of: the side a dock in a column goes and the edge it lines up with);
-        None, None until it has been placed (its own anchor applies)."""
+        anchor it is placed from (place.anchor_of: the side a dock in a column goes and the edge it lines up with).
+        In a column, a dock of the top level not placed this run (closed before the HUD started) keeps its turn in the
+        stack, as a closed dock keeps its slot in Synapse_Overlay's docks.parts: its rect is where it would go one
+        asking dock tall (size) and no width, so the asking dock lines up with it as with a dock and its own width never
+        moves it, beside its own beside dock in turn. Else None, None (its own anchor applies)."""
         dock_id = (placement.get("beside") or {}).get("dock")
+        if size is not None and (placement.get("beside") or {}).get("direction") != "column":
+            size = None  # Only a column holds a slot: a row's place before its dock is placed is its own anchor.
         other = self.windows.get(dock_id)
-        if other is None or not other.seen:
-            return None, None
         try:
-            values = self.settings(dock_id)
+            values = self.settings(dock_id) if dock_id else None
+            node = self.store.get(dock_id) if dock_id else None
         except (NotFound, StoreError):
-            return other.seen, None
-        return other.seen, place.anchor_of(values.get("placement"), values.get("grid"))
+            values = node = None
+        anchor = place.anchor_of(values.get("placement"), values.get("grid")) if values else None
+        if other is not None and other.seen:
+            return other.seen, anchor
+        if values is None or node is None or node["kind"] != "dock" or node["parent_id"] is not None \
+                or size is None or dock_id in seen:
+            return None, None
+        theirs = values.get("placement") or {}
+        monitors = monitors if monitors is not None else win32.monitors()
+        rect, their_anchor = self._beside(theirs, size, scale, monitors, (*seen, dock_id))
+        stand_in = place.dock_rect(theirs, place.area(theirs, monitors), [0, size[1]], scale, rect,
+                                   values.get("grid"), their_anchor)
+        return place.inside(stand_in, place.work(theirs, monitors)), anchor
 
     def fit_beside(self, dock_id, seen=()):
         """Place again every shown dock that sits beside dock_id (it moved, grew, shrank or was shown)."""
@@ -2575,6 +2591,13 @@ class Host:
             run = self.behaviours.run(OWNER, entry_id, subject=node["id"], choice=choice, given=given)
             self.programs_now.set()
             self.menu_ran(node["id"], f, run)
+            result = (run.get("result") or {}) if run.get("state") == "done" else {}
+            runs, entry = result.get("runs"), None
+            if isinstance(runs, dict) and runs.get("run_id"):
+                entry = self.store.get(runs["entry"])
+            if entry is not None:  # A new dock filling itself (Make's most used): its own menu's note says so.
+                ran = self.behaviours.runs.get(runs["run_id"]) or {"run_id": runs["run_id"], "state": runs["state"]}
+                self.menu_ran(result["dock"], entry["fields"], ran)
             picked = f" ({choice})" if choice else ""
             self.log(f"{window.node_id}: chose {entry_id}{picked} for {node['id']}: {run.get('state')} "
                      f"{run.get('error') or ''}".rstrip())
@@ -2968,6 +2991,14 @@ class Host:
                 self.log(f"{window.node_id}: closed by its x; Docks opens it again")
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
+        elif control == "add_app":  # An empty dock's + out of edit mode (Synapse_Overlay panel.html:1527-1531).
+            if not drawing.empty_key(self.store, self.tree, window.node_id):
+                self.log(f"{window.node_id}: + refused: the dock is not one of the owner's empty docks")
+            elif self.tree.locked(window.node_id):
+                self.log(f"{window.node_id}: + refused: the dock is locked")
+            elif not self.view.edit:
+                self.view.set_edit("on")  # On, never a toggle: the page opens Add an app once it draws edit mode.
+                self.log(f"{window.node_id}: + turned edit mode on")
 
     SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act", "text", "key", "seen")
 

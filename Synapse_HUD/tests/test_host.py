@@ -1392,7 +1392,10 @@ console.log(draws);
                          ("Programs", ["hud.notifications", "hud.control"]))
         self.assertEqual(self.store.get(t3)["parent_id"], "hud.control")
         self.assertEqual(self.store.get(t3 + ".press")["parent_id"], t3)  # Its behaviour and menu came with it.
-        self.assertNotIn("hud.programs", host.wanted())  # Empty now: hidden outside edit mode.
+        # Empty now: one of the owner's docks, so it shows its + key outside edit mode (hud/new-dock, Synapse_Overlay
+        # panel.html buildUserDock); before that branch an empty dock hid outside edit mode.
+        self.assertIn("hud.programs", host.wanted())
+        self.assertIs(host.model_for(programs).get("empty_key"), True)
 
         control = self._window(ask=False, node_id="hud.control", frame=None, model=None)
         self.hud.view.show(["hud.programs"], "hide")  # Closed as well.
