@@ -207,6 +207,11 @@ impl Decimal {
         let n = mode.apply(m.checked_div(q)?, m.checked_rem(q)?, q, self.0 < 0)?;
         Self::signed(n.checked_mul(q)?, self.0 < 0)
     }
+    /// Self written to quantum's decimal places, as the round op gives it (FAIL-0113): rounded to 0.01, 12.5 writes as
+    /// 12.50, so money worked out by logic shows its pence. The value is unchanged.
+    pub fn written_to(self, quantum: Self) -> Self {
+        Self(self.0, Written { places: quantum.1.places, ..self.1 })
+    }
     /// The remainder of self / other with self's sign (exact: both share the nine-place scale). The caller refuses a zero
     /// divisor.
     pub fn rem(self, other: Self) -> Option<Self> {
