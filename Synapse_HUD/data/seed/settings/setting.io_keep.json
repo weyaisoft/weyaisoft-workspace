@@ -1,0 +1,19 @@
+{
+  "id": "setting.io_keep",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Keep Feed entries for",
+  "description": "Entries are held in memory and cleared when HUD closes.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "io_keep",
+    "title": "Keep Feed entries for",
+    "help": "Entries are held in memory and cleared when HUD closes.",
+    "unit": "min"
+  },
+  "settings": {},
+  "permissions": []
+}

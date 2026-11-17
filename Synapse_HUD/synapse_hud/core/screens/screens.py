@@ -24,8 +24,8 @@ page, or has had it (page_shown, set at the am start or at its first poll), is n
 The page's token is an HMAC of the serial under a key sealed with DPAPI, so it is the same across restarts and names
 one screen. state() carries only what the parts turned on show, and act() checks each tap against them when it arrives:
 Theme (or Deck) puts a theme in use for everything; A- and A+ change the screen's own text size; Approvals only shows
-what waits (answered on the PC); Capture is refused (the HUD has no capture modes yet); the Feed's voice_stop stops all speech (REQ-0044), its Read
-aloud and remote keys are refused until the Feed has entries (REQ-0042, REQ-0045).
+what waits (answered on the PC); Capture shows the active mode and enabled captures, with controls on the PC.
+The read-only Feed shows routed entries. The voice_stop action stops speech (REQ-0044).
 pages.py serves them over the tool server's loopback port; screens reach it only through adb reverse.
 
 adb is the pinned platform-tools in runtime/tools (scripts/get_screen_tools.py fetches and checks it). Without it the
@@ -61,6 +61,7 @@ from pathlib import Path
 from ..store import StaleRevision
 from ..themes import theme_in_use, use_theme
 from ..tree import Tree
+from ..feed import screen_target
 from . import adb as adbm
 from .app import CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
 from .discovery import Discovery
@@ -133,6 +134,7 @@ class Screens:
         self.adb = self.discovery = self.app = None
         rows = self._rows()
         self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
+        self.feed = self.modes = None
         self.camera = None  # cameras.Cameras.screen_view(serial, token)
         self.voice = None  # The speech queue (core/voice/speech.py): the Feed's Stop stops all speech.
         self.panel_closed = set()  # (serial, panel) the owner closed with its x, until the screen's camera setting changes
@@ -639,15 +641,16 @@ class Screens:
         nodes = [n for n in self.store.nodes("theme") if home and n["parent_id"] == home["id"]]
         return sorted(nodes, key=lambda n: (n["order"], n["id"]))
 
-    def state(self, serial):
+    def state(self, serial, feed_version=None):
         """What the screen's page draws: only what its parts show."""
         from ..drawing import theme_vars
-        row = self._row(serial)[1]
+        rows = self._rows()
+        row = next((r for r in rows if r["serial"] == serial), None)
         tabs = self._tabs(row)
         device = self.discovery.devices.get(serial) if self.discovery else None
         words = self.page_words()
         theme = theme_in_use(self.store)
-        out = {"boot": self.boot, "name": self._name(serial), "listed": row is not None,
+        out = {"boot": self.boot, "name": row["name"] if row else device["name"] if device else serial, "listed": row is not None,
                "kind": device["kind"] if device else None, "tabs": tabs,
                "text_size": (row or {}).get("text_size") or (150 if device and device["kind"] == "tablet" else 100),
                "tilt": (row or {}).get("tilt") or 0,
@@ -665,6 +668,13 @@ class Screens:
             out["approvals"] = [{"service": str(a["caller"])[:80],
                                  "words": str((a.get("words") or {}).get("where") or (a.get("words") or {}).get("what")
                                               or f"{a['action']} on {a['node_id']}")[:600]} for a in asks]
+        if "feed" in tabs and self.feed is not None:
+            name = out["name"]
+            duplicate = sum(screen_target(saved["name"]) == screen_target(name) for saved in rows) > 1
+            out["feed"] = self.feed.screen(name, out["kind"], same_name=duplicate, version=feed_version)
+        if "capture" in tabs and self.modes is not None:
+            active = self.modes.active()
+            out["capture"] = {"name": active["name"], "on": self.modes.labels(active["captures_on"])}
         if "camera" in tabs:
             out["camera"] = self.camera(serial, self.token(serial)) if self.camera is not None else {
                 "name": None, "state": "stopped", "text": words.get("cameras_off", ""), "src": None}
@@ -709,7 +719,7 @@ class Screens:
             elif action in ("voice_stop", "voice_read", "voice_pause", "voice_seek"):
                 if "feed" not in tabs:
                     raise Refused(403, "the feed is not shown on this screen")
-                if action != "voice_stop" or self.voice is None:  # Read aloud and the remote need the feed's entries.
+                if action != "voice_stop" or self.voice is None:
                     raise Refused(409, "the voice is off" if self.voice is None else "not here yet")
                 self.voice.stop(f"screen {self._name(serial)}")  # Stops all speech, here and everywhere.
             elif action == "overlay_close":  # A panel's x: not shown again until the camera switch changes.

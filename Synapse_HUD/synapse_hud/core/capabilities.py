@@ -112,7 +112,11 @@ def _setting_target(inputs, element):
 
 def _change_setting(ctx):
     target_id = ctx.inputs.get("target") or ctx.element["id"]
+    from .feed import SETTINGS as FEED_SETTINGS
+
     path = ctx.inputs["setting"].split(".")
+    if target_id == "store.settings" and path[0] in FEED_SETTINGS and ctx.caller != OWNER:
+        raise CapabilityError("only the owner changes the Feed settings")
     store, last = ctx.store, None
     for _ in range(3):  # Another write between the read and this one: read again.
         target = store.get(target_id)

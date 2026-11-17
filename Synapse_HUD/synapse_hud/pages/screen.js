@@ -4,8 +4,7 @@
 // not null) the PC sets full screen from the screen's Full screen switch: no key for it here. Every word is the state's
 // (the screen list's page words). Built from DOM nodes with textContent only.
 // The Camera tab keeps one picture element while its stream address is unchanged, so drawing the page again does not
-// reconnect it; leaving the tab ends the stream. The overlay's Feed views, voice and battery are not here: the HUD has
-// no feed, voice or battery readings yet, so the Feed tab says the feed is off.
+// reconnect it; leaving the tab ends the stream. The Feed uses the same poll and only receives changed entries.
 (function () {
   "use strict";
   var Q = new URLSearchParams(location.search), SERIAL = Q.get("s") || "", TOKEN = Q.get("t") || "";
@@ -97,6 +96,7 @@
     var ids = S.skins.map(function (x) { return x.id; }), i = Math.max(0, ids.indexOf(S.skin));
     return S.skins[(i + d + ids.length) % ids.length];
   }
+  function optionLabel(opt) { return opt.id + ". " + opt.text; }
   var VIEWS = {
     deck: function () {
       var g = el("section", "deck"), grid = /^(\d)x(\d)$/.exec(S.deck_grid || "") || [0, 3, 4];
@@ -116,7 +116,8 @@
       return g;
     },
     capture: function () {
-      var v = panel(W("tab_capture"));
+      var v = panel(W("tab_capture"), S.capture && S.capture.name);
+      if (S.capture) v.body.appendChild(el("div", null, S.capture.on));
       v.body.appendChild(el("div", "hint", W("capture_off")));
       return v.box;
     },
@@ -158,9 +159,45 @@
       return v.box;
     },
     feed: function () {
-      var v = panel(W("tab_feed"));
-      v.body.appendChild(el("div", "hint", W("feed_off")));
-      return v.box;
+      var split = el("section", "feed");
+      if (!S.feed || !S.feed.panes) {
+        split.appendChild(el("div", "hint", W("feed_off")));
+        return split;
+      }
+      split.style.setProperty("--questions", S.feed.panes[0].share + "fr");
+      split.style.setProperty("--answers", S.feed.panes[1].share + "fr");
+      S.feed.panes.forEach(function (pane) {
+        var v = panel(pane.title);
+        v.body.dataset.feedStream = pane.stream;
+        if (!pane.entries.length) v.body.appendChild(el("div", "hint", W("feed_off")));
+        pane.entries.forEach(function (entry) {
+          var card = el("article", "feed-entry");
+          card.id = entry.id;
+          if (entry.in_reply_to) {
+            var link = el("a", "feed-link", W("feed_question_link") || S.feed.panes[0].title);
+            link.href = "#" + entry.in_reply_to;
+            link.addEventListener("click", function (event) {
+              event.preventDefault();
+              var question = document.getElementById(entry.in_reply_to);
+              if (question) { question.focus(); question.scrollIntoView({block: "nearest"}); }
+            });
+            card.appendChild(link);
+          } else if (pane.stream === "input") card.tabIndex = -1;
+          var selected = (entry.selected || []).map(optionLabel).join(", ");
+          if (selected) card.appendChild(el("div", "feed-selected", selected));
+          if (entry.summary && entry.summary !== entry.text && entry.summary !== selected)
+            card.appendChild(el("div", "feed-summary", entry.summary));
+          card.appendChild(el("div", "feed-text", entry.text));
+          if (entry.options && entry.options.length) {
+            var options = el("ul", "feed-options");
+            entry.options.forEach(function (opt) { options.appendChild(el("li", null, optionLabel(opt))); });
+            card.appendChild(options);
+          }
+          v.body.appendChild(card);
+        });
+        split.appendChild(v.box);
+      });
+      return split;
     }
   };
 
@@ -212,6 +249,12 @@
     root.setAttribute("data-kind", S.kind || "");
     var k = applySize(S.text_size), tabs = S.tabs.slice();
     if (tabs.indexOf(tab) < 0) tab = tabs[0] || "";
+    var feedScroll = new Map();
+    root.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
+      if (pane.scrollHeight - pane.scrollTop - pane.clientHeight > 2)
+        feedScroll.set(pane.dataset.feedStream, pane.scrollTop);
+    });
+    var focusId = document.activeElement && document.activeElement.id;
     root.textContent = "";
     root.appendChild(header(tabs));
     var on = root.querySelector(".tab[aria-selected=true]"), strip = on && on.parentNode;
@@ -227,6 +270,13 @@
       main.appendChild(e);
     }
     root.appendChild(main);
+    main.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
+      pane.scrollTop = feedScroll.has(pane.dataset.feedStream) ? feedScroll.get(pane.dataset.feedStream) : pane.scrollHeight;
+    });
+    if (/^io-[0-9a-f]{16}$/.test(focusId || "")) {
+      var focused = document.getElementById(focusId);
+      if (focused) focused.focus({preventScroll: true});
+    }
     if (lost || said) root.appendChild(el("div", "msg" + (lost || saidBad ? " bad" : ""), lost ? W("disconnected") || "…" : said));
     applyTilt(Number(S.tilt), k);
   }
@@ -236,6 +286,7 @@
   function got(s) {
     if (boot && s.boot !== boot) { location.reload(); return; }
     boot = s.boot;
+    if (s.feed && !s.feed.panes && S && S.feed && s.feed.version === S.feed.version) s.feed = S.feed;
     S = s;
     if (s.said) say(s.said, false);
     lost = false;
@@ -251,9 +302,12 @@
   }
   function tick() {
     if (said && Date.now() > saidUntil) said = null;
-    fetch("/screen/state?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN), {cache: "no-store"})
+    var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
+    if (S && S.feed) query += "&feed=" + encodeURIComponent(S.feed.version);
+    fetch("/screen/state" + query, {cache: "no-store"})
       .then(function (r) {
         if (r.status === 403) { lost = false; say(W("bad_link") || "This page's link is not valid.", true); return null; }
+        if (!r.ok) throw new Error("state unavailable");
         return r.json();
       })
       .then(function (s) { if (s) got(s); draw(false); })

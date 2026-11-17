@@ -325,6 +325,11 @@
               "minLength": 1,
               "maxLength": 300
             },
+            "feed_question_link": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 180
+            },
             "feed_off": {
               "type": "string",
               "minLength": 1,

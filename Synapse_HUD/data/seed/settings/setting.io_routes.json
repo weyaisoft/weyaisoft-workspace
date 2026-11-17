@@ -1,0 +1,65 @@
+{
+  "id": "setting.io_routes",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Feed routes",
+  "description": "Earlier matching rows run first. Turn on Stop here to skip later rows.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "io_routes",
+    "title": "Feed routes",
+    "help": "Earlier matching rows run first. Turn on Stop here to skip later rows.",
+    "row_label": "route",
+    "fields": {
+      "name": {
+        "title": "Name",
+        "order": 1
+      },
+      "on": {
+        "title": "On",
+        "order": 2
+      },
+      "stream": {
+        "title": "Stream",
+        "order": 3
+      },
+      "from": {
+        "title": "Senders (comma-separated)",
+        "order": 4
+      },
+      "kinds": {
+        "title": "Kinds (comma-separated)",
+        "order": 5
+      },
+      "urgency": {
+        "title": "Urgency (comma-separated)",
+        "order": 6
+      },
+      "target": {
+        "title": "Show on",
+        "order": 7
+      },
+      "speak": {
+        "title": "Read aloud",
+        "order": 8
+      },
+      "speaker": {
+        "title": "Speaker",
+        "order": 9
+      },
+      "when": {
+        "title": "When to read aloud",
+        "order": 10
+      },
+      "stop": {
+        "title": "Stop here",
+        "order": 11
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

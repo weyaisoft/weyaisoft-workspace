@@ -6,8 +6,7 @@ GET /screen, /screen/screen.js and /screen/screen.css are fixed files (nothing i
 MAX_BODY bytes) need the screen's page token (Screens.check). Every request must name this server's loopback host
 (Host localhost:<port> or 127.0.0.1:<port>, so a page on another name cannot reach it through the browser) and any
 Origin must be the page's own. Replies are never cached, carry a content security policy that allows only this
-origin's own script, style, images and requests, and refusals are JSON {"error"}. The overlay's Feed views, Full text
-and voice clips are not here: the HUD has no feed or voice yet.
+origin's own script, style, images and requests, and refusals are JSON {"error"}. The read-only Feed travels with the existing poll.
 """
 from __future__ import annotations
 
@@ -78,7 +77,8 @@ class ScreenPages:
             if serial is None:
                 return _json(403, {"error": "not a screen's page"})
             self.screens.polled(serial)
-            return _json(200, self.screens.state(serial))
+            feed_version = (q.get("feed") or [None])[0]
+            return _json(200, self.screens.state(serial, feed_version=feed_version))
         if parts.path == "/screen/act":
             return self._act(method, headers, read_body)
         return _json(404, {"error": "no such page"})

@@ -73,6 +73,7 @@ from synapse_hud.core import docks as docks_mod
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.lighting import lights as lights_mod
+from synapse_hud.core.feed import Feed, FeedError
 from synapse_hud.core.modes import LIST as MODE_LIST
 from synapse_hud.core.modes import STORE as MODES
 from synapse_hud.core.modes import ModeError, Modes
@@ -147,6 +148,7 @@ class Tools:
         self.attention, self.providers = attention, providers
         self.voice = voice  # The voice (core/voice/service.py): voice_set.
         self.modes = modes or Modes(store)  # Capture modes (core/modes.py): mode_active, modes_list, mode_request.
+        self.feed = Feed(store, speak=voice.speech.request if voice is not None else None)
         self.scene = scene  # The scene's pictures (core/scene.py): scene_capture, scene_snapshot.
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
@@ -169,7 +171,8 @@ class Tools:
                              "modes.active": self.mode_active, "modes.list": self.modes_list,
                              "modes.request": self.mode_request,
                              "scene.capture": self.scene_capture, "scene.snapshot": self.scene_snapshot,
-                             "docks.new": self.dock_new}
+                             "docks.new": self.dock_new,
+                             "feed.input": self.feed_input, "feed.output": self.feed_output}
 
     # Records.
 
@@ -402,6 +405,8 @@ class Tools:
     def matrix(self, call):
         m = matrix_mod.matrix(self.store)
         m["for_you"] = {t["name"]: self.answer(call.caller, t["permission"], BASE) for t in m["tools"]}
+        m["for_you"].update({name: answer for name, answer in self.feed.permissions_for(call.caller).items()
+                             if name in m["for_you"]})
         return {"answer": "allow", **m}
 
     def ask_answer(self, call):
@@ -445,6 +450,21 @@ class Tools:
         if asked:
             return asked
         return {"answer": "allow", **self.attention.list(call.caller, call.args.get("status"))}
+
+    def _feed_post(self, call, stream):
+        # The published schemas define the accepted fields even when new tool records name these capabilities.
+        if call.record["id"] != f"tool.{stream}_post":
+            raise Refused(403, "denied", "use the published Feed posting tool")
+        try:
+            return self.feed.post(stream, call.caller, call.args)
+        except FeedError as error:
+            raise Refused(error.status, error.code, str(error)) from None
+
+    def feed_input(self, call):
+        return self._feed_post(call, "input")
+
+    def feed_output(self, call):
+        return self._feed_post(call, "output")
 
     def attention_withdraw(self, call):
         asked = self._attention(call)

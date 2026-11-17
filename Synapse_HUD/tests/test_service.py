@@ -79,6 +79,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
+        self.assertEqual(manual["manual_version"], "1.1.0")
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -95,7 +96,8 @@ class ServiceTests(unittest.TestCase):
                                         "services_list", "service_request",  # The Services key's agent tools.
                                         "voice_set",  # The voice's Speak and Volume (REQ-0044).
                                         "scene_capture", "scene_snapshot",  # The scene's pictures (REQ-0048).
-                                        "mode_active", "modes_list", "mode_request"})  # Capture modes (REQ-0046).
+                                        "mode_active", "modes_list", "mode_request",  # Capture modes (REQ-0046).
+                                        "dock_new", "input_post", "output_post"})
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])
@@ -122,6 +124,60 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(reply["for_you"]["caller"], "agent:alpha")  # Its output schema lists what it answers,
         self.assertEqual(reply["node"]["fields"]["title"], "Control")  # so a call through a service keeps it.
         self.assertEqual(reply["holds"][0]["id"], "button.ping")
+
+    def test_quiz_feed_grants_linkage_retries_and_silent_stop(self):
+        from synapse_hud.core.settings import Registry
+
+        feed = self.server.tools.feed
+        speech = []
+        feed.speak = lambda entry, *route: speech.append((entry["id"], route))
+        target = {"target": "screen:fire-hd-10", "speak": "never", "stop": True, "from": "agent:alpha"}
+        routes = [dict(target, name="Quiz questions", stream="input", kinds="question"),
+                  dict(target, name="Quiz answers", stream="output", kinds="answer"),
+                  {"name": "Other answers", "stream": "output", "target": "tablet", "speak": "summary"}]
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {"io_routes": routes, "io_grants": [
+            {"principal": "agent:alpha", "input_post": True, "output_post": True},
+            {"principal": "agent:beta", "output_post": True}]}}, settings["revision"])
+        for key in ("io_grants", "io_routes", "io_keep"):
+            self.assertIsNone(Registry(self.store).problem(self.store.get(f"setting.{key}")))
+        _, matrix = self.tool("matrix", {}, self.beta)
+        self.assertEqual((matrix["for_you"]["input_post"], matrix["for_you"]["output_post"]), ("deny", "allow"))
+        question = {"kind": "question", "text": "What is 2 + 2?", "conversation": "ta.quiz.demo-0001",
+                    "client_id": "q-hud-demo-0001", "options": [{"id": "A", "text": "3"},
+                                                                 {"id": "B", "text": "4"},
+                                                                 {"id": "C", "text": "5"}]}
+        code, refused = self.tool("input_post", question, self.beta)
+        self.assertEqual(code, 403)
+        self.assertTrue(refused["error"].startswith("no_grant:"))
+        self.assertEqual(self.tool("input_post", dict(question, **{"from": "agent:beta"}), self.alpha)[0], 400)
+        self.assertEqual(self.tool("input_post", dict(question, text="\ud800"), self.alpha)[0], 400)
+        code, receipt = self.tool("input_post", question, self.alpha)
+        self.assertEqual((code, receipt["seq"], receipt["stream"]), (200, 1, "input"))
+        self.assertEqual(self.tool("input_post", question, self.alpha), (200, receipt))
+        self.assertEqual(self.tool("input_post", dict(question, text="Different"), self.alpha)[0], 409)
+        answer = {"kind": "answer", "text": "2 + 2 = 4.", "conversation": question["conversation"],
+                  "client_id": "r-hud-demo-0001", "summary": "B. 4", "selected_options": ["B"],
+                  "in_reply_to": receipt["id"]}
+        self.assertEqual(self.tool("output_post", answer, self.beta)[0], 409)
+        self.assertEqual(self.tool("output_post", dict(answer, conversation="wrong"), self.alpha)[0], 409)
+        self.assertEqual(self.tool("output_post", dict(answer, selected_options=["D"]), self.alpha)[0], 400)
+        code, posted = self.tool("output_post", answer, self.alpha)
+        self.assertEqual((code, posted["seq"], posted["stream"]), (200, 1, "output"))
+        self.assertEqual(self.tool("output_post", answer, self.alpha), (200, posted))
+        view = feed.screen("Fire HD 10", "tablet")
+        q, a = [pane["entries"][0] for pane in view["panes"]]
+        self.assertEqual(q["options"], question["options"])
+        self.assertEqual((a["in_reply_to"], a["selected"]), (q["id"], [question["options"][1]]))
+        self.assertEqual([pane["share"] for pane in view["panes"]], [40, 60])
+        self.assertEqual(speech, [])
+        for other in [feed.screen("Other tablet", "tablet"), feed.screen("Fire HD 10", "tablet", same_name=True)]:
+            self.assertEqual([p["entries"] for p in other["panes"]], [[], []])
+        self.assertNotIn("panes", feed.screen("Fire HD 10", "tablet", version=view["version"]))
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {"io_routes": [], "io_grants": []}}, settings["revision"])
+        self.assertEqual(self.tool("input_post", question, self.alpha)[0], 403)
+        self.assertEqual([p["entries"] for p in feed.screen("Fire HD 10", "tablet")["panes"]], [[], []])
 
     def test_nan_or_infinity_in_a_body_is_malformed_json(self):
         """Not JSON, and NaN passes a schema's minimum and maximum: settings_get waiting with a NaN timeout_s spun for
