@@ -23,9 +23,12 @@ PAIRS = {
     "4-resources-lower": ("hud-4-resources-2.png", "ov-4-resources-2.png"),
     "5-logs": ("hud-5-logs-vmtest.png", "ov-5-logs.png"),
     "5-logs-lines": ("hud-5-logs-filter.png", "ov-5-logs-2.png"),
-    "6-alerts": ("Not built: the HUD reads sources only while\nthe panel shows (decision stack-monitor-panel);\n"
-                 "the overlay's alerts are checked always.\nSee the reference's Not built.", "ov-6-alerts.png"),
-    "6-alerts-lower": ("Not built (as above).", "ov-6-alerts-2.png"),
+    "6-alerts": ("hud-a5-alerts.png", "ov-a5-alerts.png"),
+    "6-alerts-lower": ("hud-a5-alerts-2.png", "ov-a5-alerts-2.png"),
+    "6-alerts-overview-tile": ("hud-a4-overview.png", "ov-a4-overview.png"),
+    "6-alerts-bell-panel-shut": ("hud-a1-bell-shut.png", "ov-a1-bell-shut.png"),
+    "6-alerts-bell-list": ("hud-a2-bell-list.png", "ov-a2-bell-list.png"),
+    "6-alerts-bell-item": ("hud-a3-bell-item.png", "ov-a3-bell-item.png"),
     "7-connect": ("hud-6-connect.png", "Not pictured: the overlay's read token was\nsealed for this run (seal.py)."),
 }
 
