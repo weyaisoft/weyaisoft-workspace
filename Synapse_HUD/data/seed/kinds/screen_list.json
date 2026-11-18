@@ -211,6 +211,121 @@
               "minLength": 1,
               "maxLength": 300
             },
+            "quiz_g1": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_g3": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_g5": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_g6": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_controls": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_mode": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_full": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_normal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_simple": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_pending": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_unavailable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_ready": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_stage_answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_stage_explanation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_stage_manual": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_dispatched": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "quiz_connecting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "explanation_variant_missing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "hst_typical": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "hst_range": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "hst_reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "hst_estimate": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "hst_measured": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
             "tab_camera": {
               "type": "string",
               "minLength": 1,

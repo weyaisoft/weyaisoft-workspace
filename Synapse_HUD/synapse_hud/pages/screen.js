@@ -13,7 +13,19 @@
   var cam = null;  // The Camera tab's picture, kept across draws.
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
+  var quiz = null, quizRequest = null, quizWrite = false, quizReadAt = 0;
+  var ownerProof = "", ownerHeader = {}, openHst = "";
   var reloading = false;
+  try {
+    var granted = new URLSearchParams(location.hash || "").get("owner");
+    var ownerKey = "synapse.quiz.owner." + SERIAL;
+    ownerProof = granted || sessionStorage.getItem(ownerKey) || "";
+    if (granted && /^[0-9a-f]{64}$/.test(granted)) {
+      sessionStorage.setItem(ownerKey, granted);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  } catch (e) { /* If storage is blocked, the launch fragment still works. */ }
+  if (/^[0-9a-f]{64}$/.test(ownerProof)) ownerHeader["X-Synapse-Quiz-Owner"] = ownerProof;
   var stateRequest = 0, appliedRequest = 0, appliedSnapshot = 0, discardThrough = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
 
@@ -100,6 +112,51 @@
     return S.skins[(i + d + ids.length) % ids.length];
   }
   function optionLabel(opt) { return opt.id + ". " + opt.text; }
+  function quizDeck() {
+    var v = panel(W("quiz_controls")), grid = el("div", "quiz-keys");
+    var deck = quiz && quiz.deck, stage = deck && deck.stage;
+    ["g1", "g3", "g5", "g6"].forEach(function (action) {
+      var ref = deck && deck.keys[action], label = W("quiz_" + action);
+      var b = key(action.toUpperCase(), label, ref ? "ok" : "", action.toUpperCase() + " " + label,
+        function (event) { if (event.isTrusted && ref) quizAct({action: action, ref: ref}); });
+      b.disabled = lost || quizWrite || !ref;
+      grid.appendChild(b);
+    });
+    v.body.appendChild(grid);
+    var status = el("div", "hint quiz-status", W(stage ? "quiz_stage_" + stage :
+      deck ? "quiz_" + deck.status : "quiz_connecting"));
+    status.setAttribute("role", "status");
+    v.body.appendChild(status);
+    return v.box;
+  }
+  function modePicker() {
+    var picker = el("div", "quiz-modes"), mode = quiz && quiz.mode, ref = quiz && quiz.mode_ref;
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", W("quiz_mode"));
+    ["full", "normal", "simple"].forEach(function (value) {
+      var b = btn("skin", W("quiz_" + value), null, function (event) {
+        if (event.isTrusted && mode && ref)
+          quizAct({action: "mode", mode: value, revision: mode.revision, ref: ref});
+      });
+      b.disabled = lost || quizWrite || !mode || !ref;
+      b.setAttribute("aria-pressed", mode && mode.mode === value ? "true" : "false");
+      picker.appendChild(b);
+    });
+    return picker;
+  }
+  function hstDetails(hst, id) {
+    var d = el("details", "feed-hst");
+    d.open = openHst === id;
+    d.appendChild(el("summary", null, W("hst_typical", hst.typical_seconds)));
+    if (hst.range) d.appendChild(el("div", null,
+      W("hst_range", hst.range.low_seconds + "–" + hst.range.high_seconds)));
+    d.appendChild(el("div", null, W("hst_reference", hst.reference_group)));
+    d.appendChild(el("div", "hint", W(hst.basis === "measured_human_data" ? "hst_measured" : "hst_estimate")));
+    d.addEventListener("toggle", function () {
+      if (d.isConnected) openHst = d.open ? id : "";
+    });
+    return d;
+  }
   var VIEWS = {
     deck: function () {
       var g = el("section", "deck"), grid = /^(\d)x(\d)$/.exec(S.deck_grid || "") || [0, 3, 4];
@@ -116,7 +173,11 @@
       var full = !!document.fullscreenElement;
       if (ownFull()) g.appendChild(key(full ? W("exit_full") : W("full"), W("this_screen"), full ? "ok" : "",
         full ? W("exit_full") : W("full"), function () { fullscreen(!document.fullscreenElement); }));
-      return g;
+      if (!S.quiz_controls) return g;
+      var stack = el("div", "quiz-deck");
+      stack.appendChild(quizDeck());
+      stack.appendChild(g);
+      return stack;
     },
     capture: function () {
       var v = panel(W("tab_capture"), S.capture && S.capture.name);
@@ -191,6 +252,9 @@
           if (entry.summary && entry.summary !== entry.text && entry.summary !== selected)
             card.appendChild(el("div", "feed-summary", entry.summary));
           card.appendChild(el("div", "feed-text", entry.text));
+          if (!lost && S.quiz_feed && S.quiz_feed.answer_id === entry.id && explanation &&
+              explanation.key === S.quiz_feed.key && explanation.result.hst)
+            card.appendChild(hstDetails(explanation.result.hst, entry.id));
           if (entry.options && entry.options.length) {
             var options = el("ul", "feed-options");
             entry.options.forEach(function (opt) { options.appendChild(el("li", null, optionLabel(opt))); });
@@ -207,13 +271,22 @@
       v.box.classList.add("explanation-view");
       if (current) v.body.appendChild(el("h2", "explanation-question", current.question));
       if (current && current.key) v.box.dataset.explanationKey = current.key;
+      if (S.quiz_controls) v.body.appendChild(modePicker());
       var result = current && explanation && explanation.key === current.key ? explanation.result : null;
-      if (result && !lost && result.status === "final" && result.parts.length) {
-        result.parts.forEach(function (part) { v.body.appendChild(el("p", "explanation-part", part)); });
+      var mode = quiz && quiz.mode, parts = null, missing = "missing";
+      if (result && result.status === "final") {
+        if (!S.quiz_controls) parts = result.parts;
+        else if (mode) {
+          missing = "variant_missing";
+          parts = result.modes ? result.modes[mode.mode] : mode.mode === "full" ? result.parts : null;
+        } else missing = quizWrite || !quiz ? "loading" : "unavailable";
+      }
+      if (!lost && parts && parts.length) {
+        parts.forEach(function (part) { v.body.appendChild(el("p", "explanation-part", part)); });
       } else {
         var word = !current ? "empty" : lost ? "unavailable" : !current.answered ? "pending" :
           !current.key ? "unavailable" : !result ? "loading" :
-          result.status === "final" ? "missing" : result.status;
+          result.status === "final" ? missing : result.status;
         var hint = el("div", "hint", W("explanation_" + word));
         hint.setAttribute("role", "status");
         v.body.appendChild(hint);
@@ -231,11 +304,12 @@
       nav.setAttribute("role", "tablist");
       tabs.forEach(function (t) {
         var b = btn("tab", W("tab_" + t), null, function () {
-          if (tab !== t) clearExplanation();
+          if (tab !== t) { clearExplanation(); clearQuiz(); }
           tab = t;
           try { localStorage.setItem("synapse.tab." + SERIAL, t); } catch (e) { /* not kept */ }
           draw(true);
           readExplanation();
+          readQuiz();
         });
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", t === tab ? "true" : "false");
@@ -265,7 +339,7 @@
 
   function draw(force) {
     if (!S) return;
-    var now = JSON.stringify([S, tab, explanation, lost, said, !!document.fullscreenElement, window.innerWidth, window.innerHeight, clock()]);
+    var now = JSON.stringify([S, tab, explanation, quiz, quizWrite, lost, said, !!document.fullscreenElement, window.innerWidth, window.innerHeight, clock()]);
     if (!force && now === shown) return;
     shown = now;
     applyStyle(S.style);
@@ -324,6 +398,7 @@
     if (boot && s.boot !== boot) {
       reloading = true;
       clearExplanation();
+      clearQuiz();
       S = null;
       root.textContent = "";
       location.reload();
@@ -333,7 +408,8 @@
     appliedSnapshot = s.state_seq;
     delete s.state_seq;  // A new snapshot number alone does not require a redraw.
     if (s.feed && !s.feed.panes && previousFeed && s.feed.version === previousFeed.version) s.feed = previousFeed;
-    if (!s.explanation || !S || !S.explanation || s.explanation.key !== S.explanation.key) clearExplanation();
+    if (resultKey(s) !== resultKey(S)) clearExplanation();
+    if (!S || s.quiz_controls !== S.quiz_controls || quizPair(s) !== quizPair(S)) clearQuiz();
     S = s;
     if (s.said) say(s.said, false);
     lost = false;
@@ -344,13 +420,20 @@
     if (explanationRequest) explanationRequest.abort();
     explanationRequest = null;
   }
+  function resultKey(state) {
+    var meta = state && (tab === "feed" ? state.quiz_feed : state.explanation);
+    return meta ? meta.key : null;
+  }
+  function quizPair(state) { return state && state.quiz_feed ? state.quiz_feed.key : null; }
   function readExplanation() {
-    var key = S && S.explanation && S.explanation.key;
-    if (tab !== "explanation" || lost || !key || explanationRequest || Date.now() < explanationRetryAt ||
+    var key = resultKey(S);
+    if ((tab !== "explanation" && tab !== "feed") || lost || !key || explanationRequest || Date.now() < explanationRetryAt ||
         (explanation && explanation.result.status !== "pending" && !explanationRetryAt)) return;
     var request = new AbortController();
     explanationRequest = request;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) + "&ref=" + encodeURIComponent(key);
+    var view = tab;
+    if (view === "feed") query += "&view=feed";
     fetch("/screen/explanation" + query, {cache: "no-store", signal: request.signal})
       .then(function (r) {
         if (r.status === 403 || r.status === 409) return null;
@@ -368,10 +451,61 @@
         explanationRetryAt = retryAt;
       } else {
         clearExplanation();
-        S.explanation = null;
+        if (view === "feed") S.quiz_feed = null;
+        else S.explanation = null;
         discardThrough = stateRequest;  // The server refused the selection. Ignore polls already in flight.
       }
       draw(false);
+    }
+  }
+  function clearQuiz() {
+    quiz = null;
+    quizRequest = null;
+    quizReadAt = 0;
+  }
+  function readQuiz() {
+    if (!S || !S.quiz_controls || lost || quizWrite || quizRequest || Date.now() < quizReadAt ||
+        (tab !== "deck" && tab !== "explanation")) return;
+    var request = {};
+    quizRequest = request;
+    var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) + "&view=" + tab;
+    fetch("/screen/quiz" + query, {cache: "no-store", headers: ownerHeader})
+      .then(function (r) {
+        if (!r.ok) throw new Error("quiz controls unavailable");
+        return r.json();
+      })
+      .then(finish, function () { finish(null); });
+
+    function finish(snapshot) {
+      if (quizRequest !== request) return;
+      quizRequest = null;
+      quizReadAt = Date.now() + 1000;
+      quiz = snapshot;
+      draw(false);
+    }
+  }
+  function quizAct(body) {
+    if (!S || !S.quiz_controls || lost || quizWrite) return;
+    quizWrite = true;
+    clearQuiz();
+    draw(true);
+    body.s = SERIAL;
+    body.t = TOKEN;
+    var headers = Object.assign({"Content-Type": "application/json"}, ownerHeader);
+    fetch("/screen/quiz/act", {method: "POST", headers: headers, body: JSON.stringify(body), cache: "no-store"})
+      .then(function (r) {
+        return r.json().then(function (reply) {
+          finish(r.ok ? (body.action === "mode" ? "" : W("quiz_dispatched")) : reply.error || W("not_done"), !r.ok);
+        });
+      })
+      .catch(function () { finish(W("not_done"), true); });
+
+    function finish(message, failed) {
+      if (reloading) return;
+      quizWrite = false;
+      if (message) say(message, failed);
+      draw(true);
+      readQuiz();
     }
   }
   function act(body) {
@@ -397,7 +531,7 @@
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
     var previousFeed = S && S.feed;
     if (previousFeed && previousFeed.panes) query += "&feed=" + encodeURIComponent(previousFeed.version);
-    fetch("/screen/state" + query, {cache: "no-store"})
+    fetch("/screen/state" + query, {cache: "no-store", headers: ownerHeader})
       .then(function (r) {
         if (r.status === 403) return null;
         if (!r.ok) throw new Error("state unavailable");
@@ -408,15 +542,17 @@
         if (s) got(s, previousFeed);
         else {
           discardThrough = stateRequest;
-          if (S) S.explanation = null;
+          if (S) { S.explanation = null; S.quiz_feed = null; }
           clearExplanation();
+          clearQuiz();
           lost = false;
           say(W("bad_link") || "This page's link is not valid.", true);
         }
         draw(false);
         readExplanation();
+        readQuiz();
       })
-      .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(false); } });
+      .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); clearQuiz(); draw(false); } });
   }
   function ownFull() { return S.full_screen === null || S.full_screen === undefined; }  // A browser's: its key.
   function fullscreen(on) {

@@ -14,7 +14,7 @@ import time
 from .tree import Tree
 
 POST_STREAM = {"input_post": "input", "output_post": "output"}
-SETTINGS = frozenset({"io_grants", "io_routes", "io_keep", "io_split_qa", "io_explanation_source"})
+SETTINGS = frozenset({"io_grants", "io_routes", "io_keep", "io_split_qa", "io_explanation_source", "io_quiz_controls"})
 ENTRY_LIMIT = 2000  # Per stream, as in Synapse_Overlay.
 BYTE_LIMIT = 20_000_000  # Per stream, accounting for option labels and other posted text.
 
@@ -214,7 +214,8 @@ class Feed:
             rid = answer.get("client_id") if answer else None
             key = fingerprint([service, question["id"], answer["id"]]) if service and qid and rid else None
             return {"question": question["text"], "answered": answer is not None, "key": key,
-                    "service": service, "question_id": qid, "request_id": rid}
+                    "service": service, "question_id": qid, "request_id": rid,
+                    "answer_id": answer["id"] if answer is not None else None}
 
     @staticmethod
     def _shown(entry):

@@ -68,6 +68,7 @@ from ..tree import Tree
 from . import adb as adbm
 from .app import CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
 from .discovery import Discovery
+from .quiz import PAIR_FIELDS, QuizError, explanation_of, hst_of
 
 SHOW = ("show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_camera")
 TABS = (*[field.removeprefix("show_") for field in SHOW[:-1]], "explanation")
@@ -139,7 +140,10 @@ class Screens:
         rows = self._rows()
         self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
         self.feed = self.modes = None
-        self.quiz_results = None  # Services, for the Explanation tab's separate read.
+        self.quiz_results = None  # Services, for the routed result read.
+        self.quiz_controls = None
+        self.quiz_page_due = None
+        self.quiz_page_bound = None
         self.camera = None  # cameras.Cameras.screen_view(serial, token)
         self.voice = None  # The speech queue (core/voice/speech.py): the Feed's Stop stops all speech.
         self.panel_closed = set()  # (serial, panel) the owner closed with its x, until the screen's camera setting changes
@@ -473,10 +477,17 @@ class Screens:
             placed, self.placed = self.placed, set()
         now, every = self.clock(), self.timing()["awake_every_s"]
         for serial, d in sorted(self.discovery.devices.items()):
-            if not self._tabs(self._row(serial)[1]) or self.polling(serial):
+            row = self._row(serial)[1]
+            binding = self._quiz_binding(serial, row)
+            quiz_due = False
+            if binding and binding != self.quiz_page_bound:
+                if not self.quiz_page_due or self.quiz_page_due[0] != binding:
+                    self.quiz_page_due = (binding, now + self.timing()["polling_s"])
+                quiz_due = now >= self.quiz_page_due[1]
+            if not self._tabs(row) or (self.polling(serial) and not quiz_due):
                 continue
             first = serial not in self.opened and not self._page_shown(serial)
-            if not (first or serial in placed):
+            if not (first or serial in placed or quiz_due):
                 continue
             if serial not in placed and now - self.asleep.get(serial, now - every) < every:
                 continue
@@ -494,12 +505,19 @@ class Screens:
     def open_page(self, serial, transport):
         self.discovery.tunnel(serial)  # Turned on since this step's tunnels were made, say.
         uses = self.app.uses.get(serial)
+        url = self.url(serial)
+        binding = self._quiz_binding(serial, self._row(serial)[1])
+        if binding:
+            # Delivered by the verified device's ADB launch only. A copied regular page URL carries no owner proof.
+            url += "#owner=" + self._quiz_proof(binding)
         if self._in_app(serial, uses):  # Its one window, never a browser tab.
             self.app.uses[serial] = "app"  # Full screen put it there: it stays.
-            self.app.open_page(transport, self.url(serial), self.full(serial))
+            self.app.open_page(transport, url, self.full(serial))
         else:
-            self.adb.shell(transport, "am", "start", "-a", "android.intent.action.VIEW", "-d", f"'{self.url(serial)}'")
+            self.adb.shell(transport, "am", "start", "-a", "android.intent.action.VIEW", "-d", f"'{url}'")
             self.remember(serial, page_shown=True)  # A restart gives it no second tab, loaded yet or not.
+        if binding:
+            self.quiz_page_bound = binding
         self.opened.add(serial)
         self.emit({"screens": "page opened", "serial": serial})
 
@@ -630,6 +648,35 @@ class Screens:
             return None
         return serial if hmac.compare_digest(token, self.token(serial)) else None
 
+    def _quiz_binding(self, serial, row):
+        if self.quiz_controls is None or not row or not (row.get("show_deck") or row.get("show_explanation")):
+            return None
+        values = self.tree.settings("store.settings")["values"]
+        saved = values["io_quiz_controls"]
+        if (saved.get("serial") != serial or not all(saved.get(field) for field in
+                ("android_id", "ta_service", "ic_secret"))):
+            return None
+        device = self.discovery.devices.get(serial) if self.discovery else None
+        if (not device or device["kind"] != "tablet"
+                or self.discovery.ids.get(device["transport"]) != saved["android_id"]):
+            return None
+        reader = values["io_explanation_source"].get("service")
+        records = self.quiz_results.records(reader) if reader and self.quiz_results is not None else []
+        reader_secret = records[0]["fields"].get("token_secret") if len(records) == 1 else None
+        return {**saved, "reader_secret": reader_secret}
+
+    def _quiz_proof(self, binding):
+        message = ("quiz-owner:" + fingerprint(binding)).encode("ascii")
+        return hmac.new(self._page_key(), message, hashlib.sha256).hexdigest()
+
+    def _quiz_owner(self, serial, row, proof):
+        binding = self._quiz_binding(serial, row)
+        if (binding and isinstance(proof, str) and TOKEN.fullmatch(proof)
+                and hmac.compare_digest(proof, self._quiz_proof(binding))):
+            self.quiz_page_bound = binding
+            return binding
+        return None
+
     # What a page sees and does -----------------------------------------------------------------------------------------
     def polled(self, serial):
         """A page asked for its state: it is showing, and its browser has had the page."""
@@ -646,14 +693,15 @@ class Screens:
         nodes = [n for n in self.store.nodes("theme") if home and n["parent_id"] == home["id"]]
         return sorted(nodes, key=lambda n: (n["order"], n["id"]))
 
-    def state(self, serial, feed_version=None):
+    def state(self, serial, feed_version=None, owner_proof=None):
         """What the screen's page draws: only what its parts show."""
         from ..drawing import theme_vars
         with self.store.lock:
             rows = self._rows()
             row = next((r for r in rows if r["serial"] == serial), None)
             tabs = self._tabs(row)
-            selection = self._quiz_selection(row, rows) if "explanation" in tabs else None
+            selection = self._quiz_selection(row, rows) if {"explanation", "feed"}.intersection(tabs) else None
+            quiz_owner = self._quiz_owner(serial, row, owner_proof) if owner_proof else None
             self.state_seq += 1
             state_seq = self.state_seq
         device = self.discovery.devices.get(serial) if self.discovery else None
@@ -682,6 +730,10 @@ class Screens:
             name = out["name"]
             duplicate = sum(screen_target(saved["name"]) == screen_target(name) for saved in rows) > 1
             out["feed"] = self.feed.screen(name, out["kind"], same_name=duplicate, version=feed_version)
+        if selection and selection["key"] and "feed" in tabs:
+            out["quiz_feed"] = {"key": selection["key"], "answer_id": selection["answer_id"]}
+        if quiz_owner:
+            out["quiz_controls"] = True
         if "explanation" in tabs:
             out["explanation"] = ({k: selection[k] for k in ("question", "answered", "key")}
                                   if selection is not None else None)
@@ -694,7 +746,7 @@ class Screens:
         return out
 
     def _quiz_selection(self, row, rows):
-        if not row or not row.get("show_explanation") or self.feed is None:
+        if not row or self.feed is None:
             return None
         target = screen_target(row["name"])
         if sum(screen_target(saved["name"]) == target for saved in rows) != 1:
@@ -712,44 +764,93 @@ class Screens:
                 selection["key"] = None
         return selection
 
-    def explanation(self, serial, key):
-        """Read the current quiz pair server-side. The screen cannot supply a service name or TA IDs."""
+    def explanation(self, serial, key, view="explanation"):
+        """Read the current routed quiz result. A page cannot supply a service name or TA IDs."""
         def current():
             with self.store.lock:
                 rows = self._rows()
                 row = next((saved for saved in rows if saved["serial"] == serial), None)
-                if not row or not row.get("show_explanation"):
-                    raise Refused(403, "the explanation is not shown on this screen")
+                if not row or not row.get("show_" + view):
+                    raise Refused(403, "the " + view + " is not shown on this screen")
                 selection = self._quiz_selection(row, rows)
                 if not key or not selection or selection["key"] != key:
                     raise Refused(409, "the current question has changed")
                 return selection
 
-        selection = current()
-        service = selection["service"]
-        args = {name: selection[name] for name in ("question_id", "request_id")}
+        return self._quiz_result(current(), current, view)
+
+    def _quiz_result(self, selection, current, view):
+        args = {name: selection[name] for name in PAIR_FIELDS}
         try:
-            result = self.quiz_results.call(service, "quiz_result_get", args, owner=OWNER,
+            result = self.quiz_results.call(selection["service"], "quiz_result_get", args, owner=OWNER,
                                             credentialed_record=selection["record"])
         except (CapabilityError, OSError):
             current()
             raise Refused(503, "the explanation service is unavailable") from None
-        current()  # Discard a reply that came back after a new question, revocation, or routing change.
-        if not isinstance(result, dict) or type(result.get("schema_version")) is not int:
-            return {"status": "unavailable"}
-        if result["schema_version"] != 1 or any(result.get(name) != value for name, value in args.items()):
+        current()  # Discard replies after a question, permission or route change.
+        if (not isinstance(result, dict) or type(result.get("schema_version")) is not int
+                or result["schema_version"] != 1 or any(result.get(name) != value for name, value in args.items())):
             return {"status": "unavailable"}
         if result.get("status") != "final":
             return {"status": "pending" if result.get("status") == "pending" else "unavailable"}
-        parts = result.get("explanation", [])
-        if not isinstance(parts, list) or not all(isinstance(part, str) and part.strip() for part in parts):
-            return {"status": "unavailable"}
+        limit = self.store.get("config.service")["fields"]["max_body"]
+        if view == "feed":
+            hst = hst_of(result.get("hst"), limit)
+            return {"status": "final", **({"hst": hst} if hst else {})}
+        return explanation_of(result, limit)
+
+    def quiz(self, serial, proof, view, body=None):
+        """Only the owner-authorised ADB page may read or dispatch these fixed Windows actions."""
+        def current():
+            with self.store.lock:
+                rows = self._rows()
+                row = next((item for item in rows if item["serial"] == serial), None)
+                if not row or not row.get("show_" + view) or not (fresh := self._quiz_owner(serial, row, proof)):
+                    raise Refused(403, "this screen is not authorised for Windows quiz controls")
+                selection = self._quiz_selection(row, rows) if row.get("show_feed") else None
+                return fresh, selection if selection and selection["key"] else None
+
+        binding, selection = current()
+
+        def same_binding():
+            fresh, latest = current()
+            if fresh != binding:
+                raise Refused(409, "the Windows quiz controls changed")
+            return latest
+
+        def pair():
+            latest = same_binding()
+            return {field: latest[field] for field in PAIR_FIELDS} if latest else None
+
+        def variant_available(mode):
+            def same_result():
+                latest = same_binding()
+                if not latest or latest["key"] != selection["key"]:
+                    raise Refused(409, "the current question has changed")
+                return latest
+
+            if not selection:
+                return False
+            try:
+                result = self._quiz_result(selection, same_result, "explanation")
+            except Refused as error:
+                if error.status != 503:
+                    raise
+                return False
+            return bool(result.get("modes", {}).get(mode))
+
         try:
-            if sum(len(part.encode("utf-8")) for part in parts) > self.store.get("config.service")["fields"]["max_body"]:
-                return {"status": "unavailable"}
-        except UnicodeEncodeError:
-            return {"status": "unavailable"}
-        return {"status": "final", "parts": parts}
+            if body is None:
+                snapshot = self.quiz_controls.snapshot(
+                    binding, {field: selection[field] for field in PAIR_FIELDS} if selection else None,
+                    view, variant_available)
+                latest = same_binding()
+                if (latest and latest["key"]) != (selection and selection["key"]):
+                    raise Refused(409, "the current question has changed")
+                return snapshot
+            return self.quiz_controls.act(binding, body, pair, variant_available)
+        except QuizError as error:
+            raise Refused(error.status, str(error)) from None
 
     def act(self, serial, body):
         """One tap from the screen's page, checked against what the screen shows now. Returns the new state; Refused
