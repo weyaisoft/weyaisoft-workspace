@@ -17,7 +17,7 @@
   var ownerProof = "", ownerHeader = {}, openHst = "";
   var reloading = false;
   try {
-    var granted = new URLSearchParams(location.hash || "").get("owner");
+    var granted = new URLSearchParams(String(location.hash || "").replace(/^#/, "")).get("owner");
     var ownerKey = "synapse.quiz.owner." + SERIAL;
     ownerProof = granted || sessionStorage.getItem(ownerKey) || "";
     if (granted && /^[0-9a-f]{64}$/.test(granted)) {
