@@ -281,8 +281,7 @@
     },
     explanation: function () {
       var v = panel(W("tab_explanation")), current = S.explanation;
-      v.box.classList.add("explanation-view");
-      if (current) v.body.appendChild(el("h2", "explanation-question", current.question));
+      v.box.classList.add("explanation-view");  // Only the saved rationale: the question and its choices are the Feed's.
       if (current && current.key) v.box.dataset.explanationKey = current.key;
       if (S.quiz_controls) v.body.appendChild(modePicker());
       var result = current && explanation && explanation.key === current.key ? explanation.result : null;

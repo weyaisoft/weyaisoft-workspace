@@ -97,8 +97,7 @@ button{font:inherit;color:inherit}
 .feed-selected,.feed-summary{font-weight:600;white-space:pre-wrap;margin-bottom:6px}
 .feed-text,.feed-options li{white-space:pre-wrap}
 .feed-options{list-style:none;padding:0;margin:6px 0 0}
-.explanation-question{font:var(--t-heading-weight) var(--fs)/1.35 var(--t-font-head);margin:0 0 12px}
-.explanation-question,.explanation-part{white-space:pre-wrap;overflow-wrap:anywhere}
+.explanation-part{white-space:pre-wrap;overflow-wrap:anywhere}
 .explanation-part{margin:0 0 12px}
 .feed-hst{margin-top:8px;color:var(--t-muted)}
 .feed-hst summary{color:var(--t-ink);cursor:pointer;font-weight:600}
