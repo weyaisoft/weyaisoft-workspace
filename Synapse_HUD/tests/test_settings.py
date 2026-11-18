@@ -302,11 +302,17 @@ class SettingsHost(unittest.TestCase):
                          ("3 questions · 2 answers", ["clear"], True))
         line = row()
         clear = {"type": "setting", "node": "hud.settings.view", "setting": "setting.io_clear", "op": "run",
-                 "act": "clear", "row": 0, "label": line["label"], "text": line["text"], "key": "all"}
+                 "act": "clear", "row": 0, "label": line["label"], "text": line["text"], "key": "all",
+                 "seen": line["seen"]}
         self._press(host, now, window, clear, real=False)
         self.assertEqual(feed.held(), {"input": 3, "output": 2}, logged)  # A script's click: nothing.
         self._press(host, now, window, {**clear, "act": "delete"})
         self.assertEqual(feed.held(), {"input": 3, "output": 2})  # Only Clear clears.
+        feed.post("input", "agent:alpha", {"kind": "question", "text": "Q3?", "conversation": "c3", "client_id": "q3"})
+        self._press(host, now, window, clear)  # A question came after he saw the count: not cleared.
+        self.assertEqual(feed.held(), {"input": 4, "output": 2}, logged)
+        self.assertNotEqual(row()["seen"], clear["seen"])
+        clear = {**clear, "text": row()["text"], "seen": row()["seen"]}
         host.dirty.clear()
         self._press(host, now, window, clear)
         self.assertEqual(feed.held(), {"input": 0, "output": 0}, logged)
@@ -315,7 +321,7 @@ class SettingsHost(unittest.TestCase):
         self.assertEqual([p["entries"] for p in feed.screen("Fire HD 10", "tablet")["panes"]], [[], []])
         host.dirty.clear()
         self.assertEqual(feed.post("input", "agent:beta", {"kind": "question", "text": "Again?", "conversation": "c2",
-                                                           "client_id": "q2"})["seq"], 4)  # Its client_id is free.
+                                                           "client_id": "q2"})["seq"], 5)  # Its client_id is free.
         self.assertTrue(host.dirty.is_set())  # A post redraws the count.
 
     def test_the_window_opens_under_the_control_dock_wherever_it_is_and_above_it_in_a_bottom_corner(self):

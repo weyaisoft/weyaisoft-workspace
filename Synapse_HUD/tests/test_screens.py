@@ -607,11 +607,20 @@ class Element {
   querySelector() { return null; }
   querySelectorAll() { return []; }
   setAttribute() {}
-  addEventListener() {}
+  listeners = {};
+  addEventListener(type, fn) { this.listeners[type] = fn; }
+  closest(selector) { return (this.className || '').split(' ').includes(selector.slice(1)) ? this : null; }
 }
 const root = new Element();
 globalThis.document = {getElementById: () => root, documentElement: new Element(),
-  createElement: () => new Element(), addEventListener() {}};
+  createElement: () => new Element(), listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }};
+const find = (node, cls) => (node.className || '').split(' ').includes(cls) ? node :
+  node.children.map(child => find(child, cls)).find(Boolean) || null;
+const tap = node => {  // A trusted tap: the page's capture listener first, then the button's own.
+  const event = {isTrusted: true, target: node};
+  if (document.listeners.click) document.listeners.click(event);
+  if (node.listeners.click) node.listeners.click(event);
+};
 globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
 globalThis.location = {pathname: '/screen', search: '?s=tablet&t=page-token', hash: HASHVALUE};
 const session = new Map();
@@ -686,6 +695,30 @@ await settle();
 assert.equal(reloads, 1);
 assert.equal(take('/screen/state').headers['X-Synapse-Quiz-Owner'], proof);
 """, hash_value="#owner=" + "a" * 64)
+
+    def test_the_decks_armed_clear_feed_is_dropped_by_another_tap_or_time(self):
+        self.run_page("""
+const words = {feed_clear: 'Clear Feed', feed_clear_sure: 'Tap again to clear', feed_cleared: 'Feed cleared'};
+const deck = {boot: 1, tabs: ['deck'], tilt: 0, text_size: 100, quiz_controls: true, words};
+take('/screen/state').reply(200, deck);
+await settle();
+const clear = () => find(root, 'quiz-clear');
+assert.equal(clear().textContent, 'Clear Feed');
+tap(clear());
+assert.equal(clear().textContent, 'Tap again to clear');
+tap(root);  // A tap anywhere else: the question is dropped.
+assert.equal(clear().textContent, 'Clear Feed');
+tap(clear());
+now += 6000;  // Asked too long ago: the next tap asks again rather than clearing.
+tap(clear());
+assert.equal(clear().textContent, 'Clear Feed');
+assert.ok(!calls.some(call => call.url.startsWith('/screen/act')));
+tap(clear());
+tap(clear());
+const sent = calls.find(call => call.url.startsWith('/screen/act'));
+assert.ok(sent, 'two quick taps send feed_clear');
+assert.equal(sent.headers['X-Synapse-Quiz-Owner'], 'b'.repeat(64));
+""", hash_value="#owner=" + "b" * 64)
 
     def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):
         self.run_page("""

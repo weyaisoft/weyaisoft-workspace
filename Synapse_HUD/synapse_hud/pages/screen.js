@@ -14,7 +14,8 @@
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
   var quiz = null, quizRequest = null, quizWrite = false, quizReadAt = 0;
-  var clearArmed = false;  // The Deck's Clear Feed, tapped once: the next tap on it clears.
+  var clearArmed = false, armedAt = 0, ARM_MS = 5000;  // The Deck's Clear Feed, tapped once: a next tap on it soon
+  // clears; any other tap, a tab change or the quiz controls going drops the question.
   var ownerProof = "", ownerHeader = {}, openHst = "";
   var reloading = false;
   try {
@@ -131,7 +132,8 @@
     var clear = btn("skin quiz-clear" + (clearArmed ? " armed" : ""), W(clearArmed ? "feed_clear_sure" : "feed_clear"),
       null, function (event) {
         if (!event.isTrusted || lost) return;
-        if (!clearArmed) { clearArmed = true; draw(true); return; }
+        if (!clearArmed) { clearArmed = true; armedAt = Date.now(); draw(true); return; }
+        if (Date.now() - armedAt > ARM_MS) { clearArmed = false; draw(true); return; }  // Asked too long ago.
         clearArmed = false;
         act({action: "feed_clear"}, W("feed_cleared"));
       });
@@ -470,6 +472,7 @@
     }
   }
   function clearQuiz() {
+    clearArmed = false;
     quiz = null;
     quizRequest = null;
     quizReadAt = 0;
@@ -574,6 +577,11 @@
     else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
   document.addEventListener("fullscreenchange", function () { draw(true); });
+  document.addEventListener("click", function (event) {  // A tap anywhere but Clear Feed drops its question.
+    if (!clearArmed || (event.target && event.target.closest && event.target.closest(".quiz-clear"))) return;
+    clearArmed = false;
+    draw(true);
+  }, true);
   window.addEventListener("resize", function () { draw(true); });
   tick();
   setInterval(tick, 1000);

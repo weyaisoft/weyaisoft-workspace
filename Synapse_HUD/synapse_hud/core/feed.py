@@ -171,22 +171,31 @@ class Feed:
         for listener in list(self.listeners):
             listener()
 
-    def held(self):
-        """{"input": n, "output": m}: how many entries each stream holds now, out-of-date ones gone first."""
+    def held(self, seen=False):
+        """{"input": n, "output": m}: how many entries each stream holds now, out-of-date ones gone first. With seen,
+        also the fingerprint of their ids, which clear_all(expect=...) checks."""
         with self.store.lock, self.lock:
             self._prune(self.clock(), self._values()["io_keep"])
-            return {stream: len(entries) for stream, entries in self.entries.items()}
+            counts = {stream: len(entries) for stream, entries in self.entries.items()}
+            return (counts, self._ids_seen()) if seen else counts
 
-    def clear_all(self):
+    def _ids_seen(self):
+        return fingerprint({stream: list(entries) for stream, entries in self.entries.items()})
+
+    def clear_all(self, expect=None):
         """the owner's Clear: empty both streams, whoever posted the entries. Their client_ids are free again, and screens
-        see the empty Feed on their next read."""
+        see the empty Feed on their next read. With expect (held(seen=True)'s fingerprint), only when the Feed still
+        holds exactly those entries; None when it does not, and nothing is cleared."""
         with self.store.lock, self.lock:
-            cleared = {stream: len(entries) for stream, entries in self.entries.items()}
-            for stream, entries in self.entries.items():
-                for entry_id in list(entries):
-                    self._drop(stream, entry_id)
-        self._changed()
-        return {"cleared": cleared}
+            if expect is not None and self._ids_seen() != expect:
+                cleared = None
+            else:
+                cleared = {stream: len(entries) for stream, entries in self.entries.items()}
+                for stream, entries in self.entries.items():
+                    for entry_id in list(entries):
+                        self._drop(stream, entry_id)
+        self._changed()  # Cleared, or changed since it was shown: either way the row is drawn again.
+        return None if cleared is None else {"cleared": cleared}
 
     def screen(self, name, kind, same_name=False, version=None):
         with self.store.lock, self.lock:
@@ -260,9 +269,10 @@ class FeedClearPage:
         feed = self.feed_of()
         if feed is None:
             return [{**row, "help": words["off"]}]
-        held = feed.held()
+        held, seen = feed.held(seen=True)
         line = {"label": words["all"], "text": _fill(words["count"], **held), "key": "all"}
         if any(held.values()):
+            line["seen"] = seen  # The entries Clear covers: a press after they change is refused, and its question dropped.
             line["acts"] = [{"id": "clear", "label": words["clear"], "icon": words["icon_clear"], "sure": True}]
         return [{**row, "items": [line]}]
 
@@ -271,7 +281,8 @@ class FeedClearPage:
         feed = self.feed_of()
         if feed is None or message.get("op") != "run" or message.get("act") != "clear" or message.get("key") != "all":
             raise ValueError(words["not_offered"])
-        feed.clear_all()
+        if not isinstance(message.get("seen"), str) or feed.clear_all(expect=message["seen"]) is None:
+            raise ValueError(words["not_offered"])  # Entries came or went since he pressed Clear the first time.
         return "saved"
 
 
