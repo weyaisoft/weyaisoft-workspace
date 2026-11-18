@@ -601,7 +601,7 @@ class Element {
   children = [];
   dataset = {};
   style = {setProperty() {}, removeProperty() {}};
-  classList = {add() {}};
+  classList = {add: name => { this.className = ((this.className || '') + ' ' + name).trim(); }};
   text = '';
   appendChild(child) { this.children.push(child); }
   set textContent(value) { this.text = value; this.children = []; }
@@ -642,8 +642,15 @@ globalThis.fetch = (url, options = {}) => new Promise(resolve => {
     resolve({status, ok: status === 200, json: async () => body});
   }});
 });
-const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100,
+const WORDS = {explanation_pending: 'Waiting for the answer.', explanation_loading: 'Loading the explanation.',
+  explanation_empty: 'Waiting for a quiz question.', tab_explanation: 'Explanation', tab_feed: 'Feed'};
+const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100, words: WORDS,
   explanation: {question, key, answered: !!key}});
+const takeAny = path => {  // The page's own order between its reads is not what these tests prove.
+  const at = calls.findIndex(call => call.url.startsWith(path + '?'));
+  assert.ok(at >= 0, 'expected ' + path);
+  return calls.splice(at, 1)[0];
+};
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const take = path => {
   const call = calls.shift();
@@ -669,12 +676,12 @@ const older = take('/screen/state');
 tick();
 take('/screen/state').reply(200, state('New question', null));
 await settle();
-assert.match(root.textContent, /New question/);
+assert.match(root.textContent, /Waiting for the answer/);
 older.reply(200, {...state('Old question', 'old'), state_seq: 1});
 lookup.reply(200, {status: 'final', parts: ['Old explanation']});
 await settle();
-assert.match(root.textContent, /New question/);
-assert.doesNotMatch(root.textContent, /Old question|Old explanation/);
+assert.match(root.textContent, /Waiting for the answer/);
+assert.doesNotMatch(root.textContent, /Old question|Old explanation|New question/);
 assert.equal(calls.length, 0);
 """)
 
@@ -734,7 +741,8 @@ earlierRequest.reply(200, {...state('Current question', null), state_seq: 2});
 await settle();
 laterRequest.reply(200, {...state('Previous question', 'old'), state_seq: 1});
 await settle();
-assert.match(root.textContent, /Current question/);
+assert.match(root.textContent, /Waiting for the answer/);
+assert.doesNotMatch(root.textContent, /Loading|question/);
 assert.equal(calls.length, 0);
 """)
 
@@ -744,7 +752,7 @@ let reloads = 0;
 location.reload = () => { reloads += 1; };
 take('/screen/state').reply(200, state('Previous question', null));
 await settle();
-assert.match(root.textContent, /Previous question/);
+assert.match(root.textContent, /Waiting for the answer/);
 tick();
 const previousBoot = take('/screen/state');
 tick();
@@ -757,6 +765,62 @@ await settle();
 assert.equal(root.textContent, '');
 tick();
 assert.equal(calls.length, 0);
+""")
+
+    def test_explanation_shows_only_the_selected_saved_rationale_never_the_question_or_choices(self):
+        """A long question with code and distractors, routed to the Feed as well: the Explanation tab draws the
+        mode buttons, then only the saved rationale of the mode chosen (full, normal, simple); the Feed tab keeps
+        the question, its choices and the answer."""
+        self.run_page(r"""
+const lines = ['Which change makes parse() return every record?', '```python'];
+for (let n = 1; lines.length < 66; n++) lines.push(`def step_${n}(rows):  # QLINE ${n}`);
+lines.push('```', 'Pick one.', 'QLAST');
+const question = lines.join('\n');
+assert.equal(question.split('\n').length, 69);
+const options = [{id: 'A', text: 'Distractor A: cache the generator'}, {id: 'B', text: 'Keep the list'},
+  {id: 'C', text: 'Distractor C: sort the rows first'}, {id: 'D', text: 'Distractor D: catch StopIteration'}];
+const rationale = {full: ['FULL: B keeps the list, so every record survives the second pass.'],
+  normal: ['NORMAL: B keeps the list.'], simple: ['SIMPLE: keep the list.']};
+const routed = {...state(question, 'pair'), tabs: ['explanation', 'feed'], quiz_controls: true,
+  words: {...WORDS, quiz_full: 'Full', quiz_normal: 'Normal', quiz_simple: 'Simple', hst_typical: 'HST {name} s'},
+  quiz_feed: {key: 'pair', answer_id: 'a1'},
+  feed: {version: 'v1', panes: [
+    {stream: 'input', title: 'Questions', share: 1, entries: [{id: 'q1', text: question, options}]},
+    {stream: 'output', title: 'Answers', share: 1,
+     entries: [{id: 'a1', in_reply_to: 'q1', text: 'B', selected: [options[1]]}]}]}};
+take('/screen/state').reply(200, routed);
+await settle();
+const hst = {typical_seconds: 42, reference_group: 'learners', basis: 'estimate'};
+const saved = {status: 'final', parts: rationale.full, modes: rationale, hst};
+takeAny('/screen/explanation').reply(200, saved);
+const shown = mode => {
+  takeAny('/screen/quiz').reply(200, {mode: {mode, revision: 1}, mode_ref: 'ref'});
+  return settle();
+};
+const others = /QLINE|QLAST|Which change|Distractor|Keep the list|Pick one/;
+for (const mode of ['full', 'normal', 'simple']) {
+  await shown(mode);
+  const text = root.textContent;
+  assert.match(text, /Full.*Normal.*Simple/s);  // The mode buttons stay.
+  assert.ok(text.includes(rationale[mode][0]), mode + ': its own rationale');
+  for (const other of Object.keys(rationale).filter(m => m !== mode))
+    assert.ok(!text.includes(rationale[other][0]), mode + ': not ' + other);
+  assert.doesNotMatch(text, others, mode + ': no question or choices');
+  assert.equal(find(root, 'explanation-question'), null);
+  now += 1100;
+  tick();
+  take('/screen/state').reply(200, routed);
+  await settle();
+}
+tap(root.children[0].children[1].children[1]);  // The Feed tab.
+await settle();
+takeAny('/screen/explanation').reply(200, saved);  // The same exact pair, read again for the Feed's answer card.
+await settle();
+const feedText = root.textContent;
+assert.match(feedText, /HST 42 s/);  // HST stays on the answer card.
+assert.ok(feedText.includes('QLINE 1') && feedText.includes('QLAST'), 'the Feed keeps the whole question');
+assert.match(feedText, /Distractor A: cache the generator/);
+assert.match(feedText, /B\. Keep the list/);
 """)
 
     def test_a_temporary_lookup_failure_recovers_and_final_is_cached(self):
