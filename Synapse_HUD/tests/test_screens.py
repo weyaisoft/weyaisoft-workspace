@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
+from urllib.parse import parse_qs, urlsplit
 
 from synapse_hud.core.behaviours import Behaviours, View
 from synapse_hud.core.cameras.cameras import Cameras
@@ -488,10 +489,21 @@ class PageTests(ScreensBase):
         roles = "/screen/quiz" + query + "&view=deck"
         self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
         self.screens.quiz_controls.snapshot.assert_not_called()
+        self.screens.app.uses[serial] = "app"
         self.screens.open_page(serial, serial)
-        launch = self.fake.of("-s", serial, "shell", "am", "start")[-1][-1]
-        proof = launch.split("#owner=", 1)[1].rstrip("'")
-        self.assertNotIn(proof, self.screens.url(serial))
+        call = self.fake.of("-s", serial, "shell", "am", "start")[-1]
+        launch = urlsplit(call[call.index("-d") + 1].strip("'"))
+        ordinary = urlsplit(self.screens.url(serial))
+        self.assertNotEqual(launch.query, ordinary.query)  # A fragment alone can keep the current WebView document.
+        query_fields = parse_qs(launch.query)
+        self.assertEqual({key: query_fields[key] for key in ("s", "t")}, parse_qs(ordinary.query))
+        proof = parse_qs(launch.fragment)["owner"][0]
+        self.assertNotIn(proof, launch.query)
+        self.screens.open_page(serial, serial)
+        call = self.fake.of("-s", serial, "shell", "am", "start")[-1]
+        next_launch = urlsplit(call[call.index("-d") + 1].strip("'"))
+        self.assertNotEqual(next_launch.query, launch.query)
+        self.assertEqual(next_launch.fragment, launch.fragment)
         headers["X-Synapse-Quiz-Owner"] = proof
         self.screens.quiz_controls.snapshot.return_value = {}
         self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 200)
@@ -560,7 +572,14 @@ const root = new Element();
 globalThis.document = {getElementById: () => root, documentElement: new Element(),
   createElement: () => new Element(), addEventListener() {}};
 globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
-globalThis.location = {search: '?s=tablet&t=page-token', hash: HASHVALUE};
+globalThis.location = {pathname: '/screen', search: '?s=tablet&t=page-token', hash: HASHVALUE};
+const session = new Map();
+globalThis.sessionStorage = {getItem: key => session.get(key), setItem: (key, value) => session.set(key, value)};
+globalThis.history = {replaceState: (_, __, url) => {
+  const current = new URL(url, 'http://localhost');
+  location.search = current.search;
+  location.hash = current.hash;
+}};
 globalThis.localStorage = {getItem: () => 'explanation'};
 let tick, now = 1000, stateSequence = 0;
 Date.now = () => now;
@@ -579,7 +598,9 @@ const take = path => {
   assert.ok(call && call.url.startsWith(path + '?'), 'expected ' + path);
   return call;
 };
-eval(require('node:fs').readFileSync(process.argv[1], 'utf8'));
+const loadPage = () => eval(require('node:fs').readFileSync(process.argv[1], 'utf8'));
+if (location.hash) location.search += '&owner_launch=fixture';
+loadPage();
 """ + "\n(async () => {\n" + steps + "\n})().catch(error => { console.error(error); process.exitCode = 1; });"
         script = script.replace("HASHVALUE", json.dumps(hash_value))
         done = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=30,
@@ -607,12 +628,22 @@ assert.equal(calls.length, 0);
 
     def test_owner_fragment_is_sent_as_quiz_proof(self):
         self.run_page("""
-take('/screen/state');
-tick();
-const ownerPoll = take('/screen/state');
-assert.equal(ownerPoll.headers['X-Synapse-Quiz-Owner'], 'a'.repeat(64));
-ownerPoll.reply(200, state('Question', null));
+const proof = 'a'.repeat(64);
+const first = take('/screen/state');
+assert.equal(first.headers['X-Synapse-Quiz-Owner'], proof);
+assert.equal(location.hash, '');
+assert.equal(new URLSearchParams(location.search).get('owner_launch'), 'fixture');
+assert.ok(!first.url.includes(proof));
+first.reply(200, state('Question', null));
 await settle();
+
+let reloads = 0;
+location.reload = () => { reloads++; loadPage(); };
+tick();
+take('/screen/state').reply(200, {...state('Question', null), boot: 2});
+await settle();
+assert.equal(reloads, 1);
+assert.equal(take('/screen/state').headers['X-Synapse-Quiz-Owner'], proof);
 """, hash_value="#owner=" + "a" * 64)
 
     def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):

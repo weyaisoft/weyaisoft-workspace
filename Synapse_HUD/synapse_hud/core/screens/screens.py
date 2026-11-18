@@ -510,8 +510,9 @@ class Screens:
         if binding and self.discovery.ids.get(transport) != binding["android_id"]:
             binding = None
         if binding:
-            # Delivered by the verified device's ADB launch only. A copied regular page URL carries no owner proof.
-            url += "#owner=" + self._quiz_proof(binding)
+            # A new query forces the existing WebView to load a document and run its owner-proof bootstrap.
+            # The marker grants nothing. The owner proof stays in the fragment.
+            url += f"&owner_launch={pysecrets.token_hex(8)}#owner={self._quiz_proof(binding)}"
         if self._in_app(serial, uses):  # Its one window, never a browser tab.
             self.app.uses[serial] = "app"  # Full screen put it there: it stays.
             self.app.open_page(transport, url, self.full(serial))
