@@ -512,7 +512,8 @@
     var request = ++stateRequest;
     body.s = SERIAL;
     body.t = TOKEN;
-    fetch("/screen/act", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
+    var headers = Object.assign({"Content-Type": "application/json"}, ownerHeader);
+    fetch("/screen/act", {method: "POST", headers: headers, body: JSON.stringify(body),
                           cache: "no-store"})
       .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
       .then(function (x) {

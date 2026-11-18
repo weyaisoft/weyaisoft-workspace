@@ -10,9 +10,8 @@ from secrets import token_hex
 from threading import Lock
 
 from ..capabilities import CapabilityError
-from ..feed import fingerprint
 from ..permissions import OWNER
-from ..services import SERVICE_NAME
+from ..services import SERVICE_NAME, TA_OWNER_VARIABLE
 
 MODES = ("full", "normal", "simple")
 MODE_REVISION = re.compile(r"[0-9a-f]{32}")
@@ -20,7 +19,6 @@ PAIR_FIELDS = ("question_id", "request_id")
 CURRENT_FIELDS = ("source", "selection_id", *PAIR_FIELDS)
 DECK_PATH = "/v1/typing/prepared/deck"
 TA_MANUAL = "http://127.0.0.1:8831/utcp"
-TA_OWNER_VARIABLE = "TA_TABLET_OWNER_TOKEN"
 
 
 class QuizError(ValueError):
@@ -83,7 +81,6 @@ def explanation_of(result, max_bytes):
     return out
 
 
-
 def local_request(port, path, bearer, body=None):
     """One HTTP request to a fixed loopback endpoint. Never follows redirects or retries writes."""
     headers = {"Authorization": "Bearer " + bearer}
@@ -112,6 +109,7 @@ class QuizControls:
         self.action_lock = Lock()
         self.ref_lock = Lock()
         self.refs = {}  # One set of unspent actions for the single bound tablet.
+        self.generation = 0
 
     def _ta(self, binding, tool, body):
         name = binding.get("ta_service", "")
@@ -124,7 +122,8 @@ class QuizControls:
                 or fields["token_secret"] in (binding["ic_secret"], binding.get("reader_secret"))):
             raise QuizError(503, "the TA owner service is unavailable")
         try:
-            _, variable, bearer = self.services.setup(name, OWNER, credentialed_record=records[0])
+            _, variable, bearer = self.services.setup(name, OWNER, credentialed_record=records[0],
+                                                      tablet_owner=True)
             if not variable or not bearer:
                 raise CapabilityError("a dedicated bearer is required")
         except (CapabilityError, OSError):
@@ -179,33 +178,36 @@ class QuizControls:
             expected["explanation_mode_revision"] = mode["revision"]
         return expected
 
-    def _publish(self, keys):
+    def _publish(self, keys, generation):
         with self.ref_lock:
-            if self.action_lock.locked():
+            if self.action_lock.locked() or generation != self.generation:
                 return dict.fromkeys(keys)
             self.refs = {action: self.refs[action] if action in self.refs and self.refs[action][0] == key
                          else (key, token_hex(16)) for action, key in keys.items() if key is not None}
             return {action: self.refs[action][1] if action in self.refs else None for action in keys}
 
-    def _consume(self, action, ref):
+    def _consume(self, action, ref, binding):
         with self.ref_lock:
             saved = self.refs.get(action)
-            if not saved or saved[1] != ref:
+            if not saved or saved[1] != ref or saved[0][0] != binding:
                 raise QuizError(409, "the displayed quiz controls changed")
-            del self.refs[action]
-            return saved[0]
+            self.refs.clear()
+            self.generation += 1
+            return saved[0][1]
 
     def snapshot(self, binding, pair, view, variant_available):
+        with self.ref_lock:
+            generation = self.generation
         try:
             mode = self.mode(binding)
             capture = True
         except QuizError:
             mode, capture = None, False
         result = {"mode": mode}
-        keys = {"mode": fingerprint([binding, mode]) if mode and view == "explanation" else None}
+        keys = {"mode": (binding, mode["revision"]) if mode and view == "explanation" else None}
         if view == "deck":
             variants = None
-            keys["g1"] = fingerprint(binding) if capture else None
+            keys["g1"] = (binding, None) if capture else None
             try:
                 stage = self._stage(binding)
             except QuizError:
@@ -218,41 +220,41 @@ class QuizControls:
                         variants = variant_available(mode["mode"])
                     if not variants:
                         expected = None
-                keys[action] = (fingerprint([binding, action, stage["revision"], expected]) if expected else None)
+                keys[action] = ((binding, {"action": action, "revision": stage["revision"], "expected": expected})
+                                if expected else None)
             staged = stage.get("stage_kind")
             state = stage.get("result_status")
             result["deck"] = {"keys": keys, "stage": staged if staged == "manual" or keys["g3"] else None,
                               "status": state if state == "pending" or keys["g5"] or keys["g6"] else "unavailable"}
-        refs = self._publish(keys)
+        refs = self._publish(keys, generation)
         if view == "deck":
             result["deck"]["keys"] = {action: refs[action] for action in ("g1", "g3", "g5", "g6")}
         else:
             result["mode_ref"] = refs["mode"]
         return result
 
-    def act(self, binding, body, current, variant_available):
+    def act(self, binding, body, current):
         """One explicit tap. The callback rechecks the bound screen and its current routed pair."""
         if not self.action_lock.acquire(blocking=False):
             raise QuizError(409, "a Windows quiz action is already in progress")
         try:
-            return self._act(binding, body, current, variant_available)
+            return self._act(binding, body, current)
         finally:
             self.action_lock.release()
 
-    def _act(self, binding, body, current, variant_available):
+    def _act(self, binding, body, current):
         action = body.get("action")
         if action not in ("mode", "g1", "g3", "g5", "g6"):
             raise QuizError(400, "invalid Windows quiz action")
         if set(body) != ({"action", "ref", "mode", "revision"} if action == "mode" else {"action", "ref"}):
             raise QuizError(400, "invalid Windows quiz action")
-        key = self._consume(action, body["ref"])
+        displayed = self._consume(action, body["ref"], binding)
         if action == "mode":
             mode, revision = body.get("mode"), body.get("revision")
             if (mode not in MODES or
                     not isinstance(revision, str) or not MODE_REVISION.fullmatch(revision)):
                 raise QuizError(400, "invalid Explanation mode change")
-            prior = self.mode(binding)
-            if prior["revision"] != revision or key != fingerprint([binding, prior]):
+            if displayed != revision:
                 raise QuizError(409, "the Explanation mode changed")
             current()
             status, reply = self._ta(binding, "explanation_mode_set", {"mode": mode, "expected_revision": revision})
@@ -260,8 +262,6 @@ class QuizControls:
                 raise QuizError(409, "the Explanation mode changed")
             return {"mode": self._mode(status, reply)}
         if action == "g1":
-            if key != fingerprint(binding):
-                raise QuizError(409, "the displayed quiz controls changed")
             try:
                 stage = self._stage(binding)
             except QuizError:
@@ -277,21 +277,11 @@ class QuizControls:
                 except QuizError:
                     pass  # TA has already advanced its selection. IC refuses old staging at G3.
             return {"accepted": True}
-        stage = self._stage(binding)
-        check_mode = action == "g6" or (action == "g3" and stage.get("stage_kind") == "explanation")
-        mode = None
-        if check_mode:
-            staged = stage.get("current") or {}
-            staged_mode, staged_revision = staged.get("explanation_mode"), staged.get("explanation_mode_revision")
-            if (staged_mode in MODES and isinstance(staged_revision, str)
-                    and MODE_REVISION.fullmatch(staged_revision)):
-                mode = {"mode": staged_mode, "revision": staged_revision}
-        expected = self._expected(stage, current(), mode, action)
-        if not expected or key != fingerprint([binding, action, stage["revision"], expected]):
-            raise QuizError(409, "the displayed result, mode or staging changed")
+        expected = displayed["expected"]
         if current() != {field: expected[field] for field in PAIR_FIELDS}:
             raise QuizError(409, "the displayed quiz result changed")
-        status, reply = self._ic(binding, body={"action": action, "revision": stage["revision"], "expected": expected})
+        # IC checks the observed revision immediately and revalidates the result asynchronously.
+        status, reply = self._ic(binding, body=displayed)
         if status == 409:
             raise QuizError(409, "the Windows result or staging changed")
         if status != 202 or reply != {"accepted": True}:

@@ -507,6 +507,8 @@ class Screens:
         uses = self.app.uses.get(serial)
         url = self.url(serial)
         binding = self._quiz_binding(serial, self._row(serial)[1])
+        if binding and self.discovery.ids.get(transport) != binding["android_id"]:
+            binding = None
         if binding:
             # Delivered by the verified device's ADB launch only. A copied regular page URL carries no owner proof.
             url += "#owner=" + self._quiz_proof(binding)
@@ -657,8 +659,9 @@ class Screens:
                 ("android_id", "ta_service", "ic_secret"))):
             return None
         device = self.discovery.devices.get(serial) if self.discovery else None
-        if (not device or device["kind"] != "tablet"
-                or self.discovery.ids.get(device["transport"]) != saved["android_id"]):
+        known_id = (self.known().get(serial) or {}).get("android_id")
+        if (not device or device["kind"] != "tablet" or known_id != saved["android_id"]
+                or self.discovery.ids.get(device["transport"]) != known_id):
             return None
         reader = values["io_explanation_source"].get("service")
         records = self.quiz_results.records(reader) if reader and self.quiz_results is not None else []
@@ -848,11 +851,11 @@ class Screens:
                 if (latest and latest["key"]) != (selection and selection["key"]):
                     raise Refused(409, "the current question has changed")
                 return snapshot
-            return self.quiz_controls.act(binding, body, pair, variant_available)
+            return self.quiz_controls.act(binding, body, pair)
         except QuizError as error:
             raise Refused(error.status, str(error)) from None
 
-    def act(self, serial, body):
+    def act(self, serial, body, owner_proof=None):
         """One tap from the screen's page, checked against what the screen shows now. Returns the new state; Refused
         when the tap is not allowed or not valid."""
         action = body.get("action")
@@ -908,7 +911,7 @@ class Screens:
             raise
         except Exception as e:  # noqa: BLE001 - the store's refusal, in its words.
             raise Refused(409, str(e)[:300]) from None
-        return self.state(serial)
+        return self.state(serial, owner_proof=owner_proof)
 
     # Agent tools ----------------------------------------------------------------------------------------------------
     def listing(self):

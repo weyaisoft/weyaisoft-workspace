@@ -41,6 +41,8 @@ from .capabilities import Capability, CapabilityError
 
 SERVICE_NAME = r"^[a-z][a-z0-9_]{0,39}(?!\n)$"  # (?!\n): Python's $ also matches before a final newline.
 TOOL_NAME = r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}(?!\n)$"
+TA_OWNER_VARIABLE = "TA_TABLET_OWNER_TOKEN"
+TA_OWNER_SLOT = "training_assistant_tablet_owner"
 SECRET_OWNERS = ("owner", "synapse")  # Who may name a secret on a service record (fixed principals, not settings).
 MANUAL_TIMEOUT_S, CALL_TIMEOUT_S = 15, 40  # utcp-http gives up after 10 s on a manual and 30 s on a call.
 RUN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service", "tool", "inputs"],
@@ -154,7 +156,7 @@ class Services:
         """The service records named name: one, or none; two or more is refused when used (setup)."""
         return [n for n in self.store.nodes("service") if n["fields"].get("name") == name]
 
-    def setup(self, name, owner=None, *, credentialed_record=None):
+    def setup(self, name, owner=None, *, credentialed_record=None, tablet_owner=False):
         """(manual_url, token_variable, token) for a service record a behaviour owned by owner may use, or
         CapabilityError."""
         if not isinstance(name, str) or not re.fullmatch(SERVICE_NAME, name):
@@ -170,6 +172,10 @@ class Services:
         if credentialed_record is not None and (record != credentialed_record or record["owner"] != owner
                 or not fields.get("token_secret") or not fields.get("token_variable")):
             raise CapabilityError(f"service {name}: the selected credentialed record has changed")
+        tablet_credential = (fields.get("token_variable") == TA_OWNER_VARIABLE
+                             or fields.get("token_secret") == TA_OWNER_SLOT)
+        if tablet_credential and not (tablet_owner and owner == "owner" and credentialed_record is not None):
+            raise CapabilityError("the TA tablet owner credential is reserved for the bound tablet")
         if not loopback(fields["manual_url"]):
             raise CapabilityError(f"service {name}: its manual is not on this machine (loopback only)")
         token = None

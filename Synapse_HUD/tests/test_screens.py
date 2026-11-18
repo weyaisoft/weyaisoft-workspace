@@ -474,6 +474,31 @@ class PageTests(ScreensBase):
         self.assertEqual(self.get(state_url)[1]["explanation"],
                          {"question": "New question", "answered": False, "key": None})
 
+    def test_quiz_controls_require_the_bound_tablet_launch_and_fresh_adb_identity(self):
+        serial = self.tablet.serial
+        binding = {"serial": serial, "android_id": self.tablet.android_id,
+                   "ta_service": "ta_tablet_owner", "ic_secret": "ic_deck"}
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {**settings["settings"], "io_quiz_controls": binding}},
+                          settings["revision"])
+        self.set(serial, "show_deck", True)
+        self.screens.quiz_controls = mock.Mock()
+        headers = {"Host": f"localhost:{PORT}"}
+        query = f"?s={serial}&t={self.screens.token(serial)}"
+        roles = "/screen/quiz" + query + "&view=deck"
+        self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
+        self.screens.quiz_controls.snapshot.assert_not_called()
+        self.screens.open_page(serial, serial)
+        launch = self.fake.of("-s", serial, "shell", "am", "start")[-1][-1]
+        proof = launch.split("#owner=", 1)[1].rstrip("'")
+        self.assertNotIn(proof, self.screens.url(serial))
+        headers["X-Synapse-Quiz-Owner"] = proof
+        self.screens.quiz_controls.snapshot.return_value = {}
+        self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 200)
+        self.screens.quiz_controls.snapshot.assert_called_once()
+        self.screens.discovery.ids[serial] = "dead"
+        self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
+
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
         stops at its text_size maximum: changed in the kind record, both follow; a value outside it is refused."""

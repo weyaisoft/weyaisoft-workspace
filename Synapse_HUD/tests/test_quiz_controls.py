@@ -1,8 +1,11 @@
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
+from synapse_hud.core.capabilities import CapabilityError
+from synapse_hud.core.services import Services
 from synapse_hud.core.screens.quiz import (
-    MODES, QuizControls, explanation_of, hst_of
+    QuizControls, QuizError, explanation_of, hst_of
 )
 
 
@@ -90,7 +93,7 @@ class QuizControlsTests(unittest.TestCase):
     def test_one_tap_consumes_g5_ref_and_sends_exact_stage_preconditions(self):
         snapshot = self.controls.snapshot(self.binding, self.pair, "deck", lambda mode: True)
         result = self.controls.act(self.binding, {"action": "g5", "ref": snapshot["deck"]["keys"]["g5"]},
-                                   lambda: self.pair, lambda mode: True)
+                                   lambda: self.pair)
         self.assertEqual(result, {"accepted": True})
         self.assertEqual(self.calls[-1][0:3], (8765, "/v1/typing/prepared/deck", "ic-token"))
         body = self.calls[-1][3]
@@ -98,24 +101,57 @@ class QuizControlsTests(unittest.TestCase):
         self.assertEqual(body["revision"], 4)
         self.assertEqual(body["expected"]["source"], "quiz")
         self.assertEqual(body["expected"]["selection_id"], "selection-1")
-        with self.assertRaisesRegex(Exception, "displayed quiz controls changed"):
+        with self.assertRaisesRegex(QuizError, "displayed quiz controls changed"):
             self.controls.act(self.binding, {"action": "g5", "ref": snapshot["deck"]["keys"]["g5"]},
-                              lambda: self.pair, lambda mode: True)
+                              lambda: self.pair)
 
     def test_g6_dispatch_uses_stage_mode_without_a_ta_read(self):
         snapshot = self.controls.snapshot(self.binding, self.pair, "deck", lambda mode: True)
         self.calls.clear()
         result = self.controls.act(self.binding, {"action": "g6", "ref": snapshot["deck"]["keys"]["g6"]},
-                                   lambda: self.pair, lambda mode: True)
+                                   lambda: self.pair)
         self.assertEqual(result, {"accepted": True})
-        self.assertEqual([call[1] for call in self.calls],
-                         ["/v1/typing/prepared/deck", "/v1/typing/prepared/deck"])
-        self.assertFalse(any("explanation_mode" in call[1] for call in self.calls))
+        self.assertEqual(self.calls, [(8765, "/v1/typing/prepared/deck", "ic-token", {
+            "action": "g6", "revision": 4,
+            "expected": {**self.pair, "source": "quiz", "selection_id": "selection-1",
+                         "explanation_mode_revision": "a" * 32},
+        })])
+
+    def test_consumed_generation_cannot_publish_a_stale_snapshot(self):
+        snapshot = self.controls.snapshot(self.binding, self.pair, "deck", lambda mode: True)
+        post = {"action": "g5", "ref": snapshot["deck"]["keys"]["g5"]}
+        publish = self.controls._publish
+        dispatched = False
+
+        def race(keys, generation):
+            nonlocal dispatched
+            if not dispatched:
+                dispatched = True
+                self.controls.act(self.binding, post, lambda: self.pair)
+            return publish(keys, generation)
+
+        with mock.patch.object(self.controls, "_publish", side_effect=race):
+            stale = self.controls.snapshot(self.binding, self.pair, "deck", lambda mode: True)
+        self.assertEqual(stale["deck"]["keys"], dict.fromkeys(("g1", "g3", "g5", "g6")))
+
+    def test_services_reserves_owner_credential_for_the_exact_tablet_record(self):
+        record = self.services.records("training_assistant_tablet_owner")[0]
+        record["fields"]["name"] = "training_assistant_tablet_owner"
+        secret = mock.Mock(return_value="fixture")
+        services = Services(SimpleNamespace(nodes=lambda kind: [record]), secret=secret)
+        for owner, extras in (("agent:other", {}), ("owner", {}),
+                              ("owner", {"credentialed_record": record})):
+            with self.assertRaisesRegex(CapabilityError, "reserved"):
+                services.setup("training_assistant_tablet_owner", owner, **extras)
+        secret.assert_not_called()
+        self.assertEqual(services.setup("training_assistant_tablet_owner", "owner", credentialed_record=record,
+                                        tablet_owner=True)[2], "fixture")
+        secret.assert_called_once_with("training_assistant_tablet_owner")
 
     def test_g1_is_one_call_and_invalidates_previous_ic_revision(self):
         snapshot = self.controls.snapshot(self.binding, self.pair, "deck", lambda mode: True)
         result = self.controls.act(self.binding, {"action": "g1", "ref": snapshot["deck"]["keys"]["g1"]},
-                                   lambda: self.pair, lambda mode: True)
+                                   lambda: self.pair)
         self.assertEqual(result, {"accepted": True})
         paths = [call[1] for call in self.calls]
         self.assertEqual(paths[-3:], ["/v1/typing/prepared/deck",

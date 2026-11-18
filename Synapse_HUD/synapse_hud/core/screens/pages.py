@@ -122,7 +122,7 @@ class ScreenPages:
                 view = "explanation" if action.get("action") == "mode" else "deck"
                 result = self.screens.quiz(serial, headers.get("X-Synapse-Quiz-Owner"), view, action)
                 return _json(202 if action.get("action") != "mode" else 200, result)
-            return _json(200, self.screens.act(serial, body))
+            return _json(200, self.screens.act(serial, body, owner_proof=headers.get("X-Synapse-Quiz-Owner")))
         except Refused as e:
             return _json(e.status, {"error": str(e)})
 
