@@ -6,6 +6,7 @@ boundary); the store, behaviours, permissions, tool server and window host are t
 import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -15,7 +16,7 @@ from unittest import mock
 
 from synapse_hud.core.behaviours import Behaviours, View
 from synapse_hud.core.cameras.cameras import Cameras
-from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.capabilities import CHANGE_SETTING, CapabilityError, framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
 from synapse_hud.core.screens import adb as adbm
 from synapse_hud.core.screens.app import APK, INFO
@@ -170,8 +171,8 @@ class FoundTests(ScreensBase):
         self.assertFalse(any(k.startswith("show_") or k == "full_screen" for r in rows.values() for k in r))
         cards = {c["name"]: c for c in self.screens.lines(self.node())["cards"]}
         self.assertEqual([s["field"] for s in cards["Galaxy S22+"]["switches"]],
-                         ["show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_camera",
-                          "full_screen"])
+                         ["show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_explanation",
+                          "show_camera", "full_screen"])
         self.assertNotIn("full_screen", [s["field"] for s in cards["Living room TV"]["switches"]])
         deck = cards["Galaxy S22+"]["switches"][0]
         self.assertEqual((deck["label"], deck["help"], deck["on"]),
@@ -346,8 +347,10 @@ class PageTests(ScreensBase):
         self.assertEqual(state["approvals"], [])
         self.assertEqual(state["words"]["tab_theme"], "Theme")
         self.assertTrue(all(k.startswith("--t-") for k in state["style"]))
+        poll_seq = state["state_seq"]
         status, state = self.post({"action": "skin", "skin_id": "theme.nord"})
         self.assertEqual((status, state["skin"], theme_in_use(self.store)["id"]), (200, "theme.nord", "theme.nord"))
+        self.assertGreater(state["state_seq"], poll_seq)
         status, state = self.post({"action": "text_size", "step": 1})
         self.assertEqual((status, state["text_size"], self.rows()["R3CT001"]["text_size"]), (200, 125, 125))
         self.assertEqual(self.post({"action": "capture", "capture": "screen", "on": True})[0], 403)
@@ -379,6 +382,97 @@ class PageTests(ScreensBase):
         self.assertEqual(self.get(state_url + "&feed=" + changed["version"])[1]["feed"]["panes"][0]["entries"], [])
         self.set("R3CT001", "show_feed", False)
         self.assertNotIn("feed", self.get(state_url)[1])
+
+    def test_explanation_reads_only_the_current_named_quiz_pair(self):
+        from synapse_hud.core.feed import Feed
+        from synapse_hud.core.settings import Registry
+
+        feed = self.screens.feed = Feed(self.store, clock=lambda: self.now[0])
+        source = {"publisher": "agent:ta", "service": "ta_quiz_results"}
+        settings = Registry(self.store)
+        for field, value in source.items():
+            settings.apply("setting.io_explanation_source", {"op": "set", "field": field, "value": value})
+        saved = self.store.get("store.settings")
+        routes = [{"name": f"{stream} {target}", "stream": stream, "target": target}
+                  for stream in ("input", "output") for target in ("screen:fire-tablet", "screen:galaxy-s22")]
+        self.store.update(saved["id"], {"settings": {**saved["settings"], "io_routes": routes,
+            "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True},
+                          {"principal": AGENT, "input_post": True}]}}, saved["revision"])
+        service = {"id": "service.ta_quiz_results", "revision": 1, "owner": OWNER,
+                   "fields": {"token_secret": "sealed", "token_variable": "TA_QUIZ_RESULT_TOKEN"}}
+        calls = []
+        result = {"schema_version": 1, "question_id": "q-one", "request_id": "r-one", "status": "final",
+                  "explanation": ["The saved explanation."], "private_field": "Do not render this."}
+
+        def read(service_name, tool, args, owner, credentialed_record):
+            self.assertEqual(credentialed_record, service)
+            calls.append((service_name, tool, args, owner))
+            return dict(result)
+
+        self.screens.quiz_results = SimpleNamespace(records=lambda name: [service], call=read)
+        serial = "G0W0001"
+        query = f"?s={serial}&t={self.screens.token(serial)}"
+        state_url = "/screen/state" + query
+        lookup = "/screen/explanation" + query
+        self.assertEqual(self.get(lookup)[0], 403)
+        self.set(serial, "show_feed", True)
+        self.set(serial, "show_explanation", True)
+        self.assertEqual(self.get(state_url)[1]["tabs"], ["feed", "explanation"])
+        self.assertIsNone(self.get(state_url)[1]["explanation"])
+        question = {"kind": "question", "text": "What is 2 + 2?", "conversation": "quiz", "client_id": "q-one"}
+        posted = feed.post("input", "agent:ta", question)
+        state = self.get(state_url)[1]["explanation"]
+        self.assertEqual(state, {"question": question["text"], "answered": False, "key": None})
+        self.assertEqual(self.get(lookup)[0], 409)
+        self.assertEqual(calls, [])
+        feed.post("output", "agent:ta", {"kind": "answer", "text": "4", "in_reply_to": posted["id"],
+                                        "conversation": "quiz", "client_id": "r-one"})
+        feed.post("input", AGENT, dict(question, text="Another publisher's question"))
+        current = self.get(state_url)[1]["explanation"]
+        self.assertEqual(current["question"], question["text"])
+        self.assertTrue(current["answered"])
+        self.assertNotIn("question_id", current)
+        self.assertEqual(calls, [])  # An ordinary state poll never waits for TA.
+        lookup += "&ref=" + current["key"]
+        self.assertEqual(self.get(lookup + "&question_id=forged"),
+                         (200, {"status": "final", "parts": ["The saved explanation."]}))
+        self.assertEqual(calls, [("ta_quiz_results", "quiz_result_get",
+                                 {"question_id": "q-one", "request_id": "r-one"}, OWNER)])
+        with mock.patch.object(self.screens.quiz_results, "call", side_effect=CapabilityError("offline")):
+            self.assertEqual(self.get(lookup), (503, {"error": "the explanation service is unavailable"}))
+        result["request_id"] = "another"
+        self.assertEqual(self.get(lookup)[1], {"status": "unavailable"})
+        result["request_id"] = "r-one"
+        result.pop("explanation")
+        self.assertEqual(self.get(lookup)[1], {"status": "final", "parts": []})
+        service["owner"] = AGENT
+        self.assertEqual(self.get(lookup)[0], 409)
+        self.assertIsNone(self.get(state_url)[1]["explanation"]["key"])
+        self.assertEqual(len(calls), 3)
+        service["owner"] = OWNER
+        self.set("R3CT001", "show_explanation", True)
+        other_query = f"?s=R3CT001&t={self.token}"
+        other_state = self.get("/screen/state" + other_query)[1]["explanation"]
+        self.assertTrue(other_state["key"])
+        self.assertNotEqual(other_state["key"], current["key"])
+        other = "/screen/explanation" + other_query + "&ref=" + current["key"]
+        self.assertEqual(self.get(other)[0], 409)
+        saved = self.store.get("store.settings")
+        self.store.update(saved["id"], {"settings": {**saved["settings"], "io_routes": [
+            route for route in routes if (route["stream"], route["target"]) != ("output", "screen:galaxy-s22")
+        ]}}, saved["revision"])
+        self.assertEqual(self.get("/screen/state" + other_query)[1]["explanation"],
+                         {"question": question["text"], "answered": False, "key": None})
+        self.assertEqual(self.get("/screen/state" + query)[1]["explanation"]["key"], current["key"])
+
+        def newer_question(*args, **kwargs):
+            feed.post("input", "agent:ta", dict(question, text="New question", client_id="q-two"))
+            return read(*args, **kwargs)
+
+        self.screens.quiz_results.call = newer_question
+        self.assertEqual(self.get(lookup)[0], 409)  # A slow reply must not win over the next question.
+        self.assertEqual(self.get(state_url)[1]["explanation"],
+                         {"question": "New question", "answered": False, "key": None})
 
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
@@ -412,6 +506,140 @@ class PageTests(ScreensBase):
         self.assertEqual((camera["name"], camera["state"], camera["src"]),
                          ("Galaxy S22+ back", "off", None))
         self.assertEqual(camera["text"], "Off: the active mode does not allow the camera.")
+
+
+class ExplanationBrowserTests(unittest.TestCase):
+    def run_page(self, steps):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "screen.js"
+        script = """
+const assert = require('node:assert/strict');
+const calls = [];
+class Element {
+  children = [];
+  dataset = {};
+  style = {setProperty() {}, removeProperty() {}};
+  classList = {add() {}};
+  text = '';
+  appendChild(child) { this.children.push(child); }
+  set textContent(value) { this.text = value; this.children = []; }
+  get textContent() { return this.text + this.children.map(child => child.textContent).join(' '); }
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
+  setAttribute() {}
+  addEventListener() {}
+}
+const root = new Element();
+globalThis.document = {getElementById: () => root, documentElement: new Element(),
+  createElement: () => new Element(), addEventListener() {}};
+globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
+globalThis.location = {search: '?s=tablet&t=page-token'};
+globalThis.localStorage = {getItem: () => 'explanation'};
+let tick, now = 1000, stateSequence = 0;
+Date.now = () => now;
+globalThis.setInterval = fn => { tick = fn; };
+globalThis.fetch = url => new Promise(resolve => {
+  calls.push({url, reply: (status, body) => {
+    if (status === 200 && url.startsWith('/screen/state?')) body = {state_seq: ++stateSequence, ...body};
+    resolve({status, ok: status === 200, json: async () => body});
+  }});
+});
+const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100,
+  explanation: {question, key, answered: !!key}});
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const take = path => {
+  const call = calls.shift();
+  assert.ok(call && call.url.startsWith(path + '?'), 'expected ' + path);
+  return call;
+};
+eval(require('node:fs').readFileSync(process.argv[1], 'utf8'));
+""" + "\n(async () => {\n" + steps + "\n})().catch(error => { console.error(error); process.exitCode = 1; });"
+        done = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=30,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_slow_poll_and_result_cannot_restore_an_old_pair(self):
+        self.run_page("""
+take('/screen/state').reply(200, state('Old question', 'old'));
+await settle();
+const lookup = take('/screen/explanation');
+tick();
+const older = take('/screen/state');
+tick();
+take('/screen/state').reply(200, state('New question', null));
+await settle();
+assert.match(root.textContent, /New question/);
+older.reply(200, {...state('Old question', 'old'), state_seq: 1});
+lookup.reply(200, {status: 'final', parts: ['Old explanation']});
+await settle();
+assert.match(root.textContent, /New question/);
+assert.doesNotMatch(root.textContent, /Old question|Old explanation/);
+assert.equal(calls.length, 0);
+""")
+
+    def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):
+        self.run_page("""
+const earlierRequest = take('/screen/state');
+tick();
+const laterRequest = take('/screen/state');
+earlierRequest.reply(200, {...state('Current question', null), state_seq: 2});
+await settle();
+laterRequest.reply(200, {...state('Previous question', 'old'), state_seq: 1});
+await settle();
+assert.match(root.textContent, /Current question/);
+assert.equal(calls.length, 0);
+""")
+
+    def test_a_poll_from_the_previous_boot_cannot_restore_explanation_during_reload(self):
+        self.run_page("""
+let reloads = 0;
+location.reload = () => { reloads += 1; };
+take('/screen/state').reply(200, state('Previous question', null));
+await settle();
+assert.match(root.textContent, /Previous question/);
+tick();
+const previousBoot = take('/screen/state');
+tick();
+take('/screen/state').reply(200, {...state('New question', null), boot: 2, state_seq: 1});
+await settle();
+assert.equal(reloads, 1);
+assert.equal(root.textContent, '');
+previousBoot.reply(200, {...state('Previous question', 'old'), state_seq: 2});
+await settle();
+assert.equal(root.textContent, '');
+tick();
+assert.equal(calls.length, 0);
+""")
+
+    def test_a_temporary_lookup_failure_recovers_and_final_is_cached(self):
+        self.run_page("""
+const current = state('Question', 'pair');
+take('/screen/state').reply(200, current);
+await settle();
+take('/screen/explanation').reply(503, {});
+await settle();
+tick();
+take('/screen/state').reply(200, current);
+await settle();
+assert.equal(calls.length, 0);
+now += 6000;
+tick();
+take('/screen/state').reply(200, current);
+await settle();
+take('/screen/explanation').reply(200, {status: 'final', parts: ['Saved explanation']});
+await settle();
+assert.match(root.textContent, /Saved explanation/);
+tick();
+take('/screen/state').reply(200, current);
+await settle();
+assert.equal(calls.length, 0);
+tick();
+take('/screen/state').reply(403, {});
+await settle();
+assert.doesNotMatch(root.textContent, /Question|Saved explanation/);
+""")
 
 
 class CameraTests(ScreensBase):
@@ -464,6 +692,22 @@ class AgentTests(ScreensBase):
                               inputs={"screen": "Galaxy S22+", "field": "full_screen", "on": True})
         self.assertEqual(cap.prepare(ctx), ["only the owner sets a screen's Full screen, from the Screens panel"])
         self.assertEqual(cap.prepare(SimpleNamespace(**{**vars(ctx), "caller": OWNER})), [])
+
+    def test_only_owner_can_enable_explanation_through_screen_or_generic_settings(self):
+        serial = "R3CT001"
+        rows = self.screens.rows()
+        next(row for row in rows if row["serial"] == serial)["show_explanation"] = True
+        switch = {"screen": "Galaxy S22+", "field": "show_explanation", "on": True}
+        self.assertEqual(capabilities(self.screens)[0].prepare(SimpleNamespace(
+            element=self.node(), caller=AGENT, inputs=switch)),
+            ["only the owner sets a screen's Explanation, from the Screens panel"])
+        with self.assertRaisesRegex(Refused, "args.field"):
+            self.tools.call(AGENT, "screen_show_request", {**switch, "field": "explanation"})
+        ctx = SimpleNamespace(store=self.store, caller=AGENT, element=self.node(), report=mock.Mock(),
+                              inputs={"setting": "screens", "value": rows})
+        with self.assertRaisesRegex(CapabilityError, "only the owner.*Explanation"):
+            CHANGE_SETTING.run(ctx)
+        self.assertNotIn("show_explanation", self.rows()[serial])
 
 
 class PanelClickTests(ScreensBase):

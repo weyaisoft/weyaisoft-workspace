@@ -2,8 +2,8 @@
 phones, tablets and TVs found over adb show the parts the owner turns on for them.
 
 The list (the screens setting on the screen list node, kind screen_list, as the overlay's screens setting): one row per
-screen, labelled by its name: its serial, which parts it shows (Deck, Capture, Theme, Approvals, Feed, Camera: one tab
-each), its Full screen, its text size, its tilt and a camera frame rate. A screen found for the first time gets its row
+screen, labelled by its name: its serial, which parts it shows as tabs, its Full screen, its text size, its tilt and a
+camera frame rate. A screen found for the first time gets its row
 once (text size 150% for a tablet, 100% otherwise, tilt 0, fps 30, nothing shown) and the known list (screens_known,
 the overlay's store tables screens and screen_ids) remembers it, so a row the owner removes is not added again; a screen
 found that already has a row is remembered too. Each screen's android_id is kept there, so another device giving its
@@ -25,7 +25,8 @@ The page's token is an HMAC of the serial under a key sealed with DPAPI, so it i
 one screen. state() carries only what the parts turned on show, and act() checks each tap against them when it arrives:
 Theme (or Deck) puts a theme in use for everything; A- and A+ change the screen's own text size; Approvals only shows
 what waits (answered on the PC); Capture shows the active mode and enabled captures, with controls on the PC.
-The read-only Feed shows routed entries. The voice_stop action stops speech (REQ-0044).
+The read-only Feed shows routed entries. Explanation reads the current routed quiz result. The voice_stop action
+stops speech (REQ-0044).
 pages.py serves them over the tool server's loopback port; screens reach it only through adb reverse.
 
 adb is the pinned platform-tools in runtime/tools (scripts/get_screen_tools.py fetches and checks it). Without it the
@@ -58,16 +59,18 @@ import threading
 import time
 from pathlib import Path
 
+from ..capabilities import CapabilityError
+from ..feed import fingerprint, screen_target
+from ..permissions import OWNER
 from ..store import StaleRevision
 from ..themes import theme_in_use, use_theme
 from ..tree import Tree
-from ..feed import screen_target
 from . import adb as adbm
 from .app import CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
 from .discovery import Discovery
 
-TABS = ("deck", "capture", "theme", "approvals", "feed")  # The parts a screen can show, in tab order.
-SHOW = tuple(f"show_{t}" for t in (*TABS, "camera"))  # A screen's six show switches.
+SHOW = ("show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_camera")
+TABS = (*[field.removeprefix("show_") for field in SHOW[:-1]], "explanation")
 KEY_SECRET = "screen-pages/key"
 SERIAL = re.compile(r"[A-Za-z0-9._-]{1,64}")
 TOKEN = re.compile(r"[0-9a-f]{64}")
@@ -124,6 +127,7 @@ class Screens:
         self.local_ips, self.probe = local_ips, probe
         self.lock = threading.RLock()
         self.boot = int(time.time() * 1000)
+        self.state_seq = 0
         self.key = None  # The page key, read or made at the first token (sealed for this Windows user).
         self.listeners = []  # Called when the screens found, the list or a screen's state changes.
         self.serving = {}  # serial -> transport of live services besides pages (a camera reader)
@@ -135,6 +139,7 @@ class Screens:
         rows = self._rows()
         self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
         self.feed = self.modes = None
+        self.quiz_results = None  # Services, for the Explanation tab's separate read.
         self.camera = None  # cameras.Cameras.screen_view(serial, token)
         self.voice = None  # The speech queue (core/voice/speech.py): the Feed's Stop stops all speech.
         self.panel_closed = set()  # (serial, panel) the owner closed with its x, until the screen's camera setting changes
@@ -644,13 +649,18 @@ class Screens:
     def state(self, serial, feed_version=None):
         """What the screen's page draws: only what its parts show."""
         from ..drawing import theme_vars
-        rows = self._rows()
-        row = next((r for r in rows if r["serial"] == serial), None)
-        tabs = self._tabs(row)
+        with self.store.lock:
+            rows = self._rows()
+            row = next((r for r in rows if r["serial"] == serial), None)
+            tabs = self._tabs(row)
+            selection = self._quiz_selection(row, rows) if "explanation" in tabs else None
+            self.state_seq += 1
+            state_seq = self.state_seq
         device = self.discovery.devices.get(serial) if self.discovery else None
         words = self.page_words()
         theme = theme_in_use(self.store)
-        out = {"boot": self.boot, "name": row["name"] if row else device["name"] if device else serial, "listed": row is not None,
+        out = {"boot": self.boot, "state_seq": state_seq,
+               "name": row["name"] if row else device["name"] if device else serial, "listed": row is not None,
                "kind": device["kind"] if device else None, "tabs": tabs,
                "text_size": (row or {}).get("text_size") or (150 if device and device["kind"] == "tablet" else 100),
                "tilt": (row or {}).get("tilt") or 0,
@@ -672,6 +682,9 @@ class Screens:
             name = out["name"]
             duplicate = sum(screen_target(saved["name"]) == screen_target(name) for saved in rows) > 1
             out["feed"] = self.feed.screen(name, out["kind"], same_name=duplicate, version=feed_version)
+        if "explanation" in tabs:
+            out["explanation"] = ({k: selection[k] for k in ("question", "answered", "key")}
+                                  if selection is not None else None)
         if "capture" in tabs and self.modes is not None:
             active = self.modes.active()
             out["capture"] = {"name": active["name"], "on": self.modes.labels(active["captures_on"])}
@@ -679,6 +692,64 @@ class Screens:
             out["camera"] = self.camera(serial, self.token(serial)) if self.camera is not None else {
                 "name": None, "state": "stopped", "text": words.get("cameras_off", ""), "src": None}
         return out
+
+    def _quiz_selection(self, row, rows):
+        if not row or not row.get("show_explanation") or self.feed is None:
+            return None
+        target = screen_target(row["name"])
+        if sum(screen_target(saved["name"]) == target for saved in rows) != 1:
+            return None
+        selection = self.feed.quiz_selection(row["name"])
+        if selection is not None and selection["key"]:
+            service = selection["service"]
+            records = self.quiz_results.records(service) if self.quiz_results is not None else []
+            record = records[0] if len(records) == 1 else None
+            if (record and record["owner"] == OWNER and record["fields"].get("token_secret")
+                    and record["fields"].get("token_variable")):
+                selection["key"] = fingerprint([row["serial"], target, selection["key"], record])
+                selection["record"] = record
+            else:
+                selection["key"] = None
+        return selection
+
+    def explanation(self, serial, key):
+        """Read the current quiz pair server-side. The screen cannot supply a service name or TA IDs."""
+        def current():
+            with self.store.lock:
+                rows = self._rows()
+                row = next((saved for saved in rows if saved["serial"] == serial), None)
+                if not row or not row.get("show_explanation"):
+                    raise Refused(403, "the explanation is not shown on this screen")
+                selection = self._quiz_selection(row, rows)
+                if not key or not selection or selection["key"] != key:
+                    raise Refused(409, "the current question has changed")
+                return selection
+
+        selection = current()
+        service = selection["service"]
+        args = {name: selection[name] for name in ("question_id", "request_id")}
+        try:
+            result = self.quiz_results.call(service, "quiz_result_get", args, owner=OWNER,
+                                            credentialed_record=selection["record"])
+        except (CapabilityError, OSError):
+            current()
+            raise Refused(503, "the explanation service is unavailable") from None
+        current()  # Discard a reply that came back after a new question, revocation, or routing change.
+        if not isinstance(result, dict) or type(result.get("schema_version")) is not int:
+            return {"status": "unavailable"}
+        if result["schema_version"] != 1 or any(result.get(name) != value for name, value in args.items()):
+            return {"status": "unavailable"}
+        if result.get("status") != "final":
+            return {"status": "pending" if result.get("status") == "pending" else "unavailable"}
+        parts = result.get("explanation", [])
+        if not isinstance(parts, list) or not all(isinstance(part, str) and part.strip() for part in parts):
+            return {"status": "unavailable"}
+        try:
+            if sum(len(part.encode("utf-8")) for part in parts) > self.store.get("config.service")["fields"]["max_body"]:
+                return {"status": "unavailable"}
+        except UnicodeEncodeError:
+            return {"status": "unavailable"}
+        return {"status": "final", "parts": parts}
 
     def act(self, serial, body):
         """One tap from the screen's page, checked against what the screen shows now. Returns the new state; Refused
@@ -771,13 +842,14 @@ def capabilities(screens=None):
     from ..capabilities import Capability, CapabilityError
 
     def here(ctx):
-        from ..permissions import OWNER
         if screens is None:
             return ["screens are not run here"]
         if ctx.element["kind"] != "screen_list":
             return ["screen.show runs on a screens list"]
-        if ctx.caller != OWNER and ctx.inputs["field"] not in SHOW:  # No tool sets Full screen (agent_tools.py).
-            return ["only the owner sets a screen's Full screen, from the Screens panel"]
+        field = ctx.inputs["field"]
+        if ctx.caller != OWNER and field not in SHOW:
+            label = "Explanation" if field == "show_explanation" else "Full screen"
+            return [f"only the owner sets a screen's {label}, from the Screens panel"]
         return []
 
     def go(ctx):
@@ -788,10 +860,10 @@ def capabilities(screens=None):
         ctx.report("done", result={"status": status})
 
     return [Capability("screen.show", "Turns one of a screen's switches on or off: a part it shows (deck, capture, "
-                       "theme, approvals, feed, camera) or, but on a TV, its Full screen. Only the Screens panel sets "
-                       "Full screen.",
+                       "theme, approvals, feed, camera, explanation) or, but on a TV, its Full screen. "
+                       "Only the Screens panel sets Explanation and Full screen.",
                        {"type": "object", "additionalProperties": False, "required": ["screen", "field", "on"],
                         "properties": {"screen": {"type": "string", "minLength": 1, "maxLength": 40},
-                                       "field": {"enum": [*SHOW, "full_screen"]},
+                                       "field": {"enum": [*SHOW, "show_explanation", "full_screen"]},
                                        "on": {"type": "boolean"}}},
                        go, prepare=here)]

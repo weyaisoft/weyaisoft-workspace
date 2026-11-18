@@ -14,7 +14,7 @@ import time
 from .tree import Tree
 
 POST_STREAM = {"input_post": "input", "output_post": "output"}
-SETTINGS = frozenset({"io_grants", "io_routes", "io_keep", "io_split_qa"})
+SETTINGS = frozenset({"io_grants", "io_routes", "io_keep", "io_split_qa", "io_explanation_source"})
 ENTRY_LIMIT = 2000  # Per stream, as in Synapse_Overlay.
 BYTE_LIMIT = 20_000_000  # Per stream, accounting for option labels and other posted text.
 
@@ -52,6 +52,11 @@ def dispatch(routes, entry):
         if route.get("stop"):
             break
     return targets, voice
+
+
+def routed_to(entry, targets, routes, version):
+    return bool(entry["targets"] & targets and
+                (entry["routes_version"] == version or dispatch(routes, entry)[0] & targets))
 
 
 class Feed:
@@ -166,13 +171,13 @@ class Feed:
             self._prune(self.clock(), values["io_keep"])
             # A named route must address exactly one configured screen.
             targets = {kind} if same_name else {kind, screen_target(name)}
-            routes_version = fingerprint(values["io_routes"])
+            routes = values["io_routes"]
+            routes_version = fingerprint(routes)
             panes = []
             for pane in values["io_split_qa"]:
                 stream = pane["stream"]
                 entries = list(islice((entry for entry in reversed(self.entries[stream].values())
-                                       if entry["targets"] & targets and (entry["routes_version"] == routes_version or
-                                           dispatch(values["io_routes"], entry)[0] & targets)), pane["keep"]))
+                                       if routed_to(entry, targets, routes, routes_version)), pane["keep"]))
                 panes.append({"title": pane["title"], "share": pane["share"], "stream": stream,
                               "entries": [self._shown(entry) for entry in reversed(entries)]})
             question_ids = {entry["id"] for pane in panes if pane["stream"] == "input" for entry in pane["entries"]}
@@ -185,6 +190,31 @@ class Feed:
             if current != version:
                 reply["panes"] = panes
             return reply
+
+    def quiz_selection(self, name):
+        """Resolve the latest question and its answer on this screen's named route, for the configured TA publisher."""
+        with self.store.lock, self.lock:
+            values = self._values()
+            source = values["io_explanation_source"]
+            publisher = source.get("publisher")
+            if not publisher:
+                return None
+            self._prune(self.clock(), values["io_keep"])
+            routes = values["io_routes"]
+            version = fingerprint(routes)
+            targets = {screen_target(name)}
+            question = next((entry for entry in reversed(self.entries["input"].values())
+                             if entry["from"] == publisher and routed_to(entry, targets, routes, version)), None)
+            if question is None:
+                return None
+            answer = next((entry for entry in reversed(self.entries["output"].values())
+                           if entry["from"] == publisher and entry["in_reply_to"] == question["id"]
+                           and routed_to(entry, targets, routes, version)), None)
+            service, qid = source.get("service"), question.get("client_id")
+            rid = answer.get("client_id") if answer else None
+            key = fingerprint([service, question["id"], answer["id"]]) if service and qid and rid else None
+            return {"question": question["text"], "answered": answer is not None, "key": key,
+                    "service": service, "question_id": qid, "request_id": rid}
 
     @staticmethod
     def _shown(entry):

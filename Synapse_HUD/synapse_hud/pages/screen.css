@@ -97,6 +97,9 @@ button{font:inherit;color:inherit}
 .feed-selected,.feed-summary{font-weight:600;white-space:pre-wrap;margin-bottom:6px}
 .feed-text,.feed-options li{white-space:pre-wrap}
 .feed-options{list-style:none;padding:0;margin:6px 0 0}
+.explanation-question{font:var(--t-heading-weight) var(--fs)/1.35 var(--t-font-head);margin:0 0 12px}
+.explanation-question,.explanation-part{white-space:pre-wrap;overflow-wrap:anywhere}
+.explanation-part{margin:0 0 12px}
 @media(orientation:portrait){
   .feed{grid-template-columns:minmax(0,1fr);
     grid-template-rows:minmax(0,var(--questions,1fr)) minmax(0,var(--answers,1fr))}

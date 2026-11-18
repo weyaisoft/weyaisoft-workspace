@@ -12,6 +12,9 @@
   var TOKENVAR = /^--t-[a-z0-9-]{1,40}$/;
   var cam = null;  // The Camera tab's picture, kept across draws.
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
+  var explanation = null, explanationRequest = null, explanationRetryAt = 0;
+  var reloading = false;
+  var stateRequest = 0, appliedRequest = 0, appliedSnapshot = 0, discardThrough = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
 
   function W(key, name) {
@@ -198,6 +201,24 @@
         split.appendChild(v.box);
       });
       return split;
+    },
+    explanation: function () {
+      var v = panel(W("tab_explanation")), current = S.explanation;
+      v.box.classList.add("explanation-view");
+      if (current) v.body.appendChild(el("h2", "explanation-question", current.question));
+      if (current && current.key) v.box.dataset.explanationKey = current.key;
+      var result = current && explanation && explanation.key === current.key ? explanation.result : null;
+      if (result && !lost && result.status === "final" && result.parts.length) {
+        result.parts.forEach(function (part) { v.body.appendChild(el("p", "explanation-part", part)); });
+      } else {
+        var word = !current ? "empty" : lost ? "unavailable" : !current.answered ? "pending" :
+          !current.key ? "unavailable" : !result ? "loading" :
+          result.status === "final" ? "missing" : result.status;
+        var hint = el("div", "hint", W("explanation_" + word));
+        hint.setAttribute("role", "status");
+        v.body.appendChild(hint);
+      }
+      return v.box;
     }
   };
 
@@ -210,9 +231,11 @@
       nav.setAttribute("role", "tablist");
       tabs.forEach(function (t) {
         var b = btn("tab", W("tab_" + t), null, function () {
+          if (tab !== t) clearExplanation();
           tab = t;
           try { localStorage.setItem("synapse.tab." + SERIAL, t); } catch (e) { /* not kept */ }
           draw(true);
+          readExplanation();
         });
         b.setAttribute("role", "tab");
         b.setAttribute("aria-selected", t === tab ? "true" : "false");
@@ -242,7 +265,7 @@
 
   function draw(force) {
     if (!S) return;
-    var now = JSON.stringify([S, tab, lost, said, !!document.fullscreenElement, window.innerWidth, window.innerHeight, clock()]);
+    var now = JSON.stringify([S, tab, explanation, lost, said, !!document.fullscreenElement, window.innerWidth, window.innerHeight, clock()]);
     if (!force && now === shown) return;
     shown = now;
     applyStyle(S.style);
@@ -250,6 +273,9 @@
     var k = applySize(S.text_size), tabs = S.tabs.slice();
     if (tabs.indexOf(tab) < 0) tab = tabs[0] || "";
     var feedScroll = new Map();
+    var oldExplanation = root.querySelector(".explanation-view[data-explanation-key]");
+    var explanationScroll = oldExplanation && S.explanation &&
+      oldExplanation.dataset.explanationKey === S.explanation.key ? oldExplanation.scrollTop : 0;
     root.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
       if (pane.scrollHeight - pane.scrollTop - pane.clientHeight > 2)
         feedScroll.set(pane.dataset.feedStream, pane.scrollTop);
@@ -270,6 +296,8 @@
       main.appendChild(e);
     }
     root.appendChild(main);
+    var explanationView = main.querySelector(".explanation-view");
+    if (explanationView) explanationView.scrollTop = explanationScroll;
     main.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
       pane.scrollTop = feedScroll.has(pane.dataset.feedStream) ? feedScroll.get(pane.dataset.feedStream) : pane.scrollHeight;
     });
@@ -283,35 +311,112 @@
 
   // Talking to the PC ----------------------------------------------------------------------------------------------
   function say(text, bad) { said = text; saidBad = !!bad; saidUntil = Date.now() + 4000; }
-  function got(s) {
-    if (boot && s.boot !== boot) { location.reload(); return; }
+  function acceptState(request, state) {
+    if (reloading || request <= discardThrough) return false;
+    // The server can process overlapping polls and taps in a different order from the sends.
+    if (state && state.boot === boot) {
+      if (state.state_seq <= appliedSnapshot) return false;
+    } else if (request <= appliedRequest) return false;
+    appliedRequest = Math.max(appliedRequest, request);
+    return true;
+  }
+  function got(s, previousFeed) {
+    if (boot && s.boot !== boot) {
+      reloading = true;
+      clearExplanation();
+      S = null;
+      root.textContent = "";
+      location.reload();
+      return;
+    }
     boot = s.boot;
-    if (s.feed && !s.feed.panes && S && S.feed && s.feed.version === S.feed.version) s.feed = S.feed;
+    appliedSnapshot = s.state_seq;
+    delete s.state_seq;  // A new snapshot number alone does not require a redraw.
+    if (s.feed && !s.feed.panes && previousFeed && s.feed.version === previousFeed.version) s.feed = previousFeed;
+    if (!s.explanation || !S || !S.explanation || s.explanation.key !== S.explanation.key) clearExplanation();
     S = s;
     if (s.said) say(s.said, false);
     lost = false;
   }
+  function clearExplanation() {
+    explanation = null;
+    explanationRetryAt = 0;
+    if (explanationRequest) explanationRequest.abort();
+    explanationRequest = null;
+  }
+  function readExplanation() {
+    var key = S && S.explanation && S.explanation.key;
+    if (tab !== "explanation" || lost || !key || explanationRequest || Date.now() < explanationRetryAt ||
+        (explanation && explanation.result.status !== "pending" && !explanationRetryAt)) return;
+    var request = new AbortController();
+    explanationRequest = request;
+    var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) + "&ref=" + encodeURIComponent(key);
+    fetch("/screen/explanation" + query, {cache: "no-store", signal: request.signal})
+      .then(function (r) {
+        if (r.status === 403 || r.status === 409) return null;
+        if (!r.ok) throw new Error("explanation unavailable");
+        return r.json();
+      })
+      .then(function (result) { finish(result, 0); },
+            function () { finish({status: "unavailable"}, Date.now() + 5000); });
+
+    function finish(result, retryAt) {
+      if (explanationRequest !== request) return;
+      explanationRequest = null;
+      if (result) {
+        explanation = {key: key, result: result};
+        explanationRetryAt = retryAt;
+      } else {
+        clearExplanation();
+        S.explanation = null;
+        discardThrough = stateRequest;  // The server refused the selection. Ignore polls already in flight.
+      }
+      draw(false);
+    }
+  }
   function act(body) {
+    var request = ++stateRequest;
     body.s = SERIAL;
     body.t = TOKEN;
     fetch("/screen/act", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
                           cache: "no-store"})
       .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
-      .then(function (x) { if (x.ok) got(x.j); else say(x.j.error || W("not_done"), true); draw(true); })
-      .catch(function () { lost = true; draw(true); });
+      .then(function (x) {
+        if (x.ok) {
+          if (!acceptState(request, x.j)) return;
+          got(x.j);
+        } else say(x.j.error || W("not_done"), true);
+        draw(true);
+      })
+      .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(true); } });
   }
   function tick() {
+    if (reloading) return;
+    var request = ++stateRequest;
     if (said && Date.now() > saidUntil) said = null;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
-    if (S && S.feed) query += "&feed=" + encodeURIComponent(S.feed.version);
+    var previousFeed = S && S.feed;
+    if (previousFeed && previousFeed.panes) query += "&feed=" + encodeURIComponent(previousFeed.version);
     fetch("/screen/state" + query, {cache: "no-store"})
       .then(function (r) {
-        if (r.status === 403) { lost = false; say(W("bad_link") || "This page's link is not valid.", true); return null; }
+        if (r.status === 403) return null;
         if (!r.ok) throw new Error("state unavailable");
         return r.json();
       })
-      .then(function (s) { if (s) got(s); draw(false); })
-      .catch(function () { lost = true; draw(false); });
+      .then(function (s) {
+        if (!acceptState(request, s)) return;
+        if (s) got(s, previousFeed);
+        else {
+          discardThrough = stateRequest;
+          if (S) S.explanation = null;
+          clearExplanation();
+          lost = false;
+          say(W("bad_link") || "This page's link is not valid.", true);
+        }
+        draw(false);
+        readExplanation();
+      })
+      .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(false); } });
   }
   function ownFull() { return S.full_screen === null || S.full_screen === undefined; }  // A browser's: its key.
   function fullscreen(on) {

@@ -1,0 +1,28 @@
+{
+  "id": "setting.io_explanation_source",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Quiz explanations",
+  "description": "The quiz publisher and the registered read-only TA service that supplies explanations.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "io_explanation_source",
+    "title": "Quiz explanations",
+    "help": "Use the TA Feed publisher and the name of the TA Services record with a quiz result read credential.",
+    "fields": {
+      "publisher": {
+        "title": "Feed publisher",
+        "order": 1
+      },
+      "service": {
+        "title": "Quiz result service",
+        "order": 2
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

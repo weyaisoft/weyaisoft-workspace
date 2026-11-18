@@ -2,11 +2,12 @@
 server (synapse_hud/service/server.py) hands every /screen path here before it asks for a token.
 
 GET /screen, /screen/screen.js and /screen/screen.css are fixed files (nothing in a request names a file). GET
-/screen/state?s=<serial>&t=<token> and POST /screen/act (a JSON object {s, t, action, ...}, application/json, at most
-MAX_BODY bytes) need the screen's page token (Screens.check). Every request must name this server's loopback host
+/screen/state and /screen/explanation take the serial and page token as s and t. POST /screen/act takes a JSON object
+{s, t, action, ...}, application/json, at most MAX_BODY bytes. Every request must name this server's loopback host
 (Host localhost:<port> or 127.0.0.1:<port>, so a page on another name cannot reach it through the browser) and any
 Origin must be the page's own. Replies are never cached, carry a content security policy that allows only this
-origin's own script, style, images and requests, and refusals are JSON {"error"}. The read-only Feed travels with the existing poll.
+origin's own script, style, images and requests, and refusals are JSON {"error"}. Feed travels with the state poll.
+Explanation uses the state's opaque reference and a separate request so a slow service cannot hold up other tabs.
 """
 from __future__ import annotations
 
@@ -69,13 +70,18 @@ class ScreenPages:
                 return _json(405, {"error": "GET only"})
             file, ctype = FILES[parts.path]
             return 200, file.read_bytes(), ctype
-        if parts.path == "/screen/state":
+        if parts.path in ("/screen/state", "/screen/explanation"):
             if method != "GET":
                 return _json(405, {"error": "GET only"})
             q = parse_qs(parts.query)
             serial = self.screens.check((q.get("s") or [""])[0], (q.get("t") or [""])[0])
             if serial is None:
                 return _json(403, {"error": "not a screen's page"})
+            if parts.path == "/screen/explanation":
+                try:
+                    return _json(200, self.screens.explanation(serial, (q.get("ref") or [""])[0]))
+                except Refused as e:
+                    return _json(e.status, {"error": str(e)})
             self.screens.polled(serial)
             feed_version = (q.get("feed") or [None])[0]
             return _json(200, self.screens.state(serial, feed_version=feed_version))

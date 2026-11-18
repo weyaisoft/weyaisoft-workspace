@@ -1072,6 +1072,20 @@
         "maximum": 1440,
         "multipleOf": 5
       },
+      "io_explanation_source": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "publisher": {
+            "type": "string",
+            "pattern": "^agent:[A-Za-z0-9][A-Za-z0-9._-]{0,117}(?!\\n)$"
+          },
+          "service": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}(?!\\n)$"
+          }
+        }
+      },
       "io_split_qa": {
         "type": "array",
         "minItems": 2,
@@ -1243,6 +1257,7 @@
       "io_grants": [],
       "io_routes": [],
       "io_keep": 240,
+      "io_explanation_source": {},
       "io_split_qa": [
         {
           "stream": "input",
