@@ -592,6 +592,27 @@ assert.match(root.textContent, /Current question/);
 assert.equal(calls.length, 0);
 """)
 
+    def test_a_poll_from_the_previous_boot_cannot_restore_explanation_during_reload(self):
+        self.run_page("""
+let reloads = 0;
+location.reload = () => { reloads += 1; };
+take('/screen/state').reply(200, state('Previous question', null));
+await settle();
+assert.match(root.textContent, /Previous question/);
+tick();
+const previousBoot = take('/screen/state');
+tick();
+take('/screen/state').reply(200, {...state('New question', null), boot: 2, state_seq: 1});
+await settle();
+assert.equal(reloads, 1);
+assert.equal(root.textContent, '');
+previousBoot.reply(200, {...state('Previous question', 'old'), state_seq: 2});
+await settle();
+assert.equal(root.textContent, '');
+tick();
+assert.equal(calls.length, 0);
+""")
+
     def test_a_temporary_lookup_failure_recovers_and_final_is_cached(self):
         self.run_page("""
 const current = state('Question', 'pair');

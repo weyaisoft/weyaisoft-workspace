@@ -13,6 +13,7 @@
   var cam = null;  // The Camera tab's picture, kept across draws.
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
+  var reloading = false;
   var stateRequest = 0, appliedRequest = 0, appliedSnapshot = 0, discardThrough = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
 
@@ -311,7 +312,7 @@
   // Talking to the PC ----------------------------------------------------------------------------------------------
   function say(text, bad) { said = text; saidBad = !!bad; saidUntil = Date.now() + 4000; }
   function acceptState(request, state) {
-    if (request <= discardThrough) return false;
+    if (reloading || request <= discardThrough) return false;
     // The server can process overlapping polls and taps in a different order from the sends.
     if (state && state.boot === boot) {
       if (state.state_seq <= appliedSnapshot) return false;
@@ -320,7 +321,14 @@
     return true;
   }
   function got(s, previousFeed) {
-    if (boot && s.boot !== boot) { clearExplanation(); S = null; root.textContent = ""; location.reload(); return; }
+    if (boot && s.boot !== boot) {
+      reloading = true;
+      clearExplanation();
+      S = null;
+      root.textContent = "";
+      location.reload();
+      return;
+    }
     boot = s.boot;
     appliedSnapshot = s.state_seq;
     delete s.state_seq;  // A new snapshot number alone does not require a redraw.
@@ -383,6 +391,7 @@
       .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(true); } });
   }
   function tick() {
+    if (reloading) return;
     var request = ++stateRequest;
     if (said && Date.now() > saidUntil) said = null;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
