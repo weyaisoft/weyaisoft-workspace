@@ -78,6 +78,7 @@ asked for (a listener an agent runs)."""
 
     def __init__(self, redirect=None, fail=None, status_schema=None, token=True):
         self.calls, self.redirect, self.fail, self.status_schema = [], redirect, fail, status_schema
+        self.posts = 0
         self.token = token
         outer = self
 
@@ -102,9 +103,13 @@ asked for (a listener an agent runs)."""
                 self._reply(200, outer.manual())
 
             def do_POST(self):
+                outer.posts += 1
                 if outer.token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
                     return self._reply(401, {"error": "token"})
-                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                data = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                if not data:
+                    return self._reply(400, {"error": "body required"})
+                body = json.loads(data)
                 outer.calls.append(body)
                 if outer.fail == "tool":
                     return self._reply(500, {"error": " ".join(echo_forms(TOKEN)), "forms": echo_forms(TOKEN)})
@@ -570,6 +575,34 @@ class BehaviourTests(unittest.TestCase):
             self.services.call("questions", "questions_list", {"status": "open"}, owner="owner",
                                credentialed_record=selected)
         self.assertEqual(service.calls, [])
+
+    def test_a_credentialed_call_can_retry_after_the_manual_restores_the_bearer(self):
+        service = QuestionsService(token=False)
+        self.addCleanup(service.close)
+        selected = self.tree.create(node("service.questions", "service", "store.services",
+                                         {"name": "questions", "manual_url": f"{service.url}/utcp",
+                                          "token_variable": "QUESTIONS_TOKEN", "token_secret": "secret.questions"}))
+        args = {"status": "open"}
+        with self.assertRaises(CapabilityError):
+            self.services.call("questions", "questions_list", args, owner="owner", credentialed_record=selected)
+        service.token = True
+        self.assertEqual(self.services.call("questions", "questions_list", args, owner="owner",
+                                            credentialed_record=selected)["status"], "open")
+        self.assertEqual(service.calls, [args])
+
+    def test_a_credentialed_call_cannot_follow_a_redirect_that_drops_the_bearer(self):
+        destination = QuestionsService(token=False)
+        service = QuestionsService(redirect=f"{destination.url}/questions")
+        self.addCleanup(destination.close)
+        self.addCleanup(service.close)
+        selected = self.tree.create(node("service.questions", "service", "store.services",
+                                         {"name": "questions", "manual_url": f"{service.url}/utcp",
+                                          "token_variable": "QUESTIONS_TOKEN", "token_secret": "secret.questions"}))
+        args = {"status": "open"}
+        with self.assertRaises(CapabilityError):
+            self.services.call("questions", "questions_list", args, owner="owner", credentialed_record=selected)
+        self.assertEqual(service.calls, [args])
+        self.assertEqual(destination.posts, 0)
 
 
 if __name__ == "__main__":

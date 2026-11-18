@@ -13,7 +13,7 @@
   var cam = null;  // The Camera tab's picture, kept across draws.
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
-  var stateRequest = 0, appliedState = 0;
+  var stateRequest = 0, appliedRequest = 0, appliedSnapshot = 0, discardThrough = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
 
   function W(key, name) {
@@ -310,15 +310,21 @@
 
   // Talking to the PC ----------------------------------------------------------------------------------------------
   function say(text, bad) { said = text; saidBad = !!bad; saidUntil = Date.now() + 4000; }
-  function acceptState(request) {
-    if (request <= appliedState) return false;
-    appliedState = request;
+  function acceptState(request, state) {
+    if (request <= discardThrough) return false;
+    // The server can process overlapping polls and taps in a different order from the sends.
+    if (state && state.boot === boot) {
+      if (state.state_seq <= appliedSnapshot) return false;
+    } else if (request <= appliedRequest) return false;
+    appliedRequest = Math.max(appliedRequest, request);
     return true;
   }
-  function got(s) {
-    if (boot && s.boot !== boot) { clearExplanation(); S = null; location.reload(); return; }
+  function got(s, previousFeed) {
+    if (boot && s.boot !== boot) { clearExplanation(); S = null; root.textContent = ""; location.reload(); return; }
     boot = s.boot;
-    if (s.feed && !s.feed.panes && S && S.feed && s.feed.version === S.feed.version) s.feed = S.feed;
+    appliedSnapshot = s.state_seq;
+    delete s.state_seq;  // A new snapshot number alone does not require a redraw.
+    if (s.feed && !s.feed.panes && previousFeed && s.feed.version === previousFeed.version) s.feed = previousFeed;
     if (!s.explanation || !S || !S.explanation || s.explanation.key !== S.explanation.key) clearExplanation();
     S = s;
     if (s.said) say(s.said, false);
@@ -355,7 +361,7 @@
       } else {
         clearExplanation();
         S.explanation = null;
-        appliedState = stateRequest;  // The server refused the selection. Ignore polls already in flight.
+        discardThrough = stateRequest;  // The server refused the selection. Ignore polls already in flight.
       }
       draw(false);
     }
@@ -369,7 +375,7 @@
       .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
       .then(function (x) {
         if (x.ok) {
-          if (!acceptState(request)) return;
+          if (!acceptState(request, x.j)) return;
           got(x.j);
         } else say(x.j.error || W("not_done"), true);
         draw(true);
@@ -380,7 +386,8 @@
     var request = ++stateRequest;
     if (said && Date.now() > saidUntil) said = null;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
-    if (S && S.feed) query += "&feed=" + encodeURIComponent(S.feed.version);
+    var previousFeed = S && S.feed;
+    if (previousFeed && previousFeed.panes) query += "&feed=" + encodeURIComponent(previousFeed.version);
     fetch("/screen/state" + query, {cache: "no-store"})
       .then(function (r) {
         if (r.status === 403) return null;
@@ -388,9 +395,10 @@
         return r.json();
       })
       .then(function (s) {
-        if (!acceptState(request)) return;
-        if (s) got(s);
+        if (!acceptState(request, s)) return;
+        if (s) got(s, previousFeed);
         else {
+          discardThrough = stateRequest;
           if (S) S.explanation = null;
           clearExplanation();
           lost = false;

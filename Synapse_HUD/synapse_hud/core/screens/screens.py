@@ -127,6 +127,7 @@ class Screens:
         self.local_ips, self.probe = local_ips, probe
         self.lock = threading.RLock()
         self.boot = int(time.time() * 1000)
+        self.state_seq = 0
         self.key = None  # The page key, read or made at the first token (sealed for this Windows user).
         self.listeners = []  # Called when the screens found, the list or a screen's state changes.
         self.serving = {}  # serial -> transport of live services besides pages (a camera reader)
@@ -653,10 +654,13 @@ class Screens:
             row = next((r for r in rows if r["serial"] == serial), None)
             tabs = self._tabs(row)
             selection = self._quiz_selection(row, rows) if "explanation" in tabs else None
+            self.state_seq += 1
+            state_seq = self.state_seq
         device = self.discovery.devices.get(serial) if self.discovery else None
         words = self.page_words()
         theme = theme_in_use(self.store)
-        out = {"boot": self.boot, "name": row["name"] if row else device["name"] if device else serial, "listed": row is not None,
+        out = {"boot": self.boot, "state_seq": state_seq,
+               "name": row["name"] if row else device["name"] if device else serial, "listed": row is not None,
                "kind": device["kind"] if device else None, "tabs": tabs,
                "text_size": (row or {}).get("text_size") or (150 if device and device["kind"] == "tablet" else 100),
                "tilt": (row or {}).get("tilt") or 0,

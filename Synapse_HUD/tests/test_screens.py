@@ -347,8 +347,10 @@ class PageTests(ScreensBase):
         self.assertEqual(state["approvals"], [])
         self.assertEqual(state["words"]["tab_theme"], "Theme")
         self.assertTrue(all(k.startswith("--t-") for k in state["style"]))
+        poll_seq = state["state_seq"]
         status, state = self.post({"action": "skin", "skin_id": "theme.nord"})
         self.assertEqual((status, state["skin"], theme_in_use(self.store)["id"]), (200, "theme.nord", "theme.nord"))
+        self.assertGreater(state["state_seq"], poll_seq)
         status, state = self.post({"action": "text_size", "step": 1})
         self.assertEqual((status, state["text_size"], self.rows()["R3CT001"]["text_size"]), (200, 125, 125))
         self.assertEqual(self.post({"action": "capture", "capture": "screen", "on": True})[0], 403)
@@ -535,11 +537,14 @@ globalThis.document = {getElementById: () => root, documentElement: new Element(
 globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
 globalThis.location = {search: '?s=tablet&t=page-token'};
 globalThis.localStorage = {getItem: () => 'explanation'};
-let tick, now = 1000;
+let tick, now = 1000, stateSequence = 0;
 Date.now = () => now;
 globalThis.setInterval = fn => { tick = fn; };
 globalThis.fetch = url => new Promise(resolve => {
-  calls.push({url, reply: (status, body) => resolve({status, ok: status === 200, json: async () => body})});
+  calls.push({url, reply: (status, body) => {
+    if (status === 200 && url.startsWith('/screen/state?')) body = {state_seq: ++stateSequence, ...body};
+    resolve({status, ok: status === 200, json: async () => body});
+  }});
 });
 const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100,
   explanation: {question, key, answered: !!key}});
@@ -566,11 +571,24 @@ tick();
 take('/screen/state').reply(200, state('New question', null));
 await settle();
 assert.match(root.textContent, /New question/);
-older.reply(200, state('Old question', 'old'));
+older.reply(200, {...state('Old question', 'old'), state_seq: 1});
 lookup.reply(200, {status: 'final', parts: ['Old explanation']});
 await settle();
 assert.match(root.textContent, /New question/);
 assert.doesNotMatch(root.textContent, /Old question|Old explanation/);
+assert.equal(calls.length, 0);
+""")
+
+    def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):
+        self.run_page("""
+const earlierRequest = take('/screen/state');
+tick();
+const laterRequest = take('/screen/state');
+earlierRequest.reply(200, {...state('Current question', null), state_seq: 2});
+await settle();
+laterRequest.reply(200, {...state('Previous question', 'old'), state_seq: 1});
+await settle();
+assert.match(root.textContent, /Current question/);
 assert.equal(calls.length, 0);
 """)
 
