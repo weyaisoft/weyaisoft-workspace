@@ -117,6 +117,8 @@ def _change_setting(ctx):
     path = ctx.inputs["setting"].split(".")
     if target_id == "store.settings" and path[0] in FEED_SETTINGS and ctx.caller != OWNER:
         raise CapabilityError("only the owner changes the Feed settings")
+    if path[0] == "screens" and ctx.caller != OWNER:
+        raise CapabilityError("only the owner replaces the screens list, including its Explanation switches")
     store, last = ctx.store, None
     for _ in range(3):  # Another write between the read and this one: read again.
         target = store.get(target_id)

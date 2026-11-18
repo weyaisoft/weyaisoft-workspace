@@ -147,7 +147,7 @@ class Services:
         """The service records named name: one, or none; two or more is refused when used (setup)."""
         return [n for n in self.store.nodes("service") if n["fields"].get("name") == name]
 
-    def setup(self, name, owner=None):
+    def setup(self, name, owner=None, *, credentialed_record=None):
         """(manual_url, token_variable, token) for a service record a behaviour owned by owner may use, or
         CapabilityError."""
         if not isinstance(name, str) or not re.fullmatch(SERVICE_NAME, name):
@@ -160,6 +160,9 @@ class Services:
                                   f"({', '.join(r['id'][:60] for r in records[:5])}); remove all but one")
         record = records[0]
         fields = record["fields"]
+        if credentialed_record is not None and (record != credentialed_record or record["owner"] != owner
+                or not fields.get("token_secret") or not fields.get("token_variable")):
+            raise CapabilityError(f"service {name}: the selected credentialed record has changed")
         if not loopback(fields["manual_url"]):
             raise CapabilityError(f"service {name}: its manual is not on this machine (loopback only)")
         token = None
@@ -219,9 +222,14 @@ class Services:
                     if needed - allowed:
                         raise CapabilityError(f"service {name}: one of its tools needs variables the HUD does not "
                                               f"supply")
+                    auth = getattr(template, "auth", None)
+                    bearer = (variable in needed and isinstance(auth, ApiKeyAuth) and auth.location == "header"
+                              and auth.var_name.lower() == "authorization"
+                              and auth.api_key == "Bearer ${" + token_variable + "}")
                     tools[short] = {**tool_view(getattr(template, "body_field", None),
                                                 tool.inputs.model_dump(by_alias=True, exclude_none=True)),
-                                    "outputs": tool.outputs.model_dump(by_alias=True, exclude_none=True)}
+                                    "outputs": tool.outputs.model_dump(by_alias=True, exclude_none=True),
+                                    "bearer": bearer}
                 return client, tools
             except BaseException:
                 await client.close()
@@ -268,9 +276,9 @@ class Services:
             raise CapabilityError(f"service {service} has no tool {tool}")
         return manual["tools"][tool]
 
-    def call(self, service, tool, inputs, owner=None):
-        """Call a tool with inputs already checked, for a behaviour owned by owner; returns its reply."""
-        setup = self.setup(service, owner)
+    def call(self, service, tool, inputs, owner=None, *, credentialed_record=None):
+        """Call a tool with checked inputs. When a credentialed record is selected, require that record and its bearer."""
+        setup = self.setup(service, owner, credentialed_record=credentialed_record)
         with self.lock:
             manual = self.manuals.get(service)
             if manual is not None and manual["setup"] != setup:
@@ -283,6 +291,8 @@ class Services:
             view = manual["tools"].get(tool)
             if view is None:
                 raise CapabilityError("its manual has no such tool")
+            if credentialed_record is not None and not view["bearer"]:
+                raise CapabilityError("its tool does not use the selected record's bearer")
             body = {view["body_field"]: inputs} if view["body_field"] else inputs
             reply = self._run(manual["client"].call_tool(f"{service}.{tool}", body), CALL_TIMEOUT_S)
             return _scrub(declared(reply, view["outputs"]), manual["token"])

@@ -12,7 +12,8 @@
   var TOKENVAR = /^--t-[a-z0-9-]{1,40}$/;
   var cam = null;  // The Camera tab's picture, kept across draws.
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
-  var explanation = null, explanationRequest = null;
+  var explanation = null, explanationRequest = null, explanationRetryAt = 0;
+  var stateRequest = 0, appliedState = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
 
   function W(key, name) {
@@ -309,8 +310,13 @@
 
   // Talking to the PC ----------------------------------------------------------------------------------------------
   function say(text, bad) { said = text; saidBad = !!bad; saidUntil = Date.now() + 4000; }
+  function acceptState(request) {
+    if (request <= appliedState) return false;
+    appliedState = request;
+    return true;
+  }
   function got(s) {
-    if (boot && s.boot !== boot) { location.reload(); return; }
+    if (boot && s.boot !== boot) { clearExplanation(); S = null; location.reload(); return; }
     boot = s.boot;
     if (s.feed && !s.feed.panes && S && S.feed && s.feed.version === S.feed.version) s.feed = S.feed;
     if (!s.explanation || !S || !S.explanation || s.explanation.key !== S.explanation.key) clearExplanation();
@@ -320,52 +326,80 @@
   }
   function clearExplanation() {
     explanation = null;
+    explanationRetryAt = 0;
     if (explanationRequest) explanationRequest.abort();
     explanationRequest = null;
   }
   function readExplanation() {
     var key = S && S.explanation && S.explanation.key;
-    if (tab !== "explanation" || lost || !key || explanationRequest ||
-        (explanation && explanation.result.status !== "pending")) return;
+    if (tab !== "explanation" || lost || !key || explanationRequest || Date.now() < explanationRetryAt ||
+        (explanation && explanation.result.status !== "pending" && !explanationRetryAt)) return;
     var request = new AbortController();
     explanationRequest = request;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) + "&ref=" + encodeURIComponent(key);
     fetch("/screen/explanation" + query, {cache: "no-store", signal: request.signal})
       .then(function (r) {
-        if (r.status === 409) return null;  // The next state poll will provide the new selection.
+        if (r.status === 403 || r.status === 409) return null;
         if (!r.ok) throw new Error("explanation unavailable");
         return r.json();
       })
-      .catch(function () { return {status: "unavailable"}; })
-      .then(function (result) {
-        if (explanationRequest !== request) return;
-        explanationRequest = null;
-        if (!result) return;
+      .then(function (result) { finish(result, 0); },
+            function () { finish({status: "unavailable"}, Date.now() + 5000); });
+
+    function finish(result, retryAt) {
+      if (explanationRequest !== request) return;
+      explanationRequest = null;
+      if (result) {
         explanation = {key: key, result: result};
-        draw(false);
-      });
+        explanationRetryAt = retryAt;
+      } else {
+        clearExplanation();
+        S.explanation = null;
+        appliedState = stateRequest;  // The server refused the selection. Ignore polls already in flight.
+      }
+      draw(false);
+    }
   }
   function act(body) {
+    var request = ++stateRequest;
     body.s = SERIAL;
     body.t = TOKEN;
     fetch("/screen/act", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
                           cache: "no-store"})
       .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
-      .then(function (x) { if (x.ok) got(x.j); else say(x.j.error || W("not_done"), true); draw(true); })
-      .catch(function () { lost = true; draw(true); });
+      .then(function (x) {
+        if (x.ok) {
+          if (!acceptState(request)) return;
+          got(x.j);
+        } else say(x.j.error || W("not_done"), true);
+        draw(true);
+      })
+      .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(true); } });
   }
   function tick() {
+    var request = ++stateRequest;
     if (said && Date.now() > saidUntil) said = null;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
     if (S && S.feed) query += "&feed=" + encodeURIComponent(S.feed.version);
     fetch("/screen/state" + query, {cache: "no-store"})
       .then(function (r) {
-        if (r.status === 403) { lost = false; say(W("bad_link") || "This page's link is not valid.", true); return null; }
+        if (r.status === 403) return null;
         if (!r.ok) throw new Error("state unavailable");
         return r.json();
       })
-      .then(function (s) { if (s) got(s); draw(false); readExplanation(); })
-      .catch(function () { lost = true; clearExplanation(); draw(false); });
+      .then(function (s) {
+        if (!acceptState(request)) return;
+        if (s) got(s);
+        else {
+          if (S) S.explanation = null;
+          clearExplanation();
+          lost = false;
+          say(W("bad_link") || "This page's link is not valid.", true);
+        }
+        draw(false);
+        readExplanation();
+      })
+      .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(false); } });
   }
   function ownFull() { return S.full_screen === null || S.full_screen === undefined; }  // A browser's: its key.
   function fullscreen(on) {

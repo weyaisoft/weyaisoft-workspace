@@ -648,9 +648,11 @@ class Screens:
     def state(self, serial, feed_version=None):
         """What the screen's page draws: only what its parts show."""
         from ..drawing import theme_vars
-        rows = self._rows()
-        row = next((r for r in rows if r["serial"] == serial), None)
-        tabs = self._tabs(row)
+        with self.store.lock:
+            rows = self._rows()
+            row = next((r for r in rows if r["serial"] == serial), None)
+            tabs = self._tabs(row)
+            selection = self._quiz_selection(row, rows) if "explanation" in tabs else None
         device = self.discovery.devices.get(serial) if self.discovery else None
         words = self.page_words()
         theme = theme_in_use(self.store)
@@ -677,7 +679,6 @@ class Screens:
             duplicate = sum(screen_target(saved["name"]) == screen_target(name) for saved in rows) > 1
             out["feed"] = self.feed.screen(name, out["kind"], same_name=duplicate, version=feed_version)
         if "explanation" in tabs:
-            selection = self._quiz_selection(row, rows)
             out["explanation"] = ({k: selection[k] for k in ("question", "answered", "key")}
                                   if selection is not None else None)
         if "capture" in tabs and self.modes is not None:
@@ -701,7 +702,8 @@ class Screens:
             record = records[0] if len(records) == 1 else None
             if (record and record["owner"] == OWNER and record["fields"].get("token_secret")
                     and record["fields"].get("token_variable")):
-                selection["key"] = fingerprint([selection["key"], record["id"], record["revision"]])
+                selection["key"] = fingerprint([row["serial"], target, selection["key"], record])
+                selection["record"] = record
             else:
                 selection["key"] = None
         return selection
@@ -709,22 +711,25 @@ class Screens:
     def explanation(self, serial, key):
         """Read the current quiz pair server-side. The screen cannot supply a service name or TA IDs."""
         def current():
-            rows = self._rows()
-            row = next((saved for saved in rows if saved["serial"] == serial), None)
-            if not row or not row.get("show_explanation"):
-                raise Refused(403, "the explanation is not shown on this screen")
-            selection = self._quiz_selection(row, rows)
-            if not key or not selection or selection["key"] != key:
-                raise Refused(409, "the current question has changed")
-            return selection
+            with self.store.lock:
+                rows = self._rows()
+                row = next((saved for saved in rows if saved["serial"] == serial), None)
+                if not row or not row.get("show_explanation"):
+                    raise Refused(403, "the explanation is not shown on this screen")
+                selection = self._quiz_selection(row, rows)
+                if not key or not selection or selection["key"] != key:
+                    raise Refused(409, "the current question has changed")
+                return selection
 
         selection = current()
         service = selection["service"]
         args = {name: selection[name] for name in ("question_id", "request_id")}
         try:
-            result = self.quiz_results.call(service, "quiz_result_get", args, owner=OWNER)
+            result = self.quiz_results.call(service, "quiz_result_get", args, owner=OWNER,
+                                            credentialed_record=selection["record"])
         except (CapabilityError, OSError):
-            return {"status": "unavailable"}
+            current()
+            raise Refused(503, "the explanation service is unavailable") from None
         current()  # Discard a reply that came back after a new question, revocation, or routing change.
         if not isinstance(result, dict) or type(result.get("schema_version")) is not int:
             return {"status": "unavailable"}
@@ -837,8 +842,10 @@ def capabilities(screens=None):
             return ["screens are not run here"]
         if ctx.element["kind"] != "screen_list":
             return ["screen.show runs on a screens list"]
-        if ctx.caller != OWNER and ctx.inputs["field"] not in SHOW:
-            return ["only the owner sets a screen's Explanation or Full screen, from the Screens panel"]
+        field = ctx.inputs["field"]
+        if ctx.caller != OWNER and field not in SHOW:
+            label = "Explanation" if field == "show_explanation" else "Full screen"
+            return [f"only the owner sets a screen's {label}, from the Screens panel"]
         return []
 
     def go(ctx):

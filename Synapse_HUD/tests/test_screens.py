@@ -6,6 +6,7 @@ boundary); the store, behaviours, permissions, tool server and window host are t
 import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -15,7 +16,7 @@ from unittest import mock
 
 from synapse_hud.core.behaviours import Behaviours, View
 from synapse_hud.core.cameras.cameras import Cameras
-from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.capabilities import CHANGE_SETTING, CapabilityError, framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
 from synapse_hud.core.screens import adb as adbm
 from synapse_hud.core.screens.app import APK, INFO
@@ -390,17 +391,19 @@ class PageTests(ScreensBase):
         for field, value in source.items():
             settings.apply("setting.io_explanation_source", {"op": "set", "field": field, "value": value})
         saved = self.store.get("store.settings")
-        routes = [{"name": stream, "stream": stream, "from": "agent:ta", "target": "screen:fire-tablet"}
-                  for stream in ("input", "output")]
+        routes = [{"name": f"{stream} {target}", "stream": stream, "target": target}
+                  for stream in ("input", "output") for target in ("screen:fire-tablet", "screen:galaxy-s22")]
         self.store.update(saved["id"], {"settings": {**saved["settings"], "io_routes": routes,
-            "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True}]}}, saved["revision"])
+            "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True},
+                          {"principal": AGENT, "input_post": True}]}}, saved["revision"])
         service = {"id": "service.ta_quiz_results", "revision": 1, "owner": OWNER,
                    "fields": {"token_secret": "sealed", "token_variable": "TA_QUIZ_RESULT_TOKEN"}}
         calls = []
         result = {"schema_version": 1, "question_id": "q-one", "request_id": "r-one", "status": "final",
                   "explanation": ["The saved explanation."], "private_field": "Do not render this."}
 
-        def read(service_name, tool, args, owner):
+        def read(service_name, tool, args, owner, credentialed_record):
+            self.assertEqual(credentialed_record, service)
             calls.append((service_name, tool, args, owner))
             return dict(result)
 
@@ -422,7 +425,9 @@ class PageTests(ScreensBase):
         self.assertEqual(calls, [])
         feed.post("output", "agent:ta", {"kind": "answer", "text": "4", "in_reply_to": posted["id"],
                                         "conversation": "quiz", "client_id": "r-one"})
+        feed.post("input", AGENT, dict(question, text="Another publisher's question"))
         current = self.get(state_url)[1]["explanation"]
+        self.assertEqual(current["question"], question["text"])
         self.assertTrue(current["answered"])
         self.assertNotIn("question_id", current)
         self.assertEqual(calls, [])  # An ordinary state poll never waits for TA.
@@ -431,6 +436,8 @@ class PageTests(ScreensBase):
                          (200, {"status": "final", "parts": ["The saved explanation."]}))
         self.assertEqual(calls, [("ta_quiz_results", "quiz_result_get",
                                  {"question_id": "q-one", "request_id": "r-one"}, OWNER)])
+        with mock.patch.object(self.screens.quiz_results, "call", side_effect=CapabilityError("offline")):
+            self.assertEqual(self.get(lookup), (503, {"error": "the explanation service is unavailable"}))
         result["request_id"] = "another"
         self.assertEqual(self.get(lookup)[1], {"status": "unavailable"})
         result["request_id"] = "r-one"
@@ -442,8 +449,19 @@ class PageTests(ScreensBase):
         self.assertEqual(len(calls), 3)
         service["owner"] = OWNER
         self.set("R3CT001", "show_explanation", True)
-        other = f"/screen/explanation?s=R3CT001&t={self.token}&ref={current['key']}"
+        other_query = f"?s=R3CT001&t={self.token}"
+        other_state = self.get("/screen/state" + other_query)[1]["explanation"]
+        self.assertTrue(other_state["key"])
+        self.assertNotEqual(other_state["key"], current["key"])
+        other = "/screen/explanation" + other_query + "&ref=" + current["key"]
         self.assertEqual(self.get(other)[0], 409)
+        saved = self.store.get("store.settings")
+        self.store.update(saved["id"], {"settings": {**saved["settings"], "io_routes": [
+            route for route in routes if (route["stream"], route["target"]) != ("output", "screen:galaxy-s22")
+        ]}}, saved["revision"])
+        self.assertEqual(self.get("/screen/state" + other_query)[1]["explanation"],
+                         {"question": question["text"], "answered": False, "key": None})
+        self.assertEqual(self.get("/screen/state" + query)[1]["explanation"]["key"], current["key"])
 
         def newer_question(*args, **kwargs):
             feed.post("input", "agent:ta", dict(question, text="New question", client_id="q-two"))
@@ -486,6 +504,103 @@ class PageTests(ScreensBase):
         self.assertEqual((camera["name"], camera["state"], camera["src"]),
                          ("Galaxy S22+ back", "off", None))
         self.assertEqual(camera["text"], "Off: the active mode does not allow the camera.")
+
+
+class ExplanationBrowserTests(unittest.TestCase):
+    def run_page(self, steps):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "screen.js"
+        script = """
+const assert = require('node:assert/strict');
+const calls = [];
+class Element {
+  children = [];
+  dataset = {};
+  style = {setProperty() {}, removeProperty() {}};
+  classList = {add() {}};
+  text = '';
+  appendChild(child) { this.children.push(child); }
+  set textContent(value) { this.text = value; this.children = []; }
+  get textContent() { return this.text + this.children.map(child => child.textContent).join(' '); }
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
+  setAttribute() {}
+  addEventListener() {}
+}
+const root = new Element();
+globalThis.document = {getElementById: () => root, documentElement: new Element(),
+  createElement: () => new Element(), addEventListener() {}};
+globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
+globalThis.location = {search: '?s=tablet&t=page-token'};
+globalThis.localStorage = {getItem: () => 'explanation'};
+let tick, now = 1000;
+Date.now = () => now;
+globalThis.setInterval = fn => { tick = fn; };
+globalThis.fetch = url => new Promise(resolve => {
+  calls.push({url, reply: (status, body) => resolve({status, ok: status === 200, json: async () => body})});
+});
+const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100,
+  explanation: {question, key, answered: !!key}});
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const take = path => {
+  const call = calls.shift();
+  assert.ok(call && call.url.startsWith(path + '?'), 'expected ' + path);
+  return call;
+};
+eval(require('node:fs').readFileSync(process.argv[1], 'utf8'));
+""" + "\n(async () => {\n" + steps + "\n})().catch(error => { console.error(error); process.exitCode = 1; });"
+        done = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=30,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_a_slow_poll_and_result_cannot_restore_an_old_pair(self):
+        self.run_page("""
+take('/screen/state').reply(200, state('Old question', 'old'));
+await settle();
+const lookup = take('/screen/explanation');
+tick();
+const older = take('/screen/state');
+tick();
+take('/screen/state').reply(200, state('New question', null));
+await settle();
+assert.match(root.textContent, /New question/);
+older.reply(200, state('Old question', 'old'));
+lookup.reply(200, {status: 'final', parts: ['Old explanation']});
+await settle();
+assert.match(root.textContent, /New question/);
+assert.doesNotMatch(root.textContent, /Old question|Old explanation/);
+assert.equal(calls.length, 0);
+""")
+
+    def test_a_temporary_lookup_failure_recovers_and_final_is_cached(self):
+        self.run_page("""
+const current = state('Question', 'pair');
+take('/screen/state').reply(200, current);
+await settle();
+take('/screen/explanation').reply(503, {});
+await settle();
+tick();
+take('/screen/state').reply(200, current);
+await settle();
+assert.equal(calls.length, 0);
+now += 6000;
+tick();
+take('/screen/state').reply(200, current);
+await settle();
+take('/screen/explanation').reply(200, {status: 'final', parts: ['Saved explanation']});
+await settle();
+assert.match(root.textContent, /Saved explanation/);
+tick();
+take('/screen/state').reply(200, current);
+await settle();
+assert.equal(calls.length, 0);
+tick();
+take('/screen/state').reply(403, {});
+await settle();
+assert.doesNotMatch(root.textContent, /Question|Saved explanation/);
+""")
 
 
 class CameraTests(ScreensBase):
@@ -538,6 +653,22 @@ class AgentTests(ScreensBase):
                               inputs={"screen": "Galaxy S22+", "field": "full_screen", "on": True})
         self.assertEqual(cap.prepare(ctx), ["only the owner sets a screen's Full screen, from the Screens panel"])
         self.assertEqual(cap.prepare(SimpleNamespace(**{**vars(ctx), "caller": OWNER})), [])
+
+    def test_only_owner_can_enable_explanation_through_screen_or_generic_settings(self):
+        serial = "R3CT001"
+        rows = self.screens.rows()
+        next(row for row in rows if row["serial"] == serial)["show_explanation"] = True
+        switch = {"screen": "Galaxy S22+", "field": "show_explanation", "on": True}
+        self.assertEqual(capabilities(self.screens)[0].prepare(SimpleNamespace(
+            element=self.node(), caller=AGENT, inputs=switch)),
+            ["only the owner sets a screen's Explanation, from the Screens panel"])
+        with self.assertRaisesRegex(Refused, "args.field"):
+            self.tools.call(AGENT, "screen_show_request", {**switch, "field": "explanation"})
+        ctx = SimpleNamespace(store=self.store, caller=AGENT, element=self.node(), report=mock.Mock(),
+                              inputs={"setting": "screens", "value": rows})
+        with self.assertRaisesRegex(CapabilityError, "only the owner.*Explanation"):
+            CHANGE_SETTING.run(ctx)
+        self.assertNotIn("show_explanation", self.rows()[serial])
 
 
 class PanelClickTests(ScreensBase):

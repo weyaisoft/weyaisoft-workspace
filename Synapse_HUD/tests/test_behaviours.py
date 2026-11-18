@@ -17,7 +17,7 @@ from unittest import mock
 from urllib.parse import quote
 
 from synapse_hud.core.behaviours import Behaviours
-from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.capabilities import CapabilityError, framework_registry
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import CREATE_NO_WINDOW, Programs, System, problem
 from synapse_hud.core.services import Services, input_problems
@@ -540,6 +540,36 @@ class BehaviourTests(unittest.TestCase):
         own = self.hud.runs.wait(self.hud.run("owner", "button.agent")["run_id"])  # The agent's own behaviour.
         self.assertEqual(own["state"], "done", own)
         self.assertEqual(listener.calls, [{"status": "open"}])
+
+    def test_a_credentialed_call_is_bound_to_the_selected_service_record(self):
+        service = QuestionsService()
+        replacement = QuestionsService(token=False)
+        self.addCleanup(service.close)
+        self.addCleanup(replacement.close)
+        fields = {"name": "questions", "manual_url": f"{service.url}/utcp",
+                  "token_variable": "QUESTIONS_TOKEN", "token_secret": "secret.questions"}
+        selected = self.tree.create(node("service.questions", "service", "store.services", fields))
+        args = {"status": "open"}
+        self.assertEqual(self.services.call("questions", "questions_list", args, owner="owner",
+                                            credentialed_record=selected)["status"], "open")
+        self.store.update(selected["id"], {"fields": {**fields, "manual_url": f"{replacement.url}/utcp",
+                                                      "token_variable": None, "token_secret": None}},
+                          selected["revision"])
+        with self.assertRaises(CapabilityError):
+            self.services.call("questions", "questions_list", args, owner="owner", credentialed_record=selected)
+        self.assertEqual(service.calls, [args])
+        self.assertEqual(replacement.calls, [])
+
+    def test_a_credentialed_call_requires_the_bearer_on_the_tool_itself(self):
+        service = QuestionsService(token=False)
+        self.addCleanup(service.close)
+        selected = self.tree.create(node("service.questions", "service", "store.services",
+                                         {"name": "questions", "manual_url": f"{service.url}/utcp",
+                                          "token_variable": "QUESTIONS_TOKEN", "token_secret": "secret.questions"}))
+        with self.assertRaises(CapabilityError):
+            self.services.call("questions", "questions_list", {"status": "open"}, owner="owner",
+                               credentialed_record=selected)
+        self.assertEqual(service.calls, [])
 
 
 if __name__ == "__main__":
