@@ -5,7 +5,7 @@
     "id": "control",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -37,22 +37,23 @@
           "text_colour": {
             "token": "text"
           },
-          "font_weight": 600,
+          "font_weight": 500,
           "radius": {
             "token": "radius"
           },
           "padding": [
-            6,
-            16,
-            6,
-            16
+            5,
+            12,
+            5,
+            12
           ]
         },
         "hover": {
           "shadow": "glow"
         }
       }
-    }
+    },
+    "appearance.icon": "download"
   },
   "state_fields": {
     "folded": {

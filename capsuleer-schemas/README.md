@@ -192,7 +192,9 @@ stored.
 | step | logic_node | a script step: trigger, branch, loop, set, return or effect |
 | menu | menu | a right-click menu, opened at the pointer, anchored, or pinned on a page as a palette |
 | keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
-| launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it |
+| launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it. Compact, it is the app switcher |
+| shell | shell | capsules every app of its owner takes on (navigation, a command line, a tool rail); it has no home and holds no logic |
+| requests | requests | what waits for the person in the app that is open: file saves to approve and notices; as an icon, how many wait |
 | script_text | script_text | any script in the image as text, edited and saved as its capsules (core 23) |
 
 ### Scripts as text (BRN-0111, core 23)
@@ -236,6 +238,48 @@ nothing, so they stay out of it): the app it sits in first, marked as open, then
 `appearance.icon` drawn in that app's own theme, its title and its purpose text. Opening one loads the page at that
 app's address, so a reload stays in it, and only that app's scripts start: a button, event or timer of another app's
 script is never heard there, and a timer another app started waits, kept on the device, for that app to open again.
+
+### A shared shell, requests and the app switcher (issue #659, core 34)
+
+A `shell` capsule has no home, like an app, and is never drawn as a root. The capsules in its `contents` host (bars, a
+command line, a launcher, a requests capsule) are drawn in the frame of every app of the same owner while that app is
+open, beside the app's own capsules and in one order with them, so each app keeps the same navigation and tool rail
+without a copy of its own. An app puts its own capsules into a shell's host with `placement.target`
+(`<shell capsule>/<host>`, its page tabs into the shell's side bar, say); each is drawn there only while its app is open.
+The shell's `layout.locked` holds the lock for every app it frames: such an app's layout is locked while its shell's
+`layout.locked` is on, whatever the app's own value; an app no shell frames is locked by its own `layout.locked`.
+
+The shell is drawn in every app, so capc keeps it apart from them all. `R_SHELL_LOGIC` refuses logic under a shell
+(anything drawn as a logic graph or node: scripts, programs, variables, machines, uses, secrets, rules, steps), and
+`R_SHELL_REACH` refuses any reference across its edge, either way: a shell capsule that names a capsule outside it, or
+an app capsule that names one inside it (as `capsule_references` lists them; only a capsule's own `home` joins it to the
+shell). A tab's family binding (an app, or a page) and a setting field's (a setting) are navigation and an edit, not
+references, and `placement.target` only says where a capsule is drawn. `R_HOME_ROOT` refuses a shell with a home
+(`examples/valid/shell.json`; `examples/invalid/shell-reach-out.json`, `shell-reach-in.json`, `shell-logic.json`,
+`shell-with-home.json`).
+
+A tab bound to a page of another app (family binding `record`, key the page's id) opens that app on that page, so a
+shell's Help tab works in every app.
+
+A `requests` capsule draws what waits for the person in the app that is open, read from the runtime: how many file saves
+wait for approval or for a place, and each notice the app gave, with Dismiss. A save itself is approved, denied and given
+its place in the platform's `cas.file_save` dialog, which shows while one waits. As an icon (in a tool rail) it is a
+button with its mark and how many saves wait, which opens the count in a panel from the right. While an app draws one,
+its notices are the capsule's to draw, at the foot of the screen; without one they show above the app's frame as before.
+
+The `launcher` drawn `compact` is the app switcher: a button naming the app that is open, in its mark and type, which
+opens a menu of the store's apps and All apps, leading to the app that holds a launcher in full.
+
+A `page` takes a `lead_key` prop, a line under its title saying what the page is for. A `setting_field` drawn as a
+`control` is its title and its editor only; its `inverted` prop counts an on or off setting as on while it is off, so
+an Edit layout switch can edit `layout.locked`. Drawn as a `toolbar`, a field bound to an on or off setting is a bar at the
+foot of the screen while that setting is on (counted as `inverted` says): its title, its `hint_key` line, Undo, which
+undoes the person's newest change set saved since the setting went on, one at a time, and Done, which turns the setting
+off. While the setting is off it draws nothing. CAS's shell holds one bound to its `layout.locked`, saying the layout is
+being edited; the bar is that capsule, not a side effect of the switch.
+
+The core catalogue lists the glyphs the app draws (`icons`), and capc refuses an `appearance.icon` outside the list with
+`R_UNKNOWN_ICON`, naming the nearest (`examples/invalid/icon-unknown.json`).
 
 ## Design
 

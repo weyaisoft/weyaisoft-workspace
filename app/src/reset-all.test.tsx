@@ -17,7 +17,7 @@ import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore, callOf } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -27,7 +27,7 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness', NAME = 'text.name'
+const NAV = 'cas.sidebar', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness', NAME = 'text.name'
 const ON_TOP = 'layout.on_top', FIELD = 'spec.thickness', FIELD2 = 'spec.name', OTHER = 'person.two'
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 30)))
 // CAS with two extra fields on Settings, both bound to cas.navigation: its thickness and its name.

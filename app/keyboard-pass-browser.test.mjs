@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
+import unlocked from './src/fixtures/cas-unlocked'
 import { tempFolder } from './test-temp.mjs'
 
 const heights = { 1440: 900 }
@@ -49,7 +50,9 @@ const themeFile = async id => JSON.parse(await readFile(new URL(`../capsuleer-sc
 let server, browser, origin, cas
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: goals 1 to 7 use the header's tabs, the floating note and the bottom bar's command line, which CAS's
+  // shell now hides, and move capsules, which its locked layout stops; this copy draws them again and unlocks it.
+  cas = structuredClone(unlocked)
   // React's production build, as the app ships: goal 6's broken capsule is caught by its boundary, and React's development
   // build would report that caught error to the page as uncaught (broken-capsule-browser.test.mjs).
   const nodeEnv = process.env.NODE_ENV

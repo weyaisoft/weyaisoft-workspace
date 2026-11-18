@@ -56,13 +56,13 @@ type Shape = { value?: string; show?: boolean; form?: string; design?: unknown }
 function fixture(shape: Shape = {}): AppImage {
   const image = structuredClone(cas) as unknown as AppImage
   const panel = image.capsules[PANEL]
-  panel.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  panel.home = { capsule: 'cas.app', host: 'contents', revision: image.capsules['cas.app'].declaration.revision }
   setFixed(panel, 'placement.target', 'home'); setFixed(panel, 'placement.order', 90)
   if (shape.form) setFixed(panel, 'placement.display', shape.form)
   if (shape.show !== undefined) setFixed(panel, 'appearance.show_status_line', shape.show)
   if (shape.design !== undefined) setFixed(panel, 'design.parts', shape.design)
   const twin = image.capsules[TWIN]
-  twin.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  twin.home = { capsule: 'cas.app', host: 'contents', revision: image.capsules['cas.app'].declaration.revision }
   setFixed(twin, 'placement.target', 'home'); setFixed(twin, 'placement.order', 91)
   image.text['en-GB']['statusline.twin.title'] = { text: 'Twin' }
   twin.text = { ...twin.text, title_key: 'statusline.twin.title' }

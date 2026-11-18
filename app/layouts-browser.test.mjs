@@ -15,11 +15,14 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore, stored } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const outDir = tempFolder('layouts')
 let server, browser, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -180,7 +183,7 @@ for (const width of [1440]) {
     try {
       const bar = await target(page)
       withLayout(source.image, 'layouts.ann.wide', 'Wide', [{ capsule: bar.id, setting: T, value: bar.thickness + 60 }])
-      fake.writeValue(stored(ROOT, 'layout.locked', 'personal', true, { person: ANN, changed_by: ANN }))
+      fake.writeValue(stored('cas.shell', 'layout.locked', 'personal', true, { person: ANN, changed_by: ANN }))
       await load(false)
       // Ticket 2707: the lock takes the tabs' grips away, so on a phone the header's tabs may fit one row again and
       // it draws thinner than before the lock; what the preview must leave alone is the thickness drawn under it.

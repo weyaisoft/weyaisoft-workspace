@@ -19,7 +19,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import type { AppImage } from './image'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 // Words unlike any the image has, so each shows where its key is read.
 const WORDS = { 'cas.about.open_named': 'Details about {name}', 'cas.about.title': 'Application details',

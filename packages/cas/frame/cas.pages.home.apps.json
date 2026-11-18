@@ -5,7 +5,7 @@
     "id": "launcher",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -23,7 +23,8 @@
   "values": {
     "placement.order": 2,
     "appearance.frameless": true,
-    "behaviour.foldable": false
+    "behaviour.foldable": false,
+    "appearance.show_title": false
   },
   "state_fields": {
     "folded": {

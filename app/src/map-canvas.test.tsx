@@ -725,10 +725,15 @@ test('a wire between unlike value types: the tip says so, the port dims, and let
 
 test('a drag from a program\'s output to a drawn capsule\'s input binds it, outside a script', async () => {
   run.mockResolvedValue(reply({ revision: 15, intent: 'Bind', capsule: 'cas.pages.tea.countdown', port: 'left' }))
-  canvas(image(), true)
+  const POT = 'cas.pages.tea.pot', COUNTDOWN = 'cas.pages.tea.countdown', SIDE = 'cas.pages.tea.side'
+  // Issue #659's Tea page holds The pot in its While it steeps group and Time left on the Steep card; this canvas draws
+  // Time left beside The pot, in the group, so a drag joins them on one level.
+  const given = image()
+  given.capsules[COUNTDOWN].home = { ...given.capsules[COUNTDOWN].home!, capsule: SIDE, host: 'members' }
+  canvas(given, true)
   open(TEA)
   open('cas.pages.tea')
-  const POT = 'cas.pages.tea.pot', COUNTDOWN = 'cas.pages.tea.countdown'
+  open(SIDE)
   expect(port(POT, 'out:left')).toHaveAttribute('data-map-canvas-join')
   startAt(POT, 'out:left', 9)
   const to = inAt(COUNTDOWN, 0)

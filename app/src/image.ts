@@ -12,7 +12,8 @@ import { failure, said } from './words'
 
 export type Fields = Record<string, unknown>
 export interface Capsule {
-  declaration: { id: string; revision: number; type: { id: string; version: number }; content?: { props?: Fields }; logic?: { op?: Fields } }
+  declaration: { id: string; revision: number; type: { id: string; version: number }; content?: { props?: Fields }; logic?: { op?: Fields }
+    owner?: { kind: string; id: string } }
   renderer?: string
   text: { title_key: string }
   home?: { capsule: string; revision: number; host: string }

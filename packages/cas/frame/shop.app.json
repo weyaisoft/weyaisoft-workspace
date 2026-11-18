@@ -5,7 +5,7 @@
     "id": "app",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -20,7 +20,8 @@
   "values": {
     "appearance.icon": "basket",
     "appearance.theme": "market",
-    "appearance.show_status_line": true
+    "appearance.show_status_line": true,
+    "appearance.show_title": false
   },
   "origin": {
     "made_by": {

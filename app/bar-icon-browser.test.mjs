@@ -10,11 +10,19 @@ import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { STORE, fakeStore, stored } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
-const ID = 'cas.navigation', outDir = tempFolder('bar-icon')
+const ID = 'cas.sidebar', outDir = tempFolder('bar-icon')
+// The other bars (issue #659: the shell's rail too, a window tall, which would push a bottom bar below the screen), and
+// the side bar's switcher, page groups and foot: taller than a 200 px top bar, so only the navigation's own tabs stay, as
+// the old navigation bar held.
+const HIDDEN = ['cas.header', 'cas.bar.right', 'cas.bar.bottom', 'cas.floating', 'cas.rail', 'cas.sidebar.switcher', 'cas.sidebar.foot',
+  'cas.navigation.pages', 'cas.navigation.workspace']
 let cas, server, browser, origin
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   const connection = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
   await build({ configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true }, plugins: [{
     name: 'ticket-2197-live-fixture', enforce: 'pre',
@@ -37,8 +45,7 @@ afterAll(async () => {
 for (const width of [1440]) for (const edge of ['left', 'right', 'top', 'bottom']) {
   test(`Done 1: ${edge} icon bar is 40x40 and restores its thickness after changing form at ${width}px`, async () => {
     const image = structuredClone(cas), bar = image.capsules[ID]
-    for (const id of ['cas.header', 'cas.bar.right', 'cas.bar.bottom', 'cas.floating'])
-      setFixed(image.capsules[id], 'placement.shown', false)
+    for (const id of HIDDEN) setFixed(image.capsules[id], 'placement.shown', false)
     for (const [key, value] of Object.entries({ 'layout.edge': edge, 'layout.thickness': 200,
       'layout.min_thickness': 52, 'layout.max_thickness': 320, 'layout.resizable': true,
       'behaviour.show': 'always', 'behaviour.push': 'push', 'placement.phone': 'keep', 'placement.display': 'full' }))
@@ -95,8 +102,7 @@ for (const width of [1440]) for (const edge of ['left', 'right', 'top', 'bottom'
 for (const width of [1440]) for (const edge of ['left', 'right']) for (const fault of ['render', 'stored', 'runtime']) {
   test(`Error fallback: ${fault} error keeps saved and session ${edge} thickness at ${width}px`, async () => {
     const image = structuredClone(cas), bar = image.capsules[ID], values = []
-    for (const id of ['cas.header', 'cas.bar.right', 'cas.bar.bottom', 'cas.floating'])
-      setFixed(image.capsules[id], 'placement.shown', false)
+    for (const id of HIDDEN) setFixed(image.capsules[id], 'placement.shown', false)
     for (const [key, value] of Object.entries({ 'layout.edge': edge, 'layout.thickness': 200,
       'layout.min_thickness': 52, 'layout.max_thickness': 320, 'layout.resizable': true,
       'behaviour.show': 'always', 'behaviour.push': 'push', 'behaviour.pop_out': false,

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { setting, type AppImage, type Capsule, type Fields } from './image'
 import { withStoredValues } from './store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import demo from '../demo-image.json'
 import { PROFILE, STORE, fakeStore, storeQuery, stored, type ValueDocument } from './fixtures/store'
 
@@ -128,8 +128,8 @@ test('a package setting is checked against the value type the image carries for 
 })
 
 // The app against a fake store, drawing CAS. cas.navigation is a left bar shown always, its width its resolved
-// layout.thickness (own value 224px), with every layer open.
-const NAV = 'cas.navigation'
+// layout.thickness (own value 248px; issue #659 made it the shell's side bar), with every layer open.
+const NAV = 'cas.sidebar'
 const nav = (scope: ValueDocument['scope'], value: unknown, extra?: Partial<ValueDocument>) => stored(NAV, THICKNESS, scope, value, extra)
 const section = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
 function start(store: Parameters<typeof fakeStore>[0], query = storeQuery()) {
@@ -158,7 +158,7 @@ test('a stored value of the wrong type is ignored with a visible error on that c
   const { container } = start({ image: cas, values: [nav('personal', 'wide')] })
   await waitFor(() => expect(section(container, NAV)).not.toBeNull())
   await waitFor(() => expect([...section(container, NAV)!.querySelectorAll('[role="alert"]')].some(alert => alert.textContent?.includes(THICKNESS))).toBe(true))
-  expect(section(container, NAV)!.style.width).toBe('224px')
+  expect(section(container, NAV)!.style.width).toBe('248px')
   expect(section(container, 'cas.header')).not.toBeNull()
 })
 
@@ -191,7 +191,7 @@ test('without a store parameter the app reads its static image and never calls a
   const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => cas })
   vi.stubGlobal('fetch', fetcher)
   const { container } = render(<App />)
-  await waitFor(() => expect(section(container, NAV)?.style.width).toBe('224px'))
+  await waitFor(() => expect(section(container, NAV)?.style.width).toBe('248px'))
   expect(fetcher.mock.calls[0][0]).toBe('/saved-image.json')
   expect(fetcher.mock.calls.some(([url]) => String(url).includes('/api/'))).toBe(false)
 })

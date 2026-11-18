@@ -10,7 +10,7 @@
 //   icon, which is 40 px (style.css draws the icon form at 40 px). getBoundingClientRect, getClientRects, the
 //   offset/client size and scrollWidth readers and a driven ResizeObserver all report that layout, so an implementation
 //   may measure any of them; a window resize event and an observer callback ask it to measure again.
-// - A capsule whose type has no icon form (a setting_field's forms are control, inline and full) stays as it is.
+// - A capsule whose type has no icon form (a setting_field's forms are control, inline, full and toolbar) stays as it is.
 // - Shared and personal values saved through the store draw the same way; a value outside 0-99 or not a whole number is
 //   refused on the capsule that names it and the next layer's value decides. A live update redraws the row with no
 //   reload and saves nothing.

@@ -12,7 +12,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { useContext } from 'react'
 import type { DialogAsk } from './dialog-ask'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { CommandLine, CommandLineContext, useCommandLines, type CommandLines } from './command'
 import type { FoldStore } from './fold'
 import { readImage, type AppImage } from './image'
@@ -500,26 +500,26 @@ test('a chained command previews as it is typed, deleting words reverses it, and
   const hand = vi.fn(), press = vi.fn(() => true)
   const { fake, input, type, key } = await line(undefined, address, { hand, press, world: { image: compiled, locale: 'en-GB' } })
   const status = () => screen.getByRole('status')
-  // Steep goes first; The pot and Time left keep their orders (1 and 2), so only Steep's and While you wait's are written.
-  const moved = [{ capsule: 'cas.pages.tea.desk', action: 'set', setting: 'placement.order', value: 0 },
-    { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.order', value: 3 }]
-  const renamed = { capsule: 'cas.pages.tea.desk', action: 'set', setting: 'text.name', value: 'Brewing' }
-  const hidden = { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.shown', value: false }
-  const text = '"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hide : "Steep for a minute" press : "The pot" focus'
+  // Issue #659's Tea page keeps The pot (order 1) and While you wait (order 2) side by side in its While it steeps group:
+  // While you wait goes first and The pot keeps its order, so only While you wait's is written.
+  const moved = [{ capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.order', value: 0 }]
+  const renamed = { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'text.name', value: 'Waiting' }
+  const hidden = { capsule: 'cas.pages.tea.countdown_words', action: 'set', setting: 'placement.shown', value: false }
+  const text = '"While you wait" move before "The pot" : rename to "Waiting" : "Left in the steep" hide : "Steep for a minute" press : "The pot" focus'
   type(text)
   expect(lines.preview).toEqual([...moved, renamed, hidden])
   expect(status()).toHaveTextContent('Preview: Enter saves, then presses Steep for a minute, then moves focus to The pot. Escape clears')
   // A step still being typed previews the steps before it, and says so; each step deleted takes its effect away.
-  type('"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hi')
+  type('"While you wait" move before "The pot" : rename to "Waiting" : "Left in the steep" hi')
   expect(lines.preview).toEqual([...moved, renamed])
   expect(status()).toHaveTextContent('Preview of the steps so far. Finish this one, then Enter saves')
-  type('"Steep" move before "The pot" : rename to "Brewing"')
+  type('"While you wait" move before "The pot" : rename to "Waiting"')
   expect(lines.preview).toEqual([...moved, renamed])
-  type('"Steep" move before "The pot"')
+  type('"While you wait" move before "The pot"')
   expect(lines.preview).toEqual(moved)
-  type('"Steep" focus')
+  type('"While you wait" focus')
   expect(lines.preview).toBeUndefined()
-  expect(status()).toHaveTextContent('Enter moves focus to Steep. Escape clears')
+  expect(status()).toHaveTextContent('Enter moves focus to While you wait. Escape clears')
   // A refused order says why and previews nothing.
   type('"While you wait" move into "Steep for a minute"')
   expect(lines.preview).toBeUndefined()

@@ -21,7 +21,7 @@
     "host": "main"
   },
   "values": {
-    "placement.order": 3
+    "placement.order": 4
   },
   "state_fields": {
     "folded": {

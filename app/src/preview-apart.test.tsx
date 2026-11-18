@@ -8,7 +8,7 @@ import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { useMemo } from 'react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { ImageView } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import type { FoldStore } from './fold'
@@ -198,7 +198,7 @@ test('a program only the preview draws is never read, watched or stepped through
   // The status-line example's panel, placed in the app with a status output from its own program; the live world hides it.
   const PANEL = 'statusline.panel.main'
   const source = structuredClone(cas) as unknown as AppImage
-  source.capsules[PANEL].home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  source.capsules[PANEL].home = { capsule: 'cas.app', host: 'contents', revision: source.capsules['cas.app'].declaration.revision }
   setFixed(source.capsules[PANEL], 'placement.target', 'home'); setFixed(source.capsules[PANEL], 'placement.order', 90)
   const placed = await readImage(source)
   const fake = fakeStore({ image: structuredClone(source), revision: 3, values: [stored(PANEL, 'placement.shown', 'personal', false)] })
@@ -251,7 +251,7 @@ test('a capsule the live world draws keeps its status line and watch while a pre
   // The status-line example's panel, placed in the app and drawn live, its status read from its own program.
   const PANEL = 'statusline.panel.main'
   const source = structuredClone(cas) as unknown as AppImage
-  source.capsules[PANEL].home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  source.capsules[PANEL].home = { capsule: 'cas.app', host: 'contents', revision: source.capsules['cas.app'].declaration.revision }
   setFixed(source.capsules[PANEL], 'placement.target', 'home'); setFixed(source.capsules[PANEL], 'placement.order', 90)
   const placed = await readImage(source)
   const fake = fakeStore({ image: structuredClone(source), revision: 3, values: [] })

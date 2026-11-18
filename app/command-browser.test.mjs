@@ -16,14 +16,21 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const PERSON = 'ann', LINE = 'cas.bar.bottom.command'
 const DONE = 'cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value "Start"'
 const outDir = tempFolder('command-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
+  // The bottom bar floats over the page, so these tests keep Home as short as it was before #659's app tiles: the tiles
+  // are hidden here, and the open bar stays clear of the page.
+  setFixed(cas.capsules['cas.pages.home.apps'], 'placement.shown', false)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -414,11 +421,35 @@ test('without a store the command line says the store\'s reason and saves nothin
   try {
     await page.goto(`${origin}/`)
     const line = page.locator(`[data-capsule-id="${LINE}"]`)
-    await page.locator('[data-capsule-id="cas.bar.bottom"]').waitFor({ state: 'attached' })
+    // The bundled image: since #659 the line sits in the shell's side bar, drawn from the start.
+    await line.waitFor({ state: 'attached' })
     await tabTo(page)
     await page.keyboard.type('cas.floating set setting appearance.opacity value 60')
     await page.keyboard.press('Enter')
     await expect.poll(() => line.getByRole('alert').textContent()).toBe(`Not saved. ${word('cas.setting.no_store')}`)
     expect(errors).toEqual([])
   } finally { await page.close() }
+})
+
+// PR 673 review (Codex): in CAS's side bar the command line keeps its own list of the effects you asked for. The
+// Requests capsule counts file saves only, so hiding the list there left a notify request nobody could approve.
+test('at 1440 px the side bar\'s command line shows an awaiting request with its Approve', async () => {
+  const image = JSON.parse(await readFile(new URL('./cas-image.json', import.meta.url), 'utf8'))
+  const fake = fakeStore({ image, values: [], at: origin, requests: [{ id: 1, profile: PERSON, revision: 3, effect: 'notify',
+    ports: '{"to":"owner","message":"cas.command.saved"}', state: 'awaiting', made_ms: Date.now(), expires_ms: Date.now() + 3600000,
+    ended_ms: 0, reason: '' }] })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await context.route(`${origin}/api/*`, async route => {
+    const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+      headers: request.headers(), body: request.postData() })
+    await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+  })
+  const page = await context.newPage()
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}`)
+    const list = page.locator('[data-edge="left"]').getByRole('list', { name: word('cas.command.requests') })
+    await expect.poll(() => list.isVisible()).toBe(true)
+    await expect.poll(() => list.getByRole('button', { name: word('cas.command.request.approve') }).isVisible()).toBe(true)
+  } finally { await context.close() }
 })

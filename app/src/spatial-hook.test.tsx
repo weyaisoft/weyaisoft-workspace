@@ -8,7 +8,7 @@ import { act, cleanup, render, renderHook, waitFor, within } from '@testing-libr
 import '@testing-library/jest-dom/vitest'
 import { useMemo } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { ImageView, type CapsuleBox } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { readImage, type AppImage } from './image'

@@ -9,7 +9,7 @@ import { saveSettings } from './store'
 import type { FoldStore } from './fold'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store', async original => ({ ...await original<typeof import('./store')>(), saveSettings: vi.fn(async () => {}) }))
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks() })

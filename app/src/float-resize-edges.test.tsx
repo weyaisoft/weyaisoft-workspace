@@ -6,7 +6,7 @@ import { gripBoxes } from './stacking'
 import type { FoldStore } from './fold'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
 function harness(save = vi.fn<(id: string, size: FloatSize) => Promise<void>>().mockResolvedValue(undefined), auto = false) {

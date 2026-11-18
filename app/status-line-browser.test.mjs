@@ -13,6 +13,7 @@ import { build, preview } from 'vite'
 import { fakeStore, stored } from './src/fixtures/store'
 import { schemaDigests } from './src/schema-digest'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const PANEL = 'statusline.panel.main', TWIN = 'statusline.no_status', MESSAGE = 'statusline.panel.main.message'
 const outDir = tempFolder('status-line')
@@ -32,13 +33,13 @@ function own(image, capsule, key, value) {
 async function fixture({ value = 'Ready', show, form, width } = {}) {
   const image = structuredClone(cas)
   const panel = image.capsules[PANEL]
-  panel.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  panel.home = { capsule: 'cas.app', host: 'contents', revision: image.capsules['cas.app'].declaration.revision }
   own(image, panel, 'placement.target', 'home'); own(image, panel, 'placement.order', 90)
   if (show !== undefined) own(image, panel, 'appearance.show_status_line', show)
   if (form) own(image, panel, 'placement.display', form)
   if (width) own(image, panel, 'placement.float_width', width)
   const twin = image.capsules[TWIN]
-  twin.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  twin.home = { capsule: 'cas.app', host: 'contents', revision: image.capsules['cas.app'].declaration.revision }
   own(image, twin, 'placement.target', 'home'); own(image, twin, 'placement.order', 91)
   // The real runtime loads the image too, so the added text entry carries the source map a compiled entry has.
   image.text['en-GB']['statusline.twin.title'] = { text: 'Twin', source: { text: 'en-GB', path: '/entries/statusline.twin.title' } }
@@ -51,7 +52,9 @@ async function fixture({ value = 'Ready', show, form, width } = {}) {
 }
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
     build: { outDir, emptyOutDir: true }, plugins: [{ name: 'status-line-test-transport', enforce: 'pre',
       transform(code, id) {

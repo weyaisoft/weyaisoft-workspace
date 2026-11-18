@@ -66,6 +66,19 @@ test('Tab and Shift+Tab move through drawn capsules in placement order and skip 
     e.hasAttribute('data-capsule-id') || (e.hasAttribute('data-docked-grip') && e.tabIndex === -1))).toBe(true)
 })
 
+// The editing bar's Undo is a focus stop and is disabled without a store: Tab stayed on the bar for good (PR 673).
+test('Tab passes over a disabled focus stop instead of staying where it was', () => {
+  const { at } = draw(image(capsule('first'), own(capsule('second'), 'placement.order', 5)))
+  const disabled = document.createElement('button')
+  disabled.setAttribute('data-focus-stop', ''); disabled.disabled = true
+  at('first').append(disabled)
+  act(() => at('first').focus())
+  press('Tab')
+  expect(document.activeElement).toBe(at('second'))
+  press('Tab', { shiftKey: true })
+  expect(document.activeElement).toBe(at('first'))
+})
+
 test('the emitted demo loads both keymaps without errors or clashes and Escape is focused-only', async () => {
   const compiled = await readImage(demo)
   const { at } = draw(compiled)

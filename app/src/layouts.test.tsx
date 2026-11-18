@@ -18,7 +18,7 @@ import { saveLayout, type StoredValue } from './store'
 import { setFixed } from './fixtures/compiled'
 import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -28,13 +28,15 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const ROOT = 'cas.app', BAR = 'cas.navigation', TAB = 'cas.navigation.home', ANN = 'ann'
+const ROOT = 'cas.app', BAR = 'cas.sidebar', TAB = 'cas.navigation.home', ANN = 'ann'
 const T = 'layout.thickness', ORDER = 'placement.order', OPACITY = 'appearance.opacity'
 const MORNING = 'layouts.ann.morning'
 // A layout capsule in the image as capc compiles one, cloned from CAS's own (Ann's Evening, over example capsules).
 function image(layouts: { id: string; name: string; entries: Fields[]; owner?: string }[] = [], values: Record<string, unknown> = {}) {
   const copy = structuredClone(cas) as unknown as AppImage
   for (const [key, value] of Object.entries(values)) setFixed(copy.capsules[ROOT], key, value)
+  // Issue #659: the shell's Edit layout switch locks CAS too; it follows the app's lock here, off unless a test sets it.
+  setFixed(copy.capsules['cas.shell'], 'layout.locked', values['layout.locked'] ?? false)
   for (const { id, name, entries, owner = ANN } of layouts) {
     const capsule = structuredClone(copy.capsules['layouts.ann.evening']) as unknown as Fields
     const declaration = capsule.declaration as Fields
@@ -116,7 +118,7 @@ const values: StoredValue[] = [
 ] as StoredValue[]
 
 test('D2 a saved layout records the person\'s own stored values of the layout settings and nothing else', () => {
-  expect(layoutEntries(image(), values, ANN)).toEqual([{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }])
+  expect(layoutEntries(image(), values, ANN)).toEqual([{ capsule: TAB, setting: ORDER, value: 3 }, { capsule: BAR, setting: T, value: 300 }])
 })
 
 test('D2 Save layout writes one change set: one put of a layout capsule the person owns, which capc accepts', async () => {
@@ -138,7 +140,7 @@ test('D2 Save layout writes one change set: one put of a layout capsule the pers
     owner: { kind: 'person', id: ANN }, origin: { made_by: { kind: 'person', id: ANN }, created_ms: 1793059200000 },
     text: { title_key: 'capsule.layouts.desk.title', intent: 'Keeps the layout Desk so it can be applied again in one step.',
       description: 'A named layout: the placement and layout values its owner held when they saved it, applied together as their own.' },
-    layout: { name: 'Desk', entries: [{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }] } } }])
+    layout: { name: 'Desk', entries: [{ capsule: TAB, setting: ORDER, value: 3 }, { capsule: BAR, setting: T, value: 300 }] } } }])
   // A layout naming a setting it doesn't record is refused by the same checker, so the acceptance has teeth.
   const outside = structuredClone(change)
   outside.put[0].capsule.layout.entries.push({ capsule: BAR, setting: OPACITY, value: 50 })
@@ -389,7 +391,7 @@ test('D2 saving puts one layout of the person\'s own layout values and the menu 
   expect(change.reset ?? []).toEqual([])
   expect(change.state).toEqual([])
   expect(change.put[0].capsule).toMatchObject({ type: { id: 'layout', version: 1 }, owner: { kind: 'person', id: ANN },
-    layout: { name: 'Desk', entries: [{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }] } })
+    layout: { name: 'Desk', entries: [{ capsule: TAB, setting: ORDER, value: 3 }, { capsule: BAR, setting: T, value: 300 }] } })
   expect(String(change.put[0].capsule.id)).toMatch(/^layouts\.[0-9a-f-]{36}$/)
   await waitFor(() => expect(names(layoutsMenu(view.container))).toEqual(['Back', 'Save layout', 'Desk', 'Evening']))
   expect(view.fake.changeSets()).toHaveLength(1)
@@ -489,7 +491,7 @@ test('2618 each held step previews without a write, Escape cancels, and letting 
   turn(view.container)
   await waitFor(() => expect(caption(view.container)).toBe('Layout: Evening. Let go to apply it, or press Escape.'))
   // Evening doesn't record the bar, so applying it would reset Ann's thickness: the bar draws at its own value, 224.
-  expect(width(view.container)).toBe('224px')
+  expect(width(view.container)).toBe('248px')
   turn(view.container)
   await waitFor(() => expect(width(view.container)).toBe('400px'))
   expect(caption(view.container)).toBe('Layout: Morning. Let go to apply it, or press Escape.')
@@ -630,13 +632,13 @@ test('2658 a layout none of whose entries remain resets the person\'s layout val
   const source: FakeStore = { image: shown, values: [mine(T, 300, BAR, 2), mine(ORDER, 3, HELP)] }
   const view = await start(source)
   fireEvent.mouseEnter(entry(layoutsMenu(view.container), 'Morning'))
-  await waitFor(() => expect(width(view.container)).toBe('224px'))
+  await waitFor(() => expect(width(view.container)).toBe('248px'))
   fireEvent.click(entry(menus()[1], 'Morning'))
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
   const change = view.fake.changeSets()[0] as Fields & { set: Fields[]; reset: Fields[] }
   expect(change.set).toEqual([])
   expect(change.reset.map(r => [r.capsule, r.setting, r.revision])).toEqual([[BAR, T, 2], [HELP, ORDER, 1]])
-  await waitFor(() => expect(width(view.container)).toBe('224px'))
+  await waitFor(() => expect(width(view.container)).toBe('248px'))
   expect(alerts(view.container)).toEqual([])
   expect(source.values).toEqual([])
 })

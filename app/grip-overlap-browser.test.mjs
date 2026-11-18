@@ -12,8 +12,13 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { PROFILE, STORE, fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
-const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+// Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+
+// them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+
+const cas = structuredClone(unlocked)
 const outDir = tempFolder('grip-overlap')
 let server, browser, origin
 beforeAll(async () => {
@@ -86,3 +91,21 @@ for (const width of [1440]) for (const pageId of ['cas.pages.home', 'cas.pages.s
     } finally { await page.close() }
   })
 }
+
+// PR 673 review: in edit mode on Wholesale, a row of panels (cas.pages.wholesale.top, a plain group) drew its handle in
+// the room beside its last panel, just outside Revenue by channel's corner, so that panel showed two handles. Each
+// handle a page shows now lies inside its own capsule's dashed outline: a handle with no outline round it is out of sight.
+test('at 1440 px on Wholesale in edit mode, every move handle on the page lies inside its own capsule\'s outline', async () => {
+  const { page, errors } = await open(1440, 'cas.pages.wholesale')
+  try {
+    const shown = await page.evaluate(() => [...document.querySelectorAll('[data-capsule-id="cas.pages.wholesale"] [data-docked-grip]')]
+      .filter(grip => getComputedStyle(grip).display !== 'none' && grip.getClientRects().length > 0).map(grip => {
+        const capsule = grip.parentElement, style = getComputedStyle(capsule)
+        return { id: capsule.dataset.capsuleId, outlined: style.outlineStyle === 'dashed' }
+      }))
+    expect(shown.map(one => one.id), 'the panels draw their handles').toEqual(expect.arrayContaining(['cas.pages.wholesale.channels',
+      'cas.pages.wholesale.summary']))
+    expect(shown.filter(one => !one.outlined).map(one => one.id), 'handles with no outline of their own').toEqual([])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})

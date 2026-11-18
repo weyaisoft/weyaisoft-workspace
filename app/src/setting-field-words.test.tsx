@@ -20,7 +20,7 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const NAV = 'cas.navigation', FIELD = 'spec.provenance', PAGE = 'cas.pages.settings', SETTING = 'layout.thickness'
+const NAV = 'cas.sidebar', FIELD = 'spec.provenance', PAGE = 'cas.pages.settings', SETTING = 'layout.thickness'
 const labels = [
   ['catalogue_default', 'Default'], ['type_default', 'Type default'], ['own', 'Set by this capsule'],
   ['shared', 'Shared'], ['personal', 'Yours'], ['global_override', 'Set for everyone'],

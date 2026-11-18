@@ -28,7 +28,9 @@ const animations: Record<string, string> = { none: 'none', pulse: 'capsule-pulse
 const wallpapers: Record<string, string> = { none: 'none',
   dots: 'radial-gradient(circle, var(--theme-line_2) 1px, transparent 1.5px) 0 0 / 16px 16px fixed',
   grid: 'linear-gradient(var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed, linear-gradient(90deg, var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed',
-  wash: 'linear-gradient(160deg, var(--theme-surface_2), var(--theme-surface)) fixed' }
+  wash: 'linear-gradient(160deg, var(--theme-surface_2), var(--theme-surface)) fixed',
+  // Issue #659: Ledger's ruled paper, a faint line every 28px and a margin rule in the loss colour.
+  ruled: 'linear-gradient(90deg, transparent 63px, color-mix(in srgb, var(--theme-loss) 12%, transparent) 63px 64px, transparent 64px) 0 0 / 100% 100% fixed, linear-gradient(transparent 27px, color-mix(in srgb, var(--theme-line_2) 28%, transparent) 27px) 0 0 / 100% 28px fixed' }
 const densities: Record<string, string> = { compact: '0.75', comfortable: '1', spacious: '1.5' }
 export const SHAPES = ['rounded', 'square', 'squircle', 'bevel', 'notch', 'scoop'] as const
 const named = (list: Record<string, string>, value: unknown) =>
@@ -41,7 +43,7 @@ const kinds: Record<TokenKind, (value: unknown) => string | undefined> = {
   colour: value => typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(value) ? value : undefined,
   px: value => whole(value, 0, 400) ? `${value}px` : undefined,
   font: value => named(fonts, value),
-  font_size: value => whole(value, 8, 72) ? `${value}px` : undefined,
+  font_size: value => whole(value, 8, 160) ? `${value}px` : undefined,
   shadow: value => named(shadows, value),
   animation: value => named(animations, value),
   wallpaper: value => named(wallpapers, value),
@@ -321,6 +323,7 @@ export function opacitySheet(id: string, opacity: number, part?: string): string
 
 // The capsule's design.parts as rules on the parts it draws (data-part, data-part-of; renderers.tsx). Every value is
 // checked here, so a bad one is the capsule's own error even when its renderer doesn't draw that part yet.
+const WINS = ':is(#_, html) '
 export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { part: string; opacity: number; overlay?: boolean }): string {
   if (parts === undefined) return ''
   if (!object(parts)) throw failure('cas.design.parts')
@@ -347,7 +350,9 @@ export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { 
       const element = `[data-part-of=${quote(id)}][data-part=${quote(part)}]`, [suffix, holder] = states[state]
       // A capsule state matches the part on the capsule's own element or inside it.
       const capsule = `${surface(id, outer?.overlay ? outer.part : undefined)}${suffix}`
-      const selector = holder === 'part' ? element + suffix : `${capsule}${element}, ${capsule} ${element}`
+      // A capsule's own design wins over the app's stylesheets (style.css, workbench.css), whatever their selectors: each
+      // rule is raised to an id's weight by :is(#_, html), which matches every element inside the page (issue #659).
+      const selector = holder === 'part' ? `${WINS}${element}${suffix}` : `${WINS}${capsule}${element}, ${WINS}${capsule} ${element}`
       if (declarations.length) rules.push(`${selector} { ${declarations.join(' ')} }`)
     }
   }

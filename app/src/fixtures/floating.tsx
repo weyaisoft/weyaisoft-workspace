@@ -9,7 +9,9 @@ export function floatingImage(base: AppImage, target = 'float', values: Record<s
   const image = structuredClone(base)
   const add = (id: string, renderer: string, parent?: string, host = 'contents', own: Record<string, unknown> = {}) => {
     const sample = structuredClone(Object.values(base.capsules).find(c => c.renderer === renderer)!)
-    const capsule: Capsule = { ...sample, declaration: { ...sample.declaration, id, revision: 1, type: { id: renderer === 'frame' ? 'panel' : renderer, version: 1 } },
+    const capsule: Capsule = { ...sample, declaration: { ...sample.declaration, id, revision: 1, type: { id: renderer === 'frame' ? 'panel' : renderer, version: 1 },
+      // Its own owner, so CAS's shell (issue #659), which frames only CAS's owner's apps, doesn't frame this one.
+      owner: { kind: 'system', id: 'floating-fixture' } },
       renderer, text: { title_key: `${id}.title` }, ports: [], settings: {},
     }
     delete capsule.home

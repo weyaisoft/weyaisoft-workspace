@@ -14,14 +14,19 @@ import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const outDir = tempFolder('fold-device')
-const NAV = 'cas.navigation'
+const NAV = 'cas.navigation.workspace'
 let server, browser, origin, device
 
 beforeAll(async () => {
-  const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  const cas = structuredClone(unlocked)
   device = structuredClone(cas)
+  // The side bar's Workspace group stands in for the old navigation bar; CAS ships it unfoldable, so this copy lets it fold.
+  setFixed(device.capsules[NAV], 'behaviour.foldable', true)
   setFixed(device.capsules[NAV], 'state.fold_kept', 'device')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },

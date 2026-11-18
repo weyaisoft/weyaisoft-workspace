@@ -1,0 +1,61 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.shell.editing",
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.shell.editing.title",
+    "help_key": "cas.shell.editing.help",
+    "intent": "Say the layout is being edited, with Undo and Done, while the shell's Edit layout switch is on.",
+    "description": "A bar at the foot of the screen, bound to the shell's layout.locked and drawn only while it is off."
+  },
+  "home": {
+    "capsule": "cas.shell",
+    "host": "contents"
+  },
+  "family": {
+    "of": "cas.shell",
+    "binding": {
+      "kind": "setting",
+      "key": "cas.shell/layout.locked"
+    }
+  },
+  "content": {
+    "props": {
+      "inverted": true,
+      "hint_key": "cas.shell.editing.hint"
+    }
+  },
+  "values": {
+    "placement.display": "toolbar",
+    "placement.order": 99,
+    "placement.moves": "nowhere",
+    "behaviour.foldable": false,
+    "appearance.show_title": false,
+    "appearance.icon": "pencil"
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

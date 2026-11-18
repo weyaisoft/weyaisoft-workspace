@@ -5,7 +5,7 @@
     "id": "tab",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -16,7 +16,7 @@
   },
   "home": {
     "capsule": "shop.header",
-    "host": "body"
+    "host": "members"
   },
   "family": {
     "of": "shop.header",
@@ -26,7 +26,8 @@
     }
   },
   "values": {
-    "placement.order": 2
+    "placement.order": 2,
+    "appearance.icon": "book"
   },
   "state_fields": {
     "folded": {

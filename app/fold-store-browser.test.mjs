@@ -13,14 +13,18 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
 
 const outDir = tempFolder('fold-store')
-const NAV = 'cas.navigation'
+const NAV = 'cas.navigation.workspace'
 let server, browser, origin, cas
 
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's navigation is now groups in the shell's side bar, which don't fold; the Workspace group draws a
+  // heading, so here it folds and its fold is what persists.
+  setFixed(cas.capsules[NAV], 'behaviour.foldable', true)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })

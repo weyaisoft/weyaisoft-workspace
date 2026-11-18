@@ -193,6 +193,9 @@ export interface FileEffects {
   // oldest awaiting approval. dismiss is its close button and Escape: an awaiting save is denied, an approved one ends as
   // one whose picker was cancelled.
   save?: { screen: Screen; dismiss: () => void }
+  // How many saves wait for approval and how many for a place, for a requests capsule's count (issue #659).
+  waiting: number
+  approved: number
 }
 // changed is told once a save has settled, so another list of the profile's requests (the command line's) reads again.
 export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAddress | undefined, word: Word,
@@ -504,5 +507,6 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     }
     save = { screen, dismiss }
   }
-  return { take, save }
+  const approved = ready.length, waiting = pending.filter(item => !ready.some(r => r.request === item.request.id)).length
+  return { take, save, waiting, approved }
 }

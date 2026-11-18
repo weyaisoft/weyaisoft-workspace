@@ -11,7 +11,7 @@ import { ImageView } from './App'
 import { subjectFacts } from './dialog'
 import type { AppImage } from './image'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import demo from '../demo-image.json'
 
 const image = {

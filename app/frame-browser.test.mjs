@@ -12,12 +12,18 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const outDir = tempFolder('frame-browser')
 let server, browser, origin, cas
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
+  // The unlocked copy shows the shell's "Editing the layout" bar at the foot of the screen, over the bottom bar's rail
+  // and strip these tests press; it isn't what they test, so it is hidden here.
+  setFixed(cas.capsules['cas.shell.editing'], 'placement.shown', false)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -100,7 +106,10 @@ for (const width of [1440]) for (const closed of ['hidden', 'rail', 'strip']) {
 function edgeImage(edge, closed, show = 'hover') {
   const image = structuredClone(cas)
   const own = setFixed
-  for (const id of ['cas.header', 'cas.navigation', 'cas.bar.right', 'cas.bar.bottom']) own(image.capsules[id], 'placement.shown', false)
+  // Issue #659: the shell's side bar and tool rail are CAS's bars too, and Home's app tiles are hidden so the page stays
+  // shorter than the frame, as Home was before them (a bottom bar sits at the end of a longer page).
+  for (const id of ['cas.header', 'cas.navigation', 'cas.bar.right', 'cas.bar.bottom', 'cas.sidebar', 'cas.rail', 'cas.pages.home.apps'])
+    own(image.capsules[id], 'placement.shown', false)
   const bar = (id, values) => {
     const capsule = structuredClone(cas.capsules['cas.bar.bottom'])
     capsule.declaration.id = id
@@ -278,7 +287,8 @@ for (const width of [1440]) for (const wide of [false, true]) test(`at ${width} 
     expect(layout.lines).toBe(1)
     expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
     expect(layout.clipped).toBe(false)
-    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map', 'cas.header.history', 'cas.header.wholesale', 'cas.header.tally', 'cas.header.spending'])
+    // Issue #659 hides the header's Spending tab: Expenses is an app of its own.
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map', 'cas.header.history', 'cas.header.wholesale', 'cas.header.tally'])
     for (const control of layout.controls) {
       expect(control.width).toBeGreaterThanOrEqual(24)
       expect(control.height).toBeGreaterThanOrEqual(24)

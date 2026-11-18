@@ -21,7 +21,9 @@
 // disabled and its description says why.
 // Goal 1: a setting that refers to a theme (appearance.theme) offers every theme the image carries, by name, and Try a
 // theme… beneath it, which checks a theme file with the store and saves it, so it joins the choices.
-import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { glyphFor } from './forms'
+import { loadHistory, undoChangeSet } from './store'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
 import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisfit, themeName, tryTheme, type StoredValueError } from './store'
 import { readTheme, type Theme } from './theme'
@@ -292,7 +294,8 @@ function typed(type: Fields, entered: string): { value: unknown } | { refused: s
     : { refused: catalogue('cas.field.not_whole', { value: JSON.stringify(entered) }) }
 }
 
-function Control({ field, id, described, editable }: { field: BoundSetting; id: string; described: string; editable: boolean }) {
+// inverted (the renderer's prop) draws a switch on while its setting is off: an Edit layout switch edits layout.locked.
+function Control({ field, id, described, editable, inverted = false }: { field: BoundSetting; id: string; described: string; editable: boolean; inverted?: boolean }) {
   const edits = useContext(SettingEditContext)
   // A number or text being typed; it's committed on Enter or when the control is left, once. The draft lives with the
   // image view, so a live update that redraws the field keeps it, and the redrawn control takes the keyboard back: a
@@ -325,8 +328,8 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
   // control are): keys.ts would otherwise hand focus straight back to the field's capsule and typing would go
   // nowhere. A disabled editor can't take focus, so it isn't one.
   const keyboard = editable ? { 'data-focus-stop': '' } : {}
-  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={value === true} {...common} {...keyboard}
-    onChange={event => submit(event.target.checked)} />
+  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={inverted ? value !== true : value === true} {...common} {...keyboard}
+    onChange={event => submit(inverted ? !event.target.checked : event.target.checked)} />
   if (type.kind === 'int') {
     const unit = typeof type.unit === 'string' ? units[type.unit] ?? type.unit : undefined
     return <><input type="number" step={1} min={typeof type.min === 'number' ? type.min : undefined}
@@ -349,6 +352,49 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
 }
 
 // The field's parts, below its title heading (src/renderers.tsx), which appearance.show_title hides as on any capsule.
+// Issue #659: a field drawn as a toolbar, bound to an on or off setting, is a bar at the foot of the screen while that setting
+// is on (counted as its inverted prop says): its title, its hint_key line, Undo and Done. Undo undoes the person's newest
+// change set saved since the setting went on, one at a time, through the store's own undo; Done turns the setting off.
+// Without a store there is nothing to undo. CAS's shell holds one bound to its layout.locked (Editing the layout).
+const BAR_WORDS = { undo: 'cas.editing.undo', done: 'cas.editing.done', none: 'cas.editing.none' } as const
+function SettingBar({ view, field, off }: { view: RendererView; field: BoundSetting; off: boolean }) {
+  const edits = useContext(SettingEditContext)
+  const say = (key: string) => { try { return view.word(key) } catch { return catalogue(key) } }
+  const hint =typeof view.inputs.hint_key === 'string' ? view.word(view.inputs.hint_key) : undefined
+  const store = edits.store, saving = edits.pending.has(field.field)
+  // The store's revision once the switch's own save has landed: change sets after it are the edit's.
+  const [since, setSince] = useState<number>()
+  useEffect(() => { if (!saving && since === undefined && store) setSince(store.revision) }, [saving, since, store])
+  const skip = useRef(new Set<number>())
+  const [said, setSaid] = useState<string>()
+  const [busy, setBusy] = useState(false)
+  const undo = async () => {
+    if (!store || since === undefined || busy) return
+    setBusy(true); setSaid(undefined)
+    try {
+      const own = (await loadHistory(store.address, 20)).filter(entry => entry.revision > since && entry.made_by.id === store.address.profile
+        && !skip.current.has(entry.revision))
+      if (!own.length) { setSaid(say(BAR_WORDS.none)); return }
+      skip.current.add(own[0].revision)
+      await undoChangeSet(store.address, own[0].revision)
+      // The undo is a change set of its own: it is never undone in turn.
+      const [made] = await loadHistory(store.address, 1)
+      if (made) skip.current.add(made.revision)
+      await store.refresh?.().catch(() => undefined)
+    } catch (error) { setSaid((error as Error).message) }
+    finally { setBusy(false) }
+  }
+  const icon = view.readSetting('appearance.icon')
+  return <div className="editing-bar" role="region" aria-label={view.title} {...view.part('value')}>
+    {typeof icon === 'string' && icon !== 'capsule' && <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor(icon)}</svg>}
+    <strong {...view.part('label')}>{view.title}</strong>
+    {(said ?? hint) && <span className="editing-hint">{said ?? hint}</span>}
+    <button type="button" className="editing-undo" data-focus-stop="" disabled={!store || busy} onClick={() => void undo()}>
+      <svg viewBox="0 0 16 16" aria-hidden="true">{glyphFor('undo')}</svg>{say(BAR_WORDS.undo)}</button>
+    <button type="button" className="editing-done" data-focus-stop="" onClick={() => edits.save(field, off)}>{say(BAR_WORDS.done)}</button>
+  </div>
+}
+
 export function SettingField(v: RendererView) {
   const id = useId(), edits = useContext(SettingEditContext)
   // The engine resolves the binding before drawing and reports a bad one itself, so this is only a renderer drawn alone.
@@ -374,12 +420,32 @@ export function SettingField(v: RendererView) {
     : edits.pending.has(field.field) ? NOT_DEFAULT.pending : undefined
   // Ticket 2497: the buttons' words are text keys, with no English stand-in. A key the table lacks throws here, so the
   // capsule's boundary shows "Missing text in <locale>." as its error, as a menu's missing word does.
+  const inverted = v.inputs.inverted === true
+  // Issue #659: drawn as a toolbar (a bar at the foot of the screen), it shows only while its on or off setting is on (inverted counts the setting off as on),
+  // and Done saves the value that turns it off.
+  if (v.form === 'toolbar') {
+    if (field.type.kind !== 'bool') throw fault('cas.field.toolbar', { kind: String(field.type.kind) })
+    const now = edits.pending.has(field.field) ? edits.pending.get(field.field) : field.value
+    return (inverted ? now !== true : now === true) ? <SettingBar view={v} field={field} off={inverted} /> : null
+  }
+  // Issue #659: drawn as a control, it is its title and its editor only, as a switch in a navigation bar is; its
+  // provenance, why it can't be changed and any refusal still describe the editor.
+  if (v.form === 'control') return <div className="setting-field setting-control">
+    {v.readSetting('appearance.icon') !== 'capsule' && typeof v.readSetting('appearance.icon') === 'string' &&
+      <svg className="setting-glyph" viewBox="0 0 16 16" aria-hidden="true">{glyphFor(v.readSetting('appearance.icon') as string)}</svg>}
+    <label htmlFor={control} {...v.part('label')}>{v.title}</label>
+    <span className="setting-value" {...v.part('value')}>
+      <Control field={field} id={control} described={described} editable={!blocked} inverted={inverted} /></span>
+    <span id={provenance} hidden>{reason(v, layerNames[field.layer])}</span>
+    {blocked && <span id={why} hidden>{reason(v, READ_ONLY[blocked])}</span>}
+    {refusals.length > 0 && <span id={refusal} role="alert" className="setting-refusal">{refusals.join(' ')}</span>}
+  </div>
   const words = { reset: v.word('cas.setting.reset'), all: v.word('cas.setting.reset_all').replaceAll('{count}', String(own)),
     makeDefault: v.word('cas.setting.make_default') }
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
-      <Control field={field} id={control} described={described} editable={!blocked} /></span>
+      <Control field={field} id={control} described={described} editable={!blocked} inverted={inverted} /></span>
     <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{reason(v, layerNames[field.layer])}</span>
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}

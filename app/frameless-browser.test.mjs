@@ -11,13 +11,16 @@ import { setting } from './src/image'
 import { setFixed } from './src/fixtures/compiled'
 import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
-const PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
+const PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text', PANEL = 'cas.sidebar', BAR = 'cas.bar.bottom'
 const FRAMELESS = 'appearance.frameless', TITLE = 'appearance.show_title', LAYER = 'layout.layer', TOP = 'layout.on_top'
 const outDir = tempFolder('frameless-browser')
 let server, browser, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -107,6 +110,7 @@ function overlapImage(panelTop, panelLayer, barTop, barLayer) {
   for (const [key, value] of Object.entries({ 'placement.target': `${PAGE}/main`, 'placement.order': 99, 'placement.phone': 'keep',
     [TOP]: panelTop, [LAYER]: panelLayer }))
     setFixed(image.capsules[PANEL], key, value)
+  // Issue #659 made cas.navigation a group, which takes no layer settings; the side bar that holds it is the bar here.
   const title = image.capsules['cas.navigation.home'].text.title_key
   image.text['en-GB'][title].text = 'Stacking content '.repeat(300)
   for (const [key, value] of Object.entries({ 'behaviour.show': 'always', 'behaviour.push': 'float', 'layout.thickness': 96,

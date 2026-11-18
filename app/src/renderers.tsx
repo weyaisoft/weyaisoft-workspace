@@ -12,14 +12,15 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import type { BoxOf } from './App'
 import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
-import { drawsBody, Icon } from './forms'
+import { drawsBody, glyphFor, Icon } from './forms'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { MapModes, type MapMode } from './map-canvas'
 import { History } from './history'
 import { ScriptTextView } from './script-text-view'
-import { Launcher, type AppTile } from './launcher'
+import { Launcher, Switcher, type AppTile } from './launcher'
+import { Requests, type RequestsView } from './requests'
 import { CommandLine } from './command'
 import { ControlRenderer as ControlKinds, InputRenderer, type Act } from './interact'
 import { Table } from './table'
@@ -78,6 +79,8 @@ export interface RendererView {
   act?: Act
   // A launcher's tiles: the store's apps, worked out by the engine from the image (goal 28f, src/launcher.tsx).
   apps?: readonly AppTile[]
+  // A requests capsule's saves and notices, and closing the bar it opened in (issue #659, src/requests.tsx).
+  requests?: RequestsView
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -85,7 +88,7 @@ export type Renderer = ComponentType<RendererView>
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
   group: 'frame', history: 'frame', input: 'field', launcher: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
-  script_text: 'frame', setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
+  requests: 'frame', script_text: 'frame', setting_field: 'field', shell: 'gap', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
 export const outerPart = (renderer: string, form: string) =>
@@ -99,8 +102,8 @@ export const outerPart = (renderer: string, form: string) =>
 // fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
 // where folding hides something.
 // plain is frameless content: its heading stays in the DOM, hidden, as a hidden title's does.
-function Surface({ view, head, title, brand, aside, children }: { view: RendererView; head?: string; title?: string; brand?: boolean
-  aside?: ReactNode; children?: ReactNode }) {
+function Surface({ view, head, title, brand, lead, glyph, aside, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; lead?: string
+  glyph?: boolean; aside?: ReactNode; children?: ReactNode }) {
   const badge = view.count !== undefined
     ? <span className="capsule-count-badge" {...view.part('count_badge')}>{view.count}</span> : undefined
   if (view.form === 'icon') return <><Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />{badge}</>
@@ -130,9 +133,12 @@ function Surface({ view, head, title, brand, aside, children }: { view: Renderer
     onClick={event => event.currentTarget.dispatchEvent(new Event('capsule-about', { bubbles: true }))}>{view.title}</button> : view.title
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
+    {glyph && typeof view.readSetting('appearance.icon') === 'string' && view.readSetting('appearance.icon') !== 'capsule' &&
+      <svg className="capsule-glyph" viewBox="0 0 16 16" aria-hidden="true">{glyphFor(view.readSetting('appearance.icon') as string)}</svg>}
     {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
     {mark}{badge}{aside}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
+    {lead !== undefined && <p className="capsule-lead">{lead}</p>}
   </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{empty}{view.form === 'full' && status}</>
 }
 // The brand's accessible name: cas.about.open_named with {name} as its visible title, so the name holds what it shows; a
@@ -143,7 +149,13 @@ function brandName(word: (key: string) => string, title: string): string {
   return template?.includes('{name}') ? template.replaceAll('{name}', () => title) : title
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
-function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }
+// A page's lead_key (issue #659) is a line under its title saying what the page is for.
+function PageRenderer(v: RendererView) {
+  const lead = typeof v.inputs.lead_key === 'string' ? v.inputs.lead_key : undefined
+  return <Surface view={v} lead={lead !== undefined ? v.word(lead) : undefined}>{v.hosts.main}</Surface>
+}
+// A shell draws nothing of its own: the frame draws its contents in the app that is open (App.tsx scene).
+function ShellRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function BarRenderer(v: RendererView) {
   return <Surface view={v} head="bar_head" title="bar_name" brand={v.inputs.about === true}>{v.hosts.body}</Surface>
 }
@@ -152,7 +164,8 @@ function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" t
 function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }
 // A control draws as its kind (src/interact.tsx); closed to an icon it draws only its icon.
 function ControlRenderer(v: RendererView) { return v.form === 'icon' ? <Surface view={v} title="label" /> : <ControlKinds {...v} /> }
-function TabRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
+// A tab draws its icon before its label when its appearance.icon names one (issue #659: the side bar's page tabs).
+function TabRenderer(v: RendererView) { return <Surface view={v} title="label" glyph /> }
 // The title, then the body_key text with each {placeholder} filled from its input port, blank lines splitting paragraphs.
 function TextRenderer(v: RendererView) {
   const key = typeof v.inputs.body_key === 'string' ? v.inputs.body_key : undefined
@@ -160,7 +173,7 @@ function TextRenderer(v: RendererView) {
 }
 function CellRenderer(v: RendererView) { return <Surface view={v} /> }
 // The capsule's title, then its setting's label, value, provenance, reset and refusal (src/setting-field.tsx).
-function SettingFieldRenderer(v: RendererView) { return <><Surface view={v} /><SettingField {...v} /></> }
+function SettingFieldRenderer(v: RendererView) { return v.form === 'control' ? <SettingField {...v} /> : <><Surface view={v} /><SettingField {...v} /></> }
 // The rows bound to its rows port, with its columns, sort, paging, pinning and row selection (src/table.tsx).
 function TableRenderer(v: RendererView) {
   return <Surface view={v} head="head" title="title">{v.hosts.toolbar}{v.hosts.filters}<Table view={v} /></Surface>
@@ -193,7 +206,12 @@ function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head"
 // Any script in the image as text, edited and saved as its capsules (BRN-0111, src/script-text-view.tsx).
 function ScriptTextRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><ScriptTextView view={v} /></Surface> }
 // The store's apps as tiles; choosing one opens it (goal 28f, src/launcher.tsx).
-function LauncherRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface> }
+// Compact, it is the app switcher: a button naming the app that is open, with a menu of the apps (issue #659).
+function LauncherRenderer(v: RendererView) {
+  return v.form === 'compact' ? <Switcher view={v} /> : <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface>
+}
+// What waits for the person in the app that is open (issue #659, src/requests.tsx); as an icon, its mark and how many.
+function RequestsRenderer(v: RendererView) { return <Requests view={v} /> }
 // A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
 function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 
@@ -201,6 +219,6 @@ function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
   dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer, launcher: LauncherRenderer,
-  logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
-  script_text: ScriptTextRenderer, setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
+  logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer, requests: RequestsRenderer,
+  script_text: ScriptTextRenderer, setting_field: SettingFieldRenderer, shell: ShellRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }

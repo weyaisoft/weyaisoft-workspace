@@ -1,0 +1,61 @@
+{
+ "schema": "capsuleer/change-set@1",
+ "id": "deck.icon_unknown",
+ "made_by": {
+  "kind": "package",
+  "id": "deck"
+ },
+ "intent": "Refuse an icon the app doesn't draw.",
+ "base_world_revision": 0,
+ "check_only": true,
+ "put": [
+  {
+   "capsule": {
+    "schema": "capsuleer/capsule@1",
+    "id": "deck.two.home.star",
+    "type": {
+     "id": "tab",
+     "version": 1
+    },
+    "revision": 1,
+    "owner": {
+     "kind": "package",
+     "id": "deck"
+    },
+    "text": {
+     "title_key": "capsule.deck.two.home.star.title",
+     "intent": "Mark the Figures page with a star.",
+     "description": "A tab whose appearance.icon names a glyph the core catalogue doesn't list."
+    },
+    "home": {
+     "capsule": "deck.two.home",
+     "host": "main"
+    },
+    "family": {
+     "of": "deck.two.home",
+     "binding": {
+      "kind": "record",
+      "key": "deck.two.home"
+     }
+    },
+    "values": {
+     "appearance.icon": "star"
+    },
+    "origin": {
+     "made_by": {
+      "kind": "package",
+      "id": "deck"
+     },
+     "created_ms": 1795132800000
+    }
+   },
+   "replaces_revision": null
+  }
+ ],
+ "delete": [],
+ "text": {
+  "en-GB": {
+   "capsule.deck.two.home.star.title": "Starred"
+  }
+ }
+}

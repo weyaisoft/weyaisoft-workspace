@@ -13,7 +13,7 @@ import { schemaDigests } from './schema-digest'
 import { setFixed } from './fixtures/compiled'
 import { live } from './fixtures/live-connection'
 import { fakeStore, storeQuery, type FakeStore } from './fixtures/store'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 
 vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
 vi.mock('./bar-runtime', async () => {
@@ -103,7 +103,7 @@ test('the use\'s row says which revision is available; Move up saves the use at 
 
 test.each([
   ['no store', 'cas.setting.no_store', undefined],
-  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.shell'], 'layout.locked', true)],
 ])('Move up is disabled with the reason under %s, and pressing it saves nothing', async (_, key, change) => {
   let changeSets = () => [] as unknown[]
   if (change) ({ changeSets } = await withStore(change))

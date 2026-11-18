@@ -546,21 +546,32 @@ host wrappers and renderer markup belong to their enclosing capsule. The functio
 ## CAS frame
 <!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0028 ARC-0015 IMP-0014 TST-0012 -->
 
-`packages/cas/frame/` contains 22 capsules and their en-GB text table. All capsules belong under `cas.app`.
-`cas.header` is the top bar: the Capsuleer brand, CAS title and Home, Settings and Help tabs. `cas.navigation`
-is the left bar with the same three page entries. The tabs bind to page records; page selection currently uses
-`?page=cas.pages.home`, `?page=cas.pages.settings` or `?page=cas.pages.support` (Help).
-Pages keep their locked catalogue ordering; Home is first in the renderer's existing ID order.
+`packages/cas/frame/` holds CAS's capsules and their en-GB text table. Since issue #659 (direction A, Workbench) every app
+of the profile is framed by one shell, `cas.shell`: a left side bar, `cas.sidebar` (the app switcher, the command line,
+the open app's page tabs, and at its foot Edit layout, Settings and Help), and a quiet tool rail on the right, `cas.rail`
+(Requests, then the Notes, Activity and Reference frames). Shell capsules join the app's contents as `scene()` in
+`src/App.tsx` draws them; a capsule another app puts into a shell host isn't drawn, so no app reaches another's.
+The old top bar `cas.header`, the right bar `cas.bar.right`, the bottom bar `cas.bar.bottom` and the floating note
+are kept but hidden (`placement.shown` false); the Map lists them as hidden rows with Restore. The tabs bind to page
+records; page selection uses `?page=cas.pages.home`, `?page=cas.pages.settings` or `?page=cas.pages.support` (Help).
 
-The right bar contains the Notes, Activity and Reference dock. The bottom bar is the workspace status area.
+The layout starts locked: `cas.shell` sets `layout.locked` true, and an app the shell frames takes its lock from the
+shell alone. The side bar's Edit layout switch (`cas.sidebar.foot.lock`, a setting field with `inverted`) turns it
+off for the person; while it is off, the shell's `cas.shell.editing` capsule (a setting field drawn in the `toolbar`
+form) shows "Editing the layout" at the foot of the screen with Undo and Done, and Done saves the lock back on.
+
 Only instance values that differ from catalogue/type defaults are written. The effective bar settings are:
 
-| Bar | Edge | Edge order | Thickness (px) | Show | Opens | Closed | Push | Phone |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Header | top | 1 | 72 | always | manual | strip | push | keep |
-| Navigation | left | 4 | 224 | always | selection | rail | push | bottom |
-| Workspace | right | 2 | 264 | hover | selection | hidden | float | hide |
-| Status | bottom | 3 | 40 | slide | manual | strip | float | top |
+| Bar | Edge | Edge order | Thickness (px) | Show | Opens | Closed | Push | Phone | Shown |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Side bar | left | 1 | 248 | always | manual | rail | push | bottom | yes |
+| Tool rail | right | 1 | 52 | always | manual | rail | push | hide | yes |
+| Header | top | 1 | 72 | always | manual | strip | push | keep | no |
+| Workspace | right | 2 | 264 | hover | selection | hidden | float | hide | no |
+| Status | bottom | 3 | 40 | slide | manual | strip | float | top | no |
+
+The look is `src/workbench.css`, keyed only on generic attributes and drawn from theme tokens (see its header comment
+for the few structural literals it keeps).
 
 This part supplies the checked capsules. The renderer places the bars on their edges and applies the frame
 interactions described above. There is no trading content in the CAS package.
@@ -942,13 +953,14 @@ For clicks, keys and waits before a shot, list the visits in a JSON file and pas
 
 Each visit opens a fresh window at its `page` and size and waits for `ready` (a selector, `[data-capsule-id]` by
 default; `null` to skip). A visit's `clock` (a date and time such as `"2026-12-03T10:00:00Z"`) fixes the time the page
-reads, so it shows as it would on that day; its timers still run. Steps are `click` (a selector; `"button": "right"` right-clicks, to open a capsule's menu), `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
+reads, so it shows as it would on that day; its timers still run. Steps are `click` (a selector; `"button": "right"` right-clicks, to open a capsule's menu), `hover` and `waitFor` (selectors), `choose` (a selector whose click opens a file chooser, with `files`, the paths it picks), `press` (a key such as `Tab` or
 `Control+K`), `fill` (a selector, with `text`), `select` (a selector for a drop-down, with the `value` to choose), `wait` (milliseconds), `resize` (a new window size such as
 `1100x900`, keeping the page, so a shot can show what a resize changed), `drag` (a selector, with `by`: `[across, down]` pixels, or `to`: a selector whose first match's middle it moves to; presses the mouse at the middle of the first match, or at `at`: `[across, down]` pixels from its top left (a Map canvas box's edge), moves and lets go, as a bar's grip is dragged; `"hold": true` keeps the mouse pressed, so a shot shows the drag under way, until a `release` step lets go where it is), `scroll` (a selector; scrolls the window so the top of its first match is at the top), `dblclick` (a selector, with an optional `at`: `[across, down]` pixels from the first match's top left, else its middle; double-clicks there, as on the Map canvas's empty space), `shot` (a name) and `boxes` (a name), which
 saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
 document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
 writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
-must be unique, and so must box map names.
+must be unique, and so must box map names. `"pickers": false` on a visit takes away the browser's file pickers, so the
+app opens a file through its file input (which `choose` drives) and saves one as a download.
 
 Called from a test, `shots()` (exported) also takes `store: { origin, answer }`: every store call the page makes to
 `origin` goes to `answer(kind, path, args)` instead of a running store, which gives `{ value }` or `{ refused }`. With

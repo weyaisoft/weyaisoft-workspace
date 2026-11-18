@@ -146,6 +146,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # the agent can make the item program a list op (map, filter, count, find_first, group, reduce) runs once per item.
 # Version 33 gives a variable's as_of a by (FAIL-0115): its dates move by whole days, or by whole calendar months or
 # years, so a series of months written as of a day keeps its months.
+# Version 34 adds the shell and requests types, the launcher's compact form (the app switcher) and the icons list
+# capc checks appearance.icon against (#659).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -177,7 +179,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  30: "649a35d2b37c0a8bc8e8e6e92066b1be7a799ce13e5520f94ab2ae57a884d727",
                  31: "e77f140c749c3af2d876c40986b54237d145d12bae4d5eb4b9412f61c43adc3c",
                  32: "bdd947b2ba9f44c6add95d27dd1ec439a0769310c3a06fa84a58e43ddb01d6c9",
-                 33: "bb461475683d8d186123e590f28d56471afff622e2dbb129e27a835a8cd87429"}
+                 33: "bb461475683d8d186123e590f28d56471afff622e2dbb129e27a835a8cd87429",
+                 34: "099541fff2f99c6860b5694dc54c228bc9c1ad2bd9fc5a9160df92117a646379"}
 
 
 class ShippedCoreTests(unittest.TestCase):

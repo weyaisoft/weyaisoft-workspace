@@ -2,7 +2,7 @@
 // Ticket 2104 test fixture only. App, title resolution and the store client stay real. The transport extends the
 // existing fake's accepted reducer replies to remove reset addresses, as setting-field-edit.test.tsx does.
 import { vi } from 'vitest'
-import cas from '../../cas-image.json'
+import cas from './cas-unlocked'
 import type { AppImage, Layer } from '../image'
 import { setFixed } from './compiled'
 import { fakeStore, type FakeStore } from './store'

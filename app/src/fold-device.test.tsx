@@ -13,7 +13,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import { DB, STORE, fakeStore, type FakeStore, type StateRow } from './fixtures/store'
 
 beforeEach(async () => {
@@ -23,8 +23,9 @@ beforeEach(async () => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.localStorage.clear(); window.history.replaceState(null, '', '/') })
 
 const ANN = 'ann', BEN = 'ben', APP = 'cas.app'
-// Bars draw a fold control; TITLE declares no folded field.
-const TEXT = 'cas.navigation', TITLE = 'cas.header'
+// Bars draw a fold control (issue #659: the header and bottom bar, which CAS hides, are drawn by the fixture); TITLE
+// declares no folded field.
+const TEXT = 'cas.header', TITLE = 'cas.bar.bottom'
 const FOLDED = { value_type: { kind: 'bool' }, default: false, lifetime: 'person', audience: 'local' }
 type Kept = 'database' | 'device' | 'none'
 /// CAS with TEXT declaring `folded` and both capsules kept as `kept`; TITLE declares no state field.
@@ -34,6 +35,7 @@ function image(kept: Kept = 'device', change?: (image: AppImage) => void): AppIm
   declaration(TEXT).state_fields = { ...declaration(TEXT).state_fields, folded: FOLDED }
   delete declaration(TITLE).state_fields
   for (const id of [TEXT, TITLE]) setFixed(copy.capsules[id], 'state.fold_kept', kept)
+  setFixed(copy.capsules[TITLE], 'behaviour.show', 'always') // the bottom bar starts closed, with no fold control
   change?.(copy)
   return copy
 }

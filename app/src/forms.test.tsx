@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import type { AppImage } from './image'
 import { displays, iconNames } from './forms'
+import core from '../../capsuleer-schemas/catalogue/core.json'
 import { formsImage } from './fixtures/forms'
 import { frameImage } from './fixtures/frame'
 import demo from '../demo-image.json'
@@ -72,7 +73,14 @@ test('an icon name outside the set is the capsule\'s own error, never another gl
   expect(within(at('forms.icon')!).getByRole('alert').textContent)
     .toBe(`appearance.icon must be one of ${iconNames.join(', ')}.`)
   expect(iconNames, 'the set the error names holds the glyphs a capsule can ask for').toEqual(expect.arrayContaining(['capsule', 'home', 'settings', 'help', 'notes', 'activity', 'reference']))
+  expect(iconNames, 'the glyphs drawn are the icons capc lets a capsule ask for (core.json icons)').toEqual(core.icons)
   expect(screen.getAllByRole('alert')).toHaveLength(1)
+})
+
+// Issue #659: capc refuses an appearance.icon the core catalogue doesn't list (R_UNKNOWN_ICON), so the app draws exactly
+// the glyphs it lists, in its order.
+test('the app draws a glyph for each icon the core catalogue lists, and no other', () => {
+  expect(iconNames).toEqual(core.icons)
 })
 
 test('a capsule showing its error draws in full whatever its form, and a closed bar opens to fit it', () => {

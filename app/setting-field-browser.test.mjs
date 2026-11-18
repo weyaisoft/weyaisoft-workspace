@@ -11,7 +11,8 @@ import { setting } from './src/image'
 import { tempFolder } from './test-temp.mjs'
 
 const cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-const bindings = ['cas.navigation/layout.thickness', 'cas.app/appearance.show_status_line', 'cas.floating/appearance.opacity']
+// Issue #659: the thickness field is the side bar's, which holds the navigation.
+const bindings = ['cas.sidebar/layout.thickness', 'cas.app/appearance.show_status_line', 'cas.floating/appearance.opacity']
 const fieldsFor = key => Object.values(cas.capsules).filter(c => c.renderer === 'setting_field' &&
   c.family?.binding?.kind === 'setting' && c.family.binding.key === key)
 

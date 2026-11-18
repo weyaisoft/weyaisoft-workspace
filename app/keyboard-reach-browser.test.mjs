@@ -18,6 +18,7 @@ import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const heights = { 1440: 900 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as float-move-browser does.
@@ -26,7 +27,9 @@ const outDir = tempFolder('keyboard-reach')
 let server, browser, origin, cas
 
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -227,9 +230,13 @@ for (const width of [1440]) test(`at ${width} px the Move submenu has a Back ent
 
 // Done 1: Fold, Help, Rename and Settings each work from the keyboard and each returns focus to the capsule.
 for (const width of [1440]) test(`at ${width} px Fold, Help, Rename and Settings work from the capsule menu`, async () => {
-  const { page, errors } = await open(width)
+  // Issue #659: the side bar holds the tabs and the thickness field's setting, and CAS ships it unfoldable; this copy
+  // lets it fold so the menu's Fold has something to do.
+  const image = structuredClone(cas)
+  setFixed(image.capsules['cas.sidebar'], 'behaviour.foldable', true)
+  const { page, errors } = await open(width, { image })
   try {
-    const tab = 'cas.navigation'
+    const tab = 'cas.sidebar'
     const tabShown = () => page.locator('[data-capsule-id="cas.navigation.home"]').count()
     await tabTo(page, tab)
     // Fold: the bar's tabs go; Fold again brings them back.
@@ -343,9 +350,9 @@ for (const width of [1440]) test(`at ${width} px Escape closes the submenu, then
     await page.keyboard.press('Escape')
     await expect.poll(() => menus(page).count()).toBe(0)
     expect(await focused(page)).toBe(id)
-    // 3. a dialog the menu opened closes, focus back on the capsule. The navigation bar has a setting field, so its
-    // Settings item opens a dialog too.
-    const dialogCapsule = 'cas.navigation'
+    // 3. a dialog the menu opened closes, focus back on the capsule. The side bar (issue #659: it holds the navigation)
+    // has a setting field, so its Settings item opens a dialog too.
+    const dialogCapsule = 'cas.sidebar'
     await tabTo(page, dialogCapsule)
     for (const action of ['help', 'rename', 'settings']) {
       await openMenu(page)

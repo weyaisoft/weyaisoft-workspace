@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
 // #2248 spec. Real CAS and real store client, fake HTTP/live transport only.
-// Expected red: CAS has no field bound to cas.app/layout.locked.
+// Expected red: CAS has no field bound to cas.app/layout.locked (cas.shell/layout.locked since issue #659).
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -11,12 +11,14 @@ import { build, preview } from 'vite'
 import { fakeStore, stored } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
 
-const ROOT = 'cas.app', LOCK = 'layout.locked', PERSON = 'ann', PAGE = 'cas.pages.settings'
+// Issue #659: the lock is the shell's (cas.shell/layout.locked) and starts on; Settings keeps a field for it, beside
+// the side bar's Edit layout switch and the editing bar, which this test leaves to src/layout-lock.test.tsx.
+const ROOT = 'cas.shell', LOCK = 'layout.locked', PERSON = 'ann', PAGE = 'cas.pages.settings'
 const outDir = tempFolder('layout-lock')
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
 let cas, browser, server, origin
 const lockFields = image => Object.values(image.capsules).filter(c => c.renderer === 'setting_field' &&
-  c.family?.binding?.kind === 'setting' && c.family.binding.key === `${ROOT}/${LOCK}`)
+  c.family?.binding?.kind === 'setting' && c.family.binding.key === `${ROOT}/${LOCK}` && c.home?.capsule === PAGE)
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
@@ -74,8 +76,8 @@ for (const width of [1440]) test(`D2/D3/D4: CAS personal lock, live updates, cog
     await page.evaluate(revision => window.__lockLive.publish(BigInt(revision), BigInt(revision)), fake.world.revision)
   }
   const moveDisabled = async () => {
-    // A header tab has an ordinary Place-in menu even while Settings is selected.
-    await capsule('cas.header.home').click({ button: 'right' })
+    // A side bar tab has an ordinary Place-in menu even while Settings is selected.
+    await capsule('cas.navigation.home').click({ button: 'right' })
     const move = page.getByRole('menuitem', { name: /^Move/ })
     expect(await move.getAttribute('aria-disabled')).toBe('true')
     expect(await move.textContent()).toContain('The layout is locked')
@@ -89,34 +91,28 @@ for (const width of [1440]) test(`D2/D3/D4: CAS personal lock, live updates, cog
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=${PAGE}`)
     await toggle().waitFor()
     expect(await toggle().isEnabled()).toBe(true)
-    expect(await toggle().isChecked()).toBe(false)
-    const count = await grips().count()
-    expect(count, 'unlocked CAS has real handles').toBeGreaterThan(0)
+    // CAS starts locked: no handles, and Move refuses.
+    expect(await toggle().isChecked()).toBe(true)
+    expect(await grips().count(), 'locked CAS draws no handles').toBe(0)
+    await moveDisabled()
+    if (width === 1440) await page.screenshot({ path: join(outDir, 'cas-locked-1440.png'), fullPage: true })
     await toggle().click()
     await expect.poll(() => fake.changeSets().length).toBe(1)
     expect(fake.changeSets()[0].set).toEqual([expect.objectContaining({ replaces_revision: null,
-      value: expect.objectContaining({ capsule: ROOT, setting: LOCK, scope: 'personal', person: PERSON, value: true }) })])
-    await expect.poll(() => grips().count()).toBe(0)
-    await moveDisabled()
-    if (width === 1440) await page.screenshot({ path: join(outDir, 'cas-locked-1440.png'), fullPage: true })
-    // Settings remains usable while locked, and the app's cog lists this same compiled field.
-    await capsule(ROOT).focus()
-    await page.keyboard.press('Shift+F10')
-    const settings = page.getByRole('menuitem', { name: /^Settings/ })
-    expect(await settings.getAttribute('aria-disabled')).not.toBe('true')
-    await settings.click()
-    const dialog = page.getByRole('dialog')
-    await dialog.waitFor()
-    expect(await dialog.locator(`[data-capsule-id="${fieldId}"]`).count()).toBe(1)
-    await page.keyboard.press('Escape')
+      value: expect.objectContaining({ capsule: ROOT, setting: LOCK, scope: 'personal', person: PERSON, value: false }) })])
+    await expect.poll(() => grips().count()).toBeGreaterThan(0)
+    const count = await grips().count()
+    if (width === 1440) await page.screenshot({ path: join(outDir, 'cas-unlocked-1440.png'), fullPage: true })
     await toggle().click()
     await expect.poll(() => fake.changeSets().length).toBe(2)
     expect(fake.changeSets()[1].set).toEqual([expect.objectContaining({ replaces_revision: 1,
-      value: expect.objectContaining({ capsule: ROOT, setting: LOCK, scope: 'personal', person: PERSON, value: false }) })])
-    await expect.poll(() => grips().count()).toBe(count)
-    if (width === 1440) await page.screenshot({ path: join(outDir, 'cas-unlocked-1440.png'), fullPage: true })
+      value: expect.objectContaining({ capsule: ROOT, setting: LOCK, scope: 'personal', person: PERSON, value: true }) })])
+    await expect.poll(() => grips().count()).toBe(0)
+    await moveDisabled()
+    // The shell draws no box of its own, so it has no capsule menu and no cog; its Settings field is the way in, and it
+    // stays usable while locked (the other writer's turns below are seen by it).
     // Another writer turns it on and off: no reload, no new writes from this page.
-    for (const [value, revision] of [[true, 3], [false, 4]]) {
+    for (const [value, revision] of [[false, 3], [true, 4]]) {
       fake.writeValue(stored(ROOT, LOCK, 'personal', value, { person: PERSON, changed_by: PERSON, revision }))
       await notify()
       await expect.poll(() => toggle().isChecked()).toBe(value)
@@ -125,8 +121,8 @@ for (const width of [1440]) test(`D2/D3/D4: CAS personal lock, live updates, cog
     }
     expect(fake.changeSets()).toHaveLength(2)
     await page.reload()
-    await expect.poll(() => toggle().isChecked()).toBe(false)
-    await expect.poll(() => grips().count()).toBe(count)
+    await expect.poll(() => toggle().isChecked()).toBe(true)
+    await expect.poll(() => grips().count()).toBe(0)
     expect(errors).toEqual([])
   } finally { await context.close() }
 })

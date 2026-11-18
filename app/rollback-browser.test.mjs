@@ -14,12 +14,15 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
 const PERSON = 'ann', HISTORY = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
 const outDir = tempFolder('rollback-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
@@ -65,7 +68,7 @@ for (const width of [1440]) {
     })
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
-    const thickness = page.locator(`[data-capsule-id="${fieldOf('cas.navigation/layout.thickness')}"]`).getByRole('spinbutton')
+    const thickness = page.locator(`[data-capsule-id="${fieldOf('cas.sidebar/layout.thickness')}"]`).getByRole('spinbutton')
     const opacity = page.locator(`[data-capsule-id="${fieldOf('cas.floating/appearance.opacity')}"]`).getByRole('spinbutton')
     const status = page.locator(`[data-capsule-id="${fieldOf('cas.app/appearance.show_status_line')}"]`).getByRole('switch')
     const read = () => fake.procedures().lastIndexOf('setting_values') > fake.procedures().lastIndexOf('apply_change_set')

@@ -7,7 +7,7 @@
 // root keymap) were each written in the code.
 import { expect, test } from 'vitest'
 import core from '../../capsuleer-schemas/catalogue/core.json'
-import cas from '../cas-image.json'
+import cas from './fixtures/cas-unlocked'
 import demo from '../demo-image.json'
 
 const frame = import.meta.glob<{ id?: unknown }>('../../packages/cas/frame/*.json', { eager: true, import: 'default' })

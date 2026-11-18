@@ -5,7 +5,7 @@
     "id": "chart",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -17,8 +17,8 @@
     "description": "A line chart of the monthly revenue program's output: one line each for wholesale, the online shop and the roastery café, November 2025 to October 2026, in pounds."
   },
   "home": {
-    "capsule": "cas.pages.wholesale",
-    "host": "main"
+    "capsule": "cas.pages.wholesale.top",
+    "host": "members"
   },
   "content": {
     "props": {
@@ -87,7 +87,7 @@
   ],
   "values": {
     "placement.order": 2,
-    "content.chart.height": 240,
+    "content.chart.height": 190,
     "content.chart.range": "all",
     "content.chart.max_lines": 3,
     "design.parts": {
@@ -102,7 +102,8 @@
           "font_size": 13
         }
       }
-    }
+    },
+    "layout.weight": 3
   },
   "state_fields": {
     "folded": {

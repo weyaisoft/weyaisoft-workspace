@@ -35,9 +35,11 @@ function pageOf(image: AppImage, pages: readonly string[], id: string): string |
   }
   return undefined
 }
+// The notices and the save, with how many saves wait for approval and for a place, for a requests capsule (issue #659).
+export interface Handled { notices: ReactNode; save: FileEffects['save']; waiting: number; approved: number }
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
-  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): { notices: ReactNode; save: FileEffects['save'] } {
+  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): Handled {
   const [notices, setNotices] = useState<Notice[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
@@ -99,7 +101,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
       {quiet.map(notice => <li key={notice.key} className="effect-notice effect-notice-quiet" data-attention="quiet">{row(notice)}</li>)}
     </ul>}
   </> : undefined
-  return { notices: shown, save: files.save }
+  return { notices: shown, save: files.save, waiting: files.waiting, approved: files.approved }
 }
 
 // BRN-0139: how strongly a notice asks for attention, from the attention.level of the capsule it is about; a notice

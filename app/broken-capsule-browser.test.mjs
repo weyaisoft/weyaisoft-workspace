@@ -16,12 +16,15 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
+import unlocked from './src/fixtures/cas-unlocked'
 
-const PERSON = 'ann', BROKEN = 'cas.pages.home.text', BOTTOM = 'cas.bar.bottom', THICKNESS = 'cas.navigation/layout.thickness'
+const PERSON = 'ann', BROKEN = 'cas.pages.home.text', BOTTOM = 'cas.bar.bottom', THICKNESS = 'cas.sidebar/layout.thickness'
 const outDir = tempFolder('broken-capsule-browser')
 let browser, server, origin, cas
 beforeAll(async () => {
-  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  // Issue #659: CAS's shell hides the header, bottom and right bars and the floating note, and locks the layout; this test uses
+  // them as its fixture world, so it reads the copy that draws them again and unlocks it (src/fixtures/cas-unlocked.ts).
+  cas = structuredClone(unlocked)
   const nodeEnv = process.env.NODE_ENV
   process.env.NODE_ENV = 'production'
   try { await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } }) }
@@ -147,12 +150,12 @@ for (const width of [1440]) for (const { name, apply, holder: holderId, says, aw
       await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')
       // Opening the bottom bar also saved its opening counts (goal 12d); every other change set is the setting's save. One
       // sent while those counts moved the world is refused and sent again against it, so the store keeps the value once.
-      await expect.poll(() => store.values.filter(v => v.capsule === 'cas.navigation' && v.setting === 'layout.thickness')
+      await expect.poll(() => store.values.filter(v => v.capsule === 'cas.sidebar' && v.setting === 'layout.thickness')
         .map(v => [v.scope, v.person, v.value])).toEqual([['personal', PERSON, 320]])
       const settings = fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
       expect(settings.length).toBeGreaterThan(0)
       for (const change of settings) expect(change.set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
-        .toEqual([['cas.navigation', 'layout.thickness', 320]])
+        .toEqual([['cas.sidebar', 'layout.thickness', 320]])
       await expect.poll(() => thickness.inputValue()).toBe('320')
       // Its place isn't drawn here, so the app root shows its report once, naming that place.
       await expect.poll(() => alertsOn(page)).toEqual([['cas.app', away]])

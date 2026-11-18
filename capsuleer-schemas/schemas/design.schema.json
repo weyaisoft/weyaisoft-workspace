@@ -39,7 +39,7 @@
         "radius": { "$ref": "#/$defs/Box" },
         "shadow": { "oneOf": [ { "enum": ["none", "standard", "deep", "glow"] }, { "$ref": "#/$defs/TokenRef" } ] },
         "font_family": { "oneOf": [ { "enum": ["inter", "system", "serif", "mono"] }, { "$ref": "#/$defs/TokenRef" } ] },
-        "font_size": { "oneOf": [ { "type": "integer", "minimum": 8, "maximum": 72 }, { "$ref": "#/$defs/TokenRef" } ] },
+        "font_size": { "description": "A literal size in px, up to 160 for a display number (issue #659); a theme token stays within its own 8 to 72.", "oneOf": [ { "type": "integer", "minimum": 8, "maximum": 160 }, { "$ref": "#/$defs/TokenRef" } ] },
         "font_weight": { "enum": [300, 400, 500, 600, 700, 800] },
         "letter_spacing": { "type": "integer", "minimum": -5, "maximum": 20 },
         "text_transform": { "enum": ["none", "upper", "lower", "capitalise"] },

@@ -5,7 +5,7 @@
     "id": "tab",
     "version": 1
   },
-  "revision": 1,
+  "revision": 2,
   "owner": {
     "kind": "system",
     "id": "capsuleer"
@@ -16,7 +16,7 @@
   },
   "home": {
     "capsule": "cas.navigation",
-    "host": "body"
+    "host": "members"
   },
   "family": {
     "of": "cas.navigation",
@@ -25,7 +25,10 @@
       "key": "cas.pages.support"
     }
   },
-  "values": { "placement.order": 3 },
+  "values": {
+    "placement.order": 3,
+    "placement.shown": false
+  },
   "state_fields": {
     "folded": {
       "value_type": {

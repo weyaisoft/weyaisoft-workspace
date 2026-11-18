@@ -57,6 +57,7 @@
     }
    }
   },
-  "layout.width": 1034
+  "layout.width": -1,
+  "layout.weight": 7
  }
 }

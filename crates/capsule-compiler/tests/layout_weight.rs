@@ -31,8 +31,11 @@ fn json_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
+// Ticket 2250's D4 kept CAS on default weights so shipping layout.weight changed none of its drawing. Issue #659's
+// designed look gives some CAS capsules their own weight (Wholesale's chart beside its summary, Tea's columns), so this
+// now checks only that the defaults under those values stay 1.
 #[test]
-fn d4_cas_declares_no_own_weight_values() {
+fn d4_cas_keeps_the_default_weights() {
     let image: Value = serde_json::from_str(&std::fs::read_to_string(root().join("../app/cas-image.json")).unwrap()).unwrap();
     // The emitted image also holds the valid-example world, including the deliberate weight-three fixture.
     let mut files = vec![];
@@ -44,11 +47,10 @@ fn d4_cas_declares_no_own_weight_values() {
         let id = doc["id"].as_str().unwrap();
         let capsule = &image["capsules"][id];
         assert!(capsule.is_object(), "CAS image contains {id}");
-        assert!(doc["values"].get("layout.weight").is_none(), "{id}");
-        assert!(capsule["declaration"]["values"].get("layout.weight").is_none(), "{id}");
+        assert_eq!(doc["values"].get("layout.weight"), capsule["declaration"]["values"].get("layout.weight"), "{id}");
         let layers = &capsule["settings"]["layout.weight"]["layers"];
         if layers.is_object() {
-            assert!(layers["own"]["value"].is_null(), "{id}");
+            assert_eq!(layers["own"]["value"], doc["values"].get("layout.weight").cloned().unwrap_or(Value::Null), "{id}");
             assert!(layers["type_default"]["value"].is_null() || layers["type_default"]["value"] == 1, "{id}");
             assert_eq!(layers["catalogue_default"]["value"], 1, "{id}");
         }

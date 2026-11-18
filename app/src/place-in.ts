@@ -15,8 +15,28 @@ import { said, word } from './words'
 
 export interface Place { target: string; label: string }
 // Only the app selected by ImageView controls the whole layout, never a child or another loaded app.
-export const layoutLocked = (image: AppImage, root: string) =>
-  !!image.capsules[root] && setting(image.capsules[root], 'layout.locked') === true
+// Issue #659: the shells that frame an app: each shell (a shell capsule, which has no home) of the app's own owner, so a
+// package's shell frames its own apps and not another publisher's held in the same store.
+// A root the image doesn't hold, or holds as a left-out entry, has no shell.
+export const shellsOf = (image: AppImage, root: string): string[] => {
+  const declaration = Object.hasOwn(image.capsules, root) ? image.capsules[root].declaration : undefined
+  if (!declaration) return []
+  const owner = declaration.owner
+  return Object.keys(image.capsules).filter(id => {
+    const capsule = image.capsules[id], own = capsule.declaration.owner
+    return capsule.renderer === 'shell' && !capsule.home && own?.kind === owner?.kind && own?.id === owner?.id
+  }).sort()
+}
+// An app's layout is locked while its own layout.locked is on or, for an app a shell frames, while that shell's is
+// (issue #659): the shell's Edit layout switch holds the lock for every app it frames, so the app's own value no longer
+// counts there. Main's Settings bound its Layout lock to cas.app; a person who switched it on keeps that value, which
+// no field edits now, and Edit layout must still unlock their layout (issue #975).
+export const layoutLocked = (image: AppImage, root: string) => {
+  if (!image.capsules[root]) return false
+  const shells = shellsOf(image, root)
+  return shells.length ? shells.some(id => setting(image.capsules[id], 'layout.locked') === true)
+    : setting(image.capsules[root], 'layout.locked') === true
+}
 
 export function layoutLockReason(image: AppImage, locale: string): string {
   return word(image, locale, 'cas.layout.locked')

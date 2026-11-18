@@ -198,7 +198,7 @@ for (const width of [1440]) {
   test(`at ${width} px under the layout lock the held keys change nothing and the caption gives the lock's reason`, async () => {
     const { page, fake, load, bar } = await seeded(width)
     try {
-      fake.writeValue(mine(ROOT, 'layout.locked', true))
+      fake.writeValue(mine('cas.shell', 'layout.locked', true))
       await load(false)
       const before = fake.changeSets().length
       await hold(page, [1, 1])
