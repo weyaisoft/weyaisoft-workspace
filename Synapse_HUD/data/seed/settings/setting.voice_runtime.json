@@ -11,7 +11,6 @@
     "target": "store.settings",
     "path": "voice_runtime",
     "title": "Runs on",
-    "help": "Speech is made on this PC's processor.",
     "fields": {
       "threads": {
         "title": "Processor threads",

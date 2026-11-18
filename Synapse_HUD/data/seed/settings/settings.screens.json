@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Screens",
-    "icon": "icon.screen",
-    "description": "Your tablets, phones and TVs, and their battery alerts."
+    "icon": "icon.screen"
   },
   "settings": {},
   "permissions": []

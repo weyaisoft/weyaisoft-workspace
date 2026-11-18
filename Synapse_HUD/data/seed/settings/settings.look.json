@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Look",
-    "icon": "icon.show",
-    "description": "Showing the HUD and how docks look."
+    "icon": "icon.show"
   },
   "settings": {},
   "permissions": []

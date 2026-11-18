@@ -474,7 +474,7 @@ class Registry:
             if not rows:
                 continue
             gf = g["fields"]
-            group = {"id": g["id"], "label": gf["title"], "icon": gf["icon"], "description": gf["description"],
+            group = {"id": g["id"], "label": gf["title"], "icon": gf["icon"], "description": gf.get("description"),
                      "rows": rows, "summary": _cut(" · ".join(f"{r['label']}: {say(r)}" for r in rows), 300),
                      "status": group_status(rows)}
             if gf.get("reset"):

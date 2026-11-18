@@ -16,7 +16,6 @@
     "fields": {
       "name": {
         "title": "Name",
-        "help": "What the Cameras panel and its window call it.",
         "order": 1
       },
       "id": {

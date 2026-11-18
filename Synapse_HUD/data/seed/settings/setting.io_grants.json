@@ -11,7 +11,6 @@
     "target": "store.settings",
     "path": "io_grants",
     "title": "Feed publishing grants",
-    "help": "Give a verified principal permission to publish questions or answers.",
     "row_label": "grant",
     "fields": {
       "principal": {

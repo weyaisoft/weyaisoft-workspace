@@ -10,8 +10,7 @@
   "fields": {
     "target": "store.settings",
     "path": "bell_animation",
-    "title": "Bell animation",
-    "help": "Moves when something new needs you."
+    "title": "Bell animation"
   },
   "settings": {},
   "permissions": []

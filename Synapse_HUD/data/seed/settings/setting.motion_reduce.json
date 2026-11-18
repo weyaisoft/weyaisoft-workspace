@@ -11,7 +11,6 @@
     "target": "store.settings",
     "path": "motion_reduce",
     "title": "Reduce motion",
-    "help": "Uses a quick fade for every transition.",
     "labels": {
       "follow_windows": "Follow Windows",
       "always": "Always",

@@ -14,8 +14,7 @@
     "fields": {
       "sentence": {
         "title": "Sentence",
-        "order": 1,
-        "help": "Type something, pick a speaker and press play."
+        "order": 1
       },
       "speaker": {
         "title": "Speaker",
