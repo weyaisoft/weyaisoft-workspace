@@ -22,7 +22,6 @@
       "say_as": {
         "title": "Say it as",
         "order": 2,
-        "help": "A plain respelling.",
         "placeholder": "SIGH-naps"
       },
       "phonemes": {

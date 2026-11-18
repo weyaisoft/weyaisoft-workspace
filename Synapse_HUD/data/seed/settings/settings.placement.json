@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Placement",
-    "icon": "icon.pin",
-    "description": "Where the docks and the cog sit."
+    "icon": "icon.pin"
   },
   "settings": {},
   "permissions": []

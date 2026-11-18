@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Motion",
-    "icon": "icon.motion",
-    "description": "How menus and panels open and close."
+    "icon": "icon.motion"
   },
   "settings": {},
   "permissions": []

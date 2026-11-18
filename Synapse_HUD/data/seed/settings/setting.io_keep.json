@@ -11,7 +11,6 @@
     "target": "store.settings",
     "path": "io_keep",
     "title": "Keep Feed entries for",
-    "help": "Entries are held in memory and cleared when HUD closes.",
     "unit": "min"
   },
   "settings": {},

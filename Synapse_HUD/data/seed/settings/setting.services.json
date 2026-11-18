@@ -19,7 +19,6 @@
     "fields": {
       "name": {
         "title": "Name",
-        "help": "The name buttons use.",
         "order": 1
       },
       "manual_url": {
@@ -68,7 +67,6 @@
       },
       "status_tool": {
         "title": "Status tool",
-        "help": "Reports its status to the stack monitor.",
         "order": 10
       },
       "status_path": {

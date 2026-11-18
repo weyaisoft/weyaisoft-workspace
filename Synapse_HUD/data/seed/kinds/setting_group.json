@@ -13,8 +13,7 @@
       "additionalProperties": false,
       "required": [
         "title",
-        "icon",
-        "description"
+        "icon"
       ],
       "properties": {
         "title": {
@@ -28,7 +27,8 @@
         "description": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 200
+          "maxLength": 200,
+          "description": "A line under the group's title, only where the title alone does not say it."
         },
         "reset": {
           "type": "object",

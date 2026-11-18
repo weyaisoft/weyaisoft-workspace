@@ -10,8 +10,7 @@
   "fields": {
     "target": "store.settings",
     "path": "bell_sound",
-    "title": "Sound",
-    "help": "When something new needs you."
+    "title": "Sound"
   },
   "settings": {},
   "permissions": []

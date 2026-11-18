@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Kept items",
-    "icon": "icon.backup",
-    "description": "What services have kept, and the keep-everything override."
+    "icon": "icon.backup"
   },
   "settings": {},
   "permissions": []
