@@ -246,8 +246,8 @@ command line, a launcher, a requests capsule) are drawn in the frame of every ap
 open, beside the app's own capsules and in one order with them, so each app keeps the same navigation and tool rail
 without a copy of its own. An app puts its own capsules into a shell's host with `placement.target`
 (`<shell capsule>/<host>`, its page tabs into the shell's side bar, say); each is drawn there only while its app is open.
-The shell's `layout.locked` holds the lock for every app it frames: an app's layout is locked while its own
-`layout.locked` or its shell's is on.
+The shell's `layout.locked` holds the lock for every app it frames: such an app's layout is locked while its shell's
+`layout.locked` is on, whatever the app's own value; an app no shell frames is locked by its own `layout.locked`.
 
 The shell is drawn in every app, so capc keeps it apart from them all. `R_SHELL_LOGIC` refuses logic under a shell
 (anything drawn as a logic graph or node: scripts, programs, variables, machines, uses, secrets, rules, steps), and

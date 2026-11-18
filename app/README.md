@@ -555,10 +555,10 @@ The old top bar `cas.header`, the right bar `cas.bar.right`, the bottom bar `cas
 are kept but hidden (`placement.shown` false); the Map lists them as hidden rows with Restore. The tabs bind to page
 records; page selection uses `?page=cas.pages.home`, `?page=cas.pages.settings` or `?page=cas.pages.support` (Help).
 
-The layout starts locked: `cas.shell` sets `layout.locked` true, and an app's lock is its own or the shell's. The side
-bar's Edit layout switch (`cas.sidebar.foot.lock`, a setting field with `inverted`) turns it off for the person; while
-it is off, the shell's `cas.shell.editing` capsule (a setting field drawn in the `toolbar` form) shows "Editing the
-layout" at the foot of the screen with Undo and Done, and Done saves the lock back on.
+The layout starts locked: `cas.shell` sets `layout.locked` true, and an app the shell frames takes its lock from the
+shell alone. The side bar's Edit layout switch (`cas.sidebar.foot.lock`, a setting field with `inverted`) turns it
+off for the person; while it is off, the shell's `cas.shell.editing` capsule (a setting field drawn in the `toolbar`
+form) shows "Editing the layout" at the foot of the screen with Undo and Done, and Done saves the lock back on.
 
 Only instance values that differ from catalogue/type defaults are written. The effective bar settings are:
 
