@@ -165,6 +165,18 @@ class Feed:
                 self.emit({"feed_speech": type(error).__name__})
         return dict(receipt)
 
+    def clear(self, caller):
+        """Remove every entry caller posted, in both streams (feed_clear): others' entries stay. A cleared entry's
+        client_id is free again, and screens see the change on their next read."""
+        with self.store.lock, self.lock:
+            cleared = {}
+            for stream, entries in self.entries.items():
+                mine = [entry_id for entry_id, entry in entries.items() if entry["from"] == caller]
+                for entry_id in mine:
+                    self._drop(stream, entry_id)
+                cleared[stream] = len(mine)
+            return {"cleared": cleared}
+
     def screen(self, name, kind, same_name=False, version=None):
         with self.store.lock, self.lock:
             values = self._values()
