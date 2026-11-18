@@ -779,8 +779,11 @@ const question = lines.join('\n');
 assert.equal(question.split('\n').length, 69);
 const options = [{id: 'A', text: 'Distractor A: cache the generator'}, {id: 'B', text: 'Keep the list'},
   {id: 'C', text: 'Distractor C: sort the rows first'}, {id: 'D', text: 'Distractor D: catch StopIteration'}];
-const rationale = {full: ['FULL: B keeps the list, so every record survives the second pass.'],
-  normal: ['NORMAL: B keeps the list.'], simple: ['SIMPLE: keep the list.']};
+const rationale = {full: ['FULL: B keeps the list, so every record survives the second pass.',
+  'FULL: a list can be read twice; a generator is spent after one pass.'],
+  normal: ['NORMAL: B keeps the list.'],
+  simple: ['SIMPLE: B keeps the list.', 'SIMPLE: a list can be read again.', 'SIMPLE: so no record is lost.',
+    'SIMPLE: that is why B is right.']};  // Simple: 2-5 logical lines, one per item.
 const routed = {...state(question, 'pair'), tabs: ['explanation', 'feed'], quiz_controls: true,
   words: {...WORDS, quiz_full: 'Full', quiz_normal: 'Normal', quiz_simple: 'Simple', hst_typical: 'HST {name} s'},
   quiz_feed: {key: 'pair', answer_id: 'a1'},
@@ -802,7 +805,11 @@ for (const mode of ['full', 'normal', 'simple']) {
   await shown(mode);
   const text = root.textContent;
   assert.match(text, /Full.*Normal.*Simple/s);  // The mode buttons stay.
-  assert.ok(text.includes(rationale[mode][0]), mode + ': its own rationale');
+  const paragraphs = [];
+  const walk = node => { if ((node.className || '').split(' ').includes('explanation-part')) paragraphs.push(node.text);
+    node.children.forEach(walk); };
+  walk(root);
+  assert.deepEqual(paragraphs, rationale[mode], mode + ': one paragraph per saved item, in order');
   for (const other of Object.keys(rationale).filter(m => m !== mode))
     assert.ok(!text.includes(rationale[other][0]), mode + ': not ' + other);
   assert.doesNotMatch(text, others, mode + ': no question or choices');
