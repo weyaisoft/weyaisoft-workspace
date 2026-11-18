@@ -171,6 +171,7 @@ class Feed:
         """Remove every entry caller posted, in both streams (feed_clear): others' entries stay. A cleared entry's
         client_id is free again, and screens see the change on their next read."""
         with self.store.lock, self.lock:
+            self._prune(self.clock(), self._values()["io_keep"])  # Entries already out of date are not counted.
             cleared = {}
             for stream, entries in self.entries.items():
                 mine = [entry_id for entry_id, entry in entries.items() if entry["from"] == caller]

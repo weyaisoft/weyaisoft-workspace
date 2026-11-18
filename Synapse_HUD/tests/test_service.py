@@ -215,6 +215,20 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(matrix["for_you"]["feed_clear"], "allow")
         self.assertEqual(self.tool("feed_clear", {}, self.beta), (200, {"cleared": {"input": 0, "output": 0}}))
 
+    def test_feed_clear_does_not_count_entries_already_past_their_keep_time(self):
+        feed = self.server.tools.feed
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {"io_keep": 5, "io_grants": [
+            {"principal": "agent:alpha", "input_post": True}]}}, settings["revision"])
+        now = [time.time()]
+        feed.clock = lambda: now[0]
+        for text in ("Old?", "New?"):
+            self.assertEqual(self.tool("input_post", {"kind": "question", "text": text, "conversation": "c-1"},
+                                       self.alpha)[0], 200)
+            now[0] += 4 * 60
+        # Old? is past io_keep (no screen shows it) but nothing has pruned it yet; New? is still held.
+        self.assertEqual(self.tool("feed_clear", {}, self.alpha), (200, {"cleared": {"input": 1, "output": 0}}))
+
     def test_quiz_feed_counts_selected_labels_after_the_linked_question_is_evicted(self):
         settings = self.store.get("store.settings")
         self.store.update(settings["id"], {"settings": {
