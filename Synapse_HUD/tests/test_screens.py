@@ -474,6 +474,31 @@ class PageTests(ScreensBase):
         self.assertEqual(self.get(state_url)[1]["explanation"],
                          {"question": "New question", "answered": False, "key": None})
 
+    def test_quiz_controls_require_the_bound_tablet_launch_and_fresh_adb_identity(self):
+        serial = self.tablet.serial
+        binding = {"serial": serial, "android_id": self.tablet.android_id,
+                   "ta_service": "ta_tablet_owner", "ic_secret": "ic_deck"}
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {**settings["settings"], "io_quiz_controls": binding}},
+                          settings["revision"])
+        self.set(serial, "show_deck", True)
+        self.screens.quiz_controls = mock.Mock()
+        headers = {"Host": f"localhost:{PORT}"}
+        query = f"?s={serial}&t={self.screens.token(serial)}"
+        roles = "/screen/quiz" + query + "&view=deck"
+        self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
+        self.screens.quiz_controls.snapshot.assert_not_called()
+        self.screens.open_page(serial, serial)
+        launch = self.fake.of("-s", serial, "shell", "am", "start")[-1][-1]
+        proof = launch.split("#owner=", 1)[1].rstrip("'")
+        self.assertNotIn(proof, self.screens.url(serial))
+        headers["X-Synapse-Quiz-Owner"] = proof
+        self.screens.quiz_controls.snapshot.return_value = {}
+        self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 200)
+        self.screens.quiz_controls.snapshot.assert_called_once()
+        self.screens.discovery.ids[serial] = "dead"
+        self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
+
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
         stops at its text_size maximum: changed in the kind record, both follow; a value outside it is refused."""
@@ -509,7 +534,7 @@ class PageTests(ScreensBase):
 
 
 class ExplanationBrowserTests(unittest.TestCase):
-    def run_page(self, steps):
+    def run_page(self, steps, hash_value=""):
         node = shutil.which("node")
         if not node:
             self.skipTest("Node is not installed")
@@ -535,13 +560,13 @@ const root = new Element();
 globalThis.document = {getElementById: () => root, documentElement: new Element(),
   createElement: () => new Element(), addEventListener() {}};
 globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
-globalThis.location = {search: '?s=tablet&t=page-token'};
+globalThis.location = {search: '?s=tablet&t=page-token', hash: HASHVALUE};
 globalThis.localStorage = {getItem: () => 'explanation'};
 let tick, now = 1000, stateSequence = 0;
 Date.now = () => now;
 globalThis.setInterval = fn => { tick = fn; };
-globalThis.fetch = url => new Promise(resolve => {
-  calls.push({url, reply: (status, body) => {
+globalThis.fetch = (url, options = {}) => new Promise(resolve => {
+  calls.push({url, headers: options.headers || {}, reply: (status, body) => {
     if (status === 200 && url.startsWith('/screen/state?')) body = {state_seq: ++stateSequence, ...body};
     resolve({status, ok: status === 200, json: async () => body});
   }});
@@ -556,6 +581,7 @@ const take = path => {
 };
 eval(require('node:fs').readFileSync(process.argv[1], 'utf8'));
 """ + "\n(async () => {\n" + steps + "\n})().catch(error => { console.error(error); process.exitCode = 1; });"
+        script = script.replace("HASHVALUE", json.dumps(hash_value))
         done = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=30,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -578,6 +604,16 @@ assert.match(root.textContent, /New question/);
 assert.doesNotMatch(root.textContent, /Old question|Old explanation/);
 assert.equal(calls.length, 0);
 """)
+
+    def test_owner_fragment_is_sent_as_quiz_proof(self):
+        self.run_page("""
+take('/screen/state');
+tick();
+const ownerPoll = take('/screen/state');
+assert.equal(ownerPoll.headers['X-Synapse-Quiz-Owner'], 'a'.repeat(64));
+ownerPoll.reply(200, state('Question', null));
+await settle();
+""", hash_value="#owner=" + "a" * 64)
 
     def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):
         self.run_page("""

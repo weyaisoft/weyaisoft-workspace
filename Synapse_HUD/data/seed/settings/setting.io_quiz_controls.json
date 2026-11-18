@@ -1,0 +1,36 @@
+{
+  "id": "setting.io_quiz_controls",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Tablet quiz controls",
+  "description": "Owner binding for the Windows quiz controls on one ADB tablet.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "io_quiz_controls",
+    "title": "Tablet quiz controls",
+    "help": "Bind the tablet serial and its verified Android ID. Use the dedicated TA owner service and the dedicated Input Cloner sealed slot. Clear a field to disable Windows quiz controls.",
+    "fields": {
+      "serial": {
+        "title": "Tablet serial",
+        "order": 1
+      },
+      "android_id": {
+        "title": "Android ID",
+        "order": 2
+      },
+      "ta_service": {
+        "title": "TA owner service",
+        "order": 3
+      },
+      "ic_secret": {
+        "title": "Input Cloner sealed slot",
+        "order": 4
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

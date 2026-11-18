@@ -1086,6 +1086,28 @@
           }
         }
       },
+      "io_quiz_controls": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "serial": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,64}(?!\\n)$"
+          },
+          "android_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{1,16}(?!\\n)$"
+          },
+          "ta_service": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}(?!\\n)$"
+          },
+          "ic_secret": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}(?!\\n)$"
+          }
+        }
+      },
       "io_split_qa": {
         "type": "array",
         "minItems": 2,
@@ -1258,6 +1280,7 @@
       "io_routes": [],
       "io_keep": 240,
       "io_explanation_source": {},
+      "io_quiz_controls": {},
       "io_split_qa": [
         {
           "stream": "input",

@@ -7,7 +7,8 @@ GET /screen, /screen/screen.js and /screen/screen.css are fixed files (nothing i
 (Host localhost:<port> or 127.0.0.1:<port>, so a page on another name cannot reach it through the browser) and any
 Origin must be the page's own. Replies are never cached, carry a content security policy that allows only this
 origin's own script, style, images and requests, and refusals are JSON {"error"}. Feed travels with the state poll.
-Explanation uses the state's opaque reference and a separate request so a slow service cannot hold up other tabs.
+Quiz result reads use the state's opaque references. /screen/quiz and /screen/quiz/act additionally require a separate
+owner proof delivered to the approved ADB device. Quiz service calls are separate from the ordinary state poll.
 """
 from __future__ import annotations
 
@@ -70,26 +71,32 @@ class ScreenPages:
                 return _json(405, {"error": "GET only"})
             file, ctype = FILES[parts.path]
             return 200, file.read_bytes(), ctype
-        if parts.path in ("/screen/state", "/screen/explanation"):
+        if parts.path in ("/screen/state", "/screen/explanation", "/screen/quiz"):
             if method != "GET":
                 return _json(405, {"error": "GET only"})
             q = parse_qs(parts.query)
             serial = self.screens.check((q.get("s") or [""])[0], (q.get("t") or [""])[0])
             if serial is None:
                 return _json(403, {"error": "not a screen's page"})
-            if parts.path == "/screen/explanation":
+            proof = headers.get("X-Synapse-Quiz-Owner")
+            if parts.path != "/screen/state":
+                view = (q.get("view") or ["explanation"])[0]
                 try:
-                    return _json(200, self.screens.explanation(serial, (q.get("ref") or [""])[0]))
+                    if parts.path == "/screen/explanation" and view in ("explanation", "feed"):
+                        return _json(200, self.screens.explanation(serial, (q.get("ref") or [""])[0], view))
+                    if parts.path == "/screen/quiz" and view in ("deck", "explanation"):
+                        return _json(200, self.screens.quiz(serial, proof, view))
+                    return _json(400, {"error": "invalid quiz view"})
                 except Refused as e:
                     return _json(e.status, {"error": str(e)})
             self.screens.polled(serial)
             feed_version = (q.get("feed") or [None])[0]
-            return _json(200, self.screens.state(serial, feed_version=feed_version))
-        if parts.path == "/screen/act":
-            return self._act(method, headers, read_body)
+            return _json(200, self.screens.state(serial, feed_version=feed_version, owner_proof=proof))
+        if parts.path in ("/screen/act", "/screen/quiz/act"):
+            return self._act(method, headers, read_body, quiz=parts.path == "/screen/quiz/act")
         return _json(404, {"error": "no such page"})
 
-    def _act(self, method, headers, read_body):
+    def _act(self, method, headers, read_body, quiz=False):
         if method != "POST":
             return _json(405, {"error": "POST only"})
         if (headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
@@ -110,7 +117,12 @@ class ScreenPages:
         if serial is None:
             return _json(403, {"error": "not a screen's page"})
         try:
-            return _json(200, self.screens.act(serial, body))
+            if quiz:
+                action = {key: value for key, value in body.items() if key not in ("s", "t")}
+                view = "explanation" if action.get("action") == "mode" else "deck"
+                result = self.screens.quiz(serial, headers.get("X-Synapse-Quiz-Owner"), view, action)
+                return _json(202 if action.get("action") != "mode" else 200, result)
+            return _json(200, self.screens.act(serial, body, owner_proof=headers.get("X-Synapse-Quiz-Owner")))
         except Refused as e:
             return _json(e.status, {"error": str(e)})
 

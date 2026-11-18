@@ -30,6 +30,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.cameras.cameras import Cameras
     from synapse_hud.core.cameras.stream import CameraPages
     from synapse_hud.core.screens.pages import Routes, ScreenPages
+    from synapse_hud.core.screens.quiz import QuizControls
     from synapse_hud.core.screens.screens import Screens
     from synapse_hud.core.settings import Secrets
     from synapse_hud.core.capabilities import framework_registry
@@ -88,6 +89,7 @@ def build(runtime, port=None, emit=lambda line: None):
         screens.feed = server.tools.feed
         screens.feed.emit = emit
         screens.quiz_results = services
+        screens.quiz_controls = QuizControls(services, screens.secrets)
         screens.modes = modes
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
