@@ -1,0 +1,24 @@
+{
+  "id": "setting.io_clear",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Clear the Feed",
+  "description": "How many questions and answers the Feed holds, and Clear, which empties both streams whoever posted them.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Clear the Feed",
+    "live": "feed_clear",
+    "live_words": {
+      "all": "Questions and answers",
+      "count": "{input} questions · {output} answers",
+      "clear": "Clear",
+      "icon_clear": "icon.trash",
+      "off": "The Feed is not running.",
+      "not_offered": "the Feed changed; press Clear again"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

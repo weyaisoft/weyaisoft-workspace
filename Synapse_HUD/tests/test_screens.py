@@ -511,6 +511,49 @@ class PageTests(ScreensBase):
         self.screens.discovery.ids[serial] = "dead"
         self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
 
+    def test_the_decks_clear_feed_needs_the_bound_tablets_owner_proof_and_empties_both_streams(self):
+        from synapse_hud.core.feed import Feed
+
+        feed = self.screens.feed = Feed(self.store, clock=lambda: self.now[0])
+        serial = self.tablet.serial
+        settings = self.store.get("store.settings")
+        binding = {"serial": serial, "android_id": self.tablet.android_id,
+                   "ta_service": "ta_tablet_owner", "ic_secret": "ic_deck"}
+        self.store.update(settings["id"], {"settings": {**settings["settings"], "io_quiz_controls": binding, "io_keep": 5,
+                          "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True}]}},
+                          settings["revision"])
+        asked = feed.post("input", "agent:ta", {"kind": "question", "text": "Q", "conversation": "test"})
+        feed.post("output", "agent:ta", {"kind": "answer", "text": "A", "conversation": "test", "in_reply_to": asked["id"]})
+        self.assertEqual(feed.held(), {"input": 1, "output": 1})
+        self.screens.quiz_controls = mock.Mock()
+        self.set(serial, "show_deck", True)
+        self.screens.app.uses[serial] = "app"
+        self.screens.open_page(serial, serial)
+        call = self.fake.of("-s", serial, "shell", "am", "start")[-1]
+        proof = parse_qs(urlsplit(call[call.index("-d") + 1].strip("'")).fragment)["owner"][0]
+
+        def clear(owner=None, who=serial):
+            data = json.dumps({"s": who, "t": self.screens.token(who), "action": "feed_clear"}).encode("utf-8")
+            headers = {"Host": f"localhost:{PORT}", "Content-Type": "application/json", "Content-Length": str(len(data))}
+            if owner:
+                headers["X-Synapse-Quiz-Owner"] = owner
+            return self.pages.handle("POST", "/screen/act", headers, lambda n: data)[0]
+
+        self.set(serial, "show_deck", False)
+        self.assertEqual(clear(proof), 403)  # No Deck shown on the tablet: refused even with the proof.
+        self.set(serial, "show_deck", True)
+        state = self.get(f"/screen/state?s={serial}&t={self.screens.token(serial)}")[1]
+        self.assertEqual(state["clear_arm_s"], 5)  # The arm's window, from screens_timing.
+        self.assertEqual(clear(), 403)
+        self.assertEqual(clear("not-the-proof"), 403)
+        self.set("R3CT001", "show_deck", True)
+        self.assertEqual(clear(proof, who="R3CT001"), 403)  # Another screen's Deck, the tablet's proof: refused.
+        self.assertEqual(feed.held(), {"input": 1, "output": 1})
+        self.assertEqual(clear(proof), 200)
+        self.assertEqual(feed.held(), {"input": 0, "output": 0})
+        self.screens.feed = None
+        self.assertEqual(clear(proof), 409)
+
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
         stops at its text_size maximum: changed in the kind record, both follow; a value outside it is refused."""
@@ -566,11 +609,20 @@ class Element {
   querySelector() { return null; }
   querySelectorAll() { return []; }
   setAttribute() {}
-  addEventListener() {}
+  listeners = {};
+  addEventListener(type, fn) { this.listeners[type] = fn; }
+  closest(selector) { return (this.className || '').split(' ').includes(selector.slice(1)) ? this : null; }
 }
 const root = new Element();
 globalThis.document = {getElementById: () => root, documentElement: new Element(),
-  createElement: () => new Element(), addEventListener() {}};
+  createElement: () => new Element(), listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }};
+const find = (node, cls) => (node.className || '').split(' ').includes(cls) ? node :
+  node.children.map(child => find(child, cls)).find(Boolean) || null;
+const tap = node => {  // A trusted tap: the page's capture listener first, then the button's own.
+  const event = {isTrusted: true, target: node};
+  if (document.listeners.click) document.listeners.click(event);
+  if (node.listeners.click) node.listeners.click(event);
+};
 globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
 globalThis.location = {pathname: '/screen', search: '?s=tablet&t=page-token', hash: HASHVALUE};
 const session = new Map();
@@ -645,6 +697,33 @@ await settle();
 assert.equal(reloads, 1);
 assert.equal(take('/screen/state').headers['X-Synapse-Quiz-Owner'], proof);
 """, hash_value="#owner=" + "a" * 64)
+
+    def test_the_decks_armed_clear_feed_is_dropped_by_another_tap_or_time(self):
+        self.run_page("""
+const words = {feed_clear: 'Clear Feed', feed_clear_sure: 'Tap again to clear', feed_cleared: 'Feed cleared'};
+const deck = {boot: 1, tabs: ['deck'], tilt: 0, text_size: 100, quiz_controls: true, clear_arm_s: 5, words};
+take('/screen/state').reply(200, deck);
+await settle();
+const clear = () => find(root, 'quiz-clear');
+assert.equal(clear().textContent, 'Clear Feed');
+tap(clear());
+assert.equal(clear().textContent, 'Tap again to clear');
+tap(root);  // A tap anywhere else: the question is dropped.
+assert.equal(clear().textContent, 'Clear Feed');
+tap(clear());
+now += 4000;
+tick();
+assert.equal(clear().textContent, 'Tap again to clear');
+now += 2000;  // clear_arm_s passed: the button stops asking before any tap.
+tick();
+assert.equal(clear().textContent, 'Clear Feed');
+assert.ok(!calls.some(call => call.url.startsWith('/screen/act')));
+tap(clear());
+tap(clear());
+const sent = calls.find(call => call.url.startsWith('/screen/act'));
+assert.ok(sent, 'two quick taps send feed_clear');
+assert.equal(sent.headers['X-Synapse-Quiz-Owner'], 'b'.repeat(64));
+""", hash_value="#owner=" + "b" * 64)
 
     def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):
         self.run_page("""

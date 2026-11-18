@@ -68,6 +68,7 @@ class Feed:
         self.seq = dict.fromkeys(self.entries, 0)
         self.bytes = dict.fromkeys(self.entries, 0)
         self.keys = {}
+        self.listeners = []  # Run after an entry is posted or the Feed is cleared (the window host's redraw).
 
     def _values(self):
         return self.tree.settings("store.settings")["values"]
@@ -158,12 +159,43 @@ class Feed:
                 self.keys[key] = entry_id
             while len(self.entries[stream]) > ENTRY_LIMIT or self.bytes[stream] > BYTE_LIMIT:
                 self._drop(stream, next(iter(self.entries[stream])))
+        self._changed()
         if voice and self.speak is not None:
             try:
                 self.speak(entry, *voice)
             except Exception as error:
                 self.emit({"feed_speech": type(error).__name__})
         return dict(receipt)
+
+    def _changed(self):
+        for listener in list(self.listeners):
+            listener()
+
+    def held(self, seen=False):
+        """{"input": n, "output": m}: how many entries each stream holds now, out-of-date ones gone first. With seen,
+        also the fingerprint of their ids, which clear_all(expect=...) checks."""
+        with self.store.lock, self.lock:
+            self._prune(self.clock(), self._values()["io_keep"])
+            counts = {stream: len(entries) for stream, entries in self.entries.items()}
+            return (counts, self._ids_seen()) if seen else counts
+
+    def _ids_seen(self):
+        return fingerprint({stream: list(entries) for stream, entries in self.entries.items()})
+
+    def clear_all(self, expect=None):
+        """the owner's Clear: empty both streams, whoever posted the entries. Their client_ids are free again, and screens
+        see the empty Feed on their next read. With expect (held(seen=True)'s fingerprint), only when the Feed still
+        holds exactly those entries; None when it does not, and nothing is cleared."""
+        with self.store.lock, self.lock:
+            if expect is not None and self._ids_seen() != expect:
+                cleared = None
+            else:
+                cleared = {stream: len(entries) for stream, entries in self.entries.items()}
+                for stream, entries in self.entries.items():
+                    for entry_id in list(entries):
+                        self._drop(stream, entry_id)
+        self._changed()  # Cleared, or changed since it was shown: either way the row is drawn again.
+        return None if cleared is None else {"cleared": cleared}
 
     def screen(self, name, kind, same_name=False, version=None):
         with self.store.lock, self.lock:
@@ -222,3 +254,39 @@ class Feed:
         # Only fields used by this renderer cross the screen boundary.
         visible = ("id", "text", "options", "summary", "in_reply_to", "selected")
         return {key: entry[key] for key in visible if key in entry}
+
+
+class FeedClearPage:
+    """Settings' Clear the Feed row (live "feed_clear"): how many questions and answers the Feed holds, and Clear, which
+    empties both streams whoever posted them. Only the owner's real click in the settings window reaches apply()."""
+
+    def __init__(self, feed_of):
+        self.feed_of = feed_of  # -> the running Feed, or None while there is none
+
+    def rows(self, setting):
+        words = setting["fields"]["live_words"]
+        row = {"setting": setting["id"], "label": setting["fields"]["title"], "kind": "items", "items": []}
+        feed = self.feed_of()
+        if feed is None:
+            return [{**row, "help": words["off"]}]
+        held, seen = feed.held(seen=True)
+        line = {"label": words["all"], "text": _fill(words["count"], **held), "key": "all"}
+        if any(held.values()):
+            line["seen"] = seen  # The entries Clear covers: a press after they change is refused, and its question dropped.
+            line["acts"] = [{"id": "clear", "label": words["clear"], "icon": words["icon_clear"], "sure": True}]
+        return [{**row, "items": [line]}]
+
+    def apply(self, setting, message):
+        words = setting["fields"]["live_words"]
+        feed = self.feed_of()
+        if feed is None or message.get("op") != "run" or message.get("act") != "clear" or message.get("key") != "all":
+            raise ValueError(words["not_offered"])
+        if not isinstance(message.get("seen"), str) or feed.clear_all(expect=message["seen"]) is None:
+            raise ValueError(words["not_offered"])  # Entries came or went since he pressed Clear the first time.
+        return "saved"
+
+
+def _fill(text, **values):
+    for key, value in values.items():
+        text = text.replace("{" + key + "}", str(value))
+    return text
