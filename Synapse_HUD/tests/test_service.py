@@ -209,6 +209,12 @@ class ServiceTests(unittest.TestCase):
         code, again = self.tool("input_post", dict(mine[0], text="Changed?"), self.alpha)
         self.assertEqual((code, again["seq"]), (200, 4))  # Its client_id is free once cleared.
 
+    def test_matrix_reports_feed_clear_as_the_call_answers_it(self):
+        # feed_clear never asks (only the caller's own entries go), so the matrix must not tell agents it asks.
+        _, matrix = self.tool("matrix", {}, self.beta)
+        self.assertEqual(matrix["for_you"]["feed_clear"], "allow")
+        self.assertEqual(self.tool("feed_clear", {}, self.beta), (200, {"cleared": {"input": 0, "output": 0}}))
+
     def test_quiz_feed_counts_selected_labels_after_the_linked_question_is_evicted(self):
         settings = self.store.get("store.settings")
         self.store.update(settings["id"], {"settings": {

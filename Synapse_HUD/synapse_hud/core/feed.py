@@ -79,8 +79,10 @@ class Feed:
 
     def permissions_for(self, caller):
         grants = self._values()["io_grants"]
-        return {tool: "allow" if self._permitted(grants, caller, stream) else "deny"
-                for tool, stream in POST_STREAM.items()}
+        answers = {tool: "allow" if self._permitted(grants, caller, stream) else "deny"
+                   for tool, stream in POST_STREAM.items()}
+        answers["feed_clear"] = "allow"  # Only the caller's own entries go, so clear() needs no grant and never asks.
+        return answers
 
     def _drop(self, stream, entry_id):
         entry = self.entries[stream].pop(entry_id)
