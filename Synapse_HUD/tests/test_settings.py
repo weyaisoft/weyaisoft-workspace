@@ -264,6 +264,60 @@ class SettingsHost(unittest.TestCase):
         self._press(host, now, window, {**change, "op": "reset"})
         self.assertEqual((gap(), host.model_for(window)["settings"]["warnings"]), (10, []))
 
+    def test_clear_the_feed_empties_both_streams_whoever_posted_only_on_owner_real_click(self):
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.core.feed import Feed
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Host
+        feed = Feed(self.store)
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {"io_grants": [
+            {"principal": "agent:alpha", "input_post": True, "output_post": True},
+            {"principal": "agent:beta", "input_post": True, "output_post": True}]}}, settings["revision"])
+        for n, caller in enumerate(["agent:alpha", "agent:beta", "agent:beta"]):
+            got = feed.post("input", caller, {"kind": "question", "text": f"Q{n}?", "conversation": f"c{n}",
+                                              "client_id": f"q{n}"})
+            if n < 2:
+                feed.post("output", caller, {"kind": "answer", "text": f"A{n}.", "conversation": f"c{n}",
+                                             "in_reply_to": got["id"]})
+        now, logged = [100.0], []
+        screens = SimpleNamespace(listeners=[], feed=feed, lines=lambda node: [])
+        host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0], screens=screens)
+        host.clicks = win32.Clicks(clock=lambda: now[0], ticks=lambda: round(now[0] * 1000))
+        for target, value in (("rect", lambda hwnd: [500, 300, 386, 120]), ("scale", lambda hwnd: 1.0),
+                              ("root", lambda hwnd: hwnd)):
+            patcher = mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = mock.patch("synapse_hud.host.host.CATCH_UP_S", 0)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        host.log = logged.append
+        self.hud.view.open("hud.settings", beside="hud.control.settings")
+        window = self._window("hud.settings")
+        row = lambda: host.registry.rows(self.store.get("setting.io_clear"))[0]["items"][0]  # noqa: E731
+        self.assertEqual((row()["text"], [a["id"] for a in row()["acts"]], row()["acts"][0]["sure"]),
+                         ("3 questions · 2 answers", ["clear"], True))
+        line = row()
+        clear = {"type": "setting", "node": "hud.settings.view", "setting": "setting.io_clear", "op": "run",
+                 "act": "clear", "row": 0, "label": line["label"], "text": line["text"], "key": "all"}
+        self._press(host, now, window, clear, real=False)
+        self.assertEqual(feed.held(), {"input": 3, "output": 2}, logged)  # A script's click: nothing.
+        self._press(host, now, window, {**clear, "act": "delete"})
+        self.assertEqual(feed.held(), {"input": 3, "output": 2})  # Only Clear clears.
+        host.dirty.clear()
+        self._press(host, now, window, clear)
+        self.assertEqual(feed.held(), {"input": 0, "output": 0}, logged)
+        self.assertTrue(host.dirty.is_set())  # The row is drawn again with the empty count.
+        self.assertEqual(row(), {"label": "Questions and answers", "text": "0 questions · 0 answers", "key": "all"})
+        self.assertEqual([p["entries"] for p in feed.screen("Fire HD 10", "tablet")["panes"]], [[], []])
+        host.dirty.clear()
+        self.assertEqual(feed.post("input", "agent:beta", {"kind": "question", "text": "Again?", "conversation": "c2",
+                                                           "client_id": "q2"})["seq"], 4)  # Its client_id is free.
+        self.assertTrue(host.dirty.is_set())  # A post redraws the count.
+
     def test_the_window_opens_under_the_control_dock_wherever_it_is_and_above_it_in_a_bottom_corner(self):
         """Synapse_Overlay cog.py:9-14: Settings opens below the control dock, above it in a bottom corner, lined up
         with its corner's edge. The HUD's sat at a fixed top_right -16,68, under Control only where Control shipped:
