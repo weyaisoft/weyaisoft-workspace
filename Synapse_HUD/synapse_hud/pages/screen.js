@@ -14,6 +14,7 @@
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
   var quiz = null, quizRequest = null, quizWrite = false, quizReadAt = 0;
+  var clearArmed = false;  // The Deck's Clear Feed, tapped once: the next tap on it clears.
   var ownerProof = "", ownerHeader = {}, openHst = "";
   var reloading = false;
   try {
@@ -123,10 +124,20 @@
       grid.appendChild(b);
     });
     v.body.appendChild(grid);
-    var status = el("div", "hint quiz-status", W(stage ? "quiz_stage_" + stage :
+    var foot = el("div", "quiz-foot"), status = el("div", "hint quiz-status", W(stage ? "quiz_stage_" + stage :
       deck ? "quiz_" + deck.status : "quiz_connecting"));
     status.setAttribute("role", "status");
-    v.body.appendChild(status);
+    foot.appendChild(status);
+    var clear = btn("skin quiz-clear" + (clearArmed ? " armed" : ""), W(clearArmed ? "feed_clear_sure" : "feed_clear"),
+      null, function (event) {
+        if (!event.isTrusted || lost) return;
+        if (!clearArmed) { clearArmed = true; draw(true); return; }
+        clearArmed = false;
+        act({action: "feed_clear"}, W("feed_cleared"));
+      });
+    clear.disabled = lost;
+    foot.appendChild(clear);
+    v.body.appendChild(foot);
     return v.box;
   }
   function modePicker() {
@@ -508,7 +519,7 @@
       readQuiz();
     }
   }
-  function act(body) {
+  function act(body, done) {
     var request = ++stateRequest;
     body.s = SERIAL;
     body.t = TOKEN;
@@ -520,6 +531,7 @@
         if (x.ok) {
           if (!acceptState(request, x.j)) return;
           got(x.j);
+          if (done) say(done);
         } else say(x.j.error || W("not_done"), true);
         draw(true);
       })

@@ -898,6 +898,12 @@ class Screens:
                 if action != "voice_stop" or self.voice is None:
                     raise Refused(409, "the voice is off" if self.voice is None else "not here yet")
                 self.voice.stop(f"screen {self._name(serial)}")  # Stops all speech, here and everywhere.
+            elif action == "feed_clear":  # The Deck's Clear Feed, on the owner's bound tablet: both streams emptied.
+                if not row or not row.get("show_deck") or not self._quiz_owner(serial, row, owner_proof):
+                    raise Refused(403, "this screen is not authorised for Windows quiz controls")
+                if self.feed is None:
+                    raise Refused(409, "the Feed is not running")
+                self.feed.clear_all()
             elif action == "overlay_close":  # A panel's x: not shown again until the camera switch changes.
                 panel = body.get("panel")
                 if not isinstance(panel, str) or not PANEL.fullmatch(panel):
@@ -907,7 +913,7 @@ class Screens:
                 self.overlay_off(serial, panel)
             else:
                 raise Refused(400, "action is text_size, skin, capture, overlay_close, voice_stop, voice_read, "
-                                   "voice_pause or voice_seek")
+                                   "voice_pause, voice_seek or feed_clear")
         except Refused:
             raise
         except Exception as e:  # noqa: BLE001 - the store's refusal, in its words.

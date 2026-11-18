@@ -231,6 +231,21 @@
               "minLength": 1,
               "maxLength": 300
             },
+            "feed_clear": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "feed_clear_sure": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "feed_cleared": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
             "quiz_controls": {
               "type": "string",
               "minLength": 1,
