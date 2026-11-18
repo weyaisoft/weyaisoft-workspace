@@ -722,6 +722,8 @@ class Screens:
                else None,
                "style": {k: v for k, v in theme_vars(self.store, theme).items() if isinstance(v, str)},
                "battery": None, "words": words}
+        if "deck" in tabs:
+            out["clear_arm_s"] = self.timing()["deck_clear_arm_s"]
         if "deck" in tabs or "theme" in tabs:
             out["skins"] = [{"id": t["id"], "label": t["label"]} for t in self._themes()]
             out["skin"] = theme["id"]

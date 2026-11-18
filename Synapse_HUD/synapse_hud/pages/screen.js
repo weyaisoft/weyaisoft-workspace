@@ -14,8 +14,8 @@
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
   var quiz = null, quizRequest = null, quizWrite = false, quizReadAt = 0;
-  var clearArmed = false, armedAt = 0, ARM_MS = 5000;  // The Deck's Clear Feed, tapped once: a next tap on it soon
-  // clears; any other tap, a tab change or the quiz controls going drops the question.
+  var clearArmed = false, armedAt = 0;  // The Deck's Clear Feed, tapped once: a next tap on it within clear_arm_s
+  // clears; any other tap, a tab change, the quiz controls going or the time passing drops the question.
   var ownerProof = "", ownerHeader = {}, openHst = "";
   var reloading = false;
   try {
@@ -133,7 +133,7 @@
       null, function (event) {
         if (!event.isTrusted || lost) return;
         if (!clearArmed) { clearArmed = true; armedAt = Date.now(); draw(true); return; }
-        if (Date.now() - armedAt > ARM_MS) { clearArmed = false; draw(true); return; }  // Asked too long ago.
+        if (armExpired()) { clearArmed = false; draw(true); return; }  // Asked too long ago.
         clearArmed = false;
         act({action: "feed_clear"}, W("feed_cleared"));
       });
@@ -540,8 +540,10 @@
       })
       .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(true); } });
   }
+  function armExpired() { return Date.now() - armedAt > (S && S.clear_arm_s || 0) * 1000; }
   function tick() {
     if (reloading) return;
+    if (clearArmed && armExpired()) { clearArmed = false; draw(true); }
     var request = ++stateRequest;
     if (said && Date.now() > saidUntil) said = null;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);

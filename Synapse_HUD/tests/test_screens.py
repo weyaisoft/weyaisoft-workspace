@@ -542,6 +542,8 @@ class PageTests(ScreensBase):
         self.set(serial, "show_deck", False)
         self.assertEqual(clear(proof), 403)  # No Deck shown on the tablet: refused even with the proof.
         self.set(serial, "show_deck", True)
+        state = self.get(f"/screen/state?s={serial}&t={self.screens.token(serial)}")[1]
+        self.assertEqual(state["clear_arm_s"], 5)  # The arm's window, from screens_timing.
         self.assertEqual(clear(), 403)
         self.assertEqual(clear("not-the-proof"), 403)
         self.set("R3CT001", "show_deck", True)
@@ -699,7 +701,7 @@ assert.equal(take('/screen/state').headers['X-Synapse-Quiz-Owner'], proof);
     def test_the_decks_armed_clear_feed_is_dropped_by_another_tap_or_time(self):
         self.run_page("""
 const words = {feed_clear: 'Clear Feed', feed_clear_sure: 'Tap again to clear', feed_cleared: 'Feed cleared'};
-const deck = {boot: 1, tabs: ['deck'], tilt: 0, text_size: 100, quiz_controls: true, words};
+const deck = {boot: 1, tabs: ['deck'], tilt: 0, text_size: 100, quiz_controls: true, clear_arm_s: 5, words};
 take('/screen/state').reply(200, deck);
 await settle();
 const clear = () => find(root, 'quiz-clear');
@@ -709,8 +711,11 @@ assert.equal(clear().textContent, 'Tap again to clear');
 tap(root);  // A tap anywhere else: the question is dropped.
 assert.equal(clear().textContent, 'Clear Feed');
 tap(clear());
-now += 6000;  // Asked too long ago: the next tap asks again rather than clearing.
-tap(clear());
+now += 4000;
+tick();
+assert.equal(clear().textContent, 'Tap again to clear');
+now += 2000;  // clear_arm_s passed: the button stops asking before any tap.
+tick();
 assert.equal(clear().textContent, 'Clear Feed');
 assert.ok(!calls.some(call => call.url.startsWith('/screen/act')));
 tap(clear());
