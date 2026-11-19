@@ -206,8 +206,10 @@ Built on hud/rightclick: Rename as the overlay's, a line that the owner's own cl
 commits on Enter, Tab or leaving it and puts the old text back on Escape (the owner, 19 November 2026: Rename alone
 commits on Enter, Tab or blur; the menu entry's `key_commit`, checked by the host in `open_field`; every other field
 and entry still needs his click). Also the "full" limit (the dock kind's `keys_max` setting, 59: Add an app, Browse
-and Fill are not offered on a full dock; adding through them is not capped) and a script slot's menu leaving out
-Bring to front, Behaviour and Layout.
+and Fill are not offered on a full dock, and every way a key is added keeps to it: Add an app and Browse are refused,
+Fill adds only what fits, Move to dock and an agent's create and move are refused, each in the dock kind's
+`full_note` words, "The dock is full (59 apps)"; Tree.room) and a script slot's menu leaving out Bring to front,
+Behaviour and Layout.
 
 Built on hud/new-dock ([docks.md](docks.md) has the table): scripts docks with their Browse for scripts, and the empty
 dock's + key. The + key, line by line from `synapse_overlay/host/panel.html:1513-1548` and `panel.html:3687-3688`:

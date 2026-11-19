@@ -373,6 +373,47 @@ class DockMenuTests(unittest.TestCase):
         self.assertEqual((run["state"], run.get("error")), ("failed", apps.LOCKED_MEANWHILE), run)
         self.assertEqual(self.buttons(), ["T3 Code"])
 
+    def keys_max(self, most, dock_id="hud.programs"):
+        dock = self.store.get(dock_id)
+        self.store.update(dock_id, {"settings": {**dock["settings"], "keys_max": most}}, dock["revision"])
+
+    # PR 333 review B: the owner's plan holds a dock to the dock kind's keys_max (Synapse_Overlay's 59 apps), and the
+    # HUD only left Add an app, Browse and Fill out of a full dock's menu: every way in added past it. The words are
+    # the dock kind's full_note setting, {keys_max} filled.
+    FULL = "The dock is full (1 apps)"
+
+    def test_add_an_app_is_refused_by_a_full_dock_in_its_words(self):
+        self.keys_max(1)  # T3 Code fills it.
+        run = self.run_entry("add_app", choice=CALC)
+        self.assertEqual((run["state"], run.get("error")), ("failed", self.FULL), run)
+        self.assertEqual(self.buttons(), ["T3 Code"])
+
+    def test_browse_is_refused_by_a_full_dock_in_its_words(self):
+        self.keys_max(1)
+        run = self.run_entry("browse", given={"program": "D:\\Apps\\paint.lnk"})
+        self.assertEqual((run["state"], run.get("error")), ("failed", self.FULL), run)
+        self.assertEqual(self.buttons(), ["T3 Code"])
+
+    def test_fill_adds_only_what_fits_and_says_the_dock_is_full(self):
+        """As Synapse_Overlay's _add (made[:room], then "The dock is full"): the apps that fit, then the words; a full
+        dock is refused in them."""
+        self.windows.ranked = [exe_app(f"App {n}", f"D:\\Apps\\app{n}.exe") for n in (1, 2, 3)]
+        self.keys_max(3)  # T3 Code and two more.
+        run = self.run_entry("fill")
+        self.assertEqual((run["state"], run.get("result")),
+                         ("done", {"added": ["App 1", "App 2"], "said": "The dock is full (3 apps)"}), run)
+        self.assertEqual(self.buttons(), ["T3 Code", "App 1", "App 2"])
+        again = self.run_entry("fill")
+        self.assertEqual((again["state"], again.get("error")), ("failed", "The dock is full (3 apps)"), again)
+        self.assertEqual(self.buttons(), ["T3 Code", "App 1", "App 2"])
+
+    def test_move_to_dock_is_refused_into_a_full_dock_in_its_words(self):
+        self.keys_max(1)
+        run = self.behaviours.run(OWNER, "menu.button.move", subject="hud.control.theme", choice="hud.programs")
+        self.assertEqual((run["state"], run.get("error")), ("failed", self.FULL), run)
+        self.assertEqual(self.store.get("hud.control.theme")["parent_id"], "hud.control")
+        self.assertEqual(self.buttons(), ["T3 Code"])
+
 
 class RestartTests(unittest.TestCase):
     def test_restart_closes_waits_then_starts_again_and_not_one_that_stays(self):

@@ -406,7 +406,13 @@
         "type": "integer",
         "minimum": 1,
         "maximum": 59,
-        "description": "How many keys one of the owner's docks holds before it is full: Add an app, Browse for an app and Fill with most used are not offered on a full dock. Synapse_Overlay's 59 apps (60 blocks less the dock's tools block, docks.py:355)."
+        "description": "How many keys one of the owner's docks holds before it is full: Add an app, Browse for an app and Fill with most used are not offered on a full dock, and every way a key is added keeps to it (Add an app, Browse, Fill adding only what fits, Move to dock, an agent's create and move). Synapse_Overlay's 59 apps (60 blocks less the dock's tools block, docks.py:355)."
+      },
+      "full_note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300,
+        "description": "What a key refused by a full dock (keys_max) says, on its menu's note line or to the agent; {keys_max} is that number. Synapse_Overlay's \"The dock is full (59 apps)\" (docks.py:632, 1024)."
       },
       "title_bar": {
         "enum": [
@@ -517,6 +523,7 @@
       },
       "keep_above": false,
       "keys_max": 59,
+      "full_note": "The dock is full ({keys_max} apps)",
       "title_bar": "edit_mode",
       "sizing": {
         "resizable": false,

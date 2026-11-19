@@ -351,10 +351,7 @@ def menu(store, tree, node_id, view=None):
         return script
 
     def full():  # Its dock holds as many keys as its keys_max setting (not_full).
-        dock = tree.path(node_id)[0]
-        most = (tree.settings(dock["id"])["values"]).get("keys_max")
-        held = sum(1 for c in store.children(dock["id"]) if c["kind"] == "button")
-        return isinstance(most, int) and held >= most
+        return tree.room(tree.path(node_id)[0]["id"])[0] == 0  # As every way a key is added (Tree.room).
 
     sections, entries = {}, {}
     for layer in layers:
