@@ -49,7 +49,7 @@ def main(argv=None):
     try:
         from synapse_hud import children
         args.runtime.mkdir(parents=True, exist_ok=True)
-        service_log = _log_file(args.runtime / "service.log")
+        service_log = _quiet(_log_file(args.runtime / "service.log"))  # A failed line never stops a start or a stop.
         service_log(f"starting: pid {os.getpid()}, runtime {args.runtime}")  # The lifecycle lines, as the overlay's.
         children.end_left(args.runtime, service_log)  # What a killed HUD left running.
         if args.watcher is not None:  # A watcher killed while this runs is replaced (supervisor.keep_watched).
@@ -145,6 +145,16 @@ def _log_file(path, max_bytes=LOG_BYTES, kept=LOGS_KEPT):
             with open(path, "a", encoding="utf-8") as f:
                 f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line + "\n")
     return write
+
+
+def _quiet(write):
+    """write, but a line that cannot be written (the disk full, the file held) is dropped instead of raising."""
+    def quiet(line):
+        try:
+            write(line)
+        except OSError:
+            pass
+    return quiet
 
 
 def _line_log(path):

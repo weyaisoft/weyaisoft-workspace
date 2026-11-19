@@ -182,6 +182,14 @@ class Control(unittest.TestCase):
         self.assertEqual(len(started), 1)
         self.assertIn("ended before it took the watch; not starting another", lines[-1])
 
+    def test_a_lifecycle_line_that_cannot_be_written_is_dropped_so_the_stop_still_closes_everything(self):
+        from synapse_hud.__main__ import _log_file, _quiet
+        folder = self.runtime / "service.log"
+        folder.mkdir()  # A path that cannot be opened as a file: every write raises OSError.
+        with self.assertRaises(OSError):
+            _log_file(folder)("stopping")
+        _quiet(_log_file(folder))("stopping")  # Dropped: the closes after it in the stop still run.
+
     def test_a_log_dates_each_line_and_rolls_over_keeping_three_old_files_as_the_overlays(self):
         from synapse_hud.__main__ import _log_file
         path = self.runtime / "host.log"
@@ -201,8 +209,8 @@ class LogonTask(unittest.TestCase):
     def test_the_task_runs_the_watcher_here_at_owner_logon_without_elevation_one_copy(self):
         import xml.etree.ElementTree as ET
         ns = {"t": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
-        root = ET.fromstring(hud_service.task_xml("PC\owner & co").encode("utf-16"))
-        self.assertEqual(root.find("t:Triggers/t:LogonTrigger/t:UserId", ns).text, "PC\owner & co")  # Escaped, kept.
+        root = ET.fromstring(hud_service.task_xml(r"PC\owner & co").encode("utf-16"))
+        self.assertEqual(root.find("t:Triggers/t:LogonTrigger/t:UserId", ns).text, r"PC\owner & co")  # Escaped, kept.
         self.assertEqual(root.find("t:Principals/t:Principal/t:RunLevel", ns).text, "LeastPrivilege")
         self.assertEqual(root.find("t:Principals/t:Principal/t:LogonType", ns).text, "InteractiveToken")
         self.assertEqual(root.find("t:Settings/t:MultipleInstancesPolicy", ns).text, "IgnoreNew")
@@ -226,7 +234,7 @@ class LogonTask(unittest.TestCase):
         self.assertEqual(hud_service.logon_off(run=run, out=said.append), 0)
         (on, on_kw, xml), (off, off_kw, _) = calls
         self.assertEqual(on[1:5] + on[6:], ["/Create", "/TN", "Synapse HUD", "/XML", "/F"])
-        self.assertIn("<UserId>PC\owner</UserId>", xml)
+        self.assertIn(r"<UserId>PC\owner</UserId>", xml)
         self.assertEqual(off[1:], ["/Delete", "/TN", "Synapse HUD", "/F"])
         for kw in (on_kw, off_kw):
             self.assertEqual(kw["creationflags"], hud_service.CREATE_NO_WINDOW)  # Every child process starts hidden.
@@ -236,9 +244,12 @@ class LogonTask(unittest.TestCase):
         self.assertEqual(said[-1], "ERROR: Access is denied.")
 
     def test_the_logon_task_refuses_another_runtime_folder_port_or_no_windows(self):
-        for extra in (["--runtime", "elsewhere"], ["--port", "0"], ["--no-windows"]):
-            with self.assertRaises(SystemExit):
-                hud_service.main(["logon-on", *extra])
+        from unittest import mock
+        with mock.patch.object(hud_service, "logon_on") as on:  # A broken refusal must never make a real task.
+            for extra in (["--runtime", "elsewhere"], ["--port", "0"], ["--no-windows"]):
+                with self.assertRaises(SystemExit):
+                    hud_service.main(["logon-on", *extra])
+        on.assert_not_called()
 
 
 def _watcher(runtime):
