@@ -33,7 +33,7 @@
             },
             "by_key": {
               "type": "boolean",
-              "description": "Whether Enter in the search field may run it. Keys act as nobody on the HUD (decision trusted-ask-surface, by_owner): only an entry that opens or shows something says true; one that changes a setting or a record runs on the owner's click only."
+              "description": "Whether Enter in the search field may run it; false: it runs on the owner's click only (click_only is said). Keys act as nobody on the HUD (decision trusted-ask-surface, by_owner) but for two exceptions; Enter in the launcher is one (the owner, 19 November 2026: Enter runs every launcher entry), counted only for his own Enter key while the launcher has the keyboard (host.py real_enter)."
             },
             "needs_shown": {
               "type": "object",

@@ -1,9 +1,10 @@
 """The launcher's commands (REQ-0049, docs/reference/overlay-buttons/launcher.md; Synapse_Overlay programs.py groups and
 panel.html buildLauncher), from its launcher node's groups: a group's own entries, one entry per theme in the themes
 store (the one in use marked), or one per camera here now. Each entry says what it runs (a behaviour under the
-launcher given a choice, or a button pressed as the owner's click on it) and whether Enter may run it (by_key: keys act as
-nobody on the HUD, so only what opens or shows something). The page is sent only what it draws (shown); the window
-host finds an entry again here before running it, so it runs only if it is still listed."""
+launcher given a choice, or a button pressed as the owner's click on it) and whether Enter may run it (by_key: every
+shipped entry, the owner, 19 November 2026; the host counts only his own Enter key, host.py real_enter). The page is
+sent only what it draws (shown); the window host finds an entry again here before running it, so it runs only if it
+is still listed."""
 from __future__ import annotations
 
 from .themes import STORE_ID, theme_in_use

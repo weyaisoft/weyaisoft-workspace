@@ -30,6 +30,7 @@ WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x0, 0x11
 GW_HWNDFIRST, GW_HWNDNEXT = 0, 2
 VK_LBUTTON, VK_RBUTTON, SM_SWAPBUTTON = 0x01, 0x02, 23
 VK_ESCAPE = 0x1B
+VK_RETURN = 0x0D
 DWM_BB_ENABLE, DWM_BB_BLURREGION = 0x1, 0x2
 DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMWA_CLOAK = 38, 1, 13
 DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = H(-4)
@@ -610,6 +611,10 @@ class Hotkeys:
         self.thread, self.thread_id, self.on, self.keys_on = None, 0, False, False
         self.held = set()  # Modifiers (the record's names) held down on a keyboard device now.
         self.faked = set()  # Actions whose made-up press is logged, until they are pressed for real.
+        # The launcher's Enter (take_enter): how many times Enter went down on a keyboard device, when it last did and
+        # how many of those a launcher Enter has used. Only that is kept of Enter, and nothing of any other key.
+        self.enter_lock, self.clock = threading.Lock(), time.monotonic
+        self.enters, self.enter_at, self.enters_used = 0, None, 0
 
     def start(self):
         with self.life:
@@ -651,7 +656,13 @@ class Hotkeys:
 
     def key(self, vk, down, injected):
         """One raw keyboard report: a modifier is held from its key-down on a keyboard device (one with no device,
-        SendInput's, never counts) until its key-up from any source. Other keys are not kept."""
+        SendInput's, never counts) until its key-up from any source; an Enter key-down on a keyboard device is counted
+        for take_enter. Other keys are not kept."""
+        if vk == VK_RETURN:
+            if down and not injected:
+                with self.enter_lock:
+                    self.enters, self.enter_at = self.enters + 1, self.clock()
+            return
         name = self.holder.rules.modifier_vks.get(vk)
         if name is None:
             return
@@ -664,6 +675,20 @@ class Hotkeys:
         """Windows switched the active desktop: nothing held before counts (a key let go on the secure desktop sends no
         key-up here). A modifier still held down is held again by its next key-down repeat from the keyboard."""
         self.held.clear()
+        with self.enter_lock:
+            self.enters_used = self.enters  # Nor an Enter from before the switch.
+
+    def take_enter(self, fresh_s):
+        """Whether Enter went down on a keyboard device within fresh_s seconds and no launcher Enter has used that
+        press yet; used up if so, so one press runs one entry (the owner, 19 November 2026: Enter runs every launcher
+        entry). A key a program makes up comes with no device and was never counted; nor was anything while the
+        keyboard or the desktop switches were not watched (as press())."""
+        with self.enter_lock:
+            fresh = self.enter_at is not None and self.clock() - self.enter_at <= fresh_s
+            if self.keys_on and self.enters > self.enters_used and fresh:
+                self.enters_used = self.enters
+                return True
+            return False
 
     def press(self, action, bits):
         """Whether a WM_HOTKEY for action, its key's modifier bits as WM_HOTKEY gives them, is the owner's: every

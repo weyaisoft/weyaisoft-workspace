@@ -158,9 +158,14 @@ Lacks:
 - The page (`draw.js` launcher and launcherRows, `hud.js` launcherKey): the search narrows by name or group (any
   case), each keystroke highlights the first row again, Up and Down move it, Enter asks the host to run it, a click
   runs any row; "No command matches" when none does.
-- Where the HUD differs: keys act as nobody on the HUD (decision trusted-ask-surface, `by_owner`), so Enter runs only
-  an entry whose `by_key` is true: Edit overlays, Attention and Stack monitor. New dock, a theme and a camera (opening
-  one turns it on and makes its window record) run on the owner's click only; Enter on one says "<label> runs on a click
-  only" at the top and leaves the launcher open. The overlay runs any of them on Enter. A command that fails stays
-  open with its reason, where the overlay puts the launcher away whatever happened. The commands are listed under
+- Enter: keys act as nobody on the HUD (decision trusted-ask-surface, `by_owner`), with two exceptions, both the owner,
+  19 November 2026. Rename commits on Enter, Tab or blur (dock-menus.md), and Enter in the launcher's search runs its
+  highlighted entry, every one as the overlay's does (each entry's `by_key`, true on all of them; an entry set false
+  runs on a click only and Enter on it says "<label> runs on a click only"). Enter counts only as the owner's own key
+  while the launcher has the keyboard (`host.py` real_enter): the launcher's window is in front and an Enter key went
+  down on a keyboard device just before (Raw Input on the hotkey thread, `win32.Hotkeys.take_enter`, which keeps
+  nothing of any other key), each press used once. A program's made-up Enter (it comes with no device), a page
+  message with no key behind it, an agent, or Enter after the launcher was put away runs nothing.
+- Where the HUD differs: a command that fails stays open with its reason, where the overlay puts the launcher away
+  whatever happened. The commands are listed under
   their own groups in the records' order, not under "Commands" with the headings above the search.

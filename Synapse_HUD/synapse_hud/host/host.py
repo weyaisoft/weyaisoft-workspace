@@ -112,9 +112,10 @@ The launcher (REQ-0049, core/launcher.py; Synapse_Overlay host.py open_launcher,
 (show.when opened, over_everything: it shows while Hide everything is on). As it opens the window in front is
 remembered; once shown, its window may activate, takes the foreground and its search field the keyboard. Escape, a
 command run, another app taking the foreground or the hotkey again puts it away and gives the foreground back to that
-window. A click on a command runs it as the owner (by_owner); Enter runs the highlighted one only when its entry says it
-opens or shows something (by_key), since keys act as nobody: making a dock, switching the theme and opening a camera
-run on a click only.
+window. A click on a command runs it as the owner (by_owner). Enter runs the highlighted one when its entry allows it
+(by_key: every shipped entry), and only the owner's own Enter while the launcher has the keyboard (real_enter: an Enter
+key-down on a keyboard device just before, used once): the second exception to keys acting as nobody (the owner, 19
+November 2026: Enter runs every launcher entry, as Synapse_Overlay's). Nothing runs once the launcher is put away.
 
 Hiding for full-screen video (REQ-0024, video.py, Synapse_Overlay autohide.py and host.py hidden_why): with the
 video_hide setting on, a thread of its own looks every config.video_hide tick_s for a full-screen window in front while
@@ -188,6 +189,7 @@ FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A press or release older than this when the page's message arrives was not the one that sent it.
 CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its click (posted at the same time) to be read.
+ENTER_FRESH_S = 1  # An Enter key-down older than this when the launcher's Enter arrives was not the one that sent it.
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
 CLICKS = ("press", "choose", "control", "drag", "setting", "act")  # Page messages that act as the owner on his own click.
 LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
@@ -1095,11 +1097,28 @@ class Host:
             if took and front and front not in self.hwnds():
                 self.view.close(dock_id)
 
+    def real_enter(self, window):
+        """Whether the launcher page's Enter is the owner's own key: its window has the keyboard (it is in front) and an
+        Enter key went down on a keyboard device just before (ENTER_FRESH_S), not used by an earlier Enter
+        (win32.Hotkeys.take_enter, which keeps nothing of any other key). A program's made-up Enter comes with no
+        device, so it never counts, nor does a page message with no key behind it. Its raw input may be read just after
+        the page's message, so this waits up to CATCH_UP_S for it. The second exception to keys acting as nobody
+        (the owner, 19 November 2026: Enter runs every launcher entry, as Synapse_Overlay's; the first is Rename)."""
+        hotkeys = self.hotkeys
+        if hotkeys is None or not window.hwnd or win32.foreground() != window.hwnd:
+            return False
+        end = time.monotonic() + CATCH_UP_S
+        while not hotkeys.take_enter(ENTER_FRESH_S):
+            if time.monotonic() >= end:
+                return False
+            time.sleep(0.01)
+        return True
+
     def launcher_act(self, window, node, message, by_key=False):
-        """Run a launcher entry: the owner's click on it (by_owner, checked before this), or Enter in the search field
-        (by_key). The entry must be one the page drew and still listed now; Enter runs only an entry whose by_key says
-        it opens or shows something (keys act as nobody on the HUD: by_owner). Run, the launcher is put away; refused,
-        it stays, saying why at its top until the next run there."""
+        """Run a launcher entry: the owner's click on it (by_owner, checked before this), or his Enter in the search field
+        (by_key, real_enter checked before this). The entry must be one the page drew and still listed now, with the
+        launcher open; Enter runs an entry whose by_key allows it (every shipped one, the owner, 19 November 2026). Run,
+        the launcher is put away; refused, it stays, saying why at its top until the next run there."""
         words = node["fields"]["words"]
         entry_id = message.get("entry")
         if not self.view.is_open(node["parent_id"]):  # Put away already (a double click, Enter held): nothing runs,
@@ -1462,8 +1481,10 @@ class Host:
         got the click (real_release); press: the press alone, with no release yet (a drag starting). Only then does
         it act as the owner. Injected input (another program's SendInput or mouse_event, voice control, eye trackers)
         and keys (watching the keyboard would see every key he types) act as nobody. The press and release are used
-        up, so they never count for a second message. One exception, the owner, 19 November 2026: Rename alone commits
-        on Enter, Tab or blur, and only in the Rename field his own click here opened (open_field, key_commit)."""
+        up, so they never count for a second message. Two exceptions, both the owner, 19 November 2026: Rename alone
+        commits on Enter, Tab or blur, and only in the Rename field his own click here opened (open_field,
+        key_commit); and Enter in the launcher's search runs its highlighted entry, only his own Enter key while the
+        launcher has the keyboard (real_enter, launcher_act)."""
         at, bound, window.press = self._at(message), window.press, None
         if at is None or bound is None or armed_at is None or bound[2] < armed_at:
             return False
@@ -2726,10 +2747,14 @@ class Host:
                 self.log(f"{window.node_id}: choose ignored: a menu entry counts only in the menu window")
             elif kind == "launcher":  # Its Escape, or its window lost the keyboard: put away (acts for no one).
                 self.launcher_message(window, message)
-            elif kind == "launch":  # Enter in its search: a key, so only an entry that opens or shows something runs.
+            elif kind == "launch":  # Enter in its search: only the owner's real Enter while it has the keyboard.
                 node = self._own_node(window, message.get("node"))
-                if node is not None and node["kind"] == "launcher":
+                real = node is not None and node["kind"] == "launcher" and not turn.late and self.real_enter(window)
+                turn.done()
+                if real:
                     self.launcher_act(window, node, message, by_key=True)
+                else:
+                    self.log(f"{window.node_id}: launch ignored: not the owner's own Enter in the launcher's search")
             elif window.ask:
                 if kind == "press":
                     self.answer(window, message, turn.late)

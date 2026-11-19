@@ -645,8 +645,8 @@
     }
   });
   // The launcher's search field (Synapse_Overlay panel.html buildLauncher): Escape puts the launcher away, Up and Down
-  // move the highlight, Enter asks the host to run the highlighted row (a key: the host runs only a row that opens or
-  // shows something), Tab stays.
+  // move the highlight, Enter asks the host to run the highlighted row (the host runs it only for the owner's own Enter
+  // key while the launcher has the keyboard, and only a row whose by_key allows it), Tab stays.
   function launcherKey(e) {
     var node = e.target.dataset.lsearch;
     if (e.key === "Escape") { e.preventDefault(); post({type: "launcher", node: node, act: "dismiss"}); return; }

@@ -25,6 +25,7 @@ from synapse_hud.core.programs import System
 from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store
 from synapse_hud.core.themes import theme_in_use
+from synapse_hud.host.win32 import VK_RETURN
 
 ROOT = Path(__file__).resolve().parents[1]
 LIST, DOCK = "hud.launcher.list", "hud.launcher"
@@ -84,6 +85,15 @@ class Base(unittest.TestCase):
             patcher = mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
             patcher.start()
             self.addCleanup(patcher.stop)
+
+    @staticmethod
+    def launch(host, w, entry, key="real"):
+        """Enter in the launcher's search: the page's launch message, after Enter goes down on a keyboard device
+        (real), as a program's made-up key (injected: no device) or not at all (None), as the hotkey thread reads it."""
+        if key is not None:
+            host.hotkeys.keys_on = True
+            host.hotkeys.key(VK_RETURN, True, key == "injected")
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": entry})
 
 
 class Commands(Base):
@@ -231,28 +241,65 @@ class Running(Base):
         host.watch_launcher()
         self.assertEqual(front[0], NOTEPAD)
 
-    def test_enter_runs_only_a_command_that_opens_or_shows_and_says_why_for_the_others(self):
-        """Keys act as nobody (by_owner): Enter on a theme or a new dock is refused and said at the top; Enter on
-        Attention opens the attention panel (with the bell's dock closed too) and puts the launcher away."""
+    def test_enter_runs_a_theme_switch_and_puts_it_away(self):
+        """the owner, 19 November 2026: Enter runs every launcher entry, as Synapse_Overlay's (its highlighted row), here
+        switching the theme; then the launcher is put away."""
         host = self.host()
         self.foreground([NOTEPAD])
         w = self.window(host)
         host.on_hotkey("launcher")
-        was = theme_in_use(self.store)["id"]
-        target = next(t["id"] for t in self.store.children("store.themes") if t["kind"] == "theme" and t["id"] != was)
-        docks = len(self.store.nodes("dock"))
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": f"themes.{target}"})
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "docks.empty"})
-        self.assertEqual((theme_in_use(self.store)["id"], len(self.store.nodes("dock"))), (was, docks))
-        self.assertTrue(self.hud.view.is_open(DOCK))
-        self.assertEqual(host.current_view()["values"][LIST]["notice"], "Not done: New empty dock runs on a click only")
+        host.watch_launcher()
+        target = next(t["id"] for t in self.store.children("store.themes")
+                      if t["kind"] == "theme" and t["id"] != theme_in_use(self.store)["id"])
+        self.launch(host, w, f"themes.{target}")
+        self.assertEqual(theme_in_use(self.store)["id"], target)
+        self.assertFalse(self.hud.view.is_open(DOCK))
+
+    def test_only_owner_own_enter_with_the_launcher_in_front_runs_an_entry(self):
+        """Enter is an exception to keys acting as nobody only as the owner's own key in the launcher: a page message with
+        no Enter behind it, a program's made-up Enter (no device), an Enter from before, or the launcher not in front
+        runs nothing; his Enter runs one entry (Attention, with the bell's dock closed too)."""
+        host = self.host()
+        front = [NOTEPAD]
+        self.foreground(front)
+        w = self.window(host)
         notifications = self.store.get("hud.notifications")
         show = {**notifications["settings"]["show"], "held_hidden": True}  # The bell's dock closed (its x).
         self.store.update("hud.notifications", {"settings": {**notifications["settings"], "show": show}},
                           notifications["revision"])
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.attention"})
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        self.launch(host, w, "overlay.attention", key=None)  # The page's word alone.
+        self.launch(host, w, "overlay.attention", key="injected")
+        host.hotkeys.keys_on = True
+        host.hotkeys.key(VK_RETURN, True, False)  # His Enter, then a while before the page says it.
+        with mock.patch.object(host.hotkeys, "clock", return_value=host.hotkeys.enter_at + 5):
+            self.launch(host, w, "overlay.attention", key=None)
+        front[0] = OTHER
+        self.launch(host, w, "overlay.attention")  # Another app has the keyboard.
+        self.assertFalse(self.hud.view.is_open("hud.attention"))
+        self.assertTrue(self.hud.view.is_open(DOCK))
+        front[0] = w.hwnd
+        self.launch(host, w, "overlay.attention")
         self.assertTrue(self.hud.view.is_open("hud.attention"))
         self.assertFalse(self.hud.view.is_open(DOCK))
+
+    def test_enter_on_an_entry_set_to_click_only_says_so_and_runs_nothing(self):
+        """by_key stays a data choice: an entry set false runs on a click only, and Enter on it says so at the top."""
+        node = self.store.get(LIST)
+        fields = json.loads(json.dumps(node["fields"]))
+        fields["groups"][0]["entries"][0]["by_key"] = False
+        self.store.update(LIST, {"fields": fields}, node["revision"])
+        host = self.host()
+        self.foreground([NOTEPAD])
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        docks = len(self.store.nodes("dock"))
+        self.launch(host, w, "docks.empty")
+        self.assertEqual(len(self.store.nodes("dock")), docks)
+        self.assertTrue(self.hud.view.is_open(DOCK))
+        self.assertEqual(host.current_view()["values"][LIST]["notice"], "Not done: New empty dock runs on a click only")
 
     def test_a_command_gone_or_needing_a_dock_not_shown_is_refused(self):
         """An entry no longer listed (or not drawn) runs nothing; Stack monitor needs the control dock up
@@ -261,14 +308,15 @@ class Running(Base):
         self.foreground([NOTEPAD])
         w = self.window(host)
         host.on_hotkey("launcher")
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "cameras.usb-1"})
+        host.watch_launcher()
+        self.launch(host, w, "cameras.usb-1")
         self.assertEqual(host.notices[LIST], "Not done: that command is no longer in the list")
         self.hud.view.show(["hud.control"], "hide")
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.monitor"})
+        self.launch(host, w, "overlay.monitor")
         self.assertEqual(host.notices[LIST], "Not done: the control dock is not shown")
         self.assertFalse(self.hud.view.is_open("hud.monitor"))
         self.hud.view.show(["hud.control"], "show")
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.monitor"})
+        self.launch(host, w, "overlay.monitor")
         self.assertTrue(self.hud.view.is_open("hud.monitor"))
         self.assertNotIn(LIST, host.notices)
 
@@ -279,10 +327,11 @@ class Running(Base):
         self.foreground([NOTEPAD])
         w = self.window(host)
         host.on_hotkey("launcher")
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.attention"})
+        host.watch_launcher()
+        self.launch(host, w, "overlay.attention")
         self.assertTrue(self.hud.view.is_open("hud.attention"))
         self.assertFalse(self.hud.view.is_open(DOCK))
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.attention"})
+        self.launch(host, w, "overlay.attention")  # Its key's repeat: a real Enter again.
         self.assertTrue(self.hud.view.is_open("hud.attention"))  # Not shut again by the second Enter.
 
     def test_a_refusal_is_not_said_again_when_it_opens_next(self):
@@ -292,7 +341,7 @@ class Running(Base):
         w = self.window(host)
         host.on_hotkey("launcher")
         host.watch_launcher()
-        host.on_message(w, {"type": "launch", "node": LIST, "entry": "docks.empty"})
+        self.launch(host, w, "cameras.usb-1")
         self.assertTrue(host.current_view()["values"][LIST]["notice"])
         host.on_message(w, {"type": "launcher", "node": LIST, "act": "dismiss"})
         host.watch_launcher()
