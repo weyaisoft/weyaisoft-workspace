@@ -174,7 +174,18 @@
           "mode": "fit"
         }
       }
-    }
+    },
+    "bell_places": [
+      "top_left",
+      "top",
+      "top_right",
+      "left",
+      "right",
+      "bottom_left",
+      "bottom",
+      "bottom_right",
+      "centre"
+    ]
   },
   "settings": {},
   "permissions": []

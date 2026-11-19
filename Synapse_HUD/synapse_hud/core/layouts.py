@@ -315,12 +315,13 @@ def new_id(store):
 
 def save_new(store):
     """Save as new layout (the overlay's LayoutSwitch.save_new): the layout in use as a new one of the owner's, with every
-    dock's place now and which of his docks are open, then in use. Returns its id."""
+    dock's place now, which of his docks are open and where agents may move the bell (bell_places), then in use.
+    Returns its id."""
     with store.tx():
         current, _ = in_use(store)
         layout_id, name = new_id(store)
         fields = {k: _copy(v) for k, v in (current["fields"] if current else {}).items()
-                  if k in ("docks", "theme", "lights")}
+                  if k in ("docks", "bell_places", "theme", "lights")}
         fields.setdefault("docks", {})
         frames = capture(store, {"fields": {**fields, "frames": (current["fields"].get("frames") if current else None)}})
         if frames:

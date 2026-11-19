@@ -1,0 +1,65 @@
+{
+  "id": "setting.lighting_alerts",
+  "parent_id": "settings.lighting",
+  "kind": "setting",
+  "label": "Alerts",
+  "description": "The Alerts setting (Settings, Lighting; Synapse_Overlay's lighting-alerts, docs/reference/overlay-buttons/lights.md).",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.lights.list",
+    "path": "lighting_alerts",
+    "title": "Alerts",
+    "help": "Until you see or answer the item. Red: urgent; amber: needs you and questions; blue: the rest.",
+    "fields": {
+      "fyi": {
+        "title": "FYI",
+        "order": 1,
+        "labels": {
+          "off": "Off",
+          "breathe": "Breathe",
+          "blink": "Blink"
+        }
+      },
+      "needs_you": {
+        "title": "Needs you",
+        "order": 2,
+        "labels": {
+          "off": "Off",
+          "breathe": "Breathe",
+          "blink": "Blink"
+        }
+      },
+      "urgent": {
+        "title": "Urgent",
+        "order": 3,
+        "labels": {
+          "off": "Off",
+          "breathe": "Breathe",
+          "blink": "Blink"
+        }
+      },
+      "ask": {
+        "title": "Questions",
+        "order": 4,
+        "labels": {
+          "off": "Off",
+          "breathe": "Breathe",
+          "blink": "Blink"
+        }
+      },
+      "review": {
+        "title": "Reviews",
+        "order": 5,
+        "labels": {
+          "off": "Off",
+          "breathe": "Breathe",
+          "blink": "Blink"
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

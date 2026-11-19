@@ -21,7 +21,18 @@ hours) are the settings window's Attention group (store.settings).
   line; a notify or a withdrawn item sends nothing.
 - sweep(): items past their expiry end expired; with fyi_auto_dismiss above 0 an open FYI older than that is dismissed
   (a notify, surface auto) or expires (an ask or review); media goes media_kept_days after an item closes.
-- seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen ones.
+- seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen
+  ones, and only unseen open items light the PC's alerts (alerting, lighting/plan.py).
+- show() (attention_show, Synapse_Overlay attention.show): the poster of an open ask or review, or of any open item that
+  needs the owner or is urgent, calls him to it while his agents_call switch is on. bell moves the bell's dock to one of
+  the layout in use's bell_places (bell_placement: one gap in from that edge or corner), on a named monitor if given;
+  open brings up the attention panel on the item, unless he has it open on another one (busy). The calls are kept
+  oldest first; the newest standing one with a place has the bell (call), and when its item closes the one before takes
+  over. The bell goes home when the item is no longer open, when the owner opens the bell (bell_pressed), when the switch
+  goes off, or when the layout in use has no such place (called). A place the owner gave the bell himself wins
+  (kept_by_owner: its dock's own place differs from the one the layout in use plans for it, or, on another monitor,
+  the layout keeps one of his there), and the reply says kept_by_owner. The refusals are attention_call_words. The
+  window host reads bell_at() to place the bell and take_open_on() as the panel opens; the panel's selection is ui.
 
 Where it differs from the overlay (a HUD decision, not a copy): an ask that asks for a grant (grant_for) is the HUD's
 own permission ask on the trusted ask surface, so attention items carry no grant_for. The answer line is the
@@ -113,6 +124,55 @@ def bell_off(now, latest, unseen, hide_after_min, back_every_min):
     return age % (shown + gone) >= shown
 
 
+def alerting(store):
+    """The open items the panel has not shown, for the PC's lights (lighting/plan.alert): [{"kind", "urgency",
+    "created"}] (Synapse_Overlay attention.alerting). seen_at is kept on the item, so it outlasts a restart; an item no
+    longer open drops out."""
+    return [{"kind": n["fields"]["kind"], "urgency": n["fields"]["urgency"], "created": n["fields"]["created_at"]}
+            for n in store.children(STORE) if n["kind"] == KIND and n["fields"]["status"] == "open"
+            and n["fields"].get("seen_at") is None]
+
+
+def panel_of(store):
+    """(attention list id, its panel dock id, the bell: the button whose behaviour opens that dock) or None."""
+    tree = Tree(store)
+    buttons = store.nodes("button")
+    for n in sorted(store.nodes("attention_list"), key=lambda n: n["id"]):
+        try:
+            panel = tree.path(n["id"])[0]["id"]
+        except (NotFound, KeyError):
+            continue
+        for b in sorted(buttons, key=lambda b: b["id"]):
+            ref = b["fields"].get("behaviour")
+            beh = store.get(ref) if ref else None
+            if beh and beh["kind"] == "behaviour" and beh["fields"].get("capability") == "open" \
+                    and (beh["fields"].get("inputs") or {}).get("target") == panel:
+                return n["id"], panel, b["id"]
+    return None
+
+
+def bell_placement(place, grid, monitor=None):
+    """The bell dock's placement at an agent's place (Synapse_Overlay layout.bell_at): anchored at that edge, corner or
+    the centre, one grid gap in (centred on the other axis). On the top or bottom edge, where the layout grid's group
+    sits in grid.corner (the control dock and the parts always shown beside it), it goes in the row past the group's
+    first, so it never covers them; in the group's own corner it lines up with the group. grid: the dock's grid setting
+    (cell, frame, gap, inset, corner); monitor: the one it goes on (None: the dock's own)."""
+    gap = grid.get("gap", 0)
+    dx = dy = gap
+    corner = grid.get("corner", "")
+    edge = place.split("_")[0]
+    if edge in ("top", "bottom") and corner.startswith(edge):
+        dy = max(dy, grid.get("inset", 0) + grid.get("cell", 0) + grid.get("frame", 0) + gap)
+        if corner == place:
+            dx = max(dx, grid.get("inset", 0))
+    out = {"anchor": place,
+           "offset_x": 0 if place in ("top", "bottom", "centre") else -dx if place.endswith("right") else dx,
+           "offset_y": 0 if place in ("left", "right", "centre") else -dy if place.startswith("bottom") else dy}
+    if monitor:
+        out["monitor"] = monitor
+    return out
+
+
 def agent_name(caller):
     return caller.partition(":")[2] or caller
 
@@ -127,6 +187,16 @@ class Attention:
         self.changed = threading.Condition()
         self.listeners = []  # Called with (item record, line) for each answer line to queue (the providers).
         self.sweep_lock = threading.Lock()
+        # attention_show (show): the calls, oldest first, {id, poster, place (None: the bell stays), monitor, kept};
+        # the item the panel opens on next (open_on); the panel's selection and notice per attention list id (ui, the
+        # window host's); the view the panel opens in (panel_view, Tools sets it); and a callable giving this PC's
+        # monitors, [{name, primary}] (monitors, the window host sets it).
+        self.calls = []
+        self.open_on = None
+        self.ui = {}
+        self.panel_view = None
+        self.monitors = None
+        self.call_lock = threading.RLock()
         store.listeners.append(self._wake)
 
     def _wake(self):
@@ -143,6 +213,9 @@ class Attention:
 
     def look(self):
         return self.registry.look()
+
+    def call_words(self):
+        return self.tree.settings(STORE)["values"]["attention_call_words"]
 
     # Reading.
 
@@ -287,6 +360,152 @@ class Attention:
         if not self._close(node, "withdrawn"):
             raise AttentionError(f"no open item {item_id} of yours")
         return {"id": item_id, "status": "withdrawn"}
+
+    # attention_show: an agent calls the owner to its own item.
+
+    def show(self, caller, item_id, bell=None, monitor=None, open=False):  # noqa: A002 - the tool's own name.
+        """bell: one of the layout in use's bell_places; monitor: where (None: where the bell is); open: bring up the
+        attention panel on the item. {id, bell (the place or kept_by_owner), panel (open or busy)}."""
+        w = self.call_words()
+        if bell is None and not open:
+            raise AttentionError(w["nothing"])
+        if not self.look().get("agents_call"):
+            raise AttentionError(w["off"])
+        places = self.places()
+        if bell is not None and bell not in places:
+            raise AttentionError(w["places"].replace("{places}", ", ".join(places)) if places else w["no_places"])
+        if monitor is not None:
+            monitor = next((m["name"] for m in self._monitors() if m["name"].lower() == monitor.lower()),
+                           None) or self._no_monitor(w, monitor)
+        node = self._own(caller, item_id, open_only=True)
+        if node["fields"]["kind"] == "notify" and node["fields"]["urgency"] == "fyi":
+            raise AttentionError(w["fyi"])
+        out = {"id": item_id}
+        with self.call_lock:
+            kept = bell is not None and self.kept_by_owner(monitor)
+            mine = next((c for c in self.calls if c["id"] == item_id), None)
+            if bell is not None:
+                out["bell"] = "kept_by_owner" if kept else bell  # A place the owner gave the bell himself wins.
+                if mine is not None:
+                    self.calls.remove(mine)
+                self.calls.append({"id": item_id, "poster": caller, "place": None if kept else bell,
+                                   "monitor": monitor, "kept": kept})
+            elif mine is not None:  # open only: the bell stays where this item's call put it.
+                mine["monitor"] = mine["monitor"] if monitor is None else monitor
+            elif monitor is not None:  # open only, on a named monitor: the panel comes up there.
+                self.calls.append({"id": item_id, "poster": caller, "place": None, "monitor": monitor, "kept": False})
+            opening = self._open_panel(item_id, w) if open else None
+            if open:
+                out["panel"] = "busy" if opening is None else "open"
+        if opening is not None:  # Outside the lock: the view's listeners take the window host's.
+            self.panel_view.open(*opening)
+        self._wake()
+        return out
+
+    def _monitors(self):
+        return self.monitors() if self.monitors else []
+
+    @staticmethod
+    def _no_monitor(w, monitor):
+        raise AttentionError(w["no_monitor"].replace("{monitor}", str(monitor)[:80]))
+
+    def _open_panel(self, item_id, w):
+        """(panel dock id, bell id) to open the panel beside, the item chosen in it or to be (open_on); None: busy."""
+        found = panel_of(self.store)
+        if found is None or self.panel_view is None:
+            raise AttentionError(w["no_panel"])
+        list_id, panel, bell = found
+        ui = self.ui.setdefault(list_id, {"selected": None, "notice": None})
+        if self.panel_view.is_open(panel):
+            if ui["selected"] not in (None, item_id):
+                return None  # the owner is reading another item: this one is listed for him.
+            ui.update(selected=item_id, notice=None)
+        else:
+            self.open_on = item_id  # The window host opens it on this item (take_open_on).
+        return panel, bell
+
+    def places(self):
+        """Where an agent may put the bell in the layout in use (its bell_places), [] for none."""
+        from .layouts import in_use
+        layout, _ = in_use(self.store)
+        return list(((layout or {}).get("fields") or {}).get("bell_places") or [])
+
+    @property
+    def call(self):
+        """The call that has the bell: the newest standing one with a place, or kept by the owner's own place for the
+        bell; None: the bell is at home."""
+        return next((c for c in reversed(self.calls) if c["place"] is not None or c.get("kept")), None)
+
+    def called(self):
+        """The call that has the bell, after dropping those that no longer stand: their item is no longer open, the
+        switch is off, or the layout in use has no such place."""
+        with self.call_lock:
+            if self.calls:
+                on, places = self.look().get("agents_call"), self.places()
+                open_ids = {n["id"][len(PREFIX):] for n in self.open_items()}
+                self.calls = [c for c in self.calls if on and c["id"] in open_ids
+                              and (c["place"] is None or c["place"] in places)]
+            return self.call
+
+    def bell_at(self):
+        """(place, monitor or None) where the window host draws the bell's dock now, or None: at home."""
+        with self.call_lock:
+            call = self.called()
+            if call is None or call["place"] is None or self.kept_by_owner(call["monitor"]):
+                return None
+            return call["place"], call["monitor"]
+
+    def call_key(self):
+        """What of the calls changes where the bell goes (the window host draws again when it changes)."""
+        with self.call_lock:
+            return self.bell_at(), self.open_on
+
+    def bell_pressed(self, opening):
+        """the owner pressed the bell (opening: its panel was shut, so it opens): the bell goes home, every call dropped,
+        and a bell an agent moved opens on the item it was called with."""
+        with self.call_lock:
+            call = self.called()
+            if opening and call is not None:
+                self.open_on = call["id"]
+            elif not opening:
+                self.open_on = None
+            self.calls = []
+
+    def take_open_on(self):
+        """The item the panel opens on as it opens (an agent's open, or the bell it moved), once; else None."""
+        with self.call_lock:
+            item_id, self.open_on = self.open_on, None
+        return item_id
+
+    def kept_by_owner(self, monitor=None):
+        """Whether the owner gave the bell's dock a place himself on the monitor a call draws it on: on its own screen,
+        its own place differs from the one the layout in use plans for it; on another, the layout keeps one of his
+        there (its frames). A dock naming no monitor is on the primary, and its frames there are kept under "primary", so
+        a call naming the primary by its device name is on that screen either way."""
+        from . import layouts
+        found = panel_of(self.store)
+        layout, _ = layouts.in_use(self.store)
+        if found is None or layout is None:
+            return False
+        try:
+            dock_id = self.tree.path(found[2])[0]["id"]
+        except (NotFound, KeyError):
+            return False
+        node = self.store.get(dock_id)
+        screen = layouts.screen(self.tree.settings(dock_id)["values"])
+        on = {monitor.lower() if monitor else screen}
+        if any(m["primary"] and m["name"].lower() in on for m in self._monitors()):
+            on.add(layouts.PRIMARY)  # The primary by its device name is also the screen frames keep as "primary".
+        f = layout["fields"]
+        if screen not in on:
+            return any(((f.get("frames") or {}).get(name) or {}).get(dock_id) for name in on)
+        plan = layouts.planned(f.get("docks") or {}, dock_id)
+        now = layouts.place_of(node["settings"]).get("placement")
+        if plan is None or now is None:
+            return False
+        want = dict(plan.get("placement") or {})
+        want.pop("monitor", None)
+        return now != want
 
     def view(self, node):
         """An item as the tools return it: plain data and media ids (never the token it was posted with)."""

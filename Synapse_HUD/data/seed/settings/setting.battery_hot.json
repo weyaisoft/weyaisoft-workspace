@@ -1,0 +1,19 @@
+{
+  "id": "setting.battery_hot",
+  "parent_id": "settings.screens",
+  "kind": "setting",
+  "label": "Battery hot at",
+  "description": "The Battery hot at setting (Settings, Screens; Synapse_Overlay's battery-hot, docs/reference/overlay-buttons/screens.md).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.screens.list",
+    "path": "battery_hot",
+    "title": "Battery hot at",
+    "help": "Alerts at or above this.",
+    "unit": "°C"
+  },
+  "settings": {},
+  "permissions": []
+}

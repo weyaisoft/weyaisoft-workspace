@@ -91,9 +91,11 @@ Still missing, because what they rest on is not in the HUD yet or is an open que
   service finds nothing on the owner's PC because the HUD's `runtime/tools` has no platform-tools.
 - The page's Capture tab and the Feed tab: built since (`tab_capture`, `tab_feed` in `data/seed/kinds/screen_list.json`,
   with the HUD's capture modes, `synapse_hud/core/modes.py`, and Feed). Not checked here against every step above.
-- The battery line and its low and hot alerts: still not built, though the HUD now has attention items to post them to.
-- A screen's camera picture: still shut. The HUD now has capture modes, but the camera gate is not wired to them
-  (`synapse_hud/service/__init__.py` builds Cameras with no mode check), so the Camera tab still says the active mode
-  does not allow it.
-- The Settings window's Screens rows (text size, deck grid, tilt, fps, panel corner, screen layout) and its battery
-  settings: those belong to Settings, not this button.
+- The battery line on a screen's page and camera panel: still not built (`state()` says battery null). Its low and hot
+  alerts are built since (issue 326, `synapse_hud/core/screens/battery.py`): read over adb every battery_interval for a
+  screen serving something live, never waking it, posted as one notify (needs_you) item each from synapse and withdrawn
+  with the overlay's clear margins (battery_clear), with the settings on the screen list and their rows in Settings,
+  Screens.
+- A screen's camera picture: follows the active capture mode since hud/camera-gate (cameras.md, section 4).
+- The Settings window's Screens rows (text size, deck grid, tilt, fps, panel corner, screen layout): those belong to
+  Settings, not this button. Its battery rows are built (see above).

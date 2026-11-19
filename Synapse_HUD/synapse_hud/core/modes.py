@@ -246,6 +246,14 @@ class Modes:
         return {"modes": [{"mode_id": m["id"], **m["fields"], "shipped": self.is_shipped(m),
                            "hidden": m["id"] in f["hidden"]} for m in order], "refused": refused}
 
+    def allows(self, capture):
+        """Whether capture is on in the active mode; a mode state that cannot be read allows nothing (the cameras' gate,
+        as Synapse_Overlay's Cameras.allowed: the gate must never be what keeps a camera on)."""
+        try:
+            return capture in self.active()["captures_on"]
+        except Exception:  # noqa: BLE001 - fail closed.
+            return False
+
     # Changes that apply at once --------------------------------------------------------------------------------------
 
     def switch(self, mode_id):

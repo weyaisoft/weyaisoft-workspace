@@ -695,6 +695,10 @@
         "maximum": 240,
         "multipleOf": 1
       },
+      "agents_call": {
+        "type": "boolean",
+        "description": "Agents can bring up the bell (Synapse_Overlay's agents-call): an agent's attention_show moves the bell to one of the layout's bell_places or opens the attention panel on its item. Off: the tool is refused and the item waits in the bell."
+      },
       "voice_on": {
         "type": "boolean"
       },
@@ -1210,6 +1214,7 @@
       "media_kept_days": 7,
       "bell_hide_after": 0,
       "bell_back_every": 0,
+      "agents_call": true,
       "voice_on": true,
       "hotkeys": {
         "hide": "Ctrl+Alt+Backspace",

@@ -1,9 +1,10 @@
 """The Lights key, its panel and the PC's lights (docs/reference/overlay-buttons/lights.md), ported from Synapse_Overlay's
 lighting package, control.py's Lights menu and agent_tools.py: the panel's rows from the light list's schema, a click
 there and its refusals, the agents' lights_get and lights_set, the lights worker over its routes (listing, painting,
-off, brightness, a device let go, follow off giving the lights back, the state file), the theme a layout keeps for the
-lights, and the routes' own checks. The devices are stand-ins (the hardware boundary: iCUE's SDK, OpenRGB's server);
-the store, behaviours, permissions, tools and window host are the real ones, on temp databases."""
+off, brightness, a device let go, follow off giving the lights back, the state file), the attention alerts over the
+theme (lighting_alerts and its Settings row), the theme a layout keeps for the lights, and the routes' own checks.
+The devices are stand-ins (the hardware boundary: iCUE's SDK, OpenRGB's server); the store, behaviours, permissions,
+tools and window host are the real ones, on temp databases."""
 import json
 import shutil
 import tempfile
@@ -322,6 +323,144 @@ class WorkerTests(Base):
         self.step(3)
         self.assertEqual(self.icue.paints()[-1][2]["keyboard"], kept)
         self.assertEqual(self.state()["theme"]["kept"], True)
+
+
+LOOK = SHIPPED["lighting_alert_look"]
+PALETTE = {"accent": "#102030", "warn": "#c08000", "bad": "#c00000", "info": "#0060c0"}
+ALL_OFF = dict.fromkeys(("fyi", "needs_you", "urgent", "ask", "review"), "off")
+
+
+def item(kind, urgency="needs_you", created=0.0):
+    return {"kind": kind, "urgency": urgency, "created": created}
+
+
+class AlertPlanTests(unittest.TestCase):
+    """Synapse_Overlay plan.alert and plan.frame: an unseen open item's type colour on every zone, the most urgent of
+    two, blink and breathe, reduce motion, brightness and lights off. The colours, rank and timings are
+    lighting_alert_look's (data)."""
+
+    def test_each_type_lights_only_when_its_setting_is_not_off(self):
+        self.assertEqual(SHIPPED["lighting_alerts"], ALL_OFF)  # Overlay's default: every type off.
+        items = [item("notify", "fyi"), item("ask"), item("review")]
+        self.assertIsNone(plan.alert(items, ALL_OFF, LOOK))
+        for got, kind, urgency, colour in (("fyi", "notify", "fyi", "info"),
+                                           ("needs_you", "notify", "needs_you", "warn"),
+                                           ("urgent", "notify", "urgent", "bad"), ("ask", "ask", "needs_you", "warn"),
+                                           ("review", "review", "needs_you", "info")):
+            effects = {**ALL_OFF, got: "blink"}
+            self.assertEqual(plan.alert([item(kind, urgency)], effects, LOOK), ("blink", colour), got)
+            self.assertIsNone(plan.alert([item(kind, urgency)], {**effects, got: "off"}, LOOK))
+
+    def test_the_more_urgent_wins_then_ask_review_notice_then_the_newest(self):
+        on = dict.fromkeys(ALL_OFF, "breathe")
+        self.assertEqual(plan.alert([item("ask", "fyi"), item("notify", "urgent")], on, LOOK), ("breathe", "bad"))
+        self.assertEqual(plan.alert([item("review"), item("notify"), item("ask")], on, LOOK)[1], "warn")  # The ask.
+        self.assertEqual(plan.alert([item("notify"), item("review")], on, LOOK)[1], "info")  # Review over notice.
+        newest = {**on, "ask": "blink", "review": "off"}
+        self.assertEqual(plan.alert([item("ask", "fyi", 1.0), item("ask", "fyi", 2.0)], newest, LOOK),
+                         ("blink", "warn"))
+        rank = {**LOOK, "rank": {"urgency": ["urgent", "needs_you", "fyi"], "kind": ["notify", "review", "ask"]}}
+        self.assertEqual(plan.alert([item("review"), item("notify")], on, rank)[1], "warn")  # The rank is data.
+
+    def test_blink_breathe_reduce_motion_brightness_and_lights_off(self):
+        src = {"palette": PALETTE, "lighting": None}
+        breathe = SHIPPED["lighting_breathe"]
+        warn = plan.rgb(PALETTE["warn"])
+        zones, moving = plan.frame(src, ("blink", "warn"), 1.0, False, False, 0.1, breathe, LOOK)
+        self.assertEqual((set(zones.values()), moving), ({warn}, True))  # On for blink_s ...
+        zones, _ = plan.frame(src, ("blink", "warn"), 1.0, False, False, LOOK["blink_s"] + 0.1, breathe, LOOK)
+        self.assertEqual(set(zones.values()), {(0, 0, 0)})  # ... then off as long.
+        low = LOOK["breathe"]["low"]
+        zones, _ = plan.frame(src, ("blink", "warn"), 1.0, False, True, 0.0, breathe, LOOK)  # Reduce: blink breathes.
+        self.assertEqual(set(zones.values()), {plan.scale(warn, low)})
+        self.assertEqual(plan.describe(src, ("blink", "warn"), 1.0, False, True)[1], "breathe")
+        zones, _ = plan.frame(src, ("blink", "warn"), 0.5, False, False, 0.1, breathe, LOOK)
+        self.assertEqual(set(zones.values()), {plan.scale(warn, 0.5)})  # Brightness scales it.
+        zones, moving = plan.frame(src, ("blink", "warn"), 1.0, True, False, 0.1, breathe, LOOK)
+        self.assertEqual((set(zones.values()), moving), ({(0, 0, 0)}, False))  # Lights off: black, alert included.
+        self.assertEqual(plan.describe(src, ("blink", "warn"), 1.0, True, False)[1], "off")
+        quick = {**LOOK, "blink_s": 0.05}  # The blink is data: at 0.075 s a 0.05 s blink is in its off half.
+        zones, _ = plan.frame(src, ("blink", "warn"), 1.0, False, False, 0.075, breathe, quick)
+        self.assertEqual(set(zones.values()), {(0, 0, 0)})
+
+
+class AlertWorkerTests(Base):
+    """The lights worker with real attention items: an unseen open item lights every zone until the owner sees or answers
+    it; the state file says the alert; the Settings window's Lighting group sets lighting_alerts with its checks."""
+
+    def setUp(self):
+        super().setUp()
+        from synapse_hud.core.attention import Attention
+        self.icue = FakeKeptIcue("icue", [{"id": KEY, "name": "K95 RGB PLATINUM", "zone": "keyboard"}])
+        self.now = [1000.1]
+        self.lights = L.Lights(self.store, self.tmp / "lighting", emit=lambda line: None,
+                               make_routes=lambda v, stopping: {"icue": self.icue}, windows=lambda: False,
+                               clock=lambda: self.now[0], state_path=self.tmp / "lighting" / "state.json",
+                               icue_running=lambda: False)
+        self.addCleanup(self.lights.close)
+        self.attention = Attention(self.store, clock=lambda: 1_800_000_000.0)
+        L.set_values(self.store, {"lighting_follow": True})
+
+    def step(self, n=1):
+        for _ in range(n):
+            self.lights.step()
+            for r in self.lights.routes.values():
+                if r.thread is not None:
+                    r.thread.join()
+
+    def colour(self, name):
+        return plan.rgb(L.source(self.store, "panel")["palette"][name])
+
+    def state(self):
+        return json.loads((self.tmp / "lighting" / "state.json").read_text(encoding="utf-8"))
+
+    def test_an_unseen_item_lights_every_zone_until_seen_and_answered_items_drop_out(self):
+        L._set_settings(self.store, LIST, {"lighting_alerts": {**ALL_OFF, "needs_you": "blink", "ask": "breathe"}})
+        self.step(3)
+        theme = self.icue.paints()[-1][2]["keyboard"]
+        notice = self.attention.post("agent:alpha", {"kind": "notify", "title": "Build failed"})
+        self.step()
+        self.assertEqual(set(self.icue.paints()[-1][2].values()), {self.colour("warn")})  # now 1000.1: blink on.
+        doc = self.state()
+        self.assertEqual(doc["alert"], {"effect": "blink", "colour": "warn",
+                                        "hex": plan.hex_colour(self.colour("warn"))})
+        self.assertEqual(doc["devices"][0]["pattern"], "blink")
+        self.assertEqual(L.state_errors(doc, L.devices_most(self.store)), [])
+        self.attention.mark_seen([notice["id"]])  # The panel showed it: the theme comes back.
+        self.step()
+        self.assertEqual(self.icue.paints()[-1][2]["keyboard"], theme)
+        self.assertIsNone(self.state()["alert"])
+        ask = self.attention.post("agent:alpha", {"kind": "ask", "title": "Which?", "choices": ["a", "b"]})
+        self.step()
+        self.assertEqual(self.state()["alert"]["effect"], "breathe")
+        self.attention.answer(ask["id"], 0)  # Answered: no longer open, so no longer alerting.
+        self.step()
+        self.assertEqual(self.icue.paints()[-1][2]["keyboard"], theme)
+
+    def test_lights_off_paints_black_alerts_included_and_brightness_scales_the_alert(self):
+        L._set_settings(self.store, LIST, {"lighting_alerts": {**ALL_OFF, "urgent": "blink"}})
+        self.attention.post("agent:alpha", {"kind": "notify", "title": "Disk full", "urgency": "urgent"})
+        L.set_values(self.store, {"lighting_brightness": 50})
+        self.step(3)
+        self.assertEqual(self.icue.paints()[-1][2]["keyboard"], plan.scale(self.colour("bad"), 0.5))
+        L.set_values(self.store, {"lighting_off": True})
+        self.step()
+        self.assertEqual(set(self.icue.paints()[-1][2].values()), {(0, 0, 0)})
+        self.assertIsNone(self.state()["alert"])
+
+    def test_the_lighting_group_row_sets_each_type_and_refuses_a_value_off_its_list(self):
+        from synapse_hud.core.settings import Registry, SettingsError
+        reg = Registry(self.store, secrets=SimpleNamespace(has=lambda key: False))
+        group = next(g for g in reg.page()["groups"] if g["id"] == "settings.lighting")
+        self.assertEqual([(r["label"], r["value"]) for r in group["rows"]],
+                         [("Alerts: FYI", "off"), ("Alerts: Needs you", "off"), ("Alerts: Urgent", "off"),
+                          ("Alerts: Questions", "off"), ("Alerts: Reviews", "off")])
+        self.assertEqual([o["label"] for o in group["rows"][0]["options"]], ["Off", "Breathe", "Blink"])
+        reg.apply("setting.lighting_alerts", {"op": "set", "field": "urgent", "value": "blink"})
+        self.assertEqual(self.values()["lighting_alerts"], {**ALL_OFF, "urgent": "blink"})
+        with self.assertRaises(SettingsError):
+            reg.apply("setting.lighting_alerts", {"op": "set", "field": "urgent", "value": "flash"})
+        self.assertEqual(self.values()["lighting_alerts"]["urgent"], "blink")
 
 
 class PanelClickTests(Base):
