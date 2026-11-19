@@ -1,0 +1,50 @@
+{
+  "id": "tool.feed_clear",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "feed_clear",
+  "description": "Remove every Feed entry the caller posted, in both streams, from every screen. Only the caller's own entries; no arguments.",
+  "order": 45,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "feed_clear",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "cleared": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "input",
+            "output"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cleared"
+      ],
+      "additionalProperties": false
+    },
+    "permission": "tool:feed_clear",
+    "capability": "feed.clear",
+    "works_on": []
+  },
+  "settings": {},
+  "permissions": []
+}

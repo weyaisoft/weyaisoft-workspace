@@ -80,8 +80,10 @@ class Feed:
 
     def permissions_for(self, caller):
         grants = self._values()["io_grants"]
-        return {tool: "allow" if self._permitted(grants, caller, stream) else "deny"
-                for tool, stream in POST_STREAM.items()}
+        answers = {tool: "allow" if self._permitted(grants, caller, stream) else "deny"
+                   for tool, stream in POST_STREAM.items()}
+        answers["feed_clear"] = "allow"  # Only the caller's own entries go, so clear() needs no grant and never asks.
+        return answers
 
     def _drop(self, stream, entry_id):
         entry = self.entries[stream].pop(entry_id)
@@ -166,6 +168,20 @@ class Feed:
             except Exception as error:
                 self.emit({"feed_speech": type(error).__name__})
         return dict(receipt)
+
+    def clear(self, caller):
+        """Remove every entry caller posted, in both streams (feed_clear): others' entries stay. A cleared entry's
+        client_id is free again, and screens see the change on their next read."""
+        with self.store.lock, self.lock:
+            self._prune(self.clock(), self._values()["io_keep"])  # Entries already out of date are not counted.
+            cleared = {}
+            for stream, entries in self.entries.items():
+                mine = [entry_id for entry_id, entry in entries.items() if entry["from"] == caller]
+                for entry_id in mine:
+                    self._drop(stream, entry_id)
+                cleared[stream] = len(mine)
+        self._changed()  # The Settings count is drawn again.
+        return {"cleared": cleared}
 
     def _changed(self):
         for listener in list(self.listeners):

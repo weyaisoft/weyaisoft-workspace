@@ -172,7 +172,8 @@ class Tools:
                              "modes.request": self.mode_request,
                              "scene.capture": self.scene_capture, "scene.snapshot": self.scene_snapshot,
                              "docks.new": self.dock_new,
-                             "feed.input": self.feed_input, "feed.output": self.feed_output}
+                             "feed.input": self.feed_input, "feed.output": self.feed_output,
+                             "feed.clear": self.feed_clear}
 
     # Records.
 
@@ -465,6 +466,12 @@ class Tools:
 
     def feed_output(self, call):
         return self._feed_post(call, "output")
+
+    def feed_clear(self, call):
+        # Only the caller's own entries go (Training_Assistant's owner-run clear calls it as its last step).
+        if call.record["id"] != "tool.feed_clear":
+            raise Refused(403, "denied", "use the published Feed clear tool")
+        return self.feed.clear(call.caller)
 
     def attention_withdraw(self, call):
         asked = self._attention(call)

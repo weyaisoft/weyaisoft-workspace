@@ -80,7 +80,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.1.0")
+        self.assertEqual(manual["manual_version"], "1.2.0")
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -98,7 +98,8 @@ class ServiceTests(unittest.TestCase):
                                         "voice_set",  # The voice's Speak and Volume (REQ-0044).
                                         "scene_capture", "scene_snapshot",  # The scene's pictures (REQ-0048).
                                         "mode_active", "modes_list", "mode_request",  # Capture modes (REQ-0046).
-                                        "dock_new", "input_post", "output_post"})
+                                        "dock_new", "input_post", "output_post",
+                                        "feed_clear"})  # A publisher's own Feed entries cleared.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])
@@ -179,6 +180,54 @@ class ServiceTests(unittest.TestCase):
         self.store.update(settings["id"], {"settings": {"io_routes": [], "io_grants": []}}, settings["revision"])
         self.assertEqual(self.tool("input_post", question, self.alpha)[0], 403)
         self.assertEqual([p["entries"] for p in feed.screen("Fire HD 10", "tablet")["panes"]], [[], []])
+
+    def test_feed_clear_removes_only_the_callers_own_entries_from_every_screen(self):
+        feed = self.server.tools.feed
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {"io_routes": [
+            {"name": "Quiz questions", "stream": "input", "target": "tablet", "speak": "never"},
+            {"name": "Quiz answers", "stream": "output", "target": "tablet", "speak": "never"}], "io_grants": [
+            {"principal": "agent:alpha", "input_post": True, "output_post": True},
+            {"principal": "agent:beta", "input_post": True, "output_post": True}]}}, settings["revision"])
+
+        def ask(token, n):
+            question = {"kind": "question", "text": f"Question {n}?", "conversation": f"c-{n}", "client_id": f"q-{n}"}
+            _, got = self.tool("input_post", question, token)
+            answer = {"kind": "answer", "text": f"Answer {n}.", "conversation": f"c-{n}", "client_id": f"a-{n}",
+                      "in_reply_to": got["id"]}
+            self.assertEqual(self.tool("output_post", answer, token)[0], 200)
+            return question
+        mine = [ask(self.alpha, 1), ask(self.alpha, 2)]
+        ask(self.beta, 3)
+        before = feed.screen("Fire HD 10", "tablet")
+        self.assertEqual(self.tool("feed_clear", {}, self.alpha), (200, {"cleared": {"input": 2, "output": 2}}))
+        after = feed.screen("Fire HD 10", "tablet", version=before["version"])
+        self.assertIn("panes", after)  # The screen's next read sees the change.
+        self.assertEqual([[e["text"] for e in p["entries"]] for p in after["panes"]], [["Question 3?"], ["Answer 3."]])
+        self.assertEqual(self.tool("feed_clear", {}, self.alpha), (200, {"cleared": {"input": 0, "output": 0}}))
+        self.assertEqual(self.tool("feed_clear", {"all": True}, self.alpha)[0], 400)  # No arguments.
+        code, again = self.tool("input_post", dict(mine[0], text="Changed?"), self.alpha)
+        self.assertEqual((code, again["seq"]), (200, 4))  # Its client_id is free once cleared.
+
+    def test_matrix_reports_feed_clear_as_the_call_answers_it(self):
+        # feed_clear never asks (only the caller's own entries go), so the matrix must not tell agents it asks.
+        _, matrix = self.tool("matrix", {}, self.beta)
+        self.assertEqual(matrix["for_you"]["feed_clear"], "allow")
+        self.assertEqual(self.tool("feed_clear", {}, self.beta), (200, {"cleared": {"input": 0, "output": 0}}))
+
+    def test_feed_clear_does_not_count_entries_already_past_their_keep_time(self):
+        feed = self.server.tools.feed
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {"io_keep": 5, "io_grants": [
+            {"principal": "agent:alpha", "input_post": True}]}}, settings["revision"])
+        now = [time.time()]
+        feed.clock = lambda: now[0]
+        for text in ("Old?", "New?"):
+            self.assertEqual(self.tool("input_post", {"kind": "question", "text": text, "conversation": "c-1"},
+                                       self.alpha)[0], 200)
+            now[0] += 4 * 60
+        # Old? is past io_keep (no screen shows it) but nothing has pruned it yet; New? is still held.
+        self.assertEqual(self.tool("feed_clear", {}, self.alpha), (200, {"cleared": {"input": 1, "output": 0}}))
 
     def test_quiz_feed_counts_selected_labels_after_the_linked_question_is_evicted(self):
         settings = self.store.get("store.settings")
