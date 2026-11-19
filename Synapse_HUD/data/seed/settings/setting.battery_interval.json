@@ -1,0 +1,19 @@
+{
+  "id": "setting.battery_interval",
+  "parent_id": "settings.screens",
+  "kind": "setting",
+  "label": "Check battery every",
+  "description": "The Check battery every setting (Settings, Screens; Synapse_Overlay's battery-interval, docs/reference/overlay-buttons/screens.md).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.screens.list",
+    "path": "battery_interval",
+    "title": "Check battery every",
+    "help": "For phones and tablets in use.",
+    "unit": "s"
+  },
+  "settings": {},
+  "permissions": []
+}

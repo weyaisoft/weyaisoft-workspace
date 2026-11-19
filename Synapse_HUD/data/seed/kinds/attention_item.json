@@ -386,6 +386,57 @@
             "maxLength": 200
           }
         }
+      },
+      "attention_call_words": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nothing",
+          "off",
+          "places",
+          "no_places",
+          "no_monitor",
+          "fyi",
+          "no_panel"
+        ],
+        "properties": {
+          "nothing": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "off": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "places": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "no_places": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "no_monitor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "fyi": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "no_panel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "description": "What attention_show says when it moves nothing (Synapse_Overlay attention.show): no place and no open, the agents_call switch off, a place the layout in use does not have ({places}: the ones it has) or none at all, a monitor that is not there ({monitor}), an fyi notify, and no attention panel to open."
       }
     },
     "default_settings": {
@@ -412,6 +463,15 @@
         "comment": " - {comment}",
         "expired_line": "[Synapse] item {id}: expired",
         "reject_needs_comment": "Say why in the comment box to reject."
+      },
+      "attention_call_words": {
+        "nothing": "name a place for the bell (bell), open the panel (open), or both",
+        "off": "the owner has Agents can bring up the bell off (Settings, Attention): nothing moved, and your item waits in the bell",
+        "places": "the layout in use lets the bell go to {places}",
+        "no_places": "the layout in use keeps the bell in its place",
+        "no_monitor": "no monitor {monitor}",
+        "fyi": "an fyi notify waits in the bell: only an ask, a review or an item that needs the owner calls him",
+        "no_panel": "this HUD has no attention panel to open"
       }
     },
     "sits_under": [

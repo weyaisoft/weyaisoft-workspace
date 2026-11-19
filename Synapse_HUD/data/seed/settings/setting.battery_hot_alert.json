@@ -1,0 +1,17 @@
+{
+  "id": "setting.battery_hot_alert",
+  "parent_id": "settings.screens",
+  "kind": "setting",
+  "label": "Hot battery alert",
+  "description": "The Hot battery alert setting (Settings, Screens; Synapse_Overlay's battery-hot-alert, docs/reference/overlay-buttons/screens.md).",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.screens.list",
+    "path": "battery_hot_alert",
+    "title": "Hot battery alert"
+  },
+  "settings": {},
+  "permissions": []
+}
