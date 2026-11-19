@@ -199,6 +199,9 @@
         },
         "frame": {
           "click_through": true
+        },
+        "show": {
+          "when": "needs_owner"
         }
       },
       "hud.camera.*": {

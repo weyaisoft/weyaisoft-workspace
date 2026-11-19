@@ -45,6 +45,10 @@
       "video": "full-screen video is playing on its monitor (Hide for full-screen video)",
       "hidden": "a show hid it",
       "everything": "every dock is hidden (Hide everything shows them again)",
+      "hover": "it shows while the pointer is over its place",
+      "timer": "it hid after {s} s; a change shows it again",
+      "hotkey": "it shows while {key} is on (press it to show it)",
+      "under_pointer": "the pointer is over its place; it comes back when the pointer leaves",
       "empty": "it has nothing to show"
     }
   },

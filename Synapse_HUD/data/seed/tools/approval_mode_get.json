@@ -1,0 +1,54 @@
+{
+  "id": "tool.approval_mode_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "approval_mode_get",
+  "description": "Your approval mode and since when: ask (the default: ask the owner with approval_ask before any step that needs approval) or bypass (the owner let you act without asking him first with approval_ask). Read it before such a step. It is only a mode you read: every ask the HUD itself makes still happens.",
+  "order": 63,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "approval_mode_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "mode",
+        "since"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "ask",
+            "bypass"
+          ]
+        },
+        "since": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:approval_mode_get",
+    "capability": "approvals.mode_get"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -47,6 +47,13 @@ def _stamp(clock):
     return datetime.fromtimestamp(clock(), timezone.utc).strftime("%Y%m%d-%H%M%S-%f") + "Z"
 
 
+def _filled(text, values):
+    """A hidden_why word with what its reason names filled in ({s}: a dock's auto_hide_s, {key}: its own key)."""
+    for k, v in (values or {}).items():
+        text = text.replace("{" + k + "}", str(v))
+    return text
+
+
 def prune(paths, keep, newest):
     """The oldest of paths (sorted by name, which is by time) beyond keep, never newest."""
     older = [p for p in sorted(paths) if p != newest]
@@ -172,7 +179,7 @@ class Scene:
                 continue
             out.append({"key": w["key"], "file": str((here / w["file"]).resolve()) if w["file"] else None,
                         "rect": list(w["rect"]), "dpi": w["dpi"], "scale": w["scale"], "visible": w["visible"],
-                        "hidden_because": why.get(w["why"], w["why"]) if w["why"] else "",
+                        "hidden_because": _filled(why.get(w["why"], w["why"]), w.get("why_fill")) if w["why"] else "",
                         "collapsed": w["collapsed"], "z": w["z"], "size": w["size"], "page_size": w["page_size"],
                         "alpha": w["alpha"], "error": w["error"]})
         return {"folder": str(here.resolve()), "windows": out}

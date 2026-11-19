@@ -1,0 +1,25 @@
+{
+  "id": "setting.approval_modes",
+  "parent_id": "settings.approvals",
+  "kind": "setting",
+  "label": "Approval modes",
+  "description": "One Ask or Bypass choice per client (Synapse_Overlay settings_panel.py _approval_rows): bypass ones first, then by name; Bypass asks first.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Approval modes",
+    "live": "approvals",
+    "live_words": {
+      "ask": "Ask",
+      "bypass": "Bypass",
+      "help": "Bypass lets a client act without asking. Turning it on asks first; a warning stays while it's on.",
+      "none": "No clients yet. {help}",
+      "list_changed": "the list changed; try again",
+      "one_of": "mode is one of {modes}",
+      "cannot_ask": "bypass cannot be asked for here"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

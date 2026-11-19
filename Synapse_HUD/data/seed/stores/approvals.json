@@ -1,0 +1,35 @@
+{
+  "id": "store.approvals",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Approvals",
+  "description": "Each client's approval mode (REQ-0008): sealed, so agents can neither see nor change it.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "approval_modes"
+    ],
+    "fallback": null,
+    "sealed": true
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
+}

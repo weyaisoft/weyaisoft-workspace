@@ -76,6 +76,7 @@ from synapse_hud.core.attention import STORE as ATTENTION
 from synapse_hud.core.attention import AttentionError
 from synapse_hud.core.cameras.cameras import CameraError
 from synapse_hud.core.screens.screens import ScreenError
+from synapse_hud.core import approvals as approvals_mod
 from synapse_hud.core import docks as docks_mod
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
@@ -189,7 +190,10 @@ class Tools:
                              "feed.input": self.feed_input, "feed.output": self.feed_output,
                              "feed.clear": self.feed_clear, "feed.update": self.feed_update,
                              "feed.read_input": self.feed_read_input, "feed.read_output": self.feed_read_output,
-                             "feed.access": self.feed_access, "screens.layout": self.screen_layout_set}
+                             "feed.access": self.feed_access, "screens.layout": self.screen_layout_set,
+                             "approvals.ask": self.approval_ask, "approvals.wait": self.ask_wait,
+                             "approvals.redeem": self.grant_redeem, "approvals.mode_get": self.approval_mode_get,
+                             "approvals.mode_request": self.approval_mode_request}
 
     # Records.
 
@@ -229,20 +233,18 @@ class Tools:
     # Permission.
 
     def answer(self, caller, action, node_id):
-        """What the rules answer the caller for action on node_id, an ask counting as allow in bypass mode."""
-        answer = self.permissions.resolve(caller, action, node_id).answer
-        if answer == "ask" and self.permissions.approval_mode(caller) == "bypass":
-            return "allow"
-        return answer
+        """What the rules answer the caller for action on node_id; bypass is only a mode the caller reads, so an ask
+        stays an ask."""
+        return self.permissions.resolve(caller, action, node_id).answer
 
-    def permit(self, call, nodes, actions, inputs=None, words=None, passed=None, always=False):
+    def permit(self, call, nodes, actions, inputs=None, words=None, passed=None, owner_says=False):
         """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
         bound to, when more than the call's own inputs; words: what an ask says on the trusted surface ({what,
         where}). Each node that asks gets its own ask, in turn (Permissions.request_all). passed: a set given the
-        nodes whose ask this let through, so a later check in the same call knows what the owner approved. always: an
-        allow answer asks too and bypass lets nothing through (io_access_request: only his Approve widens a grant)."""
+        nodes whose ask this let through, so a later check in the same call knows what the owner approved.
+        owner_says: only the owner's Approve lets it through (a rule's allow asks too)."""
         decision = self.permissions.request_all(call.caller, actions, nodes, inputs or call.inputs, grant=call.grant,
-                                                words=words, always=always)
+                                                words=words, owner_says=owner_says)
         if passed is not None:
             passed.update(decision.passed)
         action, node_id = decision.action, decision.node_id
@@ -437,6 +439,105 @@ class Tools:
             raise Refused(501, "no_capability", "this build has no trusted ask surface")
         return self.answers.collect(call.caller, call.args["ask_id"])
 
+    # Approvals (core/approvals.py; Synapse_Overlay's approvals scope and approval modes): each checked as the tool's
+    # permission on the permission defaults, which allow them for agents and providers.
+
+    def _approvals(self, call):
+        try:
+            cfg = approvals_mod.config(self.store)
+        except CapabilityError as e:
+            raise Refused(501, "no_capability", str(e)) from None
+        if call.caller == OWNER:  # He answers asks on the trusted surface and sets modes in Settings.
+            raise Refused(400, "refused", cfg["words"]["owner_not"])
+        return cfg, self.permit(call, [BASE], [call.permission])
+
+    def approval_ask(self, call):
+        """Synapse_Overlay's approval_ask: an ask on the trusted surface for one call of the caller's own tool with the
+        inputs whose canonical SHA-256 it gives, in its words; the service it names is the caller's name. Its end
+        comes as an ask event and as ask_wait's reply, which carries the grant once."""
+        cfg, asked = self._approvals(call)
+        if asked:
+            return asked
+        a, words, most = call.args, cfg["words"], cfg["limits"]
+        name = call.caller.partition(":")[2]
+        what = approvals_mod.cut(a["what"], most["what_max"])
+        if a.get("detail"):
+            what += "\n\n" + approvals_mod.cut(a["detail"], most["detail_max"])
+        try:
+            reply = self.permissions.ask_service(
+                name, a["tool"], a["inputs_sha256"],
+                {"what": what, "where": approvals_mod.fill(words["service_where"], service=name, tool=a["tool"])},
+                timeout_s=a.get("timeout_s"), asked_by=call.caller)
+        except NotAllowed as e:
+            raise Refused(400, "refused", str(e)) from None
+        return {"answer": "allow", "ask_id": reply["ask_id"], "status": "pending",
+                "expires_in_s": reply["expires_in_s"]}
+
+    def ask_wait(self, call):
+        """Synapse_Overlay's ask_wait: the caller's own approval_ask, waiting up to timeout_s while it is pending; when
+        approved, the first reply alone carries the grant and how long it lasts."""
+        cfg, asked = self._approvals(call)
+        if asked:
+            return asked
+        timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]
+                                .get("default", 0))
+        try:
+            out = self.permissions.ask_wait(call.caller, call.args["ask_id"], timeout)
+        except NotFound:
+            raise Refused(404, "not_found", approvals_mod.fill(cfg["words"]["not_yours"],
+                                                               ask_id=call.args["ask_id"])) from None
+        if "reason" in out:
+            out["reason"] = approvals_mod.reason_words(self.store, out["reason"])
+        return {"answer": "allow", **out}
+
+    def grant_redeem(self, call):
+        """Synapse_Overlay's grant_redeem: spends a grant on the caller's own call of tool with those inputs, granted
+        true once; anything else is false and spends nothing. A grant that does not look like one is refused and never
+        repeated."""
+        _, asked = self._approvals(call)
+        if asked:
+            return asked
+        try:
+            out = self.permissions.redeem(call.caller, call.args["grant"], call.args["tool"],
+                                          call.args["inputs_sha256"])
+        except NotAllowed as e:
+            raise Refused(400, "refused", str(e)) from None
+        return {"answer": "allow", **out}
+
+    def approval_mode_get(self, call):
+        """Synapse_Overlay's approval_mode_get: the caller's approval mode and since when (ask with since null when
+        never set)."""
+        _, asked = self._approvals(call)
+        if asked:
+            return asked
+        return {"answer": "allow", **self.permissions.approval_mode_info(call.caller)}
+
+    def approval_mode_request(self, call):
+        """Synapse_Overlay's approval_mode_request: ask applies at once; bypass while already on is answered as it
+        stands, writing nothing; bypass otherwise is an ask on config.approvals (action:approval_mode_request) in its
+        words, which only the owner's Approve lets through (never a rule's allow); with his grant it is set. The mode is
+        the caller's to read: it lets none of its asks through."""
+        cfg, asked = self._approvals(call)
+        if asked:
+            return asked
+        mode, caller = call.args["mode"], call.caller
+        # Bypass already on is written again by nobody, so the owner's x landing after this read stands: bypass is
+        # written only after his Approve.
+        if mode == "bypass" and self.permissions.approval_mode(caller) == "bypass":
+            return {"answer": "allow", "status": "applied", **self.permissions.approval_mode_info(caller)}
+        if mode == "bypass":
+            words = cfg["words"]
+            say = {"what": approvals_mod.fill(words["bypass_ask"], caller=caller), "where": words["request_where"]}
+            asked = self.permit(call, [approvals_mod.CONFIG], ["action:approval_mode_request"], words=say,
+                                owner_says=True)
+            if asked:
+                return {**asked, "status": "asked"}
+        try:  # ask from anyone; bypass only here, after the owner's Approve (the grant just spent).
+            self.permissions.set_approval_mode(caller, mode, OWNER if mode == "bypass" else caller, quiet=True)
+        except (NotAllowed, StoreError) as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        return {"answer": "allow", "status": "applied", **self.permissions.approval_mode_info(caller)}
+
     # Attention items (core/attention.py): the caller's own only.
 
     def _attention(self, call):
@@ -515,8 +616,8 @@ class Tools:
     def feed_access(self, call):
         """io_access_request (Synapse_Overlay agent_tools.py io_access_request): unchanged when the caller's io_grants
         row already allows it all; otherwise always an ask on the trusted surface in config.feed's words (an allow rule
-        or bypass never lets it through), the grant bound to the request and the row as the owner read it, so a row
-        changed since asks again. With his grant the row is added or widened (never narrowed) and dated."""
+        never lets it through: only his Approve does), the grant bound to the request and the row as the owner read it,
+        so a row changed since asks again. With his grant the row is added or widened (never narrowed) and dated."""
         self._feed(call, "io_access_request")
         cfg = feed_views.config(self.store)
         if cfg is None:
@@ -538,7 +639,7 @@ class Tools:
         say = {"what": words["ask_title"], "where": where[:600]}
         bound = {**call.inputs, "row": asked}  # A grant for this row as it was; changed since, a new ask.
         waiting = self.permit(call, [node["id"]], [call.permission, "action:io_access_request"], inputs=bound,
-                              words=say, always=True)
+                              words=say, owner_says=True)
         if waiting:
             return waiting
         from datetime import datetime
@@ -627,7 +728,7 @@ class Tools:
         if asked:
             return asked
         run = self.behaviours.run(call.caller, node["id"], grant=call.grant)
-        if run["state"] == "waiting":
+        if run["state"] == "waiting" and run.get("asks") != "service":  # A tool's own ask: the run goes on itself.
             return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
                     "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
         if run["state"] == "failed":
@@ -1112,6 +1213,12 @@ class Tools:
             if room == 0:
                 raise Refused(409, "full", words)
 
+    def auto_refused(self):
+        """{dock id: why its auto-hide rule is refused} (core/autohide.py)."""
+        from synapse_hud.core import autohide
+        from synapse_hud.core import hotkeys as hotkeys_mod
+        return autohide.rules(self.store, autohide.config(self.store), hotkeys_mod.Rules.load(self.store))[1]
+
     def create(self, call):
         record = normalise({**_copy(call.args["record"]), "owner": self.owner(call.caller)})
         record["lifetime"] = None
@@ -1137,7 +1244,12 @@ class Tools:
             return asked
         with self.store.tx():  # Looked at again with the write: nothing fills the dock in between.
             self.not_full(record, record.get("parent_id"))
+            before = self.auto_refused() if record["kind"] == "dock" else None
             done = self.store.create(record)
+            if before is not None:  # A dock's auto-hide rule is checked as the overlay's layout checks are.
+                new = [why for d, why in self.auto_refused().items() if before.get(d) != why]
+                if new:
+                    raise Refused(400, "refused", new[0])
         return {"answer": "allow", "created": done["id"], "revision": done["revision"]}
 
     def move(self, call):

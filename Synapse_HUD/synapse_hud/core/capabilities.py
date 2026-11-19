@@ -152,13 +152,31 @@ def _change_setting(ctx):
                     raise CapabilityError(f"{'.'.join(path)} is not inside an object setting")
             here[path[-1]] = ctx.inputs["value"]
         try:
-            store.update(target_id, {"settings": settings}, target["revision"])
+            if target["kind"] == "dock" and path[0] in ("show", "frame"):
+                _rule_checked(store, target_id, settings, target["revision"])
+            else:
+                store.update(target_id, {"settings": settings}, target["revision"])
         except StaleRevision as e:
             last = e
             continue
         ctx.report("done", result={"target": target_id, "setting": ctx.inputs["setting"]})
         return
     raise last
+
+
+def _rule_checked(store, dock_id, settings, revision):
+    """A dock's show or frame written only if no dock's auto-hide rule is refused by it that was not before
+    (core/autohide.py's checks, Synapse_Overlay layout.py:101-119): refused, nothing changes."""
+    from . import autohide
+    from . import hotkeys as hotkeys_mod
+    cfg, hk = autohide.config(store), hotkeys_mod.Rules.load(store)
+    with store.tx():
+        _, before = autohide.rules(store, cfg, hk)
+        store.update(dock_id, {"settings": settings}, revision)
+        _, after = autohide.rules(store, cfg, hk)
+        new = [why for d, why in after.items() if before.get(d) != why]
+        if new:
+            raise CapabilityError(new[0])
 
 
 def _open(ctx):
@@ -512,7 +530,9 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
     (screens/screens.py, with the given screens.Screens), the PC's lights settings (lighting/lights.py, waking the
     given lights.Lights), saying and stopping speech (voice/service.py, with the given voice.service.Voice) and the
-    capture mode changes the owner is asked about first (modes.py, with the given modes.Modes)."""
+    capture mode changes the owner is asked about first (modes.py, with the given modes.Modes), and a client's approval
+    mode set after the owner's Approve (approvals.py)."""
+    from . import approvals as approvals_mod
     from . import apps as apps_mod
     from . import docks as docks_mod
     from . import layouts as layouts_mod
@@ -528,7 +548,7 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
                      *apps_mod.capabilities(apps), *docks_mod.capabilities(), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
                      *lights_mod.capabilities(lights), *voice_mod.capabilities(voice),
-                     *modes_mod.capabilities(modes)])
+                     *modes_mod.capabilities(modes), *approvals_mod.capabilities()])
 
 
 def _copy(value):

@@ -1,0 +1,68 @@
+{
+  "id": "tool.approval_mode_request",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "approval_mode_request",
+  "description": "Ask for your approval mode. ask applies at once. bypass is only ever set by the owner's Approve on the trusted surface: answer ask with ask_id; collect his answer with the answer tool and call again with the same inputs and the grant. Bypass is only a mode you read (approval_mode_get): every ask the HUD itself makes still happens. While bypass is on a warning stays on his screen; closing it sets you back to ask and sends you an approval_mode event.",
+  "order": 64,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "approval_mode_request",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "ask",
+            "bypass"
+          ]
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "applied",
+            "asked"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "ask",
+            "bypass"
+          ]
+        },
+        "since": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:approval_mode_request",
+    "capability": "approvals.mode_request"
+  },
+  "settings": {},
+  "permissions": []
+}

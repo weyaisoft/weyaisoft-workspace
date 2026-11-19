@@ -21,7 +21,9 @@ Each manual is read with the utcp client (utcp 1.2.0, utcp-http) on first use, a
 checked "when set" (fresh), and again when its service record changes; calls hold the manual they use, so a newer
 read does not close it underneath them. A tool's inputs are checked against the tool's own input schema when set and
 again when run. A tool whose only input is the object its call template names as body_field takes the inputs as that
-body (as the HUD's own manual and Synapse_Overlay's do).
+body (as the HUD's own manual and Synapse_Overlay's do). A reply of status needs_approval is never a result: call()
+raises approvals.NeedsApproval with its words and approval, and tool.run asks the owner before calling again with his
+grant (core/approvals.py).
 """
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ import aiohttp
 from jsonschema import Draft202012Validator
 from referencing import Registry
 
+from . import approvals
 from .capabilities import Capability, CapabilityError
 
 SERVICE_NAME = r"^[a-z][a-z0-9_]{0,39}(?!\n)$"  # (?!\n): Python's $ also matches before a final newline.
@@ -313,7 +316,14 @@ class Services:
             body = {view["body_field"]: inputs} if view["body_field"] else inputs
             bearer = f"Bearer {manual['token']}" if credentialed else None
             reply = self._run(manual["client"].call_tool(f"{service}.{tool}", body), CALL_TIMEOUT_S, bearer=bearer)
+            asked = approvals.needs_approval(_scrub(reply, manual["token"]), tool,
+                                             lambda: approvals.config(self.store)["words"])
+            if asked is not None:  # the owner's say first (core/approvals.py call_approved): its words, never a result.
+                raise approvals.NeedsApproval(str(asked["what"]), asked["approval"]["tool"],
+                                              asked["approval"]["inputs_sha256"])
             return _scrub(declared(reply, view["outputs"]), manual["token"])
+        except approvals.NeedsApproval:
+            raise
         except CapabilityError as e:
             raise CapabilityError(f"service {service}: tool {tool}: {e}") from None
         except aiohttp.ClientResponseError as e:  # Its status only: the message quotes the server's body.
@@ -452,11 +462,22 @@ class ToolRun:
         return [r["id"] for r in self.services.records(inputs.get("service"))] if self.services is not None else []
 
     def run(self, ctx):
+        """The tool called on a thread of its own. One that answers needs_approval asks the owner on the trusted surface
+        (core/approvals.py call_approved): the run waits (with the ask's id), then runs again with his grant, or ends
+        cancelled with the reason; its final report says whether it was approved."""
         i = ctx.inputs
 
         def call():
-            result = self.services.call(i["service"], i["tool"], i["inputs"], owner=ctx.behaviour["owner"])
-            ctx.report("done", result=result)
+            try:
+                result, approved = approvals.call_approved(
+                    self.services, ctx.behaviours.permissions, ctx.store, i["service"], i["tool"], i["inputs"],
+                    owner=ctx.behaviour["owner"], waiting=lambda ask_id: ctx.report("waiting", ask_id=ask_id,
+                                                                                    asks="service"),
+                    running=lambda: ctx.report("running"))
+            except approvals.NotApproved as e:
+                ctx.report("cancelled", reason=str(e)[:1000], approved=False)
+                return
+            ctx.report("done", result=result, approved=approved)
         ctx.spawn(call)
 
 

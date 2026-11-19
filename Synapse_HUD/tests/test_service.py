@@ -35,6 +35,14 @@ def node(node_id, kind, parent_id, fields, owner="owner", permissions=None, sett
             "owner": owner, "fields": fields, "settings": settings or {}, "permissions": permissions or []}
 
 
+def allow_at_defaults(store, caller):
+    """An allow rule for caller on the permission defaults: what bypass did before it became a mode the caller only
+    reads (issue 343). Asks it would make go ahead; a node's deny still denies and no guard is loosened."""
+    base = store.get("store.permissions")
+    rules = [*base["permissions"], {"who": caller, "what": "*", "answer": "allow"}]
+    store.update("store.permissions", {"permissions": rules}, base["revision"])
+
+
 class ServiceTests(unittest.TestCase):
     def setUp(self):
         tmp = Path(tempfile.mkdtemp(prefix="hud-service-"))
@@ -80,7 +88,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.5.0")  # 1.5.0: the Feed's reads, io_update, access, layouts.
+        self.assertEqual(manual["manual_version"], "1.6.0")  # 1.6.0: the Feed's reads, io_update, access, layouts.
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -101,6 +109,8 @@ class ServiceTests(unittest.TestCase):
                                         "dock_new", "input_post", "output_post",
                                         "feed_clear",  # A publisher's own Feed entries cleared.
                                         "monitor_get", "monitor_panel",  # The stack monitor's agent tools.
+                                        "approval_ask", "ask_wait", "grant_redeem",  # A service's own asks.
+                                        "approval_mode_get", "approval_mode_request",  # Approval modes.
                                         "io_update", "input_read", "output_read",  # The Feed's streams (issue 344).
                                         "io_access_request", "screen_layout_set"})
         for t in manual["tools"]:
@@ -329,16 +339,21 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual((status, reply["error"].split(":")[0]), (400, "bad_args"))
         _, manual, _ = self.request("GET", "/utcp", self.alpha)
         capabilities = {r["fields"]["capability"] for r in self.store.nodes("tool")}
-        for word in ("approve", "refuse", "bypass", "approval", "grant"):
+        # Issue 343 brought Synapse_Overlay's approval_ask, ask_wait, grant_redeem, approval_mode_get and
+        # approval_mode_request: none answers an ask or sets bypass by itself (tests/test_approvals.py), and still no
+        # tool or capability is named to approve, refuse or set bypass.
+        for word in ("approve", "refuse", "bypass"):
             self.assertFalse([t["name"] for t in manual["tools"] if word in t["name"]])
             self.assertFalse([c for c in capabilities if word in c])
+        self.assertEqual(sorted(t["name"] for t in manual["tools"] if "approval" in t["name"] or "grant" in t["name"]),
+                         ["approval_ask", "approval_mode_get", "approval_mode_request", "grant_redeem"])
         grant = self.perms.approve(asked["ask_id"], by="owner")  # Only the owner, on the trusted surface.
         status, reply = self.tool("create", {**created, "grant": grant}, self.alpha)
         self.assertEqual((status, reply["created"]), (200, "button.new"))
         self.assertEqual(self.store.get("button.new")["owner"], "agent:alpha")
 
-        # Even in bypass, set by the owner, nothing an agent calls loosens a permission or reaches a principal.
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        # Even with every ask allowed for it, nothing an agent calls loosens a permission or reaches a principal.
+        allow_at_defaults(self.store, "agent:alpha")
         self.store.create(node("button.lapse", "button", "dock.control",
                                {"label": "Lapse", "behaviour": "button.lapse.run", "does": "Lengthens grants."}))
         self.store.create(node("button.lapse.run", "behaviour", "button.lapse",
@@ -366,7 +381,7 @@ class ServiceTests(unittest.TestCase):
         self.store.create(refused)
         self.store.create(node("button.inside", "button", "dock.locked", {"label": "In", "does": "In."}))
         status, reply = self.tool("move", {"node": "button.inside", "parent_id": "dock.control"}, self.alpha)
-        self.assertEqual((status, reply["error"].split(":")[0]), (403, "denied"))  # Out of a deny: not in bypass.
+        self.assertEqual((status, reply["error"].split(":")[0]), (403, "denied"))  # Out of a deny: no allow loosens it.
         left = self.perms.pending()  # Only the ask the forged grant opened, still waiting for the owner.
         self.assertEqual([(a["caller"], a["action"]) for a in left.values()], [("agent:alpha", "tool:create")])
 
@@ -416,7 +431,7 @@ class ServiceTests(unittest.TestCase):
         # the configured dock) and code that still named it then followed the agent's record.
         shipped = self.store.get("hud.cameras.list.close")
         self.store.delete(shipped["id"], shipped["revision"])
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+        allow_at_defaults(self.store, "agent:alpha")  # Refused even with every ask allowed.
         record = {k: v for k, v in node("hud.cameras.list.close", "button", "dock.control",
                                         {"label": "Mine", "does": "Mine."}).items() if k != "owner"}
         status, reply = self.tool("create", {"record": record}, self.alpha)
@@ -430,7 +445,7 @@ class ServiceTests(unittest.TestCase):
         self.store.create(node("service.hud", "service", "store.services",
                                {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",
                                 "token_variable": "SYNAPSE_HUD_TOKEN", "token_secret": "secret.hud"}))
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+        allow_at_defaults(self.store, "agent:alpha")  # Refused even with every ask allowed.
 
         def service(node_id, name, secret):
             record = node(node_id, "service", "store.services",
@@ -449,7 +464,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.tool("delete", {"node": "service.mine"}, self.alpha)[0], 200)
 
     def test_agent_cannot_say_how_synapse_runs_a_service(self):
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+        allow_at_defaults(self.store, "agent:alpha")  # Refused even with every ask allowed.
         for extra in ({"run_exe": "C:\\Windows\\System32\\cmd.exe", "run_args": ["/c", "x"], "enabled": True},
                       {"run_exe": "C:\\Windows\\System32\\cmd.exe"}, {"enabled": True}):
             record = node("service.run", "service", "store.services",
@@ -461,7 +476,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_errors_name_the_field_and_rule_never_the_value(self):
         mark = "MARK-7c1e"
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused before any write is made.
+        allow_at_defaults(self.store, "agent:alpha")  # Refused before any write is made.
         self.store.create(node("toggle.t", "toggle", "dock.control", {"label": "T", "value": False}))
         self.store.create(node("text_input.t", "text_input", "dock.control", {"label": "T", "value": ""}))
         record = node("text.new", "text", "dock.control", {"text": [mark]})
@@ -479,7 +494,7 @@ class ServiceTests(unittest.TestCase):
             self.assertIn("rule", reply["detail"], name)
 
     def test_delete_needs_the_tool_on_every_node_it_removes(self):
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        allow_at_defaults(self.store, "agent:alpha")
         for store in ("store.config", "store.tools"):  # Config and tool records list no delete.
             status, reply = self.tool("delete", {"node": store}, self.alpha)
             self.assertEqual((status, reply["error"].split(":")[0]), (400, "not_for_kind"), store)

@@ -10,7 +10,7 @@
   "fields": {
     "port": 8850,
     "allowed_origins": [],
-    "manual_version": "1.5.0",
+    "manual_version": "1.6.0",
     "max_body": 1000000,
     "max_depth": 64,
     "request_timeout_s": 10,

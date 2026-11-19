@@ -131,6 +131,8 @@ Has:
   `host.py:3194-3198`; `draw.js:120`); never narrower than `bar_min_width` while its bar shows
   (`synapse_hud/host/place.py:47-51`).
 - Never dragged off the screen it is on (`host.py:3164-3170`; `place.py:141`).
+- A resize capped at the work area of the screen under the dock's top left, its minimum winning where that is less,
+  as the overlay's `_corner_limits` (`host.py` `drag`; issue 352).
 - Skins as records: 21 skins and 21 themes (`data/seed/skins/`, `data/seed/themes/`), a skin's per-part tokens,
   radius, edge and opacity applied when drawing (`synapse_hud/core/drawing.py:588-631`).
 
@@ -139,9 +141,3 @@ Partial:
 - Which skin applies: the HUD picks a theme record and uses the first skin that points at it
   (`synapse_hud/core/themes.py:1-30`, `drawing.py:98`); the overlay picks a skin, of which there can be several per
   theme.
-
-Lacks:
-
-- A resize capped at the screen's work area from the window's top left: the HUD caps a resize only at the frame's limits
-  (up to 20,000 page px; `synapse_hud/host/place.py:45-54`, `host.py:3171-3173`), so the corner can be dragged past
-  the screen's edge.
