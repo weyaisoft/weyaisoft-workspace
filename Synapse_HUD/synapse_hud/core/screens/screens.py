@@ -1030,9 +1030,9 @@ class Screens:
         except QuizError as error:
             raise Refused(error.status, str(error)) from None
 
-    def act(self, serial, body, owner_proof=None):
-        """One tap from the screen's page, checked against what the screen shows now. Returns the new state; Refused
-        when the tap is not allowed or not valid."""
+    def act(self, serial, body, owner_proof=None, remote=False):
+        """One tap from the screen's page, checked against what the screen shows now. Returns the new state (remote:
+        the tap came over Tailscale, so it is the tailnet state); Refused when the tap is not allowed or not valid."""
         action = body.get("action")
         row = self._row(serial)[1]
         tabs = self._tabs(row)
@@ -1092,7 +1092,7 @@ class Screens:
             raise
         except Exception as e:  # noqa: BLE001 - the store's refusal, in its words.
             raise Refused(409, str(e)[:300]) from None
-        return self.state(serial, owner_proof=owner_proof)
+        return self.state(serial, owner_proof=owner_proof, remote=remote)
 
     # Agent tools ----------------------------------------------------------------------------------------------------
     def listing(self):

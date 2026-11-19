@@ -289,6 +289,20 @@ class PairingTests(Base):
         self.assertNotIn(loopback, raw.decode())
         self.assertEqual(json.loads(raw)["tabs"], ["attention"])
 
+    def test_a_tap_over_the_tailnet_never_returns_the_loopback_page_token(self):
+        """Review B (PR 340): a tap answers with the new state, which over Tailscale must be the tailnet state too."""
+        self.pair()
+        self.set(PHONE, "show_camera", True)
+        self.screens.camera = lambda serial, token: {"src": f"/camera/stream?s={serial}&t={token}&n=1"}
+        loopback = self.screens.token(PHONE)
+        body = json.dumps({"s": PHONE, "t": TOKEN, "action": "text_size", "step": 1}).encode()
+        status, raw, _ = self.remote().pages.handle(
+            "POST", "/screen/act", {"Host": HOST, "Content-Type": "application/json",
+                                    "Content-Length": str(len(body))}, lambda n: body[:n])
+        self.assertEqual(status, 200, raw[:200])
+        self.assertNotIn(loopback, raw.decode())
+        self.assertEqual(json.loads(raw)["tabs"], ["attention"])
+
 
 class OverHttpTests(Base):
     def test_a_sent_item_reaches_the_paired_app_over_the_tailnet_listener_and_is_taken(self):
