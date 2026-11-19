@@ -29,6 +29,7 @@ OFFSCREEN = -32000
 WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x0, 0x11
 GW_HWNDFIRST, GW_HWNDNEXT = 0, 2
 VK_LBUTTON, VK_RBUTTON, SM_SWAPBUTTON = 0x01, 0x02, 23
+VK_ESCAPE = 0x1B
 DWM_BB_ENABLE, DWM_BB_BLURREGION = 0x1, 0x2
 DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMWA_CLOAK = 38, 1, 13
 DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = H(-4)
@@ -318,6 +319,11 @@ def hit(x, y):
 def later(tick, mark):
     """Whether input tick (GetTickCount ms, as WM_INPUT carries) is after mark, across the 49.7-day wrap."""
     return mark is None or 0 < (tick - mark) & 0xFFFFFFFF < 0x80000000
+
+
+def escape_down():
+    """Whether Escape is held now (its state only: no key the owner types is read)."""
+    return bool(user32.GetAsyncKeyState(VK_ESCAPE) & 0x8000)
 
 
 def primary_button_down():

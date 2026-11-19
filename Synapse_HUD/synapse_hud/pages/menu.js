@@ -63,6 +63,15 @@
       state({close: true});
       return;
     }
+    // One of a choice's radio options (Behaviour, Layout): chosen with that option, and the menu stays open with the
+    // new one marked once the host has it; the one already marked does nothing (Synapse_Overlay panel.html choiceLine).
+    if (entry.dataset.type === "choice") {
+      var opt = e.target.closest("[data-option]");
+      if (!opt || !entry.contains(opt) || opt.getAttribute("aria-checked") === "true") return;
+      chose.option = opt.dataset.option;
+      post(how(e, chose));
+      return;
+    }
     if (!entry.dataset.confirmed && SynapseDraw.warningOf(m, id)) { state({confirm: id}); return; }  // Its warning first.
     if (entry.dataset.option === undefined && SynapseDraw.pickerOf(m, id)) { state({pick: id}); return; }  // Its list.
     if (v.armed !== id && confirmLine(m, id)) { state({armed: id}); return; }  // Its confirm words; a second click runs it.

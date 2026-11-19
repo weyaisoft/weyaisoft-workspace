@@ -105,6 +105,8 @@
     // An empty dock's + pressed out of edit mode: once edit mode is drawn, Add an app opens; edit mode going off
     // forgets it (Synapse_Overlay panel.html:3687-3688).
     var editing = !!model.view.edit;
+    // Edit mode turning on shuts an open menu (Synapse_Overlay's menu window shuts for it).
+    if (editing && !wasEditing && local.menu && local.menuMotion !== "leave") closeMenu();
     if (pendingAdd && editing) { pendingAdd = false; pickApps(); }
     else if (!editing && wasEditing) pendingAdd = false;
     wasEditing = editing;
@@ -204,7 +206,9 @@
     var el = id && f && hud.querySelector ? hud.querySelector('[data-node="' + CSS.escape(id) + '"]') : null;
     var root = hud.firstChild;
     if (id && f && model.menus[id] && (el || root)) {
-      var anchor = el || root, dock = anchor.closest(".dock") || anchor, c = hud.getBoundingClientRect();
+      // In edit mode a key's menu shows where the dock's ⋯ menu does (Synapse_Overlay's slot menu in the ⋯ menu).
+      var anchor = (inDockMenu(id) && root) || el || root, dock = anchor.closest(".dock") || anchor;
+      var c = hud.getBoundingClientRect();
       var box = function (r) { return [r.left - c.left, r.top - c.top, r.width, r.height]; };
       var tb = anchor === root && root.querySelector ? root.querySelector(".tbar") : null;
       msg = {type: "menu_view", node: id, pick: local.pick, confirm: local.confirm, armed: local.armed,
@@ -392,12 +396,20 @@
     local.menuMotion = "leave"; menuSay();
     menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); plusSay(); }, Math.round(ms * 0.7));
   }
+  // A right-click opens a menu only on an app key of one of the owner's own docks (its menu says right_click), as
+  // Synapse_Overlay's program slot (panel.html:1307-1321); anywhere else it does nothing (panel.html:4253). Again on
+  // the same key while its menu shows, it shuts it.
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
-    var id = nodeOf(e);
-    if (!id || !model.menus[id]) return;
+    var id = nodeOf(e), m = id && model && model.menus[id];
+    if (!m || !m.right_click) return;
+    if (local.menu === id && local.menuMotion !== "leave") { closeMenu(); return; }
     openMenu(id);
   });
+  // A key's run menu: its right-click menu out of edit mode, shown under the key in the menu window (in edit mode the
+  // same menu shows where the dock's ⋯ menu does).
+  function runMenu(id) { return !!(id && model && !model.view.edit && (model.menus[id] || {}).right_click); }
+  function inDockMenu(id) { return !!(id && model && model.view.edit && (model.menus[id] || {}).right_click); }
   // How a click came: pointer, with the mouse (not a key, not a script), and where (page px). The host acts as the owner
   // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
@@ -625,6 +637,12 @@
     // is being used, not looked at (docs/evidence/click-under-tooltip).
     clearTimeout(hoverTimer);
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
+    // A press on the dock off the key whose run menu is open shuts it; a right-click on that key toggles it instead
+    // (Synapse_Overlay panel.html:1398-1404). The host shuts it for a press anywhere else.
+    if (runMenu(local.menu) && local.menuMotion !== "leave") {
+      var pk = e.target.closest && e.target.closest("[data-node]");
+      if (!(e.button === 2 && pk && pk.dataset.node === local.menu)) closeMenu();
+    }
     var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
     if (e.target.closest(".grip")) { post(Object.assign({type: "drag", what: "resize"}, by)); return; }

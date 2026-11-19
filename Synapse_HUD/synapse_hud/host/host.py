@@ -695,6 +695,7 @@ class Host:
         self.raises = []
         self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
         self.closes = {}  # dock id -> n: its open menu closed by a press on another window, numbered like opens
+        self.escape_watching = False  # A thread reads Escape while a menu shows (watch_escape).
         self.clicks.on_press = self.outside_press
         self.webview = None
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
@@ -1790,10 +1791,57 @@ class Host:
             for window in self.windows.values():
                 if getattr(window, "menu_open", False) and window.hwnd and win32.root(window.hwnd) != hit \
                         and window is not on_menu:
-                    window.menu_open = False
-                    self.open_count += 1
-                    self.closes[window.node_id] = self.open_count
-                    self.dirty.set()
+                    self._shut_menu_of(window)
+
+    def _shut_menu_of(self, window):
+        """Tell window's page its open menu has shut (numbered like openings, view.close), as a press elsewhere, Escape
+        or another part's menu taking the menu window shuts it. Called with self.lock held."""
+        window.menu_open = False
+        self.open_count += 1
+        self.closes[window.node_id] = self.open_count
+        self.dirty.set()
+
+    def watch_escape(self):
+        """While a menu shows, Escape shuts it (Synapse_Overlay's Popup._watch reads Escape every POPUP_STEP_S): the
+        docks and the menu window never take the keyboard, so the host reads Escape's state (only that key, never what
+        the owner types) every style.menu watch_ms. Escape already held when the menu opened counts once let go and
+        pressed again; while a field in the menu window has the keyboard, its own Escape puts its text back instead."""
+        with self.lock:
+            if self.escape_watching:
+                return
+            self.escape_watching = True
+        ms = ((self.store.get("style.menu") or {}).get("fields", {}).get("options", {})).get("watch_ms")
+        if not isinstance(ms, (int, float)) or isinstance(ms, bool) or ms <= 0:
+            with self.lock:
+                self.escape_watching = False
+            self.log(f"style.menu watch_ms is {ms!r}, not a number of ms above 0: Escape does not shut menus")
+            return
+        step = ms / 1000
+
+        def run():
+            try:
+                down = win32.escape_down()
+                while not self.stopping.is_set():
+                    with self.lock:
+                        on = self.menu_on
+                    if on is None:
+                        return
+                    self.stopping.wait(step)
+                    now = win32.escape_down()
+                    pressed, down = now and not down, now
+                    menu = self.menu_window
+                    with self.lock:
+                        if pressed and self.menu_on is on and not getattr(menu, "focused", False):
+                            self._shut_menu_of(on[0])
+            except Exception:  # noqa: BLE001 - logged; the next menu shown watches again.
+                self.log(f"menu Escape watch: {traceback.format_exc(limit=3)}")
+            finally:
+                with self.lock:
+                    self.escape_watching = False
+                    again = self.menu_on is not None
+                if again and not self.stopping.is_set():
+                    self.watch_escape()  # A menu shown as this watch ended.
+        threading.Thread(target=run, daemon=True, name="menu-escape").start()
 
     def sync_opened(self):
         """Menus the open capability opened (a press that opens a picker): each is drawn as the menu of the element it
@@ -1923,6 +1971,9 @@ class Host:
                     continue
                 window.leaving = None
                 self.hide_tip(window)
+                with self.lock:
+                    if self.menu_on is not None and self.menu_on[0] is window:
+                        self._shut_menu_of(window)  # The dock hid: its menu has shut (Synapse_Overlay's popup).
                 self.hide_menu(window)
                 win32.put_away(window.hwnd)
                 window.visible = False
@@ -2425,12 +2476,15 @@ class Host:
                     menu_at={"key": message["key"], "dock": message["dock"], "bar": bar})
         drawn_model = {**model, "view": view}
         with self.lock:  # Asked and handed over in one order, so the newest ask is the model drawn last.
+            if self.menu_on is not None and self.menu_on[0] is not window:
+                self._shut_menu_of(self.menu_on[0])  # Another part's menu takes the window: the first one has shut.
             self.menu_on = (window, node, window.frame)
             if window.hwnd:
                 menu.follow_scale(win32.scale(window.hwnd))
             again = not menu.draw(drawn_model) and menu.drawn
         if again:
             self.show_menu(menu.drawn)  # Drawn already for this menu where it is: shown again as it was.
+        self.watch_escape()
 
     def _menu_message(self, window, message, kind, turn):
         """The menu window's page: ready, drawn, down (the owner's press bound to its mouse-down, as on a dock), choose (an
@@ -2550,6 +2604,12 @@ class Host:
         f = entry["fields"]
         if f.get("unlocked_only") and self.tree.locked(node["id"]):
             self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, the dock is locked")
+            layers = drawing._layers(self.store, self.tree, node)
+            said = next((x["fields"]["locked_note"] for x in reversed(layers) if x["fields"].get("locked_note")), None)
+            if said:  # Its menu's refusal words (Synapse_Overlay: the dock is locked: unlock it first).
+                with self.lock:
+                    self.menu_notes[node["id"]] = said
+                self.dirty.set()
             return  # Drawn before the lock: a locked dock allows only what Synapse_Overlay's lock allows.
         offered = drawing.menu(self.store, self.tree, node["id"], self.current_view()) or {"sections": []}
         if not any(e["id"] == entry_id for s in offered["sections"] for e in s["entries"]):
@@ -2582,6 +2642,9 @@ class Host:
                 return
             self.set_setting(node["id"], f["setting"], value)
             self.log(f"{window.node_id}: set {f['setting']} on {node['id']} to {value}")
+        elif f.get("setting") and f.get("entry_type") == "choice":  # One of its options (Behaviour): kept as it is.
+            self.set_setting(node["id"], f["setting"], option)
+            self.log(f"{window.node_id}: set {f['setting']} on {node['id']} to {option}")
         elif f.get("setting") and f.get("entry_type") == "toggle":
             now = drawing._at(self.settings(node["id"]), f["setting"])
             values = f.get("values")  # A toggle over a setting that is not true or false: its on and off values.
