@@ -1122,6 +1122,35 @@ const from = [...md.slice(0, md.indexOf('Second'))].length;
 assert.deepEqual(acted(), {action: 'voice_read', id: 'e1', from, s: 'tablet', t: 'page-token'});
 """)
 
+    def test_full_text_draws_a_hostile_200000_character_line_quickly(self):
+        # Runs of [ ([label](address)), a heading's closing #s and a table's |---| line took quadratic time: one
+        # 200,000-character line (the Feed's limit) froze the tablet for tens of seconds.
+        most = 200000
+        for shape, line, tag in (("[", "'['.repeat(MOST)", "P"), ("[a](", "'[a]('.repeat(MOST / 4)", "P"),
+                                 ("closing #s", "'# ' + '#'.repeat(MOST - 3) + 'x'", "H1"),
+                                 ("|---|", "'|'.repeat(20000) + ' '.repeat(MOST - 20001) + 'x'", "TABLE")):
+            with self.subTest(shape=shape):
+                self.run_feed(r"""
+const md = LINE;
+assert.equal(md.length, MOST);
+take('/screen/state').reply(200, feed([entry('e1', md, {format: 'markdown', clipped: true, text: md.slice(0, 40)})],
+                                      'v1'));
+await settle();
+views();
+await settle();
+slots(root, 'full')[0].listeners.click({stopPropagation() {}});
+views();
+await settle();
+const began = performance.now();  // Date.now is the page's fixed clock here.
+takeAny('/screen/entry').reply(200, entry('e1', md, {format: 'markdown'}));
+await settle();
+await settle();
+const took = Math.round(performance.now() - began), drawn = slots(root, 'body')[0].children;
+assert.equal(drawn[0].tagName, 'TAG');
+assert.ok(drawn[0].textContent.length > 10000, 'the whole line was drawn, not the 40-character preview');
+assert.ok(took < 1000, 'drew in ' + took + ' ms');
+""".replace("LINE", line).replace("MOST", str(most)).replace("TAG", tag))
+
     def test_scrolled_back_new_entries_wait_behind_jump_to_latest(self):
         self.run_feed(r"""
 take('/screen/state').reply(200, feed([entry('e1', 'One')], 'v1'));

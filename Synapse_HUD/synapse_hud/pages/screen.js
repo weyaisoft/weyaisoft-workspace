@@ -175,14 +175,28 @@
   // `code`, **bold**, *em*, [label](address) and bare addresses, built from DOM nodes with textContent only (never
   // HTML); a link only for an http or https address, anything else its words alone. Each block (.md-b) says where its
   // first character is in the text (data-from): Read aloud from here starts there.
+  // All in linear time, so a hostile line (200,000 characters of [ or |) cannot freeze the page: [label](address),
+  // a heading's closing #s and a table's |---| line are found by hand below, as their old patterns matched them.
   var MD = (function () {
     var INLINE = new RegExp([/`([^`\n]+)`/, /\*\*(?=\S)([^*\n]+?)\*\*/, /__(?=\S)([^_\n]+?)__/,
-      /\*(?=[^\s*])([^*\n]+?)\*/,
-      /(^|[^\w])_(?=[^\s_])([^_\n]+?)_(?!\w)/, /\[([^\]\n]+)\]\(([^)\s]+)\)/,
+      /\*(?=[^\s*])([^*\n]+?)\*/, /(^|[^\w])_(?=[^\s_])([^_\n]+?)_(?!\w)/,
       /(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/].map(function (r) { return r.source; }).join("|"), "g");
-    var FENCE = /^\s{0,3}(```|~~~)/, HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+    var CLOSE = /[\]\n]/g, END = /[)\s]/g;  // [label](address): the label ends at its first ], the address at its ).
+    var FENCE = /^\s{0,3}(```|~~~)/, HEAD = /^\s{0,3}(#{1,6})\s+/, BREAK = /[\n\r\u2028\u2029]/, SPACE = /\s/;
     var ITEM = /^(\s*)([-*+]|\d{1,3}[.)])\s+/, QUOTE = /^\s{0,3}>\s?/, RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
-    var ROW = /^\s*\|/, SEP = /^\s*\|?[\s:|-]+\|[\s:|-]*$/;
+    var ROW = /^\s*\|/, RULING = /^[\s:|-]*$/;
+    function head(t) {  // [line, #s, words] as /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/ gives them: closing #s and the
+      // spaces round them taken from the end, one pass.
+      var m = HEAD.exec(t);
+      if (!m) return null;
+      var words = t.slice(m[0].length), k = words.length;
+      while (k && SPACE.test(words[k - 1])) k--;
+      while (k && words[k - 1] === "#") k--;
+      while (k && SPACE.test(words[k - 1])) k--;
+      words = words.slice(0, k);
+      return BREAK.test(words) ? null : [t, m[1], words];
+    }
+    function sep(t) { return RULING.test(t) && t.indexOf("|", 1) > 0; }  // As /^\s*\|?[\s:|-]+\|[\s:|-]*$/.
     function text(into, s) { if (s) into.appendChild(document.createTextNode(s.replace(/\s+/g, " "))); }
     function link(href) {
       var a = el("a", "fd-lk fd-link");
@@ -192,17 +206,45 @@
       return a;
     }
     function inline(into, part) {
-      var at = 0, m;
-      INLINE.lastIndex = 0;
-      while ((m = INLINE.exec(part))) {
-        var start = m.index, node, inner;
+      // INLINE's next match and the next [label](address), each found again only once the text drawn passes it; the
+      // earlier wins, INLINE on a tie (its _em_ may start at the [), as when the link was one more INLINE pattern.
+      var at = 0, m = null, mAt = -1, k = null, kAt = -1, seen = {}, node, inner;
+      function upTo(re, from) {  // The first of re's characters from from on (else the end), kept while it holds.
+        var memo = seen[re.source];
+        if (!memo || from < memo.from || from > memo.at) {
+          re.lastIndex = from;
+          var x = re.exec(part);
+          memo = seen[re.source] = {from: from, at: x ? x.index : part.length};
+        }
+        return memo.at;
+      }
+      function nextLink(from) {  // As /\[([^\]\n]+)\]\(([^)\s]+)\)/ finds it from from on, each [ looked at once.
+        for (var p = part.indexOf("[", from); p >= 0; p = part.indexOf("[", p + 1)) {
+          var q = upTo(CLOSE, p + 1), r = q > p + 1 && part[q] === "]" && part[q + 1] === "(" ? upTo(END, q + 2) : -1;
+          if (r > q + 2 && part[r] === ")") return {index: p, end: r + 1, label: part.slice(p + 1, q),
+                                                    href: part.slice(q + 2, r)};
+        }
+        return null;
+      }
+      for (;;) {
+        if (mAt < 0 || (m && at > m.index)) { INLINE.lastIndex = at; m = INLINE.exec(part); mAt = at; }
+        if (kAt < 0 || (k && at > k.index)) { k = nextLink(at); kAt = at; }
+        if (!m && !k) break;
+        if (k && (!m || k.index < m.index)) {
+          text(into, part.slice(at, k.index));
+          node = webUrl(k.href) ? link(webUrl(k.href)) : el("span");
+          text(node, k.label);
+          into.appendChild(node);
+          at = k.end;
+          continue;
+        }
+        var start = m.index;
         if (m[5] !== undefined) start += m[5].length;  // _em_ after the character before it.
         text(into, part.slice(at, start));
         if (m[1] !== undefined) { node = el("code"); inner = m[1]; }
         else if (m[2] !== undefined || m[3] !== undefined) { node = el("b"); inner = m[2] || m[3]; }
         else if (m[4] !== undefined || m[6] !== undefined) { node = el("em"); inner = m[4] || m[6]; }
-        else if (m[7] !== undefined) { node = webUrl(m[8]) ? link(webUrl(m[8])) : el("span"); inner = m[7]; }
-        else { node = webUrl(m[9]) ? link(webUrl(m[9])) : el("span"); inner = m[9]; }
+        else { node = webUrl(m[7]) ? link(webUrl(m[7])) : el("span"); inner = m[7]; }
         if (m[1] !== undefined) node.textContent = inner; else text(node, inner);
         into.appendChild(node);
         at = m.index + m[0].length;
@@ -244,7 +286,7 @@
           i = Math.min(j + 1, L.length);
           continue;
         }
-        if ((m = HEAD.exec(t))) {
+        if ((m = head(t))) {
           var level = m[1].length, h = el(level === 1 ? "h1" : level === 2 ? "h2" : "h3");
           h.setAttribute("data-role", level === 1 ? "key" : "heading");
           inline(h, m[2]);
@@ -258,7 +300,7 @@
         if (ROW.test(t)) {
           var table = el("table"), body = el("tbody"), j2 = i, first = true;
           while (j2 < L.length && ROW.test(L[j2].t)) {
-            if (!SEP.test(L[j2].t)) {
+            if (!sep(L[j2].t)) {
               var tr = el("tr");
               cells(L[j2].t).forEach(function (c) {
                 var td = el(first ? "th" : "td");
@@ -302,7 +344,7 @@
           continue;
         }
         var stop = i;
-        while (stop < L.length && L[stop].t.trim() && (stop === i || !(FENCE.test(L[stop].t) || HEAD.test(L[stop].t) ||
+        while (stop < L.length && L[stop].t.trim() && (stop === i || !(FENCE.test(L[stop].t) || head(L[stop].t) ||
                ITEM.test(L[stop].t) || QUOTE.test(L[stop].t) || RULE.test(L[stop].t) || ROW.test(L[stop].t)))) stop++;
         var p = el("p");
         p.setAttribute("data-role", "body");
