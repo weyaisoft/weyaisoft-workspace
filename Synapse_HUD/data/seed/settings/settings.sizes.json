@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Sizes",
-    "icon": "icon.sizes",
-    "description": "Size of the cog, tiles, menus, panels and text."
+    "icon": "icon.sizes"
   },
   "settings": {},
   "permissions": []

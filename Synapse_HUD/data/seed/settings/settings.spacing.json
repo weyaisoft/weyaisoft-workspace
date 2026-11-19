@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Spacing",
-    "icon": "icon.spacing",
-    "description": "Space around and between menus, panels and rows."
+    "icon": "icon.spacing"
   },
   "settings": {},
   "permissions": []

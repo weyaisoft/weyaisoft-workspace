@@ -511,6 +511,49 @@ class PageTests(ScreensBase):
         self.screens.discovery.ids[serial] = "dead"
         self.assertEqual(self.pages.handle("GET", roles, headers, None)[0], 403)
 
+    def test_the_decks_clear_feed_needs_the_bound_tablets_owner_proof_and_empties_both_streams(self):
+        from synapse_hud.core.feed import Feed
+
+        feed = self.screens.feed = Feed(self.store, clock=lambda: self.now[0])
+        serial = self.tablet.serial
+        settings = self.store.get("store.settings")
+        binding = {"serial": serial, "android_id": self.tablet.android_id,
+                   "ta_service": "ta_tablet_owner", "ic_secret": "ic_deck"}
+        self.store.update(settings["id"], {"settings": {**settings["settings"], "io_quiz_controls": binding, "io_keep": 5,
+                          "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True}]}},
+                          settings["revision"])
+        asked = feed.post("input", "agent:ta", {"kind": "question", "text": "Q", "conversation": "test"})
+        feed.post("output", "agent:ta", {"kind": "answer", "text": "A", "conversation": "test", "in_reply_to": asked["id"]})
+        self.assertEqual(feed.held(), {"input": 1, "output": 1})
+        self.screens.quiz_controls = mock.Mock()
+        self.set(serial, "show_deck", True)
+        self.screens.app.uses[serial] = "app"
+        self.screens.open_page(serial, serial)
+        call = self.fake.of("-s", serial, "shell", "am", "start")[-1]
+        proof = parse_qs(urlsplit(call[call.index("-d") + 1].strip("'")).fragment)["owner"][0]
+
+        def clear(owner=None, who=serial):
+            data = json.dumps({"s": who, "t": self.screens.token(who), "action": "feed_clear"}).encode("utf-8")
+            headers = {"Host": f"localhost:{PORT}", "Content-Type": "application/json", "Content-Length": str(len(data))}
+            if owner:
+                headers["X-Synapse-Quiz-Owner"] = owner
+            return self.pages.handle("POST", "/screen/act", headers, lambda n: data)[0]
+
+        self.set(serial, "show_deck", False)
+        self.assertEqual(clear(proof), 403)  # No Deck shown on the tablet: refused even with the proof.
+        self.set(serial, "show_deck", True)
+        state = self.get(f"/screen/state?s={serial}&t={self.screens.token(serial)}")[1]
+        self.assertEqual(state["clear_arm_s"], 5)  # The arm's window, from screens_timing.
+        self.assertEqual(clear(), 403)
+        self.assertEqual(clear("not-the-proof"), 403)
+        self.set("R3CT001", "show_deck", True)
+        self.assertEqual(clear(proof, who="R3CT001"), 403)  # Another screen's Deck, the tablet's proof: refused.
+        self.assertEqual(feed.held(), {"input": 1, "output": 1})
+        self.assertEqual(clear(proof), 200)
+        self.assertEqual(feed.held(), {"input": 0, "output": 0})
+        self.screens.feed = None
+        self.assertEqual(clear(proof), 409)
+
     def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
         """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
         stops at its text_size maximum: changed in the kind record, both follow; a value outside it is refused."""
@@ -558,7 +601,7 @@ class Element {
   children = [];
   dataset = {};
   style = {setProperty() {}, removeProperty() {}};
-  classList = {add() {}};
+  classList = {add: name => { this.className = ((this.className || '') + ' ' + name).trim(); }};
   text = '';
   appendChild(child) { this.children.push(child); }
   set textContent(value) { this.text = value; this.children = []; }
@@ -566,11 +609,20 @@ class Element {
   querySelector() { return null; }
   querySelectorAll() { return []; }
   setAttribute() {}
-  addEventListener() {}
+  listeners = {};
+  addEventListener(type, fn) { this.listeners[type] = fn; }
+  closest(selector) { return (this.className || '').split(' ').includes(selector.slice(1)) ? this : null; }
 }
 const root = new Element();
 globalThis.document = {getElementById: () => root, documentElement: new Element(),
-  createElement: () => new Element(), addEventListener() {}};
+  createElement: () => new Element(), listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }};
+const find = (node, cls) => (node.className || '').split(' ').includes(cls) ? node :
+  node.children.map(child => find(child, cls)).find(Boolean) || null;
+const tap = node => {  // A trusted tap: the page's capture listener first, then the button's own.
+  const event = {isTrusted: true, target: node};
+  if (document.listeners.click) document.listeners.click(event);
+  if (node.listeners.click) node.listeners.click(event);
+};
 globalThis.window = {innerHeight: 900, innerWidth: 800, addEventListener() {}};
 globalThis.location = {pathname: '/screen', search: '?s=tablet&t=page-token', hash: HASHVALUE};
 const session = new Map();
@@ -590,8 +642,15 @@ globalThis.fetch = (url, options = {}) => new Promise(resolve => {
     resolve({status, ok: status === 200, json: async () => body});
   }});
 });
-const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100,
+const WORDS = {explanation_pending: 'Waiting for the answer.', explanation_loading: 'Loading the explanation.',
+  explanation_empty: 'Waiting for a quiz question.', tab_explanation: 'Explanation', tab_feed: 'Feed'};
+const state = (question, key) => ({boot: 1, tabs: ['explanation'], tilt: 0, text_size: 100, words: WORDS,
   explanation: {question, key, answered: !!key}});
+const takeAny = path => {  // The page's own order between its reads is not what these tests prove.
+  const at = calls.findIndex(call => call.url.startsWith(path + '?'));
+  assert.ok(at >= 0, 'expected ' + path);
+  return calls.splice(at, 1)[0];
+};
 const settle = () => new Promise(resolve => setImmediate(resolve));
 const take = path => {
   const call = calls.shift();
@@ -617,12 +676,12 @@ const older = take('/screen/state');
 tick();
 take('/screen/state').reply(200, state('New question', null));
 await settle();
-assert.match(root.textContent, /New question/);
+assert.match(root.textContent, /Waiting for the answer/);
 older.reply(200, {...state('Old question', 'old'), state_seq: 1});
 lookup.reply(200, {status: 'final', parts: ['Old explanation']});
 await settle();
-assert.match(root.textContent, /New question/);
-assert.doesNotMatch(root.textContent, /Old question|Old explanation/);
+assert.match(root.textContent, /Waiting for the answer/);
+assert.doesNotMatch(root.textContent, /Old question|Old explanation|New question/);
 assert.equal(calls.length, 0);
 """)
 
@@ -646,6 +705,33 @@ assert.equal(reloads, 1);
 assert.equal(take('/screen/state').headers['X-Synapse-Quiz-Owner'], proof);
 """, hash_value="#owner=" + "a" * 64)
 
+    def test_the_decks_armed_clear_feed_is_dropped_by_another_tap_or_time(self):
+        self.run_page("""
+const words = {feed_clear: 'Clear Feed', feed_clear_sure: 'Tap again to clear', feed_cleared: 'Feed cleared'};
+const deck = {boot: 1, tabs: ['deck'], tilt: 0, text_size: 100, quiz_controls: true, clear_arm_s: 5, words};
+take('/screen/state').reply(200, deck);
+await settle();
+const clear = () => find(root, 'quiz-clear');
+assert.equal(clear().textContent, 'Clear Feed');
+tap(clear());
+assert.equal(clear().textContent, 'Tap again to clear');
+tap(root);  // A tap anywhere else: the question is dropped.
+assert.equal(clear().textContent, 'Clear Feed');
+tap(clear());
+now += 4000;
+tick();
+assert.equal(clear().textContent, 'Tap again to clear');
+now += 2000;  // clear_arm_s passed: the button stops asking before any tap.
+tick();
+assert.equal(clear().textContent, 'Clear Feed');
+assert.ok(!calls.some(call => call.url.startsWith('/screen/act')));
+tap(clear());
+tap(clear());
+const sent = calls.find(call => call.url.startsWith('/screen/act'));
+assert.ok(sent, 'two quick taps send feed_clear');
+assert.equal(sent.headers['X-Synapse-Quiz-Owner'], 'b'.repeat(64));
+""", hash_value="#owner=" + "b" * 64)
+
     def test_a_later_sent_poll_cannot_restore_an_older_server_snapshot(self):
         self.run_page("""
 const earlierRequest = take('/screen/state');
@@ -655,7 +741,8 @@ earlierRequest.reply(200, {...state('Current question', null), state_seq: 2});
 await settle();
 laterRequest.reply(200, {...state('Previous question', 'old'), state_seq: 1});
 await settle();
-assert.match(root.textContent, /Current question/);
+assert.match(root.textContent, /Waiting for the answer/);
+assert.doesNotMatch(root.textContent, /Loading|question/);
 assert.equal(calls.length, 0);
 """)
 
@@ -665,7 +752,7 @@ let reloads = 0;
 location.reload = () => { reloads += 1; };
 take('/screen/state').reply(200, state('Previous question', null));
 await settle();
-assert.match(root.textContent, /Previous question/);
+assert.match(root.textContent, /Waiting for the answer/);
 tick();
 const previousBoot = take('/screen/state');
 tick();
@@ -678,6 +765,69 @@ await settle();
 assert.equal(root.textContent, '');
 tick();
 assert.equal(calls.length, 0);
+""")
+
+    def test_explanation_shows_only_the_selected_saved_rationale_never_the_question_or_choices(self):
+        """A long question with code and distractors, routed to the Feed as well: the Explanation tab draws the
+        mode buttons, then only the saved rationale of the mode chosen (full, normal, simple); the Feed tab keeps
+        the question, its choices and the answer."""
+        self.run_page(r"""
+const lines = ['Which change makes parse() return every record?', '```python'];
+for (let n = 1; lines.length < 66; n++) lines.push(`def step_${n}(rows):  # QLINE ${n}`);
+lines.push('```', 'Pick one.', 'QLAST');
+const question = lines.join('\n');
+assert.equal(question.split('\n').length, 69);
+const options = [{id: 'A', text: 'Distractor A: cache the generator'}, {id: 'B', text: 'Keep the list'},
+  {id: 'C', text: 'Distractor C: sort the rows first'}, {id: 'D', text: 'Distractor D: catch StopIteration'}];
+const rationale = {full: ['FULL: B keeps the list, so every record survives the second pass.',
+  'FULL: a list can be read twice; a generator is spent after one pass.'],
+  normal: ['NORMAL: B keeps the list.'],
+  simple: ['SIMPLE: B keeps the list.', 'SIMPLE: a list can be read again.', 'SIMPLE: so no record is lost.',
+    'SIMPLE: that is why B is right.']};  // Simple: 2-5 logical lines, one per item.
+const routed = {...state(question, 'pair'), tabs: ['explanation', 'feed'], quiz_controls: true,
+  words: {...WORDS, quiz_full: 'Full', quiz_normal: 'Normal', quiz_simple: 'Simple', hst_typical: 'HST {name} s'},
+  quiz_feed: {key: 'pair', answer_id: 'a1'},
+  feed: {version: 'v1', panes: [
+    {stream: 'input', title: 'Questions', share: 1, entries: [{id: 'q1', text: question, options}]},
+    {stream: 'output', title: 'Answers', share: 1,
+     entries: [{id: 'a1', in_reply_to: 'q1', text: 'B', selected: [options[1]]}]}]}};
+take('/screen/state').reply(200, routed);
+await settle();
+const hst = {typical_seconds: 42, reference_group: 'learners', basis: 'estimate'};
+const saved = {status: 'final', parts: rationale.full, modes: rationale, hst};
+takeAny('/screen/explanation').reply(200, saved);
+const shown = mode => {
+  takeAny('/screen/quiz').reply(200, {mode: {mode, revision: 1}, mode_ref: 'ref'});
+  return settle();
+};
+const others = /QLINE|QLAST|Which change|Distractor|Keep the list|Pick one/;
+for (const mode of ['full', 'normal', 'simple']) {
+  await shown(mode);
+  const text = root.textContent;
+  assert.match(text, /Full.*Normal.*Simple/s);  // The mode buttons stay.
+  const paragraphs = [];
+  const walk = node => { if ((node.className || '').split(' ').includes('explanation-part')) paragraphs.push(node.text);
+    node.children.forEach(walk); };
+  walk(root);
+  assert.deepEqual(paragraphs, rationale[mode], mode + ': one paragraph per saved item, in order');
+  for (const other of Object.keys(rationale).filter(m => m !== mode))
+    assert.ok(!text.includes(rationale[other][0]), mode + ': not ' + other);
+  assert.doesNotMatch(text, others, mode + ': no question or choices');
+  assert.equal(find(root, 'explanation-question'), null);
+  now += 1100;
+  tick();
+  take('/screen/state').reply(200, routed);
+  await settle();
+}
+tap(root.children[0].children[1].children[1]);  // The Feed tab.
+await settle();
+takeAny('/screen/explanation').reply(200, saved);  // The same exact pair, read again for the Feed's answer card.
+await settle();
+const feedText = root.textContent;
+assert.match(feedText, /HST 42 s/);  // HST stays on the answer card.
+assert.ok(feedText.includes('QLINE 1') && feedText.includes('QLAST'), 'the Feed keeps the whole question');
+assert.match(feedText, /Distractor A: cache the generator/);
+assert.match(feedText, /B\. Keep the list/);
 """)
 
     def test_a_temporary_lookup_failure_recovers_and_final_is_cached(self):

@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Modes and captures",
-    "icon": "icon.notes",
-    "description": "The active mode, and what it captures and keeps."
+    "icon": "icon.notes"
   },
   "settings": {},
   "permissions": []

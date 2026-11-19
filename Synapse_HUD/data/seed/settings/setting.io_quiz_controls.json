@@ -4,7 +4,7 @@
   "kind": "setting",
   "label": "Tablet quiz controls",
   "description": "Owner binding for the Windows quiz controls on one ADB tablet.",
-  "order": 5,
+  "order": 6,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

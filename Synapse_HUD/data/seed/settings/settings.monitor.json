@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Monitor",
-    "icon": "icon.monitor",
-    "description": "What the stack monitor shows, how often it updates, and T3 access."
+    "icon": "icon.monitor"
   },
   "settings": {},
   "permissions": []

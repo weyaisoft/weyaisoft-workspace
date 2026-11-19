@@ -231,6 +231,21 @@
               "minLength": 1,
               "maxLength": 300
             },
+            "feed_clear": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "feed_clear_sure": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "feed_cleared": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
             "quiz_controls": {
               "type": "string",
               "minLength": 1,
@@ -762,6 +777,12 @@
             "minimum": 10,
             "maximum": 3600,
             "description": "How long one adb install or uninstall of Synapse Screen may run before it is taken as failed (screens/app.py INSTALL_S). 10: a guard against a limit no install could meet; 3600: the longest wait any HUD record allows. No measurement sets either end."
+          },
+          "deck_clear_arm_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "The Deck's Clear Feed, tapped once, clears on a second tap this soon after; later, it asks again (screen.js). Shipped as 5, time for a deliberate second tap; 1: the page's own tick; 60: a guard so a stray tap long after cannot clear. No measurement sets either end."
           }
         },
         "description": "How often the screens service looks and checks (Synapse_Overlay screens/screens.py and discovery.py). Seconds run from the service's own step (1 s) to an hour, the longest wait any HUD record allows (config.linked_hosts retry_s)."
@@ -781,7 +802,8 @@
         "ask_again_s": 60,
         "connect_backoff_s": 600,
         "app_retry_s": 60,
-        "app_install_s": 120
+        "app_install_s": 120,
+        "deck_clear_arm_s": 5
       }
     },
     "sits_under": [

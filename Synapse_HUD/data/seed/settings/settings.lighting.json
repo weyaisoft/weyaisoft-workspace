@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Lighting",
-    "icon": "icon.light",
-    "description": "The PC's RGB lights: alerts, devices and OpenRGB."
+    "icon": "icon.light"
   },
   "settings": {},
   "permissions": []

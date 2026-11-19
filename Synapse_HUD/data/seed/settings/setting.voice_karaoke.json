@@ -24,7 +24,6 @@
       "style": {
         "title": "Style",
         "order": 2,
-        "help": "In the theme's speech colours.",
         "labels": {
           "light_up": "Light up",
           "underline": "Underline",

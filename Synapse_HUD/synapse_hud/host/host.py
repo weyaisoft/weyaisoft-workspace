@@ -749,6 +749,11 @@ class Host:
             self.registry.on_change.append(cameras.setting_changed)
         if screens is not None:
             screens.listeners.append(self.dirty.set)  # A screen came or went, or the screens list changed.
+            # Settings' Clear the Feed row: its count follows posts and clears, and its Clear empties the Feed.
+            from synapse_hud.core.feed import FeedClearPage
+            self.registry.live["feed_clear"] = FeedClearPage(lambda: getattr(screens, "feed", None))
+            if getattr(screens, "feed", None) is not None:
+                screens.feed.listeners.append(self.dirty.set)
         if runner is not None:
             # Settings' Services rows: each run service's status, and the runner's check on a row written.
             setting = next((s["id"] for s in store.nodes("setting")

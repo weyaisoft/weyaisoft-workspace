@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Cameras",
-    "icon": "icon.camera",
-    "description": "The cameras found on this PC."
+    "icon": "icon.camera"
   },
   "settings": {},
   "permissions": []

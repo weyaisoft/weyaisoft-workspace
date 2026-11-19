@@ -7,8 +7,9 @@ GET /screen, /screen/screen.js and /screen/screen.css are fixed files (nothing i
 (Host localhost:<port> or 127.0.0.1:<port>, so a page on another name cannot reach it through the browser) and any
 Origin must be the page's own. Replies are never cached, carry a content security policy that allows only this
 origin's own script, style, images and requests, and refusals are JSON {"error"}. Feed travels with the state poll.
-Quiz result reads use the state's opaque references. /screen/quiz and /screen/quiz/act additionally require a separate
-owner proof delivered to the approved ADB device. Quiz service calls are separate from the ordinary state poll.
+Quiz result reads use the state's opaque references. /screen/quiz, /screen/quiz/act and the Deck's /screen/act
+feed_clear additionally require a separate owner proof delivered to the approved ADB device. Quiz service calls are
+separate from the ordinary state poll.
 """
 from __future__ import annotations
 

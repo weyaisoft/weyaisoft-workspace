@@ -9,8 +9,7 @@
   "lifetime": null,
   "fields": {
     "title": "Services",
-    "icon": "icon.service",
-    "description": "Services the buttons can call, and which ones Synapse runs."
+    "icon": "icon.service"
   },
   "settings": {},
   "permissions": []

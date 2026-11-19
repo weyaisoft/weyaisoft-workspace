@@ -14,6 +14,8 @@
   var S = null, shown = "", boot = 0, lost = false, tab = "", said = null, saidBad = false, saidUntil = 0;
   var explanation = null, explanationRequest = null, explanationRetryAt = 0;
   var quiz = null, quizRequest = null, quizWrite = false, quizReadAt = 0;
+  var clearArmed = false, armedAt = 0;  // The Deck's Clear Feed, tapped once: a next tap on it within clear_arm_s
+  // clears; any other tap, a tab change, the quiz controls going or the time passing drops the question.
   var ownerProof = "", ownerHeader = {}, openHst = "";
   var reloading = false;
   try {
@@ -123,10 +125,21 @@
       grid.appendChild(b);
     });
     v.body.appendChild(grid);
-    var status = el("div", "hint quiz-status", W(stage ? "quiz_stage_" + stage :
+    var foot = el("div", "quiz-foot"), status = el("div", "hint quiz-status", W(stage ? "quiz_stage_" + stage :
       deck ? "quiz_" + deck.status : "quiz_connecting"));
     status.setAttribute("role", "status");
-    v.body.appendChild(status);
+    foot.appendChild(status);
+    var clear = btn("skin quiz-clear" + (clearArmed ? " armed" : ""), W(clearArmed ? "feed_clear_sure" : "feed_clear"),
+      null, function (event) {
+        if (!event.isTrusted || lost) return;
+        if (!clearArmed) { clearArmed = true; armedAt = Date.now(); draw(true); return; }
+        if (armExpired()) { clearArmed = false; draw(true); return; }  // Asked too long ago.
+        clearArmed = false;
+        act({action: "feed_clear"}, W("feed_cleared"));
+      });
+    clear.disabled = lost;
+    foot.appendChild(clear);
+    v.body.appendChild(foot);
     return v.box;
   }
   function modePicker() {
@@ -268,8 +281,7 @@
     },
     explanation: function () {
       var v = panel(W("tab_explanation")), current = S.explanation;
-      v.box.classList.add("explanation-view");
-      if (current) v.body.appendChild(el("h2", "explanation-question", current.question));
+      v.box.classList.add("explanation-view");  // Only the saved rationale: the question and its choices are the Feed's.
       if (current && current.key) v.box.dataset.explanationKey = current.key;
       if (S.quiz_controls) v.body.appendChild(modePicker());
       var result = current && explanation && explanation.key === current.key ? explanation.result : null;
@@ -459,6 +471,7 @@
     }
   }
   function clearQuiz() {
+    clearArmed = false;
     quiz = null;
     quizRequest = null;
     quizReadAt = 0;
@@ -508,7 +521,7 @@
       readQuiz();
     }
   }
-  function act(body) {
+  function act(body, done) {
     var request = ++stateRequest;
     body.s = SERIAL;
     body.t = TOKEN;
@@ -520,13 +533,16 @@
         if (x.ok) {
           if (!acceptState(request, x.j)) return;
           got(x.j);
+          if (done) say(done);
         } else say(x.j.error || W("not_done"), true);
         draw(true);
       })
       .catch(function () { if (acceptState(request)) { lost = true; clearExplanation(); draw(true); } });
   }
+  function armExpired() { return Date.now() - armedAt > (S && S.clear_arm_s || 0) * 1000; }
   function tick() {
     if (reloading) return;
+    if (clearArmed && armExpired()) { clearArmed = false; draw(true); }
     var request = ++stateRequest;
     if (said && Date.now() > saidUntil) said = null;
     var query = "?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN);
@@ -562,6 +578,11 @@
     else if (!on && document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
   document.addEventListener("fullscreenchange", function () { draw(true); });
+  document.addEventListener("click", function (event) {  // A tap anywhere but Clear Feed drops its question.
+    if (!clearArmed || (event.target && event.target.closest && event.target.closest(".quiz-clear"))) return;
+    clearArmed = false;
+    draw(true);
+  }, true);
   window.addEventListener("resize", function () { draw(true); });
   tick();
   setInterval(tick, 1000);
