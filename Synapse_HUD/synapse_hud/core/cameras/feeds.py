@@ -104,11 +104,14 @@ class Feeds:
 
     def _read_gate(self):
         """Read whether the mode allows the camera (outside Feeds.lock): kept unless it allows the camera and a newer
-        reading was kept."""
+        reading was kept. A gate that raises allows nothing (the gate must never be what keeps a camera on)."""
         with self.lock:
             self.readings += 1
             n = self.readings
-        allowed = self.allowed()
+        try:
+            allowed = bool(self.allowed())
+        except Exception:  # noqa: BLE001 - fail closed: else tick() raises before it stops a screen's camera.
+            allowed = False
         with self.lock:
             if n > self.kept or not allowed:
                 self.kept, self.allowed_now = max(n, self.kept), allowed

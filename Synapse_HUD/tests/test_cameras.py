@@ -7,6 +7,7 @@ import http.client
 import json
 import shutil
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -14,6 +15,7 @@ from pathlib import Path
 from synapse_hud.core.behaviours import Behaviours, View
 from synapse_hud.core.cameras import finders
 from synapse_hud.core.cameras.cameras import AUTO, CameraError, Cameras, cameras_most, merge, pick, window_key
+from synapse_hud.core.cameras.feeds import Feeds
 from synapse_hud.core.cameras.readers import Reader
 from synapse_hud.core.cameras.stream import CameraPages
 from synapse_hud.core.capabilities import framework_registry
@@ -44,6 +46,65 @@ class FakeReader(Reader):
             if not self.publish(JPEG):
                 return
             self.halt.wait(0.02)
+
+
+class ModeGateTests(unittest.TestCase):
+    """The modes' gate on the real feeds (feeds.py): a screen's picture only while the gate allows the camera, read at
+    each tick; a window the owner opened whatever the gate. FakeReader is the camera."""
+
+    def setUp(self):
+        self.gate = [True]
+        self.feeds = Feeds(lambda camera_id, sink: FakeReader(sink), self._allowed,
+                           lambda: {"retry_s": 5, "linger_s": 5}, emit=lambda line: None)
+        self.addCleanup(self.feeds.close)
+
+    def _allowed(self):
+        if isinstance(self.gate[0], Exception):
+            raise self.gate[0]
+        return self.gate[0]
+
+    def viewer(self, window, stop):
+        """A viewer of "cam" on its own thread: (frames got, ended)."""
+        got, ended = [], threading.Event()
+
+        def run():
+            with self.feeds.view("cam", window=window) as feed:
+                for data in self.feeds.frames(feed, 30, lambda: not stop.is_set(), window=window):
+                    got.append(data)
+            ended.set()
+        threading.Thread(target=run, daemon=True).start()
+        return got, ended
+
+    def until(self, test, wait=2.0):
+        end = time.monotonic() + wait
+        while not test() and time.monotonic() < end:
+            time.sleep(0.01)
+        return test()
+
+    def test_the_mode_turning_the_camera_off_ends_a_screens_picture_at_the_next_tick_and_a_window_keeps_its(self):
+        stop = threading.Event()
+        self.addCleanup(stop.set)
+        screen, screen_ended = self.viewer(False, stop)
+        window, _ = self.viewer(True, stop)
+        self.assertTrue(self.until(lambda: screen and window))
+        self.gate[0] = False
+        self.assertFalse(self.feeds.tick())
+        self.assertTrue(screen_ended.wait(2.0))  # The screen's stream ended; stream.py refuses a new one (409).
+        seen = len(window)
+        self.assertTrue(self.until(lambda: len(window) > seen))  # The window's picture goes on.
+        self.assertEqual(self.feeds.running(), ["cam"])
+
+    def test_a_gate_that_cannot_be_read_stops_a_screens_camera(self):
+        """Regression: build()'s gate reads the camera list's camera_capture before Modes.allows' try, so a failing read
+        raised out of tick() before it stopped anything, and the screen's camera ran on (the gate failed open)."""
+        stop = threading.Event()
+        self.addCleanup(stop.set)
+        screen, screen_ended = self.viewer(False, stop)
+        self.assertTrue(self.until(lambda: screen))
+        self.gate[0] = KeyError("camera_capture")
+        self.assertFalse(self.feeds.tick())
+        self.assertTrue(screen_ended.wait(2.0))
+        self.assertEqual(self.feeds.running(), [])
 
 
 class ListTests(unittest.TestCase):
