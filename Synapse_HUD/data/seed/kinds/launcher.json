@@ -1,0 +1,289 @@
+{
+  "id": "kind.launcher",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "launcher",
+  "description": "The launcher's body (REQ-0049, Synapse_Overlay's launcher part, programs.py and panel.html buildLauncher): a search field and the commands in their groups, drawn from its groups (a group's own entries, every theme, or every camera here now), never from records of its own. Its fields are the words it says and, per group, what each entry runs and whether Enter may run it.",
+  "order": 77,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "words",
+        "enter",
+        "groups"
+      ],
+      "$defs": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "run": {
+          "type": "object",
+          "description": "What an entry runs: a behaviour under the launcher, given choice as its picked id; or a button, pressed as the owner's click on it does (presses).",
+          "properties": {
+            "behaviour": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "presses": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "by_key": {
+              "type": "boolean",
+              "description": "Whether Enter in the search field may run it; false: it runs on the owner's click only (click_only is said). Keys act as nobody on the HUD (decision trusted-ask-surface, by_owner) but for two exceptions; Enter in the launcher is one (the owner, 19 November 2026: Enter runs every launcher entry), counted only for his own Enter key while the launcher has the keyboard (host.py real_enter)."
+            },
+            "needs_shown": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "dock",
+                "reason"
+              ],
+              "properties": {
+                "dock": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                "reason": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "description": "It runs only while this dock shows, else it is refused with reason (Synapse_Overlay host.py PRESSES: the Stack monitor key must be up)."
+            }
+          }
+        }
+      },
+      "properties": {
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "search",
+            "search_label",
+            "none",
+            "refused",
+            "gone",
+            "click_only"
+          ],
+          "properties": {
+            "search": {
+              "$ref": "#/$defs/text",
+              "description": "The search field's placeholder."
+            },
+            "search_label": {
+              "$ref": "#/$defs/text",
+              "description": "The search field's name for a screen reader."
+            },
+            "none": {
+              "$ref": "#/$defs/text",
+              "description": "Said when nothing matches what is typed."
+            },
+            "refused": {
+              "$ref": "#/$defs/text",
+              "description": "Said at the top when an entry did not run ({reason})."
+            },
+            "gone": {
+              "$ref": "#/$defs/text",
+              "description": "The reason when the entry run is no longer listed."
+            },
+            "click_only": {
+              "$ref": "#/$defs/text",
+              "description": "The reason when Enter was pressed on an entry that runs on a click only ({label})."
+            }
+          }
+        },
+        "enter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fresh_s",
+            "catch_up_s"
+          ],
+          "description": "How the window host tells the owner's own Enter in the search (host.py real_enter).",
+          "properties": {
+            "fresh_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2,
+              "description": "An Enter key-down older than this, in seconds, when the page's Enter arrives was not the one that sent it (1). At most host.py CLICK_FRESH_S, the bound on the owner's own click."
+            },
+            "catch_up_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "How long, in seconds, the page's Enter waits for its key's raw input to be read (0.25, as host.py CATCH_UP_S for a click). At most host.py ORDER_WAIT_S, as long as the page's next message waits on this one."
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "description": "The groups in the order they are listed; a group with no entry now is left out.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "from"
+            ],
+            "if": {
+              "properties": {
+                "from": {
+                  "const": "entries"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entries"
+              ]
+            },
+            "else": {
+              "required": [
+                "behaviour",
+                "by_key",
+                "icon",
+                "runs"
+              ]
+            },
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "from": {
+                "enum": [
+                  "entries",
+                  "themes",
+                  "cameras"
+                ],
+                "description": "entries: the group's own entries; themes: one per theme in the themes store, the one in use marked; cameras: one per camera here now."
+              },
+              "entries": {
+                "type": "array",
+                "maxItems": 20,
+                "description": "from entries: each entry, in order.",
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/run"
+                    }
+                  ],
+                  "type": "object",
+                  "unevaluatedProperties": false,
+                  "required": [
+                    "id",
+                    "label",
+                    "icon",
+                    "runs",
+                    "by_key"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "icon": {
+                      "$ref": "urn:synapse-hud:node#/$defs/id"
+                    },
+                    "runs": {
+                      "$ref": "#/$defs/text",
+                      "description": "What it does, said beside it; {key} is the owner's key for the hotkey action named by hotkey."
+                    },
+                    "choice": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "hotkey": {
+                      "type": "string",
+                      "maxLength": 32
+                    },
+                    "behaviour": true,
+                    "presses": true,
+                    "by_key": true,
+                    "needs_shown": true
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "behaviour"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "presses"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "behaviour": {
+                "$ref": "urn:synapse-hud:node#/$defs/id",
+                "description": "from themes or cameras: the behaviour each entry runs, given the theme's or camera's id as its choice."
+              },
+              "by_key": {
+                "type": "boolean",
+                "description": "from themes or cameras: whether Enter may run its entries (as an entry's by_key)."
+              },
+              "icon": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              },
+              "icon_current": {
+                "$ref": "urn:synapse-hud:node#/$defs/id",
+                "description": "from themes: the icon of the theme in use."
+              },
+              "runs": {
+                "$ref": "#/$defs/text",
+                "description": "from themes or cameras: what each entry does ({label}: the theme's or camera's name)."
+              },
+              "runs_current": {
+                "$ref": "#/$defs/text",
+                "description": "from themes: said beside the theme in use."
+              }
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "dock.new",
+      "setting.change",
+      "camera.window"
+    ],
+    "render": "launcher"
+  },
+  "settings": {},
+  "permissions": []
+}

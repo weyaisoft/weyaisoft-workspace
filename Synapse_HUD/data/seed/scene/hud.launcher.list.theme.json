@@ -1,0 +1,22 @@
+{
+  "id": "hud.launcher.list.theme",
+  "parent_id": "hud.launcher.list",
+  "kind": "behaviour",
+  "label": "Use a theme",
+  "description": "The launcher's Themes entries: puts the theme the entry names in use (the themes store's theme setting).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,118 @@
+{
+  "id": "hud.launcher.list",
+  "parent_id": "hud.launcher",
+  "kind": "launcher",
+  "label": "Commands",
+  "description": "The launcher's search and commands (Synapse_Overlay programs.py groups and panel.html buildLauncher): Docks (docks.py), Themes (main.py), Cameras (camera/cameras.py), then the page's own Edit overlays, Attention and Stack monitor. Enter runs the highlighted entry, every one of them (by_key true; the owner, 19 November 2026: as Synapse_Overlay's), and only his own Enter key while the launcher has the keyboard; a click runs any.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "words": {
+      "search": "Type to find a command",
+      "search_label": "Find a command",
+      "none": "No command matches",
+      "refused": "Not done: {reason}",
+      "gone": "that command is no longer in the list",
+      "click_only": "{label} runs on a click only"
+    },
+    "enter": {
+      "fresh_s": 1,
+      "catch_up_s": 0.25
+    },
+    "groups": [
+      {
+        "id": "docks",
+        "label": "Docks",
+        "from": "entries",
+        "entries": [
+          {
+            "id": "empty",
+            "label": "New empty dock",
+            "icon": "icon.add",
+            "runs": "An empty dock",
+            "behaviour": "hud.launcher.list.dock",
+            "choice": "empty",
+            "by_key": true
+          },
+          {
+            "id": "most_used",
+            "label": "New dock of most used apps",
+            "icon": "icon.star",
+            "runs": "A dock of your 10 most used apps",
+            "behaviour": "hud.launcher.list.dock",
+            "choice": "most_used",
+            "by_key": true
+          },
+          {
+            "id": "scripts",
+            "label": "New scripts dock",
+            "icon": "icon.script",
+            "runs": "A dock of your scripts, each run hidden",
+            "behaviour": "hud.launcher.list.dock",
+            "choice": "scripts",
+            "by_key": true
+          }
+        ]
+      },
+      {
+        "id": "themes",
+        "label": "Themes",
+        "from": "themes",
+        "behaviour": "hud.launcher.list.theme",
+        "by_key": true,
+        "icon": "icon.theme",
+        "icon_current": "icon.check",
+        "runs": "Switches every part to {label}",
+        "runs_current": "In use"
+      },
+      {
+        "id": "cameras",
+        "label": "Cameras",
+        "from": "cameras",
+        "behaviour": "hud.launcher.list.camera",
+        "by_key": true,
+        "icon": "icon.camera",
+        "runs": "Opens {label} in its own window"
+      },
+      {
+        "id": "overlay",
+        "label": "Overlay",
+        "from": "entries",
+        "entries": [
+          {
+            "id": "edit",
+            "label": "Edit overlays",
+            "icon": "icon.move",
+            "runs": "Move, resize and set opacity ({key})",
+            "hotkey": "edit",
+            "presses": "hud.control.edit",
+            "by_key": true
+          },
+          {
+            "id": "attention",
+            "label": "Attention",
+            "icon": "icon.bell",
+            "runs": "Open or close the attention panel",
+            "presses": "hud.notifications.bell",
+            "by_key": true
+          },
+          {
+            "id": "monitor",
+            "label": "Stack monitor",
+            "icon": "icon.monitor",
+            "runs": "Open or close the stack monitor",
+            "presses": "hud.control.monitor",
+            "by_key": true,
+            "needs_shown": {
+              "dock": "hud.control",
+              "reason": "the control dock is not shown"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}
