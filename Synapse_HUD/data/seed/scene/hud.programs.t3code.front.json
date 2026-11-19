@@ -11,7 +11,9 @@
     "capability": "program.start",
     "inputs": {
       "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe",
-      "start": "front"
+      "start": "front",
+      "open_only": true,
+      "not_running": "T3 Code is not running"
     }
   },
   "settings": {},

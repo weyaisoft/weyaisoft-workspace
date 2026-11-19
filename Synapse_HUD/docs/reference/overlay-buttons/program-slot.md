@@ -223,8 +223,17 @@ an event "program" per start/fail/end to the overlay's own principal (store even
 
 ## 4. What the HUD does not have yet
 
-- The open state found by a scan of processes with visible windows, whoever started them (the HUD has program
-  start/close/restart capabilities and a per-program menu in seed data; not checked against every step here).
-- The menu window watcher that shuts the run menu on a press elsewhere or Escape.
-- The close warning drawn in the menu window with menus.json's words.
-- A slot's Layout setting (When it starts / When it's in front).
+Built on hud/rightclick (issue 325): a right-click menu on every key (menu.button's `right_click`; the owner's
+ruling keeps REQ-0006: every key's menu holds Move to dock, Move left, Move right, Show as and Remove from dock, and an
+app key's own Move left, Move right and Remove from the dock show out of edit mode too), the run menu under the key
+(style.menu `run_gap`), the edit-mode slot menu where the dock's menu
+shows, Behaviour and Layout as radios (Layout reads Off when unset), a script's key without Bring to front,
+Behaviour or Layout and with the script's close words, Bring to front that never starts a program, the refusals in
+the behaviour records' words, and the menu shutting on a press off it, Escape (style.menu `watch_ms`), another
+dock's menu, edit mode turning on or its dock hiding. Still different:
+
+- The key right-clicked is not marked as selected while its menu shows.
+- A script's close asks each process of its tree to end (taskkill by pid, never /T) and ends what is left after
+  `program.end_wait_s`, where the overlay runs taskkill /T and then /F only if that fails (programs.py: /T follows
+  parent pids alone, which Windows reuses).
+- A refusal shows on the key's menu note line, read when the menu is open; the overlay marks the key failed.

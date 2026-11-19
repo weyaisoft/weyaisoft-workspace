@@ -4,7 +4,7 @@
   "kind": "menu_entry",
   "label": "Show as",
   "description": "The button menu's Show as entry.",
-  "order": 1,
+  "order": 3,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

@@ -13,8 +13,7 @@
     "label": "Remove from the dock",
     "icon": "icon.trash",
     "behaviour": "behaviour.remove_node",
-    "unlocked_only": true,
-    "edit_only": true
+    "unlocked_only": true
   },
   "settings": {},
   "permissions": []

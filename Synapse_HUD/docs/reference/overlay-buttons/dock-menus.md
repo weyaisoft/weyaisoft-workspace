@@ -11,9 +11,10 @@ The Programs dock (and every dock made from the empty dock template) gets the ov
 - **Browse for an app**: Windows' open-file dialog "Add a program to the dock" for an .exe or a shortcut, opened only
   by the owner's click; the file picked is added as Add an app adds; one that cannot be added says why on the menu's
   note line. A line of its own under Add an app (the overlay puts the same button inside the open picker).
-- **Rename**: a text field (40 characters) holding the dock's name, saved by its check icon (the HUD's rule: keys on a
-  dock act as nobody, decision settings-window); the name shows on the title bar and in the Docks list. Offered on a
-  locked dock too.
+- **Rename**: a line the owner's own click opens into a text field (40 characters) holding the dock's name, saved by its
+  check icon or by Enter, Tab or leaving it, Escape putting the old text back; once saved it is the line again (the owner,
+  19 November 2026: Rename alone commits on Enter, Tab or blur; every other field still saves by its check icon only).
+  The name shows on the title bar and in the Docks list. Offered on a locked dock too.
 - **Fill with most used**: the 10 apps Windows has recorded the owner using most, less those on the dock, added at its
   end; "Loading your most used apps…" while it runs and Windows' answer ("Windows has no record of the apps you use",
   ...) on the menu's note line, which stays open for it. Not offered on a locked dock.
@@ -28,7 +29,7 @@ Speaking) leave it out as the other panels already do. Agents reach none of thes
 needs the dock its menu was opened for); every run goes through Behaviours.run and so through the permission engine
 (decision permission-asks), the owner's included.
 
-Not built: the "full" limit (the overlay's 59 apps: the HUD has no slot cap), scripts docks' Browse (no scripts dock
+Not built: scripts docks' Browse (no scripts dock
 in the HUD), the overlay's agent tools dock_edit, dock_add and dock_new (an agent's dock changes go through the
 generic tools), the strip's ("hud") and agents' panels' ("panel") Locked in place and Move and resize (see the table).
 
@@ -170,8 +171,10 @@ layout "Layout" (choice: Off / When it starts / When it's in front): edit mode, 
 
 The HUD draws every dock's and key's menu from menu and menu_entry records (decision menu-layering): the dock kind's
 default menu `menu.dock` (Show as; Opacity, Clicks pass through, Reset), the button kind's `menu.button` (Move to
-dock, Show as, Remove from dock), and each node's own menu adding or leaving out entries. A dock's right-click and its
-title bar's ⋯ open the same menu (REQ-0006). Lists taken from `drawing.menu()` over the shipped records, edit mode on.
+dock, Show as, Remove from dock), and each node's own menu adding or leaving out entries. Since hud/rightclick a
+right-click opens a menu on every key and nowhere else (the owner's ruling on issue 325, REQ-0006; the overlay's
+panel.html:4253 for a dock's empty space); a dock's menu opens from its title bar's ⋯. Lists taken from
+`drawing.menu()` over the shipped records, edit mode on.
 
 ### A dock's own menu and its ⋯
 
@@ -190,11 +193,11 @@ title bar's ⋯ open the same menu (REQ-0006). Lists taken from `drawing.menu()`
 
 | Key | Overlay | HUD before | HUD now |
 |---|---|---|---|
-| A program key (slot) | edit mode: Start / Bring to front, Close, Restart, Move left, Move right, Remove from the dock, Behaviour, Layout; out of edit mode Start / Bring to front, Close, Restart | Start / Bring to front, Close (warning), Restart, Move left, Move right, Remove from the dock, Start in the background, Layout; Move to dock, Show as | unchanged. Behaviour is the toggle Start in the background (decision menu-entry-values); Move to dock and Show as come from the button menu (REQ-0006) and show out of edit mode too |
-| Control keys (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings) | right-click: nothing | Move to dock, Show as, Remove from dock (Docks adds its docks list, Theme its themes) | unchanged: REQ-0006 gives every button a right-click menu of the menu kind (the owner's framework); decision node-move moves a key with everything it does |
-| Hide everything | right-click: nothing | Move to dock, Show as, Remove from dock | unchanged (REQ-0006; decision hide-everything keeps this key the way back, and it is on no other dock to move it from) |
+| A program key (slot) | edit mode: Start / Bring to front, Close, Restart, Move left, Move right, Remove from the dock, Behaviour, Layout; out of edit mode Start / Bring to front, Close, Restart | Start / Bring to front, Close (warning), Restart, Move left, Move right, Remove from the dock, Start in the background, Layout; Move to dock, Show as | the overlay's plus every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button (hud/rightclick): Behaviour and Layout are radios, a script's key leaves out Bring to front, Behaviour and Layout |
+| Control keys (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings) | right-click: nothing | Move to dock, Show as, Remove from dock (Docks adds its docks list, Theme its themes) | every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button; Docks' and Theme's menus also open on their press |
+| Hide everything | right-click: nothing | Move to dock, Show as, Remove from dock | every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button |
 | Mute, the bell | right-click: nothing | nothing (their menus leave out every entry) | unchanged |
-| Stop (Speaking panel) | not a key in the overlay | Move to dock, Show as, Remove from dock | unchanged |
+| Stop (Speaking panel) | not a key in the overlay | Move to dock, Show as, Remove from dock | every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button |
 
 ### Entry by entry, the Dock section
 
@@ -202,7 +205,7 @@ title bar's ⋯ open the same menu (REQ-0006). Lists taken from `drawing.menu()`
 |---|---|---|---|---|
 | Add an app | picker in the menu, search, Browse inside it | picker in the menu window, search field, loading/none/no-match lines | `*.menu.add_app` (picks Start apps, `apps`), `behaviour.add_app` -> `dock.add_app` | Browse is its own line (next row) |
 | Browse | icon in the picker | entry "Browse for an app" | `*.menu.browse` (`asks_file`), `behaviour.browse_app` -> `dock.add_app` | its own line |
-| Rename | field, Enter/Tab/leaving commits | field with a check icon that saves | `*.menu.rename` (`fills: label`), `behaviour.rename_dock` -> `dock.rename` | saved by its check icon only (decision settings-window: keys act as nobody); an empty name puts back the dock's shipped name (the HUD has no "Programs n" naming, docks.md section 4) |
+| Rename | field, Enter/Tab/leaving commits | a line the owner's click opens into its field; Enter, Tab or leaving it commits, Escape puts it back, its check icon saves too | `*.menu.rename` (`fills: label`, `key_commit`), `behaviour.rename_dock` -> `dock.rename` | the one exception to keys acting as nobody (the owner, 19 November 2026: Rename alone commits on Enter, Tab or blur), only in the field his own click opened; an empty name puts back the dock's shipped name (the HUD has no "Programs n" naming, docks.md section 4) |
 | Fill with most used | note while loading, menu stays open | same | `*.menu.fill` (`working`, `keeps_open`), `behaviour.fill_dock` -> `dock.fill_most_used` with target | none |
 | Remove this dock | two presses | two presses (confirm line) | `*.menu.remove`, `behaviour.remove_node` -> `node.remove` | none |
 | Close this dock | as the × | as the × | `*.menu.close`, `behaviour.close_dock` -> `dock.set_shown` close | none |

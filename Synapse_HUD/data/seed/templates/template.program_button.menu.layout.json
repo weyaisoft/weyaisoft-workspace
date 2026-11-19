@@ -9,7 +9,7 @@
   "lifetime": null,
   "fields": {
     "section": "program",
-    "entry_type": "picker",
+    "entry_type": "choice",
     "label": "Layout",
     "icon": "icon.layout",
     "behaviour": "template.program_button.layout",
@@ -29,7 +29,9 @@
     ],
     "unlocked_only": true,
     "edit_only": true,
-    "marks": "layout_for.when"
+    "marks": "layout_for.when",
+    "marks_unset": "off",
+    "no_script": true
   },
   "settings": {},
   "permissions": []

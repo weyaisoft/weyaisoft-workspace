@@ -70,10 +70,11 @@ class Drawing(unittest.TestCase):
 
         def own(state, edit=False):
             menu = drawing.menu(self.store, tree, t3, {"states": {t3: state} if state else {}, "edit": edit})
-            return [e["id"].replace(p, "") for s in menu["sections"] if s["id"] == "program" for e in s["entries"]]
-        self.assertEqual(own("idle"), ["run"])
-        self.assertEqual(own("open"), ["front", "close", "restart"])
-        self.assertEqual(own(None), [])  # A state not yet known offers none of them.
+            return [e["id"].replace(p, "") for s in (menu or {"sections": []})["sections"] if s["id"] == "program"
+                    for e in s["entries"]]  # None: nothing offered, so a right-click opens nothing.
+        self.assertEqual(own("idle"), ["run", "remove"])  # Remove from the dock on every key (issue 325 ruling).
+        self.assertEqual(own("open"), ["front", "close", "restart", "remove"])
+        self.assertEqual(own(None), ["remove"])  # A state not yet known offers none of the run entries.
         self.assertEqual(own("idle", edit=True), ["run", "remove", "start", "layout"])  # Alone on its dock: no moves.
         tree.create_from_template("template.program_button", "hud.programs.notepad", "hud.programs", "synapse",
                                   label="Notepad")
@@ -81,7 +82,7 @@ class Drawing(unittest.TestCase):
         n = drawing.menu(self.store, tree, "hud.programs.notepad", {"states": {"hud.programs.notepad": "idle"},
                                                                     "edit": True})
         self.assertEqual([e["label"] for s in n["sections"] if s["id"] == "program" for e in s["entries"]],
-                         ["Start", "Move left", "Remove from the dock", "Start in the background", "Layout"])
+                         ["Start", "Move left", "Remove from the dock", "Behaviour", "Layout"])
         dock = self.store.get("hud.programs")
         self.store.update(dock["id"], {"settings": {**dock["settings"], "frame": {"locked": True}}}, dock["revision"])
         self.assertEqual(own("open", edit=True), ["front", "close", "restart"])
@@ -91,6 +92,117 @@ class Drawing(unittest.TestCase):
         self.assertEqual((close["label"], close["confirm"]),
                          ("Close", {"title": "Close T3 Code?", "text": "Unsaved work will still ask before it closes.",
                                     "yes": "Close", "no": "Cancel"}))
+
+    def test_a_scripts_key_leaves_out_what_needs_a_window_and_layout_reads_off(self):
+        """program-slot.md: an app key's menu is a right-click menu (the dock itself has none). A script's key offers
+        no Bring to front, Behaviour or Layout (docks.py:364-372) and its close warning has the script's words; Layout
+        reads Off while nothing is set (program-slot.md: default off)."""
+        tree = Tree(self.store)
+        t3 = "hud.programs.t3code"
+        view = lambda state, edit=False: {"states": {t3: state}, "edit": edit}  # noqa: E731
+        self.assertIs(drawing.menu(self.store, tree, t3, view("idle"))["right_click"], True)
+        self.assertNotIn("right_click", drawing.menu(self.store, tree, "hud.programs") or {})  # The dock itself.
+        entries = lambda v: {e["id"].rsplit(".", 1)[-1]: e  # noqa: E731
+                             for s in drawing.menu(self.store, tree, t3, v)["sections"] for e in s["entries"]
+                             if s["id"] == "program"}
+        edit = entries(view("idle", edit=True))
+        self.assertEqual((edit["layout"]["entry_type"], edit["layout"]["value"]), ("choice", "off"))
+        self.assertEqual(entries(view("open"))["close"]["confirm"]["text"],
+                         "Unsaved work will still ask before it closes.")
+        press = self.store.get(t3 + ".press")
+        script = {**press["fields"]["inputs"], "program": r"C:\tools\backup.ps1"}
+        self.store.update(press["id"], {"fields": {**press["fields"], "inputs": script}}, press["revision"])
+        self.assertEqual(list(entries(view("open"))), ["close", "restart", "remove"])
+        self.assertEqual(list(entries(view("idle", edit=True))), ["run", "remove"])
+        self.assertEqual(entries(view("open"))["close"]["confirm"],
+                         {"title": "Close T3 Code?", "yes": "Close", "no": "Cancel",
+                          "text": "It is asked to end, and ended only if it cannot be asked."})
+
+    def test_every_key_has_a_right_click_menu_to_move_it_show_it_or_remove_it(self):
+        """the owner's ruling on issue 325 (keeping REQ-0006): a right-click opens a menu on every key, and each holds Move
+        to dock, Move left and Move right (its place in its dock, not at its ends), Show as and Remove from dock, in
+        that order, from the button kind's menu (menu.button). The bell and Mute too (the owner: right-click on all
+        keys)."""
+        tree = Tree(self.store)
+        for dock in ("hud.control", "hud.notifications", "hud.programs"):
+            m = drawing.model(self.store, dock, {"states": {"hud.programs.t3code": "idle"}})
+            keys = [n for n, v in m["nodes"].items() if v["kind"] == "button"]
+            self.assertTrue(keys, dock)
+            for key in keys:
+                self.assertIs(m["menus"][key].get("right_click"), True, key)
+        ids = lambda key: [e["id"] for s in drawing.menu(self.store, tree, key)["sections"]  # noqa: E731
+                           for e in s["entries"] if e["id"].startswith("menu.button.")]
+        row = [c["id"] for c in self.store.children("hud.control") if c["kind"] == "button"]
+        moves = ["menu.button.move", "menu.button.left", "menu.button.right", "menu.button.show_as",
+                 "menu.button.remove"]
+        self.assertEqual(ids(row[1]), moves)
+        self.assertEqual(ids(row[0]), [m for m in moves if m != "menu.button.left"])  # At the start.
+        self.assertEqual(ids(row[-1]), [m for m in moves if m != "menu.button.right"])  # At the end.
+        words = {e["id"]: e["label"] for s in drawing.menu(self.store, tree, row[1])["sections"] for e in s["entries"]}
+        self.assertEqual([words[m] for m in moves],
+                         ["Move to dock", "Move left", "Move right", "Show as", "Remove from dock"])
+
+    def test_a_full_dock_offers_no_add_an_app_browse_or_fill(self):
+        """dock-menu.md: Add an app and Fill with most used show only while the dock is not full (Synapse_Overlay's 59
+        apps, docks.py:355); the HUD's Browse line goes with them. The limit is the dock kind's keys_max setting."""
+        tree = Tree(self.store)
+        ids = lambda: [e["id"].rsplit(".", 1)[-1]  # noqa: E731
+                       for s in drawing.menu(self.store, tree, "hud.programs")["sections"] for e in s["entries"]]
+        self.assertEqual(tree.settings("hud.programs")["values"]["keys_max"], 59)
+        self.assertTrue({"add_app", "browse", "fill"} <= set(ids()))
+        dock = self.store.get("hud.programs")  # One key on it: full at 1, not at 2.
+        self.store.update(dock["id"], {"settings": {**dock["settings"], "keys_max": 1}}, dock["revision"])
+        self.assertFalse({"add_app", "browse", "fill"} & set(ids()))
+        self.assertIn("rename", ids())
+        dock = self.store.get("hud.programs")
+        self.store.update(dock["id"], {"settings": {**dock["settings"], "keys_max": 2}}, dock["revision"])
+        self.assertTrue({"add_app", "browse", "fill"} <= set(ids()))
+        with self.assertRaises(RecordInvalid):  # Past the overlay's 59.
+            self.store.update(dock["id"], {"settings": {**dock["settings"], "keys_max": 60}},
+                              self.store.get(dock["id"])["revision"])
+
+    def test_a_keys_run_menu_sits_under_its_dock_at_the_keys_left_edge(self):
+        """program-slot.md: the run menu is placed under the dock at the key's left edge with style.menu's run_gap
+        (Synapse_Overlay host.py POPUP_GAP 4 px), above the dock when there is no room below, kept on the screen; a
+        dock's own menu keeps its edge and menu_gap."""
+        import json
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        from synapse_hud.pages import PAGES
+        js = (PAGES / "draw.js").read_text(encoding="utf-8")
+        start = re.search(r"\n  function place\(", js).start()
+        depth, i = 0, js.index("{", start)
+        while True:
+            depth += {"{": 1, "}": -1}.get(js[i], 0)
+            i += 1
+            if depth == 0:
+                break
+        options = self.store.get("style.menu")["fields"]["options"]
+        script = js[start:i] + """
+const o = JSON.parse(process.argv[1]);
+const style = (ctx, kind) => ({options: kind === "menu" ? {edge: o.edge, gap: 10, run_gap: o.run_gap} : {}});
+const r = (l, t, w, h) => ({left: l, top: t, width: w, height: h, right: l + w, bottom: t + h});
+function at(mode, key, dock, height) {
+  const set = {}, box = {offsetWidth: 200, offsetHeight: 120, dataset: {}, classList: {add() {}},
+                         style: {setProperty: (k, v) => { set[k] = v; }}};
+  const ctx = {container: {getBoundingClientRect: () => r(0, 0, 800, height)}, view: {frame: {}}};
+  place(ctx, box, null, mode, {a: key, dk: dock, bar: null});
+  return [set.left, set.top];
+}
+console.log(JSON.stringify([
+  at("run", r(100, 10, 36, 36), r(90, 4, 300, 48), 600),
+  at("menu", r(100, 10, 36, 36), r(90, 4, 300, 48), 600),
+  at("run", r(100, 136, 36, 36), r(90, 130, 300, 48), 200),
+  at("run", r(750, 10, 36, 36), r(500, 4, 296, 48), 600)]));
+"""
+        out = subprocess.run([node, "-e", script, json.dumps(options)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual((options["run_gap"], options["edge"]), (4, 4))
+        self.assertEqual(json.loads(out.stdout), [["100px", "56px"], ["96px", "62px"], ["100px", "6px"],
+                                                   ["596px", "56px"]])
 
     def test_the_dock_section_shows_as_the_overlays_by_lock_with_its_list_and_note(self):
         """docs/reference/overlay-buttons/dock-menus.md: a dock of the owner's offers Add an app, Browse, Rename, Fill with
@@ -130,28 +242,31 @@ class Drawing(unittest.TestCase):
         edit = {"edit": True}
         menu = drawing.menu(self.store, tree, "hud.programs.t3code", edit)
         self.assertEqual(menu["title"], "T3 Code")
-        self.assertEqual([s["id"] for s in menu["sections"]], ["program", "button"])  # Its own Remove (the overlay's).
+        # Its own Move left, Move right and Remove stand for the button kind's; Move to dock and Show as are the
+        # button kind's (the owner's ruling on issue 325: every key's menu holds them).
+        self.assertEqual([s["id"] for s in menu["sections"]], ["program", "button"])
         entries = {e["id"]: e for s in menu["sections"] for e in s["entries"]}
         self.assertNotIn("menu.button.remove", entries)
-        start = entries["hud.programs.t3code.menu.start"]  # The mockup's toggle over program.start (on = background).
-        self.assertEqual((start["entry_type"], start["label"], start["value"]),
-                         ("toggle", "Start in the background", True))
+        start = entries["hud.programs.t3code.menu.start"]  # The overlay's Behaviour radio over program.start.
+        self.assertEqual((start["entry_type"], start["label"], [o["label"] for o in start["options"]], start["value"]),
+                         ("choice", "Behaviour", ["Start in the background", "Bring to the front"], "background"))
         dock = self.store.get("hud.programs")
         self.store.update(dock["id"], {"settings": {**dock["settings"], "program": {"start": "front"}}},
                           dock["revision"])
         menu = drawing.menu(self.store, tree, "hud.programs.t3code", edit)
-        self.assertIs({e["id"]: e for s in menu["sections"] for e in s["entries"]}
-                      ["hud.programs.t3code.menu.start"]["value"], False)
+        self.assertEqual({e["id"]: e for s in menu["sections"] for e in s["entries"]}
+                         ["hud.programs.t3code.menu.start"]["value"], "front")
         dock = self.store.get("hud.programs")  # Opacity is a fraction shown as the mockup's percent (REQ-0014).
         self.store.update(dock["id"], {"settings": {**dock["settings"], "frame": {"opacity": 0.9}}}, dock["revision"])
         opacity = {e["id"]: e for s in drawing.menu(self.store, tree, "hud.programs")["sections"]
                    for e in s["entries"]}["menu.dock.opacity"]
         self.assertEqual((opacity["value"], opacity["shown"]), (0.9, "90%"))
-        self.assertEqual(entries["menu.button.move"]["value"], "Programs")  # shows: {dock}, as the mockup has it.
         own = self.store.get("hud.programs.t3code.menu")
         self.store.update(own["id"], {"fields": {**own["fields"], "omit": []}}, own["revision"])
         menu = drawing.menu(self.store, tree, "hud.programs.t3code", edit)
         self.assertEqual([s["id"] for s in menu["sections"]], ["program", "button", "remove"])
+        self.assertEqual({e["id"]: e for s in menu["sections"] for e in s["entries"]}["menu.button.move"]["value"],
+                         "Programs")  # shows: {dock}, as the mockup has it.
         # Remove from dock acts on one click, as Synapse_Overlay's remove_slot (menus.json: no confirm); the HUD's line
         # said "Remove T3 Code from Programs?" yet acted on the first click anyway (comparison report, 16 November 2026).
         self.assertNotIn("confirm", {e["id"]: e for s in menu["sections"] for e in s["entries"]}["menu.button.remove"])

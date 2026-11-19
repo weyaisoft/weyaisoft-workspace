@@ -109,6 +109,20 @@ class Tree:
         is not moved, resized, reset, added to, reordered or emptied (Synapse_Overlay's docks.py lock)."""
         return bool((self.settings(node_id)["values"].get("frame") or {}).get("locked"))
 
+    def room(self, dock_id):
+        """(how many more keys the dock takes, the words that refuse one past that): its keys_max setting less the
+        keys (buttons) it holds, and its full_note setting with {keys_max} filled (Synapse_Overlay docks.py SLOTS_MAX
+        and "The dock is full (59 apps)"). (None, None) when dock_id is not a dock or sets no limit."""
+        dock = self.store.get(dock_id) if isinstance(dock_id, str) else None
+        if dock is None or dock["kind"] != "dock":
+            return None, None
+        values = self.settings(dock_id)["values"]
+        most = values.get("keys_max")
+        if not isinstance(most, int) or isinstance(most, bool):
+            return None, None
+        held = sum(1 for c in self.store.children(dock_id) if c["kind"] == "button")
+        return max(0, most - held), str(values.get("full_note") or "").replace("{keys_max}", str(most))
+
     # Writing.
 
     def create(self, record):

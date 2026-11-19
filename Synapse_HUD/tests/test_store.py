@@ -285,7 +285,7 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual(store.check(), [])
         menu = drawing.menu(store, Tree(store), b, {"states": {b: "idle"}})
         self.assertEqual([e["id"] for s in menu["sections"] if s["id"] == "program" for e in s["entries"]],
-                         [b + ".menu.run"])
+                         [b + ".menu.run", b + ".menu.left", b + ".menu.remove"])  # Moves on every key (issue 325).
 
     def _seed_copy(self, name, change):
         """data/seed copied to tmp/name with change(path -> record or None) applied to each file it returns for."""

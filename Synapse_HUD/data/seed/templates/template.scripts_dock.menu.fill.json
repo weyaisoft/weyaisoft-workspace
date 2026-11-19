@@ -15,7 +15,8 @@
     "behaviour": "behaviour.fill_dock",
     "working": "Loading your most used apps…",
     "keeps_open": true,
-    "unlocked_only": true
+    "unlocked_only": true,
+    "not_full": true
   },
   "settings": {},
   "permissions": []

@@ -89,6 +89,12 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 40
+                },
+                "script_text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "description": "The warning's words on a key that starts a script, in place of text (Synapse_Overlay's close warning: a script is asked to end)."
                 }
               },
               "description": "A warning the menu shows in place of its entries before the entry runs (Synapse_Overlay's close warning): its title, its words and its two buttons; the first runs the entry, the second runs nothing. {label} and {dock} are filled."
@@ -254,6 +260,14 @@
           ],
           "description": "Not offered while the menu's node is first (or last) among its parent's nodes of its kind (Move left, Move right)."
         },
+        "no_script": {
+          "type": "boolean",
+          "description": "Not offered on a key that starts a script (Synapse_Overlay's slot: a script has no window to bring to the front, and no Behaviour or Layout, docks.py:364-372)."
+        },
+        "not_full": {
+          "type": "boolean",
+          "description": "Not offered while the menu's dock holds as many keys as its keys_max setting (Synapse_Overlay's full dock: no Add an app or Fill with most used, docks.py:355)."
+        },
         "inline": {
           "type": "boolean",
           "description": "For a picker: its list is drawn in the menu itself, one line per node, rather than behind the entry."
@@ -262,9 +276,17 @@
           "$ref": "urn:synapse-hud:node#/$defs/name",
           "description": "For a choice or picker that runs a behaviour with one of its options: the setting (dotted) whose value is the option it shows as chosen (a program button's Layout)."
         },
+        "marks_unset": {
+          "$ref": "urn:synapse-hud:node#/$defs/name",
+          "description": "For a choice that marks a setting: the option shown as chosen while the setting holds nothing (a program button's Layout reads Off)."
+        },
         "fills": {
           "$ref": "urn:synapse-hud:node#/$defs/name",
-          "description": "For a field that runs a behaviour: the behaviour input its text is given as, saved by the field's check icon (Rename's label; keys on a dock act as nobody, so Enter saves nothing)."
+          "description": "For a field that runs a behaviour: the behaviour input its text is given as, saved by the field's check icon (keys on a dock act as nobody, decision settings-window), or with key_commit also by Enter, Tab or leaving it (the owner, 19 November 2026: Rename alone commits on Enter, Tab or blur)."
+        },
+        "key_commit": {
+          "type": "boolean",
+          "description": "For a field that fills a behaviour input: drawn as its line until the owner's own mouse click on that line opens it (Synapse_Overlay's Rename), and then Enter, Tab or leaving it commits its text, checked as the check icon's save is, and Escape puts the old text back. The owner, 19 November 2026: Rename alone commits on Enter, Tab or blur; every other field and entry still needs his click."
         },
         "asks_file": {
           "type": "object",

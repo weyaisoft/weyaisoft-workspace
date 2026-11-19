@@ -3,7 +3,7 @@
   "parent_id": "store.templates",
   "kind": "menu",
   "label": "Button menu",
-  "description": "Every button's right-click menu (the button kind's default menu).",
+  "description": "Every key's right-click menu (the button kind's default menu): Move to dock, Move left, Move right, Show as and Remove from dock (the owner, issue 325: any icon to any dock, and its place in it).",
   "order": 20,
   "owner": "synapse",
   "lifetime": null,
@@ -19,7 +19,9 @@
         "label": ""
       }
     ],
-    "omit": []
+    "omit": [],
+    "right_click": true,
+    "locked_note": "the dock is locked: unlock it first"
   },
   "settings": {},
   "permissions": []

@@ -13,7 +13,9 @@
       "program": "{program}",
       "start": {
         "$setting": "program.start"
-      }
+      },
+      "not_running": "{name} is not running",
+      "not_closed": "{name} did not close, so it was not started again"
     }
   },
   "settings": {},
