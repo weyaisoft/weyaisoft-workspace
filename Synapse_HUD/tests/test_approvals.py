@@ -177,6 +177,19 @@ class ApprovalTests(unittest.TestCase):
             self.call("approval_mode_request", {"mode": "bypass"}, OWNER)
         self.assertEqual(e.exception.code, "refused")
 
+    def test_a_caller_in_bypass_still_gets_every_ask(self):
+        """Lead's ruling (issue 343), as Synapse_Overlay: bypass is only a mode the client reads; a setup request in
+        bypass still asks the owner, and nothing is made before his Approve."""
+        self.perms.set_approval_mode("agent:alpha", "bypass", OWNER)
+        self.assertEqual(self.call("approval_mode_get", {})["mode"], "bypass")  # The mode it reads.
+        docks = len(self.store.nodes("dock"))
+        asked = self.call("dock_new", {"kind": "empty"})
+        self.assertEqual(asked["answer"], "ask")
+        _, ask = self.only_ask()
+        self.assertEqual((ask["caller"], ask["action"]), ("agent:alpha", "action:dock_new"))
+        self.assertEqual(len(self.store.nodes("dock")), docks)
+        self.assertEqual(self.tools.answer("agent:alpha", "action:dock_new", "config.new_dock"), "ask")
+
     def test_bypass_is_kept_across_a_restart_with_its_warning_and_closing_it_sets_ask(self):
         self.perms.set_approval_mode("agent:alpha", "bypass", OWNER)
         dock = self.approvals.warnings.dock_id("agent:alpha")

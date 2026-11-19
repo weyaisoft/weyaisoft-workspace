@@ -229,18 +229,16 @@ class Tools:
     # Permission.
 
     def answer(self, caller, action, node_id):
-        """What the rules answer the caller for action on node_id, an ask counting as allow in bypass mode."""
-        answer = self.permissions.resolve(caller, action, node_id).answer
-        if answer == "ask" and self.permissions.approval_mode(caller) == "bypass":
-            return "allow"
-        return answer
+        """What the rules answer the caller for action on node_id; bypass is only a mode the caller reads, so an ask
+        stays an ask."""
+        return self.permissions.resolve(caller, action, node_id).answer
 
     def permit(self, call, nodes, actions, inputs=None, words=None, passed=None, owner_says=False):
         """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
         bound to, when more than the call's own inputs; words: what an ask says on the trusted surface ({what,
         where}). Each node that asks gets its own ask, in turn (Permissions.request_all). passed: a set given the
         nodes whose ask this let through, so a later check in the same call knows what the owner approved.
-        owner_says: only the owner's Approve lets it through (a rule's allow asks; bypass does not count)."""
+        owner_says: only the owner's Approve lets it through (a rule's allow asks too)."""
         decision = self.permissions.request_all(call.caller, actions, nodes, inputs or call.inputs, grant=call.grant,
                                                 words=words, owner_says=owner_says)
         if passed is not None:
@@ -513,7 +511,8 @@ class Tools:
     def approval_mode_request(self, call):
         """Synapse_Overlay's approval_mode_request: ask applies at once, as does bypass while already on; bypass
         otherwise is an ask on config.approvals (action:approval_mode_request) in its words, which only the owner's
-        Approve lets through (never a rule's allow or bypass itself); with his grant it is set."""
+        Approve lets through (never a rule's allow); with his grant it is set. The mode is the caller's to read: it
+        lets none of its asks through."""
         cfg, asked = self._approvals(call)
         if asked:
             return asked

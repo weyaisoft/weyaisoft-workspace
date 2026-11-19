@@ -26,10 +26,11 @@ in place of the line naming one action. A grant lets the call through only when 
 now; when it covers part of it, it is spent into the next ask, so the owner's last Approve covers everything he was asked
 about and nothing he was not. A grant from such a chain lapses no later than the first Approve's would have.
 
-Approval modes, per caller: ask (the default) or bypass, in which an ask answer is allowed without asking (deny still
-denies). Only the owner sets bypass; while it is on, standing_warnings() lists it, and closing the warning
+Approval modes, per caller: ask (the default) or bypass. As Synapse_Overlay's, bypass is only a mode the caller reads
+(approval_mode_get, the approval_mode event): it lets no ask through, so every ask happens whatever the mode (lead's
+ruling, issue 343). Only the owner sets bypass; while it is on, standing_warnings() lists it, and closing the warning
 (warning_closed) puts it back to ask. A request made with owner_says (setting bypass itself) is never let through by
-bypass or by a rule's allow: only the owner's Approve answers it. The modes, with since when, are kept in the sealed
+a rule's allow: only the owner's Approve answers it. The modes, with since when, are kept in the sealed
 store.approvals (MODES_STATE), so they and their warnings come back after a restart; mode_listeners hear each change.
 
 Service asks (Synapse_Overlay approvals.py, docs/reference/overlay-buttons/approvals.md): a service asking the owner to
@@ -75,11 +76,11 @@ class Decision(NamedTuple):
     answer: str  # allow, ask or deny
     source: str | None  # the node whose rule decided it; None when no rule matched
     rule: dict | None
-    via: str | None = None  # "grant" or "bypass" when an ask answer was let through
+    via: str | None = None  # "grant" when an ask answer was let through by the owner's Approve
     ask_id: str | None = None  # the ask opened for the owner, when answer is ask
     action: str | None = None  # request_all: the action and node this answer is for (an ask: the one it names)
     node_id: str | None = None
-    passed: frozenset = frozenset()  # request_all: the nodes whose ask this allow let through (by grant or bypass)
+    passed: frozenset = frozenset()  # request_all: the nodes whose ask this allow let through (by a grant)
 
 
 def inputs_sha256(inputs):
@@ -153,11 +154,11 @@ class Permissions:
         return decision
 
     def request(self, caller, action, node_id, inputs, grant=None, words=None, owner_says=False):
-        """Whether caller may do action on node_id with these inputs now. An ask answer is let through by a matching
-        grant (spending it) or by the caller's bypass mode; otherwise it opens an ask for the owner (Decision.ask_id).
-        words: what the ask says on the trusted surface in place of its own lines ({"what", "where"}: a Disable says
-        what Synapse will do), kept with the ask. owner_says: only his Approve lets it through (a rule's allow asks,
-        bypass does not count)."""
+        """Whether caller may do action on node_id with these inputs now. An ask answer is let through only by a
+        matching grant (spending it), whatever the caller's approval mode; otherwise it opens an ask for the owner
+        (Decision.ask_id). words: what the ask says on the trusted surface in place of its own lines ({"what",
+        "where"}: a Disable says what Synapse will do), kept with the ask. owner_says: only his Approve lets it through
+        (a rule's allow asks too)."""
         return self.request_all(caller, [action], [node_id], inputs, grant=grant, words=words,
                                 owner_says=owner_says)
 
@@ -198,9 +199,6 @@ class Permissions:
             if held is not None and held["covers"] == wanted:
                 del self.grants[key]
                 return decision._replace(answer="allow", via="grant", action=action, node_id=node_id,
-                                         passed=frozenset(asking))
-            if self.modes.get(caller) == "bypass" and not owner_says:
-                return decision._replace(answer="allow", via="bypass", action=action, node_id=node_id,
                                          passed=frozenset(asking))
             carried, lapses = frozenset(), {}
             if held is not None:

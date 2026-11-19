@@ -11,8 +11,9 @@ rules ask him; his Approve resumes it), or by approving an agent's approval_mode
 at once. While a caller is in bypass its standing warning (Warnings: a dock copied from the warning template, kept above
 every other window) shows; the owner closing it with its x puts that caller back to ask. At start every caller stored as
 bypass gets its warning again. A change the owner makes, or a warning closed, tells the caller with an approval_mode event
-{mode, since, by}. In the HUD, bypass lets a permission ask through for that caller (Permissions.request_all); it never
-answers a service ask (approval_ask, needs_approval) and never sets bypass (owner_says).
+{mode, since, by}. As Synapse_Overlay's, bypass is only a mode the client reads (approval_mode_get, the approval_mode
+event): it lets none of its asks through, permission asks and setup requests included, never answers a service ask
+(approval_ask, needs_approval) and never sets bypass (owner_says).
 
 The needs_approval round trip (call_approved): a service's tool, called for a button (tool.run) or a kept item's
 delete, that answers {status: needs_approval, what, approval: {tool, inputs_sha256}} names the tool called and a

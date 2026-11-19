@@ -218,11 +218,11 @@ Has:
 - Ask timeout 600 s, grant lapse 300 s and answer_after_s 1 s as settings on the permission kind
   (`data/seed/kinds/permission.json:37-61`).
 - A restart ends every pending ask and lapses every grant (held in memory, `permissions.py:31-32`).
-- Approval modes ask and bypass per caller; bypass only from the owner; bypass lets an ask answer through on the server
-  (`synapse_hud/core/permissions.py`, `request_all`; `tools.py` `answer`); the caller's mode shows in the describe
-  reply. Unlike the overlay's, where bypass is only a mode the client reads, a HUD client in bypass skips the
-  permission asks its calls would make (its setup requests included); it never answers a service's own ask and never
-  sets bypass itself (`owner_says`).
+- Approval modes ask and bypass per caller; bypass only from the owner. As the overlay's, bypass is only a mode the
+  client reads (approval_mode_get, the approval_mode event, the describe reply): it lets no ask through, so every ask
+  the overlay makes under bypass happens in the HUD too, permission asks and setup requests included (lead's ruling,
+  issue 343; `synapse_hud/core/permissions.py` `request_all`, `tools.py` `answer`). Setting bypass itself is answered
+  only by the owner's Approve, never by a rule's allow (`owner_says`).
 - Screens' Approvals tab, read-only, the 20 soonest to expire (`synapse_hud/core/screens/screens.py:730-735`).
 - Since issue 343 (hud/approvals), `synapse_hud/core/approvals.py` and `config.approvals` (every word, the cuts and the
   warning's template):

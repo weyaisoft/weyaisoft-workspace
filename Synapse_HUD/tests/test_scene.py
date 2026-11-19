@@ -36,6 +36,14 @@ MONITORS = [{"name": "\\\\.\\DISPLAY1", "rect": [0, 0, 1280, 800], "work": [0, 0
 NONE, OUT = win32.WDA_NONE, win32.WDA_EXCLUDEFROMCAPTURE
 
 
+def allow_at_defaults(store, caller):
+    """An allow rule for caller on the permission defaults: what bypass did before it became a mode the caller only
+    reads (issue 343). Asks it would make go ahead; a node's deny still denies and no guard is loosened."""
+    base = store.get("store.permissions")
+    rules = [*base["permissions"], {"who": caller, "what": "*", "answer": "allow"}]
+    store.update("store.permissions", {"permissions": rules}, base["revision"])
+
+
 class FakeWindows:
     """Windows' side of the host's windows: each window's rectangle and display affinity. A layered window refuses an
     affinity change, as Windows does (error 8)."""
@@ -541,7 +549,7 @@ class WithheldTests(unittest.TestCase):
     def test_a_failed_press_never_returns_the_buttons_tool_service_or_inputs(self):
         """PR 284 review A: act's run_failed said the run's error whole, and tool.run's error names the service and
         the tool it was set with ("there is no service secret_service"), which describe withholds."""
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        allow_at_defaults(self.store, "agent:alpha")  # The press goes ahead without an ask, to fail in its run.
         self.store.create({"id": "hud.programs.call", "parent_id": "hud.programs", "kind": "button", "label": "Call",
                            "description": "Calls a tool.", "owner": "owner",
                            "fields": {"label": "Call", "behaviour": "hud.programs.call.run", "does": "Calls."},
@@ -565,7 +573,7 @@ class WithheldTests(unittest.TestCase):
         values out of the error still let a dict's keys through (the check quotes {'private_key': 1} whole), so the
         caller is now told fixed words and the error goes only to the button's owner, in its run event."""
         from synapse_hud.service.tools import RUN_FAILED
-        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        allow_at_defaults(self.store, "agent:alpha")  # The press goes ahead without an ask, to fail in its run.
         for n, (value, withheld) in enumerate([("C:\\private\\notes", "private"), (4242, "4242"),
                                                ({"$setting": "voice_language"}, "en-gb"),
                                                ({"private_key": 1}, "private_key")]):

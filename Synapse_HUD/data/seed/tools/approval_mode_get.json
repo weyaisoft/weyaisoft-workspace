@@ -3,7 +3,7 @@
   "parent_id": "store.tools",
   "kind": "tool",
   "label": "approval_mode_get",
-  "description": "Your approval mode and since when: ask (the default: ask the owner with approval_ask before any step that needs approval) or bypass (the owner let you act without asking). Read it before such a step.",
+  "description": "Your approval mode and since when: ask (the default: ask the owner with approval_ask before any step that needs approval) or bypass (the owner let you act without asking him first with approval_ask). Read it before such a step. It is only a mode you read: every ask the HUD itself makes still happens.",
   "order": 63,
   "owner": "synapse",
   "lifetime": null,
