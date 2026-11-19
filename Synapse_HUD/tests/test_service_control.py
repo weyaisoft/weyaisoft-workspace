@@ -323,6 +323,18 @@ class Watcher(unittest.TestCase):
         self.assertFalse(lifecycle.watched(self.runtime))
         self.assertIsNone(lifecycle.read_state(self.runtime))
 
+    def test_a_record_left_by_an_unclean_shutdown_is_not_taken_for_the_first_hud_coming_up(self):
+        lifecycle.write_state(self.runtime, state="running", port=8850)  # Left by a HUD killed at shutdown.
+
+        class Fails:  # The logon task's first HUD: it fails before it comes up (no running record of its own).
+            def wait(self, timeout=None):
+                return 2
+        start = lambda command: self.started.append(command) or Fails()  # noqa: E731
+        self.assertEqual(supervisor.watch(self.runtime, port=0, windows=False, start=start,
+                                          values=lambda runtime: (0, 5, 300), log=self.lines.append), 2)
+        self.assertEqual(len(self.started), 1)  # Not started again: it never came up.
+        self.assertIn("exited with code 2 before it came up; not starting it again", self.lines[-1])
+
 
 if __name__ == "__main__":
     unittest.main()
