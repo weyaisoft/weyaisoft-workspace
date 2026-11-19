@@ -80,7 +80,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.3.0")
+        self.assertEqual(manual["manual_version"], "1.4.0")  # 1.4.0: monitor_get and monitor_panel.
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
