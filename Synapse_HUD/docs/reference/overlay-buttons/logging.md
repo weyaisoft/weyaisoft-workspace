@@ -103,5 +103,5 @@ Lacks:
 
 - A line per tool call: the server builds {path, caller, status, error} (`synapse_hud/service/server.py:243-244`) but
   `build()` is called with no emit, so it is dropped (`synapse_hud/service/__init__.py:10`, `__main__.py:58`).
-- The service lifecycle lines: starting, started (with containers, asks and grants counts), stopping, stopped, and
-  "tick failed" once per reason.
+- The service lifecycle lines: starting, started, stopping and stopped are built on hud/logon (service.md); still
+  missing are started's counts and "tick failed" once per reason.

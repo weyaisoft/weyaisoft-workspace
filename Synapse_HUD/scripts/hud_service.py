@@ -11,21 +11,29 @@
   status   running or not, with its pid and port (read from runtime/service.json, which the HUD process writes
            itself), and "not watched" when no watcher holds it; while the watcher is waiting to start the HUD again:
            not running, starting again
+  logon-on   add the per-user Task Scheduler task "Synapse HUD": pythonw -m synapse_hud.supervisor (the watcher, so a
+             HUD that dies is started again) in this folder at the owner's logon, without elevation, no time limit, on
+             battery too, one copy (as Synapse_Overlay's overlay_service.py logon-on)
+  logon-off  remove that task
 
 Exit 0 when the command did what it says (start and stop also when already so; status when running), 1 otherwise.
---runtime DIR acts on a copy run on another runtime folder and --port N starts it on another port (0: any free one;
-the tests). Without --port the service takes the config record's port (default 8850). --no-windows starts the tool
-server alone (the tests use it, so no window opens on the owner's PC). Every child process starts hidden.
+The logon task always runs on runtime/. --runtime DIR acts on a copy run on another runtime folder and --port N starts
+it on another port (0: any free one; the tests). Without --port the service takes the config record's port (default
+8850). --no-windows starts the tool server alone (the tests use it, so no window opens on the owner's PC). Every child
+process starts hidden.
 Run: .venv/Scripts/python.exe scripts/hud_service.py status
 """
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
+import tempfile
 import time
 import warnings
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -34,6 +42,8 @@ from synapse_hud import lifecycle, supervisor  # noqa: E402
 PYTHONW = lifecycle.ROOT / ".venv" / "Scripts" / "pythonw.exe"
 DETACHED_PROCESS, CREATE_NO_WINDOW = 0x00000008, 0x08000000
 WAIT_S = 30
+TASK = "Synapse HUD"  # The logon task's name in Task Scheduler.
+SCHTASKS = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "schtasks.exe"
 
 
 def service_command(runtime=lifecycle.RUNTIME, port=None, windows=True):
@@ -100,13 +110,62 @@ def status(runtime=lifecycle.RUNTIME, out=print):
     return 0
 
 
+# The logon task -------------------------------------------------------------------------------------------------------
+def task_xml(user):
+    """The task: a logon trigger for user alone, run as user without elevation, the HUD's watcher in this folder."""
+    user, command, folder = escape(user), escape(f'"{PYTHONW}"'), escape(str(lifecycle.ROOT))  # Quoted: spaces.
+    return f"""<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>Synapse HUD service (scripts/hud_service.py logon-on)</Description></RegistrationInfo>
+  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>{user}</UserId></LogonTrigger></Triggers>
+  <Principals><Principal id="Author">
+    <UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel>
+  </Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>5</Priority>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author"><Exec>
+    <Command>{command}</Command><Arguments>-m synapse_hud.supervisor</Arguments>
+    <WorkingDirectory>{folder}</WorkingDirectory>
+  </Exec></Actions>
+</Task>
+"""
+
+
+def _schtasks(args, run, out):
+    done = run([str(SCHTASKS), *args], capture_output=True, text=True, errors="replace", creationflags=CREATE_NO_WINDOW)
+    out((done.stdout or done.stderr or "").strip() or f"schtasks exit {done.returncode}")
+    return 0 if done.returncode == 0 else 1
+
+
+def logon_on(run=subprocess.run, out=print, environ=os.environ):
+    user = f"{environ['USERDOMAIN']}\\{environ['USERNAME']}"
+    with tempfile.TemporaryDirectory(prefix="hud-task-") as folder:
+        path = Path(folder) / "task.xml"
+        path.write_text(task_xml(user), encoding="utf-16")  # schtasks reads task XML as UTF-16.
+        return _schtasks(["/Create", "/TN", TASK, "/XML", str(path), "/F"], run, out)
+
+
+def logon_off(run=subprocess.run, out=print):
+    return _schtasks(["/Delete", "/TN", TASK, "/F"], run, out)
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Start, stop and check the HUD service.")
-    parser.add_argument("command", choices=["start", "stop", "status"])
+    parser = argparse.ArgumentParser(description="Start, stop and check the HUD service; run it at logon.")
+    parser.add_argument("command", choices=["start", "stop", "status", "logon-on", "logon-off"])
     parser.add_argument("--runtime", type=Path, default=lifecycle.RUNTIME, help="the runtime folder (default runtime/)")
     parser.add_argument("--port", type=int, default=None, help="start on this port (default: the config record's)")
     parser.add_argument("--no-windows", action="store_true", help="start the tool server without the window host")
     args = parser.parse_args(argv)
+    if args.command in ("logon-on", "logon-off"):
+        if Path(args.runtime).resolve() != lifecycle.RUNTIME or args.port is not None or args.no_windows:
+            parser.error("the logon task always runs the HUD on runtime/, its own port and its windows")
+        return logon_on() if args.command == "logon-on" else logon_off()
     try:
         if args.command == "start":
             return start(args.runtime, port=args.port, windows=not args.no_windows)

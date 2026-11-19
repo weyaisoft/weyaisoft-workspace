@@ -79,6 +79,10 @@ class Control(unittest.TestCase):
         self.assertTrue(lines[1].startswith("already running"))
         self.assertEqual(lines[-1], "stopped")
         self.assertRegex((self.runtime / "crash.log").read_text(encoding="utf-8"), r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d started")
+        said = [line[20:] for line in (self.runtime / "service.log").read_text(encoding="utf-8").splitlines()]
+        life = [s for s in said if s.split(":")[0] in ("starting", "started", "stopping", "stopped")]
+        self.assertEqual([s.split(":")[0] for s in life], ["starting", "started", "stopping", "stopped"])  # Overlay's.
+        self.assertIn(f"started: port {port}", life)
 
     def test_a_start_made_while_the_watcher_waits_waits_its_restart_wait_too(self):
         hold = lifecycle.Claim.watch(self.runtime)  # A watcher waiting restart_wait_s to start the HUD again.
@@ -188,6 +192,52 @@ class Control(unittest.TestCase):
         self.assertRegex(path.read_text(encoding="utf-8"), r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d line 29 x")
         self.assertIn("line 27 ", (self.runtime / "host.log.1").read_text(encoding="utf-8"))  # Newest old file is .1.
         self.assertNotIn("line 00 ", "".join(p.read_text(encoding="utf-8") for p in self.runtime.iterdir()))
+
+
+class LogonTask(unittest.TestCase):
+    """The logon task (as Synapse_Overlay's overlay_service.py logon-on): the XML schtasks is given; no real call."""
+
+    def test_the_task_runs_the_watcher_here_at_owner_logon_without_elevation_one_copy(self):
+        import xml.etree.ElementTree as ET
+        ns = {"t": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
+        root = ET.fromstring(hud_service.task_xml("PC\owner & co").encode("utf-16"))
+        self.assertEqual(root.find("t:Triggers/t:LogonTrigger/t:UserId", ns).text, "PC\owner & co")  # Escaped, kept.
+        self.assertEqual(root.find("t:Principals/t:Principal/t:RunLevel", ns).text, "LeastPrivilege")
+        self.assertEqual(root.find("t:Principals/t:Principal/t:LogonType", ns).text, "InteractiveToken")
+        self.assertEqual(root.find("t:Settings/t:MultipleInstancesPolicy", ns).text, "IgnoreNew")
+        self.assertEqual(root.find("t:Settings/t:ExecutionTimeLimit", ns).text, "PT0S")
+        self.assertEqual(root.find("t:Settings/t:DisallowStartIfOnBatteries", ns).text, "false")
+        run = root.find("t:Actions/t:Exec", ns)
+        self.assertEqual(run.find("t:Command", ns).text, f'"{hud_service.PYTHONW}"')
+        self.assertEqual(run.find("t:Arguments", ns).text, "-m synapse_hud.supervisor")  # The watcher, not the HUD.
+        self.assertEqual(run.find("t:WorkingDirectory", ns).text, str(lifecycle.ROOT))
+
+    def test_logon_on_and_off_call_schtasks_hidden_on_the_synapse_hud_task(self):
+        calls = []
+
+        def run(args, **kw):
+            seen = Path(args[args.index("/XML") + 1]).read_text(encoding="utf-16") if "/XML" in args else None
+            calls.append((args, kw, seen))
+            return subprocess.CompletedProcess(args, 0, stdout="SUCCESS", stderr="")
+        said = []
+        env = {"USERDOMAIN": "PC", "USERNAME": "owner"}
+        self.assertEqual(hud_service.logon_on(run=run, out=said.append, environ=env), 0)
+        self.assertEqual(hud_service.logon_off(run=run, out=said.append), 0)
+        (on, on_kw, xml), (off, off_kw, _) = calls
+        self.assertEqual(on[1:5] + on[6:], ["/Create", "/TN", "Synapse HUD", "/XML", "/F"])
+        self.assertIn("<UserId>PC\owner</UserId>", xml)
+        self.assertEqual(off[1:], ["/Delete", "/TN", "Synapse HUD", "/F"])
+        for kw in (on_kw, off_kw):
+            self.assertEqual(kw["creationflags"], hud_service.CREATE_NO_WINDOW)  # Every child process starts hidden.
+        self.assertEqual(said, ["SUCCESS", "SUCCESS"])
+        failed = lambda args, **kw: subprocess.CompletedProcess(args, 1, stdout="", stderr="ERROR: Access is denied.")
+        self.assertEqual(hud_service.logon_off(run=failed, out=said.append), 1)
+        self.assertEqual(said[-1], "ERROR: Access is denied.")
+
+    def test_the_logon_task_refuses_another_runtime_folder_port_or_no_windows(self):
+        for extra in (["--runtime", "elsewhere"], ["--port", "0"], ["--no-windows"]):
+            with self.assertRaises(SystemExit):
+                hud_service.main(["logon-on", *extra])
 
 
 def _watcher(runtime):

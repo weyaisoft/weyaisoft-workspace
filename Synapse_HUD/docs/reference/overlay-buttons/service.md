@@ -172,6 +172,8 @@ Has:
 
 Lacks:
 
-- Run at logon: no logon task in `scripts/hud_service.py` (no schtasks, no logon-on or logon-off).
-- The start and stop lines in service.log ("starting", "started" with counts, "stopping", "stopped"), and "tick
-  failed" once per reason: the HUD's service.log gets start-up failures and the watcher's lines only (logging.md).
+- Run at logon: built on hud/logon (`scripts/hud_service.py logon-on` and `logon-off`, task "Synapse HUD", running
+  the watcher `synapse_hud.supervisor` so a HUD that dies is started again).
+- The start and stop lines in service.log: built on hud/logon as "starting: pid, runtime", "started: port",
+  "stopping" and "stopped" (`synapse_hud/__main__.py`). Not built: the overlay's counts on "started" (the HUD holds
+  asks and grants in memory, so a start always has none) and "tick failed" (the HUD has no single tick).
