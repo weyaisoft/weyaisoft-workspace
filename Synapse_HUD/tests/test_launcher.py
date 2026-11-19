@@ -1,0 +1,364 @@
+"""The launcher (REQ-0049, docs/reference/overlay-buttons/launcher.md; Synapse_Overlay programs.py, panel.html
+buildLauncher, host.py open_launcher and dismiss): its groups from records, the hotkey opening and putting it away, the
+keyboard taken and given back, Escape and another app putting it away, showing while Hide everything is on, a click
+running any command and Enter only those that open or show something, and the page's search, arrows, Enter and Escape.
+
+No test holds a real key or takes the real foreground: win32's foreground calls stand in (a list holds the window in
+front), and the page runs in headless Edge, started hidden, its messages caught by a stand-in for WebView2's."""
+import json
+import queue
+import shutil
+import subprocess
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from synapse_hud.core import drawing, launcher
+from synapse_hud.core.answers import Answers
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.services import Services
+from synapse_hud.core.store import Store
+from synapse_hud.core.themes import theme_in_use
+
+ROOT = Path(__file__).resolve().parents[1]
+LIST, DOCK = "hud.launcher.list", "hud.launcher"
+NOTEPAD, OTHER = 0x111, 0x222
+
+
+class FakeCameras:
+    """cameras.Cameras as the launcher reads it: its listing."""
+
+    def __init__(self, cameras):
+        self.cameras = cameras
+
+    def listing(self):
+        return {"cameras": self.cameras, "pick": "auto", "shown": None}
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-launcher-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+
+    def host(self, now=None):
+        """A window host on this store, its raw input fed by the test (tests/test_host.py AsksAndEdit._host)."""
+        from tests.test_host import AsksAndEdit
+        self.perms = Permissions(self.store)
+        services = Services(self.store)
+        self.addCleanup(services.close)
+        self.hud = Behaviours(self.store, self.perms, framework_registry(System(), services))
+        self.answers = Answers(self.perms)
+        self.now = now or [100.0]
+        return AsksAndEdit._host(self, self.now, [500, 300, 768, 416])
+
+    def window(self, host, hwnd=0x500):
+        """The launcher's window as the host sees it: shown, its model drawn with its commands."""
+        w = SimpleNamespace(hwnd=hwnd, node_id=DOCK, visible=True, want=True, leaving=None, lock=threading.RLock(),
+                            hover=False, over=False, focused=False, prev=0, blur_seq=0, jobs=queue.Queue(), press=None,
+                            mark=None, turns=threading.Condition(), turn=0, ask=False, focus_page=mock.Mock())
+        host.windows[DOCK] = w
+        self.drawn(host, w)
+        return w
+
+    def drawn(self, host, w):
+        page = launcher.shown(host.launcher_page(self.store.get(LIST)))
+        w.model = {"nodes": {DOCK: {}, LIST: {}}, "view": {"values": {LIST: page}}}
+
+    def foreground(self, front):
+        """win32's foreground calls standing in: front[0] is the window in front; SetForegroundWindow moves it."""
+        def give(hwnd):
+            front[0] = hwnd
+            return True
+        self.ex = []
+        for target, value in (("foreground", lambda: front[0]), ("give_foreground", give),
+                              ("set_ex", lambda hwnd, add=0, remove=0: self.ex.append((hwnd, add, remove)))):
+            patcher = mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+
+class Commands(Base):
+    def test_the_groups_come_from_the_records_in_order_with_the_theme_in_use_marked_and_cameras_here(self):
+        """programs.py groups: Docks (docks.py), Themes (main.py, ● for the one in use), Cameras (one per camera here
+        now), then Overlay's Edit overlays (naming the owner's edit key), Attention and Stack monitor."""
+        cams = FakeCameras([{"id": "usb-1", "name": "Logitech C920", "here": True},
+                            {"id": "usb-2", "name": "Old cam", "here": False}])
+        page = launcher.page(self.store, self.store.get(LIST), cams, {"edit": "Ctrl+Alt+Enter"})
+        self.assertEqual([g["label"] for g in page["groups"]], ["Docks", "Themes", "Cameras", "Overlay"])
+        groups = {g["id"]: g["entries"] for g in page["groups"]}
+        self.assertEqual([e["label"] for e in groups["docks"]],
+                         ["New empty dock", "New dock of most used apps", "New scripts dock"])
+        themes = [t for t in self.store.children("store.themes") if t["kind"] == "theme"]
+        self.assertEqual([e["label"] for e in groups["themes"]], [t["label"] for t in themes])
+        current = [e for e in groups["themes"] if e["current"]]
+        self.assertEqual([e["id"] for e in current], ["themes." + theme_in_use(self.store)["id"]])
+        self.assertEqual((current[0]["icon"], current[0]["runs"]), ("icon.check", "In use"))
+        other = next(e for e in groups["themes"] if not e["current"])
+        self.assertEqual((other["icon"], other["runs"]), ("icon.theme", f"Switches every part to {other['label']}"))
+        self.assertEqual([(e["id"], e["runs"]) for e in groups["cameras"]],
+                         [("cameras.usb-1", "Opens Logitech C920 in its own window")])
+        self.assertEqual([(e["label"], e["runs"]) for e in groups["overlay"]],
+                         [("Edit overlays", "Move, resize and set opacity (Ctrl+Alt+Enter)"),
+                          ("Attention", "Open or close the attention panel"),
+                          ("Stack monitor", "Open or close the stack monitor")])
+        self.assertFalse(any("run" in e for g in launcher.shown(page)["groups"] for e in g["entries"]))  # Never sent.
+        no_cams = launcher.page(self.store, self.store.get(LIST), FakeCameras([]), {})
+        self.assertEqual([g["id"] for g in no_cams["groups"]], ["docks", "themes", "overlay"])  # None here: left out.
+
+    def test_no_agent_reaches_it(self):
+        """programs.py: no tool reaches the launcher (clients cannot use ids starting programs-): agents are refused
+        on its dock and everything under it."""
+        from synapse_hud.service.tools import Refused, Tools
+        host = self.host()
+        tools = Tools(self.store, self.perms, self.hud, self.answers)
+        for name, args in (("describe", {"node": LIST}), ("act", {"node": DOCK, "action": "show"}),
+                           ("act", {"node": "hud.launcher.list.theme", "action": "run"}),
+                           ("act", {"node": "config.hotkeys.launcher", "action": "run"})):
+            with self.assertRaises(Refused, msg=name):
+                tools.call("agent:alpha", name, args)
+        self.assertFalse(host.view.is_open(DOCK))
+
+    def test_each_layout_places_the_launcher_as_the_overlays_and_the_page_draws_it_that_size(self):
+        """layouts/*.json launcher: Desk, Gaming and Quiet centre at 0.4 of the screen, Wide left at 0.25; the host
+        tells the page the box (frame.size) so it fills it."""
+        centre = {"x": 0.3, "y": 0.3, "width": 0.4, "height": 0.4}
+        for name, region in (("desk", centre), ("gaming", centre), ("quiet", centre),
+                             ("wide", {"x": 0, "y": 0, "width": 0.25, "height": 1})):
+            place = self.store.get(f"layout.{name}")["fields"]["docks"][DOCK]["placement"]
+            self.assertEqual((place["anchor"], place["region"]), ("full", region), name)
+        host = self.host()
+        w = self.window(host)
+        monitors = [{"name": "\\\\.\\DISPLAY1", "rect": [0, 0, 1920, 1080], "work": [0, 0, 1920, 1040],
+                     "primary": True}]
+        with mock.patch("synapse_hud.host.host.win32.monitors", return_value=monitors):
+            lay = host._lay(w, {"dock_width": 300, "dock_height": 100})
+        self.assertEqual(lay["dock"], [576, 312, 768, 416])
+        self.assertEqual((lay["frame"]["x"], lay["frame"]["y"], lay["frame"]["size"]),
+                         (576, 312, {"width": 768, "height": 416}))
+
+
+class Opening(Base):
+    def test_the_hotkey_opens_it_with_the_keyboard_and_again_puts_it_away_giving_the_keyboard_back(self):
+        """open_launcher: the window in front remembered, the launcher activatable, given the foreground and its search
+        the keyboard; toggle_launcher again: dismissed, the foreground back to that window."""
+        host = self.host()
+        front = [NOTEPAD]
+        self.foreground(front)
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        self.assertTrue(self.hud.view.is_open(DOCK))
+        host.watch_launcher()  # The sync after it: the window shows.
+        self.assertEqual(front[0], w.hwnd)
+        self.assertIn((w.hwnd, 0, 0x08000000), self.ex)  # WS_EX_NOACTIVATE off: it may activate.
+        w.focus_page.assert_called_once()
+        self.assertIn("launcherOpen()", w.jobs.get_nowait()[1])
+        self.assertTrue(host.launcher_took)
+        host.watch_launcher()
+        self.assertTrue(w.jobs.empty())  # Taken once per opening.
+        host.on_hotkey("launcher")
+        self.assertFalse(self.hud.view.is_open(DOCK))
+        host.watch_launcher()
+        self.assertEqual(front[0], NOTEPAD)
+        self.assertEqual(self.ex[-1], (w.hwnd, 0x08000000, 0))
+
+    def test_escape_and_another_app_put_it_away_but_focus_moving_inside_the_hud_does_not(self):
+        """Escape -> dismiss; the page's blur -> dismissed only if the launcher had the foreground and another app has
+        it now (dismiss_on_blur)."""
+        host = self.host()
+        front = [NOTEPAD]
+        self.foreground(front)
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        host.on_message(w, {"type": "launcher", "node": LIST, "act": "blur"})
+        self.assertTrue(self.hud.view.is_open(DOCK))  # Still in front: WebView2 moved focus inside it.
+        front[0] = OTHER
+        host.on_message(w, {"type": "launcher", "node": LIST, "act": "blur"})
+        self.assertFalse(self.hud.view.is_open(DOCK))
+        host.watch_launcher()
+        self.assertEqual(front[0], OTHER)  # Another app has it: not taken back from it.
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        host.on_message(w, {"type": "launcher", "node": LIST, "act": "dismiss"})
+        self.assertFalse(self.hud.view.is_open(DOCK))
+        host.watch_launcher()
+        self.assertEqual(front[0], OTHER)
+
+    def test_it_shows_while_hide_everything_is_on_and_only_while_open(self):
+        """hidden_why: the launcher shows exactly while its hotkey has it open, whatever Hide everything says, held
+        back only while the overlay is switched off; drawn whole (nothing left out)."""
+        host = self.host()
+        self.assertEqual(host.why_not(DOCK), "opened")
+        host.on_hotkey("hide")
+        host.on_hotkey("launcher")
+        self.assertIsNone(host.why_not(DOCK))
+        self.assertIn(DOCK, host.wanted())
+        self.assertEqual(host.hidden_keys(DOCK), [])
+        self.assertEqual(host.why_not("hud.control"), "everything")
+        with mock.patch.object(host, "_overlay_off", return_value={"hud.control"}):
+            self.assertEqual(host.why_not(DOCK, host._overlay_off()), "overlay_off")
+
+
+class Running(Base):
+    def test_a_click_runs_any_command_and_puts_it_away(self):
+        """A click runs any entry (switching the theme here), as the owner's own click (by_owner), then dismisses."""
+        from tests.test_host import AsksAndEdit
+        host = self.host()
+        front = [NOTEPAD]
+        self.foreground(front)
+        w = self.window(host, hwnd=1)
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        target = next(t["id"] for t in self.store.children("store.themes")
+                      if t["kind"] == "theme" and t["id"] != theme_in_use(self.store)["id"])
+        press = {"type": "press", "node": LIST, "entry": f"themes.{target}", "pointer": True, "x": 100, "y": 50}
+        AsksAndEdit._click(host, self.now, 101.0, w, injected=True)
+        host.on_message(w, press)
+        self.assertNotEqual(theme_in_use(self.store)["id"], target)  # A made-up click runs nothing.
+        AsksAndEdit._click(host, self.now, 102.0, w)
+        host.on_message(w, press)
+        self.assertEqual(theme_in_use(self.store)["id"], target)
+        self.assertFalse(self.hud.view.is_open(DOCK))
+        host.watch_launcher()
+        self.assertEqual(front[0], NOTEPAD)
+
+    def test_enter_runs_only_a_command_that_opens_or_shows_and_says_why_for_the_others(self):
+        """Keys act as nobody (by_owner): Enter on a theme or a new dock is refused and said at the top; Enter on
+        Attention opens the attention panel (with the bell's dock closed too) and puts the launcher away."""
+        host = self.host()
+        self.foreground([NOTEPAD])
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        was = theme_in_use(self.store)["id"]
+        target = next(t["id"] for t in self.store.children("store.themes") if t["kind"] == "theme" and t["id"] != was)
+        docks = len(self.store.nodes("dock"))
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": f"themes.{target}"})
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "docks.empty"})
+        self.assertEqual((theme_in_use(self.store)["id"], len(self.store.nodes("dock"))), (was, docks))
+        self.assertTrue(self.hud.view.is_open(DOCK))
+        self.assertEqual(host.current_view()["values"][LIST]["notice"], "Not done: New empty dock runs on a click only")
+        notifications = self.store.get("hud.notifications")
+        show = {**notifications["settings"]["show"], "held_hidden": True}  # The bell's dock closed (its x).
+        self.store.update("hud.notifications", {"settings": {**notifications["settings"], "show": show}},
+                          notifications["revision"])
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.attention"})
+        self.assertTrue(self.hud.view.is_open("hud.attention"))
+        self.assertFalse(self.hud.view.is_open(DOCK))
+
+    def test_a_command_gone_or_needing_a_dock_not_shown_is_refused(self):
+        """An entry no longer listed (or not drawn) runs nothing; Stack monitor needs the control dock up
+        (host.py PRESSES: "the control dock is not shown")."""
+        host = self.host()
+        self.foreground([NOTEPAD])
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "cameras.usb-1"})
+        self.assertEqual(host.notices[LIST], "Not done: that command is no longer in the list")
+        self.hud.view.show(["hud.control"], "hide")
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.monitor"})
+        self.assertEqual(host.notices[LIST], "Not done: the control dock is not shown")
+        self.assertFalse(self.hud.view.is_open("hud.monitor"))
+        self.hud.view.show(["hud.control"], "show")
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.monitor"})
+        self.assertTrue(self.hud.view.is_open("hud.monitor"))
+        self.assertNotIn(LIST, host.notices)
+
+
+class Page(Base):
+    """The launcher's page (hud.js, draw.js) in headless Edge, started hidden; its messages caught by a stand-in for
+    WebView2's postMessage."""
+
+    STEPS = """
+var posted = [];
+function rows() { return Array.prototype.map.call(document.querySelectorAll(".ln-row"), function (r) {
+  return r.dataset.llabel; }); }
+function sel() { var r = document.querySelector(".ln-row.sel"); return r ? r.dataset.lentry : null; }
+var s = document.querySelector("[data-lsearch]");
+function key(k) { s.dispatchEvent(new KeyboardEvent("keydown", {key: k, bubbles: true, cancelable: true})); }
+function type(t) { s.value = t; s.dispatchEvent(new Event("input", {bubbles: true})); }
+var out = {open: window.synapseHud.launcherOpen(), focused: document.activeElement === s, all: rows().length};
+type("THEME"); out.themes = rows().length; out.first = sel();
+key("ArrowDown"); key("ArrowDown"); key("ArrowUp"); out.second = sel();
+key("Enter");
+type("atten"); out.attention = rows(); out.reset = sel(); key("Enter");
+type("zzz"); out.none = document.querySelector(".ln-none").textContent;
+key("Escape");
+type(""); document.querySelectorAll(".ln-row")[1].click();
+out.posted = window.__posted.filter(function (m) { return m.type === "launch" || m.type === "launcher" ||
+  m.type === "press"; });
+document.getElementById("out").textContent = JSON.stringify(out);
+"""
+
+    def test_typing_narrows_by_name_or_group_arrows_move_enter_runs_the_highlighted_and_escape_dismisses(self):
+        edge = next((p for p in (Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
+                                 Path("C:/Program Files/Microsoft/Edge/Application/msedge.exe")) if p.exists()), None)
+        if edge is None:
+            self.skipTest("Microsoft Edge is not installed")
+        out_dir = Path(tempfile.mkdtemp(prefix="hud-launcher-page-"))
+        self.addCleanup(shutil.rmtree, out_dir, ignore_errors=True)
+        page = harness(self.store, out_dir, self.STEPS)
+        got = subprocess.run([str(edge), "--headless=new", "--disable-gpu", "--no-first-run",
+                              f"--user-data-dir={out_dir / 'profile'}", "--allow-file-access-from-files",
+                              "--virtual-time-budget=3000", "--dump-dom", page.as_uri()],
+                             capture_output=True, text=True, timeout=120,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        dom = got.stdout
+        start = dom.index('<pre id="out">') + len('<pre id="out">')
+        out = json.loads(dom[start:dom.index("</pre>", start)].replace("&quot;", '"').replace("&amp;", "&"))
+        themes = [t["id"] for t in self.store.children("store.themes") if t["kind"] == "theme"]
+        self.assertTrue(out["open"] and out["focused"], out)
+        self.assertEqual(out["all"], 3 + len(themes) + 1 + 3)  # Docks, Themes, the one camera here, Overlay.
+        self.assertEqual((out["themes"], out["first"], out["second"]),
+                         (len(themes), f"themes.{themes[0]}", f"themes.{themes[1]}"))
+        self.assertEqual((out["attention"], out["reset"]), (["Attention"], "overlay.attention"))
+        self.assertEqual(out["none"], "No command matches")
+        self.assertEqual(out["posted"], [
+            {"type": "launch", "node": LIST, "entry": f"themes.{themes[1]}", "label": out["posted"][0]["label"]},
+            {"type": "launch", "node": LIST, "entry": "overlay.attention", "label": "Attention"},
+            {"type": "launcher", "node": LIST, "act": "dismiss"},
+            {"type": "press", "node": LIST, "entry": "docks.most_used", "label": "New dock of most used apps",
+             "pointer": False, "x": 0, "y": 0}])
+
+
+def harness(store, out_dir, steps="", frame=None, query=None):
+    """A page in out_dir that draws the launcher from store as the window host hands it (its commands, a frame on a
+    1920 x 1040 work area at 100%), with WebView2's postMessage standing in; steps then run, and their outcome goes
+    in <pre id="out">. query: typed into the search field (for a picture)."""
+    from synapse_hud.pages import PAGES
+    page = launcher.shown(launcher.page(store, store.get(LIST), FakeCameras(
+        [{"id": "usb-1", "name": "Logitech C920", "here": True}]), {"edit": "Ctrl+Alt+Enter"}))
+    frame = frame or {"width": 1920, "height": 1040, "x": 576, "y": 312, "size": {"width": 768, "height": 416}}
+    model = drawing.model(store, DOCK, {"values": {LIST: {**page, "notice": None}}, "frame": frame})
+    model = json.loads(json.dumps({k: v for k, v in model.items() if k != "problems"}, default=str))
+    typed = "" if query is None else f"""
+var q = document.querySelector("[data-lsearch]"); q.value = {json.dumps(query)};
+q.dispatchEvent(new Event("input", {{bubbles: true}}));"""
+    html = f"""<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<link rel="stylesheet" href="{(PAGES / 'draw.css').as_uri()}">
+<link rel="stylesheet" href="{(PAGES / 'hud.css').as_uri()}">
+</head><body>
+<main id="hud"></main><pre id="out"></pre>
+<script>window.__posted = []; window.chrome = window.chrome || {{}};
+window.chrome.webview = {{postMessage: function (m) {{ window.__posted.push(JSON.parse(m[1])[0]); }}}};</script>
+<script src="{(PAGES / 'draw.js').as_uri()}"></script>
+<script src="{(PAGES / 'hud.js').as_uri()}"></script>
+<script>window.synapseHud.draw({{full: {json.dumps(model)}}}, 1); window.synapseHud.launcherOpen();{typed}
+{steps}</script>
+</body></html>"""
+    path = out_dir / "launcher.html"
+    path.write_text(html, encoding="utf-8")
+    return path
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,61 @@
+{
+  "id": "style.launcher",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Launcher look",
+  "description": "How the launcher is drawn: Synapse_Overlay's launcher (panel.html .search, .grp, .res, .none) as values pointing at theme tokens and the look settings.",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "launcher"
+    ],
+    "vars": {
+      "ln-sp1": {
+        "px": 4
+      },
+      "ln-sp2": {
+        "px": 8
+      },
+      "ln-pad": {
+        "px": {
+          "look": "panel_padding"
+        }
+      },
+      "ln-row-pad": {
+        "px": {
+          "look": "row_padding"
+        }
+      },
+      "ln-radius": {
+        "token": "cradius"
+      },
+      "ln-body": {
+        "text": 16
+      },
+      "ln-caption": {
+        "text": 13.6
+      },
+      "ln-sel": {
+        "mix": [
+          "accent",
+          16
+        ]
+      },
+      "ln-hover": {
+        "mix": [
+          "ink",
+          6
+        ]
+      },
+      "ln-icon": {
+        "px": 18
+      }
+    },
+    "looks": {},
+    "options": {}
+  },
+  "settings": {},
+  "permissions": []
+}

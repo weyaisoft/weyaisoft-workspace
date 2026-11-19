@@ -1,0 +1,50 @@
+{
+  "id": "hud.launcher",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Launcher",
+  "description": "The launcher (REQ-0049, Synapse_Overlay's launcher part): opened and put away by the launcher hotkey (Ctrl+Alt+L), a search field that takes the keyboard and the commands under it. It shows only while open, even while Hide everything is on; Escape, running a command or going to another app puts it away. Desk, Gaming and Quiet put it in the middle of the screen at 0.4 of it, Wide on the left at 0.25 (Synapse_Overlay layouts/*.json launcher). No agent may reach it.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Launcher"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "full",
+      "region": {
+        "x": 0.3,
+        "y": 0.3,
+        "width": 0.4,
+        "height": 0.4
+      },
+      "offset_x": 0,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "title_bar": "never",
+    "show": {
+      "when": "opened",
+      "closable": false,
+      "over_everything": true
+    }
+  },
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
+}

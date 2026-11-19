@@ -1149,6 +1149,52 @@
     return root;
   }
 
+  // ---- the launcher (REQ-0049, Synapse_Overlay panel.html buildLauncher): the search field, then the commands the
+  // host gave (view.values, core/launcher.py) under their groups' names, narrowed to those whose name or group holds
+  // what is typed (any case); the highlighted row is the page's (view.launcher_ui, hud.js). A row's click is reported
+  // (data-lentry), never acted on here; Enter and Escape are hud.js's.
+
+  function launcherRows(page, q) {
+    var s = String(q || "").trim().toLowerCase(), out = [];
+    ((page || {}).groups || []).forEach(function (g) {
+      (g.entries || []).forEach(function (e) {
+        var hit = !s || e.label.toLowerCase().indexOf(s) >= 0 || g.label.toLowerCase().indexOf(s) >= 0;
+        if (hit) out.push({group: g, entry: e});
+      });
+    });
+    return out;
+  }
+
+  function launcher(ctx, n) {
+    var page = (ctx.view.values || {})[n.id] || {groups: [], words: {}}, w = page.words || {};
+    var ui = ctx.view.launcher_ui || {q: "", sel: 0};
+    if (ctx.dock) ctx.dock.classList.add("ln-dock");
+    var root = el("div", "ln"); root.setAttribute("role", "group"); root.setAttribute("aria-label", n.label);
+    if (page.notice) {
+      var nt = el("div", "ln-warn", page.notice); nt.setAttribute("role", "alert"); root.appendChild(nt);
+    }
+    var s = el("input", "ln-search"); s.type = "text"; s.autocomplete = "off"; s.spellcheck = false;
+    s.placeholder = w.search || ""; s.setAttribute("aria-label", w.search_label || w.search || "");
+    s.dataset.fid = "ln:" + n.id; s.dataset.lsearch = n.id; s.value = ui.q || "";
+    root.appendChild(s);
+    var list = el("div", "ln-list"); list.setAttribute("role", "listbox");
+    var rows = launcherRows(page, ui.q), sel = Math.min(ui.sel || 0, Math.max(0, rows.length - 1)), last = null;
+    rows.forEach(function (r, i) {
+      if (r.group !== last) { last = r.group; list.appendChild(el("div", "ln-grp", r.group.label)); }
+      var b = el("button", "ln-row" + (i === sel ? " sel" : "")); b.type = "button"; b.tabIndex = -1;
+      b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(i === sel));
+      if (r.entry.current) b.setAttribute("aria-current", "true");
+      b.dataset.lentry = r.entry.id; b.dataset.llabel = r.entry.label;
+      var ic = el("span", "ln-ic"), img = icon(ctx, r.entry.icon); if (img) ic.appendChild(img);
+      b.appendChild(ic); b.appendChild(el("span", "ln-tx", r.entry.label));
+      if (r.entry.runs) b.appendChild(el("small", "ln-runs", r.entry.runs));
+      list.appendChild(b);
+    });
+    if (!rows.length) list.appendChild(el("div", "ln-none", w.none || ""));
+    root.appendChild(list);
+    return root;
+  }
+
   // ---- the Layout panel (Synapse_Overlay's Layout menu panel, control.py _layout and panel.html itemsRow): one card
   // per group from the layouts store (model.layouts); a line's controls are icons named by their tooltip, else their
   // word; every control's click is reported (data-lact) with its control, line index and label, never acted on here.
@@ -1461,7 +1507,8 @@
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
                 camera_list: cameraList, camera_view: cameraView, screen_list: screenList, attention: attention,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
-                settings: settings, layouts: layoutList, lights: lightsPanel, monitor: monitor, bars: bars};
+                settings: settings, layouts: layoutList, lights: lightsPanel, monitor: monitor, bars: bars,
+                launcher: launcher};
 
   function node(ctx, id) {
     var n = ctx.model.nodes[id], kind = ctx.model.kinds[n.kind], fn = kind && RENDER[kind.render];
@@ -1635,5 +1682,5 @@
     return mods.concat([key]).join("+");
   }
   window.SynapseDraw = {draw: draw, keyName: keyName, tip: tip, menu: menu, morph: morph, render: RENDER, motionMs: motionMs,
-                        warningOf: warningOf, pickerOf: pickerOf};
+                        warningOf: warningOf, pickerOf: pickerOf, launcherRows: launcherRows};
 })();

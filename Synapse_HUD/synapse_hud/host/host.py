@@ -104,9 +104,17 @@ Synapse_Overlay's service holds its mutex the HUD holds none, so the overlay's k
 ARC-0015). A press counts only while the modifiers its key needs are held on a keyboard device (Raw Input on the
 hotkey thread, as clicks are checked; every modifier let go when Windows switches desktop, as Ctrl+Alt+Del and Win+L do); one a program makes up with SendInput does nothing and is logged. A press runs what the record names for
 that action, as the owner: a behaviour of its own (Hide everything with
-the Notifications dock hidden too; the launcher, not built) or a key pressed as his click (Edit, Theme, everything
-shown first). While a Settings keycap waits on a key (the page's keys message, only from a window that drew one) every
-key is let go so the press reaches the page.
+the Notifications dock hidden too; the launcher opened or put away) or a key pressed as his click (Edit, Theme,
+everything shown first). While a Settings keycap waits on a key (the page's keys message, only from a window that drew
+one) every key is let go so the press reaches the page.
+
+The launcher (REQ-0049, core/launcher.py; Synapse_Overlay host.py open_launcher, dismiss): its hotkey opens its dock
+(show.when opened, over_everything: it shows while Hide everything is on). As it opens the window in front is
+remembered; once shown, its window may activate, takes the foreground and its search field the keyboard. Escape, a
+command run, another app taking the foreground or the hotkey again puts it away and gives the foreground back to that
+window. A click on a command runs it as the owner (by_owner); Enter runs the highlighted one only when its entry says it
+opens or shows something (by_key), since keys act as nobody: making a dock, switching the theme and opening a camera
+run on a click only.
 
 Hiding for full-screen video (REQ-0024, video.py, Synapse_Overlay autohide.py and host.py hidden_why): with the
 video_hide setting on, a thread of its own looks every config.video_hide tick_s for a full-screen window in front while
@@ -131,6 +139,7 @@ from synapse_hud import lifecycle
 from synapse_hud.core import apps as apps_mod
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core import hotkeys as hotkeys_mod
+from synapse_hud.core import launcher as launcher_mod
 from synapse_hud.core.alerts import Alerts
 from synapse_hud.core.attention import bell_placement, panel_order
 from synapse_hud.core.behaviours import TERMINAL
@@ -617,6 +626,23 @@ class Window:
         gave = win32.foreground() == self.hwnd and win32.give_foreground(prev)
         self.host.log(f"{self.node_id}: put away with a field; foreground given back {gave}")
 
+    def focus_page(self):
+        """Keyboard focus into the page, on the window's thread, after the window took the foreground (the
+        launcher's hotkey; Synapse_Overlay focus_page). Refused, its search field waits for a click."""
+        form = self.form
+        if form is None:
+            return
+
+        def focus():
+            try:
+                form.browser.webview.Focus()
+            except Exception as e:  # noqa: BLE001 - logged; the field then waits for a click.
+                self.host.log(f"{self.node_id}: could not focus the page: {type(e).__name__}")
+        try:
+            self.on_thread(focus)
+        except Exception as e:  # noqa: BLE001 - the form is gone.
+            self.host.log(f"{self.node_id}: could not focus the page: {type(e).__name__}")
+
     def page_focus(self):
         with self.lock:
             self.blur_seq += 1
@@ -709,6 +735,9 @@ class Host:
         self.closes = {}  # dock id -> n: its open menu closed by a press on another window, numbered like opens
         self.escape_watching = False  # A thread reads Escape while a menu shows (watch_escape).
         self.key_field = None  # [dock window, menu node, entry, shown]: the Rename field the owner opened (open_field).
+        # The launcher (watch_launcher): the dock open now, the window in front when it opened (given the keyboard
+        # back as it goes), whether it still has to take the keyboard, and whether it took the foreground.
+        self.launcher_on, self.launcher_prev, self.launcher_due, self.launcher_took = None, 0, False, False
         self.clicks.on_press = self.outside_press
         self.webview = None
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
@@ -948,6 +977,139 @@ class Host:
             self.log(f"{window.node_id}: keys ignored: it draws no hotkey row")
             return
         self.hotkeys.pause(window.node_id, on)
+
+    # The launcher (REQ-0049, docs/reference/overlay-buttons/launcher.md; Synapse_Overlay host.py open_launcher,
+    # dismiss_on_blur, dismiss).
+
+    def launcher_page(self, node):
+        """The launcher node's commands now, with what each runs (core/launcher.py)."""
+        keys = hotkeys_mod.keys_now(self.store, self.hotkey_rules)[0] if self.hotkey_rules is not None else {}
+        return launcher_mod.page(self.store, node, self.cameras, keys)
+
+    def watch_launcher(self):
+        """After each sync: the launcher's dock opened (its hotkey) or went (Escape, a command run, another app, its
+        hotkey again). Opened, the window in front is remembered and the launcher takes the keyboard once its window
+        shows (launcher_take, also from fit); gone, the keyboard goes back to that window (launcher_shut)."""
+        docks = self._holding("launcher")
+        now = next((d for d in sorted(docks) if self.view.is_open(d)), None)
+        with self.lock:
+            was, self.launcher_on = self.launcher_on, now
+        if was is not None and was != now:
+            self.launcher_shut(was)
+        if now is not None and now != was:
+            front = win32.foreground()
+            with self.lock:
+                self.launcher_prev = front if front and front not in self.hwnds() else 0
+                self.launcher_due, self.launcher_took = True, False
+        window = self.windows.get(now) if now is not None else None
+        if self.launcher_due and window is not None and window.visible and window.want and window.leaving is None:
+            self.launcher_take(window)
+
+    def launcher_take(self, window):
+        """The launcher's window takes the foreground (it may: the hotkey press was the owner's input to this process, as
+        Synapse_Overlay's open_launcher) and its search field the keyboard; refused, it waits for a click."""
+        with self.lock:
+            if not self.launcher_due:
+                return
+            self.launcher_due = False
+            prev = self.launcher_prev
+        with window.lock:
+            window.hover, window.prev = True, prev
+            window.blur_seq += 1
+        win32.set_ex(window.hwnd, remove=win32.WS_EX_NOACTIVATE)
+        took = bool(win32.give_foreground(window.hwnd))
+        with self.lock:
+            self.launcher_took = took
+        if took:
+            window.focus_page()
+        window.jobs.put(("js", "window.synapseHud && window.synapseHud.launcherOpen && "
+                               "window.synapseHud.launcherOpen()"))
+        self.log(f"{window.node_id}: opened; " + ("it has the keyboard" if took
+                                                    else "the launcher could not take the foreground"))
+
+    def launcher_shut(self, dock_id):
+        """The launcher went: its window can no longer take focus, and the window that was in front gets the
+        foreground back if one of the HUD's windows still has it (Synapse_Overlay give_back)."""
+        with self.lock:
+            prev, took = self.launcher_prev, self.launcher_took
+            self.launcher_prev, self.launcher_due, self.launcher_took = 0, False, False
+        window = self.windows.get(dock_id)
+        if window is None or not window.hwnd:
+            return
+        with window.lock:
+            window.over = window.hover = window.focused = False
+            window.blur_seq += 1
+            window.prev = 0
+        win32.set_ex(window.hwnd, add=win32.WS_EX_NOACTIVATE)
+        gave = bool(took and prev and win32.foreground() in self.hwnds() and win32.give_foreground(prev))
+        self.log(f"{dock_id}: put away; foreground given back {gave}")
+
+    def launcher_message(self, window, message):
+        """The launcher's page: Escape (dismiss) puts it away; its window lost the keyboard (blur) puts it away only if
+        it had taken the foreground and another app has it now, as WebView2 moves focus inside its own windows too
+        (Synapse_Overlay dismiss_on_blur). Putting it away acts for no one, so any key counts."""
+        node = self._own_node(window, message.get("node"))
+        if node is None or node["kind"] != "launcher":
+            self.log(f"{window.node_id}: launcher message ignored: it draws no launcher")
+            return
+        dock_id, act = node["parent_id"], message.get("act")
+        if act == "dismiss":
+            self.view.close(dock_id)
+        elif act == "blur":
+            front = win32.foreground()
+            with self.lock:
+                took = self.launcher_took and self.launcher_on == dock_id
+            if took and front and front not in self.hwnds():
+                self.view.close(dock_id)
+
+    def launcher_act(self, window, node, message, by_key=False):
+        """Run a launcher entry: the owner's click on it (by_owner, checked before this), or Enter in the search field
+        (by_key). The entry must be one the page drew and still listed now; Enter runs only an entry whose by_key says
+        it opens or shows something (keys act as nobody on the HUD: by_owner). Run, the launcher is put away; refused,
+        it stays, saying why at its top until the next run there."""
+        words = node["fields"]["words"]
+        entry_id = message.get("entry")
+        drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"])
+        entry = launcher_mod.find(self.launcher_page(node), entry_id)
+        reason, run = None, None
+        if entry is None or launcher_mod.find(drawn, entry_id) is None:
+            reason = words["gone"]
+        elif by_key and not entry["run"]["by_key"]:
+            reason = fill(words["click_only"], label=entry["label"])
+        elif entry["run"].get("needs_shown") and entry["run"]["needs_shown"]["dock"] not in self.wanted():
+            reason = entry["run"]["needs_shown"]["reason"]
+        else:
+            run = self._launch(entry["run"])
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+        how = "Enter" if by_key else "click"
+        if reason is not None:
+            self.refusals += 1
+            self.notices[node["id"]] = fill(words["refused"], reason=reason)
+            self.log(f"{window.node_id}: {how} on {str(entry_id)[:80]!r}: refused: {reason}")
+        else:
+            self.notices.pop(node["id"], None)
+            self.log(f"{window.node_id}: {how} on {entry_id}: {run.get('state')}")
+            self.view.close(node["parent_id"])
+        self.dirty.set()
+
+    def _launch(self, run):
+        """What a launcher entry runs, as the owner: a button pressed as his click on it does (the bell goes home as his
+        press on it sends it), or a behaviour given the entry's choice."""
+        if run.get("presses"):
+            bells = self._bell_buttons() if self.attention is not None else {}
+            if run["presses"] in bells:
+                self.attention.bell_pressed(not self.view.is_open(bells[run["presses"]]))
+            out = self.behaviours.run(OWNER, run["presses"])
+        else:
+            out = self.behaviours.run(OWNER, run["behaviour"], choice=run.get("choice"))
+            result = (out.get("result") or {}) if out.get("state") == "done" else {}
+            runs = result.get("runs")
+            if isinstance(runs, dict) and runs.get("run_id") and self.store.get(runs.get("entry") or ""):
+                ran = self.behaviours.runs.get(runs["run_id"]) or {"run_id": runs["run_id"], "state": runs["state"]}
+                self.menu_ran(result["dock"], self.store.get(runs["entry"])["fields"], ran)  # A new dock filling.
+        self.programs_now.set()
+        return out
 
     def watch_display(self):
         """The display changed while the HUD runs (a resolution or scaling change, a monitor plugged in or out, or a
@@ -1201,6 +1363,8 @@ class Host:
             return "opened"  # The settings window: only while its button has it open (Synapse_Overlay cog.open).
         if keeps is not None and dock_id not in keeps:
             return "overlay_off"  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
+        if show.get("over_everything") and show.get("when") == "opened":
+            return None  # The launcher: open, it shows whatever Hide everything says (Synapse_Overlay hidden_why).
         if show.get("held_hidden") and not (show.get("with_attention") and self.needs()):
             return "held_hidden"
         if show.get("with_attention") and self.bell_timer_hides(dock_id):
@@ -1481,7 +1645,10 @@ class Host:
                     if not any(b in self._ids(n["id"]) or n["id"] in self._ids(b) for b in bells)]
         if self.view.everything is None:
             return []
-        keep_above = bool(self.settings(dock_id).get("keep_above"))
+        settings = self.settings(dock_id)
+        if (settings.get("show") or {}).get("over_everything"):
+            return []  # The launcher is drawn whole while Hide everything is on.
+        keep_above = bool(settings.get("keep_above"))
         return [n["id"] for n in self.tree.subtree(dock_id)[1:]
                 if self.view.hidden_by_everything(n["id"], keep_above, self._ids)]
 
@@ -1811,6 +1978,9 @@ class Host:
                 values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
         if self.voice_panel is not None:
             values.update(self.voice_panel.values())
+        for n in self.store.nodes("launcher"):  # Its commands now (themes, cameras here), only while it is open.
+            if self.view.is_open(n["parent_id"]):
+                values[n["id"]] = {**launcher_mod.shown(self.launcher_page(n)), "notice": self.notices.get(n["id"])}
         out = {"edit": self.view.edit, "states": states, "values": values, "text_scale": self.text_scale}
         with self.lock:
             if self.apps_list is not None:  # An Add an app list is open: the Start menu's apps as read for it.
@@ -2052,6 +2222,7 @@ class Host:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
                 self.raise_(window)  # An agent's raise (a show or open of the dock).
+        self.watch_launcher()
         if closing is not None:
             with self.lock:
                 if self.cause is closing:
@@ -2168,6 +2339,10 @@ class Host:
                 natural = [natural[0] + dx, natural[1] + dy, natural[2], natural[3]]
         lims = place.limits(settings, bar)
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], side, lims[2:])
+        if placement.get("anchor") == "full" and not placement.get("beside") and not placement.get("grid"):
+            # It fills the area its placement gives (the launcher's box: a share of the screen, as the overlay's
+            # region anchor and size), so the page draws it that size.
+            frame["size"] = {"width": round(dock[2] / scale), "height": round(dock[3] / scale)}
         if side is None:  # The room its placement leaves it before it is kept on screen (a panel scrolls past it).
             frame["room"] = place.room(natural, work, scale, placement, beside_anchor if beside else None)
         return {"scale": scale, "work": work, "dock": dock, "own": own, "frame": frame, "mark": mark, "omit": omit,
@@ -2218,6 +2393,9 @@ class Host:
                 window.shown_before = True
                 self.raise_(window)  # A first show comes to the front (the ask surface every time); showing again
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
+            if window.node_id == self.launcher_on and self.launcher_due:
+                self.raise_(window)
+                self.launcher_take(window)  # The launcher shown: it takes the keyboard now.
 
     @staticmethod
     def _key_places(drawn, dock, scale):
@@ -2385,6 +2563,12 @@ class Host:
             elif kind == "choose":  # A menu's entries are drawn and chosen in the menu window, never in a dock's.
                 window.press = None
                 self.log(f"{window.node_id}: choose ignored: a menu entry counts only in the menu window")
+            elif kind == "launcher":  # Its Escape, or its window lost the keyboard: put away (acts for no one).
+                self.launcher_message(window, message)
+            elif kind == "launch":  # Enter in its search: a key, so only an entry that opens or shows something runs.
+                node = self._own_node(window, message.get("node"))
+                if node is not None and node["kind"] == "launcher":
+                    self.launcher_act(window, node, message, by_key=True)
             elif window.ask:
                 if kind == "press":
                     self.answer(window, message, turn.late)
@@ -2408,6 +2592,8 @@ class Host:
                         self.camera_act(window, node, message)
                     elif node and node["kind"] == "camera_view":
                         self.camera_window_act(window, node, message)
+                    elif node and node["kind"] == "launcher":
+                        self.launcher_act(window, node, message)
                     elif node and node["kind"] == "screen_list" and self.screens is not None:
                         self.screen_act(window, node, message)
                     elif node and node["kind"] == "button" and self._running_script(node["id"]):

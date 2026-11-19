@@ -3,15 +3,15 @@
   "parent_id": "config.hotkeys",
   "kind": "behaviour",
   "label": "Launcher",
-  "description": "The launcher hotkey: the launcher (REQ-0049) is not built, so it says so, as Synapse_Overlay's says no launcher is shown (host.py toggle_launcher).",
+  "description": "The launcher hotkey: opens the launcher (hud.launcher), or puts it away when it is open, as Synapse_Overlay's toggle_launcher (host.py). The window host gives it the keyboard as it opens and gives the keyboard back as it goes.",
   "order": 1,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "The launcher",
-      "message": "The launcher is not built yet (REQ-0049)."
+      "target": "hud.launcher",
+      "mode": "toggle"
     }
   },
   "settings": {},

@@ -510,7 +510,8 @@ class Texts(Base):
 class Presses(Base):
     def test_each_press_runs_what_the_record_names(self):
         """host.py:1626-1630: hide hides the Notifications dock too (toggle_all: the key is the way back); edit and
-        Theme press their keys as his click does, Theme showing everything first; the launcher is not built."""
+        Theme press their keys as his click does, Theme showing everything first; the launcher opens, and its key
+        again puts it away (toggle_launcher)."""
         host = self.host()
         logged = []
         host.log = logged.append
@@ -526,7 +527,9 @@ class Presses(Base):
         host.on_hotkey("edit")
         self.assertFalse(view.edit)
         host.on_hotkey("launcher")
-        self.assertIn("hotkey launcher: failed The launcher is not built yet (REQ-0049).", logged)
+        self.assertTrue(view.is_open("hud.launcher"), logged)
+        host.on_hotkey("launcher")
+        self.assertFalse(view.is_open("hud.launcher"), logged)
         host.on_hotkey("hide")
         host.on_hotkey("hide")
         self.assertIsNone(view.everything)  # Pressed again: everything shows.

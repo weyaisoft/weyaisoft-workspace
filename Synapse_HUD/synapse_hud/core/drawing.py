@@ -170,6 +170,10 @@ def base(store, root_id, view=None, theme=None):
             data["notice"] = notice
         out["pages"]["layouts"] = data
         out["late"] += list((styles.get("layout_list", {}).get("options") or {}).get("icons", {}).values())
+    for n in drawn.values():  # The launcher: every icon its entries may show (its entries come in the view's values).
+        if n["kind"] == "launcher":
+            from . import launcher
+            out["late"] += launcher.icons(n)
     lights = [n for n in drawn.values() if n["kind"] == "light_list"]
     if lights:  # The Lights panel: its card from the lighting settings the list keeps (lighting/lights.py page).
         from .lighting import lights as lights_mod
