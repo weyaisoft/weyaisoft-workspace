@@ -6,9 +6,12 @@ A dock's rule is its own settings: frame.auto_hide_s (0 or 5 to 3600: hidden onc
 place that long), show.when hover (shown only while the pointer is over its place, gone hover_hide_s after it leaves
 unless it gives its own auto_hide_s), show.when hotkey with show.hotkey (shown only while its own key has it on; one
 letter is Ctrl+Alt+<letter>, as hotkeys.Rules.layout_name writes it) and show.hide_under_pointer (hidden while the
-pointer is over its place, only while it lets clicks through and edit mode is off). A layout brings auto_hide_s with a
-dock's place (layouts.PLACE_FRAME). Everything else is config.auto_hide (kind auto_hide): the tick, the hover time,
-the docks that always show, the docks that let clicks through and the words.
+pointer is over its place, only while it lets clicks through and edit mode is off); show.when needs_owner shows it
+only while an open attention item needs the owner (Synapse_Overlay's show needed). A layout brings auto_hide_s with a
+dock's place (layouts.PLACE_FRAME), and its place for the dock may carry show {when, hotkey, hide_under_pointer}
+(layouts.show_rules, Synapse_Overlay's layout rule): each of those the dock's own record does not set itself comes from
+the layout in use (the overlay's plan frame wins over the rule key by key). Everything else is config.auto_hide (kind
+auto_hide): the tick, the hover time, the docks that always show, the docks that let clicks through and the words.
 
 The checks (Synapse_Overlay layout.py:101-119), each refusing a dock's rule (it then shows as if always, and the host
 says why once): an always dock (the Control dock, the bell's dock) given any rule; show hotkey without a hotkey or a
@@ -30,7 +33,8 @@ from . import hotkeys as hotkeys_mod
 from .tree import Tree
 
 CONFIG = "config.auto_hide"
-ALWAYS, HOVER, HOTKEY = "always", "hover", "hotkey"
+ALWAYS, HOVER, HOTKEY, NEEDS = "always", "hover", "hotkey", "needs_owner"
+SHOW_RULE = ("when", "hotkey", "hide_under_pointer")  # What a layout's place may give a dock's show.
 REASONS = ("hover", "timer", "hotkey", "under_pointer")  # Why an auto-hiding dock is hidden (Host.why_not).
 
 
@@ -46,10 +50,14 @@ def config(store):
     return node["fields"] if node is not None else None
 
 
-def rule_of(values, hk=None):
+def rule_of(values, hk=None, own_show=None, layout_show=None):
     """A dock's rule from its settings values: {show, hotkey (the key's name), auto_hide_s, hide_under_pointer,
-    click_through, closed (the owner closed it)}."""
-    show, frame = values.get("show") or {}, values.get("frame") or {}
+    click_through, closed (the owner closed it)}. layout_show: the layout in use's show rule for it, under own_show (what
+    the dock's own record sets in show), key by key (Synapse_Overlay Hub.ruled: the plan's frame wins)."""
+    show, frame = dict(values.get("show") or {}), values.get("frame") or {}
+    for k in SHOW_RULE:
+        if k in (layout_show or {}) and k not in (own_show or {}):
+            show[k] = layout_show[k]
     key = show.get("hotkey") or None
     return {"show": show.get("when") or ALWAYS,
             "hotkey": (hk.layout_name(key) if hk is not None else key) if key else None,
@@ -107,16 +115,20 @@ def check(cfg, dock_id, label, rule, hk=None, own=None, seen=None, typed=None):
 
 def rules(store, cfg, hk=None, typed=None):
     """({dock id: its rule, or None while refused}, {dock id: why refused}) for every top-level dock, checked in id
-    order (the first dock naming a key keeps it, as the overlay's first part does)."""
+    order (the first dock naming a key keeps it, as the overlay's first part does), with the layout in use's show
+    rules."""
+    from .layouts import show_rules
     if cfg is None:
         return {}, {}
+    plan = show_rules(store)
     if hk is not None and typed is None:
         typed = lambda name: hotkeys_mod.types_character(hk, name)  # noqa: E731
     tree = Tree(store)
     own = own_keys(store, hk) if hk is not None else {}
     seen, out, refused = {}, {}, {}
     for dock in sorted((n for n in store.children(None) if n["kind"] == "dock"), key=lambda n: n["id"]):
-        rule = rule_of(tree.settings(dock["id"])["values"], hk)
+        rule = rule_of(tree.settings(dock["id"])["values"], hk, (dock["settings"] or {}).get("show"),
+                       plan(dock["id"]))
         why = check(cfg, dock["id"], dock["label"] or dock["id"], rule, hk, own, seen, typed)
         out[dock["id"]] = None if why else rule
         if why:

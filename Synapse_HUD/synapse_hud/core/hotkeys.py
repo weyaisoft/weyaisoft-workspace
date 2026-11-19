@@ -240,14 +240,21 @@ def named_keys(store):
 
 
 def dock_keys(store, rules):
-    """{key name: the dock it shows} for every hotkey a dock's show rule names (the first dock naming it), as the
-    overlay's Layouts.keys gives each Ctrl+Alt+<letter> a layout gives a part. A HUD layout holds no show rule (its
-    docks' places only), so the docks' own records are where one is. No Synapse hotkey may take one."""
+    """{key name: the dock it shows} for every hotkey a dock's show rule names (the first dock naming it), then every
+    one a layout's place gives a dock ("<dock> in <layout>"), as the overlay's Layouts.keys gives each Ctrl+Alt+<letter>
+    every usable layout gives a part. No Synapse hotkey may take one."""
+    from .layouts import records
     out = {}
     for dock in sorted(store.nodes("dock"), key=lambda n: n["id"]):
         name = rules.layout_name(((dock["settings"] or {}).get("show") or {}).get("hotkey"))
         if name and name not in out:
             out[name] = dock["label"]
+    for layout in records(store):
+        for dock_id, place in (layout["fields"].get("docks") or {}).items():
+            name = rules.layout_name(((place or {}).get("show") or {}).get("hotkey"))
+            if name and name not in out:
+                dock = store.get(dock_id)
+                out[name] = f"{(dock or {}).get('label') or dock_id} in {layout['label'] or layout['id']}"
     return out
 
 

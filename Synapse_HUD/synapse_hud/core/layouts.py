@@ -22,6 +22,12 @@ window (a dock per camera) the layout's camera-window place, as the overlay plac
 camera-window part, while each one's moves are kept in frames by its own id. A dock no layout plans (one he made) keeps
 its place unless the layout has a frame for it on its screen.
 
+When a dock shows (REQ-0043, Synapse_Overlay's layout rule: layout.rule and Hub.ruled): a layout's place for a dock may
+carry show {when, hotkey, hide_under_pointer}. It is never written onto the dock: show_rules reads it from the layout in
+use's docks plan (not its frames, which keep only where the owner moved docks), so another layout in use brings its own or
+none, and Save as new layout copies it with the plan. The dock's own record wins key by key (core/autohide.rule_of, as
+the overlay's plan frame wins over the rule). use() refuses a layout whose rules core/autohide's checks refuse.
+
 Auto-switch (layout_auto, REQ-0028): a program button's layout_for setting {when: start|front, layout} makes its
 program use that layout when it starts (the one before comes back when it ends, unless the owner chose another meanwhile)
 or once it has been in front SETTLE_S; a program in front with no layout_for leaves the last layout, or uses
@@ -147,6 +153,13 @@ def with_place(settings, place):
     return out
 
 
+def show_rules(store):
+    """dock id -> the show rule the layout in use plans for that dock ({when?, hotkey?, hide_under_pointer?}, or {})."""
+    layout, _ = in_use(store)
+    plan = (layout["fields"].get("docks") or {}) if layout is not None else {}
+    return lambda dock_id: dict((planned(plan, dock_id) or {}).get("show") or {})
+
+
 def place_problems(store, place):
     """Why a place cannot be a dock's (checked by the settings the dock kind declares), as 'path: rule'."""
     return store.kinds.settings_errors({k: v for k, v in place.items() if k in PLACE_SETTINGS + ("frame",)})
@@ -258,6 +271,7 @@ def use(store, layout_id, log=lambda line: None):
             return False
         if old is not None and old["id"] != new["id"]:
             _keep_frames(store, old)
+        refused_before = _refused(store)
         for d in docks(store):
             place = target(new, d["id"], screen(d["settings"]))
             if place is None:
@@ -279,8 +293,17 @@ def use(store, layout_id, log=lambda line: None):
                     _update(store, dock_id, lambda node, s=shown: {"settings": {
                         **node["settings"], "show": {**(node["settings"].get("show") or {}), "held_hidden": not s}}})
         _set_setting(store, STORE, SETTING, new["id"])
+        new_refusals = [why for d, why in _refused(store).items() if refused_before.get(d) != why]
+        if new_refusals:  # Its show rules pass the checks (Synapse_Overlay: a layout failing them is not used).
+            raise LayoutError(f"{new['label']}: {new_refusals[0]}")
         _theme_and_lights(store, new, log)
     return True
+
+
+def _refused(store):
+    """{dock id: why its auto-hide rule is refused} with the layout in use now (core/autohide.rules)."""
+    from .hotkeys import Rules
+    return autohide.rules(store, autohide.config(store), Rules.load(store))[1]
 
 
 def _theme_and_lights(store, layout, log):

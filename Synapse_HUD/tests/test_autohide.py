@@ -247,5 +247,68 @@ class Checks(Auto):
         self.assertEqual(hotkeys.keys_now(self.store, self.host.hotkey_rules)[1], None)  # the owner's keys kept.
 
 
+class LayoutRules(Auto):
+    """A layout's place carries show rules (Synapse_Overlay's layout rule): Gaming's status bars hide under the pointer,
+    Quiet's show only when an item needs the owner; the dock's own record wins key by key (Hub.ruled: the plan's frame
+    wins over the rule); switching applies and clears them; Save as new layout copies them; the checks run on them."""
+
+    def wide_gives(self, dock_id, show):
+        node = self.store.get("layout.wide")
+        docks = {**node["fields"]["docks"], dock_id: {**(node["fields"]["docks"].get(dock_id) or {}), "show": show}}
+        self.store.update(node["id"], {"fields": {**node["fields"], "docks": docks}}, node["revision"])
+
+    def test_gamings_status_bars_hide_under_the_pointer_and_desk_clears_it(self):
+        layouts.use(self.store, "layout.gaming")
+        self.placed("hud.bars")
+        self.tick(OVER)
+        self.assertEqual(self.host.why_not("hud.bars"), "under_pointer")
+        self.tick(AWAY)
+        self.assertNotEqual(self.host.why_not("hud.bars"), "under_pointer")
+        layouts.use(self.store, "layout.desk")
+        self.tick(OVER)
+        self.assertNotEqual(self.host.why_not("hud.bars"), "under_pointer")
+        self.assertNotIn("hide_under_pointer", self.store.get("hud.bars")["settings"]["show"])  # Never written.
+
+    def test_quiets_status_bars_show_only_while_an_item_needs_owner(self):
+        layouts.use(self.store, "layout.quiet")
+        self.assertEqual(self.host.why_not("hud.bars"), "held_hidden")
+        self.post(kind="notify", title="look", urgency="needs_you")
+        self.assertNotEqual(self.host.why_not("hud.bars"), "held_hidden")
+        layouts.use(self.store, "layout.gaming")
+        self.assertIsNone(self.store.get("hud.bars")["settings"]["show"].get("when"))
+        self.assertEqual(self.host.auto_rules()["hud.bars"]["show"], "always")
+
+    def test_the_docks_own_record_wins_key_by_key(self):
+        self.settings("hud.bars", show={"hide_under_pointer": False})
+        layouts.use(self.store, "layout.gaming")
+        self.assertFalse(self.host.auto_rules()["hud.bars"]["hide_under_pointer"])
+        self.settings("hud.bars", show={"when": "always"})
+        layouts.use(self.store, "layout.quiet")
+        self.assertEqual(self.host.auto_rules()["hud.bars"]["show"], "always")
+
+    def test_save_as_new_layout_copies_them(self):
+        layouts.use(self.store, "layout.gaming")
+        new = layouts.save_new(self.store)
+        self.assertEqual(self.store.get(new)["fields"]["docks"]["hud.bars"]["show"], {"hide_under_pointer": True})
+        self.assertTrue(self.host.auto_rules()["hud.bars"]["hide_under_pointer"])
+
+    def test_a_layout_whose_show_rules_fail_the_checks_is_refused(self):
+        self.wide_gives("hud.control", {"when": "hover"})
+        with self.assertRaises(layouts.LayoutError) as e:
+            layouts.use(self.store, "layout.wide")
+        self.assertIn("always show", str(e.exception))
+        self.assertEqual(layouts.setting(self.store, layouts.SETTING), "layout.desk")
+        self.wide_gives("hud.control", {})
+        self.settings("hud.programs", show={"when": "hotkey", "hotkey": "M"})
+        self.wide_gives("hud.bars", {"when": "hotkey", "hotkey": "M"})
+        with self.assertRaises(layouts.LayoutError) as e:
+            layouts.use(self.store, "layout.wide")
+        self.assertIn("Ctrl+Alt+M already shows", str(e.exception))
+
+    def test_a_layouts_key_is_one_no_synapse_hotkey_may_take(self):
+        self.wide_gives("hud.bars", {"when": "hotkey", "hotkey": "Q"})
+        self.assertEqual(hotkeys.dock_keys(self.store, self.host.hotkey_rules)["Ctrl+Alt+Q"], "Status bars in Wide")
+
+
 if __name__ == "__main__":
     unittest.main()

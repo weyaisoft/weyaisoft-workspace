@@ -1339,6 +1339,9 @@ class Host:
             return "overlay_off"  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
         if show.get("held_hidden") and not (show.get("with_attention") and self.needs()):
             return "held_hidden"
+        rule = self.auto_rules().get(dock_id)  # Shown only when needed (Synapse_Overlay's show needed: held).
+        if rule and rule["show"] == autohide_mod.NEEDS and not self.needs():
+            return "held_hidden"
         if show.get("with_attention") and self.bell_timer_hides(dock_id):
             return "bell_timer"  # The bell's timers (bell_hide_after, bell_back_every): Synapse_Overlay "bell_timer".
         if self.video_hides(dock_id, values):

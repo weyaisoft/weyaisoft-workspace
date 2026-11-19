@@ -142,5 +142,11 @@ Built (hud/auto-hide, issue 341):
   bell-back-every, already HUD settings (`video_hide`, `bell_hide_after`, `bell_back_every`) with its titles,
   defaults and ranges.
 
-Not built: a HUD layout carries no show rule (only places), so Gaming's monitor-bars hide_under_pointer and Quiet's
-show needed are not in the shipped layouts; the overlay's part_get rule reporting has no HUD tool.
+- A layout's place may carry show {when, hotkey, hide_under_pointer} (`kind.layout` `$defs.place.show`), read from the
+  layout in use's docks plan (`layouts.show_rules`), never written onto the dock, so switching layouts applies and
+  clears it and Save as new layout copies it. The dock's own record wins key by key, as the overlay's plan frame wins
+  over the rule (`hub.py:178-179`). use() refuses a layout whose rules the checks refuse; Settings refuses a Synapse
+  key any layout gives a dock. Shipped as the overlay's: Gaming's status bars (`hud.bars`) hide_under_pointer, Quiet's
+  show only when needed (`when: needs_owner`, held hidden while no open item needs the owner).
+
+Not built: the overlay's part_get rule reporting has no HUD tool.
