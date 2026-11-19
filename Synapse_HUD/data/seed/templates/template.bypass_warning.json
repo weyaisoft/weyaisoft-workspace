@@ -1,0 +1,49 @@
+{
+  "id": "template.bypass_warning",
+  "parent_id": "store.templates",
+  "kind": "dock",
+  "label": "Bypass on",
+  "description": "A client's standing bypass warning (Synapse_Overlay approvals.bypass_warning_show): copied for each client in bypass with {caller} filled in, open while bypass is on and kept above every other window; the owner closing it puts that client back to ask. Agents can neither see nor change it.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Bypass is on for {caller}"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "offset_x": 0,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "keep_above": true,
+    "show": {
+      "when": "opened",
+      "closable": false
+    },
+    "frame": {
+      "opacity": 1,
+      "click_through": false
+    }
+  },
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
+}

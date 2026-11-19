@@ -37,6 +37,9 @@ title_bar setting says; dragging the title bar moves a dock, the corner grip res
 only (Raw Input; a program moving the cursor moves nothing); on release the move is written back as the dock's
 placement offsets and the size as sizing {mode: resizable, size}. Locked docks do not move.
 
+Bypass warnings (core/approvals.py): a dock per client in bypass, opened while it is on and kept above other
+windows; its x puts that client back to ask (Approvals.warning_closed), as hud.override's x turns the override off.
+
 The trusted ask surface: the dock hud.ask (in the sealed store.surfaces, which agents can neither see nor change)
 shows the oldest pending ask, naming the caller, the action and the node, above every other window. Only a real mouse
 click on its Approve or Refuse button answers it: the press and the release seen by Raw Input
@@ -695,8 +698,9 @@ class Window:
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
                  runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None, voice=None,
-                 modes=None, kept=None, providers=None, runtime=None):
+                 modes=None, kept=None, providers=None, runtime=None, approvals=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
+        self.approvals = approvals  # core/approvals.py: Settings' Approvals group and the bypass warnings.
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
         self.screens = screens  # the owner's screens (screens.Screens): the screen lists' cards.
@@ -853,6 +857,9 @@ class Host:
         if kept is not None:
             self.registry.live["kept"] = kept
             kept.listeners.append(self.dirty.set)
+        if approvals is not None:  # Settings' Approvals group; a mode changed: its row and warnings drawn again.
+            self.registry.live["approvals"] = approvals.page
+            approvals.listeners.append(self.dirty.set)
 
     def log(self, line):
         self.log_line(line)
@@ -3550,6 +3557,10 @@ class Host:
             if window.node_id == OVERRIDE_DOCK and self.modes is not None:  # Closing the warning: the override off.
                 self.modes.override_now(False)
                 self.log("override off: the owner closed its warning")
+            elif self.approvals is not None:  # A bypass warning closed: that client back to ask.
+                caller = self.approvals.warning_closed(window.node_id)
+                if caller is not None:
+                    self.log(f"bypass off for {caller}: the owner closed its warning")
         elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
             try:
                 set_shown(self.store, self.view, window.node_id, "close")
@@ -3773,8 +3784,8 @@ class Host:
         hides = self.view.hidden_by_everything(ASK_DOCK, keep_above=True)  # Kept above: only an agent's hide spares it.
         with self.lock:
             shown = self.ask_shown
-            if shown not in pending:
-                shown = min(pending, key=lambda k: pending[k]["expires"]) if pending else None
+            if shown not in pending:  # The oldest: an ask with a short timeout_s never jumps ahead of one already
+                shown = next(iter(pending), None)  # waiting, so repeating one cannot keep the owner's other asks away.
             fresh, self.ask_shown = shown != self.ask_shown, shown
             self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
             away = shown is not None and hides
@@ -3861,15 +3872,16 @@ class Host:
                     drawn[1] != self._ask_look(window) or ask_id not in self.permissions.pending():
                 self.log("ask: a press that was not the owner's mouse click on the ask was ignored")
                 return
+            service = "service" in ask  # A service's own ask: its grant waits in Permissions for ask_wait or the run.
             if node == APPROVE:
                 grant = self.permissions.approve(ask_id, by=OWNER)
                 mine = ask["caller"] == OWNER and ask_id in self.behaviours.waiting
-                if not mine:
+                if not (mine or service):
                     self.answers.give(ask, ask_id, grant)
             else:
                 grant, mine = None, ask["caller"] == OWNER and ask_id in self.behaviours.waiting
                 self.permissions.refuse(ask_id, by=OWNER)
-                if not mine:
+                if not (mine or service):
                     self.answers.refused(ask, ask_id)
             self.ask_shown = None
         self.log(f"ask {ask_id}: {'approved' if node == APPROVE else 'refused'} by the owner's click")

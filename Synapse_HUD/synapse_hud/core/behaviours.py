@@ -24,8 +24,9 @@ schema from its manual). run() makes every check again "when run", then asks the
 - The action is `capability:<name>`. It is resolved on the element and on every node the capability acts on (the node
   whose setting it changes, the dock it opens); the strictest answer stands, and that node's request decides: allow
   runs, deny fails, ask opens one ask for the owner (the run waits, with the ask id) unless the caller brings a matching
-  grant or is in bypass. A grant is bound to the caller, the action and the SHA-256 of the inputs as bound. An ask
-  carries the capability's own words when it has them (asks: a Disable says what Synapse will do).
+  grant (bypass is only a mode the caller reads: it lets no ask through). A grant is bound to the caller, the action
+  and the SHA-256 of the inputs as bound. An ask carries the capability's own words when it has them (asks: a
+  Disable says what Synapse will do).
 - A run of the owner's own that waits on an ask (a rule asks him first, as Disable and Restart on the Services panel do)
   goes on when he approves it on the trusted surface (resume, with the grant, every check made again), and is
   cancelled when he refuses it; an ask that runs out leaves it waiting, so nothing happens.

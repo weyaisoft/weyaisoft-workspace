@@ -200,6 +200,56 @@
       "who": "provider:*",
       "what": "tool:scene_snapshot",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:approval_ask",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:ask_wait",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:grant_redeem",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:approval_mode_get",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:approval_mode_request",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:approval_ask",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:ask_wait",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:grant_redeem",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:approval_mode_get",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:approval_mode_request",
+      "answer": "allow"
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "id": "template.bypass_warning.text",
+  "parent_id": "template.bypass_warning",
+  "kind": "heading",
+  "label": "Bypass is on",
+  "description": "What a client's bypass warning says.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "text": "{caller} acts without asking you. Close this to go back to asking.",
+    "tone": "warning"
+  },
+  "settings": {},
+  "permissions": []
+}

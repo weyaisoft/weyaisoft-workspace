@@ -1,0 +1,74 @@
+{
+  "id": "tool.ask_wait",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "ask_wait",
+  "description": "Wait up to timeout_s while an ask of yours (from approval_ask) is pending. Returns its status (pending, approved or cancelled, with the reason); when approved, the first reply alone carries the grant, good for one call of that tool with those inputs within grant_expires_in_s. Pass it to your tool; the tool redeems it with grant_redeem before acting.",
+  "order": 61,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "ask_wait",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ask_id"
+      ],
+      "properties": {
+        "ask_id": {
+          "type": "string",
+          "pattern": "^ask-[0-9a-f]{16}$"
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 30
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "ask_id",
+        "status"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "cancelled"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "grant": {
+          "type": "string"
+        },
+        "grant_expires_in_s": {
+          "type": "number"
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:ask_wait",
+    "capability": "approvals.wait"
+  },
+  "settings": {},
+  "permissions": []
+}

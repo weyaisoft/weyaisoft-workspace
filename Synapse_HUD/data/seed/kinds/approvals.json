@@ -1,0 +1,195 @@
+{
+  "id": "kind.approvals",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "approvals",
+  "description": "What approvals say and how their standing warnings look (Synapse_Overlay approvals.py and settings.py, docs/reference/overlay-buttons/approvals.md): the words of a bypass ask and a service's own ask, why an ask ended, the cuts on a service's words, and the template each client's bypass warning is copied from. Its behaviour (Settings' Bypass) asks the owner first.",
+  "order": 77,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "words",
+        "limits",
+        "warning"
+      ],
+      "properties": {
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bypass_ask",
+            "bypass_where",
+            "request_where",
+            "service_where",
+            "reason_denied",
+            "reason_expired",
+            "not_approved",
+            "not_approved_because",
+            "no_what",
+            "bad_approval",
+            "cannot_take",
+            "still_needs",
+            "cannot_ask",
+            "owner_not",
+            "not_yours"
+          ],
+          "properties": {
+            "bypass_ask": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "bypass_where": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "request_where": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "service_where": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "reason_denied": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "reason_expired": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_approved": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_approved_because": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_what": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "bad_approval": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "cannot_take": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "still_needs": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "cannot_ask": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "owner_not": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_yours": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "what_max",
+            "detail_max"
+          ],
+          "properties": {
+            "what_max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000,
+              "description": "A service's words for the step, cut to this (Synapse_Overlay approvals.WORDS_MAX)."
+            },
+            "detail_max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4000,
+              "description": "An approval_ask's detail, cut to this (Synapse_Overlay approvals.DETAIL_MAX)."
+            }
+          }
+        },
+        "warning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template",
+            "id_prefix",
+            "label",
+            "step_y"
+          ],
+          "properties": {
+            "template": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "id_prefix": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "step_y": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400,
+              "description": "How much lower each further warning sits, so none hides another."
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "approvals.mode"
+    ],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}
