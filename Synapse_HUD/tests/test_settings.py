@@ -70,7 +70,10 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([g["id"] for g in page["groups"]],
                          ["settings.look", "settings.hotkeys", "settings.motion", "settings.spacing", "settings.sizes",
                           "settings.attention",
-                          "settings.services", "settings.linked_hosts", "settings.monitor", "settings.cameras",
+                          "settings.services", "settings.linked_hosts", "settings.monitor",
+                          "settings.screens",  # The battery settings (issue 326).
+                          "settings.cameras",
+                          "settings.lighting",  # lighting_alerts (issue 326).
                           "settings.io", "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
@@ -89,7 +92,8 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([r["kind"] for r in test["rows"]], ["value", "list", "secret"])
         attention = self.group(page, "settings.attention")  # The bell's (feat/bell-mute), as the overlay's group.
         self.assertEqual([r["label"] for r in attention["rows"]],
-                         ["Bell animation", "Sound", "Quiet hours", "Close FYIs after", "Default expiry",
+                         ["Agents can bring up the bell", "Bell animation", "Sound", "Quiet hours", "Close FYIs after",
+                          "Default expiry",
                           "Media kept after an item closes", "Hide the bell after", "Bring the bell back every"])
         self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]][:5],  # REQ-0044's Voice page.
                          ["Speak", "Try it: Sentence", "Try it: Speaker", "Voice", "Language"])

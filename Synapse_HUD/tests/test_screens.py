@@ -1,8 +1,10 @@
 """The Screens panel and the screens service (docs/reference/overlay-buttons/screens.md), ported from Synapse_Overlay's
 screens package and control.py: screens found over adb and given their row once, the panel's cards and switches (no
 Full screen on a TV), opening a screen's page once, Full screen through Synapse Screen, the page's state and taps, the
-agents' screens_list and screen_show_request, and the phones' and tablets' cameras. adb is a stand-in (the device
-boundary); the store, behaviours, permissions, tool server and window host are the real ones, on temp databases."""
+agents' screens_list and screen_show_request, the phones' and tablets' cameras, and their battery's low and hot
+alerts (posted and withdrawn with their clear margins, the Settings window's Screens rows). adb is a stand-in (the
+device boundary); the store, behaviours, permissions, tool server and window host are the real ones, on temp
+databases."""
 import hashlib
 import json
 import shutil
@@ -21,6 +23,7 @@ from synapse_hud.core.capabilities import CHANGE_SETTING, CapabilityError, frame
 from synapse_hud.core.permissions import OWNER, Permissions
 from synapse_hud.core.screens import adb as adbm
 from synapse_hud.core.screens.app import APK, INFO
+from synapse_hud.core.screens.battery import AttentionAlerts, Battery
 from synapse_hud.core.screens.pages import ScreenPages
 from synapse_hud.core.screens.screens import ScreenError, Screens, capabilities
 from synapse_hud.core.store import Store
@@ -40,6 +43,7 @@ class Device:
         self.serial, self.android_id, self.name, self.features = serial, android_id, name, features
         self.size, self.density, self.model, self.browser = size, density, model, browser
         self.power, self.app_version, self.appops = "Awake", None, False
+        self.battery = ""  # What dumpsys battery prints.
 
 
 class FakeAdb:
@@ -73,6 +77,7 @@ class FakeAdb:
                        ("wm", "size"): f"Physical size: {d.size}", ("wm", "density"): f"Physical density: {d.density}",
                        ("settings", "get", "global", "device_name"): d.name,
                        ("dumpsys", "power"): f"mWakefulness={d.power}",
+                       ("dumpsys", "battery"): d.battery,
                        ("dumpsys", "package", "com.synapse.screen"):
                            f"    versionName={d.app_version}\n" if d.app_version else "",
                        ("appops", "get", "com.synapse.screen", "SYSTEM_ALERT_WINDOW"):
@@ -925,6 +930,160 @@ class AgentTests(ScreensBase):
         with self.assertRaisesRegex(CapabilityError, "only the owner.*Explanation"):
             CHANGE_SETTING.run(ctx)
         self.assertNotIn("show_explanation", self.rows()[serial])
+
+
+SHIPPED = json.loads((Path(__file__).resolve().parents[1] / "data" / "seed" / "kinds" / "screen_list.json")
+                     .read_text(encoding="utf-8"))["fields"]["default_settings"]
+BATTERY = {k: v for k, v in SHIPPED.items() if k.startswith("battery_")}
+
+
+def dumpsys(level, status=3, temp=300, scale=100):
+    """What `dumpsys battery` prints (status 2 charging, 3 discharging, 5 full; temperature in tenths of a degree)."""
+    return (f"Current Battery Service state:\n  AC powered: false\n  status: {status}\n  level: {level}\n"
+            f"  scale: {scale}\n  temperature: {temp}\n")
+
+
+class Recorder:
+    def __init__(self):
+        self.said = []
+
+    def post(self, alert_id, title, text):
+        self.said.append(("post", alert_id, title, text))
+
+    def withdraw(self, alert_id):
+        self.said.append(("withdraw", alert_id))
+
+
+class BatteryTests(unittest.TestCase):
+    """Synapse_Overlay screens/battery.py with a fake clock and readings: one low or hot alert per screen, posted once,
+    withdrawn past its clear margin (battery_clear), when its switch goes off or the screen stops serving; read only
+    every battery_interval, and only with dumpsys battery (nothing that wakes the screen)."""
+
+    def setUp(self):
+        self.now = [1000.0]
+        self.text = {"T1": dumpsys(50)}
+        self.calls = []
+
+        def run(argv, timeout, both=False):
+            self.calls.append(list(argv[1:]))
+            return self.text[argv[2]]
+        self.adb = adbm.Adb("adb.exe", run=run)
+        self.battery = Battery(self.adb, lambda serial: "Fire Tablet", clock=lambda: self.now[0])
+        self.alerts = Recorder()
+
+    def step(self, values=None, serving=None, after=60):
+        self.battery.step({"T1": "T1"} if serving is None else serving, {**BATTERY, **(values or {})}, self.alerts)
+        self.now[0] += after
+
+    def test_the_shipped_settings_are_the_overlays(self):
+        self.assertEqual({k: BATTERY[k] for k in ("battery_interval", "battery_low", "battery_low_alert",
+                                                  "battery_hot", "battery_hot_alert", "battery_clear")},
+                         {"battery_interval": 60, "battery_low": 20, "battery_low_alert": True, "battery_hot": 42,
+                          "battery_hot_alert": True, "battery_clear": {"low_points": 5, "hot_degrees": 2.0}})
+        self.assertEqual(adbm.parse_battery(dumpsys(150, status=2, temp=421, scale=200)),
+                         {"level": 75, "charging": True, "temp_c": 42.1})
+        self.assertIsNone(adbm.parse_battery("no level here"))
+
+    def test_low_posts_once_and_clears_five_points_over_or_when_charging(self):
+        self.text["T1"] = dumpsys(20)
+        self.step()
+        self.assertEqual(self.alerts.said, [("post", "battery-low:T1", "Fire Tablet: battery low (20%)",
+                                             "Fire Tablet is at 20% and not charging.")])
+        self.text["T1"] = dumpsys(24)  # Under 20 + 5: still low, not posted again.
+        self.step()
+        self.assertEqual(len(self.alerts.said), 1)
+        self.text["T1"] = dumpsys(25)
+        self.step()
+        self.assertEqual(self.alerts.said[-1], ("withdraw", "battery-low:T1"))
+        self.text["T1"] = dumpsys(21)  # Over the line: no alert again until it is at or under 20.
+        self.step()
+        self.assertEqual(len(self.alerts.said), 2)
+        self.text["T1"] = dumpsys(10)
+        self.step()
+        self.text["T1"] = dumpsys(10, status=2)  # Charging clears it.
+        self.step()
+        self.assertEqual([s[0] for s in self.alerts.said], ["post", "withdraw", "post", "withdraw"])
+
+    def test_hot_posts_at_42_and_clears_two_degrees_under(self):
+        self.text["T1"] = dumpsys(80, temp=420)
+        self.step()
+        self.assertEqual(self.alerts.said, [("post", "battery-hot:T1", "Fire Tablet: battery hot (42.0 °C)",
+                                             "Fire Tablet's battery is at 42.0 °C.")])
+        self.text["T1"] = dumpsys(80, temp=401)
+        self.step()
+        self.assertEqual(len(self.alerts.said), 1)
+        self.text["T1"] = dumpsys(80, temp=400)
+        self.step()
+        self.assertEqual(self.alerts.said[-1], ("withdraw", "battery-hot:T1"))
+        self.text["T1"] = dumpsys(80, temp=410)  # Margins are data: a wider one keeps the alert up longer.
+        self.step({"battery_hot": 41, "battery_clear": {"low_points": 5, "hot_degrees": 4}})
+        self.text["T1"] = dumpsys(80, temp=380)
+        self.step({"battery_hot": 41, "battery_clear": {"low_points": 5, "hot_degrees": 4}})
+        self.assertEqual([s[0] for s in self.alerts.said], ["post", "withdraw", "post"])
+
+    def test_read_only_every_interval_with_dumpsys_battery_alone(self):
+        self.step(after=30)
+        self.step(after=30)  # 30 s on: under battery_interval, not read again.
+        self.step()
+        self.assertEqual(self.calls, [["-s", "T1", "shell", "dumpsys", "battery"]] * 2)
+        self.step({"battery_interval": 15}, after=15)
+        self.step({"battery_interval": 15})
+        self.assertEqual(len(self.calls), 4)
+
+    def test_its_switch_off_or_the_screen_no_longer_serving_withdraws_it(self):
+        self.text["T1"] = dumpsys(5, temp=450)
+        self.step()
+        self.assertEqual(sorted(s[1] for s in self.alerts.said), ["battery-hot:T1", "battery-low:T1"])
+        self.step({"battery_low_alert": False})
+        self.assertEqual(self.alerts.said[-1], ("withdraw", "battery-low:T1"))
+        self.step(serving={})  # Serving nothing: never read, and its alerts go.
+        self.assertEqual(self.alerts.said[-1], ("withdraw", "battery-hot:T1"))
+        self.assertEqual(self.battery.readings, {})
+
+
+class BatteryServiceTests(ScreensBase):
+    """The screens service reading the battery of a screen that serves something, and its alerts as attention items
+    from synapse (AttentionAlerts), withdrawn at a restart that finds them left open."""
+
+    def setUp(self):
+        super().setUp()
+        from synapse_hud.core.attention import Attention
+        self.attention = Attention(self.store, clock=lambda: 1_800_000_000.0)
+
+    def synapse_items(self):
+        return [n for n in self.attention.open_items() if n["owner"] == "synapse"]
+
+    def test_a_polling_tablet_posts_one_item_and_a_restart_withdraws_what_a_stop_left(self):
+        self.tablet.battery = self.phone.battery = dumpsys(15)
+        self.screens.alerts = AttentionAlerts(self.attention, self.screens)
+        self.step()  # Found; nothing serves yet, so no battery is read.
+        self.assertEqual(self.fake.of("-s", "G0W0001", "shell", "dumpsys", "battery"), [])
+        self.screens.polled("G0W0001")  # Its page polls: it serves now.
+        self.step()
+        items = self.synapse_items()
+        self.assertEqual([(n["fields"]["kind"], n["fields"]["urgency"], n["fields"]["title"]) for n in items],
+                         [("notify", "needs_you", "Fire Tablet: battery low (15%)")])
+        self.assertEqual(self.fake.of("-s", "R3CT001", "shell", "dumpsys", "battery"), [])  # The phone serves nothing.
+        self.assertFalse([c for c in self.fake.calls if "input" in c or "keyevent" in c])  # Never woken.
+        AttentionAlerts(self.attention, self.screens)  # A start after a stop that left it open: withdrawn.
+        self.assertEqual(self.synapse_items(), [])
+        self.assertEqual(self.screens._values()["battery_alerts"], [])
+
+    def test_the_screens_group_rows_set_the_battery_settings_with_their_checks(self):
+        from synapse_hud.core.settings import Registry, SettingsError
+        reg = Registry(self.store, secrets=SimpleNamespace(has=lambda key: False))
+        group = next(g for g in reg.page()["groups"] if g["id"] == "settings.screens")
+        self.assertEqual([(r["label"], r["value"]) for r in group["rows"]],
+                         [("Check battery every", 60), ("Battery low at", 20), ("Low battery alert", True),
+                          ("Battery hot at", 42), ("Hot battery alert", True)])
+        self.assertEqual([group["rows"][n].get("unit") for n in (0, 1, 3)], ["s", "%", "°C"])
+        reg.apply("setting.battery_low", {"op": "set", "value": 25})
+        self.assertEqual(self.screens._values()["battery_low"], 25)
+        with self.assertRaises(SettingsError):
+            reg.apply("setting.battery_low", {"op": "set", "value": 23})  # Step 5.
+        with self.assertRaises(SettingsError):
+            reg.apply("setting.battery_hot", {"op": "set", "value": 51})  # 35 to 50.
+        self.assertEqual((self.screens._values()["battery_low"], self.screens._values()["battery_hot"]), (25, 42))
 
 
 class PanelClickTests(ScreensBase):

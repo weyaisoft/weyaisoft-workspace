@@ -69,12 +69,14 @@ lighting-follow, lighting-off, lighting-brightness: readOnly in Settings (only t
 
 ## 4. What the HUD does not have yet
 
-Built on feat/lights (`docs/evidence/lights/README.md` checks each step above). Not built:
+Built on feat/lights (`docs/evidence/lights/README.md` checks each step above). Lighting alerts built since (issue 326,
+branch hud/attention-reach): `lighting_alerts` (per type off, breathe or blink; all off as the overlay ships it) and
+`lighting_alert_look` (each type's palette colour, which item wins, blink_s and the breathe) on the light list,
+`plan.alert` and the alert step in `plan.frame` and `plan.describe`, the unseen open items from
+`attention.alerting`, the state file's `alert`, and the Settings window's Lighting group drawing the Alerts row. Not
+built:
 
-- Lighting alerts (the overlay's lighting-alerts and the alert colours over the theme): still not built. The HUD has had
-  attention items since (`synapse_hud/core/attention.py`), but the lights do not read them
-  (`synapse_hud/core/lighting/plan.py` has no alert step), so the help line's "Alerts too" still has nothing to show.
-- The Settings window's Lighting rows (alerts, devices with their on switch and status, the OpenRGB path, the
+- The rest of the Settings window's Lighting rows (devices with their on switch and status, the OpenRGB path, the
   detectors): the settings exist on `hud.lights.list` and the lights read them; no row draws them yet, as the Cameras
   group's rows.
 - Working alongside the overlay on the same PC: both drive the same devices through the same iCUE SDK and OpenRGB port

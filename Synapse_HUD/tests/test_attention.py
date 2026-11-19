@@ -1,7 +1,8 @@
 """The bell, the attention panel and Mute (REQ-0017, REQ-0018, REQ-0019; docs/reference/overlay-buttons/bell.md and
 mute-the-voice.md): attention items through the tools, each agent reaching only its own; the owner's real click in the
 panel answering, dismissing and showing; the bell's count, ring and chime; the Notifications dock coming back while
-something needs him and its timers; Mute flipping Speak; an answer line reaching the poster's thread once. The windows
+something needs him and its timers; Mute flipping Speak; an answer line reaching the poster's thread once; an agent's
+attention_show moving the bell or opening the panel on its item, behind the agents_call switch. The windows
 themselves are proven in the Windows VM (docs/evidence/bell-mute/), never on the owner's PC."""
 import base64
 import http.client
@@ -16,7 +17,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from synapse_hud.core.answers import Answers
-from synapse_hud.core.attention import Attention, bell_off, quiet
+from synapse_hud.core.attention import Attention, bell_off, bell_placement, quiet
 from synapse_hud.core.attention_pages import POLICY, AttentionPages
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
@@ -441,6 +442,166 @@ class Bell(Base):
         self.assertTrue(quiet("22:00-07:00", at))
         self.assertFalse(quiet("22:00-07:00", at - 3 * 3600))
         self.assertFalse(quiet("", at))
+
+
+DOCK = "hud.notifications"
+GRID = {"cell": 32, "frame": 12, "gap": 8, "corner": "top_right", "inset": 12}  # The dock kind's shipped grid.
+
+
+class Show(Base):
+    """attention_show (Synapse_Overlay attention.show; docs/reference/overlay-buttons/bell.md, Agents): the bell moved
+    to one of the layout's bell_places or the panel opened on the item, while agents_call is on; home again when the
+    item closes, the owner opens the bell, the switch goes off or the layout has no such place; his own place wins."""
+
+    def ask(self, caller="agent:alpha"):
+        return self.post(caller, kind="ask", title="Which branch?", choices=["a", "b"])["id"]
+
+    def show(self, caller="agent:alpha", **args):
+        return self.tools.call(caller, "attention_show", args)
+
+    def moved(self):
+        return self.host.bell_moved(DOCK, self.host.settings(DOCK))
+
+    def refused(self, caller="agent:alpha", **args):
+        with self.assertRaises(Refused) as e:
+            self.show(caller, **args)
+        return e.exception.detail
+
+    def test_the_bell_moves_to_a_bell_place_and_goes_home_when_the_item_is_answered(self):
+        item = self.ask()
+        self.assertEqual(self.show(id=item, bell="top"), {"answer": "allow", "id": item, "bell": "top"})
+        self.assertEqual(self.attention.bell_at(), ("top", None))
+        # One gap in, in the row past the grid group's first on its edge: inset 12 + cell 32 + frame 12 + gap 8.
+        self.assertEqual(self.moved(), {"anchor": "top", "offset_x": 0, "offset_y": 64})
+        self.attention.answer(item, 0)
+        self.assertIsNone(self.attention.bell_at())  # Closed: the bell goes home (its own placement again).
+        self.assertIsNone(self.moved())
+
+    def test_bell_places_one_gap_in_and_past_the_grid_group_on_its_edge(self):
+        self.assertEqual(bell_placement("bottom_left", GRID), {"anchor": "bottom_left", "offset_x": 8, "offset_y": -8})
+        self.assertEqual(bell_placement("top_right", GRID), {"anchor": "top_right", "offset_x": -12, "offset_y": 64})
+        self.assertEqual(bell_placement("left", GRID, "\\\\.\\DISPLAY2"),
+                         {"anchor": "left", "offset_x": 8, "offset_y": 0, "monitor": "\\\\.\\DISPLAY2"})
+        self.assertEqual(bell_placement("centre", GRID), {"anchor": "centre", "offset_x": 0, "offset_y": 0})
+        self.assertEqual(bell_placement("bottom", {**GRID, "corner": "bottom_left"})["offset_y"], -64)
+
+    def test_refusals_move_nothing(self):
+        item = self.ask()
+        words = self.store.get("kind.attention_item")["fields"]["default_settings"]["attention_call_words"]
+        self.assertEqual(self.refused(id=item), words["nothing"])
+        fyi = self.post(kind="notify", title="fyi", urgency="fyi")["id"]
+        self.assertEqual(self.refused(id=fyi, bell="top"), words["fyi"])
+        self.assertIn("no open item", self.refused("agent:beta", id=item, bell="top"))  # Only the caller's own.
+        self.attention.monitors = lambda: [{"name": "\\\\.\\DISPLAY1", "primary": True}]
+        self.assertEqual(self.refused(id=item, bell="top", monitor="DISPLAY9"), "no monitor DISPLAY9")
+        with self.assertRaises(Refused) as e:
+            self.show(id=item, bell="middle")
+        self.assertEqual(e.exception.code, "bad_args")
+        self.look(agents_call=False)
+        self.assertEqual(self.refused(id=item, bell="top"), words["off"])
+        self.look(agents_call=True)
+        from synapse_hud.core import layouts
+        layouts.use(self.store, "layout.gaming")  # Gaming has no centre, as the overlay's.
+        self.assertIn("top_left, top, top_right", self.refused(id=item, bell="centre"))
+        self.assertEqual(self.attention.calls, [])
+        self.assertIsNone(self.attention.bell_at())
+
+    def test_the_switch_going_off_and_a_layout_without_the_place_send_it_home(self):
+        from synapse_hud.core import layouts
+        item = self.ask()
+        self.show(id=item, bell="centre")
+        self.look(agents_call=False)
+        self.assertIsNone(self.attention.bell_at())
+        self.look(agents_call=True)
+        self.show(id=item, bell="centre")
+        layouts.use(self.store, "layout.gaming")
+        self.assertIsNone(self.attention.bell_at())
+        self.assertEqual(self.attention.calls, [])
+        mine = layouts.save_new(self.store)  # A layout the owner saves keeps the places of the one in use.
+        self.assertEqual(self.store.get(mine)["fields"]["bell_places"],
+                         self.store.get("layout.gaming")["fields"]["bell_places"])
+
+    def test_a_place_owner_gave_the_bell_wins(self):
+        item = self.ask()
+        dock = self.store.get(DOCK)
+        self.store.update(DOCK, {"settings": {**dock["settings"], "placement": {
+            "anchor": "bottom_left", "offset_x": 40, "offset_y": -40}}}, dock["revision"])  # His edit-mode move.
+        self.assertEqual(self.show(id=item, bell="top")["bell"], "kept_by_owner")
+        self.assertIsNone(self.attention.bell_at())
+        self.assertIsNone(self.moved())
+
+    def test_owner_place_wins_when_the_agent_names_the_primary_monitor(self):
+        """The dock names no monitor, so it is on the primary: an agent naming that monitor by its device name still
+        meets the owner's own place there (review A); another monitor, where he kept none, still takes the bell."""
+        item = self.ask()
+        self.attention.monitors = lambda: [{"name": "\\\\.\\DISPLAY1", "primary": True},
+                                           {"name": "\\\\.\\DISPLAY2", "primary": False}]
+        dock = self.store.get(DOCK)
+        self.store.update(DOCK, {"settings": {**dock["settings"], "placement": {
+            "anchor": "bottom_left", "offset_x": 40, "offset_y": -40}}}, dock["revision"])  # His edit-mode move.
+        self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\display1")["bell"], "kept_by_owner")
+        self.assertIsNone(self.attention.bell_at())
+        self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\DISPLAY2")["bell"], "top")
+        self.assertEqual(self.attention.bell_at(), ("top", "\\\\.\\DISPLAY2"))
+
+    def test_owner_place_kept_on_the_primary_wins_when_the_dock_is_on_another_monitor(self):
+        """The dock now names DISPLAY2; the place the owner kept for it on the primary is under "primary" in the layout's
+        frames, so an agent naming the primary by its device name meets it (review B)."""
+        item = self.ask()
+        self.attention.monitors = lambda: [{"name": "\\\\.\\DISPLAY1", "primary": True},
+                                           {"name": "\\\\.\\DISPLAY2", "primary": False}]
+        dock = self.store.get(DOCK)
+        self.store.update(DOCK, {"settings": {**dock["settings"], "placement": {
+            **(dock["settings"].get("placement") or {}), "monitor": "\\\\.\\DISPLAY2"}}}, dock["revision"])
+        from synapse_hud.core import layouts
+        layout, _ = layouts.in_use(self.store)
+        self.store.update(layout["id"], {"fields": {**layout["fields"], "frames": {"primary": {DOCK: {
+            "placement": {"anchor": "bottom_left", "offset_x": 40, "offset_y": -40}}}}}}, layout["revision"])
+        self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\DISPLAY1")["bell"], "kept_by_owner")
+        self.assertIsNone(self.attention.bell_at())
+
+    def test_open_brings_up_the_panel_on_the_item_unless_he_reads_another(self):
+        first, second = self.ask(), self.ask()
+        self.assertEqual(self.show(id=first, open=True)["panel"], "open")
+        self.assertTrue(self.behaviours.view.is_open(PANEL))
+        self.assertEqual(self.attention.take_open_on(), first)  # The host opens the panel on it.
+        self.attention.ui[LIST] = {"selected": first, "notice": None}
+        self.assertEqual(self.show(id=second, open=True)["panel"], "busy")  # Reading the first: the second is listed.
+        self.assertEqual(self.attention.ui[LIST]["selected"], first)
+        self.attention.ui[LIST]["selected"] = None  # Back on the list: the panel goes to the item.
+        self.assertEqual(self.show(id=second, open=True)["panel"], "open")
+        self.assertEqual(self.attention.ui[LIST]["selected"], second)
+
+    def test_owner_opening_the_bell_sends_it_home_and_opens_on_the_called_item(self):
+        item = self.ask()
+        self.show(id=item, bell="bottom")
+        self.assertFalse(self.behaviours.view.is_open(PANEL))
+        self.attention.bell_pressed(opening=True)
+        self.assertIsNone(self.attention.bell_at())
+        self.assertEqual(self.attention.calls, [])
+        self.assertEqual(self.attention.take_open_on(), item)
+        self.show(id=item, bell="bottom")
+        self.attention.bell_pressed(opening=False)  # Shutting it: home, and nothing to open on later.
+        self.assertIsNone(self.attention.take_open_on())
+        self.assertIsNone(self.attention.bell_at())
+
+
+    def test_owner_real_press_on_the_bell_goes_through_the_window_host(self):
+        """The host's press on a bell button tells the items first, then runs its open behaviour."""
+        item = self.ask()
+        self.show(id=item, bell="bottom")
+        self.window.node_id = DOCK
+        self.window.model = self.host.model_for(self.window)
+        self.now[0] += 5
+        self.host.clicks.record(False, 500, 250, ["down"], hit=1)
+        self.host.on_message(self.window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
+        self.now[0] += 0.1
+        self.host.clicks.record(False, 500, 250, ["up"])
+        self.now[0] += 0.1
+        self.host.on_message(self.window, {"type": "press", "node": BELL, "pointer": True, "x": 100, "y": 50})
+        self.assertTrue(self.behaviours.view.is_open(PANEL))
+        self.assertEqual((self.attention.calls, self.attention.bell_at()), ([], None))
+        self.assertEqual(self.attention.take_open_on(), item)
 
 
 class Mute(Base):

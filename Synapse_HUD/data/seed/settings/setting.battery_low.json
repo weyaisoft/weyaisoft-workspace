@@ -1,0 +1,19 @@
+{
+  "id": "setting.battery_low",
+  "parent_id": "settings.screens",
+  "kind": "setting",
+  "label": "Battery low at",
+  "description": "The Battery low at setting (Settings, Screens; Synapse_Overlay's battery-low, docs/reference/overlay-buttons/screens.md).",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.screens.list",
+    "path": "battery_low",
+    "title": "Battery low at",
+    "help": "Alerts at or below this when not charging.",
+    "unit": "%"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "setting.battery_low_alert",
+  "parent_id": "settings.screens",
+  "kind": "setting",
+  "label": "Low battery alert",
+  "description": "The Low battery alert setting (Settings, Screens; Synapse_Overlay's battery-low-alert, docs/reference/overlay-buttons/screens.md).",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "hud.screens.list",
+    "path": "battery_low_alert",
+    "title": "Low battery alert"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -144,9 +144,16 @@ closes, and framed by the dock page with an empty sandbox. The dock page's polic
 http://127.0.0.1:*` (the owner's choice, 2026-11-16): the page is a fixed file and learns the tool server's port only
 from the addresses the host hands it, as the cameras' `img-src` does.
 
+Agents calling the owner, built since (issue 326, branch hud/attention-reach): the attention_show tool
+(`data/seed/tools/attention_show.json`, `core/attention.py` show), bell_places on each layout record (Gaming without
+the centre, as the overlay's) and kept by Save as new layout, the agents_call switch (Settings, Attention, on by
+default), the bell's dock drawn at the place (`attention.bell_placement` from its grid setting) until the item closes,
+the owner presses the bell, the switch goes off or the layout has no such place, and a place he gave the dock himself
+winning (kept_by_owner). The refusals are the item kind's attention_call_words. The attention panel sits beside the
+bell's dock, so it opens next to the moved bell, where the overlay keeps it at its home region.
+
 Not built:
 
-- agents calling the owner by moving the bell (attention_show and bell_places): wait on the Layout lane's placement work.
 - The launcher Attention entry: the HUD has no launcher.
 - Full-screen video auto-hide: built since (`synapse_hud/host/video.py`, [video-hide.md](video-hide.md) section 4),
   including the bell coming back alone for a notification made during the video.

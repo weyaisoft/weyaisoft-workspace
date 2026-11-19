@@ -80,7 +80,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.2.0")
+        self.assertEqual(manual["manual_version"], "1.3.0")
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -92,7 +92,7 @@ class ServiceTests(unittest.TestCase):
                                         "screens_list", "screen_show_request",  # The Screens key's agent tools.
                                         "lights_get", "lights_set",  # The Lights key's agent tools.
                                         "attention_post", "attention_get", "attention_list",  # REQ-0017.
-                                        "attention_withdraw",
+                                        "attention_withdraw", "attention_show",
                                         "linked_host_set",  # Linked hosts: a row and its Set up, asked first.
                                         "services_list", "service_request",  # The Services key's agent tools.
                                         "voice_set",  # The voice's Speak and Volume (REQ-0044).

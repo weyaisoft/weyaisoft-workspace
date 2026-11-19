@@ -1,0 +1,18 @@
+{
+  "id": "setting.agents_call",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Agents can bring up the bell",
+  "description": "The Agents can bring up the bell setting (Settings, Attention; Synapse_Overlay's agents-call, docs/reference/overlay-buttons/bell.md).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "agents_call",
+    "title": "Agents can bring up the bell",
+    "help": "The bell moves into view with their question and goes back once it's answered. Off: questions wait in the bell."
+  },
+  "settings": {},
+  "permissions": []
+}

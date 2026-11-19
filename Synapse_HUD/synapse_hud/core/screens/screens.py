@@ -44,6 +44,11 @@ The switch puts the page in Synapse Screen, which hides the status and navigatio
 last told. Each change is sent once, when the screen is there, shows a part, is awake, and the app is ready; every later
 opening carries the switch's value (a TV's: on).
 
+Battery (battery.py): each phone or tablet serving something live (its page polling, or a camera reading from it) has
+its battery read over adb every battery_interval seconds, never waking it, and posts its low and hot alerts as
+attention items from synapse (alerts: battery.AttentionAlerts, set by the service build; LoggedAlerts without one),
+withdrawn when they clear or when the service stops.
+
 The camera (cameras/cameras.py): a phone or tablet whose row shows the camera has a Camera tab with the picked camera
 (camera(serial, token) gives what it shows); a TV shows it as an overlay panel instead.
 
@@ -66,6 +71,7 @@ from ..store import StaleRevision
 from ..themes import theme_in_use, use_theme
 from ..tree import Tree
 from . import adb as adbm
+from .battery import Battery, LoggedAlerts
 from .app import CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
 from .discovery import Discovery
 from .quiz import PAIR_FIELDS, QuizError, explanation_of, hst_of
@@ -136,7 +142,8 @@ class Screens:
         self.opened = set()  # Serials given the page in this run.
         self.asleep = {}  # serial -> when it was last found asleep while waiting for its first page
         self.placed = set()  # Serials the owner turned a part on for since the last step.
-        self.adb = self.discovery = self.app = None
+        self.adb = self.discovery = self.app = self.battery = None
+        self.alerts = None  # The battery alerts' seam (battery.AttentionAlerts); None: LoggedAlerts.
         rows = self._rows()
         self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
         self.feed = self.modes = None
@@ -172,6 +179,7 @@ class Screens:
         self.discovery = Discovery(adb, self.port, self.clock, self.local_ips, self.probe, self.emit,
                                    ids=KnownIds(self), timing=self.timing)
         self.app = ScreenApp(adb, self.tools, self.port, self.clock, self.timing, self.emit)
+        self.battery = Battery(adb, self._name, self.clock)
 
     def start(self):
         self.thread = threading.Thread(target=self._run, daemon=True, name="screens")
@@ -179,10 +187,12 @@ class Screens:
         return self
 
     def close(self):
-        """Stop the loop, remove the panels drawn and the reverse tunnels."""
+        """Stop the loop, withdraw the battery alerts, remove the panels drawn and the reverse tunnels."""
         self.stopping.set()
         if self.thread is not None:
             self.thread.join(30)
+        if self.battery is not None:
+            self.battery.withdraw_all(self._alerts())
         if self.discovery is not None:
             with self.overlay_lock:
                 drawn, self.drawn = self.drawn, {}
@@ -221,7 +231,7 @@ class Screens:
 
     # The loop ----------------------------------------------------------------------------------------------------------
     def step(self):
-        """One pass: discovery, rows for new screens, opening, Full screen, panels."""
+        """One pass: discovery, rows for new screens, opening, Full screen, panels, battery."""
         if self.discovery is None and not self._need_adb():
             return
         self.discovery.step()
@@ -238,6 +248,7 @@ class Screens:
         self._open_due()
         self._full_due()
         self._overlays_due()
+        self.battery.step(self._serving(), self._values(), self._alerts())
         devices = {s: (d["kind"], d["name"], tuple(d["transports"])) for s, d in self.discovery.devices.items()}
         if devices != self.devices_was:  # A screen came or went: the panel (a TV's Full screen) and cameras redraw.
             self.devices_was = devices
@@ -464,6 +475,17 @@ class Screens:
             self.open_page(serial, d["transport"])
         with self.lock:  # One switched again meanwhile stays due.
             self.full_due -= {s for s in done if self.full_on.get(s, False) == seen[s]}
+
+    def _serving(self):
+        """{serial: transport} of the devices serving something live: a page polling from it, or a camera reader."""
+        live = {s: d["transport"] for s, d in self.discovery.devices.items() if self.polling(s)}
+        live.update({s: t for s, t in self.serving.items() if s in self.discovery.devices})
+        return live
+
+    def _alerts(self):
+        if self.alerts is None:
+            self.alerts = LoggedAlerts(self.emit)
+        return self.alerts
 
     def polling(self, serial):
         last = self.polls.get(serial)

@@ -92,7 +92,10 @@ items' count and, from style.button, rings while one needs the owner (needs_you,
 bell_animation is off or Windows' reduce motion is on, and chimes once per newly loud item when bell_sound is on
 outside quiet hours. Its dock (show.with_attention) shows while closed if an item needs him, and the bell timers hide
 it, never while Hide everything is on or its panel is open. The attention panel draws the items from the view; a click
-on an answer, Dismiss or Show names the item and the act, and runs only if the drawn panel still offers it.
+on an answer, Dismiss or Show names the item and the act, and runs only if the drawn panel still offers it. An agent's
+attention_show (core/attention.py show) moves the bell's dock to a bell place (attention.bell_at, placed by
+attention.bell_placement from the dock's grid) until the call ends; the owner's press on the bell sends it home
+(bell_pressed), and the panel opens on the item an agent called him to (take_open_on).
 
 Hotkeys (REQ-0032). Synapse's own keys are the hotkeys setting, held on a thread of their own (win32.Hotkeys, by the
 rules of config.hotkeys: core/hotkeys.py): a change in Settings is held at once, no restart; a key another program
@@ -129,7 +132,7 @@ from synapse_hud.core import apps as apps_mod
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core import hotkeys as hotkeys_mod
 from synapse_hud.core.alerts import Alerts
-from synapse_hud.core.attention import panel_order
+from synapse_hud.core.attention import bell_placement, panel_order
 from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
 from synapse_hud.core.lighting import lights as lights_mod
@@ -658,7 +661,12 @@ class Host:
         self.screens = screens  # the owner's screens (screens.Screens): the screen lists' cards.
         self.attention = attention  # The attention items (core/attention.py): the bell and the attention panel.
         self.wall = wall  # The PC's clock, for quiet hours, item times and the bell's timers.
-        self.attn_ui = {}  # attention list id -> {"selected": item id or None, "notice": text or None}
+        # attention list id -> {"selected": item id or None, "notice": text or None}: the attention items' own, so an
+        # agent's attention_show can open the panel on its item.
+        self.attn_ui = attention.ui if attention is not None else {}
+        if attention is not None:
+            attention.monitors = lambda: [{"name": m["name"], "primary": bool(m["primary"])}  # attention_show's.
+                                          for m in win32.monitors()]
         self.bell = None  # What the bell shows now (update_bell): count, state, chime number and when it chimed.
         self.chimed = None  # The open needs_you and urgent items the bell has counted (None: not looked at yet).
         self.attn_key = None  # What, of the items and the time, changes what is drawn (watch_attention).
@@ -1287,9 +1295,20 @@ class Host:
         self.bell = {"count": b["count"], "state": state, "n": n, "at": at}
         return self.bell
 
+    def bell_moved(self, dock_id, settings):
+        """The bell's dock's placement at the place an agent's attention_show gave it, or None (at home)."""
+        if self.attention is None or not (settings.get("show") or {}).get("with_attention"):
+            return None
+        at = self.attention.bell_at()
+        if at is None:
+            return None
+        own = (settings.get("placement") or {}).get("monitor")
+        return bell_placement(at[0], settings.get("grid") or {}, at[1] or own)
+
     def watch_attention(self):
         """Each tick: the items swept (expiry, closing FYIs) at most once a second, and a redraw when what the bell or
-        its dock shows changes with the time (quiet hours starting or ending, a bell timer, ringing)."""
+        its dock shows changes with the time (quiet hours starting or ending, a bell timer, ringing) or an agent's call
+        moves the bell or sends it home (its dock placed again)."""
         if self.attention is None:
             return False
         now = self.clock()
@@ -1301,8 +1320,18 @@ class Host:
                 self.log(f"attention sweep: {traceback.format_exc(limit=3)}")
         wall = self.wall()
         b = self.attention.bell(wall)
-        key = (b["quiet"], self.attention.timers_off(wall), self.reduced_motion())
+        call = self.attention.call_key()
+        key = (b["quiet"], self.attention.timers_off(wall), self.reduced_motion(), call)
+        moved = self.attn_key is not None and call != self.attn_key[-1]
         changed, self.attn_key = key != self.attn_key, key
+        if moved:
+            for window in list(self.windows.values()):
+                try:
+                    bell = (self.settings(window.node_id).get("show") or {}).get("with_attention")
+                except (NotFound, StoreError):
+                    continue
+                if bell and window.want and window.drawn and window.hwnd:
+                    self.fit(window, window.drawn)
         return changed
 
     def attention_values(self, node):
@@ -1942,8 +1971,10 @@ class Host:
                     window.leaving = None
                     self.notices.pop(dock_id, None)  # Opened afresh: the last refusal is not said again (cog.py:545).
                     for n in self.store.nodes("attention_list"):  # And the attention panel opens on its list
-                        if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared).
-                            self.attn_ui[n["id"]] = {"selected": None, "notice": None}
+                        if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared,
+                            # or on the item an agent called the owner to).
+                            self.attn_ui[n["id"]] = {"selected": self.attention.take_open_on() if self.attention
+                                                     else None, "notice": None}
                             now = self.current_view()  # Its list as it opens, not the item chosen before it shut.
                 if only is None or not was or dock_id in only:
                     self.present(window, self.model_for(window, now))
@@ -2051,7 +2082,7 @@ class Host:
         settings = self.settings(window.node_id)
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
-        placement = settings.get("placement") or {}
+        placement = self.bell_moved(window.node_id, settings) or settings.get("placement") or {}
         work = place.work(placement, monitors)
         bar = place.bar_shows(settings, self.view.edit)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
@@ -2327,6 +2358,9 @@ class Host:
                     elif node and node["kind"] == "button" and self._running_script(node["id"]):
                         self.warn_close(node)  # As the overlay's slot start: a running script's key asks to close.
                     elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
+                        bells = self._bell_buttons() if self.attention is not None else {}
+                        if node["id"] in bells:  # the owner opened or shut the bell: it goes home (attention_show).
+                            self.attention.bell_pressed(not self.view.is_open(bells[node["id"]]))
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
                         self.log(f"{window.node_id}: pressed {node['id']}: {run.get('state')} "

@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "light_list",
-  "description": "The Lights panel's body (Synapse_Overlay's Lights menu): the PC lights card, a row per lighting setting drawn from the schema it declares, and the words of the lights' device statuses. It declares the lighting settings, kept on this node as the overlay's lighting settings.",
+  "description": "The Lights panel's body (Synapse_Overlay's Lights menu): the PC lights card, a row per lighting setting drawn from the schema it declares, and the words of the lights' device statuses. It declares the lighting settings, kept on this node as the overlay's lighting settings, the alert colours over the theme (lighting_alerts, lighting_alert_look) among them.",
   "order": 49,
   "owner": "synapse",
   "lifetime": null,
@@ -344,6 +344,227 @@
         },
         "description": "The theme's breathe effect on the PC's lights (Synapse_Overlay lighting/plan.py)."
       },
+      "lighting_alerts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fyi",
+          "needs_you",
+          "urgent",
+          "ask",
+          "review"
+        ],
+        "properties": {
+          "fyi": {
+            "enum": [
+              "off",
+              "breathe",
+              "blink"
+            ]
+          },
+          "needs_you": {
+            "enum": [
+              "off",
+              "breathe",
+              "blink"
+            ]
+          },
+          "urgent": {
+            "enum": [
+              "off",
+              "breathe",
+              "blink"
+            ]
+          },
+          "ask": {
+            "enum": [
+              "off",
+              "breathe",
+              "blink"
+            ]
+          },
+          "review": {
+            "enum": [
+              "off",
+              "breathe",
+              "blink"
+            ]
+          }
+        },
+        "description": "What the PC's lights do while an open attention item the owner has not seen is of each type (Synapse_Overlay's lighting-alerts): a notify item by its urgency (fyi, needs_you, urgent), an ask or review by its kind. Off leaves the theme's colours; breathe or blink puts that type's colour (lighting_alert_look) on every zone until he sees or answers the item. All off as shipped, as the overlay's default."
+      },
+      "lighting_alert_look": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "colours",
+          "rank",
+          "blink_s",
+          "breathe"
+        ],
+        "properties": {
+          "colours": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fyi",
+              "needs_you",
+              "urgent",
+              "ask",
+              "review"
+            ],
+            "properties": {
+              "fyi": {
+                "enum": [
+                  "surface",
+                  "raised",
+                  "ink",
+                  "muted",
+                  "line",
+                  "accent",
+                  "accent_2",
+                  "on_accent",
+                  "ok",
+                  "warn",
+                  "bad",
+                  "info"
+                ]
+              },
+              "needs_you": {
+                "enum": [
+                  "surface",
+                  "raised",
+                  "ink",
+                  "muted",
+                  "line",
+                  "accent",
+                  "accent_2",
+                  "on_accent",
+                  "ok",
+                  "warn",
+                  "bad",
+                  "info"
+                ]
+              },
+              "urgent": {
+                "enum": [
+                  "surface",
+                  "raised",
+                  "ink",
+                  "muted",
+                  "line",
+                  "accent",
+                  "accent_2",
+                  "on_accent",
+                  "ok",
+                  "warn",
+                  "bad",
+                  "info"
+                ]
+              },
+              "ask": {
+                "enum": [
+                  "surface",
+                  "raised",
+                  "ink",
+                  "muted",
+                  "line",
+                  "accent",
+                  "accent_2",
+                  "on_accent",
+                  "ok",
+                  "warn",
+                  "bad",
+                  "info"
+                ]
+              },
+              "review": {
+                "enum": [
+                  "surface",
+                  "raised",
+                  "ink",
+                  "muted",
+                  "line",
+                  "accent",
+                  "accent_2",
+                  "on_accent",
+                  "ok",
+                  "warn",
+                  "bad",
+                  "info"
+                ]
+              }
+            },
+            "description": "Each alert type's colour, a name in the palette of the theme the lights show (the theme kind's palette keys; Synapse_Overlay plan.py ALERT_COLOUR)."
+          },
+          "rank": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "urgency",
+              "kind"
+            ],
+            "properties": {
+              "urgency": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "urgent",
+                    "needs_you",
+                    "fyi"
+                  ]
+                }
+              },
+              "kind": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "ask",
+                    "review",
+                    "notify"
+                  ]
+                }
+              }
+            },
+            "description": "Which of two alerting items shows, most urgent first: by the item's urgency, then its kind, then the newest (Synapse_Overlay plan.py URGENCY and KIND)."
+          },
+          "blink_s": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 30,
+            "description": "Blink is on this long, then off as long (the overlay's plan.py BLINK_S). 0.05: one frame at the lights' shipped 20 fps, the shortest on or off a frame can show; 30: half of lighting_breathe's slowest breath, 60 s."
+          },
+          "breathe": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "period_s",
+              "low"
+            ],
+            "properties": {
+              "period_s": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 60,
+                "description": "One breath of an alert, dim to full and back (ALERT_BREATHE_S); the same range as lighting_breathe's."
+              },
+              "low": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "The dimmest point of an alert's breath as a fraction of full (ALERT_LOW)."
+              }
+            }
+          }
+        },
+        "description": "How an alert looks on the PC's lights (Synapse_Overlay lighting/plan.py): each type's palette colour, which item wins, the blink and the breathe. Reduce motion makes blink breathe."
+      },
       "lighting_timing": {
         "type": "object",
         "additionalProperties": false,
@@ -559,6 +780,39 @@
       "lighting_breathe": {
         "period_s": 6,
         "low": 0.35
+      },
+      "lighting_alerts": {
+        "fyi": "off",
+        "needs_you": "off",
+        "urgent": "off",
+        "ask": "off",
+        "review": "off"
+      },
+      "lighting_alert_look": {
+        "colours": {
+          "fyi": "info",
+          "needs_you": "warn",
+          "urgent": "bad",
+          "ask": "warn",
+          "review": "info"
+        },
+        "rank": {
+          "urgency": [
+            "urgent",
+            "needs_you",
+            "fyi"
+          ],
+          "kind": [
+            "ask",
+            "review",
+            "notify"
+          ]
+        },
+        "blink_s": 0.5,
+        "breathe": {
+          "period_s": 2.4,
+          "low": 0.08
+        }
       },
       "lighting_timing": {
         "find_s": 30,
