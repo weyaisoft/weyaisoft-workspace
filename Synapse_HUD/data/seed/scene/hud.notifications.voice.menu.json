@@ -3,20 +3,14 @@
   "parent_id": "hud.notifications.voice",
   "kind": "menu",
   "label": "Voice key menu",
-  "description": "Leaves out every entry of the button menu, so a right-click on this key does nothing, as on Synapse_Overlay's Notifications dock (bell.md, mute-the-voice.md: right-click: nothing).",
+  "description": "The Mute key's menu: every entry of the button menu (Move to dock, Move left, Move right, Show as, Remove from dock), as every key has (the owner, 19 November 2026: right-click on all keys). Synapse_Overlay's Notifications keys had none.",
   "order": 9,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "title": "{label}",
     "sections": [],
-    "omit": [
-      "menu.button.move",
-      "menu.button.show_as",
-      "menu.button.remove",
-      "menu.button.left",
-      "menu.button.right"
-    ]
+    "omit": []
   },
   "settings": {},
   "permissions": []

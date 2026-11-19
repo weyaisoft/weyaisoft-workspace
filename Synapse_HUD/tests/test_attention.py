@@ -456,14 +456,13 @@ class Mute(Base):
         self.assertEqual(self.host.current_view()["states"][VOICE], "on")
         self.assertEqual(self.behaviours.run("agent:alpha", VOICE)["state"], "waiting")  # An agent asks the owner.
 
-    def test_right_click_on_the_bell_or_mute_opens_nothing(self):
-        """Synapse_Overlay's bell and Mute keys do nothing on right-click (bell.md, mute-the-voice.md); the Hide key
-        keeps the button menu."""
+    def test_right_click_on_the_bell_mute_and_hide_opens_the_button_menu(self):
+        """the owner, 19 November 2026: right-click on all keys, so the bell and Mute can be moved like any key (Synapse_
+        Overlay's Notifications keys had no right-click menu)."""
         from synapse_hud.core import drawing
         menus = drawing.model(self.store, "hud.notifications", self.host.current_view())["menus"]
-        self.assertNotIn(BELL, menus)
-        self.assertNotIn(VOICE, menus)
-        self.assertIn("hud.notifications.hide", menus)
+        for key in (BELL, VOICE, "hud.notifications.hide"):
+            self.assertIs(menus[key].get("right_click"), True, key)
 
     def test_hide_everything_still_leaves_only_its_key(self):
         self.post(kind="ask", title="x", choices=["a"])
