@@ -90,7 +90,8 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([r["kind"] for r in test["rows"]], ["value", "list", "secret"])
         attention = self.group(page, "settings.attention")  # The bell's (feat/bell-mute), as the overlay's group.
         self.assertEqual([r["label"] for r in attention["rows"]],
-                         ["Bell animation", "Sound", "Quiet hours", "Close FYIs after", "Default expiry",
+                         ["Agents can bring up the bell", "Bell animation", "Sound", "Quiet hours", "Close FYIs after",
+                          "Default expiry",
                           "Media kept after an item closes", "Hide the bell after", "Bring the bell back every"])
         self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]][:5],  # REQ-0044's Voice page.
                          ["Speak", "Try it: Sentence", "Try it: Speaker", "Voice", "Language"])

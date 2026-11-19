@@ -14,8 +14,10 @@ The settings' settings_get (core/settings.py Values, Synapse_Overlay's settings_
 version, never a secret, waiting for a newer version when asked.
 The voice's voice_set (core/voice/service.py, Synapse_Overlay's agent_tools.py): Speak and Volume set at once with the
 settings' own checks; Speak off stops what is being said.
-The attention tools (core/attention.py): attention_post, attention_get, attention_list and attention_withdraw,
-each reaching only the caller's own items, checked as the tool's permission on store.attention. A post keeps the
+The attention tools (core/attention.py): attention_post, attention_get, attention_list, attention_withdraw and
+attention_show (the bell moved to one of the layout's places, or the panel opened on the item, while the owner's
+agents_call switch is on), each reaching only the caller's own items, checked as the tool's permission on
+store.attention. A post keeps the
 thread or pane the caller's identity claims (the bridge's X-Synapse-Identity, providers.py) with the token it was
 posted with, so the owner's answer line goes back there.
 The services' services_list and service_request (core/services_run.py, Synapse_Overlay's agent_tools.py): a read of
@@ -146,6 +148,8 @@ class Tools:
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
         self.attention, self.providers = attention, providers
+        if attention is not None and attention.panel_view is None:
+            attention.panel_view = behaviours.view  # attention_show opens the panel in the window host's view.
         self.voice = voice  # The voice (core/voice/service.py): voice_set.
         self.modes = modes or Modes(store)  # Capture modes (core/modes.py): mode_active, modes_list, mode_request.
         self.feed = Feed(store, speak=voice.speech.request if voice is not None else None)
@@ -165,6 +169,7 @@ class Tools:
                              "lights.get": self.lights_get, "lights.set": self.lights_set,
                              "attention.post": self.attention_post, "attention.get": self.attention_get,
                              "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw,
+                             "attention.show": self.attention_show,
                              "linked.set": self.linked_host_set,
                              "services.list": self.services_list, "services.request": self.service_request,
                              "voice.set": self.voice_set,
@@ -478,6 +483,14 @@ class Tools:
         if asked:
             return asked
         return {"answer": "allow", **self.attention.withdraw(call.caller, call.args["id"])}
+
+    def attention_show(self, call):
+        asked = self._attention(call)
+        if asked:
+            return asked
+        a = call.args
+        return {"answer": "allow", **self.attention.show(call.caller, a["id"], a.get("bell"), a.get("monitor"),
+                                                         a.get("open", False))}
 
     # Acting and writing.
 

@@ -1,0 +1,77 @@
+{
+  "id": "tool.attention_show",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "attention_show",
+  "description": "Calls the owner to one of your own open items (an ask or review, or one that needs_you or is urgent) while his Agents can bring up the bell switch is on: bell moves the bell to one of the places the layout in use allows, on monitor if given; open brings up the attention panel on the item, unless he is reading another (panel: busy). The bell goes back when he opens it or the item closes. A place the owner gave the bell himself wins (bell: kept_by_owner). Switched off, it is refused and nothing moves.",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "attention_show",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "The id attention_post gave."
+        },
+        "bell": {
+          "enum": [
+            "top_left",
+            "top",
+            "top_right",
+            "left",
+            "right",
+            "bottom_left",
+            "bottom",
+            "bottom_right",
+            "centre"
+          ],
+          "description": "Where the bell goes: one of the layout in use's bell_places."
+        },
+        "monitor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The monitor's device name; none: the bell's own."
+        },
+        "open": {
+          "type": "boolean",
+          "description": "Bring up the attention panel on the item."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "bell": {
+          "type": "string",
+          "description": "The place, or kept_by_owner."
+        },
+        "panel": {
+          "enum": [
+            "open",
+            "busy"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:attention",
+    "capability": "attention.show"
+  },
+  "settings": {},
+  "permissions": []
+}

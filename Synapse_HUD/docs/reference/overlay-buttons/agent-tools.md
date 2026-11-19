@@ -195,8 +195,9 @@ Partial (12):
 - docks_list: find by kind dock; no per-slot running state.
 - approval_mode_get: the caller's mode appears in describe's reply (`tools.py:326`).
 
-Lacks (29): events_wait, event_result, skins_list, skin_set, theme_save, skin_save, frame_reset, frame_set,
+Lacks (28): events_wait, event_result, skins_list, skin_set, theme_save, skin_save, frame_reset, frame_set,
 layouts_list, layout_save, layout_show, approval_ask, ask_wait, grant_redeem, approval_mode_request, panels_get,
-attention_show, monitor_get, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set, overlay_on_request,
+monitor_get, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set, overlay_on_request,
 monitor_panel, io_update, input_read, output_read, io_access_request (no record for any in `data/seed/tools/`).
+attention_show is built since (`data/seed/tools/attention_show.json`, issue 326).
 Whether the generic create may add a theme or skin record under `store.themes`: UNTRACED.

@@ -72,6 +72,25 @@
           },
           "description": "Per dock id, the place this layout gives it (Synapse_Overlay's layout file parts). A key ending in .* gives that place to every dock whose id starts with what comes before the *, which it has no place of its own for: hud.camera.* is each camera window, as the overlay places every camera window (key camera-<id>) at its camera-window part."
         },
+        "bell_places": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 9,
+          "items": {
+            "enum": [
+              "top_left",
+              "top",
+              "top_right",
+              "left",
+              "right",
+              "bottom_left",
+              "bottom",
+              "bottom_right",
+              "centre"
+            ]
+          },
+          "description": "Where an agent may move the attention bell while the agents_call switch is on (attention_show; Synapse_Overlay's overlay-layout.v1 bell_places): anchors of the bell's monitor, the bell one gap in from that edge or corner (centred at an edge's middle or the centre). None given: the bell stays in its place in this layout. Nine: every anchor but full."
+        },
         "frames": {
           "type": "object",
           "maxProperties": 32,
