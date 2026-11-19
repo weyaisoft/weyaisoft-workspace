@@ -7,8 +7,8 @@ theme without one, takes the accent. Its effect is static or breathe (the light 
 every period_s, from low to full). Reduce motion makes the theme's breathe static. Brightness scales every colour;
 lights off paints every zone black.
 
-The overlay's alert colours (lighting-alerts, from its attention items) are not here: the HUD has no attention items
-yet (lights.md section 4).
+The overlay's alert colours (lighting-alerts, from its attention items) are not here yet: the HUD has attention items
+(core/attention.py) but no alert step reads them (lights.md section 4).
 """
 from __future__ import annotations
 
