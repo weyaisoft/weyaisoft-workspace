@@ -306,6 +306,8 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "bytes_most",
+            "entries_most",
             "line_most",
             "note_most",
             "own_most",
@@ -317,6 +319,18 @@
             "wait_tick_s"
           ],
           "properties": {
+            "entries_most": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000,
+              "description": "Entries a stream holds, the oldest first out (io_hub.py ENTRIES_MAX)."
+            },
+            "bytes_most": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 20000000,
+              "description": "Bytes of posts a stream holds; a larger entry is 413 (io_hub.py CHARS_MAX)."
+            },
             "text_most": {
               "type": "integer",
               "minimum": 100,

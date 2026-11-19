@@ -13,7 +13,6 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
@@ -249,19 +248,22 @@ class ServiceTests(unittest.TestCase):
             "io_routes": [{"name": "Quiz answers", "stream": "output", "target": "tablet"}],
         }}, settings["revision"])
 
-        with patch("synapse_hud.core.feed.BYTE_LIMIT", 1000):
-            receipts = []
-            for label in ("x" * 650, "y" * 650):
-                code, question = self.tool("input_post", {"kind": "question", "text": "Question", "conversation": "quiz",
-                    "options": [{"id": "A", "text": label}]}, self.alpha)
-                self.assertEqual(code, 200)
-                code, answer = self.tool("output_post", {"kind": "answer", "text": "Answer", "conversation": "quiz",
-                    "in_reply_to": question["id"], "selected_options": ["A"]}, self.alpha)
-                self.assertEqual(code, 200)
-                receipts.append(answer["id"])
-            too_large = {"kind": "answer", "text": "Z" * 350, "conversation": "quiz",
-                         "in_reply_to": question["id"], "selected_options": ["A"]}
-            self.assertEqual(self.tool("output_post", too_large, self.alpha)[0], 413)
+        feed = self.store.get("config.feed")  # A stream holds 1,000 bytes (config.feed's bytes_most).
+        self.store.update(feed["id"], {"fields": {**feed["fields"], "limits": {**feed["fields"]["limits"],
+                                                                                "bytes_most": 1000}}},
+                          feed["revision"])
+        receipts = []
+        for label in ("x" * 650, "y" * 650):
+            code, question = self.tool("input_post", {"kind": "question", "text": "Question", "conversation": "quiz",
+                "options": [{"id": "A", "text": label}]}, self.alpha)
+            self.assertEqual(code, 200)
+            code, answer = self.tool("output_post", {"kind": "answer", "text": "Answer", "conversation": "quiz",
+                "in_reply_to": question["id"], "selected_options": ["A"]}, self.alpha)
+            self.assertEqual(code, 200)
+            receipts.append(answer["id"])
+        too_large = {"kind": "answer", "text": "Z" * 350, "conversation": "quiz",
+                     "in_reply_to": question["id"], "selected_options": ["A"]}
+        self.assertEqual(self.tool("output_post", too_large, self.alpha)[0], 413)
         entries = self.server.tools.feed.screen("Fire HD 10", "tablet")["panes"][1]["entries"]
         self.assertEqual([entry["id"] for entry in entries], receipts[1:])
         self.assertEqual(entries[0]["selected"], [{"id": "A", "text": "y" * 650}])

@@ -9,6 +9,8 @@
   "lifetime": null,
   "fields": {
     "limits": {
+      "entries_most": 2000,
+      "bytes_most": 20000000,
       "text_most": 4000,
       "question_most": 300,
       "rows_most": 30,

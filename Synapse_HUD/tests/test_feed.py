@@ -168,6 +168,11 @@ class PostUpdateTests(FeedBase):
         answers = view["panes"][1]["entries"]
         self.assertEqual([e["text"] for e in answers], ["Part and the rest.", "Between."])  # Kept its place.
 
+    def test_a_stream_holds_config_feeds_entries_most_the_oldest_first_out(self):
+        self.config(["limits", "entries_most"], 2)
+        ids = [self.ask(f"Q{n}?")["id"] for n in range(3)]
+        self.assertEqual([e["id"] for e in self.feed.read("input", A)["entries"]], ids[1:])
+
     def test_a_route_pane_places_an_entry_and_a_pane_not_taking_it_falls_back(self):
         self.settings(io_routes=[{"name": "Into pane 1", "stream": "output", "target": "tablet", "pane": 1},
                                  {"name": "PC", "stream": "output", "target": "pc", "pane": 2}],

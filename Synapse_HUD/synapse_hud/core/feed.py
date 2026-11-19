@@ -2,8 +2,8 @@
 from Synapse_Overlay's io_hub.py, io_router.py and feed.py. Its limits and words are config.feed's (feed_views.py).
 
 Streams: two, input and output, held in memory only for io_keep minutes or until an entry's expires_at, each at most
-ENTRY_LIMIT entries and BYTE_LIMIT bytes of what was posted, the oldest first out. Synapse fills in id, seq (the
-stream's running number), stream, from, posted and delivery. A client_id makes a post a retry: the same inputs answer
+config.feed's entries_most entries and bytes_most bytes of what was posted, the oldest first out. Synapse fills in id,
+seq (the stream's running number), stream, from, posted and delivery. A client_id makes a post a retry: the same inputs answer
 the first receipt, other inputs 409 client_id_conflict. An output entry naming in_reply_to must answer a held input
 entry of the same caller in the same conversation (409 question_unavailable), as Training Assistant's quiz relies on;
 without in_reply_to any output entry is taken, as the overlay takes it. A partial entry is changed only by its sender
@@ -48,8 +48,6 @@ READ_STREAM = {"input_read": "input", "output_read": "output"}
 ACTIONS = ("input_post", "input_read", "output_post", "output_read")
 SETTINGS = frozenset({"io_grants", "io_routes", "io_keep", "io_explanation_source", "io_quiz_controls",
                       "io_pc_layout", "io_my_views", "io_my_layouts"})
-ENTRY_LIMIT = 2000  # Per stream, as in Synapse_Overlay.
-BYTE_LIMIT = 20_000_000  # Per stream, accounting for option labels and other posted text.
 FILLED = ("id", "seq", "stream", "from", "posted", "delivery")
 PUBLIC = ("id", "seq", "stream", "from", "posted", "kind", "text", "format", "summary", "spoken", "language",
           "conversation", "in_reply_to", "urgency", "partial", "links", "media", "expires_at", "options",
@@ -292,7 +290,8 @@ class Feed:
                 options = [opt["id"] for opt in args.get("options", [])]
                 if len(set(options)) != len(options):
                     raise FeedError(400, "bad_options", "question option IDs must be unique")
-            if size > BYTE_LIMIT:
+            limits = cfg["limits"]
+            if size > limits["bytes_most"]:
                 raise FeedError(413, "entry_too_large", "the entry exceeds the stream's memory budget")
             expires = self._expires(args, now)
             self.seq[stream] += 1
@@ -312,7 +311,8 @@ class Feed:
             self.bytes[stream] += entry["size"]
             if key is not None:
                 self.keys[key] = entry_id
-            while len(self.entries[stream]) > ENTRY_LIMIT or self.bytes[stream] > BYTE_LIMIT:
+            while (len(self.entries[stream]) > limits["entries_most"]
+                   or self.bytes[stream] > limits["bytes_most"]):
                 self._drop(stream, next(iter(self.entries[stream])))
             self.cond.notify_all()
         self._changed()
@@ -338,7 +338,8 @@ class Feed:
             expires = self._expires(fields, now) if "expires_at" in fields else entry["expires"]
             size = len(self._encoded(args)) + (len(json.dumps({"selected": entry["selected"]}, ensure_ascii=False)
                                                    .encode("utf-8")) if "selected" in entry else 0)
-            if size > BYTE_LIMIT:
+            limits = cfg["limits"]
+            if size > limits["bytes_most"]:
                 raise FeedError(413, "entry_too_large", "the entry exceeds the stream's memory budget")
             had = set(entry["targets"])
             entry.update(fields)
@@ -351,7 +352,8 @@ class Feed:
             entry["routes_version"] = fingerprint(values["io_routes"])
             entry["places"], entry["voice"] = dispatch(values["io_routes"], entry)
             entry["targets"] = set(entry["places"])
-            while len(self.entries[stream]) > ENTRY_LIMIT or self.bytes[stream] > BYTE_LIMIT:
+            while (len(self.entries[stream]) > limits["entries_most"]
+                   or self.bytes[stream] > limits["bytes_most"]):
                 self._drop(stream, next(iter(self.entries[stream])))
             self.cond.notify_all()
             reply = {"id": entry_id, "seq": entry["seq"], "stream": stream, "partial": bool(entry.get("partial"))}
