@@ -96,8 +96,6 @@ Still missing, because what they rest on is not in the HUD yet or is an open que
   screen serving something live, never waking it, posted as one notify (needs_you) item each from synapse and withdrawn
   with the overlay's clear margins (battery_clear), with the settings on the screen list and their rows in Settings,
   Screens.
-- A screen's camera picture: still shut. The HUD now has capture modes, but the camera gate is not wired to them
-  (`synapse_hud/service/__init__.py` builds Cameras with no mode check), so the Camera tab still says the active mode
-  does not allow it.
+- A screen's camera picture: follows the active capture mode since hud/camera-gate (cameras.md, section 4).
 - The Settings window's Screens rows (text size, deck grid, tilt, fps, panel corner, screen layout): those belong to
   Settings, not this button. Its battery rows are built (see above).

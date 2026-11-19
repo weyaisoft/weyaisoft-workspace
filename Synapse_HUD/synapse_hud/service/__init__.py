@@ -65,7 +65,8 @@ def build(runtime, port=None, emit=lambda line: None):
         kept = Kept(store, services)  # Settings, Kept items: each keeping service's kept_list and kept_delete.
         screens = Screens(store, permissions, runtime / "tools", Secrets(runtime / "secrets"), emit=emit)
         linked = LinkedHosts(store, emit=emit)  # Each linked host's tunnel, status and cameras (synapse-host there).
-        cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens, linked=linked)
+        cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens, linked=linked,
+                          allowed=lambda: modes.allows(cameras.capture()))  # A screen's picture: only by the mode.
         lights = Lights(store, runtime / "lighting", emit=lambda line: emit({"lights": line}),
                         state_path=runtime / "lighting" / "state.json",
                         bundled_openrgb=runtime / "tools" / "OpenRGB_1.1" / "OpenRGB.exe")
