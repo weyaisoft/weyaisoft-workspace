@@ -52,6 +52,8 @@ class FakeAdb:
     def __init__(self):
         self.transports = {}  # transport -> Device
         self.calls = []
+        # What am prints (stdout and stderr) when the PC starts Synapse Screen's NoticeService (issue 335 pairing).
+        self.notice_reply = "Starting service: Intent { cmp=com.synapse.screen/.NoticeService (has extras) }\n"
 
     def run(self, argv, timeout, both=False):
         args = list(argv[1:])
@@ -90,6 +92,8 @@ class FakeAdb:
                     else "No activity found"
             if cmd[:3] == ["appops", "set", "com.synapse.screen"]:
                 d.appops = True
+            if cmd[:4] == ["am", "start-foreground-service", "-n", "com.synapse.screen/.NoticeService"]:
+                return self.notice_reply
             return ""
         return ""
 

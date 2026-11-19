@@ -26,7 +26,7 @@ from synapse_hud.service import tokens
 from synapse_hud.service.remote import RemoteServer, _Server, _Handler, tailnet_ip
 from synapse_hud.service.server import ToolServer
 from synapse_hud.service.tools import Tools
-from tests.test_screens import PORT, ScreensBase
+from tests.test_screens import PORT, FakeAdb, ScreensBase
 
 TAILNET = "100.101.1.2"
 HOST = f"{TAILNET}:{PORT}"
@@ -255,6 +255,39 @@ class PairingTests(Base):
         self.assertIsNone(self.screens.known()[PHONE]["remote"])
         self.set(PHONE, "remote", True)
         self.assertEqual(get(f"/phone/notices?s={PHONE}&t={TOKEN}"), 403)  # Not given back by turning it on.
+
+    def test_a_pairing_adb_did_not_deliver_is_not_kept_and_is_tried_again(self):
+        """Review A (PR 340): a failed or timed-out adb gives nothing and am writes its errors to stderr; neither is a
+        pairing, else the HUD keeps the hash of a token the app never got and refuses the one it has."""
+        self.set(PHONE, "remote", True)
+        for reply in ("", "Starting service: Intent { cmp=com.synapse.screen/.NoticeService (has extras) }\n"
+                          "Error: Requires permission android.permission.DUMP\n"):
+            self.fake.notice_reply = reply
+            self.now[0] += 3600  # Past app_retry_s: tried again.
+            self.step()
+            self.assertIsNone(self.screens.known()[PHONE].get("remote"), repr(reply))
+        self.fake.notice_reply = FakeAdb().notice_reply
+        self.now[0] += 3600
+        self.step()
+        calls, token = self.paired_token()
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(self.screens.check_remote(PHONE, token), PHONE)
+
+    def test_the_tailnet_state_never_carries_the_loopback_page_token(self):
+        """Review A (PR 340): the camera's src carries the loopback page token, and the camera is served only on
+        loopback, so over Tailscale the Camera tab is left out."""
+        self.pair()
+        self.set(PHONE, "show_camera", True)
+        self.screens.camera = lambda serial, token: {"src": f"/camera/stream?s={serial}&t={token}&n=1"}
+        loopback = self.screens.token(PHONE)
+        status, raw, _ = ScreenPages(self.screens, PORT).handle(
+            "GET", f"/screen/state?s={PHONE}&t={loopback}", {"Host": f"localhost:{PORT}"}, None)
+        self.assertEqual(status, 200)
+        self.assertIn(loopback, raw.decode())  # On loopback the camera is there, with its token.
+        status, raw, _ = self.remote().pages.handle("GET", f"/screen/state?s={PHONE}&t={TOKEN}", {"Host": HOST}, None)
+        self.assertEqual(status, 200)
+        self.assertNotIn(loopback, raw.decode())
+        self.assertEqual(json.loads(raw)["tabs"], ["attention"])
 
 
 class OverHttpTests(Base):

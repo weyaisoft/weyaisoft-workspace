@@ -868,6 +868,8 @@ class Screens:
             rows = self._rows()
             row = next((r for r in rows if r["serial"] == serial), None)
             tabs = self._tabs(row)
+            if remote:  # Its camera is served only on loopback, and its src would carry the loopback page token.
+                tabs = [t for t in tabs if t != "camera"]
             selection = self._quiz_selection(row, rows) if {"explanation", "feed"}.intersection(tabs) else None
             quiz_owner = self._quiz_owner(serial, row, owner_proof) if owner_proof else None
             self.state_seq += 1

@@ -185,15 +185,18 @@ class ScreenApp:
         """Pair the app for Tailscale (issue 335): its NoticeService (started only from adb's shell: it needs DUMP) keeps
         base (http://<tailnet address>:<port>/), the serial and the device token in its private storage, asks base for
         the items sent to it and raises each as an Android notification. Notifications are allowed with pm grant
-        (Android 13 and later need it). True when the app took it. The token goes only in the am call, never a log."""
+        (Android 13 and later need it). True only when am said it started the service and gave no error (am writes
+        its errors to stderr, so both are read; an adb that failed or timed out gives nothing, which is not taken).
+        The token goes only in the am call, never a log."""
         if not (isinstance(base, str) and BASE.fullmatch(base) and isinstance(serial, str)
                 and re.fullmatch(r"[A-Za-z0-9._-]{1,64}", serial) and isinstance(token, str)
                 and re.fullmatch(r"[0-9a-f]{64}", token)):
             raise ValueError("base is http://<IPv4>:<port>/, the serial adb's and the token 64 hex digits")
         self.adb.shell(transport, "pm", "grant", APP, "android.permission.POST_NOTIFICATIONS")
-        out = self.adb.shell(transport, "am", "start-foreground-service", "-n", f"{APP}/.NoticeService", "--es",
-                             "action", "pair", "--es", "base", f"'{base}'", "--es", "s", serial, "--es", "t", token)
-        return "Error" not in out and "Exception" not in out
+        out = self.adb("-s", transport, "shell", "am", "start-foreground-service", "-n", f"{APP}/.NoticeService",
+                       "--es", "action", "pair", "--es", "base", f"'{base}'", "--es", "s", serial, "--es", "t", token,
+                       both=True)
+        return "Starting service" in out and "Error" not in out and "Exception" not in out
 
     def unpair(self, transport):
         """Tell the app to forget its pairing, stop asking and clear what it raised."""
