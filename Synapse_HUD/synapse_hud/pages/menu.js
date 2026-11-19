@@ -96,7 +96,11 @@
     if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) { hovered = null; post({type: "field", on: false}); }
   });
   document.addEventListener("focusin", function (e) {
-    if (e.target.matches && e.target.matches(FIELD)) { before = e.target.value; post({type: "focus"}); }
+    if (!(e.target.matches && e.target.matches(FIELD))) return;
+    before = e.target.value; post({type: "focus"});
+    // Each focus is a new edit: after Escape (or leaving it unchanged) Rename commits again; the host still takes one
+    // commit per opening.
+    if (e.target.dataset && e.target.dataset.commit === "keys") delete e.target.dataset.done;
   });
   // Rename alone (key_commit, data-commit keys) commits its text on Enter, Tab or leaving it, once, if changed; the
   // host takes it only for the field the owner's click opened (the owner, 19 November 2026: Rename alone commits on Enter,

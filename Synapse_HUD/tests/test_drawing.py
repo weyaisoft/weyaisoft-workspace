@@ -121,7 +121,8 @@ class Drawing(unittest.TestCase):
     def test_every_key_has_a_right_click_menu_to_move_it_show_it_or_remove_it(self):
         """the owner's ruling on issue 325 (keeping REQ-0006): a right-click opens a menu on every key, and each holds Move
         to dock, Move left and Move right (its place in its dock, not at its ends), Show as and Remove from dock, in
-        that order, from the button kind's menu (menu.button). The bell and Mute too (the owner: right-click on all keys)."""
+        that order, from the button kind's menu (menu.button). The bell and Mute too (the owner: right-click on all
+        keys)."""
         tree = Tree(self.store)
         for dock in ("hud.control", "hud.notifications", "hud.programs"):
             m = drawing.model(self.store, dock, {"states": {"hud.programs.t3code": "idle"}})

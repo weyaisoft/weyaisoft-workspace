@@ -2536,6 +2536,10 @@ class Host:
                              "field the owner's click opened")
                 else:
                     self.choose(on[0], message, window.model, by_key=True)
+                    # Committed: its field turns back into its line (Synapse_Overlay's Rename), so it never shows a
+                    # field that no longer commits; another commit needs his click on that line again.
+                    said = json.dumps({"node": on[1], "field": None}, ensure_ascii=True)
+                    on[0].jobs.put(("js", f"window.synapseHud && window.synapseHud.menuState({said})"))
             elif kind == "choose":
                 with self.lock:
                     on = self.menu_on

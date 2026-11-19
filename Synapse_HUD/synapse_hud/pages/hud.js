@@ -258,6 +258,7 @@
     else if (typeof s.armed === "string" && confirmLine(local.menu, s.armed)) local.armed = s.armed;
     // A Rename field the host opened for the owner's own click on its line (host.py open_field; menu_entry key_commit).
     else if (typeof s.field === "string" && keyField(local.menu, s.field)) local.field = s.field;
+    else if (s.field === null && local.field) local.field = null;  // Committed: back to its line (host.py).
     else return false;
     menuSay(); plusSay();
     return true;

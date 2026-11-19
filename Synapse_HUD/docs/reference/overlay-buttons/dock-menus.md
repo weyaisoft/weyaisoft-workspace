@@ -11,9 +11,10 @@ The Programs dock (and every dock made from the empty dock template) gets the ov
 - **Browse for an app**: Windows' open-file dialog "Add a program to the dock" for an .exe or a shortcut, opened only
   by the owner's click; the file picked is added as Add an app adds; one that cannot be added says why on the menu's
   note line. A line of its own under Add an app (the overlay puts the same button inside the open picker).
-- **Rename**: a text field (40 characters) holding the dock's name, saved by its check icon (the HUD's rule: keys on a
-  dock act as nobody, decision settings-window); the name shows on the title bar and in the Docks list. Offered on a
-  locked dock too.
+- **Rename**: a line the owner's own click opens into a text field (40 characters) holding the dock's name, saved by its
+  check icon or by Enter, Tab or leaving it, Escape putting the old text back; once saved it is the line again (the owner,
+  19 November 2026: Rename alone commits on Enter, Tab or blur; every other field still saves by its check icon only).
+  The name shows on the title bar and in the Docks list. Offered on a locked dock too.
 - **Fill with most used**: the 10 apps Windows has recorded the owner using most, less those on the dock, added at its
   end; "Loading your most used apps…" while it runs and Windows' answer ("Windows has no record of the apps you use",
   ...) on the menu's note line, which stays open for it. Not offered on a locked dock.
@@ -172,7 +173,8 @@ The HUD draws every dock's and key's menu from menu and menu_entry records (deci
 default menu `menu.dock` (Show as; Opacity, Clicks pass through, Reset), the button kind's `menu.button` (Move to
 dock, Show as, Remove from dock), and each node's own menu adding or leaving out entries. Since hud/rightclick a
 right-click opens a menu on every key and nowhere else (the owner's ruling on issue 325, REQ-0006; the overlay's
-panel.html:4253 for a dock's empty space); a dock's menu opens from its title bar's ⋯. Lists taken from `drawing.menu()` over the shipped records, edit mode on.
+panel.html:4253 for a dock's empty space); a dock's menu opens from its title bar's ⋯. Lists taken from
+`drawing.menu()` over the shipped records, edit mode on.
 
 ### A dock's own menu and its ⋯
 

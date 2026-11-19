@@ -2147,7 +2147,8 @@ console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], opene
 """)
         frame = {"width": 853, "height": 506, "x": 50, "y": 4}
         self.assertEqual(out, [0, 0, {"type": "menu_view", "node": "hud.programs.paint", "pick": None, "confirm": None,
-                                      "armed": None, "field": None, "motion": None, "key": [60, 8, 36, 36], "dock": [50, 4, 300, 44],
+                                      "armed": None, "field": None, "motion": None, "key": [60, 8, 36, 36],
+                                      "dock": [50, 4, 300, 44],
                                       "bar": None, "frame": frame},
                                False, "menu.button.close", {"type": "menu_view", "node": None}])
 
@@ -2525,6 +2526,76 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         open_field()
         key("x" * 41)  # Past the field's 40, as the check icon's save.
         self.assertEqual(label(), "Work", logged)
+
+    def test_a_rename_committed_by_a_key_turns_back_into_its_line(self):
+        """Review A, PR 333: a Rename committed by leaving its box stayed open as a field that no longer committed, so
+        a second name typed there was dropped. As Synapse_Overlay's (renaming = false on commit), the host tells the
+        dock's page the field shut, and its page draws the line again; a new rename needs the owner's click on it."""
+        from types import SimpleNamespace
+        now, logged, told = [100.0], [], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None,
+                              jobs=SimpleNamespace(put=told.append))
+        window.model = host.model_for(window)
+        menu = self._in_menu(host, window, "hud.programs")
+        self._click(host, now, now[0] + 5, menu)
+        host.on_message(menu, {"type": "field_open", "node": "hud.programs", "entry": "hud.programs.menu.rename",
+                               "pointer": True, "x": 100, "y": 50})
+        host.on_message(menu, {"type": "choose", "node": "hud.programs", "entry": "hud.programs.menu.rename",
+                               "value": "Work", "key": True})
+        self.assertEqual(self.store.get("hud.programs")["label"], "Work", logged)
+        self.assertIn('menuState({"node": "hud.programs", "field": null})', told[-1][1])
+        out = self._page("""
+const menus = {"hud.programs": {sections: [{entries: [{id: "hud.programs.menu.rename", entry_type: "field",
+  key_commit: true}]}]}};
+window.synapseHud.draw({view: {edit: true, frame: FRAME}, root: "hud.programs", nodes: {}, styles: {}, menus}, 2);
+handlers.click({target: target({"[data-control]": {dataset: {control: "menu"}}, "[data-node]": {dataset: {node:
+  "hud.programs"}}})});
+window.synapseHud.menuState({node: "hud.programs", field: "hud.programs.menu.rename"});
+const opened = posts.filter((p) => p.type === "menu_view").pop().field;
+window.synapseHud.menuState({node: "hud.programs", field: null});
+console.log(JSON.stringify([opened, posts.filter((p) => p.type === "menu_view").pop().field]));
+""")
+        self.assertEqual(out, ["hud.programs.menu.rename", None])
+
+    def test_rename_commits_again_after_escape_put_its_text_back(self):
+        """Review A, PR 333: Escape in Rename put the old text back and left the field dead, so a name typed after it
+        and Enter sent nothing. Each focus is a new edit: Escape, then a new name and Enter, sends it (the host still
+        takes one commit per opening)."""
+        import json
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "menu.js"
+        script = """
+const doc = {}, posts = [];
+const el = () => ({style: {setProperty() {}, removeProperty() {}}, querySelectorAll: () => [], scrollTop: 0,
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener() {}});
+globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { doc[t] = f; }};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1,
+                     pywebview: {api: {page_message: (m) => posts.push(m)}}};
+globalThis.SynapseDraw = {menu: () => el(), pickerOf: () => null, warningOf: () => null};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({full: {view: {frame: {width: 800, height: 600, x: 0, y: 0}, menu: "hud.programs"},
+  menus: {"hud.programs": {sections: []}}}}, 1);
+const entry = {dataset: {entry: "hud.programs.menu.rename"}};
+const f = {value: "Programs", dataset: {commit: "keys", was: "Programs"}, matches: () => true,
+           closest: (s) => s === "[data-entry]" ? entry : null};
+f.blur = () => doc.focusout({target: f});
+const key = (k) => doc.keydown({target: f, key: k, preventDefault() {}});
+doc.focusin({target: f}); f.value = "Typo"; key("Escape");
+doc.focusin({target: f}); f.value = "Work"; key("Enter");
+console.log(JSON.stringify([f.value, posts.filter((p) => p.type === "choose")]));
+"""
+        run = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        out = json.loads(run.stdout.strip().splitlines()[-1])
+        self.assertEqual(out, ["Work", [{"type": "choose", "node": "hud.programs", "entry": "hud.programs.menu.rename",
+                                         "value": "Work", "key": True}]])
 
     def test_add_an_app_lists_the_start_menu_when_it_opens_and_adds_the_app_picked(self):
         """dock-menus.md Add an app: the Start menu's apps are read when the list opens (loading until then), let go

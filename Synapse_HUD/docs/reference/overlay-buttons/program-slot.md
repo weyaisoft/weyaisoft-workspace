@@ -225,7 +225,8 @@ an event "program" per start/fail/end to the overlay's own principal (store even
 
 Built on hud/rightclick (issue 325): a right-click menu on every key (menu.button's `right_click`; the owner's
 ruling keeps REQ-0006: every key's menu holds Move to dock, Move left, Move right, Show as and Remove from dock, and an
-app key's own Move left, Move right and Remove from the dock show out of edit mode too), the run menu under the key (style.menu `run_gap`), the edit-mode slot menu where the dock's menu
+app key's own Move left, Move right and Remove from the dock show out of edit mode too), the run menu under the key
+(style.menu `run_gap`), the edit-mode slot menu where the dock's menu
 shows, Behaviour and Layout as radios (Layout reads Off when unset), a script's key without Bring to front,
 Behaviour or Layout and with the script's close words, Bring to front that never starts a program, the refusals in
 the behaviour records' words, and the menu shutting on a press off it, Escape (style.menu `watch_ms`), another
