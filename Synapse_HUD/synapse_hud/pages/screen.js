@@ -30,6 +30,7 @@
   if (/^[0-9a-f]{64}$/.test(ownerProof)) ownerHeader["X-Synapse-Quiz-Owner"] = ownerProof;
   var stateRequest = 0, appliedRequest = 0, appliedSnapshot = 0, discardThrough = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
+  if (Q.get("view")) tab = Q.get("view");  // Synapse Screen's notification opens the Attention view (issue 335).
 
   function W(key, name) {
     var t = String(((S && S.words) || {})[key] || "");
@@ -231,6 +232,18 @@
         var row = el("div", "ask");
         row.appendChild(el("div", "svc", a.service));
         row.appendChild(el("div", null, a.words));
+        v.body.appendChild(row);
+      });
+      return v.box;
+    },
+    attention: function () {  // Away from home (issue 335): what waits, never its body; answered on the PC.
+      var v = panel(W("tab_attention"), W("attention_head"));
+      if (!S.attention || !S.attention.length) v.body.appendChild(el("div", "hint", W("attention_none")));
+      (S.attention || []).forEach(function (a) {
+        var row = el("div", "ask");
+        row.appendChild(el("div", "svc", W("notice_text").split("{from}").join(a.from)
+          .split("{urgency}").join(W("urgency_" + a.urgency))));
+        row.appendChild(el("div", null, a.title));
         v.body.appendChild(row);
       });
       return v.box;

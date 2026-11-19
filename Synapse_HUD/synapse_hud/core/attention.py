@@ -21,6 +21,10 @@ hours) are the settings window's Attention group (store.settings).
   line; a notify or a withdrawn item sends nothing.
 - sweep(): items past their expiry end expired; with fyi_auto_dismiss above 0 an open FYI older than that is dismissed
   (a notify, surface auto) or expires (an ask or review); media goes media_kept_days after an item closes.
+- escalate() (Synapse_Overlay's escalation, issue 335): an open needs_you or urgent item older than escalate_after
+  minutes (0: never) is sent once to the screen escalation_route names while it is paired over Tailscale (during quiet
+  hours only an urgent one): notices() gives Synapse Screen there {id, from, title, urgency}, never the body or media,
+  and notices_taken() marks them sent once it has shown them (core/screens/remote.py).
 - seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen
   ones, and only unseen open items light the PC's alerts (alerting, lighting/plan.py).
 - show() (attention_show, Synapse_Overlay attention.show): the poster of an open ask or review, or of any open item that
@@ -683,6 +687,64 @@ class Attention:
             pass  # Changed meanwhile: the next sweep looks again.
         finally:
             self.sweep_lock.release()
+
+    # Send to phone (Synapse_Overlay attention._escalate; issue 335).
+
+    def escalate(self, paired=lambda serial: False, now=None):
+        """Each open needs_you or urgent item older than escalate_after minutes (above 0) is sent once to the screen
+        escalation_route names, while that screen is paired (paired(serial)); during quiet hours only an urgent one. An
+        item skipped for quiet hours or an unpaired route stays due. Returns the ids sent this time."""
+        now = self.clock() if now is None else now
+        look = self.look()
+        after, route = look.get("escalate_after", 0), look.get("escalation_route", "")
+        if after <= 0 or not route or not paired(route):
+            return []
+        hush = quiet(look.get("quiet_hours", ""), now)
+        sent = []
+        for node in self.open_items():
+            for _ in range(3):
+                f = node["fields"]
+                if (f["status"] != "open" or f.get("escalated") or f["urgency"] == "fyi"
+                        or (hush and f["urgency"] != "urgent") or f["created_at"] > now - after * 60):
+                    break
+                try:
+                    self.store.update(node["id"], {"fields": {**f, "escalated": {"at": now, "to": route,
+                                                                                  "state": "pending"}}},
+                                      node["revision"])
+                    sent.append(node["id"][len(PREFIX):])
+                    break
+                except StaleRevision:
+                    node = self.store.get(node["id"])
+                    if node is None:
+                        break
+        return sent
+
+    def notices(self, serial):
+        """What Synapse Screen on serial is told of the items sent to it and not yet taken: {id, from, title, urgency}
+        for each open one, oldest first. Never the body or media."""
+        return [{"id": n["id"][len(PREFIX):], "from": agent_name(n["owner"]), "title": flat(n["fields"]["title"]),
+                 "urgency": n["fields"]["urgency"]}
+                for n in self.open_items()
+                if (n["fields"].get("escalated") or {}).get("to") == serial
+                and n["fields"]["escalated"]["state"] == "pending"]
+
+    def notices_taken(self, serial, ids):
+        """Synapse Screen on serial has shown these: they are sent. Returns how many changed."""
+        done = 0
+        for item_id in ids if isinstance(ids, list) else []:
+            for _ in range(3):
+                node = self.item(item_id)
+                e = (node["fields"].get("escalated") or {}) if node else {}
+                if e.get("to") != serial or e.get("state") != "pending":
+                    break
+                try:
+                    self.store.update(node["id"], {"fields": {**node["fields"], "escalated": {**e, "state": "sent"}}},
+                                      node["revision"])
+                    done += 1
+                    break
+                except StaleRevision:
+                    continue
+        return done
 
     def bell(self, now=None):
         """What the bell shows now: {count, loud (open needs_you and urgent ids), urgent, quiet, latest (created of the

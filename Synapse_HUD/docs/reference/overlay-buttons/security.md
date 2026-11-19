@@ -155,6 +155,10 @@ Has:
 
 - 127.0.0.1 only (`synapse_hud/service/server.py:1`, `server.py:50`), plus a Host header check that refuses anything but
   127.0.0.1:<port> or localhost:<port> (`server.py:21-22`, `server.py:157-159`), which the overlay does not have.
+- Away from home (issue 335, `synapse_hud/service/remote.py`): a second listener on this PC's Tailscale address only
+  (100.64.0.0/10 on the Tailscale adapter, found at run time; never 0.0.0.0, loopback or a home network), serving
+  only the screen pages and Synapse Screen's /phone/ calls, each with a paired screen's own device token (SHA-256
+  at rest); the agents' tool routes stay on loopback and refuse a tailnet Host.
 - A token per principal, only its SHA-256 kept, compared with every live principal's in constant time, revoked at once;
   `scripts/hud_tokens.py` issue, list, revoke, the token printed once (`synapse_hud/service/tokens.py:1-9`;
   `scripts/hud_tokens.py:1-11`).

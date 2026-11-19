@@ -195,7 +195,8 @@
               "options_live": {
                 "enum": [
                   "displays",
-                  "speakers"
+                  "speakers",
+                  "screens"
                 ],
                 "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers."
               }
@@ -206,9 +207,10 @@
         "options_live": {
           "enum": [
             "displays",
-            "speakers"
+            "speakers",
+            "screens"
           ],
-          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers."
+          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers; screens (none, worded by labels.none, then each screen in the screens list whose Away from home switch is on, by serial, named as its row: issue 335's send to phone, as Synapse_Overlay's escalation-route names a principal)."
         },
         "options_from": {
           "type": "object",
@@ -694,6 +696,18 @@
         "minimum": 0,
         "maximum": 240,
         "multipleOf": 1
+      },
+      "escalate_after": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 240,
+        "multipleOf": 5,
+        "description": "Send to phone after (Synapse_Overlay's escalate-after, its range, step and default): an open needs_you or urgent item older than this many minutes is sent once to the screen escalation_route names (title, sender and urgency, never the body or media); during quiet hours only an urgent one. 0: never."
+      },
+      "escalation_route": {
+        "type": "string",
+        "pattern": "^$|^[A-Za-z0-9._-]{1,64}$",
+        "description": "Send to phone through (Synapse_Overlay's escalation-route, which names a principal): the serial of the screen that gets them, one whose Away from home switch is on and is paired over Tailscale; empty: nowhere."
       },
       "agents_call": {
         "type": "boolean",
@@ -1214,6 +1228,8 @@
       "media_kept_days": 7,
       "bell_hide_after": 0,
       "bell_back_every": 0,
+      "escalate_after": 0,
+      "escalation_route": "",
       "agents_call": true,
       "voice_on": true,
       "hotkeys": {

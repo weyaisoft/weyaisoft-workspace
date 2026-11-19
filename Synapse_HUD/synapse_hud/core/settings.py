@@ -296,6 +296,12 @@ class Registry:
             words = f.get("labels") or {}
             return [{"id": "pc-default", "label": words.get("pc-default", "This PC's default output")}] + [
                 {"id": f"device:{name}", "label": name} for name, _ in self.speakers()]
+        if f.get("options_live") == "screens":  # Send to phone through (issue 335): a screen that is Away from home.
+            words = f.get("labels") or {}
+            holders = sorted(self.store.nodes("screen_list"), key=lambda n: n["id"])
+            rows = self.tree.settings(holders[0]["id"])["values"].get("screens") or [] if holders else []
+            return [{"id": "", "label": words.get("none", "Nowhere")}] + [
+                {"id": r["serial"], "label": r["name"]} for r in rows if r.get("remote")]
         if "options_from" in f:
             src = f["options_from"]
             match = src.get("match") or {}

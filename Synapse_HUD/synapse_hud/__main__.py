@@ -17,7 +17,8 @@ providers' answer-back worker (synapse_hud/service/providers.py) logs each outco
 cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, the screens
 (synapse_hud/core/screens) log what they find and open to runtime/screens.log, the lights (synapse_hud/core/lighting)
 a route, device or state file that failed to runtime/lighting.log, and the linked hosts (synapse_hud/core/linked.py)
-each Set up and a failed round to runtime/linked.log. As Synapse_Overlay's logs, each line is
+each Set up and a failed round to runtime/linked.log, and the tailnet listener (synapse_hud/service/remote.py) where it
+answers and each request it refused to runtime/remote.log. As Synapse_Overlay's logs, each line is
 dated and each log rolls over at 1 MB, keeping three old files (host.log.1 to host.log.3); a crash the Python code
 cannot catch (a fault in WebView2 or a driver) writes every thread's stack to runtime/crash.log.
 """
@@ -74,7 +75,8 @@ def main(argv=None):
                      f"{', '.join(parts['seed']['replaced'])[:2000]}")
         providers, runner, cameras = parts["providers"], parts["runner"], parts["cameras"]
         screens, lights = parts["screens"], parts["lights"]
-        linked = parts["linked"]
+        linked, remote = parts["linked"], parts["remote"]
+        remote.emit = remote.pages.emit = _line_log(Path(args.runtime) / "remote.log")
         tracked = children.Children(args.runtime)  # Recorded as each starts, so a killed HUD's are ended next start.
         runner.popen = tracked.track(runner.popen, "a service Synapse runs")
         linked.popen = tracked.track(linked.popen, "a linked host's ssh tunnel")
@@ -88,6 +90,7 @@ def main(argv=None):
         voice.emit = voice.speech.emit = voice.engine.emit = voice.devices.emit = voice_log
         try:
             server.start()
+            remote.start()  # Answers on this PC's Tailscale address once it has one; sends items due to phone.
             providers.start()
             screens.start()  # Finds phones, tablets and TVs over adb (once platform-tools is in runtime/tools).
             linked.start()  # Keeps each linked host's SSH tunnel and reads its status and cameras.
@@ -110,6 +113,7 @@ def main(argv=None):
             linked.close()  # After the cameras stop reading it: every tunnel's ssh ends.
             screens.close()  # The screens' panels and adb reverse tunnels are removed.
             providers.close()
+            remote.close()  # Its listener and any ask held open end, before the tool server.
             server.close()
             services.close()
             store.close()

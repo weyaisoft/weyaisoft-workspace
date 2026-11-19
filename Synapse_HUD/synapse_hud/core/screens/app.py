@@ -13,7 +13,8 @@ it is installed only when its SHA-256 is the one recorded and it was built for t
 loads nothing but http://localhost:<that port>/. scripts/build_screen_app.py builds it from the HUD's android/screen/
 for the tool server's port; until it is built there ready() says why and installs nothing.
 
-open_page, show, hide and hide_all are the am calls: ScreenActivity with the page's URL (one window, reused), and
+pair and unpair (issue 335) start its NoticeService from adb's shell with the tailnet base, serial and device token,
+or tell it to forget them. open_page, show, hide and hide_all are the am calls: ScreenActivity with the page's URL (one window, reused), and
 OverlayService to show a panel at a corner or remove one or every panel. Every URL is http://localhost:<port> and a
 path refused unless it is plain (PATH), so nothing in it can reach the device's shell; it goes in single quotes because
 adb joins its arguments into one shell line. Every call goes through adb.Adb (hidden).
@@ -30,6 +31,7 @@ APK, INFO = "synapse-screen.apk", "synapse-screen.json"
 CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")  # The corners Synapse Screen's intent takes.
 PANEL = re.compile(r"[a-z0-9-]{1,32}")
 PATH = re.compile(r"/(?!/)[A-Za-z0-9._~/-]{0,200}(\?[A-Za-z0-9._~=&%-]{0,300})?")
+BASE = re.compile(r"http://[0-9]{1,3}(\.[0-9]{1,3}){3}:[0-9]{1,5}/")  # A paired app's tailnet base (issue 335).
 SIZE_DP = (80, 2000)  # The least and most a panel's width or height may ask for, in dp.
 RESOLVE = ("cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.VIEW", "-d",
            "http://localhost/")
@@ -178,6 +180,25 @@ class ScreenApp:
         self.installed.discard(serial)
         self.retry.pop(serial, None)
         return self.ready(serial, transport)
+
+    def pair(self, transport, base, serial, token):
+        """Pair the app for Tailscale (issue 335): its NoticeService (started only from adb's shell: it needs DUMP) keeps
+        base (http://<tailnet address>:<port>/), the serial and the device token in its private storage, asks base for
+        the items sent to it and raises each as an Android notification. Notifications are allowed with pm grant
+        (Android 13 and later need it). True when the app took it. The token goes only in the am call, never a log."""
+        if not (isinstance(base, str) and BASE.fullmatch(base) and isinstance(serial, str)
+                and re.fullmatch(r"[A-Za-z0-9._-]{1,64}", serial) and isinstance(token, str)
+                and re.fullmatch(r"[0-9a-f]{64}", token)):
+            raise ValueError("base is http://<IPv4>:<port>/, the serial adb's and the token 64 hex digits")
+        self.adb.shell(transport, "pm", "grant", APP, "android.permission.POST_NOTIFICATIONS")
+        out = self.adb.shell(transport, "am", "start-foreground-service", "-n", f"{APP}/.NoticeService", "--es",
+                             "action", "pair", "--es", "base", f"'{base}'", "--es", "s", serial, "--es", "t", token)
+        return "Error" not in out and "Exception" not in out
+
+    def unpair(self, transport):
+        """Tell the app to forget its pairing, stop asking and clear what it raised."""
+        self.adb.shell(transport, "am", "start-foreground-service", "-n", f"{APP}/.NoticeService", "--es", "action",
+                       "unpair")
 
     def hide_all(self, transport):
         """Remove every panel from the screen, including any a run before this one drew."""

@@ -101,6 +101,38 @@
           ],
           "description": "When the attention panel first showed it; null: unseen."
         },
+        "escalated": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "to",
+                "state"
+              ],
+              "properties": {
+                "at": {
+                  "type": "number"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]{1,64}$"
+                },
+                "state": {
+                  "enum": [
+                    "pending",
+                    "sent"
+                  ]
+                }
+              }
+            }
+          ],
+          "description": "Sent to phone (Synapse_Overlay's escalated, issue 335): when it waited past escalate_after, the serial of the screen escalation_route named, and whether Synapse Screen there has taken it (pending until it says it has). Once only: absent or null, it has not been sent."
+        },
         "answer": {
           "anyOf": [
             {
