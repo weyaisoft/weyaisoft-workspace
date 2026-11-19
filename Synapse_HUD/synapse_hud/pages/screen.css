@@ -91,17 +91,64 @@ button{font:inherit;color:inherit}
 .camv .bd{flex:1;min-height:0}
 .cam{display:block;flex:1;min-height:0;width:100%;object-fit:contain;border-radius:var(--t-radius)}
 
-.feed{display:grid;grid-template-columns:minmax(0,var(--questions,1fr)) minmax(0,var(--answers,1fr));
-  gap:var(--screen-gap);height:100%;min-height:0}
-.feed .view,.feed .bd{min-width:0;min-height:0}
-.feed .bd{flex:1;overflow:auto;overflow-wrap:anywhere}
-.feed-entry{padding:12px 0;border-bottom:1px solid var(--t-line)}
-.feed-entry:last-child{border-bottom:0}
-.feed-entry:focus{outline:2px solid var(--t-accent);outline-offset:-2px}
-.feed-link{color:var(--t-accent);display:inline-block;margin-bottom:6px}
-.feed-selected,.feed-summary{font-weight:600;white-space:pre-wrap;margin-bottom:6px}
-.feed-text,.feed-options li{white-space:pre-wrap}
-.feed-options{list-style:none;padding:0;margin:6px 0 0}
+/* The Feed tab (Synapse_Overlay screen.css): its panes laid out by the screen layout (full, side by side or stacked,
+   each its share); each pane and entry drawn by its view style's template (views/*.html, views/*.css). What every style
+   shares is here: the list that scrolls, the source chip, kind, time, the question an answer answers, a quiz
+   question's choices and the choices an answer picked, links, Full text and the Jump to latest chip. Sizes are the type
+   scale's roles by data-role (made from the page's text size), colours the theme's variables. */
+#root{--t-body-size:var(--fs);--t-body-w:400;--t-body-ff:var(--t-font);--t-strong-size:var(--fs);--t-strong-w:600;
+  --t-strong-ff:var(--t-font);--t-heading-size:calc(var(--fs) * 1.15);--t-heading-w:var(--t-heading-weight);
+  --t-heading-ff:var(--t-font-head);--t-label-size:calc(var(--fs) * .9);--t-label-w:600;--t-label-ff:var(--t-font);
+  --t-caption-size:calc(var(--fs) * .8);--t-caption-w:400;--t-caption-ff:var(--t-font);
+  --t-key-size:calc(var(--fs) * 1.4);--t-key-w:600;--t-key-ff:var(--t-font-head);
+  --t-mono-size:calc(var(--fs) * .9);--t-mono-w:400;--t-mono-ff:ui-monospace,Consolas,monospace;
+  --t-read-size:calc(var(--t-body-size) * 1.5);--t-readbig-size:calc(var(--t-body-size) * 2.6)}
+.fd-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.feed{flex:1;min-height:0;display:grid;gap:var(--screen-gap);grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr)}
+.feed[data-arr=side_by_side]{grid-template-columns:minmax(0,var(--a,1fr)) minmax(0,var(--b,1fr))}
+.feed[data-arr=stacked]{grid-template-rows:minmax(0,var(--a,1fr)) minmax(0,var(--b,1fr))}
+.fd-note{color:var(--t-muted);padding:0 4px}
+.fd-pane{position:relative;overflow:hidden}
+.fd-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin}
+.fd-list:empty{display:none}
+.fd-list[data-top="0"]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,var(--t-ink) 40px);
+  mask-image:linear-gradient(to bottom,transparent 0,var(--t-ink) 40px)}  /* Scrolled down: the top fades out. */
+.fd-empty{display:none;padding:6px 16px 16px;color:var(--t-muted)}
+.fd-list:empty + .fd-empty{display:block}
+.fd-src{display:inline-flex;align-items:center;height:1.75em;padding:0 .65em;border-radius:999px;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:none;
+  color:color-mix(in srgb,var(--t-accent) 45%,var(--t-ink));background:color-mix(in srgb,var(--t-accent) 13%,transparent);
+  border:1px solid color-mix(in srgb,var(--t-accent) 26%,transparent)}
+.fd-kind{color:var(--t-muted);white-space:nowrap;text-transform:capitalize}
+.fd-t{margin-left:auto;color:var(--t-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fd-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.fd-q{display:flex;gap:6px;min-width:0;color:var(--t-muted)}
+.fd-qa{flex:none;white-space:nowrap}
+.fd-qt{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:color-mix(in srgb,var(--t-muted) 70%,var(--t-ink))}
+.fd-sel{white-space:pre-wrap;margin-top:8px}
+.fd-opts{list-style:none;padding:0;margin:8px 0 0;white-space:pre-wrap}
+.fd-acts,.fd-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.fd-lk{background:none;border:0;padding:4px 0;color:var(--t-accent);cursor:pointer;text-decoration:none;font:inherit;
+  white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fd-m,.fd-lh{color:var(--t-muted)}
+.fd-links .fd-link{color:color-mix(in srgb,var(--t-muted) 60%,var(--t-ink))}
+.fd-st{display:flex;gap:10px;color:var(--t-muted)}
+.fd-st [data-when]{display:none}
+[data-answered="1"] .fd-st [data-when=answered]{display:inline;color:var(--t-ok)}
+[data-partial="1"] .fd-st [data-when=live]{display:inline;color:var(--t-accent)}
+.fd-jump{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:4px;
+  height:34px;padding:0 14px;border:0;border-radius:999px;color:var(--t-on-accent);background:var(--t-accent);
+  cursor:pointer;white-space:nowrap}
+.fd-jump[data-show="1"]{display:inline-flex}
+[data-role=body]{font-size:var(--t-body-size);font-weight:var(--t-body-w);font-family:var(--t-body-ff)}
+[data-role=strong]{font-size:var(--t-strong-size);font-weight:var(--t-strong-w);font-family:var(--t-strong-ff)}
+[data-role=heading]{font-size:var(--t-heading-size);font-weight:var(--t-heading-w);font-family:var(--t-heading-ff)}
+[data-role=label]{font-size:var(--t-label-size);font-weight:var(--t-label-w);font-family:var(--t-label-ff)}
+[data-role=caption]{font-size:var(--t-caption-size);font-weight:var(--t-caption-w);font-family:var(--t-caption-ff)}
+[data-role=key]{font-size:var(--t-key-size);font-weight:var(--t-key-w);font-family:var(--t-key-ff);line-height:1.25}
+[data-role=mono]{font-size:var(--t-mono-size);font-weight:var(--t-mono-w);font-family:var(--t-mono-ff)}
 .explanation-part{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
 .feed-hst{margin-top:8px;color:var(--t-muted)}
 .feed-hst summary{color:var(--t-ink);cursor:pointer;font-weight:600}
@@ -122,7 +169,3 @@ button{font:inherit;color:inherit}
 .quiz-modes button{text-align:center}
 .quiz-keys button:disabled,.quiz-modes button:disabled{opacity:.55;cursor:default}
 [data-tiny="1"] .quiz-keys{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(orientation:portrait){
-  .feed{grid-template-columns:minmax(0,1fr);
-    grid-template-rows:minmax(0,var(--questions,1fr)) minmax(0,var(--answers,1fr))}
-}

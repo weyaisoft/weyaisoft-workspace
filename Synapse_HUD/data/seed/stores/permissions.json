@@ -200,6 +200,16 @@
       "who": "provider:*",
       "what": "tool:scene_snapshot",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:screen_layout_set",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:screen_layout_set",
+      "answer": "allow"
     }
   ]
 }

@@ -1,0 +1,28 @@
+/* The cards with summary view style (cards.html; Synapse_Overlay views/cards.css). Colours are the theme's
+   variables (or mixes of them), sizes the type scale's roles (data-role, screen.css): nothing here names a colour,
+   font or text size of its own. */
+.fd-cards .fd-list{gap:8px;padding:2px 16px 16px}
+.fd-card{flex:none;border:1px solid var(--t-line);border-radius:var(--t-radius);padding:14px 16px;
+  background:color-mix(in srgb,var(--t-soft) 55%,transparent)}
+.fd-chd{display:flex;align-items:center;gap:4px 8px;min-width:0;flex-wrap:wrap}
+.fd-card .fd-q{margin-top:9px}
+.fd-card .fd-text{margin:10px 0 0;line-height:1.55}
+.fd-card .fd-acts{margin-top:12px}
+.fd-card .fd-links{margin-top:10px;padding-top:10px;border-top:1px solid var(--t-line)}
+.fd-card .fd-st{margin-top:8px}
+.fd-card:not([data-partial="1"]) .fd-st{display:none}
+.fd-cv,.fd-line{display:none}
+/* Open: the newest, or one owner opened. */
+.fd-card[data-open="1"]{border-color:color-mix(in srgb,var(--t-accent) 45%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-accent) 11%,transparent),
+    color-mix(in srgb,var(--t-accent) 3%,transparent) 60%)}
+/* Folded: one line, its summary, who and when. */
+.fd-card[data-open="0"]{display:flex;align-items:center;padding:0 12px;min-height:44px;cursor:pointer;
+  color:var(--t-muted)}
+.fd-card[data-open="0"] .fd-chd{flex:1;flex-wrap:nowrap}
+.fd-card[data-open="0"] :is(.fd-q,.fd-text,.fd-acts,.fd-links,.fd-st,.fd-kind){display:none}
+.fd-card[data-open="0"] .fd-cv{display:inline;order:-2;color:var(--t-muted)}
+.fd-card[data-open="0"] .fd-line{display:block;order:-1;flex:1;min-width:0;overflow:hidden;white-space:nowrap;
+  text-overflow:ellipsis;color:var(--t-ink);opacity:.82}
+.fd-card[data-open="0"] .fd-t{margin-left:0}
+.fd-card[data-partial="1"] .fd-text{color:var(--t-muted)}

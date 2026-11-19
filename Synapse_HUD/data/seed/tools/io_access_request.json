@@ -1,0 +1,167 @@
+{
+  "id": "tool.io_access_request",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "io_access_request",
+  "description": "Ask the owner for the streams: one or more of input_post, input_read, output_post and output_read true, optionally kinds and own_only, with why shown under the ask. Always asked first on the trusted surface (call again with the same inputs and the grant his Approve gives); then your Feed grants row is added or widened, never narrowed, and dated. unchanged when your grant already allows it.",
+  "order": 49,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "io_access_request",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input_post": {
+          "type": "boolean"
+        },
+        "input_read": {
+          "type": "boolean"
+        },
+        "output_post": {
+          "type": "boolean"
+        },
+        "output_read": {
+          "type": "boolean"
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "question",
+              "transcript",
+              "prompt",
+              "message",
+              "command",
+              "answer",
+              "update",
+              "result",
+              "notice"
+            ]
+          }
+        },
+        "own_only": {
+          "type": "boolean"
+        },
+        "why": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^[^\\x00-\\x08\\x0b-\\x1f\\x7f]*$"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "input_post"
+          ],
+          "properties": {
+            "input_post": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "input_read"
+          ],
+          "properties": {
+            "input_read": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "output_post"
+          ],
+          "properties": {
+            "output_post": {
+              "const": true
+            }
+          }
+        },
+        {
+          "required": [
+            "output_read"
+          ],
+          "properties": {
+            "output_read": {
+              "const": true
+            }
+          }
+        }
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "answer"
+      ],
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "unchanged"
+          ]
+        },
+        "principal": {
+          "type": "string"
+        },
+        "input_post": {
+          "type": "boolean"
+        },
+        "input_read": {
+          "type": "boolean"
+        },
+        "output_post": {
+          "type": "boolean"
+        },
+        "output_read": {
+          "type": "boolean"
+        },
+        "kinds": {
+          "type": "string"
+        },
+        "own_only": {
+          "type": "boolean"
+        },
+        "granted": {
+          "type": "string"
+        }
+      }
+    },
+    "permission": "tool:io_access_request",
+    "capability": "feed.access",
+    "works_on": []
+  },
+  "settings": {},
+  "permissions": []
+}

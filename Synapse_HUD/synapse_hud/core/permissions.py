@@ -132,15 +132,19 @@ class Permissions:
         what Synapse will do), kept with the ask."""
         return self.request_all(caller, [action], [node_id], inputs, grant=grant, words=words)
 
-    def request_all(self, caller, actions, nodes, inputs, grant=None, words=None):
+    def request_all(self, caller, actions, nodes, inputs, grant=None, words=None, always=False):
         """request() for a call that does each of actions on each of nodes: the strictest answer stands (the first
         such pair names it). When that is ask, every node that asks needs the owner's Approve: a grant lets the call
         through only if it covers exactly the asking (action, node) pairs as they are now; otherwise the first pair
         it does not cover gets its own ask (the grant, if it covered part of them, spent into it, and the new grant
-        lapsing no later than it would have)."""
+        lapsing no later than it would have). always: every pair the rules do not deny asks, and bypass lets none
+        through (a change only the owner's Approve may make: io_access_request)."""
         pairs = [(a, n) for a in dict.fromkeys(actions) for n in dict.fromkeys(nodes)]
         resolved = [(a, n, self.resolve(caller, a, n)) for a, n in pairs]
         worst = max(STRICTNESS[d.answer] for _, _, d in resolved)
+        if always and worst < STRICTNESS["deny"]:
+            resolved = [(a, n, d._replace(answer="ask")) for a, n, d in resolved]
+            worst = STRICTNESS["ask"]
         action, node_id, decision = next(r for r in resolved if STRICTNESS[r[2].answer] == worst)
         if decision.answer != "ask":
             return decision._replace(action=action, node_id=node_id)
@@ -168,7 +172,7 @@ class Permissions:
                 del self.grants[key]
                 return decision._replace(answer="allow", via="grant", action=action, node_id=node_id,
                                          passed=frozenset(asking))
-            if self.modes.get(caller) == "bypass":
+            if self.modes.get(caller) == "bypass" and not always:
                 return decision._replace(answer="allow", via="bypass", action=action, node_id=node_id,
                                          passed=frozenset(asking))
             carried, lapses = frozenset(), {}

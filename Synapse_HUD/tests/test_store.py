@@ -20,7 +20,7 @@ SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008
     # linked_hosts feat/linked-hosts; voice, voice_model, voice_pack, voice_page and speech_rules with the voice
     # (REQ-0044); video_hide hud/video-hide (REQ-0024); hotkeys hud/hotkeys (REQ-0032); scene_capture
     # hud/scene-capture (REQ-0048); mode, mode_list and mode_state hud/capture-modes (REQ-0046); monitor_alert
-    # hud/monitor-parity (decision monitor-alerts); new_dock hud/new-dock.
+    # hud/monitor-parity (decision monitor-alerts); new_dock hud/new-dock; feed and feed_view hud/feed (issue 344).
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
     "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style", "config",
@@ -28,7 +28,7 @@ SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008
     "service_list", "layout", "layout_list", "camera_list", "camera_view", "screen_list", "light_list",
     "attention_item", "attention_list", "linked_hosts", "voice", "voice_model", "voice_pack", "voice_page",
     "speech_rules", "video_hide", "hotkeys", "scene_capture", "mode", "mode_list", "mode_state", "monitor_alert",
-    "new_dock"}
+    "new_dock", "feed", "feed_view"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

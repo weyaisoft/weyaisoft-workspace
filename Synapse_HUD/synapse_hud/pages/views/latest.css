@@ -1,0 +1,13 @@
+/* The latest only view style (latest.html; Synapse_Overlay views/latest.css). Colours are the theme's variables (or
+   mixes of them), sizes the type scale's roles (data-role, screen.css), the newest entry's text its view's text
+   role: nothing here names a colour, font or text size of its own. */
+.fd-latest .fd-list{padding:4px 18px 18px;justify-content:safe center}
+.fd-one{flex:none;display:flex;flex-direction:column;gap:8px}
+.fd-one:not(:last-child){display:none}
+.fd-oh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+.fd-one .fd-q{margin-top:2px}
+.fd-one .fd-text{margin:4px 0 0;line-height:1.5}
+.fd-one .fd-acts{margin-top:6px}
+.fd-one .fd-links{margin-top:4px;padding-top:10px;border-top:1px solid var(--t-line)}
+.fd-one:not([data-partial="1"]) .fd-st{display:none}
+.fd-one[data-partial="1"] .fd-text{color:var(--t-muted)}

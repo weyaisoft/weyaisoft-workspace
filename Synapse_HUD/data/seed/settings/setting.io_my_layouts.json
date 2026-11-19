@@ -1,0 +1,67 @@
+{
+  "id": "setting.io_my_layouts",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "My screen layouts",
+  "description": "My screen layouts.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "My screen layouts",
+    "target": "store.settings",
+    "path": "io_my_layouts",
+    "row_label": "label",
+    "help": "Your own screen layouts: full screen or a split of two views.",
+    "fields": {
+      "label": {
+        "title": "Name",
+        "order": 1
+      },
+      "id": {
+        "title": "Id",
+        "order": 2,
+        "read_only": true
+      },
+      "arrangement": {
+        "title": "Arrangement",
+        "order": 3,
+        "labels": {
+          "full": "Full screen",
+          "side_by_side": "Side by side",
+          "stacked": "Stacked",
+          "auto": "Split, auto"
+        }
+      },
+      "pane1_view": {
+        "title": "Pane 1 view",
+        "order": 4,
+        "options_live": "io_views"
+      },
+      "pane1_share": {
+        "title": "Pane 1 share",
+        "order": 5,
+        "unit": "%"
+      },
+      "pane1_kinds": {
+        "title": "Pane 1 kinds (comma-separated)",
+        "order": 6
+      },
+      "pane2_view": {
+        "title": "Pane 2 view",
+        "order": 7,
+        "options_live": "io_views"
+      },
+      "pane2_kinds": {
+        "title": "Pane 2 kinds (comma-separated)",
+        "order": 8
+      },
+      "now_speaking": {
+        "title": "Now speaking bar",
+        "order": 9
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

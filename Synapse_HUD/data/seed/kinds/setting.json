@@ -196,9 +196,12 @@
                 "enum": [
                   "displays",
                   "speakers",
-                  "screens"
+                  "screens",
+                  "io_layouts",
+                  "io_views",
+                  "io_styles"
                 ],
-                "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers."
+                "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers. io_layouts, io_views and io_styles: the Feed's screen layouts, views and view styles as they are now (shipped, then the owner's own; core/feed_views.py)."
               }
             }
           },
@@ -208,9 +211,12 @@
           "enum": [
             "displays",
             "speakers",
-            "screens"
+            "screens",
+            "io_layouts",
+            "io_views",
+            "io_styles"
           ],
-          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers; screens (none, worded by labels.none, then each screen in the screens list whose Away from home switch is on, by serial, named as its row: issue 335's send to phone, as Synapse_Overlay's escalation-route names a principal)."
+          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors; speakers (This PC's default output, then each Windows output by name, as device:<name>; REQ-0044), as its io-speakers; screens (none, worded by labels.none, then each screen in the screens list whose Away from home switch is on, by serial, named as its row: issue 335's send to phone, as Synapse_Overlay's escalation-route names a principal). io_layouts, io_views and io_styles: the Feed's screen layouts, views and view styles as they are now (shipped, then the owner's own; core/feed_views.py)."
         },
         "options_from": {
           "type": "object",
@@ -1009,8 +1015,29 @@
             "input_post": {
               "type": "boolean"
             },
+            "input_read": {
+              "type": "boolean"
+            },
             "output_post": {
               "type": "boolean"
+            },
+            "output_read": {
+              "type": "boolean"
+            },
+            "kinds": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^((question|transcript|prompt|message|command|answer|update|result|notice)(,(question|transcript|prompt|message|command|answer|update|result|notice))*)?$",
+              "description": "Only these kinds, comma-separated; empty: any (Synapse_Overlay io_grant kinds)."
+            },
+            "own_only": {
+              "type": "boolean",
+              "description": "Reads only what it posted, answers to those and conversations it posted in."
+            },
+            "granted": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "description": "The day the owner last approved a widening (io_access_request)."
             }
           },
           "required": [
@@ -1055,6 +1082,12 @@
               "type": "string",
               "maxLength": 107,
               "pattern": "^(pc|tablet|phone|tv|screen:[a-z0-9]+(?:-[a-z0-9]+)*)$"
+            },
+            "pane": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2,
+              "description": "Which pane of the place's screen layout shows it (Synapse_Overlay io_route pane)."
             },
             "speak": {
               "enum": [
@@ -1130,72 +1163,148 @@
           }
         }
       },
-      "io_split_qa": {
+      "io_pc_layout": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,39}$",
+        "description": "The PC feed panel's screen layout (Synapse_Overlay io-pc-layout)."
+      },
+      "io_my_views": {
         "type": "array",
-        "minItems": 2,
-        "maxItems": 2,
-        "prefixItems": [
-          {
-            "type": "object",
-            "properties": {
-              "stream": {
-                "const": "input"
-              },
-              "title": {
-                "type": "string",
-                "maxLength": 60,
-                "minLength": 1
-              },
-              "share": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 100
-              },
-              "keep": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 20
-              }
+        "maxItems": 8,
+        "description": "the owner's own Feed views (Synapse_Overlay io-my-views), written with his screen layouts to runtime/io_layouts/cog.json.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
             },
-            "required": [
-              "stream",
-              "title",
-              "share",
-              "keep"
-            ],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "stream": {
-                "const": "output"
-              },
-              "title": {
-                "type": "string",
-                "maxLength": 60,
-                "minLength": 1
-              },
-              "share": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 100
-              },
-              "keep": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 20
-              }
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
             },
-            "required": [
-              "stream",
-              "title",
-              "share",
-              "keep"
-            ],
-            "additionalProperties": false
+            "stream": {
+              "enum": [
+                "input",
+                "output",
+                "both"
+              ]
+            },
+            "style": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "text_role": {
+              "enum": [
+                "body",
+                "strong",
+                "heading",
+                "key"
+              ]
+            },
+            "show_source": {
+              "type": "boolean"
+            },
+            "show_time": {
+              "type": "boolean"
+            },
+            "show_kind": {
+              "type": "boolean"
+            },
+            "show_partial": {
+              "type": "boolean"
+            },
+            "karaoke": {
+              "type": "boolean"
+            },
+            "summary_over": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "multipleOf": 50
+            },
+            "keep": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "follow": {
+              "enum": [
+                "always",
+                "unless_scrolled"
+              ]
+            }
           }
-        ]
+        }
+      },
+      "io_my_layouts": {
+        "type": "array",
+        "maxItems": 8,
+        "description": "the owner's own screen layouts (Synapse_Overlay io-my-layouts): full screen or a split of two views.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "arrangement",
+            "pane1_view"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "arrangement": {
+              "enum": [
+                "full",
+                "side_by_side",
+                "stacked",
+                "auto"
+              ]
+            },
+            "pane1_view": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "pane1_share": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 80,
+              "multipleOf": 5
+            },
+            "pane1_kinds": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^((question|transcript|prompt|message|command|answer|update|result|notice)(,(question|transcript|prompt|message|command|answer|update|result|notice))*)?$",
+              "description": "Only these kinds, comma-separated; empty: any (Synapse_Overlay io_grant kinds)."
+            },
+            "pane2_view": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "pane2_kinds": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^((question|transcript|prompt|message|command|answer|update|result|notice)(,(question|transcript|prompt|message|command|answer|update|result|notice))*)?$",
+              "description": "Only these kinds, comma-separated; empty: any (Synapse_Overlay io_grant kinds)."
+            },
+            "now_speaking": {
+              "type": "boolean"
+            }
+          }
+        }
       }
     },
     "default_settings": {
@@ -1307,20 +1416,9 @@
       "io_keep": 240,
       "io_explanation_source": {},
       "io_quiz_controls": {},
-      "io_split_qa": [
-        {
-          "stream": "input",
-          "title": "Questions",
-          "share": 40,
-          "keep": 20
-        },
-        {
-          "stream": "output",
-          "title": "Answers",
-          "share": 60,
-          "keep": 20
-        }
-      ]
+      "io_pc_layout": "split-qa",
+      "io_my_views": [],
+      "io_my_layouts": []
     },
     "sits_under": [
       "setting_group"

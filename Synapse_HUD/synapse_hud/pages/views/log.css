@@ -1,0 +1,16 @@
+/* The running log view style (log.html; Synapse_Overlay views/log.css). Colours are the theme's variables (or mixes
+   of them), sizes the type scale's roles (data-role, screen.css): nothing here names a colour, font or text size of
+   its own. */
+.fd-log .fd-list{padding:0 16px 10px}
+.fd-ent{padding:12px 0;border-top:1px solid var(--t-line);flex:none}
+.fd-ent:first-child{border-top:0}
+.fd-eh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.fd-ent .fd-text{margin:7px 0 0;line-height:1.45}
+.fd-ent .fd-q{margin-top:6px}
+.fd-ent[data-paired="1"]{margin:0 -10px;padding:12px 10px;border-radius:var(--t-radius);border-top-color:transparent;
+  background:color-mix(in srgb,var(--t-accent) 9%,transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--t-accent) 24%,transparent) inset}
+.fd-ent[data-paired="1"] + .fd-ent{border-top-color:transparent}
+.fd-ent[data-partial="1"] .fd-text{color:var(--t-muted)}
+.fd-ent .fd-st{margin-top:6px}
+.fd-ent:not([data-answered="1"]):not([data-partial="1"]) .fd-st{display:none}

@@ -3,7 +3,7 @@
   "parent_id": "store.tools",
   "kind": "tool",
   "label": "input_post",
-  "description": "Publish a final question to the input stream. Needs an owner-managed Feed grant.",
+  "description": "Add an entry to the input stream (any of the nine kinds): kind and text, and optionally format (plain or markdown), summary, spoken, language, conversation, in_reply_to, urgency, partial (more coming: change it with io_update), links, media, expires_at, client_id (a retry key) and options. Held in memory only. Needs a Feed grant to send input (and its kinds). Returns id, seq and stream.",
   "order": 43,
   "owner": "synapse",
   "lifetime": null,
@@ -13,14 +13,27 @@
       "type": "object",
       "properties": {
         "kind": {
-          "const": "question"
+          "enum": [
+            "question",
+            "transcript",
+            "prompt",
+            "message",
+            "command",
+            "answer",
+            "update",
+            "result",
+            "notice"
+          ]
         },
         "format": {
-          "const": "plain"
+          "enum": [
+            "plain",
+            "markdown"
+          ]
         },
         "text": {
           "type": "string",
-          "maxLength": 20000,
+          "maxLength": 200000,
           "minLength": 1,
           "pattern": "[^\\s]"
         },
@@ -67,12 +80,64 @@
             ],
             "additionalProperties": false
           }
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "spoken": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[a-z]{2}(-[a-z]{2})?$"
+        },
+        "partial": {
+          "type": "boolean",
+          "description": "More is coming: change it with io_update; partial false completes it."
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "url"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          },
+          "description": "Links shown under the entry; screens draw only http and https ones."
+        },
+        "media": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^m-[0-9a-f]{16}$"
+          }
+        },
+        "in_reply_to": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^io-[a-f0-9]{16}$"
         }
       },
       "required": [
         "kind",
-        "text",
-        "conversation"
+        "text"
       ],
       "additionalProperties": false
     },

@@ -42,21 +42,25 @@
         "title": "Show on",
         "order": 7
       },
+      "pane": {
+        "title": "Pane",
+        "order": 8
+      },
       "speak": {
         "title": "Read aloud",
-        "order": 8
+        "order": 9
       },
       "speaker": {
         "title": "Speaker",
-        "order": 9
+        "order": 10
       },
       "when": {
         "title": "When to read aloud",
-        "order": 10
+        "order": 11
       },
       "stop": {
         "title": "Stop here",
-        "order": 11
+        "order": 12
       }
     }
   },
