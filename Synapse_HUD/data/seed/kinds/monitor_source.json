@@ -31,7 +31,9 @@
             "t3.shell",
             "t3.machines",
             "synapse.alerts",
-            "synapse.alert_rules"
+            "synapse.alert_rules",
+            "linked.status",
+            "synapse.attention"
           ]
         },
         "options": {
@@ -363,6 +365,31 @@
         "on_demand": {
           "type": "boolean",
           "description": "Read only when the owner asks (a card's read control, such as Check), never on the refresh (Synapse_Overlay's stray check)."
+        },
+        "agents_read": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "fields": {
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              }
+            },
+            "item_fields": {
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              }
+            }
+          },
+          "description": "What monitor_get gives agents of this source's last value: these fields, and these fields of each of its items. A source with none is left out (its logs, processes, thread titles)."
         }
       }
     },

@@ -1,0 +1,33 @@
+{
+  "id": "setting.monitor_cards",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Cards",
+  "description": "Each stack monitor card's shown, tab and order (Synapse_Overlay's monitor-cards), kept on the card as its card_shown, card_tab and card_order settings.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Cards",
+    "help": "Which cards show, on which tab and in what order.",
+    "live": "monitor_cards",
+    "live_words": {
+      "row": "{card} ({home})",
+      "text": "{tab} · {shown} · order {order}",
+      "shown_on": "shown",
+      "shown_off": "hidden",
+      "card": "Card",
+      "tab": "Tab",
+      "shown": "Shown",
+      "order": "Order",
+      "list_changed": "the cards changed; try again",
+      "fields_only": "Cards: a card's tab, shown and order are all it has",
+      "no_tab": "Cards: {tab} is not one of the stack monitor's tabs",
+      "not_shown": "Cards: shown is on or off",
+      "bad_order": "Cards: order is a whole number from {min} to {max}",
+      "none": "The stack monitor has no cards."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

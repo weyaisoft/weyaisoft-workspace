@@ -8,7 +8,12 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "reader": "pc.cpu"
+    "reader": "pc.cpu",
+    "agents_read": {
+      "fields": [
+        "pct"
+      ]
+    }
   },
   "settings": {},
   "permissions": []

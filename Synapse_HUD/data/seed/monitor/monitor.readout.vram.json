@@ -1,0 +1,52 @@
+{
+  "id": "monitor.readout.vram",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "VRAM per GPU",
+  "description": "The status bars' VRAM per GPU readout (Synapse_Overlay monitor.json items vram).",
+  "order": 34,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "key": "vram",
+    "label": "VRAM",
+    "slot": 4,
+    "pc": {
+      "source": "monitor.source.gpus",
+      "format": "cards",
+      "value": "items",
+      "progress": true,
+      "drop": [
+        "AMD Radeon ",
+        "NVIDIA GeForce "
+      ],
+      "tip": "{name}: {used_gb:.1f} of {total_gb:.0f} GB VRAM in use",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    },
+    "host": {
+      "format": "cards",
+      "value": "gpus",
+      "progress": true,
+      "drop": [
+        "AMD Radeon ",
+        "NVIDIA GeForce "
+      ],
+      "tip": "{name}: {used_gb:.1f} of {total_gb:.0f} GB VRAM in use",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -20,6 +20,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+from . import bars as bars_page
 from . import hotkeys
 from . import monitor as monitor_page
 from .settings import Registry
@@ -76,6 +77,7 @@ def base(store, root_id, view=None, theme=None):
     view = dict(view or {})
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
     monitor_state = view.pop("monitor_state", None)  # Its filters, frozen lines and a detail: read by the page build.
+    failed = view.pop("monitor_failed", None)  # Why the sampler's last round failed: the status bars say so.
     notes = view.pop("notes", None)  # {settings group id: a line under it} (the hotkeys' note): into the settings page.
     registry = Registry(store, displays=view.pop("displays", None))
     registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
@@ -186,6 +188,9 @@ def base(store, root_id, view=None, theme=None):
         row_icons |= {a.get("icon") for a in (mp.get("detail") or {}).get("acts", [])} | (
             {"icon.back"} if mp.get("detail") else set())  # A detail's Open T3, and its Back.
         out["late"] += sorted(i for i in row_icons if isinstance(i, str))
+    strips = [n for n in drawn.values() if n["kind"] == "monitor_bars"]
+    if strips:  # The status bars: this PC's strip and a bar per linked host, from store.monitor (REQ-0024).
+        out["pages"]["bars"] = bars_page.page(store, store.get(strips[0]["id"]), snapshot or {}, failed)
     return out
 
 
@@ -239,11 +244,11 @@ def with_menus(store, kept, view=None):
 
 
 # The view parts model() builds from; the rest of the view (frame, open, close, values, focus, ...) it only hands on.
-READS = ("omit", "states", "edit", "notice", "monitor", "monitor_state", "displays", "row_extras", "speakers", "notes",
-         "live", "text_scale", "apps", "menu_notes")
+READS = ("omit", "states", "edit", "notice", "monitor", "monitor_state", "monitor_failed", "displays", "row_extras",
+         "speakers", "notes", "live", "text_scale", "apps", "menu_notes")
 # Read by the build, never handed to the page as they are.
-BUILT_ONLY = ("monitor", "monitor_state", "displays", "row_extras", "speakers", "notes", "live", "text_scale", "apps",
-              "menu_notes")
+BUILT_ONLY = ("monitor", "monitor_state", "monitor_failed", "displays", "row_extras", "speakers", "notes", "live",
+              "text_scale", "apps", "menu_notes")
 # The view parts only the menus are built from (with_menus); base() reads none.
 MENU_READS = ("states", "edit", "apps", "menu_notes")
 

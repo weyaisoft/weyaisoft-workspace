@@ -12,6 +12,12 @@
     "options": {
       "provider": "provider.t3",
       "names_max": 6
+    },
+    "agents_read": {
+      "fields": [
+        "n",
+        "names"
+      ]
     }
   },
   "settings": {

@@ -176,12 +176,15 @@ class MonitorSettings(unittest.TestCase):
     def test_the_monitor_group_has_its_rows(self):
         group = next(g for g in self.reg.page()["groups"] if g["id"] == "settings.monitor")
         self.assertEqual([(r["label"], r["kind"]) for r in group["rows"]],
-                         [("Refresh every", "slider"), ("Tabs shown: Overview", "toggle"),
+                         [("Refresh every", "slider"), ("Strip shows: T3 health and version", "toggle"),
+                          ("Strip shows: Agents running and queued", "toggle"), ("Strip shows: CPU", "toggle"),
+                          ("Strip shows: RAM", "toggle"), ("Strip shows: VRAM per GPU", "toggle"),
+                          ("Strip shows: Attention", "toggle"), ("Tabs shown: Overview", "toggle"),
                           ("Tabs shown: Agents", "toggle"), ("Tabs shown: Services", "toggle"),
                           ("Tabs shown: Resources", "toggle"), ("Tabs shown: Logs", "toggle"),
                           ("Tabs shown: Alerts", "toggle"), ("Display for the monitor panel", "choice"),
                           ("Lowest log level shown", "choice"), ("Alert rules", "list"), ("T3 read token", "secret")])
-        display = group["rows"][7]
+        display = next(r for r in group["rows"] if r["label"] == "Display for the monitor panel")
         self.assertEqual(display["options"], [{"id": None, "label": "Primary"},
                                               {"id": "\\\\.\\DISPLAY1", "label": "DISPLAY1"},
                                               {"id": "\\\\.\\DISPLAY2", "label": "DISPLAY2"}])
@@ -954,6 +957,331 @@ class AlertRules(unittest.TestCase):
         self.assertIn("Alert rules", [r["label"] for r in group["rows"]])
         reg.apply("setting.monitor_tab_alerts", {"op": "set", "value": False})
         self.assertNotIn("Alerts", [t["label"] for t in self.built()["tabs"]])
+
+
+BARS = "hud.bars.view"
+HOST_OK = {"state": "ok", "version": "1.1.0", "uptime_s": 12, "detail": "synapse-host on linux-host",
+           "resources": {"cpu_pct": 12.0, "ram": {"used_mb": 8192, "total_mb": 32768},
+                         "gpus": [{"name": "AMD Radeon RX 7900 XTX", "total_mb": 24576, "used_mb": 2048}],
+                         "why": {"t3": "T3 is not set up here"}}}
+STRIP = {**FULL, S + "t3": T3_OK, S + "t3_shell": THREADS, S + "attention": {"open": 2, "needs": 1}}
+
+
+def readouts(built, bar=0):
+    return [(r["label"], r["text"], r.get("tone")) for r in built["bars"][bar]["readouts"]]
+
+
+class StatusBars(unittest.TestCase):
+    """Synapse_Overlay monitor.py _bars, _readouts, _host_blocks and monitor.json items, bar_readouts, bars and host_bar
+    (REQ-0024): this PC's strip and a bar per linked host, every readout a record, drawn from the sampler's values."""
+
+    def setUp(self):
+        from synapse_hud.core import bars
+        self.bars = bars
+        self.store = fresh_store(self)
+        self.reg = Registry(self.store)
+        self.view = self.store.get(BARS)
+
+    def build(self, values, why=None, failed=None):
+        return self.bars.page(self.store, self.view, snap(values, why), failed)
+
+    def test_the_strip_says_each_readout_from_its_record_and_strip_shows_switches_each(self):
+        built = self.build(STRIP)
+        self.assertEqual(readouts(built), [("Windows", "OK", "success"), ("Agents", "1", None),
+                                           ("CPU", "93%", None), ("RAM", "40%", None), ("VRAM", "8%", None),
+                                           ("Attention", "2", "warning")])
+        cpu = built["bars"][0]["readouts"][2]
+        self.assertEqual((cpu["slot"], cpu["tip"], cpu["progress"]), (4, "CPU: 93% in use", 0.93))
+        vram = built["bars"][0]["readouts"][4]  # The integrated GPU and one with no counter are not cards.
+        self.assertEqual(vram["tip"], "AMD Radeon RX 7900 XTX: 2.0 of 24 GB VRAM in use")
+        agents = self.build({**STRIP, S + "t3_shell": NO_TOKEN})["bars"][0]["readouts"][1]
+        self.assertEqual((agents["text"], agents["tip"], agents["tone"]),
+                         ("–", "Agents: unknown (needs the T3 read token (Settings, Monitor))", "hint"))
+        self.assertEqual(readouts(self.build({}))[2], ("CPU", "–", "hint"))  # Before the first read: unknown.
+        group = next(g for g in self.reg.page()["groups"] if g["id"] == "settings.monitor")
+        self.assertEqual([r["label"] for r in group["rows"] if r["setting"] == "setting.monitor_strip"],
+                         ["Strip shows: T3 health and version", "Strip shows: Agents running and queued",
+                          "Strip shows: CPU", "Strip shows: RAM", "Strip shows: VRAM per GPU",
+                          "Strip shows: Attention"])
+        self.reg.apply("setting.monitor_strip", {"op": "set", "field": "cpu", "value": False})
+        self.assertNotIn("CPU", [r[0] for r in readouts(self.build(STRIP))])
+        self.assertNotIn(S + "cpu", self.bars.sources(self.store, self.view))
+        for key in ("t3", "agents", "ram", "vram", "bell"):
+            self.reg.apply("setting.monitor_strip", {"op": "set", "field": key, "value": False})
+        self.assertEqual(self.build(STRIP)["bars"], [])  # Every readout off: no strip (monitor.py _bars).
+        self.assertFalse(self.bars.shown(self.store, self.view))
+        self.assertEqual(self.bars.sources(self.store, self.view), set())
+
+    def test_a_failed_round_is_said_first_on_the_strip(self):
+        self.assertEqual(readouts(self.build(STRIP, failed="OperationalError: locked"))[0],
+                         ("Monitor", "failed", "warning"))
+        self.assertEqual(readouts(self.build(STRIP))[0][0], "Windows")
+
+    def test_each_linked_host_gets_a_bar_from_its_answer_or_says_why_not(self):
+        for name in ("linux-host", "nas"):
+            self.reg.apply("setting.linked_hosts", {"op": "add", "fields": {"name": name, "ssh_target": name,
+                                                                            "agent_port": 8765}})
+        hosts = {"items": [{"name": "linux-host", "status": HOST_OK},
+                           {"name": "nas", "status": None, "why": "the SSH tunnel could not start: timed out"}]}
+        built = self.build({**STRIP, S + "host_bars": hosts})
+        self.assertEqual([b["id"] for b in built["bars"]],
+                         ["monitor.bar.strip", "monitor.bar.host:linux-host", "monitor.bar.host:nas"])
+        self.assertEqual(readouts(built, 1), [("Ubuntu", "–", "warning"), ("Agents", "–", "warning"),
+                                              ("CPU", "12%", None), ("RAM", "25%", None), ("VRAM", "8%", None),
+                                              ("Attention", "–", "warning")])
+        self.assertEqual(built["bars"][1]["readouts"][0]["tip"],  # A part synapse-host left out, with its reason.
+                         "T3 on linux-host: unknown (T3 is not set up here)")
+        self.assertEqual(readouts(built, 2)[-1], ("Why", "timed out", "hint"))
+        self.assertTrue(all(r[1] == "–" for r in readouts(built, 2)[:-1]))
+        self.assertIn(S + "host_bars", self.bars.sources(self.store, self.view))
+        self.assertEqual(len(self.build(STRIP)["bars"]), 3)  # Not read yet: unknown, never healthy.
+        self.assertEqual(readouts(self.build(STRIP), 1)[:3], [("Ubuntu", "–", "warning"), ("Agents", "–", "warning"),
+                                                             ("CPU", "–", "hint")])
+
+    def test_the_bars_readers_give_each_hosts_answer_and_the_open_attention_items(self):
+        from synapse_hud.core.attention import Attention
+
+        class Linked:
+            @staticmethod
+            def hosts():
+                return [("linux-host", HOST_OK, None), ("nas", None, "the SSH tunnel ended")]
+        ctx = readers.Context(self.store, linked=Linked())
+        self.assertEqual(readers.read("linked.status", ctx, {}),
+                         ({"items": [{"name": "linux-host", "status": HOST_OK},
+                                     {"name": "nas", "status": None, "why": "the SSH tunnel ended"}], "n": 2}, None))
+        self.assertEqual(readers.read("linked.status", readers.Context(self.store), {}), ({"items": [], "n": 0}, None))
+        self.assertEqual(readers.read("synapse.attention", ctx, {}), ({"open": 0, "needs": 0}, None))
+        attention = Attention(self.store)
+        attention.post("agent:alpha", {"kind": "notify", "title": "a", "urgency": "fyi"})
+        attention.post("agent:alpha", {"kind": "notify", "title": "b", "urgency": "needs_you"})
+        self.assertEqual(readers.read("synapse.attention", ctx, {}), ({"open": 2, "needs": 1}, None))
+
+
+class StripSampling(unittest.TestCase):
+    """Decision monitor-alerts: with the panel shut only the alert rules' sources read in the background; the strip's
+    sources read only while the status bars are on screen (set_shown), and a change to one draws them again."""
+
+    def setUp(self):
+        self.store = fresh_store(self)
+
+    def test_the_strips_sources_are_read_only_while_it_shows(self):
+        from synapse_hud.core import bars
+        clock, calls, changes = [0.0], [], []
+
+        def stub(name):
+            def read(ctx, options):
+                calls.append(name)
+                return {"n": clock[0]}, None
+            return read
+
+        rules = {S + "disks"}
+        with mock.patch.dict(readers.READERS, {name: stub(name) for name in readers.READERS}):
+            s = Sampler(self.store, readers.Context(self.store, started=NOW), on_change=lambda: changes.append(1),
+                        clock=lambda: clock[0], wall=lambda: NOW, background=lambda: rules)
+            s.step()
+            self.assertEqual(calls, ["pc.disks"])  # Panel shut, no bars on screen: the rules' sources only.
+            self.assertEqual(changes, [])
+            strip = bars.sources(self.store, self.store.get(BARS))
+            self.assertEqual(strip, {S + n for n in ("t3", "t3_shell", "cpu", "ram", "gpus", "attention")})
+            s.set_shown(strip)
+            calls.clear()
+            clock[0] = 1.0
+            s.step()  # Newly shown: read at once, and the bars draw again.
+            self.assertEqual(sorted(calls), ["pc.cpu", "pc.gpus", "pc.ram", "synapse.attention", "t3.server",
+                                             "t3.shell"])
+            self.assertEqual(changes, [1])
+            s.set_shown(set())  # The bars go (Hide everything, video, every readout off).
+            calls.clear()
+            clock[0] = 10.0
+            s.step()
+            self.assertEqual(calls, ["pc.disks"])
+        self.assertNotIn(S + "logs", strip)
+
+
+class CardsRows(unittest.TestCase):
+    """Settings, Monitor, Cards (Synapse_Overlay monitor-cards: shown, tab and order per card; monitor.py cards):
+    a line per card whose edit sets the card's own card_shown, card_tab and card_order settings."""
+
+    def setUp(self):
+        from synapse_hud.core.monitor import CardsPage
+        self.store = fresh_store(self)
+        self.reg = Registry(self.store)
+        self.reg.live["monitor_cards"] = CardsPage(self.store)
+        self.setting = self.store.get("setting.monitor_cards")
+        self.view = self.store.get("hud.monitor.view")
+
+    def lines(self):
+        return self.reg.rows(self.setting)[0]["items"]
+
+    def line(self, card_id):
+        return next((i, it) for i, it in enumerate(self.lines()) if it["key"] == card_id)
+
+    def edit(self, card_id, **fields):
+        i, it = self.line(card_id)
+        return self.reg.apply("setting.monitor_cards", {"op": "edit", "row": i, "label": it["label"],
+                                                        "fields": fields})
+
+    def ids(self, tab_id):
+        return [c["id"] for c in tab(page(self.store, self.view, {}), tab_id)["cards"]]
+
+    def test_a_cards_line_sets_its_shown_tab_and_order_on_the_card(self):
+        group = next(g for g in self.reg.page()["groups"] if g["id"] == "settings.monitor")
+        cards = next(r for r in group["rows"] if r["setting"] == "setting.monitor_cards")
+        self.assertEqual((cards["label"], cards["kind"], len(cards["items"])),
+                         ("Cards", "items", len(self.store.nodes("monitor_card"))))
+        _, stray = self.line("monitor.card.stray")
+        self.assertEqual((stray["label"], stray["text"]), ("Stray processes (Services)", "Services · shown · order 5"))
+        self.assertEqual([(f["name"], f["kind"]) for f in stray["fields"]],
+                         [("tab", "choice"), ("shown", "toggle"), ("order", "slider")])
+        self.assertEqual((stray["fields"][2]["min"], stray["fields"][2]["max"]), (0, 99))
+        self.edit("monitor.card.stray", tab="monitor.tab.services", shown=False, order=5)
+        self.assertEqual(self.store.get("monitor.card.stray")["settings"], {"card_shown": False})
+        self.assertNotIn("monitor.card.stray", self.ids("monitor.tab.services"))
+        self.edit("monitor.card.stray", tab="monitor.tab.resources", shown=True, order=0)
+        self.assertEqual(self.store.get("monitor.card.stray")["settings"],
+                         {"card_tab": "monitor.tab.resources", "card_order": 0})
+        self.assertEqual(self.ids("monitor.tab.resources")[0], "monitor.card.stray")
+        self.assertNotIn("monitor.card.stray", self.ids("monitor.tab.services"))
+        self.assertEqual(self.line("monitor.card.stray")[1]["text"], "Resources · shown · order 0")
+        self.edit("monitor.card.stray", tab="monitor.tab.services", shown=True, order=5)  # Back: nothing kept.
+        self.assertEqual(self.store.get("monitor.card.stray")["settings"], {})
+        for bad, why in ((dict(tab="monitor.tab.nowhere"), "not one of the stack monitor's tabs"),
+                         (dict(order=100), "whole number from 0 to 99"), (dict(order=2.5), "whole number"),
+                         (dict(shown="yes"), "shown is on or off"), (dict(name="x"), "all it has")):
+            with self.assertRaises(SettingsError) as e:
+                self.edit("monitor.card.stray", **bad)
+            self.assertIn(why, str(e.exception))
+        with self.assertRaises(SettingsError):  # A line that moved since it was drawn is refused.
+            self.reg.apply("setting.monitor_cards", {"op": "edit", "row": 0, "label": "Not this one",
+                                                     "fields": {"shown": False}})
+        self.assertEqual(self.store.get("monitor.card.stray")["settings"], {})
+
+
+class MonitorTools(unittest.TestCase):
+    """Synapse_Overlay agent_tools.py monitor_get and monitor_panel (service.py TOOLS): what the monitor last read and
+    each linked host, never a token, log line or thread title; the panel opened or shut as its key does."""
+
+    def setUp(self):
+        from synapse_hud.core.monitor import listing
+        from synapse_hud.service.tools import Tools
+        StackMonitorKey.setUp(self)
+        self.tools = Tools(self.store, self.perms, self.hud, self.answers)
+        values = snap({**STRIP, S + "logs": {"items": [{"source": "synapse", "text": "a log line"}]}},
+                      {S + "disks": "Windows did not report it"})
+        hosts = [("linux-host", {"state": "ok"}, None), ("nas", None, "the SSH tunnel ended")]
+
+        class Host:
+            @staticmethod
+            def monitor_listing():
+                return listing(self.store, values, (NOW, "OperationalError: locked"), False, hosts,
+                               lambda name: "Set up; synapse-host is running" if name == "nas" else None)
+        self.host = Host
+
+    def call(self, name, args):
+        got = self.tools.call("agent:alpha", name, args)
+        if got["answer"] == "ask":
+            ask = self.perms.pending()[got["ask_id"]]
+            self.answers.give(ask, got["ask_id"], self.perms.approve(got["ask_id"], by="owner"))
+            grant = self.tools.call("agent:alpha", "answer", {"ask_id": got["ask_id"]})["grant"]
+            got = self.tools.call("agent:alpha", name, {**args, "grant": grant})
+        return got
+
+    def test_monitor_get_gives_what_was_read_as_each_source_allows_and_each_host(self):
+        from synapse_hud.service.tools import Refused
+        with self.assertRaises(Refused) as e:  # No window host in this service: as the overlay's words.
+            self.call("monitor_get", {})
+        self.assertEqual(e.exception.detail, "the stack monitor is not available in this service")
+        self.tools.monitor = self.host
+        got = self.call("monitor_get", {})
+        self.assertEqual((got["answer"], got["open"], got["at"], got["failed"]),
+                         ("allow", False, NOW, "OperationalError: locked"))
+        v = got["values"]
+        self.assertEqual(v[S + "cpu"], {"at": NOW, "value": {"pct": 93.0}, "why": None})
+        self.assertEqual(v[S + "disks"], {"at": NOW, "value": None, "why": "Windows did not report it"})
+        self.assertEqual(v[S + "t3_shell"]["value"]["running"], 1)
+        self.assertNotIn("items", v[S + "t3_shell"]["value"])  # Thread titles are never given.
+        self.assertEqual(v[S + "gpus"]["value"]["items"][0]["name"], "AMD Radeon RX 7900 XTX")
+        self.assertEqual(v[S + "uptime"], {"at": NOW, "value": {"for": "2 h 5 min", "since": "09:00"}, "why": None})
+        self.assertEqual(v[S + "t3_machines"], {"at": None, "value": None, "why": None})
+        self.assertFalse({S + "logs", S + "stray", S + "linked_hosts", S + "host_bars"} & set(v))
+        self.assertNotIn("a log line", json.dumps(got))
+        self.assertEqual(got["hosts"], [{"name": "linux-host", "state": "ok", "why": None, "setup": None},
+                                        {"name": "nas", "state": None, "why": "the SSH tunnel ended",
+                                         "setup": "Set up; synapse-host is running"}])
+
+    def test_monitor_panel_opens_and_shuts_the_panel_as_its_key_does(self):
+        view = self.hud.view
+        self.assertEqual(self.call("monitor_panel", {"open": False}),
+                         {"answer": "allow", "status": "unchanged", "open": False})
+        self.assertEqual(self.call("monitor_panel", {"open": True}),
+                         {"answer": "allow", "status": "done", "open": True})
+        self.assertTrue(view.is_open("hud.monitor"))
+        self.assertEqual(view.opened["hud.monitor"], "hud.control.monitor")  # Beside its key, as the key opens it.
+        self.assertEqual(self.call("monitor_panel", {"open": True})["status"], "unchanged")
+        self.assertEqual(self.call("monitor_panel", {"open": False}),
+                         {"answer": "allow", "status": "done", "open": False})
+        self.assertFalse(view.is_open("hud.monitor"))
+
+    def test_monitor_panel_acts_at_once_for_agents_and_providers_from_the_permission_defaults(self):
+        # Review A, lead's ruling: the overlay's monitor_panel never asks; the HUD's allow is data
+        # (store.permissions action:monitor_panel), so a rule on the panel's dock can still tighten it.
+        for caller, want in (("agent:alpha", True), ("provider:t3", False)):
+            got = self.tools.call(caller, "monitor_panel", {"open": want})
+            self.assertEqual(got, {"answer": "allow", "status": "done", "open": want})
+            self.assertEqual(self.perms.pending(), {})
+        dock = self.store.get("hud.monitor")
+        rules = dock["permissions"] + [{"who": "agent:*", "what": "action:monitor_panel", "answer": "ask"}]
+        self.store.update("hud.monitor", {"permissions": rules}, dock["revision"])
+        self.assertEqual(self.tools.call("agent:alpha", "monitor_panel", {"open": True})["answer"], "ask")
+        self.assertFalse(self.hud.view.is_open("hud.monitor"))
+
+
+class StatusBarsDock(unittest.TestCase):
+    """The status bars as a HUD part (Synapse_Overlay monitor-bars: a hud part, clicks pass through, always up while
+    it has a bar): the window host shows its dock while it has a bar, hands it the sampler's values, and tells the
+    sampler to read the bars' sources only while the dock is on screen (decision monitor-alerts)."""
+
+    def setUp(self):
+        StackMonitorKey.setUp(self)
+
+    def test_the_bars_dock_is_up_while_it_has_a_bar_and_its_sources_are_read_only_then(self):
+        from synapse_hud.core import bars
+        from synapse_hud.host.host import Window
+        from tests.test_settings import SettingsHost
+        host = SettingsHost._host(self, [100.0])
+
+        def opened(dock_id):
+            window = Window(host, dock_id)
+            self.addCleanup(window.close)
+            host.windows[dock_id] = window
+            return window
+
+        def sync():
+            with mock.patch.object(host, "_open", side_effect=opened):
+                host.sync()
+        sync()
+        self.assertIn("hud.bars", host.wanted())
+        strip = bars.sources(self.store, self.store.get(BARS))
+        self.assertEqual(host.sampler.shown, strip)
+        settings = host.settings("hud.bars")
+        self.assertEqual((settings["frame"]["click_through"], settings["show"]["closable"],
+                          settings["placement"]["anchor"]), (True, False, "bottom_right"))
+        host.sampler.values = snap(STRIP)
+        model = host.model_for(SettingsHost._window("hud.bars"))
+        self.assertEqual(model["kinds"]["monitor_bars"], {"render": "bars"})
+        self.assertEqual([r["label"] for r in model["bars"]["bars"][0]["readouts"]],
+                         ["Windows", "Agents", "CPU", "RAM", "VRAM", "Attention"])
+        self.assertNotIn("monitor", model["view"])  # The values go into the page, not raw to it.
+        host.view.hide_everything("hide")  # Not on screen: none of its sources is read for it.
+        sync()
+        self.assertNotIn("hud.bars", host.wanted())
+        self.assertEqual(host.sampler.shown, set())
+        host.view.hide_everything("show")
+        for key in ("t3", "agents", "cpu", "ram", "vram", "bell"):
+            host.registry.apply("setting.monitor_strip", {"op": "set", "field": key, "value": False})
+        sync()
+        self.assertNotIn("hud.bars", host.wanted())  # No readout on and no linked host: nothing to show.
+        self.assertEqual(host.sampler.shown, set())
 
 
 if __name__ == "__main__":

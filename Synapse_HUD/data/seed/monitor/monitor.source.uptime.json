@@ -8,7 +8,13 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "reader": "pc.uptime"
+    "reader": "pc.uptime",
+    "agents_read": {
+      "fields": [
+        "for",
+        "since"
+      ]
+    }
   },
   "settings": {},
   "permissions": []

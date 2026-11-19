@@ -19,6 +19,21 @@
         "limited": "{provider} limit reached until {until}",
         "join": ", "
       }
+    },
+    "agents_read": {
+      "fields": [
+        "connected",
+        "reason",
+        "t3",
+        "why",
+        "n",
+        "projects",
+        "running",
+        "queued",
+        "waiting",
+        "providers",
+        "providers_n"
+      ]
     }
   },
   "settings": {},

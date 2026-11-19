@@ -1,0 +1,66 @@
+{
+  "id": "monitor.readout.bell",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "Attention",
+  "description": "The status bars' Attention readout (Synapse_Overlay monitor.json items bell).",
+  "order": 35,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "key": "bell",
+    "label": "Attention",
+    "slot": 3,
+    "pc": {
+      "source": "monitor.source.attention",
+      "format": "count",
+      "value": "open",
+      "tip": "{n} open in the attention list",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        },
+        {
+          "when": "above",
+          "value": 0,
+          "tone": "warning"
+        }
+      ]
+    },
+    "host": {
+      "format": "count",
+      "value": "t3.agents.waiting",
+      "tip": {
+        "one": "{n} thread on {host} waits for your input or approval",
+        "other": "{n} threads on {host} wait for your input or approval"
+      },
+      "unknown_tip": "{label} on {host}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unreachable",
+          "tone": "warning"
+        },
+        {
+          "when": "reported",
+          "parts": [
+            "t3"
+          ],
+          "tone": "warning"
+        },
+        {
+          "when": "unknown",
+          "tone": "hint"
+        },
+        {
+          "when": "above",
+          "value": 0,
+          "tone": "warning"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

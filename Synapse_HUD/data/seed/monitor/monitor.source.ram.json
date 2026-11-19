@@ -8,7 +8,14 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "reader": "pc.ram"
+    "reader": "pc.ram",
+    "agents_read": {
+      "fields": [
+        "pct",
+        "used_gb",
+        "total_gb"
+      ]
+    }
   },
   "settings": {},
   "permissions": []

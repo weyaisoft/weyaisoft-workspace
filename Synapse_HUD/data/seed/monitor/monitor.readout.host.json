@@ -1,0 +1,55 @@
+{
+  "id": "monitor.readout.host",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "Linked host",
+  "description": "A linked host's name and state, first on its bar where the bar says named.",
+  "order": 37,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "slot": 4,
+    "host": {
+      "in": "status",
+      "format": "word",
+      "value": "state",
+      "words": {
+        "ok": "OK",
+        "degraded": "warn"
+      },
+      "fields": {
+        "version": {
+          "from": "version",
+          "default": ""
+        },
+        "detail": {
+          "from": "detail"
+        }
+      },
+      "tip": [
+        "{host}: synapse-host {version} {value} ({detail})",
+        "{host}: synapse-host {version} {value}"
+      ],
+      "unknown_tip": "{host}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unreachable",
+          "tone": "warning"
+        },
+        {
+          "when": "word",
+          "words": [
+            "ok"
+          ],
+          "tone": "success"
+        },
+        {
+          "when": "known",
+          "tone": "warning"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

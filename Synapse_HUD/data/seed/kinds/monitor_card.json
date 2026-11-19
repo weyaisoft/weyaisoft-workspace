@@ -1115,11 +1115,38 @@
           "error"
         ],
         "description": "A logs card's lowest level shown until the owner picks another (Synapse_Overlay's monitor-log-level)."
+      },
+      "card_tab": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "string",
+            "pattern": "^monitor\\.tab\\.[a-z0-9_]{1,40}$"
+          }
+        ],
+        "description": "The tab the card shows on (Synapse_Overlay's monitor-cards tab); null: the tab it sits under."
+      },
+      "card_order": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          }
+        ],
+        "description": "Its place on its tab, lowest first, then by id (Synapse_Overlay's monitor-cards order, 0 to 99); null: its own order."
       }
     },
     "default_settings": {
       "card_shown": true,
-      "log_level": "info"
+      "log_level": "info",
+      "card_tab": null,
+      "card_order": null
     },
     "sits_under": [
       "monitor_tab"

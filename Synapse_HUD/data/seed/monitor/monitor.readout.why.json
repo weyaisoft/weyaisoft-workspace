@@ -1,0 +1,29 @@
+{
+  "id": "monitor.readout.why",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "Why",
+  "description": "A linked host that did not answer says why, last on its bar.",
+  "order": 38,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Why",
+    "slot": 24,
+    "host": {
+      "in": "reason",
+      "format": "clause",
+      "value": "why",
+      "tip": "{host}: {why}",
+      "unknown_tip": "{host}: {why}",
+      "tones": [
+        {
+          "when": "known",
+          "tone": "hint"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

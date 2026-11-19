@@ -11,6 +11,21 @@
     "reader": "synapse.services",
     "options": {
       "self": "Synapse"
+    },
+    "agents_read": {
+      "fields": [
+        "n",
+        "up",
+        "down"
+      ],
+      "item_fields": [
+        "name",
+        "state",
+        "detail",
+        "up",
+        "restart",
+        "unload"
+      ]
     }
   },
   "settings": {},

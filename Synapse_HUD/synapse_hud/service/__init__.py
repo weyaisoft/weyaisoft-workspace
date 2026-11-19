@@ -112,4 +112,4 @@ def build(runtime, port=None, emit=lambda line: None):
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
                                     "screens": screens, "lights": lights, "attention": attention,
                                     "linked": linked, "voice": voice, "modes": modes, "kept": kept,
-                                    "scene": scene, "remote": remote}
+                                    "scene": scene, "tools": server.tools, "remote": remote}
