@@ -143,7 +143,9 @@ class FillTests(unittest.TestCase):
                          {"app_id": CALC, "start": {"$setting": "program.start"}})
         app1 = self.store.get("hud.programs.app-1.restart")["fields"]["inputs"]
         self.assertEqual(app1, {"program": "D:\\Apps\\app1.exe", "folder": "D:\\Apps",
-                                "start": {"$setting": "program.start"}})
+                                "start": {"$setting": "program.start"},  # Its refusals in its records' words.
+                                "not_running": "App 1 is not running",
+                                "not_closed": "App 1 did not close, so it was not started again"})
         self.assertEqual(self.store.get("hud.programs.app-1.menu.right")["fields"]["behaviour"],
                          "hud.programs.app-1.right")
         self.assertEqual(self.store.get("hud.programs.app-1.left")["fields"]["inputs"],
