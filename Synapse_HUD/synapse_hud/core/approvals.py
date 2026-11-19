@@ -173,22 +173,31 @@ class Warnings:
             if node["id"].startswith(warning["id_prefix"] + ".") and node["id"] not in want:
                 self.view.close(node["id"])
                 self._remove(node["id"])
-        for n, (dock_id, caller) in enumerate(sorted(want.items(), key=lambda kv: kv[1])):
+        taken = set()  # Where the warnings still shown sit: a new one takes the first step none of them is on.
+        for dock_id in want:
+            node = self.store.get(dock_id)
+            if node is not None:
+                taken.add((node["settings"].get("placement") or {}).get("offset_y", 0))
+        for dock_id, caller in sorted(want.items(), key=lambda kv: kv[1]):
             if self.store.get(dock_id) is None:
-                self._make(dock_id, caller, warning, n)
+                self._make(dock_id, caller, warning, taken)
             if not self.view.is_open(dock_id):
                 self.view.open(dock_id, beside=dock_id)
 
-    def _make(self, dock_id, caller, warning, n):
+    def _make(self, dock_id, caller, warning, taken):
         with self.store.tx():
             self.tree.create_from_template(warning["template"], dock_id, None, "synapse",
                                            label=fill(warning["label"], caller=caller))
             for node in self.tree.subtree(dock_id):
                 fields = _filled(node["fields"], caller)
                 settings = node["settings"]
-                if node["id"] == dock_id:  # Each further warning a step lower, so none hides another.
+                if node["id"] == dock_id:  # Each further warning a free step lower, so none hides another.
                     place = dict((settings.get("placement") or {}))
-                    place["offset_y"] = place.get("offset_y", 0) + n * warning["step_y"]
+                    y = place.get("offset_y", 0)
+                    while y in taken:
+                        y += warning["step_y"]
+                    taken.add(y)
+                    place["offset_y"] = y
                     settings = {**settings, "placement": place}
                 if fields != node["fields"] or settings != node["settings"]:
                     self.store.update(node["id"], {"fields": fields, "settings": settings}, node["revision"])

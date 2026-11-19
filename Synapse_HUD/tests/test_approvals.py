@@ -210,6 +210,17 @@ class ApprovalTests(unittest.TestCase):
         self.assertEqual(self.hud.events.read("agent:alpha")[-1]["by"], "owner")
         self.assertIsNone(self.approvals.warning_closed("hud.control"))  # Any other dock: no caller.
 
+    def test_a_new_bypass_warning_never_lands_on_one_still_shown(self):
+        """Review A: beta's warning was made second (one step down); alpha's went; gamma's, second by name, was made
+        one step down too, on top of beta's."""
+        for caller in ("agent:alpha", "agent:beta"):
+            self.perms.set_approval_mode(caller, "bypass", OWNER)
+        self.perms.set_approval_mode("agent:alpha", "ask", OWNER)
+        self.perms.set_approval_mode("agent:gamma", "bypass", OWNER)
+        offsets = [self.store.get(d)["settings"]["placement"]["offset_y"] for d in self.warning_docks()]
+        self.assertEqual(len(offsets), 2)
+        self.assertEqual(len(set(offsets)), 2, offsets)
+
     # A service's own asks ---------------------------------------------------------------------------------------------
 
     def test_approval_ask_wait_and_redeem_hand_the_grant_once_and_spend_it_once(self):
