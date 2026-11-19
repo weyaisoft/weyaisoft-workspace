@@ -200,7 +200,9 @@ close: container.close). The dock kind's `container` field and the item face's `
 (container id, part, group, shared, versions, an item's id, type, group, icon and source_ref). Limits, reserved
 prefixes, the items each part holds, the event log, long results and every refusal's words are `config.containers`.
 Checked as tool:items (allowed for agents and providers by the permission defaults); an item that starts a program is
-checked as tool:programs as well, an ask for agents by the defaults (the overlay's programs scope).
+checked as tool:programs as well, an ask for agents by the defaults (the overlay's programs scope), whose words show
+the owner each program with its arguments and folder. To agents (scene_get, part_get) a command or program button reads
+as the overlay's words that hide its tool and program, never its own line naming them.
 
 The rest (`synapse_hud/core/scene_read.py`, `core/themes.py`, `core/docks.py`, `config.agent_tools` for every ask's and
 refusal's words): scene_get, part_get, docks_list, panels_get, skins_list, layouts_list and dock_apps are reads, checked
@@ -208,8 +210,8 @@ as tool:describe, each dock read only where the rules let the caller describe it
 skin_save, frame_reset, frame_set, layout_save and layout_show act at once, checked as tool:styles (allowed for agents
 and providers); layout_save and layout_show as tool:items too. Saved container layouts are `container_layout` records
 in `store.container_layouts`, each its saver's. dock_add, dock_edit and overlay_on_request always ask the owner first
-(owner_says: only his Approve lets them through), as action:dock_add or action:dock_edit on the dock and
-action:overlay_on_request on the Overlay on setting; with his grant the change is made as his own click on the dock's
+(owner_says: only his Approve lets them through; each ask names the agent, as the overlay's do), as action:dock_add
+or action:dock_edit on the dock and action:overlay_on_request on the Overlay on setting; with his grant the change is made as his own click on the dock's
 menu, or his switch, makes it. dock_slot_start runs the slot as the caller (capability:program.start, an ask for agents
 by the defaults: the overlay's programs scope).
 

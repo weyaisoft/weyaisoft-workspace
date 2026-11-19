@@ -14,9 +14,9 @@
       "remove": "behaviour.remove_node"
     },
     "words": {
-      "ask_title": "An agent asks to change your setup",
+      "ask_title": "{caller} asks to change your setup",
       "dock_add": "Add {app} to {dock}? Adding it does not start it.",
-      "dock_rename": "Rename {dock}? The new name is below.",
+      "dock_rename": "Rename {dock}? The new name is above, under who asks.",
       "dock_unlabel": "Give {dock} back its own name?",
       "dock_lock": "Lock {dock}? It cannot be moved, resized, added to or emptied until you unlock it.",
       "dock_unlock": "Unlock {dock}?",

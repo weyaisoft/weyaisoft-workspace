@@ -68,6 +68,7 @@ is answered for that caller and goes through the permission engine (core/permiss
 from __future__ import annotations
 
 import json
+import re
 
 from jsonschema import Draft202012Validator
 from referencing import Registry
@@ -565,7 +566,13 @@ class Tools:
         actions, say = [call.permission, *also], None
         if self.containers.has_program(items):
             words = self.containers.config()["words"]
-            programs = [i["action"]["program"] for i in items if i.get("type") == "button"
+            none = words["programs_none"]  # the owner approves what runs: each line names its arguments and folder too.
+
+            def line(a):  # One pass, so a value's own {args} or {cwd} is never filled again.
+                values = {"program": a["program"], "cwd": a.get("cwd") or none,
+                          "args": json.dumps(a["args"], ensure_ascii=False) if a.get("args") else none}
+                return re.sub(r"\{(program|args|cwd)\}", lambda m: values[m.group(1)], words["programs_line"])
+            programs = [line(i["action"]) for i in items if i.get("type") == "button"
                         and (i.get("action") or {}).get("kind") == "program"]
             say = {"what": fill_words(words["programs_what"], caller=call.caller) + "\n\n" + "\n".join(programs),
                    "where": words["programs_where"]}
@@ -818,7 +825,8 @@ class Tools:
             raise Refused(404, "not_found", words["no_app"])
         if apps_mod._key(app) in apps_mod._held(self.store, dock["id"]):
             return {"answer": "allow", "status": "unchanged"}
-        say = {"what": words["ask_title"], "where": fill_words(words["dock_add"], app=app["name"], dock=dock["label"])}
+        say = {"what": fill_words(words["ask_title"], caller=call.caller),  # Who asks, as every ask names it.
+               "where": fill_words(words["dock_add"], app=app["name"], dock=dock["label"])}
         asked = self.permit(call, [dock["id"]], ["action:dock_add", call.permission], words=say, owner_says=True)
         if asked:
             return {**asked, "status": "asked"}
@@ -853,8 +861,9 @@ class Tools:
             raise Refused(409, "locked", words["locked_remove"])
         key = "dock_unlabel" if op == "rename" and not label.strip() else f"dock_{op}"
         n = len(docks_mod.slots(self.store, dock["id"]))
-        say = {"what": label.strip() if op == "rename" and label.strip() else words["ask_title"],
-               "where": fill_words(words[key], dock=dock["label"], n=n)}  # His own words; the agent's label is what.
+        title = fill_words(words["ask_title"], caller=call.caller)  # Who asks; the agent's label under it, in what.
+        say = {"what": title + "\n\n" + label.strip() if op == "rename" and label.strip() else title,
+               "where": fill_words(words[key], dock=dock["label"], n=n)}  # His own words, never the agent's label.
         asked = self.permit(call, [dock["id"]], ["action:dock_edit", call.permission], words=say, owner_says=True)
         if asked:
             return {**asked, "status": "asked"}
@@ -883,7 +892,8 @@ class Tools:
             raise Refused(501, "no_capability", "there is no Overlay on setting")
         if bool(registry.look().get("overlay_on", True)) == on:
             return {"answer": "allow", "status": "unchanged", "on": on}
-        say = {"what": words["ask_title"], "where": words["overlay_on" if on else "overlay_off"]}
+        say = {"what": fill_words(words["ask_title"], caller=call.caller),
+               "where": words["overlay_on" if on else "overlay_off"]}
         asked = self.permit(call, [record["id"]], ["action:overlay_on_request", call.permission], words=say,
                             owner_says=True)
         if asked:

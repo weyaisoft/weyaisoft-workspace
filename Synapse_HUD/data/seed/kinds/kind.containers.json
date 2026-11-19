@@ -208,6 +208,8 @@
             "number_value",
             "offset_past",
             "part_holds",
+            "programs_line",
+            "programs_none",
             "programs_what",
             "programs_where",
             "reserved",
@@ -215,6 +217,8 @@
             "runs_command",
             "runs_event",
             "runs_program",
+            "scene_command",
+            "scene_program",
             "taken",
             "text_length",
             "toast_lifetime",
@@ -356,7 +360,27 @@
               "minLength": 1,
               "maxLength": 300
             },
+            "programs_line": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "programs_none": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
             "programs_what": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "scene_command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "scene_program": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300

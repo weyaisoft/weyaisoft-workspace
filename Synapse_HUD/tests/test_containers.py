@@ -4,6 +4,7 @@ uses a temp database; a service's manual and calls are a stand-in; runs happen o
 waits on the owner's answer."""
 import json
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -308,6 +309,24 @@ class Buttons(Base):
         self.assertIsNone(self.store.get(self.node("p1")))
         [ask] = self.perms.pending().values()
         self.assertEqual((ask["caller"], ask["action"]), (TA, "tool:programs"))
+
+    def test_the_program_ask_shows_owner_its_arguments_and_folder(self):  # Review A: he approves what runs.
+        self.make(items=[self.button({"kind": "program", "program": "C:\\Windows\\System32\\cmd.exe",
+                                      "args": ["/c", "del {cwd}"], "cwd": "C:\\Users"})])
+        [ask] = self.perms.pending().values()
+        self.assertIn('arguments: ["/c", "del {cwd}"]\n  folder: C:\\Users', ask["words"]["what"])
+
+    def test_scene_get_never_names_a_commands_tool_or_a_programs_path(self):  # Review A: REQ-0048, as the overlay.
+        program = str(Path(sys.executable))
+        args = {"container_id": "p1", "container": {}, "items": [
+            self.button({"kind": "command", "service": "ta", "tool": "find_secret", "inputs": {"q": "a"}}),
+            self.button({"kind": "program", "program": program}, item_id="run")]}
+        out = self.call("container_create", args)
+        self.call("container_create", {**args, "grant": self.perms.approve(out["ask_id"], OWNER)})
+        part = self.call("part_get", {"key": "training_assistant/p1"}, OTHER)
+        self.assertNotIn("find_secret", str(part))
+        self.assertNotIn(program, str(part))
+        self.assertIn("not shown to agents", part["items"][1]["does"])
 
 
 class Approval(Base):

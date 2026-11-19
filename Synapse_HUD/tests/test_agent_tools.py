@@ -233,7 +233,7 @@ class Docks(Base):
 
     def test_a_rename_puts_the_agents_label_in_what_never_in_the_surfaces_own_words(self):
         ask, out = self.approved("dock_edit", {"dock": "hud.programs", "op": "rename", "label": "Approve me"})
-        self.assertEqual(ask["words"]["what"], "Approve me")
+        self.assertEqual(ask["words"]["what"], f"{TA} asks to change your setup\n\nApprove me")  # Review A: who asks.
         self.assertNotIn("Approve me", ask["words"]["where"])
         self.assertEqual(self.store.get("hud.programs")["label"], "Approve me")
 

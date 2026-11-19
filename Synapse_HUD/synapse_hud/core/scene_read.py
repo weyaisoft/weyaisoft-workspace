@@ -38,6 +38,10 @@ def item(store, node):
     out = {"id": meta["item_id"] if isinstance(meta, dict) else node["id"], "kind": node["kind"],
            "label": f.get("label") or node["label"], "does": f.get("does") or None, "tooltip": f.get("tooltip")}
     beh = _behaviour(store, node)
+    if isinstance(meta, dict) and meta.get("action") in ("command", "program"):  # Its does names the tool or program.
+        words = (store.get(containers_mod.CONFIG) or {}).get("fields", {}).get("words", {})
+        out["does"] = containers_mod._fill(words.get(f"scene_{meta['action']}", ""),
+                                           owner=containers_mod.short(node["owner"])) or None
     if beh is not None:
         out["runs"] = beh["fields"].get("capability")  # What kind of thing it runs, never with what.
         target = (beh["fields"].get("inputs") or {}).get("target")
