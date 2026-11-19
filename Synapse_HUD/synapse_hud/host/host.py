@@ -3501,6 +3501,10 @@ class Host:
         top = work[1]  # The top of the work area it was let go on.
         nw, nh = d0[2], d0[3]
         lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
+        if what == "resize":  # Never past its screen's work area from its top left, as Synapse_Overlay's
+            corner = place.monitor_at(d0[0], d0[1], monitors)  # _corner_limits; its minimum wins where that is less.
+            wx, wy, ww, wh = corner["work"] if corner else work
+            hi_w, hi_h = min(hi_w, wx + ww - d0[0]), min(hi_h, wy + wh - d0[1])
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
 
