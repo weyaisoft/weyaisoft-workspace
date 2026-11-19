@@ -1114,6 +1114,34 @@ console.log(draws);
         moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
         self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, work[1], 386, 44])
 
+    def test_a_corner_dragged_past_the_screens_edge_stops_at_its_work_area(self):
+        """Settings at 900,500 (300 x 200) on the 1280 x 760 work area, its corner dragged 400 px right and down: it
+        stops at the work area's right and bottom edges from its top left (380 x 260), as Synapse_Overlay's
+        _corner_limits, never past the screen (issue 352)."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        now = [100.0]
+        host = self._host(now, [900, 500, 300, 200])
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.settings", hwnd=1, dock=[900, 500, 300, 200], seen=None,
+                                 frame={}, closed=False, dragging=False, drawn=None)
+        host.clicks.record(False, 1195, 695, ["down"])
+        steps = [lambda: host.clicks.record(False, 1595, 1095),
+                 lambda: host.clicks.record(False, 1595, 1095, ["up"])]
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(1195, 695)), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "resize")
+        self.assertEqual([(w[0], w[1], w[2]["size"]) for w in written],
+                         [("hud.settings", "sizing", {"width": 380, "height": 260})])
+
     def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_by_its_own_place_and_the_drag(self):
         """Notifications sits beside Control at the top, so in edit mode its row too is drawn under its title bar, 30 px
         below its own place. Its offsets carry the drag from its own place, as Synapse_Overlay's kept() does, never the
