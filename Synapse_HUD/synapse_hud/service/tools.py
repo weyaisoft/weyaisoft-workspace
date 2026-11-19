@@ -1107,6 +1107,12 @@ class Tools:
             if room == 0:
                 raise Refused(409, "full", words)
 
+    def auto_refused(self):
+        """{dock id: why its auto-hide rule is refused} (core/autohide.py)."""
+        from synapse_hud.core import autohide
+        from synapse_hud.core import hotkeys as hotkeys_mod
+        return autohide.rules(self.store, autohide.config(self.store), hotkeys_mod.Rules.load(self.store))[1]
+
     def create(self, call):
         record = normalise({**_copy(call.args["record"]), "owner": self.owner(call.caller)})
         record["lifetime"] = None
@@ -1132,7 +1138,12 @@ class Tools:
             return asked
         with self.store.tx():  # Looked at again with the write: nothing fills the dock in between.
             self.not_full(record, record.get("parent_id"))
+            before = self.auto_refused() if record["kind"] == "dock" else None
             done = self.store.create(record)
+            if before is not None:  # A dock's auto-hide rule is checked as the overlay's layout checks are.
+                new = [why for d, why in self.auto_refused().items() if before.get(d) != why]
+                if new:
+                    raise Refused(400, "refused", new[0])
         return {"answer": "allow", "created": done["id"], "revision": done["revision"]}
 
     def move(self, call):

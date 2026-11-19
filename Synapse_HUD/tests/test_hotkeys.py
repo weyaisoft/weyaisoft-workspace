@@ -59,6 +59,10 @@ class SyncHotkeys:
         if self.holder.set_want(keys):
             self.holder.apply()
 
+    def want_docks(self, names):
+        if self.holder.set_dock_want(names):
+            self.holder.apply()
+
     def pause(self, owner, on):
         if self.holder.pause(owner, on):
             self.holder.apply()
