@@ -13,7 +13,9 @@
     "omit": [
       "menu.button.move",
       "menu.button.show_as",
-      "menu.button.remove"
+      "menu.button.remove",
+      "menu.button.left",
+      "menu.button.right"
     ]
   },
   "settings": {},

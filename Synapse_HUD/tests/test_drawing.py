@@ -72,9 +72,9 @@ class Drawing(unittest.TestCase):
             menu = drawing.menu(self.store, tree, t3, {"states": {t3: state} if state else {}, "edit": edit})
             return [e["id"].replace(p, "") for s in (menu or {"sections": []})["sections"] if s["id"] == "program"
                     for e in s["entries"]]  # None: nothing offered, so a right-click opens nothing.
-        self.assertEqual(own("idle"), ["run"])
-        self.assertEqual(own("open"), ["front", "close", "restart"])
-        self.assertEqual(own(None), [])  # A state not yet known offers none of them.
+        self.assertEqual(own("idle"), ["run", "remove"])  # Remove from the dock on every key (issue 325 ruling).
+        self.assertEqual(own("open"), ["front", "close", "restart", "remove"])
+        self.assertEqual(own(None), ["remove"])  # A state not yet known offers none of the run entries.
         self.assertEqual(own("idle", edit=True), ["run", "remove", "start", "layout"])  # Alone on its dock: no moves.
         tree.create_from_template("template.program_button", "hud.programs.notepad", "hud.programs", "synapse",
                                   label="Notepad")
@@ -93,23 +93,18 @@ class Drawing(unittest.TestCase):
                          ("Close", {"title": "Close T3 Code?", "text": "Unsaved work will still ask before it closes.",
                                     "yes": "Close", "no": "Cancel"}))
 
-    def test_a_right_click_menu_is_only_a_key_of_owner_docks_and_a_scripts_leaves_out_what_needs_a_window(self):
-        """program-slot.md Right click: a right-click opens a menu only on an app key of one of the owner's own docks
-        (panel.html:1307-1321; anywhere else nothing, panel.html:4253): the menu says right_click. A script's key
-        offers no Bring to front, Behaviour or Layout (docks.py:364-372) and its close warning has the script's words;
-        Layout reads Off while nothing is set (program-slot.md: default off)."""
+    def test_a_scripts_key_leaves_out_what_needs_a_window_and_layout_reads_off(self):
+        """program-slot.md: an app key's menu is a right-click menu (the dock itself has none). A script's key offers
+        no Bring to front, Behaviour or Layout (docks.py:364-372) and its close warning has the script's words; Layout
+        reads Off while nothing is set (program-slot.md: default off)."""
         tree = Tree(self.store)
         t3 = "hud.programs.t3code"
         view = lambda state, edit=False: {"states": {t3: state}, "edit": edit}  # noqa: E731
         self.assertIs(drawing.menu(self.store, tree, t3, view("idle"))["right_click"], True)
         self.assertNotIn("right_click", drawing.menu(self.store, tree, "hud.programs") or {})  # The dock itself.
-        self.assertNotIn("right_click", drawing.menu(self.store, tree, "hud.control.theme") or {})  # A control key.
-        tree.create_from_template("template.program_button", "hud.control.notepad", "hud.control", "synapse",
-                                  label="Notepad")  # An app key on a dock that is not one of his.
-        self.assertNotIn("right_click", drawing.menu(self.store, tree, "hud.control.notepad",
-                                                     {"states": {"hud.control.notepad": "idle"}}) or {})
         entries = lambda v: {e["id"].rsplit(".", 1)[-1]: e  # noqa: E731
-                             for s in drawing.menu(self.store, tree, t3, v)["sections"] for e in s["entries"]}
+                             for s in drawing.menu(self.store, tree, t3, v)["sections"] for e in s["entries"]
+                             if s["id"] == "program"}
         edit = entries(view("idle", edit=True))
         self.assertEqual((edit["layout"]["entry_type"], edit["layout"]["value"]), ("choice", "off"))
         self.assertEqual(entries(view("open"))["close"]["confirm"]["text"],
@@ -117,11 +112,37 @@ class Drawing(unittest.TestCase):
         press = self.store.get(t3 + ".press")
         script = {**press["fields"]["inputs"], "program": r"C:\tools\backup.ps1"}
         self.store.update(press["id"], {"fields": {**press["fields"], "inputs": script}}, press["revision"])
-        self.assertEqual(list(entries(view("open"))), ["close", "restart"])
+        self.assertEqual(list(entries(view("open"))), ["close", "restart", "remove"])
         self.assertEqual(list(entries(view("idle", edit=True))), ["run", "remove"])
         self.assertEqual(entries(view("open"))["close"]["confirm"],
                          {"title": "Close T3 Code?", "yes": "Close", "no": "Cancel",
                           "text": "It is asked to end, and ended only if it cannot be asked."})
+
+    def test_every_key_has_a_right_click_menu_to_move_it_show_it_or_remove_it(self):
+        """the owner's ruling on issue 325 (keeping REQ-0006): a right-click opens a menu on every key, and each holds Move
+        to dock, Move left and Move right (its place in its dock, not at its ends), Show as and Remove from dock, in
+        that order, from the button kind's menu (menu.button). Bell and Mute keep none (bell.md, mute-the-voice.md)."""
+        tree = Tree(self.store)
+        for dock in ("hud.control", "hud.notifications", "hud.programs"):
+            m = drawing.model(self.store, dock, {"states": {"hud.programs.t3code": "idle"}})
+            keys = [n for n, v in m["nodes"].items() if v["kind"] == "button"]
+            self.assertTrue(keys, dock)
+            for key in keys:
+                if key in ("hud.notifications.bell", "hud.notifications.voice"):
+                    self.assertNotIn(key, m["menus"])
+                else:
+                    self.assertIs(m["menus"][key].get("right_click"), True, key)
+        ids = lambda key: [e["id"] for s in drawing.menu(self.store, tree, key)["sections"]  # noqa: E731
+                           for e in s["entries"] if e["id"].startswith("menu.button.")]
+        row = [c["id"] for c in self.store.children("hud.control") if c["kind"] == "button"]
+        moves = ["menu.button.move", "menu.button.left", "menu.button.right", "menu.button.show_as",
+                 "menu.button.remove"]
+        self.assertEqual(ids(row[1]), moves)
+        self.assertEqual(ids(row[0]), [m for m in moves if m != "menu.button.left"])  # At the start.
+        self.assertEqual(ids(row[-1]), [m for m in moves if m != "menu.button.right"])  # At the end.
+        words = {e["id"]: e["label"] for s in drawing.menu(self.store, tree, row[1])["sections"] for e in s["entries"]}
+        self.assertEqual([words[m] for m in moves],
+                         ["Move to dock", "Move left", "Move right", "Show as", "Remove from dock"])
 
     def test_a_full_dock_offers_no_add_an_app_browse_or_fill(self):
         """dock-menu.md: Add an app and Fill with most used show only while the dock is not full (Synapse_Overlay's 59
@@ -223,8 +244,9 @@ console.log(JSON.stringify([
         edit = {"edit": True}
         menu = drawing.menu(self.store, tree, "hud.programs.t3code", edit)
         self.assertEqual(menu["title"], "T3 Code")
-        # Only the overlay's slot menu: its own Remove, and no Move to dock or Show as (program-slot.md).
-        self.assertEqual([s["id"] for s in menu["sections"]], ["program"])
+        # Its own Move left, Move right and Remove stand for the button kind's; Move to dock and Show as are the
+        # button kind's (the owner's ruling on issue 325: every key's menu holds them).
+        self.assertEqual([s["id"] for s in menu["sections"]], ["program", "button"])
         entries = {e["id"]: e for s in menu["sections"] for e in s["entries"]}
         self.assertNotIn("menu.button.remove", entries)
         start = entries["hud.programs.t3code.menu.start"]  # The overlay's Behaviour radio over program.start.

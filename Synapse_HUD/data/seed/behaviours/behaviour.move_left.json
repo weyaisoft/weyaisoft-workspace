@@ -1,0 +1,21 @@
+{
+  "id": "behaviour.move_left",
+  "parent_id": "store.templates",
+  "kind": "behaviour",
+  "label": "Move left",
+  "description": "Moves the key a menu was opened for one place towards the start among its dock's keys.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "node.reorder",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "step": -1
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -46,7 +46,7 @@
         },
         "right_click": {
           "type": "boolean",
-          "description": "Opened by a right-click on its node, and only on a key of one of the owner's own docks (a dock whose menu has an Add an app list), as Synapse_Overlay's program slot (panel.html:1307-1321): out of edit mode its run entries in the menu window under the key, in edit mode in place of the dock's ⋯ menu. A right-click anywhere else opens nothing (panel.html:4253)."
+          "description": "Opened by a right-click on its node, a key (the button kind's menu.button says so for every key: the owner, issue 325, REQ-0006): out of edit mode in the menu window under the key, in edit mode where the dock's ⋯ menu shows. A right-click anywhere else opens nothing (Synapse_Overlay panel.html:4253)."
         },
         "locked_note": {
           "type": "string",

@@ -416,9 +416,9 @@ def menu(store, tree, node_id, view=None):
     if not out:
         return None  # Nothing offered: a right-click opens nothing (the bell and Mute keys omit every entry).
     menu_out = {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
-    # A key's right-click menu, only on one of the owner's own docks (Synapse_Overlay panel.html:1307-1321): the page
-    # opens no other menu on a right-click (panel.html:4253).
-    if any(layer["fields"].get("right_click") for layer in layers) and owner_dock(store, tree, node_id):
+    # A key's right-click menu (the button kind's menu says so, so every key has one: the owner, issue 325, keeping
+    # REQ-0006); the page opens no other menu on a right-click (Synapse_Overlay panel.html:4253).
+    if any(layer["fields"].get("right_click") for layer in layers):
         menu_out["right_click"] = True
     note = (view.get("menu_notes") or {}).get(node_id)
     if isinstance(note, str) and note:  # What a run from this menu is doing or said (Synapse_Overlay's dock note).
@@ -438,20 +438,6 @@ def _layers(store, tree, node):
         if holder["kind"] == node["kind"]:
             layers += [c for c in store.children(holder["id"]) if c["kind"] == "menu"]
     return layers
-
-
-def owner_dock(store, tree, node_id):
-    """Whether the node is in one of the owner's own docks: its top-level dock's menu has an Add an app list (the
-    Programs dock and every dock made from the empty or scripts dock template), as Synapse_Overlay tells his docks by
-    their dock tools block (menus.py kind_of)."""
-    try:
-        dock = tree.path(node_id)[0]
-    except (NotFound, KeyError):
-        return False
-    if dock["kind"] != "dock" or dock["parent_id"] is not None:
-        return False
-    return any(e["kind"] == "menu_entry" and "apps" in e["fields"]
-               for layer in _layers(store, tree, dock) for e in store.children(layer["id"]))
 
 
 def _starts_script(store, node):

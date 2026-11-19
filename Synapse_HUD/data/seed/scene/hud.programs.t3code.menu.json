@@ -17,11 +17,9 @@
     ],
     "omit": [
       "menu.button.remove",
-      "menu.button.move",
-      "menu.button.show_as"
-    ],
-    "right_click": true,
-    "locked_note": "the dock is locked: unlock it first"
+      "menu.button.left",
+      "menu.button.right"
+    ]
   },
   "settings": {},
   "permissions": []
