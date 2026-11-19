@@ -3,7 +3,7 @@
   "parent_id": "hud.screens",
   "kind": "screen_list",
   "label": "Screens",
-  "description": "One card per screen in the screens list, titled with its name: a switch for each part it shows and its Full screen, which a TV has not.",
+  "description": "One card per screen in the screens list, titled with its name: a switch for each part it shows, its Full screen, which a TV has not, and Away from home (Tailscale).",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -17,7 +17,8 @@
       "show_feed",
       "show_explanation",
       "show_camera",
-      "full_screen"
+      "full_screen",
+      "remote"
     ],
     "behaviour": "hud.screens.list.set",
     "words": {
@@ -102,7 +103,21 @@
       "feed_question_link": "View question",
       "live_camera": "Live camera",
       "panel_close": "Close the camera panel",
-      "starting": "Starting"
+      "starting": "Starting",
+      "tab_attention": "Attention",
+      "attention_head": "Answer on the PC",
+      "attention_none": "Nothing needs you.",
+      "urgency_urgent": "Urgent",
+      "urgency_needs_you": "Needs you",
+      "urgency_fyi": "FYI",
+      "notice_channel": "Attention",
+      "notice_text": "{from} · {urgency}",
+      "notice_listening": "Waiting for items that need you",
+      "attention_head_on": "Answer here or on the PC",
+      "attention_dismiss": "Dismiss",
+      "attention_comment": "Comment",
+      "attention_mock": "A mock: open it on the PC.",
+      "attention_answered": "Answered"
     },
     "tv_panel": {
       "width": 480,

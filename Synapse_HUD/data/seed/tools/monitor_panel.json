@@ -1,0 +1,72 @@
+{
+  "id": "tool.monitor_panel",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "monitor_panel",
+  "description": "Opens or shuts the stack monitor panel at once, as the control dock's Stack monitor key does (Synapse_Overlay's monitor_panel, no ask); nothing is stored. Already so answers status unchanged; otherwise checked as act and action:monitor_panel on the panel's dock, which the permission defaults allow for agents and providers. open: whether it is open now.",
+  "order": 47,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "monitor_panel",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "open": {
+          "type": "boolean",
+          "description": "true opens the panel, false shuts it."
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "open"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "unchanged"
+          ]
+        },
+        "open": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "monitor.panel"
+  },
+  "settings": {},
+  "permissions": []
+}

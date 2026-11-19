@@ -255,5 +255,7 @@ no row status or controls, and there is no agent to install. Built on feat/linke
 
 - The per-host status bars (`host_bar`): the HUD has no status strip (`monitor-strip`) for them to sit beside.
 - `monitor_get`'s hosts: the HUD has no `monitor_get` tool (stack-monitor.md, section 4).
+- Built on hud/monitor-strip: the per-host status bars (`monitor.bar.host`, beside this PC's strip in `hud.bars`)
+  and `monitor_get`'s hosts.
 - The mode gate on a linked camera shown on screens: built on hud/camera-gate (cameras.md, section 4); windows view
   it whatever the mode.

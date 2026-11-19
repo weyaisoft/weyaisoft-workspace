@@ -1,0 +1,21 @@
+{
+  "id": "monitor.source.attention",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Attention",
+  "description": "How many attention items are open, for the strip's bell readout.",
+  "order": 25,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "synapse.attention",
+    "agents_read": {
+      "fields": [
+        "open",
+        "needs"
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "monitor.bar.strip",
+  "parent_id": "store.monitor",
+  "kind": "monitor_bar",
+  "label": "This PC's strip",
+  "description": "This PC's status bar (Synapse_Overlay monitor.json bars, id strip): the readouts Strip shows leaves on.",
+  "order": 40,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "of": "pc",
+    "items": [
+      "monitor.readout.t3",
+      "monitor.readout.agents",
+      "monitor.readout.cpu",
+      "monitor.readout.ram",
+      "monitor.readout.vram",
+      "monitor.readout.bell"
+    ],
+    "name": "Windows",
+    "failed": "monitor.readout.failed"
+  },
+  "settings": {},
+  "permissions": []
+}

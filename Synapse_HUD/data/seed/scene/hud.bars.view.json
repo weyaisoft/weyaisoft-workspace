@@ -1,0 +1,26 @@
+{
+  "id": "hud.bars.view",
+  "parent_id": "hud.bars",
+  "kind": "monitor_bars",
+  "label": "Status bars",
+  "description": "The status bars' readouts, drawn from store.monitor.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "records": "store.monitor",
+    "limits": {
+      "tip": 300,
+      "label": 40,
+      "why": 280
+    },
+    "words": {
+      "unknown": "–",
+      "no_data": "no data yet",
+      "no_reason": "no reason given",
+      "bars": "Stack monitor status bars"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

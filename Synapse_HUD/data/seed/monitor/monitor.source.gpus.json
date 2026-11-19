@@ -15,6 +15,21 @@
         "NVIDIA GeForce ",
         "(TM)"
       ]
+    },
+    "agents_read": {
+      "fields": [
+        "n",
+        "cards"
+      ],
+      "item_fields": [
+        "name",
+        "short",
+        "integrated",
+        "total_gb",
+        "used_gb",
+        "used_pct",
+        "known"
+      ]
     }
   },
   "settings": {},

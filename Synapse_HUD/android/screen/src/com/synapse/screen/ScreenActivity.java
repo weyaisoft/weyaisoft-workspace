@@ -25,8 +25,13 @@ import android.webkit.WebViewClient;
  *  made the task, whose full extra the PC may have changed since (onNewIntent's setIntent does not change that one).
  *  A URL that is not this PC's is refused: the page stays as it was (or blank on a first start). Links to anything
  *  else are not followed. When the tunnel or the service is away, the page is tried again every 3 s. The screen sleeps
- *  as its own settings say, as it would for any app: the page does not keep it on. */
+ *  as its own settings say, as it would for any app: the page does not keep it on.
+ *  Away from home (issue 335): once the PC has paired this app (NoticeService), the tailnet address it was paired with
+ *  loads too, and the ATTENTION action (a notification's tap) opens the screen's page there on its Attention view.
+ *  Opening this window starts NoticeService when the app is paired. */
 public class ScreenActivity extends Activity {
+    /** Opens the paired screen's Attention view over Tailscale (issue 335): an item sent to phone's notification. */
+    static final String ATTENTION = "com.synapse.screen.ATTENTION";
     private static final int RETRY_MS = 3000;
     private static final String FULL = "full", KEPT = "screen";
     private boolean full = true;
@@ -48,12 +53,12 @@ public class ScreenActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return Allowed.url(r.getUrl().toString()) == null;  // This PC's pages only.
+                return allowed(r.getUrl().toString()) == null;  // This PC's pages only.
             }
 
             @Override
             public void onReceivedError(final WebView v, WebResourceRequest r, WebResourceError e) {
-                final String again = r.isForMainFrame() ? Allowed.url(r.getUrl().toString()) : null;
+                final String again = r.isForMainFrame() ? allowed(r.getUrl().toString()) : null;
                 if (again != null) {
                     main.removeCallbacksAndMessages(null);
                     main.postDelayed(new Runnable() {
@@ -67,6 +72,7 @@ public class ScreenActivity extends Activity {
         });
         setContentView(web);
         web.requestFocus();
+        NoticeService.start(this);
         Intent i = getIntent();
         load(i, state == null && i != null && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0);
     }
@@ -85,11 +91,17 @@ public class ScreenActivity extends Activity {
             getSharedPreferences(KEPT, MODE_PRIVATE).edit().putBoolean(FULL, full).apply();
         }
         bars();
-        String url = Allowed.url(i == null ? null : i.getDataString());
+        String url = i != null && ATTENTION.equals(i.getAction())
+                ? allowed(Paired.url(this, "screen", "&view=attention")) : allowed(i == null ? null : i.getDataString());
         if (url != null) {
             main.removeCallbacksAndMessages(null);
             web.loadUrl(url);
         }
+    }
+
+    /** url when it is one of this PC's pages: on localhost, or on the tailnet address this app was paired with. */
+    private String allowed(String url) {
+        return Allowed.url(url, Paired.host(this));
     }
 
     @Override

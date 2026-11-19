@@ -1,0 +1,43 @@
+{
+  "id": "setting.monitor_strip",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Strip shows",
+  "description": "Which readouts this PC's status strip shows (Synapse_Overlay's monitor-strip).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.monitor",
+    "path": "monitor_strip",
+    "title": "Strip shows",
+    "fields": {
+      "t3": {
+        "title": "T3 health and version",
+        "order": 1
+      },
+      "agents": {
+        "title": "Agents running and queued",
+        "order": 2
+      },
+      "cpu": {
+        "title": "CPU",
+        "order": 3
+      },
+      "ram": {
+        "title": "RAM",
+        "order": 4
+      },
+      "vram": {
+        "title": "VRAM per GPU",
+        "order": 5
+      },
+      "bell": {
+        "title": "Attention",
+        "order": 6
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

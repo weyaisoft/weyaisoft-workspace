@@ -119,6 +119,10 @@ def _change_setting(ctx):
         raise CapabilityError("only the owner changes the Feed settings")
     if path[0] == "screens" and ctx.caller != OWNER:
         raise CapabilityError("only the owner replaces the screens list, including its Explanation switches")
+    if target_id == "store.settings" and path[0] == "allow_remote_answers" and ctx.caller != OWNER:
+        raise CapabilityError("only the owner sets Answer from your phone")  # Issue 335: answers from outside this PC.
+    if path[0] in ("screens_known", "screens_remote") and ctx.caller != OWNER:
+        raise CapabilityError("only Synapse and the owner change the screens' pairings and where they are served")
     store, last = ctx.store, None
     for _ in range(3):  # Another write between the read and this one: read again.
         target = store.get(target_id)

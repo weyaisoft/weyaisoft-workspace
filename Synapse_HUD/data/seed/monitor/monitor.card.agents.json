@@ -2,7 +2,7 @@
   "id": "monitor.card.agents",
   "parent_id": "monitor.tab.agents",
   "kind": "monitor_card",
-  "label": "Agents",
+  "label": "Synapse agents",
   "description": "Synapse's own agents: each one's state and its asks waiting on the owner.",
   "order": 3,
   "owner": "synapse",

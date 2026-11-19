@@ -3,7 +3,7 @@
   "parent_id": null,
   "kind": "store",
   "label": "Stack monitor",
-  "description": "The stack monitor's records (REQ-0033, REQ-0034): its tabs with their cards, the sources its figures come from, and its alert rules (decision monitor-alerts). Its own setting is how often every source is read.",
+  "description": "The stack monitor's records (REQ-0033, REQ-0034, REQ-0024): its tabs with their cards, the sources its figures come from, its alert rules (decision monitor-alerts), and its status bars with their readouts. Its own settings are how often every source is read, which readouts the strip shows and the alert rules.",
   "order": 13,
   "owner": "synapse",
   "lifetime": null,
@@ -11,7 +11,9 @@
     "entry_kinds": [
       "monitor_tab",
       "monitor_source",
-      "monitor_alert"
+      "monitor_alert",
+      "monitor_readout",
+      "monitor_bar"
     ],
     "fallback": null,
     "sealed": false

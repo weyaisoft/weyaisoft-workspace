@@ -1,0 +1,98 @@
+{
+  "id": "monitor.readout.t3",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "T3 health and version",
+  "description": "The status bars' T3 health and version readout (Synapse_Overlay monitor.json items t3).",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "key": "t3",
+    "label": "T3",
+    "slot": 4,
+    "names_bar": true,
+    "pc": {
+      "source": "monitor.source.t3",
+      "format": "word",
+      "value": "state",
+      "words": {
+        "ok": "OK"
+      },
+      "fields": {
+        "version": {
+          "from": "version",
+          "default": ""
+        },
+        "health": {
+          "from": "health"
+        }
+      },
+      "tip": [
+        "T3 server {version}: {health}",
+        "T3 server {version}: {value}"
+      ],
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        },
+        {
+          "when": "word",
+          "words": [
+            "ok"
+          ],
+          "tone": "success"
+        },
+        {
+          "when": "known",
+          "tone": "warning"
+        }
+      ]
+    },
+    "host": {
+      "format": "present",
+      "value": "t3",
+      "text": "OK",
+      "fields": {
+        "version": {
+          "from": "t3.version",
+          "default": ""
+        },
+        "uptime": {
+          "from": "t3.uptime_s",
+          "as": "duration"
+        }
+      },
+      "tip": [
+        "T3 server {version} on {host}: ok, up {uptime}",
+        "T3 server {version} on {host}: ok"
+      ],
+      "unknown_tip": "T3 on {host}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unreachable",
+          "tone": "warning"
+        },
+        {
+          "when": "reported",
+          "parts": [
+            "t3"
+          ],
+          "tone": "warning"
+        },
+        {
+          "when": "unknown",
+          "tone": "hint"
+        },
+        {
+          "when": "known",
+          "tone": "success"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

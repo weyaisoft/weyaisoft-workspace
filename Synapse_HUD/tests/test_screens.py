@@ -52,6 +52,8 @@ class FakeAdb:
     def __init__(self):
         self.transports = {}  # transport -> Device
         self.calls = []
+        # What am prints (stdout and stderr) when the PC starts Synapse Screen's NoticeService (issue 335 pairing).
+        self.notice_reply = "Starting service: Intent { cmp=com.synapse.screen/.NoticeService (has extras) }\n"
 
     def run(self, argv, timeout, both=False):
         args = list(argv[1:])
@@ -90,6 +92,8 @@ class FakeAdb:
                     else "No activity found"
             if cmd[:3] == ["appops", "set", "com.synapse.screen"]:
                 d.appops = True
+            if cmd[:4] == ["am", "start-foreground-service", "-n", "com.synapse.screen/.NoticeService"]:
+                return self.notice_reply
             return ""
         return ""
 
@@ -178,7 +182,7 @@ class FoundTests(ScreensBase):
         cards = {c["name"]: c for c in self.screens.lines(self.node())["cards"]}
         self.assertEqual([s["field"] for s in cards["Galaxy S22+"]["switches"]],
                          ["show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_explanation",
-                          "show_camera", "full_screen"])
+                          "show_camera", "full_screen", "remote"])
         self.assertNotIn("full_screen", [s["field"] for s in cards["Living room TV"]["switches"]])
         deck = cards["Galaxy S22+"]["switches"][0]
         self.assertEqual((deck["label"], deck["help"], deck["on"]),
@@ -914,6 +918,8 @@ class AgentTests(ScreensBase):
                               inputs={"screen": "Galaxy S22+", "field": "full_screen", "on": True})
         self.assertEqual(cap.prepare(ctx), ["only the owner sets a screen's Full screen, from the Screens panel"])
         self.assertEqual(cap.prepare(SimpleNamespace(**{**vars(ctx), "caller": OWNER})), [])
+        away = SimpleNamespace(**{**vars(ctx), "inputs": {**ctx.inputs, "field": "remote"}})  # Issue 335: Tailscale.
+        self.assertEqual(cap.prepare(away), ["only the owner sets a screen's Away from home, from the Screens panel"])
 
     def test_only_owner_can_enable_explanation_through_screen_or_generic_settings(self):
         serial = "R3CT001"
