@@ -1001,6 +1001,14 @@ class Tools:
             if node_id is not None and self.store.get(node_id) is not None and self.tree.locked(node_id):
                 raise Refused(409, "locked", f"{node_id} is in a locked dock: the owner unlocks it first")
 
+    def not_full(self, node, parent_id):
+        """A key (button) is not put into a dock that holds its keys_max already: refused in the dock's full_note
+        words (Synapse_Overlay's agent tools: "the dock is full (59 apps)")."""
+        if node.get("kind") == "button":
+            room, words = self.tree.room(parent_id)
+            if room == 0:
+                raise Refused(409, "full", words)
+
     def create(self, call):
         record = normalise({**_copy(call.args["record"]), "owner": self.owner(call.caller)})
         record["lifetime"] = None
@@ -1018,12 +1026,15 @@ class Tools:
         if record.get("parent_id") is not None:
             self.node(call, record["parent_id"])
         self.unlocked(record.get("parent_id"))
+        self.not_full(record, record.get("parent_id"))
         self.store.check_write(record, adding=True)  # Placement too, before any ask reaches the owner.
         self.behaviour_problems(record)
         asked = self.permit(call, [record["parent_id"] or BASE], [call.permission, "tool:create"])
         if asked:
             return asked
-        done = self.store.create(record)
+        with self.store.tx():  # Looked at again with the write: nothing fills the dock in between.
+            self.not_full(record, record.get("parent_id"))
+            done = self.store.create(record)
         return {"answer": "allow", "created": done["id"], "revision": done["revision"]}
 
     def move(self, call):
@@ -1035,12 +1046,18 @@ class Tools:
         if a["parent_id"] is not None:
             self.node(call, a["parent_id"])
         self.unlocked(node["id"], a["parent_id"])
+        moves_in = a["parent_id"] != node["parent_id"]  # A key moved along its own dock adds none.
+        if moves_in:
+            self.not_full(node, a["parent_id"])
         self.store.check_write(after)  # A loop or a place its kind may not go: refused before any ask.
         self.behaviour_problems(after)
         asked = self.permit(call, [node["id"], a["parent_id"] or BASE], [call.permission, "tool:move"])
         if asked:
             return asked
-        done = self.tree.move(node["id"], a["parent_id"], node["revision"], order=a.get("order"))
+        with self.store.tx():  # Looked at again with the write: nothing fills the dock in between.
+            if moves_in:
+                self.not_full(node, a["parent_id"])
+            done = self.tree.move(node["id"], a["parent_id"], node["revision"], order=a.get("order"))
         return {"answer": "allow", "moved": done["id"], "parent_id": done["parent_id"], "revision": done["revision"]}
 
     def delete(self, call):

@@ -127,6 +127,10 @@
 .menu .fld::placeholder { color: var(--t-muted); }
 .menu .fld:focus-visible { outline: var(--d-hair) solid var(--t-accent); outline-offset: 0; }
 .mi[data-type=field] { cursor: default; }
+.mi[data-type=choice] { grid-template-columns: var(--m-icon-col) minmax(0, 1fr); cursor: default; }
+.mi[data-type=choice] .opts { grid-column: 2; justify-self: start; }  /* Radios under the label (choiceLine). */
+.mi[data-type=choice] .opts span { cursor: pointer; }
+.mi[data-type=choice] .opts span:not(.on):hover { color: var(--t-ink); }
 .mi .fl { display: inline-flex; align-items: center; gap: var(--m-val-gap); }
 .mi .fl .fld { width: var(--m-field-w); }
 .mi .sv { display: inline-grid; place-items: center; width: var(--m-entry-height); height: var(--m-entry-height); margin: calc(var(--m-val-gap) * -1) 0; padding: 0;

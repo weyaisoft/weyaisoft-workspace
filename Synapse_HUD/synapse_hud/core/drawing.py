@@ -347,6 +347,17 @@ def menu(store, tree, node_id, view=None):
                 if node["parent_id"] else [node_id]
         return same[0 if end == "first" else -1] == node_id
 
+    script = None  # Whether the node's own behaviour starts a script, read once if an entry asks (no_script).
+
+    def starts_script():
+        nonlocal script
+        if script is None:
+            script = _starts_script(store, node)
+        return script
+
+    def full():  # Its dock holds as many keys as its keys_max setting (not_full).
+        return tree.room(tree.path(node_id)[0]["id"])[0] == 0  # As every way a key is added (Tree.room).
+
     sections, entries = {}, {}
     for layer in layers:
         for s in layer["fields"].get("sections", []):
@@ -366,11 +377,18 @@ def menu(store, tree, node_id, view=None):
         if locked and f.get("unlocked_only"):
             continue  # A locked dock offers only what Synapse_Overlay's lock allows.
         if (f.get("edit_only") and not edit) or ("states" in f and state not in f["states"]) \
-                or (f.get("not_at") and at_end(f["not_at"])):
+                or (f.get("not_at") and at_end(f["not_at"])) or (f.get("no_script") and starts_script()) \
+                or (f.get("not_full") and full()):
             continue
         sid = f.get("section") if f.get("section") in sections else None
         item = {"id": e["id"], **{k: v for k, v in f.items() if k != "section"}, "label": fill(f["label"])}
-        if f.get("confirm"):
+        if isinstance(f.get("confirm"), dict):  # A close warning: a script's own words (script_text) on a script.
+            said = dict(f["confirm"])
+            script_words = said.pop("script_text", None)
+            if script_words and starts_script():
+                said["text"] = script_words
+            item["confirm"] = fill(said)
+        elif f.get("confirm"):
             item["confirm"] = fill(f["confirm"])
         if "setting" in f:
             item["value"] = _at(values, f["setting"])
@@ -381,6 +399,8 @@ def menu(store, tree, node_id, view=None):
                 item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
         elif "marks" in f:  # Run by a behaviour with an option: the option its setting holds is the one shown.
             item["value"] = _at(values, f["marks"])
+            if item["value"] is None and f.get("marks_unset"):
+                item["value"] = f["marks_unset"]  # Nothing held: Layout reads Off.
             if f["entry_type"] == "picker":  # A picker's line says it in words (Layout  Off ›).
                 item["value"] = next((o["label"] for o in f.get("options") or [] if o["id"] == item["value"]),
                                      item["value"])
@@ -398,6 +418,10 @@ def menu(store, tree, node_id, view=None):
     if not out:
         return None  # Nothing offered: a right-click opens nothing (the bell and Mute keys omit every entry).
     menu_out = {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
+    # A key's right-click menu (the button kind's menu says so, so every key has one: the owner, issue 325, keeping
+    # REQ-0006); the page opens no other menu on a right-click (Synapse_Overlay panel.html:4253).
+    if any(layer["fields"].get("right_click") for layer in layers):
+        menu_out["right_click"] = True
     note = (view.get("menu_notes") or {}).get(node_id)
     if isinstance(note, str) and note:  # What a run from this menu is doing or said (Synapse_Overlay's dock note).
         menu_out["note"] = note
@@ -416,6 +440,16 @@ def _layers(store, tree, node):
         if holder["kind"] == node["kind"]:
             layers += [c for c in store.children(holder["id"]) if c["kind"] == "menu"]
     return layers
+
+
+def _starts_script(store, node):
+    """Whether the node's own behaviour starts a script (a .ps1, .bat, .cmd or .py: programs.SCRIPTS), which has no
+    window to bring to the front."""
+    from .programs import is_script  # Here, not at the top: drawing is read by the render tool too.
+    ref = (node.get("fields") or {}).get("behaviour")
+    behaviour = store.get(ref) if isinstance(ref, str) else None
+    inputs = ((behaviour or {}).get("fields") or {}).get("inputs")
+    return isinstance(inputs, dict) and isinstance(inputs.get("program"), str) and is_script(inputs)
 
 
 def empty_key(store, tree, dock_id):

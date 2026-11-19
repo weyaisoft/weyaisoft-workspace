@@ -43,6 +43,16 @@
             "$ref": "urn:synapse-hud:node#/$defs/id"
           },
           "description": "Inherited entries this menu leaves out."
+        },
+        "right_click": {
+          "type": "boolean",
+          "description": "Opened by a right-click on its node, a key (the button kind's menu.button says so for every key: the owner, issue 325, REQ-0006): out of edit mode in the menu window under the key, in edit mode where the dock's ⋯ menu shows. A right-click anywhere else opens nothing (Synapse_Overlay panel.html:4253)."
+        },
+        "locked_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "What the menu's note line says when one of its unlocked_only entries is chosen after its dock was locked (Synapse_Overlay's refusal: the dock is locked: unlock it first)."
         }
       },
       "required": [

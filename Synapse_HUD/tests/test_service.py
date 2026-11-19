@@ -389,6 +389,26 @@ class ServiceTests(unittest.TestCase):
         status, asked = self.tool("move", {"node": "button.ping", "parent_id": "dock.control", "order": 3}, self.alpha)
         self.assertEqual((status, asked["answer"]), (202, "ask"))  # A move the store takes still asks.
 
+    def test_an_agents_create_or_move_into_a_full_dock_is_refused_in_its_words_before_any_ask(self):
+        """PR 333 review B: a dock holds as many keys as its keys_max (Synapse_Overlay's 59 apps); an agent's create
+        and move put a key past it. Refused in the dock kind's full_note words before any ask; a key moved along its
+        own full dock adds none and still asks."""
+        dock = self.store.get("dock.control")
+        self.store.update(dock["id"], {"settings": {**dock["settings"], "keys_max": 1}}, dock["revision"])
+        self.store.create(node("dock.other", "dock", None, {"title": "Other"}))
+        self.store.create(node("button.other", "button", "dock.other", {"label": "Other", "does": "Other."}))
+        record = {k: v for k, v in node("button.new", "button", "dock.control",
+                                        {"label": "New", "does": "New."}).items() if k != "owner"}
+        for name, args in (("create", {"record": record}),
+                           ("move", {"node": "button.other", "parent_id": "dock.control"})):
+            status, reply = self.tool(name, args, self.alpha)
+            self.assertEqual((status, reply["error"]), (409, "full: The dock is full (1 apps)"), (name, reply))
+        self.assertEqual(self.perms.pending(), {})  # Nothing reached the owner's ask surface.
+        self.assertIsNone(self.store.get("button.new"))
+        self.assertEqual(self.store.get("button.other")["parent_id"], "dock.other")
+        status, asked = self.tool("move", {"node": "button.ping", "parent_id": "dock.control", "order": 3}, self.alpha)
+        self.assertEqual((status, asked["answer"]), (202, "ask"))
+
     def test_a_shipped_records_id_owner_removed_is_never_taken_by_a_create(self):
         # PR 304 rounds 2-4: an agent's approved create took a removed shipped record's id (a template, a menu entry,
         # the configured dock) and code that still named it then followed the agent's record.

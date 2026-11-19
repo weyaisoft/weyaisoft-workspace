@@ -15,7 +15,8 @@
     "behaviour": "hud.programs.t3code.front",
     "states": [
       "open"
-    ]
+    ],
+    "no_script": true
   },
   "settings": {},
   "permissions": []

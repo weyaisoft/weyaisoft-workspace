@@ -32,7 +32,7 @@ from contextlib import contextmanager
 from ctypes import HRESULT, POINTER, WINFUNCTYPE, byref, c_void_p, c_wchar_p, wintypes
 from pathlib import Path
 
-from .capabilities import NODE_ID, Capability, CapabilityError, _unlocked
+from .capabilities import NODE_ID, Capability, CapabilityError, _not_full, _unlocked
 from .programs import APP_ID, SCRIPTS, cmd_path_unsafe
 from .programs import problem as program_problem
 
@@ -564,6 +564,7 @@ class Fill:
     def run(self, ctx):
         dock = self.dock(ctx)
         _unlocked(ctx.store, dock["id"], "fill it")  # A locked dock is not added to; the fill waits for unlock.
+        _not_full(ctx.store, dock["id"])  # A full one neither; one with some room takes what fits (_add).
 
         def work():
             self._own_icons(ctx, dock)
@@ -590,12 +591,17 @@ class Fill:
         ctx.spawn(work)
 
     @staticmethod
-    def _report(ctx, added):
-        """Done with the apps added, or failed when the dock was locked before they could be (_add gives None)."""
-        if added is None:
+    def _report(ctx, out):
+        """Done with the apps added, saying the dock is full when some did not fit; failed when none fitted, or when
+        the dock was locked before they could be added (_add gives None)."""
+        if out is None:
             ctx.report("failed", error=LOCKED_MEANWHILE)
+            return
+        added, full = out
+        if full and not added:
+            ctx.report("failed", error=full)
         else:
-            ctx.report("done", result={"added": added})
+            ctx.report("done", result={"added": added, **({"said": full} if full else {})})
 
     def add(self, ctx):
         """dock.add_app (Synapse_Overlay docks.py op pick and browse, _add): the app picked from the Start menu's list
@@ -606,6 +612,7 @@ class Fill:
         if (app_id is None) == (program is None):
             raise CapabilityError("give the app picked (app) or the file browsed to (program), one of them")
         _unlocked(ctx.store, dock["id"], "add to it")
+        _not_full(ctx.store, dock["id"])
 
         def work():
             try:
@@ -638,6 +645,7 @@ class Fill:
         if program is None:
             raise CapabilityError("give the script browsed to (program)")
         _unlocked(ctx.store, dock["id"], "add to it")
+        _not_full(ctx.store, dock["id"])
         path = Path(program)
         app = {"id": program, "name": _clean(path.stem, NAME_MAX) or path.name, "program": program,
                "folder": str(path.parent)}
@@ -718,7 +726,9 @@ class Fill:
     def _add(self, ctx, dock, chosen, icons):
         """The chosen apps made buttons at the dock's end, once Windows has answered (icons read): the dock is looked
         at again in the same transaction as the write, which the lock toggle's write waits on (Synapse_Overlay
-        docks._add, under hub.lock). Removed meanwhile raises; locked meanwhile adds nothing and gives None."""
+        docks._add, under hub.lock). Only as many as the dock has room for (keys_max) are added, the rest left out
+        with its full words, as the overlay's _add extends made[:room]. Gives (added names, full words or None).
+        Removed meanwhile raises; locked meanwhile adds nothing and gives None."""
         from .tree import Tree
         store, tree, added = ctx.store, Tree(ctx.store), []
         with store.tx():
@@ -728,6 +738,10 @@ class Fill:
             if tree.locked(dock["id"]):
                 return None
             dock = now
+            room, words = tree.room(dock["id"])
+            full = words if room is not None and room < len(chosen) else None
+            if room is not None:
+                chosen = chosen[:room]
             siblings = store.children(dock["id"])
             order = max((n["order"] for n in siblings), default=-1) + 1
             for app in chosen:
@@ -761,7 +775,7 @@ class Fill:
                     store.update(node["id"], changes, node["revision"])
                 order += 1
                 added.append(name)
-        return added
+        return added, full
 
 
 def capabilities(windows=None):

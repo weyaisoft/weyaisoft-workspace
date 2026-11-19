@@ -11,7 +11,9 @@
     "capability": "program.start",
     "inputs": {
       "program": "{program}",
-      "start": "front"
+      "start": "front",
+      "open_only": true,
+      "not_running": "{name} is not running"
     }
   },
   "settings": {},

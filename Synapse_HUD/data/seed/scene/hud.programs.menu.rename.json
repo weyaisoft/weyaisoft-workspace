@@ -12,9 +12,10 @@
     "entry_type": "field",
     "label": "Rename",
     "icon": "icon.edit",
-    "tip": "Save the name with the check icon",
+    "tip": "Enter, Tab or leaving the box saves the name, as does the check icon; Esc puts it back",
     "behaviour": "behaviour.rename_dock",
     "fills": "label",
+    "key_commit": true,
     "shows": "{label}",
     "max_length": 40
   },
