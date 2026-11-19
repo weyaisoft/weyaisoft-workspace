@@ -36,7 +36,10 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mode_list | - | - | - | describe, find | mode.ask |
 | mode_state | - | - | - | describe, find | - |
 | monitor_alert | - | - | - | describe, find | - |
+| monitor_bar | - | - | - | describe, find | - |
+| monitor_bars | - | - | - | describe, find | - |
 | monitor_card | - | - | - | describe, find | - |
+| monitor_readout | - | - | - | describe, find | - |
 | monitor_source | - | - | - | describe, find | - |
 | monitor_tab | - | - | - | describe, find | - |
 | monitor_view | - | - | - | describe, find | program.start, service.tool |
@@ -96,6 +99,8 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mode_active | tool:describe | modes.active | - | The active capture mode (Synapse_Overlay's mode_active, REQ-0046): mode_id, name, version, captures allowed and on, keep rules, override_on. Every change to them raises the version; with after_version it waits up to timeout_s (default 30) for a newer one. Capturing services confirm it before starting and on each change. Read-only. |
 | mode_request | tool:describe | modes.request | - | Asks to switch to a capture mode, or hide or delete one (Synapse_Overlay's mode_request, REQ-0046). A switch that turns on nothing beyond what is on and keeps nothing more applies at once; anything else asks the owner: call again with the same inputs and the grant his Approve gives. Agents never approve, lock, unlock, rename or switch the override. |
 | modes_list | tool:describe | modes.list | - | Every capture mode (Synapse_Overlay's modes_list, REQ-0046): the shipped ones first (Off leading), then the owner's by name, each with its captures, keep rules, locked, shipped and hidden; and every mode refused, with the reason. Read-only. Checked as describe on store.modes. |
+| monitor_get | tool:describe | monitor.get | - | The stack monitor (Synapse_Overlay's monitor_get): open (its panel), at (its last read) and failed (why the sampler's last round failed), values (per source agents may read: when read, the fields its record allows, or why unknown; never a token, log line or thread title) and hosts (each linked host's name, state or null with why, and what its last Set up said). It reads no source itself. Checked as describe on the panel. |
+| monitor_panel | tool:act | monitor.panel | - | Opens or shuts the stack monitor panel at once, as the control dock's Stack monitor key does (Synapse_Overlay's monitor_panel, no ask); nothing is stored. Already so answers status unchanged; otherwise checked as act and action:monitor_panel on the panel's dock, which the permission defaults allow for agents and providers. open: whether it is open now. |
 | move | tool:move | node.move | * | Moves an element and everything under it to another parent (null: the top); it keeps what is set on it and takes the rest from its new place. A move that would put it inside itself is refused. |
 | output_post | tool:output_post | feed.output | - | Publish a final answer to the output stream. Needs an owner-managed Feed grant. |
 | render | tool:render | render.make | dock, button, heading, text, list, code, status, toggle, choice, text_input, number_input, mark_box, mark_arrow, mark_label, mark_spot, store, asset, render | Renders part of the HUD to a PNG off-screen, from its records and the HUD's own drawing code, with nothing shown on the owner's screen: an asset sheet of captioned tiles, one per subject, state and theme, with the layers asked for; or before and after against a saved render; or a saved render with its labels and pinned comments. The image is kept until render_save saves it. |

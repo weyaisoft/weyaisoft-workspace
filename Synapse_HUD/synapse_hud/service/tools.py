@@ -29,8 +29,9 @@ scene_snapshot, every HUD window pictured by its own browser. Each is checked as
 lists (the docks the caller can see; never the trusted ask surface, which the host never lets in or pictures).
 The stack monitor's monitor_get and monitor_panel (Synapse_Overlay's agent_tools.py): a read of what the monitor last
 read (the window host's sampler, as each source's record lets agents see it) and each linked host, checked as
-describe on the panel; and the panel opened or shut as its key does, already so answering unchanged, otherwise checked
-as opening or hiding the panel's dock.
+describe on the panel; and the panel opened or shut at once as its key does, already so answering unchanged, otherwise
+checked as act and action:monitor_panel on the panel's dock, which the permission defaults allow for agents and
+providers (the overlay's monitor_panel never asks).
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -743,14 +744,15 @@ class Tools:
         return {"answer": "allow", **self.monitor.monitor_listing()}
 
     def monitor_panel(self, call):
-        """Open or shut the stack monitor panel as the control dock's Stack monitor key does (Synapse_Overlay's
-        monitor_panel; nothing is stored): already so answers unchanged; otherwise checked as opening (open) or hiding
-        (shut) the panel's dock, then opened beside the key that opens it, or shut."""
+        """Open or shut the stack monitor panel at once as the control dock's Stack monitor key does (Synapse_Overlay's
+        monitor_panel, no ask; nothing is stored): already so answers unchanged; otherwise checked as the tool's
+        permission and action:monitor_panel on the panel's dock, which the permission defaults allow for agents and
+        providers, then opened beside the key that opens it, or shut."""
         dock = self._monitor_view()["parent_id"]
         view, want = self.behaviours.view, call.args["open"]
         if view.is_open(dock) == want:
             return {"answer": "allow", "status": "unchanged", "open": want}
-        asked = self.permit(call, [dock], [call.permission, "action:open" if want else "action:hide"])
+        asked = self.permit(call, [dock], [call.permission, "action:monitor_panel"])
         if asked:
             return asked
         if want:

@@ -183,8 +183,9 @@ Has (27), by the overlay's name: mode_active, modes_list, mode_request, settings
 attention_list, attention_withdraw, scene_capture, scene_snapshot, services_list, cameras_list, screens_list,
 lights_get, lights_set, service_request, camera_window, dock_new, voice_set (`data/seed/tools/tool.voice_set.json`),
 settings_open, overlay_hide (as `hide`, `data/seed/tools/hide.json`), screen_show_request, linked_host_set,
-input_post, output_post, monitor_get, monitor_panel (hud/monitor-strip; monitor_panel is checked as opening or hiding
-the panel's dock, which the permission defaults leave an ask for agents, where the overlay opens it at once).
+input_post, output_post, monitor_get, monitor_panel (hud/monitor-strip; monitor_panel acts at once, as the overlay's:
+checked as act and action:monitor_panel on the panel's dock, which the permission defaults allow for agents and
+providers).
 
 Partial (12):
 

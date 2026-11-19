@@ -1222,6 +1222,19 @@ class MonitorTools(unittest.TestCase):
                          {"answer": "allow", "status": "done", "open": False})
         self.assertFalse(view.is_open("hud.monitor"))
 
+    def test_monitor_panel_acts_at_once_for_agents_and_providers_from_the_permission_defaults(self):
+        # Review A, lead's ruling: the overlay's monitor_panel never asks; the HUD's allow is data
+        # (store.permissions action:monitor_panel), so a rule on the panel's dock can still tighten it.
+        for caller, want in (("agent:alpha", True), ("provider:t3", False)):
+            got = self.tools.call(caller, "monitor_panel", {"open": want})
+            self.assertEqual(got, {"answer": "allow", "status": "done", "open": want})
+            self.assertEqual(self.perms.pending(), {})
+        dock = self.store.get("hud.monitor")
+        rules = dock["permissions"] + [{"who": "agent:*", "what": "action:monitor_panel", "answer": "ask"}]
+        self.store.update("hud.monitor", {"permissions": rules}, dock["revision"])
+        self.assertEqual(self.tools.call("agent:alpha", "monitor_panel", {"open": True})["answer"], "ask")
+        self.assertFalse(self.hud.view.is_open("hud.monitor"))
+
 
 class StatusBarsDock(unittest.TestCase):
     """The status bars as a HUD part (Synapse_Overlay monitor-bars: a hud part, clicks pass through, always up while
