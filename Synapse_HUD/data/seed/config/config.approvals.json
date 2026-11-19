@@ -1,0 +1,72 @@
+{
+  "id": "config.approvals",
+  "parent_id": "store.config",
+  "kind": "approvals",
+  "label": "Approvals",
+  "description": "What approvals say and how a bypass warning looks (docs/reference/overlay-buttons/approvals.md, Synapse_Overlay approvals.py and settings.py, words as the overlay's). Its rules: the owner's Bypass asks him first, an agent's approval_mode_request for bypass asks him, and agents, providers and screens can do nothing else here.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "words": {
+      "bypass_ask": "Let {caller} act without asking you first (bypass)? A warning stays on screen while bypass is on; closing it sets {caller} back to asking.",
+      "bypass_where": "Settings, Approvals",
+      "request_where": "{caller} asks for bypass",
+      "service_where": "{service} asks for your approval · Tool: {tool}",
+      "reason_denied": "Denied",
+      "reason_expired": "Timed out",
+      "not_approved": "Not approved",
+      "not_approved_because": "not approved ({reason})",
+      "no_what": "it needs approval but did not say what for",
+      "bad_approval": "it needs approval but its approval does not name {tool} and a 64-digit inputs_sha256",
+      "cannot_take": "{tool} cannot take an approval",
+      "still_needs": "it still needs approval after you approved it",
+      "cannot_ask": "approvals cannot be asked for here",
+      "owner_not": "the owner answers asks on the trusted surface and sets approval modes in Settings",
+      "not_yours": "no ask {ask_id} of yours"
+    },
+    "limits": {
+      "what_max": 2000,
+      "detail_max": 4000
+    },
+    "warning": {
+      "template": "template.bypass_warning",
+      "id_prefix": "hud.bypass",
+      "label": "Bypass on: {caller}",
+      "step_y": 72
+    }
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "owner",
+      "what": "capability:approvals.mode",
+      "answer": "ask"
+    },
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:approval_mode_request",
+      "answer": "ask"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:approval_mode_request",
+      "answer": "ask"
+    }
+  ]
+}

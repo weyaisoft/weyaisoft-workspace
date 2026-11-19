@@ -22,9 +22,11 @@ def build(runtime, port=None, emit=lambda line: None):
     hosts (core/linked.py), whose worker the caller starts and closes after the cameras, and the voice
     (core/voice/service.py: Kokoro, the speakers and the speech queue), which the caller starts and closes before the
     store, and the scene's pictures (core/scene.py: scene_capture and scene_snapshot), whose host the window host
-    sets when it runs. The tool server also serves
+    sets when it runs, and the approvals (core/approvals.py: the approval modes' standing warnings, shown again at
+    start, and the approval_mode and ask events). The tool server also serves
     each open attention item's HTML mock as its own page (core/attention_pages.py)."""
     from synapse_hud.core.answers import Answers
+    from synapse_hud.core.approvals import Approvals
     from synapse_hud.core.attention import Attention
     from synapse_hud.core.attention_pages import AttentionPages
     from synapse_hud.core.behaviours import Behaviours, View
@@ -77,6 +79,10 @@ def build(runtime, port=None, emit=lambda line: None):
                                                                        lights=lights, voice=voice, modes=modes),
                                 view=view)
         answers = Answers(permissions)
+        # Approval modes' warnings (again at start for each client stored as bypass), approval_mode and ask events.
+        approvals = Approvals(store, permissions, behaviours)
+        approvals.start()
+        kept.permissions = permissions  # A kept item's tool that needs approval asks the owner first.
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
         attention = Attention(store)
@@ -106,4 +112,4 @@ def build(runtime, port=None, emit=lambda line: None):
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
                                     "screens": screens, "lights": lights, "attention": attention,
                                     "linked": linked, "voice": voice, "modes": modes, "kept": kept,
-                                    "scene": scene, "tools": server.tools}
+                                    "scene": scene, "tools": server.tools, "approvals": approvals}

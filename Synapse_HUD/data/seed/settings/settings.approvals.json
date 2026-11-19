@@ -1,0 +1,17 @@
+{
+  "id": "settings.approvals",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Approvals",
+  "description": "The settings window's Approvals group (Synapse_Overlay settings_panel.py).",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Approvals",
+    "icon": "icon.lock",
+    "description": "Whether each client asks you before it acts."
+  },
+  "settings": {},
+  "permissions": []
+}

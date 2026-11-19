@@ -219,26 +219,38 @@ Has:
   (`data/seed/kinds/permission.json:37-61`).
 - A restart ends every pending ask and lapses every grant (held in memory, `permissions.py:31-32`).
 - Approval modes ask and bypass per caller; bypass only from the owner; bypass lets an ask answer through on the server
-  (`permissions.py:29-31`, `permissions.py:171-173`, `permissions.py:223-249`; `tools.py:216-218`); the caller's mode
-  shows in the describe reply (`tools.py:326`).
+  (`synapse_hud/core/permissions.py`, `request_all`; `tools.py` `answer`); the caller's mode shows in the describe
+  reply. Unlike the overlay's, where bypass is only a mode the client reads, a HUD client in bypass skips the
+  permission asks its calls would make (its setup requests included); it never answers a service's own ask and never
+  sets bypass itself (`owner_says`).
 - Screens' Approvals tab, read-only, the 20 soonest to expire (`synapse_hud/core/screens/screens.py:730-735`).
+- Since issue 343 (hud/approvals), `synapse_hud/core/approvals.py` and `config.approvals` (every word, the cuts and the
+  warning's template):
+  - Settings' Approvals group (`settings.approvals`, `setting.approval_modes`): one Ask or Bypass choice per client,
+    bypass ones first; Ask at once, Bypass an ask on the trusted surface first (`behaviour.approval_bypass`,
+    capability `approvals.mode`, which refuses any run the owner's Approve did not let through).
+  - The standing bypass warning: a dock per client in bypass copied from `template.bypass_warning`, kept above; its x
+    puts that client back to ask. Modes kept in the sealed `store.approvals` (`state.approval_modes`), so bypass and
+    its warning come back after a restart.
+  - The approval_mode event {mode, since, by owner|lost} on the owner's change or a closed warning; the ask event when
+    an approval_ask ends.
+  - approval_mode_get and approval_mode_request (bypass asks first, set only by the owner's grant), approval_ask, ask_wait
+    and grant_redeem (`data/seed/tools/`): service grants bound to the service's name, the tool and the digest,
+    SHA-256 only, lapsing after grant_lapse_s, all in memory so a restart ends them.
+  - The needs_approval round trip for a button's tool (tool.run) and a kept item's call (`call_approved`).
 
 Partial:
 
 - One ask surface showing one ask at a time on one dock; the overlay draws each ask as its own window on the monitor
-  concerned.
+  concerned (approval_ask takes no monitor).
 - Agents' setup requests ask first, but "unchanged without asking" is only in camera_window, screen_show_request and
-  service_request (`tools.py:705`, `tools.py:749`, `tools.py:828`); dock_new always asks.
+  service_request (`tools.py:705`, `tools.py:749`, `tools.py:828`); dock_new always asks. dock_add, dock_edit,
+  overlay_on_request and io_access_request have no HUD tool yet (agent-tools.md).
+- A button's waiting event does not carry the service's words (what): they show only on the trusted surface, as the
+  HUD never puts a service's text in a run's events.
+- At a restart nothing is told: asks, grants, runs and events are all in memory, so an approval_ask's caller finds its
+  ask gone (ask_wait: no ask of yours) rather than an ask event "the overlay restarted".
 
 Lacks:
 
-- A way for the owner to turn bypass on: nothing calls `set_approval_mode` (only its definition, `permissions.py:227`),
-  and Settings has no Approvals group.
-- The standing bypass warning on screen: `standing_warnings()` (`permissions.py:240-243`) has no caller.
-- Bypass kept across a restart and its warning shown again at start (the HUD starts every caller at ask).
-- approval_ask, ask_wait and grant_redeem: no such tool records in `data/seed/tools/`, so a service cannot ask for one
-  of its own tools or redeem a grant.
-- approval_mode_get and approval_mode_request as tools (none in `data/seed/tools/`).
-- The needs_approval round trip for a button's or a kept item's service tool: no `needs_approval` anywhere in
-  `synapse_hud/`.
-- The approval_mode event to a client when its mode changes.
+- A warning lost by the host (by lost) setting its client back to ask: the HUD has no lost-window path for a dock.

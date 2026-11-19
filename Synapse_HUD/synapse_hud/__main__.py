@@ -180,7 +180,7 @@ def run_host(runtime, store, parts, claim, log=None):
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
                 attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"],
                 linked=parts["linked"], voice=parts.get("voice"), modes=parts.get("modes"), kept=parts.get("kept"),
-                providers=parts.get("providers"), runtime=Path(runtime))
+                providers=parts.get("providers"), runtime=Path(runtime), approvals=parts.get("approvals"))
     if parts.get("scene") is not None:
         parts["scene"].host = host  # scene_capture and scene_snapshot picture this host's windows (REQ-0048).
     if parts.get("tools") is not None:

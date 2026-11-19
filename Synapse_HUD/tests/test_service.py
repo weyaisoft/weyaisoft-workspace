@@ -80,7 +80,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.4.0")  # 1.4.0: monitor_get and monitor_panel.
+        self.assertEqual(manual["manual_version"], "1.5.0")  # 1.5.0: the approvals tools (issue 343).
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -100,7 +100,9 @@ class ServiceTests(unittest.TestCase):
                                         "mode_active", "modes_list", "mode_request",  # Capture modes (REQ-0046).
                                         "dock_new", "input_post", "output_post",
                                         "feed_clear",  # A publisher's own Feed entries cleared.
-                                        "monitor_get", "monitor_panel"})  # The stack monitor's agent tools.
+                                        "monitor_get", "monitor_panel",  # The stack monitor's agent tools.
+                                        "approval_ask", "ask_wait", "grant_redeem",  # A service's own asks.
+                                        "approval_mode_get", "approval_mode_request"})  # Approval modes.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])
@@ -327,9 +329,14 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual((status, reply["error"].split(":")[0]), (400, "bad_args"))
         _, manual, _ = self.request("GET", "/utcp", self.alpha)
         capabilities = {r["fields"]["capability"] for r in self.store.nodes("tool")}
-        for word in ("approve", "refuse", "bypass", "approval", "grant"):
+        # Issue 343 brought Synapse_Overlay's approval_ask, ask_wait, grant_redeem, approval_mode_get and
+        # approval_mode_request: none answers an ask or sets bypass by itself (tests/test_approvals.py), and still no
+        # tool or capability is named to approve, refuse or set bypass.
+        for word in ("approve", "refuse", "bypass"):
             self.assertFalse([t["name"] for t in manual["tools"] if word in t["name"]])
             self.assertFalse([c for c in capabilities if word in c])
+        self.assertEqual(sorted(t["name"] for t in manual["tools"] if "approval" in t["name"] or "grant" in t["name"]),
+                         ["approval_ask", "approval_mode_get", "approval_mode_request", "grant_redeem"])
         grant = self.perms.approve(asked["ask_id"], by="owner")  # Only the owner, on the trusted surface.
         status, reply = self.tool("create", {**created, "grant": grant}, self.alpha)
         self.assertEqual((status, reply["created"]), (200, "button.new"))

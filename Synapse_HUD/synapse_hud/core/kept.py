@@ -26,6 +26,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from . import approvals
 from .kinds import rule
 from .permissions import OWNER
 
@@ -103,6 +104,7 @@ def _kept_before(item, when):
 class Kept:
     def __init__(self, store, services=None, spawn=None, now=None):
         self.store, self.services = store, services
+        self.permissions = None  # core/permissions.py, set by the service: a tool's needs_approval asks the owner.
         self.state = {}  # service -> {"items": list or None, "status": {state, text} or None, "busy": bool}
         self.lock = threading.RLock()
         self.listeners = []  # callables run after a call finished (the window host's redraw)
@@ -221,9 +223,15 @@ class Kept:
         self.spawn(work)
 
     def _call(self, name, tool, inputs):
+        """The service's tool, as the owner; one that answers needs_approval asks him on the trusted surface first, as a
+        button's does (core/approvals.py call_approved), and is not done unless he approves it."""
         if self.services is None:
             raise KeptError("no services are set up")
-        reply = self.services.call(name, tool, inputs, owner=OWNER)
+        try:
+            reply, _ = approvals.call_approved(self.services, self.permissions, self.store, name, tool, inputs,
+                                               owner=OWNER)
+        except approvals.NotApproved as e:
+            raise KeptError(approvals.say(self.store, "not_approved_because", reason=e)) from None
         if isinstance(reply, str):
             try:
                 reply = json.loads(reply)
