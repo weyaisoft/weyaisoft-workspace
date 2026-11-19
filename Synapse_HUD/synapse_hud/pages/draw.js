@@ -1376,6 +1376,43 @@
     return root;
   }
 
+  // A status bar readout (Synapse_Overlay panel.html readout): its label and value, the value's box at least slot
+  // characters wide whatever it says (the text itself is cut to slot characters before it comes), so the bar keeps
+  // its size as numbers change and a word is never cut by the box; a meter under (kept on a readout with none, so
+  // they line up and keep one height).
+  function readout(r, o) {
+    var c = el("div", "mb-cell" + (r.tone ? " t-" + r.tone : "")), top = el("div", "top");
+    if (r.tip) c.title = r.tip;
+    top.appendChild(el("span", "lb", r.label));
+    var v = el("span", "v", r.text);
+    if (r.slot) v.style.setProperty("min-width", r.slot + "ch");
+    top.appendChild(v); c.appendChild(top);
+    var m = el("div", "m"), fill = el("i");
+    if (typeof r.progress === "number") {
+      fill.style.setProperty("width", Math.round(r.progress * 100) + "%");
+      fill.className = r.progress >= o.meter_high ? "hi" : r.progress >= o.meter_mid ? "mid" : "";
+    } else {
+      m.classList.add("idle");
+    }
+    m.appendChild(fill); c.appendChild(m);
+    return c;
+  }
+  // The stack monitor's status bars (Synapse_Overlay's monitor-bars): this PC's strip and a bar per linked host, each
+  // a row of readouts, stacked from the dock's corner (the strip nearest it). Clicks pass through the dock.
+  function bars(ctx, n) {
+    var page = ctx.model.bars || {bars: []}, o = style(ctx, "monitor_bars").options;
+    var root = el("div", "mb"), top = ctx.model.nodes[ctx.model.root] || {};
+    var anchor = String(((top.settings || {}).placement || {}).anchor || "");
+    root.setAttribute("role", "group"); root.setAttribute("aria-label", page.label || n.label);
+    if (anchor.indexOf("bottom") === 0) root.classList.add("up");
+    page.bars.forEach(function (b) {
+      var row = el("div", "mb-bar"); row.dataset.bar = b.id;
+      b.readouts.forEach(function (r) { row.appendChild(readout(r, o)); });
+      root.appendChild(row);
+    });
+    return root;
+  }
+
   // Menu and window motion from the look settings (Synapse_Overlay panel.html:997-1031): each as --menu-* and
   // --panel-* (duration, easing, from-transform, clip, origin) on the frame; reduced motion is a quick fade.
   var EASE = {smooth: "cubic-bezier(.2,.8,.2,1)", spring: "cubic-bezier(.34,1.56,.64,1)", gentle: "cubic-bezier(.45,0,.55,1)", linear: "linear"};
@@ -1405,7 +1442,7 @@
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
                 camera_list: cameraList, camera_view: cameraView, screen_list: screenList, attention: attention,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
-                settings: settings, layouts: layoutList, lights: lightsPanel, monitor: monitor};
+                settings: settings, layouts: layoutList, lights: lightsPanel, monitor: monitor, bars: bars};
 
   function node(ctx, id) {
     var n = ctx.model.nodes[id], kind = ctx.model.kinds[n.kind], fn = kind && RENDER[kind.render];

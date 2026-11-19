@@ -27,6 +27,11 @@
           "urgent": "Urgent"
         }
       }
+    },
+    "agents_read": {
+      "fields": [
+        "n"
+      ]
     }
   },
   "settings": {},

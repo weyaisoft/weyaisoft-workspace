@@ -263,6 +263,24 @@ Not built, and why:
   edits them yet.
 - **The T3 operate token.** The overlay stores it but uses it for nothing ("For stopping T3 threads. Not used yet.").
 
+### Built on hud/monitor-strip (issue 331)
+
+- **Status bars** (`hud.bars`, kind monitor_bars; `core/bars.py`): this PC's strip (`monitor.bar.strip`) and a bar per
+  linked hosts row (`monitor.bar.host`), every readout a monitor_readout record (monitor.json items and bar_readouts),
+  placed per layout as monitor-bars (Desk, Gaming, Quiet: bottom right, 8 in; Wide: bottom left, 16 in), clicks
+  passing through. Settings, Monitor, "Strip shows" (monitor_strip: one row per readout) switches each readout.
+- **Reading** (decision monitor-alerts): the bars' sources (T3, T3 threads, CPU, RAM, GPUs, Attention, the linked
+  hosts' answers) are read only while the bars' dock is on screen (`Sampler.set_shown`, from the window host's sync);
+  with the dock hidden (every readout off and no host, Hide everything, video, Overlay off) only the alert rules'
+  sources read in the background, as before.
+- **Cards** rows (Settings, Monitor, live setting monitor_cards): each card's tab, shown and order, kept on the card
+  as card_tab, card_shown and card_order.
+- **monitor_get, monitor_panel** (`data/seed/tools/`): what the monitor last read, as each source's agents_read
+  allows, and each linked host; the panel opened or shut as its key does.
+- Still not built: the launcher's entry (no launcher), the T3 operate token (unused in the overlay), the strip's
+  Gaming hide-under-pointer and Quiet show-when-needed (the per-part auto-hide lane, auto-hide.md), and a handle on
+  the strip (the overlay removed it, the owner 2026-11-12: one way in, from the control dock).
+
 ## 6. Sources
 
 - Panel and cards: `synapse_overlay/monitor/monitor.py` (line numbers above), `synapse_overlay/monitor/monitor.json`,

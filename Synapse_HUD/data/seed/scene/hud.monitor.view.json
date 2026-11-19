@@ -24,7 +24,8 @@
       "back": "All threads",
       "gone": "That thread is no longer active.",
       "opening": "Opening {label}.",
-      "checking": "Checking for stray processes…"
+      "checking": "Checking for stray processes…",
+      "not_available": "the stack monitor is not available in this service"
     }
   },
   "settings": {},

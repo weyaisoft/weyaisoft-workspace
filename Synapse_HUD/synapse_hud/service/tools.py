@@ -27,6 +27,10 @@ The scene's pictures (core/scene.py, REQ-0048, Synapse_Overlay's scene_capture a
 real screen picture of the docks as the owner sees them, the HUD's windows let into screen captures for that picture only;
 scene_snapshot, every HUD window pictured by its own browser. Each is checked as its tool's permission on every dock it
 lists (the docks the caller can see; never the trusted ask surface, which the host never lets in or pictures).
+The stack monitor's monitor_get and monitor_panel (Synapse_Overlay's agent_tools.py): a read of what the monitor last
+read (the window host's sampler, as each source's record lets agents see it) and each linked host, checked as
+describe on the panel; and the panel opened or shut as its key does, already so answering unchanged, otherwise checked
+as opening or hiding the panel's dock.
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -141,7 +145,7 @@ class Call:
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
                  lights=None, attention=None, providers=None, linked=None, runner=None, voice=None, modes=None,
-                 scene=None):
+                 scene=None, monitor=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
@@ -150,6 +154,7 @@ class Tools:
         self.modes = modes or Modes(store)  # Capture modes (core/modes.py): mode_active, modes_list, mode_request.
         self.feed = Feed(store, speak=voice.speech.request if voice is not None else None)
         self.scene = scene  # The scene's pictures (core/scene.py): scene_capture, scene_snapshot.
+        self.monitor = monitor  # The window host (its monitor_listing): monitor_get; set once the host is made.
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.settings_values = SettingsValues(store)  # settings_get: the owner's settings with their version.
@@ -172,6 +177,7 @@ class Tools:
                              "modes.request": self.mode_request,
                              "scene.capture": self.scene_capture, "scene.snapshot": self.scene_snapshot,
                              "docks.new": self.dock_new,
+                             "monitor.get": self.monitor_get, "monitor.panel": self.monitor_panel,
                              "feed.input": self.feed_input, "feed.output": self.feed_output,
                              "feed.clear": self.feed_clear}
 
@@ -717,6 +723,45 @@ class Tools:
         except CameraError as e:
             raise Refused(409, "refused", str(e)) from None
         return {"answer": "allow", "status": "done", "camera_id": camera_id, "window": window}
+
+    def _monitor_view(self):
+        """The stack monitor panel's view node; Refused when there is none."""
+        views = self.store.nodes("monitor_view")
+        if not views:
+            raise Refused(404, "not_found", "there is no stack monitor panel")
+        return views[0]
+
+    def monitor_get(self, call):
+        """What the stack monitor last read and each linked host (Synapse_Overlay's monitor_get, core/monitor.py
+        listing): checked as the tool's permission on the panel's view. It reads no source itself."""
+        view = self._monitor_view()
+        asked = self.permit(call, [view["id"]], [call.permission])
+        if asked:
+            return asked
+        if self.monitor is None:
+            raise Refused(501, "no_capability", view["fields"]["words"]["not_available"])
+        return {"answer": "allow", **self.monitor.monitor_listing()}
+
+    def monitor_panel(self, call):
+        """Open or shut the stack monitor panel as the control dock's Stack monitor key does (Synapse_Overlay's
+        monitor_panel; nothing is stored): already so answers unchanged; otherwise checked as opening (open) or hiding
+        (shut) the panel's dock, then opened beside the key that opens it, or shut."""
+        dock = self._monitor_view()["parent_id"]
+        view, want = self.behaviours.view, call.args["open"]
+        if view.is_open(dock) == want:
+            return {"answer": "allow", "status": "unchanged", "open": want}
+        asked = self.permit(call, [dock], [call.permission, "action:open" if want else "action:hide"])
+        if asked:
+            return asked
+        if want:
+            key = next((n["id"] for n in self.store.nodes("button")
+                        if (b := self.store.get(n["fields"].get("behaviour") or "")) and b["kind"] == "behaviour"
+                        and b["fields"].get("capability") == "open"
+                        and (b["fields"].get("inputs") or {}).get("target") == dock), dock)
+            view.open(dock, beside=key)
+        else:
+            view.close(dock)
+        return {"answer": "allow", "status": "done", "open": view.is_open(dock)}
 
     def _screen_list(self):
         """The screens and the screen list node their rules sit on; Refused when this build runs no screens."""

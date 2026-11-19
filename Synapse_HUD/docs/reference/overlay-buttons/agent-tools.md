@@ -174,16 +174,17 @@ Read at Synapse_Overlay master `885a329` (2026-11-16). The count, 66, is the TOO
 
 ## 4. What the HUD does not have yet
 
-The HUD's tools are records in `data/seed/tools/` (38 of them), each naming a permission and a capability; whether a
+The HUD's tools are records in `data/seed/tools/` (40 of them), each naming a permission and a capability; whether a
 call goes ahead, asks or is refused comes from permission rules (`data/seed/stores/permissions.json`), not a per-tool
 scope. Its own generic tools (act, answer, create, delete, describe, find, move, matrix, render, render_save,
 render_label, render_comment, feed_clear) have no overlay counterpart of the same name.
 
-Has (25), by the overlay's name: mode_active, modes_list, mode_request, settings_get, attention_post, attention_get,
+Has (27), by the overlay's name: mode_active, modes_list, mode_request, settings_get, attention_post, attention_get,
 attention_list, attention_withdraw, scene_capture, scene_snapshot, services_list, cameras_list, screens_list,
 lights_get, lights_set, service_request, camera_window, dock_new, voice_set (`data/seed/tools/tool.voice_set.json`),
 settings_open, overlay_hide (as `hide`, `data/seed/tools/hide.json`), screen_show_request, linked_host_set,
-input_post, output_post.
+input_post, output_post, monitor_get, monitor_panel (hud/monitor-strip; monitor_panel is checked as opening or hiding
+the panel's dock, which the permission defaults leave an ask for agents, where the overlay opens it at once).
 
 Partial (12):
 
@@ -195,8 +196,8 @@ Partial (12):
 - docks_list: find by kind dock; no per-slot running state.
 - approval_mode_get: the caller's mode appears in describe's reply (`tools.py:326`).
 
-Lacks (29): events_wait, event_result, skins_list, skin_set, theme_save, skin_save, frame_reset, frame_set,
+Lacks (27): events_wait, event_result, skins_list, skin_set, theme_save, skin_save, frame_reset, frame_set,
 layouts_list, layout_save, layout_show, approval_ask, ask_wait, grant_redeem, approval_mode_request, panels_get,
-attention_show, monitor_get, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set, overlay_on_request,
-monitor_panel, io_update, input_read, output_read, io_access_request (no record for any in `data/seed/tools/`).
+attention_show, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set, overlay_on_request,
+io_update, input_read, output_read, io_access_request (no record for any in `data/seed/tools/`).
 Whether the generic create may add a theme or skin record under `store.themes`: UNTRACED.

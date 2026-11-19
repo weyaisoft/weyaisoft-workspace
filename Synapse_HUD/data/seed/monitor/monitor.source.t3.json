@@ -8,7 +8,17 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "reader": "t3.server"
+    "reader": "t3.server",
+    "agents_read": {
+      "fields": [
+        "up",
+        "state",
+        "health",
+        "version",
+        "uptime",
+        "uptime_why"
+      ]
+    }
   },
   "settings": {},
   "permissions": []

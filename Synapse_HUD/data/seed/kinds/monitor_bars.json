@@ -1,0 +1,104 @@
+{
+  "id": "kind.monitor_bars",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "monitor status bars",
+  "description": "The stack monitor's status bars (Synapse_Overlay's monitor-bars): this PC's strip and one bar per linked host, drawn from the monitor_bar and monitor_readout records under records and the sampler's last values, never from records of its own; its fields are the store it reads and the words it says.",
+  "order": 76,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "records",
+        "words",
+        "limits"
+      ],
+      "properties": {
+        "records": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tip",
+            "label",
+            "why"
+          ],
+          "properties": {
+            "tip": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 2000
+            },
+            "label": {
+              "type": "integer",
+              "minimum": 4,
+              "maximum": 200
+            },
+            "why": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 2000
+            }
+          },
+          "description": "A readout's tip, a label made from a name (a host's, a card's) and a host's reason are cut to these (Synapse_Overlay monitor.py: 300, LABEL_MAX 40, 280)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unknown",
+            "no_data",
+            "no_reason",
+            "bars"
+          ],
+          "properties": {
+            "unknown": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8
+            },
+            "no_data": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "no_reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "bars": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": "bars"
+  },
+  "settings": {},
+  "permissions": []
+}

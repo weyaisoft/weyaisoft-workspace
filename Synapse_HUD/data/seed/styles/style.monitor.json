@@ -3,13 +3,14 @@
   "parent_id": "store.styles",
   "kind": "style",
   "label": "Stack monitor look",
-  "description": "How the stack monitor panel is drawn: Synapse_Overlay's panel parts (panel.html CSS 330-372: the tab bar with counts, cards, tiles with meters, rows with a state chip) as values pointing at theme tokens and the look settings; its window is panel-width (420) by 640, as layouts/desk.json monitor-panel; the Logs card's controls and lines as the same parts' values.",
+  "description": "How the stack monitor panel and its status bars are drawn: Synapse_Overlay's panel parts (panel.html CSS 330-372: the tab bar with counts, cards, tiles with meters, rows with a state chip) as values pointing at theme tokens and the look settings; its window is panel-width (420) by 640, as layouts/desk.json monitor-panel; the Logs card's controls and lines as the same parts' values.",
   "order": 9,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "applies_to": [
-      "monitor_view"
+      "monitor_view",
+      "monitor_bars"
     ],
     "vars": {
       "mo-sp1": {
@@ -148,7 +149,24 @@
       },
       "mo-tabs-fade": {
         "px": 24
-      }
+      },
+      "mb-gap": {
+        "px": 12
+      },
+      "mb-row-gap": {
+        "px": 4
+      },
+      "mb-pad": "4px 10px",
+      "mb-cell-gap": {
+        "px": 4
+      },
+      "mb-label": {
+        "text": 12
+      },
+      "mb-value": {
+        "text": 13.6
+      },
+      "mb-track": "0.07em"
     },
     "looks": {},
     "options": {

@@ -4,7 +4,7 @@
   "kind": "setting",
   "label": "Alert rules",
   "description": "The stack monitor's alert rules: each one's on, threshold and urgency (Synapse_Overlay's monitor-alerts).",
-  "order": 12,
+  "order": 13,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.host_bars",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Linked hosts' bars",
+  "description": "Each linked host's last answer as its synapse-host gave it (or why it did not answer), for its status bar.",
+  "order": 24,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "linked.status"
+  },
+  "settings": {},
+  "permissions": []
+}

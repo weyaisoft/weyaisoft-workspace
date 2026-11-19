@@ -1,0 +1,44 @@
+{
+  "id": "monitor.readout.ram",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "RAM",
+  "description": "The status bars' RAM readout (Synapse_Overlay monitor.json items ram).",
+  "order": 33,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "key": "ram",
+    "label": "RAM",
+    "slot": 4,
+    "pc": {
+      "source": "monitor.source.ram",
+      "format": "percent",
+      "value": "pct",
+      "progress": true,
+      "tip": "{label}: {value} in use",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    },
+    "host": {
+      "format": "share",
+      "value": "ram",
+      "progress": true,
+      "tip": "{label}: {used_gb:.1f} of {total_gb:.1f} GB ({pct}) in use",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -8,7 +8,20 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "reader": "pc.disks"
+    "reader": "pc.disks",
+    "agents_read": {
+      "fields": [
+        "n",
+        "why_some"
+      ],
+      "item_fields": [
+        "name",
+        "system",
+        "free_gb",
+        "total_gb",
+        "used_pct"
+      ]
+    }
   },
   "settings": {},
   "permissions": []

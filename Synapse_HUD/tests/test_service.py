@@ -99,7 +99,8 @@ class ServiceTests(unittest.TestCase):
                                         "scene_capture", "scene_snapshot",  # The scene's pictures (REQ-0048).
                                         "mode_active", "modes_list", "mode_request",  # Capture modes (REQ-0046).
                                         "dock_new", "input_post", "output_post",
-                                        "feed_clear"})  # A publisher's own Feed entries cleared.
+                                        "feed_clear",  # A publisher's own Feed entries cleared.
+                                        "monitor_get", "monitor_panel"})  # The stack monitor's agent tools.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

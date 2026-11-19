@@ -582,6 +582,27 @@
 .mo-tile .m i { display: block; height: 100%; background: var(--t-ok); }
 .mo-tile .m i.mid { background: var(--t-accent); }
 .mo-tile .m i.hi { background: var(--t-alert); }
+/* The status bars (Synapse_Overlay panel.html .hud and .cell): one line each, never wrapping, stacked from the dock's
+   corner; a readout is its label and a value box slot characters wide, a meter under. */
+.dock > .row:has(> .mb) { padding: 0; }
+.mb { display: flex; flex-direction: column; gap: var(--mb-row-gap); }
+.mb.up { flex-direction: column-reverse; }
+.mb-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--mb-cell-gap) var(--mb-gap);
+  padding: var(--mb-pad); white-space: nowrap; }
+.mb-cell { display: flex; flex-direction: column; gap: var(--mb-cell-gap); white-space: nowrap; }
+.mb-cell .top { display: flex; align-items: baseline; gap: var(--mb-cell-gap); }
+.mb-cell .lb { color: var(--t-muted); font-size: var(--mb-label); letter-spacing: var(--mb-track);
+  text-transform: uppercase; }
+.mb-cell .v { color: var(--t-ink); font-size: var(--mb-value); font-variant-numeric: tabular-nums; overflow: hidden;
+  text-overflow: ellipsis; text-align: right; }
+.mb-cell.t-hint .v { color: var(--t-muted); }
+.mb-cell.t-warning .v { color: var(--t-alert); }
+.mb-cell.t-success .v { color: var(--t-ok); }
+.mb-cell .m { height: var(--mo-meter); overflow: hidden; border-radius: var(--mo-meter); background: var(--t-line); }
+.mb-cell .m.idle { visibility: hidden; }
+.mb-cell .m i { display: block; height: 100%; background: var(--t-ok); }
+.mb-cell .m i.mid { background: var(--t-accent); }
+.mb-cell .m i.hi { background: var(--t-alert); }
 .mo-rows { margin: 0 0 var(--mo-sp1); }
 .mo-rw { display: flex; align-items: center; gap: var(--mo-sp2); padding: var(--mo-sp1) 0; border-top: var(--d-hair) solid var(--mo-rule); }
 .mo-rw:first-child { padding-top: 0; border-top: 0; }

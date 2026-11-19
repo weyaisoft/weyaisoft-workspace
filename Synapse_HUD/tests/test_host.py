@@ -2408,7 +2408,8 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         now, logged = [100.0], []
         host = self._host(now, [500, 300, 386, 120])
         host.log = logged.append
-        everything = ["hud.notifications", "hud.control", "hud.programs", "dock.mine"]
+        # hud.bars: the stack monitor's status bars, always up while the strip has a readout on (REQ-0024).
+        everything = ["hud.notifications", "hud.control", "hud.programs", "dock.mine", "hud.bars"]
         self.assertEqual(sorted(host.wanted()), sorted(everything))
         notifications = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
         hide = "hud.notifications.hide"

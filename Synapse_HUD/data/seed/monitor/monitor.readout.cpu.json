@@ -1,0 +1,44 @@
+{
+  "id": "monitor.readout.cpu",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "CPU",
+  "description": "The status bars' CPU readout (Synapse_Overlay monitor.json items cpu).",
+  "order": 32,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "key": "cpu",
+    "label": "CPU",
+    "slot": 4,
+    "pc": {
+      "source": "monitor.source.cpu",
+      "format": "percent",
+      "value": "pct",
+      "progress": true,
+      "tip": "{label}: {value} in use",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    },
+    "host": {
+      "format": "percent",
+      "value": "cpu_pct",
+      "progress": true,
+      "tip": "{label}: {value} in use",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,165 @@
+{
+  "id": "kind.monitor_bar",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "monitor status bar",
+  "description": "A stack monitor status bar (Synapse_Overlay monitor.json bars and host_bar): this PC's strip, or the bar made for each linked hosts row from the record whose of is host: its readouts in order, and those it draws besides: failed (first on the strip while a sampler round failed), host (a host's name and state, first where named) and why (last, while a host does not answer). They stack from the dock's corner.",
+  "order": 75,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "of",
+        "items"
+      ],
+      "properties": {
+        "of": {
+          "enum": [
+            "pc",
+            "host"
+          ],
+          "description": "pc: this PC's strip; host: one bar per linked host."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/id"
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "pc: this PC's name, said by a names_bar readout."
+        },
+        "named": {
+          "type": "boolean",
+          "description": "host: the bar starts with the host's name and state."
+        },
+        "names": {
+          "type": "object",
+          "maxProperties": 20,
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "description": "host: a linked host's name on its bar, by its row's name."
+        },
+        "missing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parts",
+            "other"
+          ],
+          "properties": {
+            "parts": {
+              "type": "object",
+              "maxProperties": 10,
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "other": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "host: why a part synapse-host left out is unknown, by the part (else other), unless it gave its own reason."
+        },
+        "hosts": {
+          "$ref": "urn:synapse-hud:node#/$defs/id",
+          "description": "host: the monitor_source that gives each linked host's last answer."
+        },
+        "rows": {
+          "$ref": "urn:synapse-hud:node#/$defs/id",
+          "description": "host: the setting whose rows are the linked hosts (one bar each)."
+        },
+        "failed": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "host": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "why": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        }
+      }
+    },
+    "declares_settings": {
+      "monitor_strip": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "t3",
+          "agents",
+          "cpu",
+          "ram",
+          "vram",
+          "bell"
+        ],
+        "properties": {
+          "t3": {
+            "type": "boolean"
+          },
+          "agents": {
+            "type": "boolean"
+          },
+          "cpu": {
+            "type": "boolean"
+          },
+          "ram": {
+            "type": "boolean"
+          },
+          "vram": {
+            "type": "boolean"
+          },
+          "bell": {
+            "type": "boolean"
+          }
+        },
+        "description": "Which readouts this PC's strip shows, by their key (Synapse_Overlay's monitor-strip); set on store.monitor. With every one off the strip is not drawn."
+      }
+    },
+    "default_settings": {
+      "monitor_strip": {
+        "t3": true,
+        "agents": true,
+        "cpu": true,
+        "ram": true,
+        "vram": true,
+        "bell": true
+      }
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -3,7 +3,7 @@
   "parent_id": "store.layouts",
   "kind": "layout",
   "label": "Wide",
-  "description": "Synapse_Overlay layouts/wide.json: its docks as Desk's (it moves the monitor bars and the launcher, which the HUD does not have yet).",
+  "description": "Synapse_Overlay layouts/wide.json: its docks as Desk's, but the monitor bars in the bottom left corner (it moves the launcher too, which the HUD does not have yet).",
   "order": 3,
   "owner": "synapse",
   "lifetime": null,
@@ -161,6 +161,20 @@
         "sizing": {
           "mode": "fit",
           "resizable": true
+        }
+      },
+      "hud.bars": {
+        "placement": {
+          "anchor": "bottom_left",
+          "offset_x": 16,
+          "offset_y": -16
+        },
+        "sizing": {
+          "resizable": false,
+          "mode": "fit"
+        },
+        "frame": {
+          "click_through": true
         }
       },
       "hud.camera.*": {

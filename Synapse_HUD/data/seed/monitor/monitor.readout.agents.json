@@ -1,0 +1,76 @@
+{
+  "id": "monitor.readout.agents",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "Agents running and queued",
+  "description": "The status bars' Agents running and queued readout (Synapse_Overlay monitor.json items agents).",
+  "order": 31,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "key": "agents",
+    "label": "Agents",
+    "slot": 4,
+    "pc": {
+      "source": "monitor.source.t3_shell",
+      "known": {
+        "connected": true
+      },
+      "why": {
+        "from": "reason",
+        "words": {
+          "token": "needs the T3 read token (Settings, Monitor)",
+          "refused": "T3 refused the read token",
+          "unknown": "{why}"
+        }
+      },
+      "format": "count_plus",
+      "value": "running",
+      "fields": {
+        "queued": {
+          "from": "queued",
+          "default": "unknown"
+        }
+      },
+      "tip": "{running} running, {queued} queued",
+      "unknown_tip": "{label}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    },
+    "host": {
+      "format": "count_plus",
+      "value": "t3.agents.running",
+      "fields": {
+        "queued": {
+          "from": "t3.agents.queued",
+          "default": "unknown"
+        }
+      },
+      "tip": "{running} running, {queued} queued on {host}",
+      "unknown_tip": "{label} on {host}: unknown ({why})",
+      "tones": [
+        {
+          "when": "unreachable",
+          "tone": "warning"
+        },
+        {
+          "when": "reported",
+          "parts": [
+            "t3"
+          ],
+          "tone": "warning"
+        },
+        {
+          "when": "unknown",
+          "tone": "hint"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -485,6 +485,25 @@ def linked_hosts(ctx, options):
     return {"items": items, "n": len(items)}, None
 
 
+def linked_status(ctx, options):
+    """Each linked host's last answer for its status bar, in the rows' order: name and status (as its synapse-host
+    gave it, checked against overlay-status.v2 by the worker) or why it did not answer (Synapse_Overlay monitor.py
+    _host_blocks reads hosts() so)."""
+    hosts = ctx.linked.hosts() if ctx.linked is not None else []
+    items = [{"name": one_line(name, 300), "status": status} if status else
+             {"name": one_line(name, 300), "status": None, "why": one_line(str(why or ""), 280)}
+             for name, status, why in hosts]
+    return {"items": items, "n": len(items)}, None
+
+
+def synapse_attention(ctx, options):
+    """How many attention items are open, and how many of them need the owner (Synapse_Overlay monitor.py _pc_get
+    attention.open)."""
+    items = [n for n in ctx.store.children("store.attention")
+             if n["kind"] == "attention_item" and (n.get("fields") or {}).get("status") == "open"]
+    return {"open": len(items), "needs": sum(n["fields"].get("urgency") != "fyi" for n in items)}, None
+
+
 # T3 (sources.py t3_runtime, t3_server, t3_shell, threads_of, t3_machines) -------------------------------------------
 
 T3_SHELL = "/api/orchestration/shell"  # T3's API: its shell snapshot (threads, projects), orchestration:read.
@@ -885,6 +904,8 @@ READERS = {
     "synapse.alerts": synapse_alerts,
     "synapse.alert_rules": synapse_alert_rules,
     "linked.hosts": linked_hosts,
+    "linked.status": linked_status,
+    "synapse.attention": synapse_attention,
     "t3.server": t3_server,
     "t3.shell": t3_shell,
     "t3.machines": t3_machines,
