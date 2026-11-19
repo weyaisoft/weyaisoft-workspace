@@ -1,0 +1,38 @@
+{
+  "id": "monitor.bar.host",
+  "parent_id": "store.monitor",
+  "kind": "monitor_bar",
+  "label": "A linked host's bar",
+  "description": "The bar each linked host gets (Synapse_Overlay monitor.json host_bar): the strip's readouts as its synapse-host last answered, or unknown with the reason.",
+  "order": 41,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "of": "host",
+    "items": [
+      "monitor.readout.t3",
+      "monitor.readout.agents",
+      "monitor.readout.cpu",
+      "monitor.readout.ram",
+      "monitor.readout.vram",
+      "monitor.readout.bell"
+    ],
+    "named": false,
+    "names": {
+      "linux-host": "Ubuntu"
+    },
+    "missing": {
+      "parts": {
+        "t3": "synapse-host {version} does not report T3; Set up {host} again to update it",
+        "agents": "synapse-host did not give its threads"
+      },
+      "other": "synapse-host did not give it"
+    },
+    "hosts": "monitor.source.host_bars",
+    "rows": "setting.linked_hosts",
+    "host": "monitor.readout.host",
+    "why": "monitor.readout.why"
+  },
+  "settings": {},
+  "permissions": []
+}

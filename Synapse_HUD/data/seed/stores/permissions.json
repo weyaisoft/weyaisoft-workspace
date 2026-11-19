@@ -173,6 +173,16 @@
     },
     {
       "who": "agent:*",
+      "what": "action:monitor_panel",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:monitor_panel",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
       "what": "tool:scene_capture",
       "answer": "allow"
     },

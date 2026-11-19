@@ -1,0 +1,556 @@
+{
+  "id": "kind.monitor_readout",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "monitor readout",
+  "description": "A readout a stack monitor status bar may show (Synapse_Overlay monitor.json items and bar_readouts, REQ-0024: T3's health and version, agents, CPU, RAM, VRAM per graphics card, the bell): its label, the width of its value box in characters and, for each place it can be read from (pc: this PC, from a monitor_source's last value; host: a linked host's synapse-host), where its value is, how it is drawn, its tips and tones. A readout of an existing format is a record here, not code.",
+  "order": 74,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "description": "Its name in the monitor_strip setting (Strip shows), which shows or hides it on this PC's strip; one with no key always shows where a bar names it."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40,
+          "description": "Its value box is this many characters wide whatever the value, so a bar keeps its size as numbers change (Synapse_Overlay monitor.py _readout slot)."
+        },
+        "names_bar": {
+          "type": "boolean",
+          "description": "Its label is its bar's name (this PC's, a linked host's), so every bar's first readout says which PC it is."
+        },
+        "pc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format",
+            "value",
+            "tip",
+            "unknown_tip",
+            "tones"
+          ],
+          "properties": {
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                {
+                  "const": "sampler"
+                }
+              ],
+              "description": "pc only: the monitor_source whose last value it reads, or sampler: the sampler's own state (failed: why its last round failed)."
+            },
+            "in": {
+              "enum": [
+                "resources",
+                "status",
+                "reason"
+              ],
+              "description": "host only: where value is read in what the host's synapse-host last answered: its resources (the default), the status itself (state, version, detail), or why it did not answer."
+            },
+            "known": {
+              "type": "object",
+              "maxProperties": 4,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "description": "pc only: the source's value counts only while it holds these fields (T3's threads: connected); otherwise the readout is unknown."
+            },
+            "why": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "words"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                },
+                "words": {
+                  "type": "object",
+                  "maxProperties": 10,
+                  "propertyNames": {
+                    "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                }
+              },
+              "description": "pc only: why it is unknown when known does not hold: the words for the value of the source's from field, filled with the source's fields."
+            },
+            "format": {
+              "enum": [
+                "word",
+                "present",
+                "count",
+                "count_plus",
+                "percent",
+                "share",
+                "cards",
+                "clause"
+              ],
+              "description": "How the value is drawn (Synapse_Overlay monitor.py FORMATS): word (its first word, said by words), present (text while it has any value), count, count_plus (a count and +queued), percent (a meter), share (used of total MB, a meter), cards (one readout per graphics card that is not the integrated one, a meter each), clause (the last clause of a reason)."
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z0-9_]+){0,5}$",
+              "maxLength": 80
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "words": {
+              "type": "object",
+              "maxProperties": 10,
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 20
+              }
+            },
+            "fields": {
+              "type": "object",
+              "maxProperties": 8,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z0-9_]+){0,5}$",
+                    "maxLength": 80
+                  },
+                  "default": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "as": {
+                    "enum": [
+                      "duration"
+                    ]
+                  }
+                }
+              },
+              "description": "Fields its tips name, each read from a path beside the value, with a default."
+            },
+            "tip": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "one",
+                    "other"
+                  ],
+                  "properties": {
+                    "one": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "other": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  }
+                }
+              ],
+              "description": "Said in full on hover: a template, the first of a list whose fields all have a value, or one/other by the count n."
+            },
+            "unknown_tip": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tones": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "when",
+                  "tone"
+                ],
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "unknown",
+                      "known",
+                      "unreachable",
+                      "reported",
+                      "word",
+                      "above"
+                    ]
+                  },
+                  "tone": {
+                    "enum": [
+                      "hint",
+                      "success",
+                      "warning"
+                    ]
+                  },
+                  "words": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 20
+                    }
+                  },
+                  "parts": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "description": "The tone of the first rule that holds (Synapse_Overlay monitor.py tone)."
+            },
+            "progress": {
+              "type": "boolean",
+              "description": "A meter under the value."
+            },
+            "drop": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": "cards: words taken out of a card's name for its label."
+            }
+          }
+        },
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format",
+            "value",
+            "tip",
+            "unknown_tip",
+            "tones"
+          ],
+          "properties": {
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                {
+                  "const": "sampler"
+                }
+              ],
+              "description": "pc only: the monitor_source whose last value it reads, or sampler: the sampler's own state (failed: why its last round failed)."
+            },
+            "in": {
+              "enum": [
+                "resources",
+                "status",
+                "reason"
+              ],
+              "description": "host only: where value is read in what the host's synapse-host last answered: its resources (the default), the status itself (state, version, detail), or why it did not answer."
+            },
+            "known": {
+              "type": "object",
+              "maxProperties": 4,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "description": "pc only: the source's value counts only while it holds these fields (T3's threads: connected); otherwise the readout is unknown."
+            },
+            "why": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "words"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                },
+                "words": {
+                  "type": "object",
+                  "maxProperties": 10,
+                  "propertyNames": {
+                    "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                }
+              },
+              "description": "pc only: why it is unknown when known does not hold: the words for the value of the source's from field, filled with the source's fields."
+            },
+            "format": {
+              "enum": [
+                "word",
+                "present",
+                "count",
+                "count_plus",
+                "percent",
+                "share",
+                "cards",
+                "clause"
+              ],
+              "description": "How the value is drawn (Synapse_Overlay monitor.py FORMATS): word (its first word, said by words), present (text while it has any value), count, count_plus (a count and +queued), percent (a meter), share (used of total MB, a meter), cards (one readout per graphics card that is not the integrated one, a meter each), clause (the last clause of a reason)."
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z0-9_]+){0,5}$",
+              "maxLength": 80
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "words": {
+              "type": "object",
+              "maxProperties": 10,
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 20
+              }
+            },
+            "fields": {
+              "type": "object",
+              "maxProperties": 8,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,31}$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[a-z_][a-z0-9_]*(\\.[a-z0-9_]+){0,5}$",
+                    "maxLength": 80
+                  },
+                  "default": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "as": {
+                    "enum": [
+                      "duration"
+                    ]
+                  }
+                }
+              },
+              "description": "Fields its tips name, each read from a path beside the value, with a default."
+            },
+            "tip": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "one",
+                    "other"
+                  ],
+                  "properties": {
+                    "one": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "other": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  }
+                }
+              ],
+              "description": "Said in full on hover: a template, the first of a list whose fields all have a value, or one/other by the count n."
+            },
+            "unknown_tip": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tones": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "when",
+                  "tone"
+                ],
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "unknown",
+                      "known",
+                      "unreachable",
+                      "reported",
+                      "word",
+                      "above"
+                    ]
+                  },
+                  "tone": {
+                    "enum": [
+                      "hint",
+                      "success",
+                      "warning"
+                    ]
+                  },
+                  "words": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 20
+                    }
+                  },
+                  "parts": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "value": {
+                    "type": "number"
+                  }
+                }
+              },
+              "description": "The tone of the first rule that holds (Synapse_Overlay monitor.py tone)."
+            },
+            "progress": {
+              "type": "boolean",
+              "description": "A meter under the value."
+            },
+            "drop": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": "cards: words taken out of a card's name for its label."
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

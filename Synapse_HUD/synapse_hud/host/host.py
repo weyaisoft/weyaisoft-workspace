@@ -136,7 +136,9 @@ from synapse_hud.core.attention import bell_placement, panel_order
 from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
 from synapse_hud.core.lighting import lights as lights_mod
-from synapse_hud.core.monitor import Sampler
+from synapse_hud.core import bars as bars_mod
+from synapse_hud.core import monitor as monitor_core
+from synapse_hud.core.monitor import CardsPage, Sampler
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
 from synapse_hud.core.programs import is_script
@@ -736,6 +738,9 @@ class Host:
                                                       runtime=runtime, alerts=self.alerts),
                                on_change=self.dirty.set, background=self.alerts.background, after=self._alerts_checked)
         self.monitor_ui = {}  # monitor view id -> its panel's state: each logs card's filter and frozen lines, a detail
+        self.linked = linked  # monitor_get's hosts: each one's last answer and what its last Set up said.
+        # Settings, Monitor, Cards: each card's shown, tab and order, kept on the card (core/monitor.py CardsPage).
+        self.registry.live["monitor_cards"] = CardsPage(store)
         if linked is not None:  # Settings' Linked hosts rows: each one's status and Set up (core/linked.py).
             setting = linked.setting_id()
             if setting:
@@ -1480,10 +1485,34 @@ class Host:
         return [n["id"] for n in self.tree.subtree(dock_id)[1:]
                 if self.view.hidden_by_everything(n["id"], keep_above, self._ids)]
 
+    def _bar_sources(self, wanted):
+        """The monitor sources the status bars in the docks wanted now read (core/bars.py): none while no bars dock
+        is on screen (decision monitor-alerts: only the alert rules' sources read in the background)."""
+        out = set()
+        for n in self.store.nodes("monitor_bars"):
+            if n["parent_id"] in wanted:
+                try:
+                    out |= bars_mod.sources(self.store, n)
+                except (KeyError, TypeError, NotFound, StoreError) as e:
+                    self.log(f"{n['id']}: its sources could not be read: {type(e).__name__}")
+        return out
+
+    def monitor_listing(self):
+        """monitor_get (service/tools.py): the sampler's last values as agents may read them, whether the panel is
+        open, why a round failed and each linked host's state and Set up (core/monitor.py listing)."""
+        hosts = self.linked.hosts() if self.linked is not None else []
+        setup = self.linked.setup_said if self.linked is not None else (lambda name: None)
+        return monitor_core.listing(self.store, self.sampler.snapshot(), self.sampler.failed,
+                                    any(self.view.is_open(d) for d in self._holding("monitor_view")), hosts, setup)
+
     def _draws_something(self, dock_id):
         """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding),
-        unless it is one of the owner's docks, which shows its one empty-dock key (Synapse_Overlay's +)."""
+        unless it is one of the owner's docks, which shows its one empty-dock key (Synapse_Overlay's +). The status bars'
+        dock draws something while it has a bar to show (this PC's strip with a readout on, or a linked host)."""
         kinds = self.store.kinds.by_name
+        held = [c for c in self.store.children(dock_id) if c["kind"] == "monitor_bars"]
+        if held:
+            return any(bars_mod.shown(self.store, c) for c in held)
         return any(c["kind"] != "menu" and (kinds.get(c["kind"]) or {}).get("fields", {}).get("render")
                    for c in self.store.children(dock_id)) or drawing.empty_key(self.store, self.tree, dock_id)
 
@@ -1716,6 +1745,12 @@ class Host:
         if window.node_id in self._holding("monitor_view"):  # The stack monitor: its sources' last values.
             view["monitor"] = self.sampler.snapshot()
             view["monitor_state"] = self._monitor_state(window.node_id)  # Its filters and a thread's detail.
+        if window.node_id in self._holding("monitor_bars"):  # The status bars: the values they show (not when each was
+            # read, so a read that changed nothing draws nothing again) and a failed round.
+            reads = self._bar_sources([window.node_id])
+            view["monitor"] = {k: {"value": v.get("value"), "why": v.get("why")}
+                               for k, v in self.sampler.snapshot().items() if k in reads}
+            view["monitor_failed"] = self.sampler.failed[1] if self.sampler.failed else None
         if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
             view["displays"] = self.displays()
             view["notes"] = self.hotkey_notes()  # The hotkeys' note under their group.
@@ -1956,6 +1991,7 @@ class Host:
         self.update_bell()
         wanted = self.wanted()
         self.sampler.set_active(bool(self._holding("monitor_view") & set(wanted)))  # Read only while it shows.
+        self.sampler.set_shown(self._bar_sources(wanted))  # The status bars' sources: read only while they show.
         with self.lock:
             for dock_id in [d for d in self.windows if self.store.get(d) is None
                             or self.store.get(d)["parent_id"] is not None or self.store.get(d)["kind"] != "dock"]:

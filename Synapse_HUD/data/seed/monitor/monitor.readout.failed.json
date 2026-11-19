@@ -1,0 +1,30 @@
+{
+  "id": "monitor.readout.failed",
+  "parent_id": "store.monitor",
+  "kind": "monitor_readout",
+  "label": "Refresh failed",
+  "description": "Said first on this PC's strip while a round of the sampler failed.",
+  "order": 36,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Monitor",
+    "slot": 6,
+    "pc": {
+      "source": "sampler",
+      "format": "present",
+      "value": "failed",
+      "text": "failed",
+      "tip": "Refresh failed; retrying.",
+      "unknown_tip": "Refresh failed; retrying.",
+      "tones": [
+        {
+          "when": "known",
+          "tone": "warning"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,139 @@
+{
+  "id": "tool.monitor_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "monitor_get",
+  "description": "The stack monitor (Synapse_Overlay's monitor_get): open (its panel), at (its last read) and failed (why the sampler's last round failed), values (per source agents may read: when read, the fields its record allows, or why unknown; never a token, log line or thread title) and hosts (each linked host's name, state or null with why, and what its last Set up said). It reads no source itself. Checked as describe on the panel.",
+  "order": 46,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "monitor_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "at": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "failed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "at",
+              "value",
+              "why"
+            ],
+            "properties": {
+              "at": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "state",
+              "why",
+              "setup"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "setup": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "monitor.get"
+  },
+  "settings": {},
+  "permissions": []
+}

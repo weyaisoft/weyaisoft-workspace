@@ -183,6 +183,8 @@ def run_host(runtime, store, parts, claim, log=None):
                 providers=parts.get("providers"), runtime=Path(runtime))
     if parts.get("scene") is not None:
         parts["scene"].host = host  # scene_capture and scene_snapshot picture this host's windows (REQ-0048).
+    if parts.get("tools") is not None:
+        parts["tools"].monitor = host  # monitor_get reads this host's stack monitor sampler.
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

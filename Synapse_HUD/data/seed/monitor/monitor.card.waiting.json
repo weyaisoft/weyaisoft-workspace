@@ -2,7 +2,7 @@
   "id": "monitor.card.waiting",
   "parent_id": "monitor.tab.overview",
   "kind": "monitor_card",
-  "label": "Waiting on you",
+  "label": "Synapse agents waiting",
   "description": "Agents with an ask waiting on the owner.",
   "order": 1,
   "owner": "synapse",

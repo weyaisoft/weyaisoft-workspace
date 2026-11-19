@@ -1,0 +1,33 @@
+{
+  "id": "hud.bars",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Status bars",
+  "description": "The stack monitor's status bars (Synapse_Overlay's monitor-bars): this PC's strip, then one bar per linked host, stacked from the layout's corner. Clicks pass through; it is always up while it has a bar to show.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Status bars"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "bottom_right",
+      "offset_x": -8,
+      "offset_y": -8
+    },
+    "orientation": "column",
+    "frame": {
+      "click_through": true
+    },
+    "show": {
+      "when": "always",
+      "closable": false
+    },
+    "sizing": {
+      "resizable": false,
+      "mode": "fit"
+    }
+  },
+  "permissions": []
+}

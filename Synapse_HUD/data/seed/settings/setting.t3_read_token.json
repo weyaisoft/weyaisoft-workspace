@@ -4,7 +4,7 @@
   "kind": "setting",
   "label": "T3 read token",
   "description": "The stack monitor's way into T3's threads, sealed for this Windows user.",
-  "order": 13,
+  "order": 14,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
