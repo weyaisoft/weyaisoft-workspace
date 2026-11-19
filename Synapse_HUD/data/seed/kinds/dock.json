@@ -402,7 +402,7 @@
           },
           "over_everything": {
             "type": "boolean",
-            "description": "With when opened: while open it shows whatever Hide everything or full-screen video says, held back only while the overlay is switched off (the launcher, as Synapse_Overlay host.py hidden_why: its hotkey opens it while everything is hidden)."
+            "description": "With when opened: while open it shows whatever Hide everything or full-screen video says, held back only while the overlay is switched off (the launcher, as Synapse_Overlay host.py hidden_why: its hotkey opens it while everything is hidden). Only a dock Synapse ships with it may have it (store.py SHOWN_OVER): refused on any record an agent or the owner makes or changes."
           }
         }
       },
