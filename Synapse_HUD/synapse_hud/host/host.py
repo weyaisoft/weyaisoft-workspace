@@ -1063,6 +1063,9 @@ class Host:
         with self.lock:
             prev, took = self.launcher_prev, self.launcher_took
             self.launcher_prev, self.launcher_due, self.launcher_took = 0, False, False
+        for n in self.store.nodes("launcher"):  # A refusal is said while open only: it opens next with none.
+            if n["parent_id"] == dock_id:
+                self.notices.pop(n["id"], None)
         window = self.windows.get(dock_id)
         if window is None or not window.hwnd:
             return
@@ -1099,6 +1102,9 @@ class Host:
         it stays, saying why at its top until the next run there."""
         words = node["fields"]["words"]
         entry_id = message.get("entry")
+        if not self.view.is_open(node["parent_id"]):  # Put away already (a double click, Enter held): nothing runs,
+            self.log(f"{window.node_id}: {str(entry_id)[:80]!r} ignored: the launcher is put away")  # as the overlay's
+            return  # click on a part no longer drawn.
         drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"])
         entry = launcher_mod.find(self.launcher_page(node), entry_id)
         reason, run = None, None

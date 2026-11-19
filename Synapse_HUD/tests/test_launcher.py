@@ -272,6 +272,34 @@ class Running(Base):
         self.assertTrue(self.hud.view.is_open("hud.monitor"))
         self.assertNotIn(LIST, host.notices)
 
+    def test_a_second_enter_or_click_after_it_went_runs_nothing(self):
+        """dismiss clears the part, so a click on it after that is refused (Synapse_Overlay programs.click: "no part
+        programs-launcher"): Enter held, or a double click, runs the command once."""
+        host = self.host()
+        self.foreground([NOTEPAD])
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.attention"})
+        self.assertTrue(self.hud.view.is_open("hud.attention"))
+        self.assertFalse(self.hud.view.is_open(DOCK))
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "overlay.attention"})
+        self.assertTrue(self.hud.view.is_open("hud.attention"))  # Not shut again by the second Enter.
+
+    def test_a_refusal_is_not_said_again_when_it_opens_next(self):
+        """A refusal is said while the launcher is open; put away and opened again, it starts clean."""
+        host = self.host()
+        self.foreground([NOTEPAD])
+        w = self.window(host)
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        host.on_message(w, {"type": "launch", "node": LIST, "entry": "docks.empty"})
+        self.assertTrue(host.current_view()["values"][LIST]["notice"])
+        host.on_message(w, {"type": "launcher", "node": LIST, "act": "dismiss"})
+        host.watch_launcher()
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        self.assertIsNone(host.current_view()["values"][LIST]["notice"])
+
 
 class Page(Base):
     """The launcher's page (hud.js, draw.js) in headless Edge, started hidden; its messages caught by a stand-in for
