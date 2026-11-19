@@ -92,8 +92,6 @@ Still missing, because what they rest on is not in the HUD yet or is an open que
 - The page's Capture tab and the Feed tab: built since (`tab_capture`, `tab_feed` in `data/seed/kinds/screen_list.json`,
   with the HUD's capture modes, `synapse_hud/core/modes.py`, and Feed). Not checked here against every step above.
 - The battery line and its low and hot alerts: still not built, though the HUD now has attention items to post them to.
-- A screen's camera picture: still shut. The HUD now has capture modes, but the camera gate is not wired to them
-  (`synapse_hud/service/__init__.py` builds Cameras with no mode check), so the Camera tab still says the active mode
-  does not allow it.
+- A screen's camera picture: follows the active capture mode since hud/camera-gate (cameras.md, section 4).
 - The Settings window's Screens rows (text size, deck grid, tilt, fps, panel corner, screen layout) and its battery
   settings: those belong to Settings, not this button.
