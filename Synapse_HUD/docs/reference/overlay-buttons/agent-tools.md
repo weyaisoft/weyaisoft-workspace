@@ -199,6 +199,6 @@ Partial (11):
 - docks_list: find by kind dock; no per-slot running state.
 
 Lacks (22): events_wait, event_result, skins_list, skin_set, theme_save, skin_save, frame_reset, frame_set,
-layouts_list, layout_save, layout_show, panels_get, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set, overlay_on_request, io_update, input_read,
-output_read, io_access_request (no record for any in `data/seed/tools/`).
+layouts_list, layout_save, layout_show, panels_get, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set,
+overlay_on_request, io_update, input_read, output_read, io_access_request (no record for any in `data/seed/tools/`).
 Whether the generic create may add a theme or skin record under `store.themes`: UNTRACED.
