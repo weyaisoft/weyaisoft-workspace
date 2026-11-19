@@ -323,7 +323,8 @@
                 "minimum": 5,
                 "maximum": 3600
               }
-            ]
+            ],
+            "description": "Hidden once the pointer has been away from the dock's place this many seconds, shown again when the pointer comes over where it sits; 0 never (Synapse_Overlay frame.auto_hide_s, 0 or 5 to 3600; a layout gives it with the dock's place). Never on the Control dock or the bell's dock (config.auto_hide always)."
           },
           "min_width": {
             "type": "integer",
@@ -369,7 +370,7 @@
               "needs_owner",
               "opened"
             ],
-            "description": "always; hover; hotkey; needs_owner; opened: only while the button that opens it has it open (the settings window, as Synapse_Overlay's cog.open), never kept across a restart"
+            "description": "always; hover: only while the pointer is over its place, gone config.auto_hide hover_hide_s after it leaves (or its own auto_hide_s); hotkey: only while its own hotkey has it on; needs_owner; opened: only while the button that opens it has it open (the settings window, as Synapse_Overlay's cog.open), never kept across a restart"
           },
           "hotkey": {
             "anyOf": [
@@ -381,10 +382,12 @@
                 "maxLength": 64,
                 "minLength": 1
               }
-            ]
+            ],
+            "description": "With when hotkey: the dock's own key, one letter or digit for Ctrl+Alt+<it> (Synapse_Overlay's layout hotkey) or a whole key name; it turns the dock on or off. Refused when it is one of Synapse's own keys, already shows another dock, or types a character on this keyboard."
           },
           "hide_under_pointer": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Hidden while the pointer is over its place, only while it lets clicks through (frame.click_through) and edit mode is off; only a dock config.auto_hide lists as letting clicks through, and not shown on hover (Synapse_Overlay's monitor bars)."
           },
           "held_hidden": {
             "type": "boolean"

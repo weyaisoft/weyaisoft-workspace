@@ -199,6 +199,9 @@
         },
         "frame": {
           "click_through": true
+        },
+        "show": {
+          "hide_under_pointer": true
         }
       },
       "hud.launcher": {

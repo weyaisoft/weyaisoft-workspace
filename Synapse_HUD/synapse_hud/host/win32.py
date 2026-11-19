@@ -633,6 +633,11 @@ class Hotkeys:
         if self.holder.set_want(keys):
             self._wake()
 
+    def want_docks(self, names):
+        """The docks' own keys the shown docks name now (core/autohide.py): held, and the rest let go, at once."""
+        if self.holder.set_dock_want(names):
+            self._wake()
+
     def pause(self, owner, on):
         """A Settings window waits on a key (on): every key is let go so the press reaches it; held again when it no
         longer waits."""

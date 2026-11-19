@@ -1,0 +1,141 @@
+{
+  "id": "kind.auto_hide",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "auto_hide",
+  "description": "Per-dock auto-hide (REQ-0003, REQ-0043; Synapse_Overlay host.py autohide_loop and layout.py's checks): how often the pointer is looked at, how long a dock shown on hover stays once the pointer leaves, the docks that always show, the docks that let clicks through (only they may hide under the pointer) and the words for a dock's rule refused. Each dock's own rule is its frame.auto_hide_s and its show block (when hover or hotkey, hotkey, hide_under_pointer).",
+  "order": 74,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tick_s",
+        "hover_hide_s",
+        "always",
+        "click_through",
+        "words"
+      ],
+      "properties": {
+        "tick_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "description": "How often, in seconds, the pointer is looked at against each auto-hiding dock's place (Synapse_Overlay autohide_loop: 0.25)."
+        },
+        "hover_hide_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3600,
+          "description": "A dock shown on hover with no auto_hide_s of its own goes this many seconds after the pointer leaves its place (Synapse_Overlay HOVER_HIDE_S: 1)."
+        },
+        "always": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "description": "The docks that always show: no show on hover or a hotkey, no auto_hide_s, no hiding under the pointer (Synapse_Overlay layout.ALWAYS: the cog and the bell, here the Control dock and the bell's dock)."
+        },
+        "click_through": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "description": "The docks that let clicks through, the only ones that may hide under the pointer (Synapse_Overlay layout.CLICK_THROUGH: monitor-bars and monitor-strip, here the status bars' dock). Each still hides under the pointer only while its frame.click_through is on."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "always",
+            "pair",
+            "own",
+            "taken",
+            "types",
+            "not_a_key",
+            "under_pointer",
+            "not_used"
+          ],
+          "properties": {
+            "always": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "pair": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "own": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "taken": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "types": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "not_a_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "under_pointer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "not_used": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            }
+          },
+          "description": "A dock's rule refused (Synapse_Overlay layout.py's checks), {dock} its name: always (an always-shown dock given a rule), pair (show hotkey without a hotkey, or a hotkey without show hotkey), own ({key} is Synapse's key for {action}), taken ({key} already shows {other}), types ({key} types {char}), not_a_key ({key}), under_pointer (hide_under_pointer on a dock that does not let clicks through, or shown on hover); not_used: the host log's line for a refused rule ({dock}, {reason})."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}
