@@ -88,11 +88,13 @@ class Base(unittest.TestCase):
 
     @staticmethod
     def launch(host, w, entry, key="real"):
-        """Enter in the launcher's search: the page's launch message, after Enter goes down on a keyboard device
-        (real), as a program's made-up key (injected: no device) or not at all (None), as the hotkey thread reads it."""
+        """Enter in the launcher's search: the page's launch message, after Enter is pressed and let go on a keyboard
+        device (real), as a program's made-up key (injected: no device) or not at all (None), as the hotkey thread reads
+        it."""
         if key is not None:
             host.hotkeys.keys_on = True
             host.hotkeys.key(VK_RETURN, True, key == "injected")
+            host.hotkeys.key(VK_RETURN, False, key == "injected")
         host.on_message(w, {"type": "launch", "node": LIST, "entry": entry})
 
 
@@ -273,6 +275,7 @@ class Running(Base):
         self.launch(host, w, "overlay.attention", key="injected")
         host.hotkeys.keys_on = True
         host.hotkeys.key(VK_RETURN, True, False)  # His Enter, then a while before the page says it.
+        host.hotkeys.key(VK_RETURN, False, False)
         with mock.patch.object(host.hotkeys, "clock", return_value=host.hotkeys.enter_at + 5):
             self.launch(host, w, "overlay.attention", key=None)
         front[0] = OTHER
@@ -294,6 +297,7 @@ class Running(Base):
         w = self.window(host)
         host.hotkeys.keys_on = True
         host.hotkeys.key(VK_RETURN, True, False)  # His Enter in Notepad.
+        host.hotkeys.key(VK_RETURN, False, False)
         host.on_hotkey("launcher")
         host.watch_launcher()
         self.assertEqual(front[0], w.hwnd)
@@ -302,6 +306,27 @@ class Running(Base):
         self.launch(host, w, "cameras.usb-1")  # His Enter in the launcher, on an entry no longer listed: refused.
         self.launch(host, w, "overlay.attention", key="injected")  # That Enter is used.
         self.assertFalse(self.hud.view.is_open("hud.attention"))
+        self.launch(host, w, "overlay.attention")
+        self.assertTrue(self.hud.view.is_open("hud.attention"))
+
+    def test_a_held_enter_from_another_app_runs_nothing_in_the_launcher(self):
+        """Review A: the key repeats of an Enter held down since another app had the keyboard are not new presses, so
+        the launcher opening under it runs nothing on them, nor after a program's made-up key-up; his next press after
+        letting go does."""
+        host = self.host()
+        front = [NOTEPAD]
+        self.foreground(front)
+        w = self.window(host)
+        host.hotkeys.keys_on = True
+        host.hotkeys.key(VK_RETURN, True, False)  # Held down in Notepad.
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        self.assertEqual(front[0], w.hwnd)
+        host.hotkeys.key(VK_RETURN, False, True)  # A program's key-up: no device.
+        host.hotkeys.key(VK_RETURN, True, False)  # A repeat of the held key, the launcher in front.
+        self.launch(host, w, "overlay.attention", key=None)
+        self.assertFalse(self.hud.view.is_open("hud.attention"))
+        host.hotkeys.key(VK_RETURN, False, False)  # He lets go.
         self.launch(host, w, "overlay.attention")
         self.assertTrue(self.hud.view.is_open("hud.attention"))
 
@@ -445,6 +470,17 @@ document.getElementById("out").textContent = JSON.stringify({heading: down(docum
   list: down(document.querySelector(".ln-list")), row: down(document.querySelector(".ln-row")), search: down(s)});
 """)
         self.assertEqual(out, {"heading": True, "list": True, "row": True, "search": False})
+
+    def test_a_held_enters_repeats_post_nothing(self):
+        """Review A: an Enter key-down that is a repeat (the key held, perhaps since another app had the keyboard)
+        sends no launch; a fresh one does."""
+        out = self.page("""
+var s = document.querySelector("[data-lsearch]");
+function enter(repeat) { s.dispatchEvent(new KeyboardEvent("keydown", {key: "Enter", repeat: repeat, bubbles: true,
+  cancelable: true})); return window.__posted.filter(function (m) { return m.type === "launch"; }).length; }
+document.getElementById("out").textContent = JSON.stringify({repeat: enter(true), fresh: enter(false)});
+""")
+        self.assertEqual(out, {"repeat": 0, "fresh": 1})
 
     def test_group_headings_and_what_each_runs_take_the_themes_label_style(self):
         """Synapse_Overlay panel.html: .grp and .runs take the theme's label style; the HUD's label style is

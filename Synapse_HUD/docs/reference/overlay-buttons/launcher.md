@@ -138,7 +138,8 @@ Lacks:
 ## 5. How the HUD does it (hud/launcher, issue 345)
 
 - Data: the dock `hud.launcher` (`data/seed/scene/hud.launcher.json`: show.when opened, the new show.over_everything,
-  no title bar, agents, providers and screens refused everything on it), its menu that leaves out every dock entry,
+  which the store refuses on any record but one the seed ships with it, `store.py` SHOWN_OVER; no title bar, agents,
+  providers and screens refused everything on it), its menu that leaves out every dock entry,
   and the launcher node `hud.launcher.list` (kind `launcher`, `data/seed/kinds/launcher.json`): its words and its
   groups in order. Docks are its own entries (each runs `hud.launcher.list.dock`, dock.new with the line's make);
   Themes is one entry per theme in the themes store (`hud.launcher.list.theme`, setting.change of the theme in use; the
@@ -167,7 +168,8 @@ Lacks:
   `enter.catch_up_s`, 0.25 s, for it to be read), with that window in front as it did (Raw Input on the hotkey thread,
   `win32.Hotkeys.take_enter`, which keeps nothing of any other key), each press used once. A program's made-up Enter
   (it comes with no device), a page message with no key behind it, an agent, an Enter pressed in another app just
-  before the launcher opened, or Enter after the launcher was put away runs nothing.
+  before the launcher opened, the key repeats of an Enter held down (the page ignores a repeat, and only the first
+  key-down after a key-up on a keyboard device counts), or Enter after the launcher was put away runs nothing.
 - Where the HUD differs: a command that fails stays open with its reason, where the overlay puts the launcher away
   whatever happened. The commands are listed under
   their own groups in the records' order, not under "Commands" with the headings above the search.

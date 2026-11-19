@@ -654,6 +654,7 @@
     var rows = SynapseDraw.launcherRows(((model && model.view.values) || {})[node], lui.q);
     if (e.key === "Enter") {
       e.preventDefault();
+      if (e.repeat) return;  // A held Enter's repeats (one held since another app had the keyboard) run nothing.
       var r = rows[Math.min(lui.sel, rows.length - 1)];
       if (r) post({type: "launch", node: node, entry: r.entry.id, label: r.entry.label});
       return;

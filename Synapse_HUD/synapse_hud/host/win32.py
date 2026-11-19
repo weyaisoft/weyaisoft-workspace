@@ -612,10 +612,12 @@ class Hotkeys:
         self.held = set()  # Modifiers (the record's names) held down on a keyboard device now.
         self.faked = set()  # Actions whose made-up press is logged, until they are pressed for real.
         # The launcher's Enter (take_enter): how many times Enter went down on a keyboard device, when it last did, the
-        # window in front as it did and how many of those a launcher Enter has used. Only that is kept of Enter, and
-        # nothing of any other key.
+        # window in front as it did and how many of those a launcher Enter has used; enter_held: down on a keyboard
+        # device and not let go since, so its key repeats are not presses. Only that is kept of Enter, and nothing of
+        # any other key.
         self.enter_lock, self.clock = threading.Lock(), time.monotonic
         self.enters, self.enter_at, self.enter_front, self.enters_used = 0, None, 0, 0
+        self.enter_held = False
 
     def start(self):
         with self.life:
@@ -658,12 +660,17 @@ class Hotkeys:
     def key(self, vk, down, injected):
         """One raw keyboard report: a modifier is held from its key-down on a keyboard device (one with no device,
         SendInput's, never counts) until its key-up from any source; an Enter key-down on a keyboard device is counted
-        for take_enter, with the window in front as it went down. Other keys are not kept."""
+        for take_enter, with the window in front as it went down, but not its key repeats (Raw Input reports each as
+        another key-down): only the first down after a key-up on a keyboard device counts, so an Enter held since
+        another app had the keyboard runs nothing in the launcher. Other keys are not kept."""
         if vk == VK_RETURN:
-            if down and not injected:
-                front = foreground()
-                with self.enter_lock:
+            if injected:  # A program's key-up never lets his held Enter repeat as new presses.
+                return
+            front = foreground() if down else 0
+            with self.enter_lock:
+                if down and not self.enter_held:
                     self.enters, self.enter_at, self.enter_front = self.enters + 1, self.clock(), front
+                self.enter_held = down
             return
         name = self.holder.rules.modifier_vks.get(vk)
         if name is None:
@@ -679,6 +686,7 @@ class Hotkeys:
         self.held.clear()
         with self.enter_lock:
             self.enters_used = self.enters  # Nor an Enter from before the switch.
+            self.enter_held = False  # Its key-up may have been on the secure desktop: his next press counts.
 
     def take_enter(self, fresh_s, hwnd):
         """Whether Enter went down on a keyboard device within fresh_s seconds with window hwnd in front and no
@@ -726,7 +734,7 @@ class Hotkeys:
         self.thread_id = kernel32.GetCurrentThreadId()
         timer = 0
         hwnd = user32.CreateWindowExW(0, "STATIC", "Synapse HUD keys", 0, 0, 0, 0, 0, HWND_MESSAGE, None, None, None)
-        self.held, self.faked = set(), set()
+        self.held, self.faked, self.enter_held = set(), set(), False
         watching = bool(hwnd and self.watch(hwnd, True))
         unhook = self.desktops(self.switched)
         self.keys_on = watching and unhook is not None
