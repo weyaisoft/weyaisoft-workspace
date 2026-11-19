@@ -6,9 +6,12 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 
 | Kind | Inputs | Outputs | Actions | Tools | Capabilities |
 | --- | --- | --- | --- | --- | --- |
+| approval_modes | - | - | - | - | - |
+| approvals | - | - | - | describe, find | approvals.mode |
 | asset | - | - | - | describe, find, act, create, move, delete, render | - |
 | attention_item | - | - | - | - | - |
 | attention_list | - | - | - | describe, find | - |
+| auto_hide | - | - | - | describe, find | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
 | button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run, voice.say, voice.stop |
 | camera_list | - | - | - | describe, find | camera.pick, camera.window |
@@ -78,6 +81,10 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | --- | --- | --- | --- | --- |
 | act | tool:act | node.act | * | Does one of an element's actions (press a button, show a dock, open a menu) or sets one of its inputs (a control's value). |
 | answer | tool:answer | ask.answer | - | the owner's answer to one of your own asks, given on the trusted ask surface: waiting, approved (with the grant, given once: call the asking tool again with the same inputs and this grant), refused, or unknown. |
+| approval_ask | tool:approval_ask | approvals.ask | - | Ask the owner to approve one call of one of your tools with exact inputs. The ask is drawn on the trusted surface above everything else, naming you, with what (your words for the step) and detail as plain text and Approve and Refuse; only his click there answers it. Unanswered after timeout_s (default: the permission defaults' ask_timeout_s) it ends cancelled. Wait for the answer with ask_wait; an ask event also tells you when it ends. |
+| approval_mode_get | tool:approval_mode_get | approvals.mode_get | - | Your approval mode and since when: ask (the default: ask the owner with approval_ask before any step that needs approval) or bypass (the owner let you act without asking him first with approval_ask). Read it before such a step. It is only a mode you read: every ask the HUD itself makes still happens. |
+| approval_mode_request | tool:approval_mode_request | approvals.mode_request | - | Ask for your approval mode. ask applies at once. bypass is only ever set by the owner's Approve on the trusted surface: answer ask with ask_id; collect his answer with the answer tool and call again with the same inputs and the grant. Bypass is only a mode you read (approval_mode_get): every ask the HUD itself makes still happens. While bypass is on a warning stays on his screen; closing it sets you back to ask and sends you an approval_mode event. |
+| ask_wait | tool:ask_wait | approvals.wait | - | Wait up to timeout_s while an ask of yours (from approval_ask) is pending. Returns its status (pending, approved or cancelled, with the reason); when approved, the first reply alone carries the grant, good for one call of that tool with those inputs within grant_expires_in_s. Pass it to your tool; the tool redeems it with grant_redeem before acting. |
 | attention_get | tool:attention | attention.get | - | One of your own attention items with the owner's answer, waiting up to wait_s seconds while it is open. |
 | attention_list | tool:attention | attention.list | - | Your own newest 100 attention items (of one status, if given), newest first. |
 | attention_post | tool:attention | attention.post | - | Puts an item in the owner's attention bell: notify (he sees and dismisses it), ask (he picks one of your choices) or review (he approves or rejects your images or HTML mock). He answers only by his own click in the attention panel; in a T3 thread his answer line is sent there, else read it with attention_get. For a tool that needs his Approve, just call that tool: the trusted ask surface asks him. |
@@ -91,6 +98,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | dock_new | tool:act | docks.new | - | Asks the owner to make a new dock of his (Synapse_Overlay's dock_new): kind empty (an empty dock, its + key adds apps) or most_used (filled with the 10 apps Windows has seen him use most). It asks him first in config.new_dock's words: call again with the same inputs and the grant his Approve gives; then the dock is made as the Docks menu's Make makes it and its id is returned. No tool makes a scripts dock. |
 | feed_clear | tool:feed_clear | feed.clear | - | Remove every Feed entry the caller posted, in both streams, from every screen. Only the caller's own entries; no arguments. |
 | find | tool:find | node.find | * | Finds elements you may see, by kind, by text in the id, label or description, and under a node. |
+| grant_redeem | tool:grant_redeem | approvals.redeem | - | Spend a grant on your own call of tool with inputs whose canonical SHA-256 is inputs_sha256: granted is true once, for the client the grant was issued to, before it lapses. A used, lapsed or unknown grant, or another client, tool or inputs, is false and spends nothing. |
 | hide | tool:act | view.hide | - | Hides every dock but Notifications, or shows them again, as the owner's Hide everything key does, set to hidden rather than flipped (Synapse_Overlay's overlay_hide). While you have them hidden, docks kept above and the ask surface stay shown. Checked as a press of that key. Nothing is stored: a restart shows everything. |
 | input_post | tool:input_post | feed.input | - | Publish a final question to the input stream. Needs an owner-managed Feed grant. |
 | lights_get | tool:describe | lights.get | - | The PC's lights (Synapse_Overlay's lights_get): follow (the theme's colours), off, brightness (5 to 100) and each device with its name, route (icue or openrgb), zone, on (the owner has it on), here (found now) and its status (state and text). Checked as describe on the Lights panel's list. |

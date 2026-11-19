@@ -1,0 +1,64 @@
+{
+  "id": "kind.approval_modes",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "approval modes",
+  "description": "Each client's approval mode and since when (Synapse_Overlay's approval_modes table), made by Synapse in the sealed store.approvals and written only by it: bypass only after the owner's say.",
+  "order": 78,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modes"
+      ],
+      "properties": {
+        "modes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(agent|provider|screen):[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "since"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "ask",
+                  "bypass"
+                ]
+              },
+              "since": {
+                "type": "number",
+                "minimum": 0,
+                "description": "When it was last set (seconds since 1970, UTC)."
+              }
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

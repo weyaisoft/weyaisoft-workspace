@@ -1,0 +1,35 @@
+{
+  "id": "behaviour.approval_bypass",
+  "parent_id": "config.approvals",
+  "kind": "behaviour",
+  "label": "Ask the owner about bypass",
+  "description": "Run by Settings' Approvals group when the owner picks Bypass for a client; the group sets which client. The rules on config.approvals ask him first, so bypass is set only by his Approve.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "approvals.mode",
+    "inputs": {
+      "caller": "agent:none",
+      "mode": "bypass"
+    }
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
+}

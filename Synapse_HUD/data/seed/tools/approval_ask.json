@@ -1,0 +1,83 @@
+{
+  "id": "tool.approval_ask",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "approval_ask",
+  "description": "Ask the owner to approve one call of one of your tools with exact inputs. The ask is drawn on the trusted surface above everything else, naming you, with what (your words for the step) and detail as plain text and Approve and Refuse; only his click there answers it. Unanswered after timeout_s (default: the permission defaults' ask_timeout_s) it ends cancelled. Wait for the answer with ask_wait; an ask event also tells you when it ends.",
+  "order": 60,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "approval_ask",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "inputs_sha256",
+        "what"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+        },
+        "inputs_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the canonical JSON of the tool's inputs without grant: keys sorted, separators , and :, UTF-8, no NaN."
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "\\S"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "ask_id",
+        "status",
+        "expires_in_s"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending"
+          ]
+        },
+        "expires_in_s": {
+          "type": "number"
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:approval_ask",
+    "capability": "approvals.ask"
+  },
+  "settings": {},
+  "permissions": []
+}

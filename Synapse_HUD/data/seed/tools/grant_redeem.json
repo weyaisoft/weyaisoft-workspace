@@ -1,0 +1,54 @@
+{
+  "id": "tool.grant_redeem",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "grant_redeem",
+  "description": "Spend a grant on your own call of tool with inputs whose canonical SHA-256 is inputs_sha256: granted is true once, for the client the grant was issued to, before it lapses. A used, lapsed or unknown grant, or another client, tool or inputs, is false and spends nothing.",
+  "order": 62,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "grant_redeem",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant",
+        "tool",
+        "inputs_sha256"
+      ],
+      "properties": {
+        "grant": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+        },
+        "inputs_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "granted"
+      ],
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "granted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:grant_redeem",
+    "capability": "approvals.redeem"
+  },
+  "settings": {},
+  "permissions": []
+}

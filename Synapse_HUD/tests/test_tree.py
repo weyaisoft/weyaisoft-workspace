@@ -208,8 +208,9 @@ class Engine(unittest.TestCase):
             self.perms.set_approval_mode("agent:t3-1", "bypass", by="agent:t3-1")
         self.perms.set_approval_mode("agent:t3-1", "bypass", by="owner")
         self.assertEqual(self.perms.standing_warnings(), ["agent:t3-1"])
-        passed = self.perms.request("agent:t3-1", "tool:move", "button.t3", {})
-        self.assertEqual((passed.answer, passed.via, passed.ask_id), ("allow", "bypass", None))
+        # Bypass is only a mode the caller reads (issue 343, Synapse_Overlay's): the ask still happens.
+        asked = self.perms.request("agent:t3-1", "tool:move", "button.t3", {})
+        self.assertEqual((asked.answer, asked.via, asked.ask_id in self.perms.pending()), ("ask", None, True))
         self.store.update("button.t3", {"permissions": [{"who": "agent:*", "what": "*", "answer": "deny"}]},
                           self.store.get("button.t3")["revision"])
         self.assertEqual(self.perms.request("agent:t3-1", "tool:move", "button.t3", {}).answer, "deny")
