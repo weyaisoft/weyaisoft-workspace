@@ -163,9 +163,10 @@ Lacks:
   highlighted entry, every one as the overlay's does (each entry's `by_key`, true on all of them; an entry set false
   runs on a click only and Enter on it says "<label> runs on a click only"). Enter counts only as the owner's own key
   while the launcher has the keyboard (`host.py` real_enter): the launcher's window is in front and an Enter key went
-  down on a keyboard device just before (Raw Input on the hotkey thread, `win32.Hotkeys.take_enter`, which keeps
-  nothing of any other key), each press used once. A program's made-up Enter (it comes with no device), a page
-  message with no key behind it, an agent, or Enter after the launcher was put away runs nothing.
+  down on a keyboard device just before, with that window in front as it did (Raw Input on the hotkey thread,
+  `win32.Hotkeys.take_enter`, which keeps nothing of any other key), each press used once. A program's made-up Enter
+  (it comes with no device), a page message with no key behind it, an agent, an Enter pressed in another app just
+  before the launcher opened, or Enter after the launcher was put away runs nothing.
 - Where the HUD differs: a command that fails stays open with its reason, where the overlay puts the launcher away
   whatever happened. The commands are listed under
   their own groups in the records' order, not under "Commands" with the headings above the search.

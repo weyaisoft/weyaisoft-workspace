@@ -611,10 +611,11 @@ class Hotkeys:
         self.thread, self.thread_id, self.on, self.keys_on = None, 0, False, False
         self.held = set()  # Modifiers (the record's names) held down on a keyboard device now.
         self.faked = set()  # Actions whose made-up press is logged, until they are pressed for real.
-        # The launcher's Enter (take_enter): how many times Enter went down on a keyboard device, when it last did and
-        # how many of those a launcher Enter has used. Only that is kept of Enter, and nothing of any other key.
+        # The launcher's Enter (take_enter): how many times Enter went down on a keyboard device, when it last did, the
+        # window in front as it did and how many of those a launcher Enter has used. Only that is kept of Enter, and
+        # nothing of any other key.
         self.enter_lock, self.clock = threading.Lock(), time.monotonic
-        self.enters, self.enter_at, self.enters_used = 0, None, 0
+        self.enters, self.enter_at, self.enter_front, self.enters_used = 0, None, 0, 0
 
     def start(self):
         with self.life:
@@ -657,11 +658,12 @@ class Hotkeys:
     def key(self, vk, down, injected):
         """One raw keyboard report: a modifier is held from its key-down on a keyboard device (one with no device,
         SendInput's, never counts) until its key-up from any source; an Enter key-down on a keyboard device is counted
-        for take_enter. Other keys are not kept."""
+        for take_enter, with the window in front as it went down. Other keys are not kept."""
         if vk == VK_RETURN:
             if down and not injected:
+                front = foreground()
                 with self.enter_lock:
-                    self.enters, self.enter_at = self.enters + 1, self.clock()
+                    self.enters, self.enter_at, self.enter_front = self.enters + 1, self.clock(), front
             return
         name = self.holder.rules.modifier_vks.get(vk)
         if name is None:
@@ -678,14 +680,15 @@ class Hotkeys:
         with self.enter_lock:
             self.enters_used = self.enters  # Nor an Enter from before the switch.
 
-    def take_enter(self, fresh_s):
-        """Whether Enter went down on a keyboard device within fresh_s seconds and no launcher Enter has used that
-        press yet; used up if so, so one press runs one entry (the owner, 19 November 2026: Enter runs every launcher
-        entry). A key a program makes up comes with no device and was never counted; nor was anything while the
-        keyboard or the desktop switches were not watched (as press())."""
+    def take_enter(self, fresh_s, hwnd):
+        """Whether Enter went down on a keyboard device within fresh_s seconds with window hwnd in front and no
+        launcher Enter has used that press yet; used up if so, so one press runs one entry (the owner, 19 November 2026:
+        Enter runs every launcher entry). A key a program makes up comes with no device and was never counted; nor was
+        anything while the keyboard or the desktop switches were not watched (as press()); nor is an Enter pressed in
+        another app, just before the launcher opened or while another window had the keyboard."""
         with self.enter_lock:
             fresh = self.enter_at is not None and self.clock() - self.enter_at <= fresh_s
-            if self.keys_on and self.enters > self.enters_used and fresh:
+            if self.keys_on and self.enters > self.enters_used and fresh and hwnd and self.enter_front == hwnd:
                 self.enters_used = self.enters
                 return True
             return False

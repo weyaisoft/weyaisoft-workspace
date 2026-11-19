@@ -1099,8 +1099,9 @@ class Host:
 
     def real_enter(self, window):
         """Whether the launcher page's Enter is the owner's own key: its window has the keyboard (it is in front) and an
-        Enter key went down on a keyboard device just before (ENTER_FRESH_S), not used by an earlier Enter
-        (win32.Hotkeys.take_enter, which keeps nothing of any other key). A program's made-up Enter comes with no
+        Enter key went down on a keyboard device just before (ENTER_FRESH_S) while it was in front, not used by an
+        earlier Enter (win32.Hotkeys.take_enter, which keeps nothing of any other key): one pressed in another app
+        before the launcher opened never counts. A program's made-up Enter comes with no
         device, so it never counts, nor does a page message with no key behind it. Its raw input may be read just after
         the page's message, so this waits up to CATCH_UP_S for it. The second exception to keys acting as nobody
         (the owner, 19 November 2026: Enter runs every launcher entry, as Synapse_Overlay's; the first is Rename)."""
@@ -1108,7 +1109,7 @@ class Host:
         if hotkeys is None or not window.hwnd or win32.foreground() != window.hwnd:
             return False
         end = time.monotonic() + CATCH_UP_S
-        while not hotkeys.take_enter(ENTER_FRESH_S):
+        while not hotkeys.take_enter(ENTER_FRESH_S, window.hwnd):
             if time.monotonic() >= end:
                 return False
             time.sleep(0.01)

@@ -284,6 +284,27 @@ class Running(Base):
         self.assertTrue(self.hud.view.is_open("hud.attention"))
         self.assertFalse(self.hud.view.is_open(DOCK))
 
+    def test_an_enter_pressed_in_another_app_is_not_the_launchers(self):
+        """Review B: an Enter the owner pressed in another app just before the launcher opened (or with another window in
+        front) never counts for the launcher's Enter, so a program's made-up Enter in the launcher cannot ride on
+        it; and one Enter is used once, even when the entry it ran on was refused."""
+        host = self.host()
+        front = [NOTEPAD]
+        self.foreground(front)
+        w = self.window(host)
+        host.hotkeys.keys_on = True
+        host.hotkeys.key(VK_RETURN, True, False)  # His Enter in Notepad.
+        host.on_hotkey("launcher")
+        host.watch_launcher()
+        self.assertEqual(front[0], w.hwnd)
+        self.launch(host, w, "overlay.attention", key="injected")
+        self.assertFalse(self.hud.view.is_open("hud.attention"))
+        self.launch(host, w, "cameras.usb-1")  # His Enter in the launcher, on an entry no longer listed: refused.
+        self.launch(host, w, "overlay.attention", key="injected")  # That Enter is used.
+        self.assertFalse(self.hud.view.is_open("hud.attention"))
+        self.launch(host, w, "overlay.attention")
+        self.assertTrue(self.hud.view.is_open("hud.attention"))
+
     def test_enter_on_an_entry_set_to_click_only_says_so_and_runs_nothing(self):
         """by_key stays a data choice: an entry set false runs on a click only, and Enter on it says so at the top."""
         node = self.store.get(LIST)
