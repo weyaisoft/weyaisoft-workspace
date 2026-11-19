@@ -21,7 +21,8 @@ hours) are the settings window's Attention group (store.settings).
   line; a notify or a withdrawn item sends nothing.
 - sweep(): items past their expiry end expired; with fyi_auto_dismiss above 0 an open FYI older than that is dismissed
   (a notify, surface auto) or expires (an ask or review); media goes media_kept_days after an item closes.
-- seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen ones.
+- seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen
+  ones, and only unseen open items light the PC's alerts (alerting, lighting/plan.py).
 
 Where it differs from the overlay (a HUD decision, not a copy): an ask that asks for a grant (grant_for) is the HUD's
 own permission ask on the trusted ask surface, so attention items carry no grant_for. The answer line is the
@@ -111,6 +112,15 @@ def bell_off(now, latest, unseen, hide_after_min, back_every_min):
     if not (back_every_min and unseen):
         return True
     return age % (shown + gone) >= shown
+
+
+def alerting(store):
+    """The open items the panel has not shown, for the PC's lights (lighting/plan.alert): [{"kind", "urgency",
+    "created"}] (Synapse_Overlay attention.alerting). seen_at is kept on the item, so it outlasts a restart; an item no
+    longer open drops out."""
+    return [{"kind": n["fields"]["kind"], "urgency": n["fields"]["urgency"], "created": n["fields"]["created_at"]}
+            for n in store.children(STORE) if n["kind"] == KIND and n["fields"]["status"] == "open"
+            and n["fields"].get("seen_at") is None]
 
 
 def agent_name(caller):

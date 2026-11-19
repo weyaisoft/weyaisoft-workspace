@@ -71,6 +71,7 @@ class SettingsWindow(unittest.TestCase):
                          ["settings.look", "settings.hotkeys", "settings.motion", "settings.spacing", "settings.sizes",
                           "settings.attention",
                           "settings.services", "settings.linked_hosts", "settings.monitor", "settings.cameras",
+                          "settings.lighting",  # lighting_alerts (issue 326).
                           "settings.io", "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")

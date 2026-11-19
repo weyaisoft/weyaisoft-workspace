@@ -1,11 +1,13 @@
-"""The PC's lights following the theme, ported from Synapse_Overlay's lighting/lights.py (docs/reference/overlay-buttons/
-lights.md): one worker thread of its own, never holding the store's lock or the window host's while it talks to a
-device (the store is read and written in short calls between device calls, as the overlay reads its registry under
-the hub's lock and lets it go before any device call).
+"""The PC's lights following the theme and the attention alerts, ported from Synapse_Overlay's lighting/lights.py
+(docs/reference/overlay-buttons/lights.md): one worker thread of its own, never holding the store's lock or the window
+host's while it talks to a device (the store is read and written in short calls between device calls, as the overlay
+reads its registry under the hub's lock and lets it go before any device call).
 
 The settings are the light list's (kind light_list, hud.lights.list): lighting_follow, lighting_off,
 lighting_brightness, lighting_devices, lighting_openrgb and lighting_openrgb_detectors, as the overlay's lighting-*
-settings. Only the Lights panel (the owner's clicks) and lights_set change the first three.
+settings. Only the Lights panel (the owner's clicks) and lights_set change the first three. lighting_alerts (a row in the
+Settings window's Lighting group) and lighting_alert_look say what an attention item the owner has not seen puts on every
+zone (plan.alert, from core/attention.py alerting).
 
 lighting_follow off (the default): no route is open; turning it off closes both, so iCUE has its devices back and
 Synapse's OpenRGB ends. The iCUE route runs through the lighting keeper (keeper.py), which outlives the HUD: at the HUD's
@@ -21,7 +23,7 @@ opens the routes again).
 
 Each device that is on and here is painted with plan.frame's colours only when they change (sending the same colour
 again makes a second writer take turns with it, which flickers); idle_s or 1/fps seconds later the frame is worked out
-again (fps while the theme breathes, as lighting_breathe sets it). The colours are the theme in use's, or the theme a
+again (fps while the theme breathes or an alert shows). The colours are the theme in use's, or the theme a
 layout kept for the lights (the themes store's lights_theme, the overlay's lights_skin), its palette as the skin's part
 named by the light list's skin_part changes it. A device that refuses is left until the next finding, its status saying
 why; the others still paint. Switching a device off lets it go (iCUE takes it back).
@@ -48,6 +50,7 @@ from pathlib import Path
 import psutil
 from jsonschema import Draft202012Validator
 
+from ..attention import alerting
 from ..kinds import rule
 from ..settings import Registry
 from ..store import RecordInvalid, StaleRevision
@@ -475,7 +478,8 @@ class Lights:
 
     # Painting ---------------------------------------------------------------------------------------------------------
     def step(self):
-        """Work out the frame and paint what changed; returns whether the theme's breathe is moving."""
+        """Work out the frame and paint what changed; returns whether an effect is moving (the theme's breathe or an
+        alert)."""
         node, v, words = self._now()
         if node is None:  # No light list: nothing is driven.
             if self.routes:
@@ -510,8 +514,9 @@ class Lights:
             if node is None:
                 return False
         src = source(self.store, node["fields"].get("skin_part"))
-        zones, moving = plan.frame(src, v["lighting_brightness"] / 100, v["lighting_off"], reduce, now,
-                                   v["lighting_breathe"])
+        shown = plan.alert(alerting(self.store), v["lighting_alerts"], v["lighting_alert_look"])
+        zones, moving = plan.frame(src, shown, v["lighting_brightness"] / 100, v["lighting_off"], reduce, now,
+                                   v["lighting_breathe"], v["lighting_alert_look"])
         routes_word = words["routes"]
         status = {}
         for row in v["lighting_devices"]:
@@ -547,7 +552,7 @@ class Lights:
                 status[key] = ("running", words["lights_off"] if v["lighting_off"] else
                                fill(words["on_fixed"], fixed=fixed) if fixed else words["on"])
         self._say(status)
-        self._record(node, v, words, status, reduce, src)
+        self._record(node, v, words, status, reduce, src, shown)
         return moving
 
     def _let_go(self, route, key):
@@ -576,10 +581,10 @@ class Lights:
         return {"state": state, "text": text}
 
     # The state file -------------------------------------------------------------------------------------------------
-    def state(self, v, words, status, reduce, src=None):
-        """The lighting state (state.schema.json) without written, checked and pid."""
+    def state(self, v, words, status, reduce, src=None, shown=None):
+        """The lighting state (state.schema.json) without written, checked and pid. shown: plan.alert's answer."""
         src = src or source(self.store, (holder(self.store) or {"fields": {}})["fields"].get("skin_part"))
-        zones, pattern = plan.describe(src, v["lighting_brightness"] / 100, v["lighting_off"], reduce)
+        zones, pattern = plan.describe(src, shown, v["lighting_brightness"] / 100, v["lighting_off"], reduce)
         _, effect = plan.theme_zones(src)
         routes = {}
         for name in ROUTES:
@@ -610,11 +615,14 @@ class Lights:
                             "pattern": "static" if kept else pattern if lit else None,
                             "fixed_colour": self.fixed.get(row["id"]),
                             "state": state, "text": text})
+        alert = None
+        if shown is not None and not v["lighting_off"] and v["lighting_follow"]:
+            alert = {"effect": pattern, "colour": shown[1], "hex": plan.hex_colour(zones[plan.ZONES[0]])}
         return {"schema_version": 1, "follow": v["lighting_follow"], "off": v["lighting_off"],
                 "brightness": v["lighting_brightness"], "reduce_motion": reduce,
                 "theme": {"id": src["theme"], "kept": src["kept"], "block": bool(src.get("lighting")),
                           "effect": effect},
-                "routes": routes, "devices": devices}
+                "alert": alert, "routes": routes, "devices": devices}
 
     def _icue_here(self, route_state):
         """Whether iCUE runs: yes while its route is open, else the process list, looked at most every find_s."""
@@ -640,7 +648,7 @@ class Lights:
         except Exception as e:  # noqa: BLE001 - stopping goes on; the file's checked shows it stale.
             self.emit({"lighting": "state not written", "reason": f"{type(e).__name__}: {e}"[:300]})
 
-    def _record(self, node, v, words, status, reduce, src=None, force=False):
+    def _record(self, node, v, words, status, reduce, src=None, shown=None, force=False):
         """Write the state file when the state changed, and every find_s even when it has not, so checked says the
         worker is still alive. One that cannot be built, fails its schema or cannot be written is said once per reason,
         the old file is removed so nothing reads it as current, and it is tried again find_s later, not at each frame;
@@ -648,7 +656,7 @@ class Lights:
         if self.state_path is None or (not force and self.recorded is None and self.clock() < self.record_due):
             return
         try:
-            doc = self.state(v, words, status, reduce, src)
+            doc = self.state(v, words, status, reduce, src, shown)
             if doc == self.recorded and self.clock() < self.check_due:
                 return
             now = datetime.now().astimezone().isoformat(timespec="seconds")
