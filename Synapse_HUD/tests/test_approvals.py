@@ -3,6 +3,7 @@ a restart with their standing warnings; the approval mode tools and events; a se
 ask_wait, grant_redeem); a button's or a kept item's tool that answers needs_approval. Temp databases, an injected
 clock; the only stand-in is the service's UTCP client (its replies scripted), so Services.call itself is exercised."""
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -263,6 +264,25 @@ class ApprovalTests(unittest.TestCase):
         self.perms.approval_mode = closed_just_after
         try:
             self.call("approval_mode_request", {"mode": "bypass"})
+        finally:
+            del self.perms.approval_mode
+        self.assertEqual((self.perms.approval_mode("agent:alpha"), self.warning_docks()), ("ask", []))
+
+    def test_owner_closing_the_warning_as_settings_picks_bypass_again_leaves_it_at_ask(self):
+        """Review A (round 3): Settings' Bypass read bypass as on, then wrote bypass, so his x landing between the two
+        was undone without the ask Bypass makes on the trusted surface."""
+        self.perms.set_approval_mode("agent:alpha", "bypass", OWNER)
+        read = self.perms.approval_mode
+
+        def closed_just_after(caller):
+            mode = read(caller)
+            if sys._getframe(1).f_code.co_name == "apply":  # Apply's own read, not the list's sort.
+                self.approvals.warning_closed(self.approvals.warnings.dock_id(caller))  # the owner's x lands here.
+            return mode
+
+        self.perms.approval_mode = closed_just_after
+        try:
+            self.reg.apply("setting.approval_modes", {"op": "set", "field": "agent:alpha", "value": "bypass"})
         finally:
             del self.perms.approval_mode
         self.assertEqual((self.perms.approval_mode("agent:alpha"), self.warning_docks()), ("ask", []))

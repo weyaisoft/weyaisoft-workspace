@@ -265,9 +265,11 @@ class ApprovalsPage:
             raise ValueError(words["list_changed"])
         if mode not in MODES:
             raise ValueError(fill(words["one_of"], modes=", ".join(MODES)))
-        if mode == "ask" or self.permissions.approval_mode(caller) == "bypass":
+        if mode == "ask":
             self.permissions.set_approval_mode(caller, mode, OWNER)
             return "saved"
+        if self.permissions.approval_mode(caller) == "bypass":  # Written again by nobody: his x after this read
+            return "saved"  # stands, as approval_mode_request's; bypass is written only after his Approve.
         if self.behaviours is None:
             raise ValueError(words["cannot_ask"])
         run = self.behaviours.run(OWNER, self.BEHAVIOUR, given={"caller": caller, "mode": "bypass"})
