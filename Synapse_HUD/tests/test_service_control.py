@@ -182,7 +182,7 @@ class Control(unittest.TestCase):
         self.assertEqual(len(started), 1)
         self.assertIn("ended before it took the watch; not starting another", lines[-1])
 
-    def test_a_lifecycle_line_that_cannot_be_written_is_dropped_so_the_stop_still_closes_everything(self):
+    def test_quiet_drops_a_line_that_cannot_be_written_instead_of_raising(self):
         from synapse_hud.__main__ import _log_file, _quiet
         folder = self.runtime / "service.log"
         folder.mkdir()  # A path that cannot be opened as a file: every write raises OSError.
@@ -347,7 +347,7 @@ class Watcher(unittest.TestCase):
         self.assertEqual(len(self.started), 1)  # Not started again: it never came up.
         self.assertIn("exited with code 2 before it came up; not starting it again", self.lines[-1])
 
-    def test_a_copy_this_user_cannot_reach_keeps_its_record_and_the_watcher_still_logs_the_failed_start(self):
+    def test_a_copy_this_user_cannot_reach_does_not_end_the_watcher_before_it_logs_the_failed_start(self):
         lifecycle.write_state(self.runtime, state="running", port=8850)  # An elevated copy's record.
 
         def denied(opener, access, name):
