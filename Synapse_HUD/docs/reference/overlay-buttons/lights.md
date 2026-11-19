@@ -71,8 +71,9 @@ lighting-follow, lighting-off, lighting-brightness: readOnly in Settings (only t
 
 Built on feat/lights (`docs/evidence/lights/README.md` checks each step above). Not built:
 
-- Lighting alerts (the overlay's lighting-alerts and the alert colours over the theme): the HUD has no attention items
-  yet, so the help line's "Alerts too" has nothing to show.
+- Lighting alerts (the overlay's lighting-alerts and the alert colours over the theme): still not built. The HUD has had
+  attention items since (`synapse_hud/core/attention.py`), but the lights do not read them
+  (`synapse_hud/core/lighting/plan.py` has no alert step), so the help line's "Alerts too" still has nothing to show.
 - The Settings window's Lighting rows (alerts, devices with their on switch and status, the OpenRGB path, the
   detectors): the settings exist on `hud.lights.list` and the lights read them; no row draws them yet, as the Cameras
   group's rows.

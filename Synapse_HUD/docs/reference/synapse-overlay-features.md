@@ -1,5 +1,9 @@
 # Synapse_Overlay feature inventory against Synapse_HUD's plan
 
+> **Out of date for HUD status.** The "Synapse_HUD coverage" column below is as of 14 November 2026, before most of
+> the HUD was built. For what the HUD has today, read section 4 of each page in [overlay-buttons/](overlay-buttons/README.md),
+> which covers every feature here. This file stays as the first inventory.
+
 This is the feature inventory of Synapse_Overlay (`D:\Projects\Synapse_Overlay`), checked against Synapse_HUD's plan
 (`PRD/brainstorm.json` BRN items and `PRD/prd.json` REQ items), so nothing is lost at cutover.
 
