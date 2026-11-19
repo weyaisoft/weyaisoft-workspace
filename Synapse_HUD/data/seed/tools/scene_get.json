@@ -1,0 +1,87 @@
+{
+  "id": "tool.scene_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "scene_get",
+  "description": "What is on screen as the owner sees it: the layout and skin in use, overlay_on, all_hidden, the monitors and every dock the rules let you read, each as part_get describes it. Never a secret, a button's tool, inputs or program, or a camera stream's address. Where a dock is and whether it shows are null while no window host runs.",
+  "order": 75,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "scene_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "layout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overlay_on": {
+          "type": "boolean"
+        },
+        "all_hidden": {
+          "type": "boolean"
+        },
+        "monitors": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "scene.get"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1703,6 +1703,21 @@ class Host:
                 out.append({"key": key, "rect": [int(v) for v in rect], "visible": shown})
         return out
 
+    def part_state(self, dock_id):
+        """scene_get's and part_get's view of a dock (core/scene_read.py): visible, hidden_because (why_not's code, None
+        while it shows) and rect (where Windows has its window while it shows, else null)."""
+        why = self.why_not(dock_id, self._overlay_off())
+        with self.lock:
+            window = self.windows.get(dock_id)
+        shown = bool(window is not None and window.visible and window.hwnd and why is None)
+        rect = win32.rect(window.hwnd) if shown else None
+        return {"visible": shown, "hidden_because": why, "rect": [int(v) for v in rect] if rect else None}
+
+    @staticmethod
+    def monitor_list():
+        """The monitors as scene_get lists them: name, primary and rect."""
+        return [{"name": m["name"], "primary": bool(m["primary"]), "rect": list(m["rect"])} for m in win32.monitors()]
+
     @staticmethod
     def monitor_rects():
         return [m["rect"] for m in win32.monitors()]

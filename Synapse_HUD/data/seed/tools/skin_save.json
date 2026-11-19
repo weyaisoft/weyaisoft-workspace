@@ -1,0 +1,485 @@
+{
+  "id": "tool.skin_save",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "skin_save",
+  "description": "Save a skin (Synapse_Overlay's overlay-skin.v1) as the owner's own, at once; its theme_id must name a theme. The skin in use saved again is drawn again.",
+  "order": 81,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "skin_save",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skin": {
+          "title": "Overlay skin v1",
+          "description": "A theme plus changes per part kind. It never changes the hub's approval asks, nor the text size (owner, 2026-11-12); an older file's per-part scale is read and left unused (style.py).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "skin_id",
+            "label",
+            "theme_id"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "skin_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "theme_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            },
+            "parts": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "panel": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ink": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "muted": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "accent": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "alert": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "ok": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paper": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "line": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "soft": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        }
+                      }
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1,
+                      "description": "Used when the plan and owner set none."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "edge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                },
+                "dock": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ink": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "muted": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "accent": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "alert": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "ok": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paper": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "line": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "soft": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        }
+                      }
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1,
+                      "description": "Used when the plan and owner set none."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "edge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                },
+                "hud": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ink": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "muted": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "accent": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "alert": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "ok": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paper": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "line": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "soft": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        }
+                      }
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1,
+                      "description": "Used when the plan and owner set none."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "edge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                },
+                "toast": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ink": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "muted": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "accent": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "alert": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "ok": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paper": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "line": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "soft": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        }
+                      }
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1,
+                      "description": "Used when the plan and owner set none."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "edge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                },
+                "launcher": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ink": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "muted": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "accent": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "alert": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "ok": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paper": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "line": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "soft": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        }
+                      }
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1,
+                      "description": "Used when the plan and owner set none."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "edge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                },
+                "marks": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "ink": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "muted": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "accent": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "alert": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "ok": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "paper": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "line": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "soft": {
+                          "type": "string",
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        }
+                      }
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0.2,
+                      "maximum": 1,
+                      "description": "Used when the plan and owner set none."
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 16
+                    },
+                    "edge": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 4
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "skin"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "saved": {
+          "type": "string"
+        },
+        "refused": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:styles",
+    "capability": "styles.skin_save"
+  },
+  "settings": {},
+  "permissions": []
+}

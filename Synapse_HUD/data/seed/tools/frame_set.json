@@ -1,0 +1,145 @@
+{
+  "id": "tool.frame_set",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "frame_set",
+  "description": "Set the frame of a container of yours where it is drawn (monitor, if named, must be the one it is on): opacity (0.2 to 1), locked, click_through, and size (logical px, kept as a window the owner resized is). Kept as his own frames are, until frame_reset; what you do not name stays.",
+  "order": 83,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "frame_set",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "container_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "monitor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "click_through": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 200,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 40,
+              "maximum": 10000
+            }
+          }
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "container_id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "opacity"
+          ]
+        },
+        {
+          "required": [
+            "locked"
+          ]
+        },
+        {
+          "required": [
+            "click_through"
+          ]
+        },
+        {
+          "required": [
+            "size"
+          ]
+        }
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "monitor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "click_through": {
+          "type": "boolean"
+        },
+        "sized": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:styles",
+    "capability": "frames.set"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "store.container_layouts",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Container layouts",
+  "description": "Agents' saved container layouts (layout_save, layout_show; Synapse_Overlay's layouts folder), each its saver's.",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "container_layout"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

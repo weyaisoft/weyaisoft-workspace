@@ -174,12 +174,12 @@ Read at Synapse_Overlay master `885a329` (2026-11-16). The count, 66, is the TOO
 
 ## 4. What the HUD does not have yet
 
-The HUD's tools are records in `data/seed/tools/` (56 of them), each naming a permission and a capability; whether a
+The HUD's tools are records in `data/seed/tools/` (74 of them), each naming a permission and a capability; whether a
 call goes ahead, asks or is refused comes from permission rules (`data/seed/stores/permissions.json`), not a per-tool
 scope. Its own generic tools (act, answer, create, delete, describe, find, move, matrix, render, render_save,
 render_label, render_comment, feed_clear) have no overlay counterpart of the same name.
 
-Has (43), by the overlay's name: mode_active, modes_list, mode_request, settings_get, attention_post, attention_get,
+Has (61), by the overlay's name: mode_active, modes_list, mode_request, settings_get, attention_post, attention_get,
 attention_list, attention_withdraw, attention_show (`data/seed/tools/attention_show.json`, issue 326), scene_capture,
 scene_snapshot, services_list, cameras_list, screens_list, lights_get, lights_set, service_request, camera_window,
 dock_new, voice_set (`data/seed/tools/tool.voice_set.json`), settings_open, overlay_hide (as `hide`,
@@ -187,8 +187,10 @@ dock_new, voice_set (`data/seed/tools/tool.voice_set.json`), settings_open, over
 monitor_panel (hud/monitor-strip; monitor_panel acts at once, as the overlay's: checked as act and
 action:monitor_panel on the panel's dock, which the permission defaults allow for agents and providers),
 approval_ask, ask_wait, grant_redeem, approval_mode_get, approval_mode_request (hud/approvals, issue 343; approvals.md
-section 4), and container_create, container_list, container_get, container_delete, item_add, item_update, item_move,
-item_remove, events_wait, event_result (hud/agent-tools, issue 354).
+section 4), and, from hud/agent-tools (issue 354): container_create, container_list, container_get, container_delete,
+item_add, item_update, item_move, item_remove, events_wait, event_result, scene_get, part_get, docks_list, skins_list,
+skin_set, theme_save, skin_save, frame_reset, frame_set, layouts_list, layout_save, layout_show, panels_get, dock_apps,
+dock_add, dock_slot_start, dock_edit and overlay_on_request.
 
 Containers, items and events (`synapse_hud/core/containers.py`, `config.containers`): a container is a top-level dock
 of its owner's, which the window host draws while it holds an item; its items are nodes of the kinds of the same names
@@ -198,11 +200,23 @@ close: container.close). The dock kind's `container` field and the item face's `
 (container id, part, group, shared, versions, an item's id, type, group, icon and source_ref). Limits, reserved
 prefixes, the items each part holds, the event log, long results and every refusal's words are `config.containers`.
 Checked as tool:items (allowed for agents and providers by the permission defaults); an item that starts a program is
-checked as tool:programs as well, an ask for agents by the defaults (the overlay's programs scope). Differences from
-the overlay, each for a HUD rule:
+checked as tool:programs as well, an ask for agents by the defaults (the overlay's programs scope).
+
+The rest (`synapse_hud/core/scene_read.py`, `core/themes.py`, `core/docks.py`, `config.agent_tools` for every ask's and
+refusal's words): scene_get, part_get, docks_list, panels_get, skins_list, layouts_list and dock_apps are reads, checked
+as tool:describe, each dock read only where the rules let the caller describe it and see it. skin_set, theme_save,
+skin_save, frame_reset, frame_set, layout_save and layout_show act at once, checked as tool:styles (allowed for agents
+and providers); layout_save and layout_show as tool:items too. Saved container layouts are `container_layout` records
+in `store.container_layouts`, each its saver's. dock_add, dock_edit and overlay_on_request always ask the owner first
+(owner_says: only his Approve lets them through), as action:dock_add or action:dock_edit on the dock and
+action:overlay_on_request on the Overlay on setting; with his grant the change is made as his own click on the dock's
+menu, or his switch, makes it. dock_slot_start runs the slot as the caller (capability:program.start, an ask for agents
+by the defaults: the overlay's programs scope).
+
+Differences from the overlay, each for a HUD rule or a HUD fact:
 
 - A button's action is shown by container_get as its kind (and an event's name), never its service, tool, inputs or
-  program (REQ-0048: a behaviour's inputs are writeOnly).
+  program (REQ-0048: a behaviour's inputs are writeOnly); a saved layout's containers field is writeOnly too.
 - Events are live state (BRN-0015): a restart starts them empty, as every run's; containers stay and are drawn again.
 - Only the owner's own click makes a button's events: a run of another's button by an agent's act makes none, and
   container.event and container.close refuse it.
@@ -212,14 +226,14 @@ the overlay, each for a HUD rule:
 - The overlay's one-to-four-character button icon is kept but not drawn (the HUD's icon is an asset).
 - the owner's typed values reach a container's text and number fields (the page's change message); a toggle or choice
   click on an agent's container is not sent by the page yet.
+- Style, layout and panel files are records the store checks when written, so refused is always empty.
+- A skin is a theme with changes for some parts: skin_set puts its theme in use, and the skin in use is the one whose
+  theme is in use.
+- A frame is one per dock (its settings), not one per monitor: frame_reset's monitor names no other, and frame_set
+  checks a named monitor against the one the container's fields name.
+- A saved layout of the same id is replaced only by its saver; another client's is refused.
+- the owner's docks are the top-level docks of his or Synapse's whose menu adds apps (config.agent_tools); ids are node ids.
+- A rename's new label is the ask's what (the agent's text), never the surface's own words.
 
-Partial (3):
-
-- scene_get, part_get: describe and find give one element or a search (`data/seed/tools/describe.json`,
-  `data/seed/tools/find.json`); no whole-scene read with visible and hidden_because.
-- docks_list: find by kind dock; no per-slot running state.
-
-Lacks (20): skins_list, skin_set, theme_save, skin_save, frame_reset, frame_set, layouts_list, layout_save,
-layout_show, panels_get, dock_apps, dock_add, dock_slot_start, dock_edit, screen_layout_set, overlay_on_request,
-io_update, input_read, output_read, io_access_request (no record for any in `data/seed/tools/`). Whether the generic
-create may add a theme or skin record under `store.themes`: UNTRACED.
+Lacks (5), all lane 9's (the Feed): screen_layout_set, io_update, input_read, output_read and io_access_request.
+Whether the generic create may add a theme or skin record under `store.themes`: UNTRACED.

@@ -40,6 +40,8 @@ from .store import StoreError
 from .tree import Tree
 
 CONFIG = "config.containers"
+TOOL_CONFIG = "config.agent_tools"  # The words frames and layouts refuse with.
+LAYOUTS, LAYOUT_PREFIX = "store.container_layouts", "clayout."  # Saved container layouts.
 CONTAINER_PREFIX, ITEM_PREFIX = "ct.", "it."  # Node ids made here (Tools.create refuses them to anyone else).
 RUN_SUFFIX = ".run"  # A button's behaviour sits under it with this id.
 LOOK = ("layout", "size", "region", "orientation", "item_style", "category")
@@ -239,7 +241,8 @@ class Containers:
                        category=spec.get("category"))
         return out
 
-    def settings_of(self, spec):
+    @staticmethod
+    def settings_of(spec):
         """The dock settings a container's fields give (its place, monitor, orientation, look and frame); the rest is
         the dock kind's defaults."""
         placement = {"monitor": spec["monitor"]}
@@ -604,6 +607,144 @@ class Containers:
             self.tree.delete(current["id"], current["revision"])
         for who in sorted(recipients):
             self._event(who, node, None, "closed", by=by)
+
+    # Frames (Synapse_Overlay's frame_set and frame_reset, hub.frame_set): only the caller's own containers. A frame is
+    # kept in the container dock's settings, as the owner's own changes to a dock are, until frame_reset.
+
+    def _tool_words(self):
+        node = self.store.get(TOOL_CONFIG)
+        if node is None:
+            raise CapabilityError(f"there is no {TOOL_CONFIG}")
+        return node["fields"]["words"]
+
+    def _say(self, word, **values):
+        raise ContainerError(_fill(self._tool_words()[word], **values))
+
+    def frame_set(self, caller, container_id, monitor=None, opacity=None, locked=None, click_through=None, size=None):
+        """Opacity, lock, click-through or size (logical px) of the caller's own container, where it is drawn (monitor,
+        if named, must be that one: the one its fields name, when they name one). What is not named stays as it is."""
+        with self.lock, self.store.tx():
+            node = self.find(caller, container_id)
+            if not self.items(node["id"]):
+                self._say("not_on_screen", container_id=container_id)
+            drawn = (node["settings"].get("placement") or {}).get("monitor")
+            if monitor is not None and drawn is not None and monitor != drawn:
+                self._say("monitor_other", container_id=container_id, drawn=drawn, monitor=monitor)
+            settings = _copy(node["settings"])
+            frame = settings.setdefault("frame", {})
+            for key, value in (("opacity", opacity), ("locked", locked), ("click_through", click_through)):
+                if value is not None:
+                    frame[key] = value
+            if size is not None:
+                settings["sizing"] = {**(settings.get("sizing") or {}), "resizable": True, "mode": "resizable",
+                                      "size": {"width": size["width"], "height": size["height"]}}
+            node = self.store.update(node["id"], {"settings": settings}, node["revision"])
+            values = self.tree.settings(node["id"])["values"]
+            kept, sized = values.get("frame") or {}, (values.get("sizing") or {}).get("size")
+            return {"monitor": drawn, "opacity": kept.get("opacity", 1), "locked": bool(kept.get("locked")),
+                    "click_through": bool(kept.get("click_through")), "sized": sized is not None,
+                    "size": [sized["width"], sized["height"]] if sized else None}
+
+    def frame_reset(self, caller, container_id, monitor="*"):
+        """the owner's moves, sizes, opacity, lock and click-through for the caller's own container forgotten, so it is
+        drawn as created again. The HUD keeps one frame per dock, so monitor names no other."""
+        with self.lock, self.store.tx():
+            node = self.find(caller, container_id)
+            settings = self.settings_of(node["fields"]["container"]["spec"])
+            if settings == node["settings"]:
+                return {"reset": []}
+            self.store.update(node["id"], {"settings": settings}, node["revision"])
+            return {"reset": [monitor]}
+
+    # Saved container layouts (Synapse_Overlay's layouts_list, layout_save, layout_show; overlay-container-layout.v2):
+    # records in store.container_layouts, each its saver's; a container's buttons are kept whole there (the record's
+    # containers field is writeOnly, so no agent reads what another's buttons run).
+
+    def item_doc(self, node):
+        """An item as overlay-item.v1 has it, a button with its whole action (for a saved layout only)."""
+        view = self.item_view(node)
+        out = {k: v for k, v in view.items() if k not in ("owner", "position", "version")}
+        if view["type"] != "button":
+            return out
+        behaviour = self.store.get(node["fields"].get("behaviour") or "")
+        inputs = _copy((behaviour or {}).get("fields", {}).get("inputs") or {})
+        kind = node["fields"]["item"]["action"]
+        if kind == "command":
+            ids = {i["id"]: i["fields"]["item"]["item_id"] for i in self.items(node["parent_id"])}
+            bound = {k: ({"$control": ids.get(v["$control"], v["$control"])}
+                         if isinstance(v, dict) and "$control" in v else v) for k, v in inputs["inputs"].items()}
+            out["action"] = {"kind": "command", "service": inputs["service"], "tool": inputs["tool"], "inputs": bound}
+        elif kind == "program":
+            out["action"] = {"kind": "program", "program": inputs["program"],
+                             **({"args": inputs["args"]} if "args" in inputs else {}),
+                             **({"cwd": inputs["folder"]} if "folder" in inputs else {})}
+        elif kind == "event":
+            out["action"] = {"kind": "event", "event": inputs["event"]}
+        else:
+            out["action"] = {"kind": "close"}
+        return out
+
+    def layouts(self):
+        out = []
+        for node in self.store.children(LAYOUTS):
+            f = node["fields"]
+            out.append({"layout_id": f["layout_id"], "label": f["label"], "skin_id": f["skin_id"],
+                        "owner": short(node["owner"]), "containers": [c["container_id"] for c in f["containers"]]})
+        return {"layouts": out, "refused": []}
+
+    def layout_save(self, caller, layout_id, label, skin_id):
+        """The caller's containers, with its own items in them (another client's items in a shared one stay theirs),
+        and the skin in use, saved as layout_id; the same id of the caller's replaces it."""
+        with self.lock, self.store.tx():
+            nodes = sorted(self._containers(caller), key=lambda n: n["fields"]["container"]["container_id"])
+            if not nodes:
+                self._say("no_containers")
+            containers = [{"container_id": n["fields"]["container"]["container_id"],
+                           "container": _copy(n["fields"]["container"]["spec"]),
+                           "items": [self.item_doc(i) for i in self.items(n["id"]) if i["owner"] == caller]}
+                          for n in nodes]
+            fields = {"layout_id": layout_id, "label": label, "skin_id": skin_id, "containers": containers}
+            node_id = LAYOUT_PREFIX + layout_id
+            current = self.store.get(node_id)
+            if current is not None and current["owner"] != caller:
+                self._say("layout_taken", layout_id=layout_id)
+            if current is None:
+                self.store.create({"id": node_id, "parent_id": LAYOUTS, "kind": "container_layout", "label": label,
+                                   "description": clip(f"{short(caller)}'s saved containers {layout_id}.", 500),
+                                   "order": 0, "owner": caller, "lifetime": None, "fields": fields, "settings": {},
+                                   "permissions": []})
+            else:
+                self.store.update(node_id, {"label": label, "fields": fields}, current["revision"])
+            return {"saved": layout_id, "containers": [c["container_id"] for c in containers]}
+
+    def layout(self, layout_id):
+        node = self.store.get(LAYOUT_PREFIX + layout_id)
+        if node is None or node["kind"] != "container_layout":
+            self._say("no_layout", layout_id=layout_id)
+        return node["fields"]
+
+    def layout_show(self, caller, layout_id, schemas=None):
+        """A saved layout's containers created for the caller (all or none), replacing those it made from the same
+        layout before; a container of the caller's with the same id that this layout did not make is refused."""
+        doc = self.layout(layout_id)
+        items = [i for c in doc["containers"] for i in c["items"]]
+        schemas = self.schemas(items, caller) if schemas is None else schemas
+        with self.lock, self.store.tx():
+            new_ids = {c["container_id"] for c in doc["containers"]}
+            for c in doc["containers"]:
+                row = self.store.get(container_node(caller, c["container_id"]))
+                if row is not None and row["fields"]["container"]["from_layout"] != layout_id:
+                    self._say("from_layout", container_id=c["container_id"], layout_id=layout_id)
+            old = [n for n in self._containers(caller) if n["fields"]["container"]["from_layout"] == layout_id]
+            for row in old:
+                if row["fields"]["container"]["container_id"] not in new_ids:
+                    self._close(row, "layout", self._item_owners(row) - {caller})
+            for c in doc["containers"]:
+                self.create(caller, c["container_id"], c["container"], c["items"], from_layout=layout_id,
+                            replace=True, schemas=schemas)
+            self.changed.notify_all()
+            return {"status": "shown", "layout_id": layout_id, "created": sorted(new_ids),
+                    "replaced": sorted(r["fields"]["container"]["container_id"] for r in old)}
 
     # Events.
 

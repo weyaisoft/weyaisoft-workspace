@@ -1,0 +1,93 @@
+{
+  "id": "tool.layout_show",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "layout_show",
+  "description": "Show a saved layout: its containers are created for you (all or none), replacing those it created before (one of yours with the same id it did not make is refused), and its skin is used. Checked as tool:items too; a program item as tool:programs.",
+  "order": 86,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "layout_show",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layout_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "layout_id"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "layout_id": {
+          "type": "string"
+        },
+        "created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "replaced": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "active_skin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skin_missing": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:styles",
+    "capability": "layouts.show"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -127,3 +127,83 @@ def capabilities():
         {"type": "object", "additionalProperties": False, "required": ["make"],
          "properties": {"make": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"}}},
         _new)]
+
+
+# the owner's docks as agents see them (Synapse_Overlay's docks_list, dock_apps, dock_add, dock_slot_start and dock_edit;
+# docs/reference/overlay-buttons/dock-menu.md): a top-level dock of his or Synapse's whose own menu adds apps with
+# config.agent_tools' add behaviour. Never a path.
+
+TOOL_CONFIG = "config.agent_tools"
+
+
+def tool_config(store):
+    rec = store.get(TOOL_CONFIG)
+    if rec is None or rec["kind"] != "agent_tools":
+        raise CapabilityError(f"there is no {TOOL_CONFIG}")
+    return rec["fields"]
+
+
+def entry(store, dock_id, behaviour_id):
+    """The dock's own menu entry that runs behaviour_id, or None."""
+    for menu in store.children(dock_id):
+        if menu["kind"] == "menu":
+            for e in store.children(menu["id"]):
+                if e["kind"] == "menu_entry" and e["fields"].get("behaviour") == behaviour_id:
+                    return e
+    return None
+
+
+def owner_docks(store):
+    add = tool_config(store)["dock_entries"]["add"]
+    return [n for n in store.children(None) if n["kind"] == "dock" and n["owner"] in OWNS
+            and entry(store, n["id"], add) is not None]
+
+
+def slots(store, dock_id):
+    """[(button, its program.start inputs)] of the dock: its slots."""
+    out = []
+    for b in store.children(dock_id):
+        beh = store.get(b["fields"].get("behaviour") or "") if b["kind"] == "button" else None
+        if beh is not None and beh["kind"] == "behaviour" and beh["fields"].get("capability") == "program.start":
+            out.append((b, beh["fields"].get("inputs") or {}))
+    return out
+
+
+def listing(store, behaviours, shown=None):
+    """Each of the owner's docks: id, label, locked, on screen (None when no window host runs) and its slots (slot id,
+    name, kind app or program, running now)."""
+    tree, docks = Tree(store), []
+    for dock in owner_docks(store):
+        held = slots(store, dock["id"])
+        states = behaviours.states([b["id"] for b, _ in held])
+        docks.append({"id": dock["id"], "label": dock["label"], "locked": tree.locked(dock["id"]),
+                      "on_screen": shown(dock["id"]) if shown is not None else None,
+                      "slots": [{"slot": b["id"], "name": b["label"],
+                                 "kind": "app" if isinstance(inputs.get("app_id"), str) else "program",
+                                 "running": states.get(b["id"]) == "open" or _running(behaviours, b["id"])}
+                                for b, inputs in held]})
+    return {"docks": docks, "refused": []}
+
+
+def _running(behaviours, node_id):
+    run = behaviours.runs.of(node_id)
+    return bool(run and run["state"] in ("new", "running", "waiting"))
+
+
+def find_dock(store, dock_id):
+    words = tool_config(store)["words"]
+    dock = next((d for d in owner_docks(store) if d["id"] == dock_id), None)
+    if dock is None:
+        raise CapabilityError(words["not_a_dock"].replace("{dock}", str(dock_id)[:64]))
+    return dock
+
+
+def find_slot(store, behaviours, dock_id, slot_id):
+    words = tool_config(store)["words"]
+    dock = find_dock(store, dock_id)
+    slot = next((b for b, _ in slots(store, dock["id"]) if b["id"] == slot_id), None)
+    if slot is None:
+        raise CapabilityError(words["no_slot"].replace("{slot}", str(slot_id)[:64]).replace("{dock}", dock["label"]))
+    if behaviours.states([slot["id"]]).get(slot["id"]) == "open" or _running(behaviours, slot["id"]):
+        raise CapabilityError(words["slot_running"])
+    return dock, slot

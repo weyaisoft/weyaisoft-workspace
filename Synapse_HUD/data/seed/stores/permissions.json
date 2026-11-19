@@ -260,6 +260,16 @@
       "who": "provider:*",
       "what": "tool:items",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:styles",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:styles",
+      "answer": "allow"
     }
   ]
 }

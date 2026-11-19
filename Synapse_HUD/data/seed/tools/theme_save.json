@@ -1,0 +1,1390 @@
+{
+  "id": "tool.theme_save",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "theme_save",
+  "description": "Save a theme (Synapse_Overlay's overlay-theme.v2, or TA's v1, read as v2) as the owner's own, at once; the same id as a built-in replaces it. Any text size it sets is dropped (a setting, not a theme's).",
+  "order": 80,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "theme_save",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": {
+          "type": "object",
+          "required": [
+            "schema_version"
+          ],
+          "properties": {
+            "schema_version": {
+              "enum": [
+                1,
+                2
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": 1
+              }
+            }
+          },
+          "then": {
+            "title": "Overlay theme v1",
+            "description": "Colours, font, corner radius, edge width and category colours for overlay parts. Values only: no CSS, HTML, script or address. No text size: that is never a theme's (owner, 2026-11-12); an older file's scale is read and left unused (style.py).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema_version",
+              "theme_id",
+              "label",
+              "tokens",
+              "font",
+              "radius",
+              "edge"
+            ],
+            "properties": {
+              "schema_version": {
+                "const": 1
+              },
+              "theme_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "tokens": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ink",
+                  "muted",
+                  "accent",
+                  "alert",
+                  "ok",
+                  "paper",
+                  "code",
+                  "line",
+                  "soft"
+                ],
+                "properties": {
+                  "ink": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "text"
+                  },
+                  "muted": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "quiet text"
+                  },
+                  "accent": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "headings, buttons and borders"
+                  },
+                  "alert": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "warnings and failures"
+                  },
+                  "ok": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "success"
+                  },
+                  "paper": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "background"
+                  },
+                  "code": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "code background"
+                  },
+                  "line": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "lines and card borders"
+                  },
+                  "soft": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "button background"
+                  }
+                }
+              },
+              "font": {
+                "enum": [
+                  "Segoe UI",
+                  "Segoe UI Variable",
+                  "Consolas",
+                  "Verdana",
+                  "Georgia"
+                ]
+              },
+              "radius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 16,
+                "description": "Corner radius, logical pixels."
+              },
+              "edge": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4,
+                "description": "Border width, logical pixels."
+              },
+              "categories": {
+                "type": "object",
+                "maxProperties": 40,
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^[a-z0-9][a-z0-9_-]{0,31}$": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "description": "A dock's colour by its category id."
+              }
+            }
+          },
+          "else": {
+            "title": "Overlay theme v2",
+            "description": "The whole look of the overlay (REQ-0037): palette, material, shape, depth, type, controls, density and effects, and optionally the PC's lighting (REQ-0038). Values only, in checked ranges: no CSS, HTML, script or address. No text size: that is never a theme's (owner, 2026-11-12); an older file's type.size is read and left unused (style.py).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schema_version",
+              "theme_id",
+              "label",
+              "palette",
+              "categories",
+              "material",
+              "shape",
+              "depth",
+              "type",
+              "controls",
+              "density",
+              "effects"
+            ],
+            "properties": {
+              "schema_version": {
+                "const": 2
+              },
+              "theme_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "light": {
+                "type": "boolean",
+                "description": "A light theme (dark ink on a pale surface)."
+              },
+              "inspired_by": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "palette": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "surface",
+                  "raised",
+                  "ink",
+                  "muted",
+                  "line",
+                  "accent",
+                  "accent_2",
+                  "on_accent",
+                  "ok",
+                  "warn",
+                  "bad",
+                  "info"
+                ],
+                "properties": {
+                  "surface": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "raised": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "ink": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "muted": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "line": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "accent": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "accent_2": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "on_accent": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "ok": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "warn": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "bad": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "info": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                }
+              },
+              "categories": {
+                "type": "object",
+                "maxProperties": 40,
+                "additionalProperties": false,
+                "patternProperties": {
+                  "^[a-z0-9][a-z0-9_-]{0,31}$": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "description": "A dock's colour by its category id."
+              },
+              "material": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "opacity",
+                  "blur",
+                  "highlight"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "solid",
+                      "mica",
+                      "acrylic",
+                      "glass",
+                      "paper",
+                      "hud",
+                      "crt",
+                      "soft"
+                    ]
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1,
+                    "description": "How opaque a panel's backing is."
+                  },
+                  "blur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60,
+                    "description": "Blur behind a panel, logical pixels."
+                  },
+                  "saturate": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 2
+                  },
+                  "noise": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.2,
+                    "description": "Grain."
+                  },
+                  "highlight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Top-edge sheen."
+                  }
+                }
+              },
+              "shape": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "radius",
+                  "control_radius",
+                  "border",
+                  "border_style",
+                  "corner"
+                ],
+                "properties": {
+                  "radius": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 24
+                  },
+                  "control_radius": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 16
+                  },
+                  "border": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "border_style": {
+                    "enum": [
+                      "solid",
+                      "gradient",
+                      "bevel",
+                      "bracket",
+                      "glow",
+                      "none"
+                    ]
+                  },
+                  "corner": {
+                    "enum": [
+                      "round",
+                      "notch"
+                    ]
+                  }
+                }
+              },
+              "depth": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "shadow",
+                  "glow"
+                ],
+                "properties": {
+                  "shadow": {
+                    "enum": [
+                      "none",
+                      "soft",
+                      "float",
+                      "deep",
+                      "hard",
+                      "neu"
+                    ]
+                  },
+                  "glow": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              "type": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ui",
+                  "heading",
+                  "mono",
+                  "heading_case",
+                  "heading_tracking",
+                  "heading_weight",
+                  "label_style"
+                ],
+                "properties": {
+                  "ui": {
+                    "enum": [
+                      "Segoe UI",
+                      "Segoe UI Variable",
+                      "Consolas",
+                      "Verdana",
+                      "Georgia",
+                      "Segoe UI Variable Text",
+                      "Segoe UI Variable Display",
+                      "Segoe UI Black",
+                      "Cascadia Mono",
+                      "Cascadia Code",
+                      "Bahnschrift",
+                      "Bahnschrift SemiCondensed",
+                      "Sitka Display"
+                    ]
+                  },
+                  "heading": {
+                    "enum": [
+                      "Segoe UI",
+                      "Segoe UI Variable",
+                      "Consolas",
+                      "Verdana",
+                      "Georgia",
+                      "Segoe UI Variable Text",
+                      "Segoe UI Variable Display",
+                      "Segoe UI Black",
+                      "Cascadia Mono",
+                      "Cascadia Code",
+                      "Bahnschrift",
+                      "Bahnschrift SemiCondensed",
+                      "Sitka Display"
+                    ]
+                  },
+                  "mono": {
+                    "enum": [
+                      "Segoe UI",
+                      "Segoe UI Variable",
+                      "Consolas",
+                      "Verdana",
+                      "Georgia",
+                      "Segoe UI Variable Text",
+                      "Segoe UI Variable Display",
+                      "Segoe UI Black",
+                      "Cascadia Mono",
+                      "Cascadia Code",
+                      "Bahnschrift",
+                      "Bahnschrift SemiCondensed",
+                      "Sitka Display"
+                    ]
+                  },
+                  "heading_case": {
+                    "enum": [
+                      "none",
+                      "uppercase",
+                      "lowercase"
+                    ]
+                  },
+                  "heading_tracking": {
+                    "type": "number",
+                    "minimum": -0.05,
+                    "maximum": 0.3,
+                    "description": "Letter spacing, em."
+                  },
+                  "heading_weight": {
+                    "enum": [
+                      300,
+                      400,
+                      500,
+                      600,
+                      700,
+                      800,
+                      900
+                    ]
+                  },
+                  "label_style": {
+                    "enum": [
+                      "plain",
+                      "caps",
+                      "mono"
+                    ]
+                  }
+                }
+              },
+              "controls": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "button",
+                  "active"
+                ],
+                "properties": {
+                  "button": {
+                    "enum": [
+                      "ghost",
+                      "soft",
+                      "outline",
+                      "bevel",
+                      "neu",
+                      "filled"
+                    ]
+                  },
+                  "active": {
+                    "enum": [
+                      "underline",
+                      "fill",
+                      "glow",
+                      "invert"
+                    ]
+                  }
+                }
+              },
+              "density": {
+                "type": "number",
+                "minimum": 0.85,
+                "maximum": 1.2,
+                "description": "Spacing multiplier."
+              },
+              "effects": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scanlines",
+                  "grid",
+                  "text_glow",
+                  "gradient_header"
+                ],
+                "properties": {
+                  "scanlines": {
+                    "type": "boolean"
+                  },
+                  "grid": {
+                    "type": "boolean"
+                  },
+                  "text_glow": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "gradient_header": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "lighting": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "description": "The PC's lighting with this theme (REQ-0038): a colour per zone and an effect.",
+                "properties": {
+                  "zones": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "keyboard": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ]
+                      },
+                      "keyboard_accent": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ]
+                      },
+                      "case": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ]
+                      },
+                      "gpu": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ]
+                      },
+                      "headset": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ]
+                      },
+                      "mouse": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "effect": {
+                    "enum": [
+                      "static",
+                      "breathe"
+                    ]
+                  }
+                }
+              },
+              "scale": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The type roles every part draws text with (REQ-0040). A role left out is built from the type group.",
+                "properties": {
+                  "title": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  },
+                  "heading": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  },
+                  "label": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  },
+                  "body": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  },
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  },
+                  "caption": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  },
+                  "mono": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size",
+                      "weight",
+                      "case",
+                      "tracking"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 0.6,
+                        "maximum": 2,
+                        "description": "A multiple of the part's text size."
+                      },
+                      "weight": {
+                        "enum": [
+                          300,
+                          400,
+                          500,
+                          600,
+                          700,
+                          800,
+                          900
+                        ]
+                      },
+                      "case": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase"
+                        ]
+                      },
+                      "tracking": {
+                        "type": "number",
+                        "minimum": -0.05,
+                        "maximum": 0.3,
+                        "description": "Letter spacing, em."
+                      }
+                    }
+                  }
+                }
+              },
+              "space": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "unit"
+                ],
+                "description": "The spacing scale: steps 1 to 5 are 1, 2, 3, 4 and 6 units, times density.",
+                "properties": {
+                  "unit": {
+                    "type": "number",
+                    "minimum": 2,
+                    "maximum": 6,
+                    "description": "Logical pixels."
+                  }
+                }
+              },
+              "components": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Each component's text role, padding step or size. One left out takes the default.",
+                "properties": {
+                  "button": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "pad"
+                    ],
+                    "properties": {
+                      "text": {
+                        "enum": [
+                          "title",
+                          "heading",
+                          "label",
+                          "body",
+                          "value",
+                          "caption",
+                          "mono"
+                        ]
+                      },
+                      "pad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "A step of the spacing scale."
+                      }
+                    }
+                  },
+                  "row": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "pad"
+                    ],
+                    "properties": {
+                      "text": {
+                        "enum": [
+                          "title",
+                          "heading",
+                          "label",
+                          "body",
+                          "value",
+                          "caption",
+                          "mono"
+                        ]
+                      },
+                      "pad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "A step of the spacing scale."
+                      }
+                    }
+                  },
+                  "tile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "pad"
+                    ],
+                    "properties": {
+                      "text": {
+                        "enum": [
+                          "title",
+                          "heading",
+                          "label",
+                          "body",
+                          "value",
+                          "caption",
+                          "mono"
+                        ]
+                      },
+                      "pad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 5,
+                        "description": "A step of the spacing scale."
+                      }
+                    }
+                  },
+                  "meter": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "thickness"
+                    ],
+                    "properties": {
+                      "thickness": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 12,
+                        "description": "Logical pixels."
+                      }
+                    }
+                  },
+                  "slider": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "thickness"
+                    ],
+                    "properties": {
+                      "thickness": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 12,
+                        "description": "Logical pixels."
+                      }
+                    }
+                  },
+                  "scrollbar": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "thickness"
+                    ],
+                    "properties": {
+                      "thickness": {
+                        "type": "number",
+                        "minimum": 2,
+                        "maximum": 12,
+                        "description": "Logical pixels."
+                      }
+                    }
+                  },
+                  "toggle": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 12,
+                        "maximum": 48,
+                        "description": "Logical pixels."
+                      }
+                    }
+                  },
+                  "dial": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "size"
+                    ],
+                    "properties": {
+                      "size": {
+                        "type": "number",
+                        "minimum": 12,
+                        "maximum": 48,
+                        "description": "Logical pixels."
+                      }
+                    }
+                  },
+                  "speech": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "description": "Karaoke's colours (ARC-0006), each a palette colour's name or a colour. One left out comes from the palette: unspoken muted, spoken ink, current accent, marker accent, done between ink and muted.",
+                    "properties": {
+                      "unspoken": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ],
+                        "description": "Words of the entry being read that are not said yet."
+                      },
+                      "spoken": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ],
+                        "description": "Words already said in the sentence being read."
+                      },
+                      "current": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ],
+                        "description": "The word being said: its backing (light up) or its underline."
+                      },
+                      "marker": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ],
+                        "description": "The highlighter behind the word being said (marker style) and the paragraph being read."
+                      },
+                      "done": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "surface",
+                              "raised",
+                              "ink",
+                              "muted",
+                              "line",
+                              "accent",
+                              "accent_2",
+                              "on_accent",
+                              "ok",
+                              "warn",
+                              "bad",
+                              "info"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        ],
+                        "description": "Sentences already read."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "theme"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "saved": {
+          "type": "string"
+        },
+        "refused": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:styles",
+    "capability": "styles.theme_save"
+  },
+  "settings": {},
+  "permissions": []
+}

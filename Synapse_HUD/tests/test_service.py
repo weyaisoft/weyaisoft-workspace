@@ -113,7 +113,13 @@ class ServiceTests(unittest.TestCase):
                                         "approval_mode_get", "approval_mode_request",  # Approval modes.
                                         "container_create", "container_list", "container_get",  # Containers
                                         "container_delete", "item_add", "item_update", "item_move",  # (issue 354).
-                                        "item_remove", "events_wait", "event_result"})
+                                        "item_remove", "events_wait", "event_result",
+                                        "scene_get", "part_get", "docks_list", "panels_get",  # The scene's reads,
+                                        "skins_list", "skin_set", "theme_save", "skin_save",  # styles,
+                                        "frame_reset", "frame_set", "layouts_list", "layout_save",  # frames and
+                                        "layout_show",  # container layouts,
+                                        "dock_apps", "dock_add", "dock_slot_start", "dock_edit",  # the owner's docks
+                                        "overlay_on_request"})  # and his Overlay on switch (issue 354).
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

@@ -1,0 +1,94 @@
+{
+  "id": "kind.container_layout",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "container_layout",
+  "description": "A saved layout of an agent's containers (layout_save; Synapse_Overlay's overlay-container-layout.v2): its id, label, the skin it shows with and each container with the saver's own items in it. layout_show creates them again for the caller. Only the layout tools write it.",
+  "order": 81,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layout_id",
+        "label",
+        "skin_id",
+        "containers"
+      ],
+      "properties": {
+        "layout_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "skin_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          ]
+        },
+        "containers": {
+          "type": "array",
+          "minItems": 1,
+          "writeOnly": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "container_id",
+              "container",
+              "items"
+            ],
+            "properties": {
+              "container_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "container": {
+                "type": "object"
+              },
+              "items": {
+                "type": "array",
+                "maxItems": 200,
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "description": "Each container's fields and the saver's items as overlay-item.v1 has them, a button's whole action included; never shown (writeOnly)."
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

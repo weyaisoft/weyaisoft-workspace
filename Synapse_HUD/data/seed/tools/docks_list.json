@@ -1,0 +1,66 @@
+{
+  "id": "tool.docks_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "docks_list",
+  "description": "the owner's docks (those whose menu adds apps): each one's id, label, locked, whether it is on screen (null while no window host runs) and its slots (slot id, name, kind app or program, running now). refused is always empty: every dock is a checked record. Never a path.",
+  "order": 77,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "docks_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "docks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "refused": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "docks.list"
+  },
+  "settings": {},
+  "permissions": []
+}

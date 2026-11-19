@@ -1,0 +1,81 @@
+{
+  "id": "tool.skins_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "skins_list",
+  "description": "The skins and themes, built-in and the owner's own (own), the skin and theme in use. refused is always empty: every theme and skin is a checked record.",
+  "order": 78,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "skins_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "skins": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "active_skin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active_theme": {
+          "type": "string"
+        },
+        "refused": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "styles.list"
+  },
+  "settings": {},
+  "permissions": []
+}

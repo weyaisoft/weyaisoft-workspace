@@ -28,7 +28,7 @@ SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008
     "service_list", "layout", "layout_list", "camera_list", "camera_view", "screen_list", "light_list",
     "attention_item", "attention_list", "linked_hosts", "voice", "voice_model", "voice_pack", "voice_page",
     "speech_rules", "video_hide", "hotkeys", "scene_capture", "mode", "mode_list", "mode_state", "monitor_alert",
-    "new_dock", "containers"}  # containers: hud/agent-tools (issue 354).
+    "new_dock", "containers", "agent_tools", "container_layout"}  # The last three: hud/agent-tools (issue 354).
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

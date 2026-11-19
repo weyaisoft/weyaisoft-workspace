@@ -1,0 +1,250 @@
+{
+  "id": "kind.agent_tools",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "agent_tools",
+  "description": "The words and record names the scene, style, layout, dock and Overlay on agent tools use (Synapse_Overlay's agent_tools.py and service.py): each ask's words, each refusal's words and which dock menu behaviours make a dock one of the owner's and add, rename or remove on it.",
+  "order": 80,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dock_entries",
+        "words"
+      ],
+      "properties": {
+        "dock_entries": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "add",
+            "rename",
+            "remove"
+          ],
+          "properties": {
+            "add": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "rename": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "remove": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          },
+          "description": "The behaviours a dock's own menu entries run: a top-level dock of the owner's or Synapse's whose menu adds apps with add is one of his docks (Synapse_Overlay's docks_list); dock_add, rename and remove are done through those entries, as his clicks do."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ask_title",
+            "dock_add",
+            "dock_lock",
+            "dock_remove",
+            "dock_rename",
+            "dock_unlabel",
+            "dock_unlock",
+            "from_layout",
+            "full",
+            "label_rename_only",
+            "layout_taken",
+            "locked",
+            "locked_remove",
+            "monitor_other",
+            "no_app",
+            "no_containers",
+            "no_item",
+            "no_layout",
+            "no_part",
+            "no_skin",
+            "no_slot",
+            "no_theme",
+            "not_a_dock",
+            "not_on_screen",
+            "overlay_off",
+            "overlay_on",
+            "rename_label",
+            "slot_running",
+            "where_docks",
+            "where_overlay"
+          ],
+          "properties": {
+            "ask_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dock_add": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dock_lock": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dock_remove": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dock_rename": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dock_unlabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "dock_unlock": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "from_layout": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "label_rename_only": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "layout_taken": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "locked": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "locked_remove": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "monitor_other": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_app": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_containers": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_item": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_layout": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_part": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_skin": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_slot": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_theme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_a_dock": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_on_screen": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "overlay_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "overlay_on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "rename_label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "slot_running": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "where_docks": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "where_overlay": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
