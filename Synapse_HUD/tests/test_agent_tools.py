@@ -170,6 +170,14 @@ class Frames(Styled):
         self.assertIn("not on screen", self.refused("frame_set", {"container_id": "empty", "locked": True}).detail)
         self.assertEqual(self.refused("frame_set", {"container_id": "p1"}).code, "bad_args")  # Nothing to set.
 
+    def test_opacity_stays_in_overlays_bounds_with_or_without_click_through(self):  # Review B: 0.2 to 1, as Overlay.
+        self.make()
+        for through in (True, False):
+            e = self.refused("frame_set", {"container_id": "p1", "opacity": 0.1, "click_through": through})
+            self.assertEqual(e.code, "bad_args")
+        out = self.call("frame_set", {"container_id": "p1", "opacity": 0.2, "click_through": True})
+        self.assertEqual((out["opacity"], out["click_through"]), (0.2, True))
+
 
 class Layouts(Styled):
     def test_save_list_and_show_bring_your_containers_back_whole(self):
