@@ -16,7 +16,8 @@ def build(runtime, port=None, emit=lambda line: None):
     renders live only in the service's memory, so theirs end with it). parts also holds the cameras
     (core/cameras/cameras.py), whose finder the caller starts and closes before the server, and whose window pictures
     the tool server serves (core/cameras/stream.py), the screens (core/screens/screens.py), whose loop the caller
-    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), the
+    starts and closes before the cameras, whose pages the tool server serves (core/screens/pages.py) and whose battery
+    alerts are attention items from synapse (core/screens/battery.py), the
     lights (core/lighting/lights.py), whose worker the caller starts and closes before the store, and the linked
     hosts (core/linked.py), whose worker the caller starts and closes after the cameras, and the voice
     (core/voice/service.py: Kokoro, the speakers and the speech queue), which the caller starts and closes before the
@@ -30,6 +31,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.cameras.cameras import Cameras
     from synapse_hud.core.cameras.stream import CameraPages
     from synapse_hud.core.screens.pages import Routes, ScreenPages
+    from synapse_hud.core.screens.battery import AttentionAlerts
     from synapse_hud.core.screens.quiz import QuizControls
     from synapse_hud.core.screens.screens import Screens
     from synapse_hud.core.settings import Secrets
@@ -81,6 +83,7 @@ def build(runtime, port=None, emit=lambda line: None):
         providers.outcomes.append(lambda key, outcome, why: key.startswith("item-") and attention.delivered(
             key[len("item-"):], outcome, why))
         attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
+        screens.alerts = AttentionAlerts(attention, screens)  # Battery alerts, items from synapse; leftovers withdrawn.
         scene = Scene(store, runtime, modes)  # The scene's pictures (capture only as the mode allows); host set later.
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,

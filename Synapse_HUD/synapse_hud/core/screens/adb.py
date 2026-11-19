@@ -205,6 +205,34 @@ def awake(power_text):
     return bool(m) and m.group(1) == "Awake"
 
 
+# Android's BatteryManager status codes that mean the battery is taking charge: 2 charging, 5 full (dumpsys battery
+# prints the code; Synapse_Overlay adb.STATUS). These are Android's, not a setting.
+CHARGING_STATUS = ("2", "5")
+
+
+def parse_battery(text):
+    """`dumpsys battery` -> {level (%), charging, temp_c (degrees C, or None)}, or None when it has no level
+    (Synapse_Overlay adb.parse_battery). The first value of each key counts (some makers add later sections); the
+    temperature is printed in tenths of a degree."""
+    seen = {}
+    for line in text.splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            seen.setdefault(k.strip().lower(), v.strip())
+    try:
+        level, scale = int(seen["level"]), int(seen.get("scale") or 100)
+    except (KeyError, ValueError):
+        return None
+    if scale <= 0 or not 0 <= level <= scale:
+        return None
+    try:
+        temp_c = int(seen["temperature"]) / 10
+    except (KeyError, ValueError):
+        temp_c = None
+    return {"level": round(level * 100 / scale), "charging": seen.get("status", "") in CHARGING_STATUS,
+            "temp_c": temp_c}
+
+
 # The network check -------------------------------------------------------------------------------------------------
 def outgoing_ip():
     """This PC's address on the interface that carries outgoing traffic (a UDP connect sends nothing), or None."""

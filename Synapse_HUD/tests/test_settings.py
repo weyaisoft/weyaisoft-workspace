@@ -70,7 +70,9 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([g["id"] for g in page["groups"]],
                          ["settings.look", "settings.hotkeys", "settings.motion", "settings.spacing", "settings.sizes",
                           "settings.attention",
-                          "settings.services", "settings.linked_hosts", "settings.monitor", "settings.cameras",
+                          "settings.services", "settings.linked_hosts", "settings.monitor",
+                          "settings.screens",  # The battery settings (issue 326).
+                          "settings.cameras",
                           "settings.lighting",  # lighting_alerts (issue 326).
                           "settings.io", "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
