@@ -483,8 +483,8 @@ class HostTests(unittest.TestCase):
         self.perms.clock = lambda: clock[0]
 
         def short():
-            return self.tools.call("agent:alpha", "approval_ask", {"tool": "wipe", "inputs_sha256": DIGEST, "what": "Wipe?",
-                                              "timeout_s": 1})["ask_id"]
+            asked = {"tool": "wipe", "inputs_sha256": DIGEST, "what": "Wipe?", "timeout_s": 1}
+            return self.tools.call("agent:alpha", "approval_ask", asked)["ask_id"]
 
         first = short()
         other = self.tools.call("agent:beta", "approval_mode_request", {"mode": "bypass"})["ask_id"]
