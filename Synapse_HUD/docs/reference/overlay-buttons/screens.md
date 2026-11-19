@@ -97,5 +97,11 @@ Still missing, because what they rest on is not in the HUD yet or is an open que
   with the overlay's clear margins (battery_clear), with the settings on the screen list and their rows in Settings,
   Screens.
 - A screen's camera picture: follows the active capture mode since hud/camera-gate (cameras.md, section 4).
+- Away from home (issue 335): a card's Away from home switch (the owner only) pairs the screen for Tailscale while it
+  is on adb: Synapse Screen there is given a device token (kept only as its SHA-256) and this PC's tailnet address,
+  serves its page on that address with every tab its row shows (Attention too) but Camera, and raises items sent to
+  phone as Android notifications
+  (`synapse_hud/service/remote.py`, `synapse_hud/core/screens/screens.py` _remote_due, `android/screen/`
+  NoticeService). The camera tab's picture is not served over Tailscale.
 - The Settings window's Screens rows (text size, deck grid, tilt, fps, panel corner, screen layout): those belong to
   Settings, not this button. Its battery rows are built (see above).

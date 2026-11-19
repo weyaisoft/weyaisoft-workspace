@@ -1,0 +1,22 @@
+{
+  "id": "setting.escalation_route",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Send to phone through",
+  "description": "The Send to phone through setting (Synapse_Overlay escalation-route; issue 335): a screen whose Away from home switch is on.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "escalation_route",
+    "title": "Send to phone through",
+    "help": "Gets the title, sender and urgency of items that wait too long, never the body.",
+    "options_live": "screens",
+    "labels": {
+      "none": "Nowhere"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

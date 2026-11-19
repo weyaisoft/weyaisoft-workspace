@@ -157,7 +157,15 @@ Not built:
 - The launcher Attention entry: the HUD has no launcher.
 - Full-screen video auto-hide: built since (`synapse_hud/host/video.py`, [video-hide.md](video-hide.md) section 4),
   including the bell coming back alone for a notification made during the video.
-- Escalation and send to phone: the HUD has no phone channel.
+- Escalation and send to phone: built since (issue 335): Settings, Attention, Send to phone after (escalate_after,
+  0 to 240 min, step 5, 0 never) and Send to phone through (escalation_route: a screen whose Away from home switch
+  is on); an open needs_you or urgent item past it goes once (quiet hours: urgent only) as {id, from, title,
+  urgency}, never the body or media, to Synapse Screen over Tailscale, which raises an Android notification that
+  opens the screen's Attention view (`synapse_hud/core/attention.py` escalate, `synapse_hud/service/remote.py`).
+  Answer from your phone (allow_remote_answers, Synapse_Overlay allow-remote-answers: its title and default, off;
+  only the owner sets it): while on, the paired screen's Attention view over Tailscale shows each item's body and
+  images (a mock stays on the PC) and answers it through the panel's own answer() and dismiss(), recorded as
+  surface phone with its serial; off, it lists titles only ("Answer on the PC") and answers are refused.
 - The attention-monitor and panel-width settings: the panel sits under the Notifications dock at the width its style
   gives (as the Services panel).
 - grant_for on an item: permission asks go through the HUD's trusted ask surface instead.

@@ -30,6 +30,7 @@
   if (/^[0-9a-f]{64}$/.test(ownerProof)) ownerHeader["X-Synapse-Quiz-Owner"] = ownerProof;
   var stateRequest = 0, appliedRequest = 0, appliedSnapshot = 0, discardThrough = 0;
   try { tab = localStorage.getItem("synapse.tab." + SERIAL) || ""; } catch (e) { /* storage blocked: first tab */ }
+  if (Q.get("view")) tab = Q.get("view");  // Synapse Screen's notification opens the Attention view (issue 335).
 
   function W(key, name) {
     var t = String(((S && S.words) || {})[key] || "");
@@ -235,6 +236,22 @@
       });
       return v.box;
     },
+    // Away from home (issue 335): what waits. With Answer from your phone on (attention_answers), each item's body
+    // and images and its answers, as the PC panel's; off, titles only and "Answer on the PC".
+    attention: function () {
+      var full = !!S.attention_answers;
+      var v = panel(W("tab_attention"), W(full ? "attention_head_on" : "attention_head"));
+      if (!S.attention || !S.attention.length) v.body.appendChild(el("div", "hint", W("attention_none")));
+      (S.attention || []).forEach(function (a) {
+        var row = el("div", "ask");
+        row.appendChild(el("div", "svc", W("notice_text").split("{from}").join(a.from)
+          .split("{urgency}").join(W("urgency_" + a.urgency))));
+        row.appendChild(el("div", null, a.title));
+        if (full && /^[0-9a-f]{16}$/.test(a.id || "")) answerable(row, a);
+        v.body.appendChild(row);
+      });
+      return v.box;
+    },
     feed: function () {
       var split = el("section", "feed");
       if (!S.feed || !S.feed.panes) {
@@ -393,6 +410,55 @@
     }
     if (lost || said) root.appendChild(el("div", "msg" + (lost || saidBad ? " bad" : ""), lost ? W("disconnected") || "…" : said));
     applyTilt(Number(S.tilt), k);
+  }
+
+  // An item's body, images and answers in the Attention view (issue 335). The comment box keeps what was typed
+  // across redraws (drafts) and its focus (its id is io-<item id>).
+  var drafts = {};
+  function answerable(row, a) {
+    if (a.body) row.appendChild(el("div", "attention-body", a.body));
+    (a.media || []).forEach(function (m) {
+      if (/^image\/(png|jpeg|webp)$/.test(m.type)) {
+        var img = el("img", "attention-media");
+        img.alt = "";
+        img.src = "/screen/attention/media?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) +
+          "&i=" + a.id + "&m=" + Number(m.index);
+        row.appendChild(img);
+      } else row.appendChild(el("div", "hint", W("attention_mock")));
+    });
+    var comment = null;
+    if (a.allow_text) {
+      comment = el("textarea", "attention-comment");
+      comment.id = "io-" + a.id;
+      comment.placeholder = W("attention_comment");
+      comment.setAttribute("aria-label", W("attention_comment"));
+      if (S.attention_comment_max) comment.maxLength = S.attention_comment_max;
+      comment.value = drafts[a.id] || "";
+      comment.addEventListener("input", function () { drafts[a.id] = comment.value; });
+      row.appendChild(comment);
+    }
+    var keys = el("div", "attention-choices");
+    if (a.kind === "notify") {
+      keys.appendChild(btn("skin", W("attention_dismiss"), null, function () { answerItem({action: "dismiss", id: a.id}); }));
+    } else (a.choices || []).forEach(function (choice, n) {
+      keys.appendChild(btn("skin", choice, null, function () {
+        answerItem({action: "answer", id: a.id, n: n, comment: comment ? comment.value : ""});
+      }));
+    });
+    row.appendChild(keys);
+  }
+  function answerItem(body) {
+    body.s = SERIAL;
+    body.t = TOKEN;
+    fetch("/screen/attention/answer", {method: "POST", headers: {"Content-Type": "application/json"},
+                                       body: JSON.stringify(body), cache: "no-store"})
+      .then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); })
+      .then(function (x) {
+        if (x.ok) { delete drafts[body.id]; say(W("attention_answered")); }
+        else say(x.j.error || W("not_done"), true);
+        draw(true);
+      })
+      .catch(function () { say(W("not_done"), true); draw(true); });
   }
 
   // Talking to the PC ----------------------------------------------------------------------------------------------

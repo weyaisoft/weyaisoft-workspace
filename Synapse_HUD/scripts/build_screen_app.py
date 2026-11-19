@@ -14,7 +14,8 @@ No Gradle. The tools are fetched once into runtime/tools/screen-build, each pinn
 before unpacking if it is anything else: Eclipse Temurin JDK 17.0.21+9, Android build-tools 34 and platform 34 (the
 overlay's pins; Temurin publishes the SHA-256, and the SHA-1 values Google's repository2-3.xml lists match the files
 pinned here). Then: aapt2 links android/screen/AndroidManifest.xml, javac compiles the sources with a generated
-Config.java naming the port, the URL rule is checked on this PC (check/AllowedCheck.java), d8 makes the dex, zipalign
+Config.java naming the port and the hosts and network the app may load pages from (the screen list's
+screens_remote, issue 335: localhost and the tailnet address it is paired with), the URL rule is checked on this PC (check/AllowedCheck.java), d8 makes the dex, zipalign
 aligns it and apksigner signs and verifies it. The APK goes to runtime/tools/synapse-screen.apk with
 synapse-screen.json (package, version name, port, SHA-256) beside it; the service installs only that file, and only
 when it was built for its port. The version name carries a digest of the sources and the port, so the service replaces
@@ -29,8 +30,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -94,6 +97,40 @@ def service_port(runtime):
     return record["fields"]["port"]
 
 
+def app_rules(runtime):
+    """The hosts and networks Synapse Screen may load pages from (issue 335): the screen list's screens_remote, its
+    app_hosts and network, as the service reads them (the owner's value in runtime/hud.db when that store holds the
+    screen list, else the shipped kind's default). Each checked here, so only a plain host name or an IPv4 network
+    reaches the generated Java."""
+    from synapse_hud.core.store import Store, StoreError
+    from synapse_hud.core.tree import Tree
+    rules = None
+    db = Path(runtime) / "hud.db"
+    if db.is_file():
+        try:
+            with Store(db, assets=Path(runtime) / "assets") as store:
+                holders = sorted(store.nodes("screen_list"), key=lambda n: n["id"])
+                if holders:
+                    rules = Tree(store).settings(holders[0]["id"])["values"].get("screens_remote")
+        except StoreError as e:
+            raise BuildError(f"{db} cannot be read: {e}") from None
+    if rules is None:
+        kind = json.loads((SEED / "kinds" / "screen_list.json").read_text(encoding="utf-8"))
+        rules = kind["fields"]["default_settings"]["screens_remote"]
+    hosts, networks = list(rules["app_hosts"]), [rules["network"]]
+    for host in hosts:
+        if not (isinstance(host, str) and re.fullmatch(r"[a-z0-9]([a-z0-9.-]{0,61}[a-z0-9])?", host)):
+            raise BuildError("an app host is a lower-case host name")
+    for net in networks:
+        try:
+            parsed = ipaddress.IPv4Network(net, strict=True)
+        except (ValueError, TypeError):
+            raise BuildError("the network is an IPv4 network such as 100.64.0.0/10") from None
+        if parsed.prefixlen == 0:
+            raise BuildError("the network is never every address")
+    return {"hosts": hosts, "networks": networks}
+
+
 def fetch(name, pin, kit, urlopen=urllib.request.urlopen):
     """kit/name: the pinned zip's top folder, downloaded, checked and unpacked once (a .pinned file names the hash)."""
     dest, marker = kit / name, kit / f"{name}.pinned"
@@ -146,21 +183,31 @@ def sources(src=SOURCE):
     return [src / "AndroidManifest.xml", *sorted((src / "src").rglob("*.java"))]
 
 
-def version_name(port, src=SOURCE):
-    """VERSION, the port and a digest of the sources (line ends as LF) and the port: it changes when either does."""
-    digest = hashlib.sha256(f"port {port}\n".encode("ascii"))
+def version_name(port, src=SOURCE, rules=None):
+    """VERSION, the port and a digest of the sources (line ends as LF), the port and the app's hosts and networks
+    (app_rules; runtime/'s when not given): it changes when any does."""
+    rules = app_rules(RUNTIME) if rules is None else rules
+    digest = hashlib.sha256(f"port {port}\nhosts {' '.join(rules['hosts'])}\nnetworks {' '.join(rules['networks'])}\n"
+                            .encode("ascii"))
     for path in [*sources(src), *sorted((src / "check").rglob("*.java"))]:
         digest.update(path.relative_to(src).as_posix().encode("utf-8") + b"\0")
         digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
     return f"{VERSION} port {port} {digest.hexdigest()[:12]}"
 
 
-def config_java(port):
+def config_java(port, rules):
+    """Config.java: the port, and the hosts and networks app_rules checked (issue 335)."""
     if type(port) is not int or not 1 <= port <= 65535:
         raise BuildError("the port is a whole number from 1 to 65535")
+    hosts = ", ".join(f'"{h}"' for h in rules["hosts"])
+    networks = ", ".join(f'"{n}"' for n in rules["networks"])
     return ("package com.synapse.screen;\n\n"
-            "/** Written by scripts/build_screen_app.py: the service port this build loads pages from. */\n"
-            f"final class Config {{\n    static final int PORT = {port};\n\n    private Config() {{\n    }}\n}}\n")
+            "/** Written by scripts/build_screen_app.py: the service port this build loads pages from, the host names it\n"
+            " *  loads them on (the HUD's screens_remote app_hosts) and the networks a paired tailnet address must be in\n"
+            " *  (its network). */\n"
+            f"final class Config {{\n    static final int PORT = {port};\n"
+            f"    static final String[] HOSTS = {{{hosts}}};\n    static final String[] NETWORKS = {{{networks}}};\n\n"
+            "    private Config() {\n    }\n}\n")
 
 
 def run(argv, env=None):
@@ -210,7 +257,8 @@ def signing_key(key_dir, keytool, run=run):
 def build(runtime, port, key_dir, urlopen=urllib.request.urlopen, run=run, out=print, src=SOURCE):
     """Build and sign the app for port into runtime/tools. Returns the record written beside the APK."""
     tools = Path(runtime) / "tools"
-    config, name = config_java(port), version_name(port, src)  # A bad port is refused before anything is fetched.
+    rules = app_rules(runtime)
+    config, name = config_java(port, rules), version_name(port, src, rules)  # Refused before anything is fetched.
     kit = toolchain(tools, urlopen)
     store, password = signing_key(key_dir, kit["keytool"], run)
     with tempfile.TemporaryDirectory(dir=tools, prefix=".screen-build-") as work:
