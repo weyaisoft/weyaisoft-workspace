@@ -1,0 +1,42 @@
+{
+  "id": "hud.feed",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Input and output",
+  "description": "The PC's feed panel (Synapse_Overlay's io-feed panel): the entries routed to pc in the PC panel layout's panes, newest first. It opens by itself when an entry is first routed to the PC; its x hides it until the next new one. It sits beside the Notifications dock.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Input and output"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.notifications",
+        "gap": 8,
+        "direction": "row"
+      },
+      "offset_x": 0,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "sizing": {
+      "resizable": false,
+      "mode": "fit"
+    },
+    "frame": {
+      "min_width": 300,
+      "max_height": 480,
+      "moves_any_time": true
+    }
+  },
+  "permissions": []
+}

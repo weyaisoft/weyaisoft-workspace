@@ -191,6 +191,23 @@
 .sl-acts .ib:has(.sl-word) { width: auto; }
 .sl-acts .sl-word { font-size: var(--sl-status-text); padding: 0 var(--m-chip-pad); }
 
+/* The PC's feed panel (style.feed_view): the attention panel's width; a heading per pane, each entry's line over its
+   sender, kind and time, a live entry marked. Scrolls inside the panel's maximum. */
+.fp { display: flex; flex-direction: column; gap: var(--fp-gap); width: var(--fp-width); max-width: 100%; }
+.dock[data-sized] .fp { width: auto; }
+.dock > .row:has(> .fp) { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.fp p { margin: 0; }
+.fp-sub, .fp-pane { padding: var(--m-head-pad); color: var(--t-muted); font-size: var(--fp-head-text); }
+.fp-pane { margin-top: var(--fp-gap); font-weight: var(--fp-head-weight); }
+.fp-empty { padding: var(--fp-row-pad); color: var(--t-muted); font-size: var(--fp-text); }
+.fp-row { display: flex; flex-direction: column; padding: var(--fp-row-pad);
+  border-radius: calc(var(--t-radius) * var(--fp-radius)); }
+.fp-line { color: var(--t-ink); font-size: var(--fp-text); overflow-wrap: anywhere; }
+.fp-live { margin-left: var(--fp-gap); padding: 0 var(--fp-gap); border-radius: var(--d-pill);
+  background: var(--fp-live-fill); color: var(--t-accent); font-size: var(--fp-meta-text); }
+.fp-meta { color: var(--t-muted); font-size: var(--fp-meta-text); overflow-wrap: anywhere; }
+
 /* The attention list (the attention panel): Synapse_Overlay's panel width; groups of rows, each with its urgency chip
    in its tone's colour and a small Show icon; one item in full with its answers. Scrolls inside the panel's maximum. */
 .attn { --k-chip: var(--t-muted); display: flex; flex-direction: column; gap: var(--a-gap); width: var(--a-width); max-width: 100%; }

@@ -764,13 +764,22 @@ class Host:
             if setting:
                 self.registry.extras[setting] = cameras.row_view
             self.registry.on_change.append(cameras.setting_changed)
+        self.feed_panel = None  # The PC's feed panel (core/feed_panel.py), when the Feed runs here.
         if screens is not None:
             screens.listeners.append(self.dirty.set)  # A screen came or went, or the screens list changed.
             # Settings' Clear the Feed row: its count follows posts and clears, and its Clear empties the Feed.
             from synapse_hud.core.feed import FeedClearPage
             self.registry.live["feed_clear"] = FeedClearPage(lambda: getattr(screens, "feed", None))
+            # Settings' Built-in layouts and views (read-only, Duplicate) and Screen layouts (a layout per screen).
+            from synapse_hud.core.feed_views import LibraryPage, ScreenLayoutsPage
+            self.registry.live["io_shipped_layouts"] = LibraryPage(store, "layouts")
+            self.registry.live["io_shipped_views"] = LibraryPage(store, "views")
+            self.registry.live["io_screen_layouts"] = ScreenLayoutsPage(store, lambda: screens)
             if getattr(screens, "feed", None) is not None:
                 screens.feed.listeners.append(self.dirty.set)
+                # The PC's feed panel: opens on a new entry routed to pc, its rows are view values.
+                from synapse_hud.core.feed_panel import FeedPanel
+                self.feed_panel = FeedPanel(store, self.view, screens.feed, redraw=self.dirty.set)
         if runner is not None:
             # Settings' Services rows: each run service's status, and the runner's check on a row written.
             setting = next((s["id"] for s in store.nodes("setting")
@@ -1811,6 +1820,8 @@ class Host:
                 values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
         if self.voice_panel is not None:
             values.update(self.voice_panel.values())
+        if self.feed_panel is not None:
+            values.update(self.feed_panel.values())
         out = {"edit": self.view.edit, "states": states, "values": values, "text_scale": self.text_scale}
         with self.lock:
             if self.apps_list is not None:  # An Add an app list is open: the Start menu's apps as read for it.

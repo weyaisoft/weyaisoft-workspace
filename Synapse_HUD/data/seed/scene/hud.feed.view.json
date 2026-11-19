@@ -1,0 +1,15 @@
+{
+  "id": "hud.feed.view",
+  "parent_id": "hud.feed",
+  "kind": "feed_view",
+  "label": "Entries",
+  "description": "The panel's body: a section per pane of the PC panel layout, each entry a row (its summary or text, then sender, kind and time, and the question it answers).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "config": "config.feed"
+  },
+  "settings": {},
+  "permissions": []
+}

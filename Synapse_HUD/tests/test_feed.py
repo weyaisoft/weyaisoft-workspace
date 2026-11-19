@@ -379,5 +379,41 @@ class ToolTests(FeedBase):
         self.assertEqual((caught.exception.status, caught.exception.code), (403, "no_grant"))
 
 
+class PanelTests(FeedBase):
+    def test_the_pc_panel_opens_on_a_new_entry_routed_to_pc_and_its_x_holds_until_the_next(self):
+        from synapse_hud.core.behaviours import View
+        from synapse_hud.core.feed_panel import FeedPanel
+
+        view, redraws = View(), []
+        panel = FeedPanel(self.store, view, self.feed, redraw=lambda: redraws.append(1))
+        self.assertEqual(panel.values(), {})  # Shut: nothing drawn.
+        self.ask()  # Routed to the tablet only.
+        self.assertFalse(view.is_open("hud.feed"))
+        long = "word " * 200
+        first = self.feed.post("output", A, {"kind": "answer", "text": long, "summary": "Short answer.",
+                                             "conversation": "c1", "partial": True})
+        self.assertTrue(view.is_open("hud.feed"))
+        body = panel.values()["hud.feed.view"]
+        self.assertEqual(body["sub"], "Questions | Answers")
+        self.assertEqual([p["label"] for p in body["panes"]], ["Questions", "Answers"])
+        self.assertEqual((body["panes"][0]["rows"], body["panes"][0]["empty"]), ([], "Nothing yet."))
+        row = body["panes"][1]["rows"][0]
+        self.assertEqual((row["id"], row["label"], row["state"]), (first["id"], "Short answer.", "live"))
+        self.assertRegex(row["sub"], r"^agent:alpha · Answer · \d\d:\d\d$")
+        question = self.ask("Which layer?")
+        self.answer(question, "B")
+        rows = panel.values()["hud.feed.view"]["panes"][1]["rows"]
+        self.assertEqual(rows[0]["label"], "B")  # Newest first.
+        self.assertTrue(rows[0]["sub"].endswith(" · answers: “Which layer?”"))
+        view.close("hud.feed")  # the owner's x.
+        self.feed.update(A, first["id"], {"text": "done", "partial": False})
+        self.assertFalse(view.is_open("hud.feed"))  # A change is not a new entry.
+        self.answer(question, "C")
+        self.assertTrue(view.is_open("hud.feed"))
+        self.assertTrue(redraws)
+        self.config(["limits", "rows_most"], 1)
+        self.assertEqual(len(panel.values()["hud.feed.view"]["panes"][1]["rows"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

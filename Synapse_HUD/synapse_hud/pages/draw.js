@@ -373,6 +373,27 @@
     return c;
   }
 
+  // ---- the PC's feed panel (Synapse_Overlay feed.py FeedPanel): the window host's view values for it, the PC panel
+  // layout's name, then each pane a heading and its rows newest first (an entry's line over its sender, kind and time;
+  // a partial one marked live), or the pane's empty words. Every word comes from the host as text; no buttons.
+  function feedPanel(ctx, n) {
+    var v = ctx.view.values[n.id] || {}, c = el("div", "fp");
+    c.setAttribute("role", "group"); c.setAttribute("aria-label", n.label);
+    if (v.sub) c.appendChild(el("div", "fp-sub", v.sub));
+    (v.panes || []).forEach(function (p) {
+      c.appendChild(el("div", "fp-pane", p.label));
+      if (!p.rows.length) { c.appendChild(el("p", "fp-empty", p.empty)); return; }
+      p.rows.forEach(function (r) {
+        var row = el("div", "fp-row"); row.dataset.entry = r.id;
+        var line = el("div", "fp-line", r.label);
+        if (r.state) { var live = el("span", "fp-live", r.state); line.appendChild(live); }
+        row.appendChild(line); row.appendChild(el("div", "fp-meta", r.sub));
+        c.appendChild(row);
+      });
+    });
+    return c;
+  }
+
   // ---- the camera list (the Cameras panel): Synapse_Overlay's menu panel cards (panel.html groupBlock, itemsRow) from
   // the window host's lines (view values): a card "Your cameras" with Automatic first, then each camera's line (its
   // name, its type to the right, its controls as icons, its status under it), and a card of the cameras not connected,
@@ -1460,6 +1481,7 @@
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
                 camera_list: cameraList, camera_view: cameraView, screen_list: screenList, attention: attention,
+                feed: feedPanel,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
                 settings: settings, layouts: layoutList, lights: lightsPanel, monitor: monitor, bars: bars};
 
