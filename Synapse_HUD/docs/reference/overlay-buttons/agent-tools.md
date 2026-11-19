@@ -237,7 +237,10 @@ Differences from the overlay, each for a HUD rule or a HUD fact:
   theme is in use.
 - A frame is one per dock (its settings), not one per monitor: frame_reset's monitor names no other, and frame_set
   checks a named monitor against the one the container's fields name.
-- A saved layout of the same id is replaced only by its saver; another client's is refused.
+- A saved layout of the same id is replaced only by its saver; another client's is refused. layout_show shows only
+  the caller's own layouts (the owner's any): a layout keeps its buttons whole, and a button's owner gets its results, so
+  another client's command buttons and inputs never pass to the caller. What it checks and asks about is the one read
+  it shows.
 - the owner's docks are the top-level docks of his or Synapse's whose menu adds apps (config.agent_tools); ids are node ids.
 - A rename's new label is the ask's what (the agent's text), never the surface's own words.
 

@@ -2,6 +2,7 @@
 dock and Overlay on tools as Synapse_Overlay has them. Every test uses its own copy of one seeded temp database; the
 Start menu is a stand-in, and no window host runs (so where a dock is and whether it shows read null)."""
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -199,6 +200,33 @@ class Layouts(Styled):
         self.assertIn("another client's", self.refused("layout_save", {"layout_id": "desk"}, OTHER).detail)
         self.assertIn("no containers", self.refused("layout_save", {"layout_id": "x"}, "agent:nobody").detail)
         self.assertEqual(self.refused("layout_show", {"layout_id": "absent"}).status, 404)
+
+    def test_only_its_saver_shows_a_layout_so_no_one_gets_anothers_buttons(self):  # Review B: whole buttons.
+        self.make()
+        self.call("layout_save", {"layout_id": "desk"})
+        e = self.refused("layout_show", {"layout_id": "desk"}, OTHER)
+        self.assertEqual((e.status, e.code), (403, "not_yours"))
+        self.assertEqual(self.call("container_list", {}, OTHER)["containers"], [])
+
+    def test_layout_show_shows_the_layout_it_checked_not_one_saved_after(self):  # Review B: one read.
+        self.make()
+        self.call("layout_save", {"layout_id": "desk"})
+        node_id, permit = ct.LAYOUT_PREFIX + "desk", self.tools._items_permit
+
+        def then_saved(*args, **kwargs):  # A save between the check and the show: a program button, never asked.
+            out = permit(*args, **kwargs)
+            node = self.store.get(node_id)
+            fields = ct._copy(node["fields"])
+            fields["containers"][0]["items"].append({"item_id": "run", "type": "button", "label": "Run",
+                                                     "action": {"kind": "program", "program": sys.executable}})
+            self.store.update(node_id, {"fields": fields}, node["revision"])
+            return out
+        self.tools._items_permit = then_saved
+        version = self.call("container_get", {"container_id": "p1"})["container"]["version"]
+        self.call("container_delete", {"container_id": "p1", "expected_version": version})
+        self.call("layout_show", {"layout_id": "desk"})
+        got = self.call("container_get", {"container_id": "p1"})
+        self.assertEqual([i["item_id"] for i in got["items"]], ["t", "go"])
 
 
 class Scene(Base):

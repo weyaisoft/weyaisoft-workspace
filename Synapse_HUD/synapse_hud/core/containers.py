@@ -658,7 +658,7 @@ class Containers:
 
     # Saved container layouts (Synapse_Overlay's layouts_list, layout_save, layout_show; overlay-container-layout.v2):
     # records in store.container_layouts, each its saver's; a container's buttons are kept whole there (the record's
-    # containers field is writeOnly, so no agent reads what another's buttons run).
+    # containers field is writeOnly, so no agent reads what another's buttons run), and only its saver shows it.
 
     def item_doc(self, node):
         """An item as overlay-item.v1 has it, a button with its whole action (for a saved layout only)."""
@@ -718,15 +718,20 @@ class Containers:
             return {"saved": layout_id, "containers": [c["container_id"] for c in containers]}
 
     def layout(self, layout_id):
+        """The saved layout's record (one read: what is checked and asked about is what is shown)."""
         node = self.store.get(LAYOUT_PREFIX + layout_id)
         if node is None or node["kind"] != "container_layout":
             self._say("no_layout", layout_id=layout_id)
-        return node["fields"]
+        return node
 
-    def layout_show(self, caller, layout_id, schemas=None):
-        """A saved layout's containers created for the caller (all or none), replacing those it made from the same
-        layout before; a container of the caller's with the same id that this layout did not make is refused."""
-        doc = self.layout(layout_id)
+    def layout_show(self, caller, layout, schemas=None):
+        """A saved layout's containers (layout: its record as read once) created for the caller (all or none),
+        replacing those it made from the same layout before; a container of the caller's with the same id that this
+        layout did not make is refused. Only its saver (or the owner) shows it: its buttons are whole there (a command's
+        service, tool and inputs), and the owner of a button gets its results."""
+        doc, layout_id = layout["fields"], layout["fields"]["layout_id"]
+        if caller not in (OWNER, layout["owner"]):
+            self._say("layout_taken", layout_id=layout_id)
         items = [i for c in doc["containers"] for i in c["items"]]
         schemas = self.schemas(items, caller) if schemas is None else schemas
         with self.lock, self.store.tx():

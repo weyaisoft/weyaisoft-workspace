@@ -747,14 +747,17 @@ class Tools:
     def layout_show(self, call):
         layout_id = call.args["layout_id"]
         try:
-            doc = self.containers.layout(layout_id)
+            layout = self.containers.layout(layout_id)  # Read once: the programs asked about are the ones shown.
         except containers_mod.ContainerError as e:
             raise Refused(404, "not_found", str(e)) from None
+        if call.caller not in (OWNER, layout["owner"]):  # Its buttons whole, their results to their new owner.
+            raise Refused(403, "not_yours", fill_words(self._tool_words()["layout_taken"], layout_id=layout_id))
+        doc = layout["fields"]
         items = [i for c in doc["containers"] for i in c["items"]]
         asked = self._items_permit(call, containers_mod.LAYOUTS, items, also=["tool:items"])
         if asked:
             return asked
-        shown = self.containers.layout_show(call.caller, layout_id)
+        shown = self.containers.layout_show(call.caller, layout)
         missing = None
         if doc["skin_id"] is not None:
             try:
