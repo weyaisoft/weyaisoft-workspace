@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 from synapse_hud.core.answers import Answers
-from synapse_hud.core.approvals import Approvals
+from synapse_hud.core.approvals import Approvals, free_step
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.kept import Kept, KeptError
@@ -220,6 +220,34 @@ class ApprovalTests(unittest.TestCase):
         offsets = [self.store.get(d)["settings"]["placement"]["offset_y"] for d in self.warning_docks()]
         self.assertEqual(len(offsets), 2)
         self.assertEqual(len(set(offsets)), 2, offsets)
+
+    def test_a_zero_step_still_makes_every_warning(self):
+        """Review B: step_y 0 is the schema's minimum; the second warning looked for a free step for ever (inside the
+        store's transaction, so the service hung)."""
+        found = []
+        look = threading.Thread(target=lambda: found.append(free_step(0, {0}, 0)), daemon=True)
+        look.start()
+        look.join(5)
+        self.assertEqual(found, [0], "a free step was looked for for ever")
+        self.assertEqual(free_step(0, {0, 72}, 72), 144)
+
+    def test_owner_closing_the_warning_as_an_agent_asks_for_bypass_again_leaves_it_at_ask(self):
+        """Review B: approval_mode_request read bypass as on, then set bypass as the owner, so his x landing between the
+        two was undone without his Approve."""
+        self.perms.set_approval_mode("agent:alpha", "bypass", OWNER)
+        read = self.perms.approval_mode
+
+        def closed_just_after(caller):
+            mode = read(caller)
+            self.approvals.warning_closed(self.approvals.warnings.dock_id(caller))  # the owner's x lands here.
+            return mode
+
+        self.perms.approval_mode = closed_just_after
+        try:
+            self.call("approval_mode_request", {"mode": "bypass"})
+        finally:
+            del self.perms.approval_mode
+        self.assertEqual((self.perms.approval_mode("agent:alpha"), self.warning_docks()), ("ask", []))
 
     # A service's own asks ---------------------------------------------------------------------------------------------
 

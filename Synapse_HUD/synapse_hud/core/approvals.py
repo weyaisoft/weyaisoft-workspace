@@ -193,9 +193,7 @@ class Warnings:
                 settings = node["settings"]
                 if node["id"] == dock_id:  # Each further warning a free step lower, so none hides another.
                     place = dict((settings.get("placement") or {}))
-                    y = place.get("offset_y", 0)
-                    while y in taken:
-                        y += warning["step_y"]
+                    y = free_step(place.get("offset_y", 0), taken, warning["step_y"])
                     taken.add(y)
                     place["offset_y"] = y
                     settings = {**settings, "placement": place}
@@ -208,6 +206,13 @@ class Warnings:
                 self.store.delete(node["id"], node["revision"])
             except StoreError:
                 pass  # Gone already, or changed: the next sync tries again.
+
+
+def free_step(y, taken, step):
+    """The first of y, y + step, y + 2 step ... that no shown warning sits on; with step 0 (warnings stacked), y."""
+    while step and y in taken:
+        y += step
+    return y
 
 
 def _filled(value, caller):

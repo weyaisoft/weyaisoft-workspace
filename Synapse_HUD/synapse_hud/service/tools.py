@@ -509,15 +509,19 @@ class Tools:
         return {"answer": "allow", **self.permissions.approval_mode_info(call.caller)}
 
     def approval_mode_request(self, call):
-        """Synapse_Overlay's approval_mode_request: ask applies at once, as does bypass while already on; bypass
-        otherwise is an ask on config.approvals (action:approval_mode_request) in its words, which only the owner's
-        Approve lets through (never a rule's allow); with his grant it is set. The mode is the caller's to read: it
-        lets none of its asks through."""
+        """Synapse_Overlay's approval_mode_request: ask applies at once; bypass while already on is answered as it
+        stands, writing nothing; bypass otherwise is an ask on config.approvals (action:approval_mode_request) in its
+        words, which only the owner's Approve lets through (never a rule's allow); with his grant it is set. The mode is
+        the caller's to read: it lets none of its asks through."""
         cfg, asked = self._approvals(call)
         if asked:
             return asked
         mode, caller = call.args["mode"], call.caller
-        if mode == "bypass" and self.permissions.approval_mode(caller) != "bypass":
+        # Bypass already on is written again by nobody, so the owner's x landing after this read stands: bypass is
+        # written only after his Approve.
+        if mode == "bypass" and self.permissions.approval_mode(caller) == "bypass":
+            return {"answer": "allow", "status": "applied", **self.permissions.approval_mode_info(caller)}
+        if mode == "bypass":
             words = cfg["words"]
             say = {"what": approvals_mod.fill(words["bypass_ask"], caller=caller), "where": words["request_where"]}
             asked = self.permit(call, [approvals_mod.CONFIG], ["action:approval_mode_request"], words=say,
