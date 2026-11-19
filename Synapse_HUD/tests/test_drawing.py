@@ -120,8 +120,8 @@ class Drawing(unittest.TestCase):
         self.assertEqual(list(entries(view("open"))), ["close", "restart"])
         self.assertEqual(list(entries(view("idle", edit=True))), ["run", "remove"])
         self.assertEqual(entries(view("open"))["close"]["confirm"],
-                         {"title": "Close T3 Code?", "text": "It is asked to end, and ended only if it cannot be asked.",
-                          "yes": "Close", "no": "Cancel"})
+                         {"title": "Close T3 Code?", "yes": "Close", "no": "Cancel",
+                          "text": "It is asked to end, and ended only if it cannot be asked."})
 
     def test_a_full_dock_offers_no_add_an_app_browse_or_fill(self):
         """dock-menu.md: Add an app and Fill with most used show only while the dock is not full (Synapse_Overlay's 59

@@ -1935,7 +1935,8 @@ const el = () => ({style: {setProperty() {}, removeProperty() {}}, querySelector
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
-globalThis.window = {addEventListener() {}, devicePixelRatio: 1, pywebview: {api: {page_message: (m) => posts.push(m)}}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1,
+                     pywebview: {api: {page_message: (m) => posts.push(m)}}};
 globalThis.SynapseDraw = {menu: () => el(), pickerOf: () => null, warningOf: () => null};
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const target = (map) => ({closest: (s) => map[s] || null, matches: () => false});
@@ -2013,6 +2014,27 @@ console.log(JSON.stringify({marked, chosen}));
             self.assertNotIn("e", host.closes)  # A field in the menu window with the keyboard: its own Escape.
             host.on_message(other, {"type": "menu_view", "node": None})
             self.assertIsNone(host.menu_on)
+
+    def test_a_dock_hiding_shuts_its_menu(self):
+        """program-slot.md the menu window: it shuts when its dock is hidden. The dock's page is told (view.close),
+        so it holds no menu when the dock shows again; a dock hiding whose menu is not the one showing is left alone."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+
+        def dock(node_id):
+            return SimpleNamespace(node_id=node_id, want=True, visible=True, hwnd=9, leaving=None, menu_open=True,
+                                   ask=False, shown_n=1, set_click_through=lambda on: None)
+        programs, control = dock("hud.programs"), dock("hud.control")
+        host.windows = {"hud.programs": programs, "hud.control": control}
+        host.menu_on = (programs, "hud.programs.t3code", None)
+        with mock.patch.object(host, "wanted", lambda: []), mock.patch.object(host, "_opened_dock", lambda d: False), \
+                mock.patch.multiple(host_module.win32, put_away=lambda h: None):
+            host.sync()
+        self.assertEqual((list(host.closes), host.menu_on, programs.visible, control.visible),
+                         (["hud.programs"], None, False, False))
 
     def test_a_confirm_line_acts_on_the_second_click(self):
         """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
