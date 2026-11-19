@@ -50,6 +50,20 @@ Features behind more than one button:
 | Scene capture | [scene-capture.md](scene-capture.md) | scene_capture and scene_snapshot (agent tools), and what the scene and describe never return |
 | The voice | [voice.md](voice.md) | Kokoro, the pinned model files, the speech rules, the one speech queue, speakers, Stop, word timing, the Voice page |
 
+Features with no button, read at master `885a329` (2026-11-16):
+
+| Feature | File | What it does |
+|---|---|---|
+| Approvals and grants | [approvals.md](approvals.md) | The trusted ask window, grants, needs_approval, bypass mode and its standing warning, agents asking before changing his setup |
+| Auto-hide | [auto-hide.md](auto-hide.md) | A part hiding after its delay and showing on hover (full-screen video is in video-hide.md) |
+| Launcher | [launcher.md](launcher.md) | Ctrl+Alt+L: search, new docks, cameras, themes, Edit, Attention, Stack monitor |
+| The Feed | [feed.md](feed.md) | Input and output streams, per-repo grants, routes, the Feed tab and PC panel, screen layouts, long output |
+| Agent tools | [agent-tools.md](agent-tools.md) | All 66 tools: scope, inputs, what each does and whether it asks first |
+| The service | [service.md](service.md) | One copy per session, run at logon, restart and clean stop, config, pinned downloads, the database |
+| Security | [security.md](security.md) | Loopback only, tokens and scopes, origin checks, what logs never hold, reserved ids, no client HTML |
+| Logging | [logging.md](logging.md) | The service log: its lines, local time, rotation |
+| Window frame and skins | [window-frame.md](window-frame.md) | Title bar, padlock, ⋯, ×, resize and kept size; skins |
+
 Agent tools with no button of their own:
 
 | Tool | File | What it does |
