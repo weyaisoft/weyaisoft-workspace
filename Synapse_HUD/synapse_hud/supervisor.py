@@ -119,8 +119,8 @@ def watch(runtime=lifecycle.RUNTIME, port=None, windows=True, start=_start, valu
     try:
         command = hud_command(runtime, port, windows, python, watcher=os.getpid())
         restarts, came_up, stopped_at = deque(), False, None
-        if adopt is None and not lifecycle.running(runtime):  # Started at logon, not by hud_service.py start: a
-            lifecycle.clear_state(runtime)  # record a HUD killed at shutdown left is not this HUD coming up.
+        if adopt is None and not lifecycle.held(lifecycle.names(runtime)[0]):  # Started at logon, not by hud_service.py
+            lifecycle.clear_state(runtime)  # start: a record a HUD killed at shutdown left is not this HUD coming up.
         proc = _adopt(adopt, runtime, log) if adopt is not None else start(command)
         while True:
             code, up = _wait(proc, runtime, lambda: stopped_at is not None and log(

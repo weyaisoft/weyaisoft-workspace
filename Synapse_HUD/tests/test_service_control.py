@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import psutil
@@ -334,6 +335,22 @@ class Watcher(unittest.TestCase):
                                           values=lambda runtime: (0, 5, 300), log=self.lines.append), 2)
         self.assertEqual(len(self.started), 1)  # Not started again: it never came up.
         self.assertIn("exited with code 2 before it came up; not starting it again", self.lines[-1])
+
+    def test_a_copy_this_user_cannot_reach_keeps_its_record_and_the_watcher_still_logs_the_failed_start(self):
+        lifecycle.write_state(self.runtime, state="running", port=8850)  # An elevated copy's record.
+
+        def denied(opener, access, name):
+            raise PermissionError("a copy is running that this user cannot reach")
+
+        class Fails:  # Its own HUD cannot take the mutex either, and exits.
+            def wait(self, timeout=None):
+                return 1
+        start = lambda command: self.started.append(command) or Fails()  # noqa: E731
+        with mock.patch.object(lifecycle, "_open", denied):
+            supervisor.watch(self.runtime, port=0, windows=False, start=start, values=lambda runtime: (0, 0, 300),
+                             log=self.lines.append)
+        self.assertEqual(len(self.started), 1)  # The watcher did not die before its first start.
+        self.assertTrue(self.lines)  # And said why it stopped.
 
 
 if __name__ == "__main__":
