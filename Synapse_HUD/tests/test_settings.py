@@ -94,6 +94,7 @@ class SettingsWindow(unittest.TestCase):
         self.assertEqual([r["label"] for r in attention["rows"]],
                          ["Agents can bring up the bell", "Bell animation", "Sound", "Quiet hours", "Close FYIs after",
                           "Send to phone after", "Default expiry", "Media kept after an item closes",
+                          "Answer from your phone",
                           "Send to phone through", "Hide the bell after", "Bring the bell back every"])
         self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]][:5],  # REQ-0044's Voice page.
                          ["Speak", "Try it: Sentence", "Try it: Speaker", "Voice", "Language"])

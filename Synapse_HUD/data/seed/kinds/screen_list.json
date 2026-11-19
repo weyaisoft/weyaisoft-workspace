@@ -163,7 +163,12 @@
             "urgency_fyi",
             "notice_channel",
             "notice_text",
-            "notice_listening"
+            "notice_listening",
+            "attention_head_on",
+            "attention_dismiss",
+            "attention_comment",
+            "attention_mock",
+            "attention_answered"
           ],
           "properties": {
             "tab_deck": {
@@ -562,6 +567,31 @@
               "maxLength": 300
             },
             "notice_listening": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_head_on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_dismiss": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_comment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_mock": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_answered": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300

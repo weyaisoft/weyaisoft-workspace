@@ -3,6 +3,7 @@ the screen escalation_route names (quiet hours: urgent only; 0: never; never the
 tailnet address only (never 0.0.0.0, loopback or the LAN), only a screen paired as Away from home gets in, with its own
 device token kept only as a SHA-256, and the agents' tool routes stay on loopback. adb, the network interfaces and the
 tailnet socket are stand-ins; the store, screens, attention and both HTTP handlers are the real ones."""
+import base64
 import hashlib
 import http.client
 import json
@@ -12,12 +13,14 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 from synapse_hud.core.attention import Attention
 from synapse_hud.core.behaviours import Behaviours
-from synapse_hud.core.capabilities import framework_registry
-from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.capabilities import CHANGE_SETTING, CapabilityError, framework_registry
+from synapse_hud.core.permissions import OWNER, Permissions
 from synapse_hud.core.screens.app import APK, INFO
+from synapse_hud.core.screens.pages import ScreenPages
 from synapse_hud.core.store import Store
 from synapse_hud.service import tokens
 from synapse_hud.service.remote import RemoteServer, _Server, _Handler, tailnet_ip
@@ -315,3 +318,107 @@ class ToolHostTests(unittest.TestCase):
                 self.assertEqual(reply.status, status, (path, host, raw[:200]))
                 if status == 403:
                     self.assertEqual(json.loads(raw)["error"].split(":")[0], "host_refused")
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
+
+
+class RemoteAnswerTests(Base):
+    """Answer from your phone (Synapse_Overlay's allow-remote-answers, off by default)."""
+
+    def setUp(self):
+        super().setUp()
+        self.pair()
+        self.pages = self.remote().pages
+        self.ask = self.attention.post("agent:alpha", {"kind": "ask", "title": "Ship it?", "body": "BODY ASK 7",
+                                                       "choices": ["Yes", "No"], "allow_text": True})["id"]
+        self.review = self.attention.post("agent:alpha", {
+            "kind": "review", "title": "Look", "body": "BODY REVIEW 8",
+            "media": [{"type": "image/png", "data": base64.b64encode(PNG).decode()}]})["id"]
+        self.note = self.post(urgency="fyi")
+
+    def state(self, token=TOKEN):
+        status, raw, _ = self.pages.handle("GET", f"/screen/state?s={PHONE}&t={token}", {"Host": HOST}, None)
+        return status, raw
+
+    def answer(self, token=TOKEN, serial=PHONE, host=HOST, pages=None, **body):
+        data = json.dumps({"s": serial, "t": token, **body}).encode()
+        status, raw, _ = (pages or self.pages).handle(
+            "POST", "/screen/attention/answer",
+            {"Host": host, "Content-Type": "application/json", "Content-Length": str(len(data))}, lambda n: data)
+        return status, json.loads(raw)
+
+    def media(self, token=TOKEN):
+        return self.pages.handle("GET", f"/screen/attention/media?s={PHONE}&t={token}&i={self.review}&m=0",
+                                 {"Host": HOST}, None)[:2]
+
+    def test_off_refuses_answers_and_never_sends_a_body(self):
+        status, raw = self.state()
+        self.assertEqual(status, 200)
+        state = json.loads(raw)
+        self.assertEqual((state["attention_answers"], [set(a) for a in state["attention"]]),
+                         (False, [{"title", "from", "urgency"}] * 3))
+        self.assertNotIn(b"BODY", raw)
+        self.assertEqual(self.answer(action="answer", id=self.ask, n=0),
+                         (403, {"error": "answering from the phone is off"}))
+        self.assertEqual(self.media()[0], 403)
+        self.assertEqual(self.attention.item(self.ask)["fields"]["status"], "open")
+
+    def test_on_shows_bodies_and_answers_as_owner_from_that_device_and_off_stops_at_once(self):
+        self.settings(allow_remote_answers=True)
+        status, raw = self.state()
+        items = {a["title"]: a for a in json.loads(raw)["attention"]}
+        self.assertEqual((items["Ship it?"]["body"], items["Ship it?"]["choices"], items["Ship it?"]["allow_text"]),
+                         ("BODY ASK 7", ["Yes", "No"], True))
+        self.assertEqual((items["Look"]["choices"], items["Look"]["media"]),
+                         (["Approve", "Reject"], [{"index": 0, "type": "image/png"}]))
+        self.assertEqual(self.media(), (200, PNG))
+        self.assertEqual(self.answer(action="answer", id=self.ask, n=0, comment=" soon "),
+                         (200, {"status": "answered", "choice": "Yes"}))
+        answer = self.attention.item(self.ask)["fields"]["answer"]
+        self.assertEqual({k: answer[k] for k in ("choice", "text", "surface", "device")},
+                         {"choice": "Yes", "text": "soon", "surface": "phone", "device": PHONE})
+        status, said = self.answer(action="answer", id=self.review, n=1)  # As the PC panel: Reject says why.
+        self.assertEqual((status, said["error"]), (409, "Say why in the comment box to reject."))
+        self.assertEqual(self.answer(action="answer", id=self.review, n=1, comment="too dark")[0], 200)
+        self.assertEqual(self.answer(action="dismiss", id=self.note),
+                         (200, {"status": "answered", "choice": "dismissed"}))
+        self.assertEqual(self.answer(action="dismiss", id=self.note)[0], 409)  # Gone.
+        later = self.attention.post("agent:alpha", {"kind": "ask", "title": "Again?", "body": "BODY LATER 9",
+                                                    "choices": ["Yes"]})["id"]
+        self.assertIn(b"BODY LATER 9", self.state()[1])
+        self.settings(allow_remote_answers=False)  # Off: no body and no answer, from the next request.
+        self.assertNotIn(b"BODY", self.state()[1])
+        self.assertEqual(self.answer(action="answer", id=later, n=0)[0], 403)
+
+    def test_an_unpaired_screen_a_wrong_token_or_loopback_cannot_answer(self):
+        self.settings(allow_remote_answers=True)
+        self.assertEqual(self.answer(token="cd" * 32, action="answer", id=self.ask, n=0)[0], 403)
+        self.assertEqual(self.answer(serial=TABLET, action="answer", id=self.ask, n=0)[0], 403)
+        self.assertEqual(self.answer(token=self.screens.token(PHONE), action="answer", id=self.ask, n=0)[0], 403)
+        self.assertEqual(self.answer(host=f"localhost:{PORT}", action="answer", id=self.ask, n=0)[0], 403)
+        loopback = ScreenPages(self.screens, PORT)  # The adb reverse page: never answers, never a body.
+        status, _ = self.answer(token=self.screens.token(PHONE), host=f"localhost:{PORT}", pages=loopback,
+                                action="answer", id=self.ask, n=0)
+        self.assertEqual(status, 404)
+        _, raw, _ = loopback.handle("GET", f"/screen/state?s={PHONE}&t={self.screens.token(PHONE)}",
+                                    {"Host": f"localhost:{PORT}"}, None)
+        self.assertNotIn(b"BODY", raw)
+        self.assertEqual(self.state(token="cd" * 32)[0], 403)
+        self.set(PHONE, "remote", False)  # No longer Away from home: refused at once.
+        self.assertEqual(self.answer(action="answer", id=self.ask, n=0)[0], 403)
+        self.assertEqual(self.attention.item(self.ask)["fields"]["status"], "open")
+
+    def test_an_agent_cannot_set_answer_from_your_phone_or_the_pairings(self):
+        def change(caller, target, setting, value):
+            CHANGE_SETTING.run(SimpleNamespace(store=self.store, caller=caller, element=self.store.get(target),
+                                               report=mock.Mock(), inputs={"setting": setting, "value": value}))
+
+        with self.assertRaisesRegex(CapabilityError, "only the owner sets Answer from your phone"):
+            change("agent:alpha", "store.settings", "allow_remote_answers", True)
+        self.assertFalse(self.screens.remote_answers())
+        for setting in ("screens_known", "screens_remote"):
+            with self.assertRaisesRegex(CapabilityError, "only Synapse and the owner"):
+                change("agent:alpha", self.node()["id"], setting, [])
+        change(OWNER, "store.settings", "allow_remote_answers", True)
+        self.assertTrue(self.screens.remote_answers())

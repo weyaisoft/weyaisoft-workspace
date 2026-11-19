@@ -745,15 +745,74 @@ class Screens:
             self.remote_said = None
             self.emit({"screens": "paired for Tailscale", "serial": serial, "host": host})
 
-    def attention_view(self):
+    def remote_answers(self):
+        """Answer from your phone (allow_remote_answers, the owner's, off by default), read at each request so turning it
+        off stops bodies and answers at once."""
+        return self.tree.settings("store.settings")["values"].get("allow_remote_answers") is True
+
+    def attention_view(self, full=False):
         """The Attention view's items: the open ones, most urgent then oldest first, {title, from, urgency}; never the
-        body or media."""
+        body or media. full (a paired screen over Tailscale with Answer from your phone on): as the PC panel shows
+        each, within its limits: its id, kind, body, the choices it is answered with (a review's Approve and Reject),
+        whether it takes a comment, and its media as {index, type} (images fetched one by one; a mock stays on the
+        PC)."""
         if self.attention is None:
             return []
         from ..attention import agent_name, flat, panel_order
-        return [{"title": flat(n["fields"]["title"])[:200], "from": agent_name(n["owner"])[:80],
-                 "urgency": n["fields"]["urgency"]}
-                for n in panel_order(self.attention.open_items())[:ATTENTION_MAX]]
+        words = self.attention.words() if full else None
+        out = []
+        for n in panel_order(self.attention.open_items())[:ATTENTION_MAX]:
+            f = n["fields"]
+            item = {"title": flat(f["title"])[:200], "from": agent_name(n["owner"])[:80], "urgency": f["urgency"]}
+            if full:
+                review = f["kind"] == "review"
+                item.update(id=n["id"][len("attention."):], kind=f["kind"], body=f.get("body") or "",
+                            choices=list(words["decide"]) if review else list(f.get("choices") or []),
+                            allow_text=review or bool(f.get("allow_text")),
+                            media=[] if f.get("media_gone") else [{"index": i, "type": m["type"]}
+                                                                  for i, m in enumerate(f.get("media") or [])])
+            out.append(item)
+        return out
+
+    def _answering(self, serial):
+        if not self.remote_answers():
+            raise Refused(403, "answering from the phone is off")
+        if not self.paired(serial):
+            raise Refused(403, "not a paired screen")
+
+    def answer_remote(self, serial, body):
+        """the owner's answer from serial's Attention view over Tailscale (the device token already checked): {action
+        answer, id, n, comment} for an ask or review, {action dismiss, id} for a notify, through the PC panel's own
+        answer() and dismiss(), recorded as surface phone from serial. Refused while Answer from your phone is off."""
+        self._answering(serial)
+        from ..attention import ITEM_ID
+        item_id, action = body.get("id"), body.get("action")
+        if not (isinstance(item_id, str) and ITEM_ID.match(item_id)) or action not in ("answer", "dismiss"):
+            raise Refused(400, "id is an item's and action answer or dismiss")
+        if action == "dismiss":
+            outcome, said = self.attention.dismiss(item_id, surface="phone", device=serial)
+        else:
+            outcome, said = self.attention.answer(item_id, body.get("n"), body.get("comment") or "",
+                                                  surface="phone", device=serial)
+        if outcome == "gone":
+            raise Refused(409, "that item is no longer open")
+        if outcome == "refused":
+            raise Refused(409, said)
+        self.emit({"screens": "answered from the phone", "serial": serial, "item": item_id})
+        return {"status": "answered", "choice": said}
+
+    def media_remote(self, serial, item_id, index):
+        """(bytes, type) of an open item's image for serial's Attention view, while Answer from your phone is on;
+        never a mock (it stays on the PC, as its sandboxed page is the PC's)."""
+        self._answering(serial)
+        from ..attention import IMAGES
+        node = self.attention.item(item_id) if self.attention is not None else None
+        if node is None or node["fields"]["status"] != "open":
+            raise Refused(404, "no such open item")
+        media = self.attention.media(node)
+        if not (isinstance(index, int) and 0 <= index < len(media)) or media[index]["type"] not in IMAGES:
+            raise Refused(404, "no such image")
+        return media[index]["data"], media[index]["type"]
 
     def _quiz_binding(self, serial, row):
         if self.quiz_controls is None or not row or not (row.get("show_deck") or row.get("show_explanation")):
@@ -801,8 +860,9 @@ class Screens:
         nodes = [n for n in self.store.nodes("theme") if home and n["parent_id"] == home["id"]]
         return sorted(nodes, key=lambda n: (n["order"], n["id"]))
 
-    def state(self, serial, feed_version=None, owner_proof=None):
-        """What the screen's page draws: only what its parts show."""
+    def state(self, serial, feed_version=None, owner_proof=None, remote=False):
+        """What the screen's page draws: only what its parts show. remote: asked over Tailscale with the screen's
+        device token (pages.py remote mode), so its Attention view is full while Answer from your phone is on."""
         from ..drawing import theme_vars
         with self.store.lock:
             rows = self._rows()
@@ -848,7 +908,11 @@ class Screens:
             out["explanation"] = ({k: selection[k] for k in ("question", "answered", "key")}
                                   if selection is not None else None)
         if "attention" in tabs:
-            out["attention"] = self.attention_view()
+            full = remote and self.remote_answers() and self.paired(serial)
+            out["attention"] = self.attention_view(full=full)
+            out["attention_answers"] = full
+            if full:
+                out["attention_comment_max"] = self.attention.limits()["text_answer_max"]
         if "capture" in tabs and self.modes is not None:
             active = self.modes.active()
             out["capture"] = {"name": active["name"], "on": self.modes.labels(active["captures_on"])}

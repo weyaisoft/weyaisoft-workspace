@@ -158,7 +158,9 @@ Has:
 - Away from home (issue 335, `synapse_hud/service/remote.py`): a second listener on this PC's Tailscale address only
   (100.64.0.0/10 on the Tailscale adapter, found at run time; never 0.0.0.0, loopback or a home network), serving
   only the screen pages and Synapse Screen's /phone/ calls, each with a paired screen's own device token (SHA-256
-  at rest); the agents' tool routes stay on loopback and refuse a tailnet Host.
+  at rest); the agents' tool routes stay on loopback and refuse a tailnet Host. Bodies, images and answers go there
+  only while the owner's Answer from your phone is on (read at each request); agents cannot set it, nor the screens'
+  pairings (screens_known) or where they are served (screens_remote).
 - A token per principal, only its SHA-256 kept, compared with every live principal's in constant time, revoked at once;
   `scripts/hud_tokens.py` issue, list, revoke, the token printed once (`synapse_hud/service/tokens.py:1-9`;
   `scripts/hud_tokens.py:1-11`).

@@ -709,6 +709,10 @@
         "pattern": "^$|^[A-Za-z0-9._-]{1,64}$",
         "description": "Send to phone through (Synapse_Overlay's escalation-route, which names a principal): the serial of the screen that gets them, one whose Away from home switch is on and is paired over Tailscale; empty: nowhere."
       },
+      "allow_remote_answers": {
+        "type": "boolean",
+        "description": "Answer from your phone (Synapse_Overlay's allow-remote-answers, its title and default, off; issue 335): while on, a screen paired as Away from home shows each open item's body and its images in its Attention view over Tailscale and answers it there (an ask's choice, a review's Approve or Reject with a comment, a notify's dismiss) as the owner from that device. Off: the view lists titles only, no body is sent and an answer is refused. Only the owner sets it."
+      },
       "agents_call": {
         "type": "boolean",
         "description": "Agents can bring up the bell (Synapse_Overlay's agents-call): an agent's attention_show moves the bell to one of the layout's bell_places or opens the attention panel on its item. Off: the tool is refused and the item waits in the bell."
@@ -1230,6 +1234,7 @@
       "bell_back_every": 0,
       "escalate_after": 0,
       "escalation_route": "",
+      "allow_remote_answers": false,
       "agents_call": true,
       "voice_on": true,
       "hotkeys": {

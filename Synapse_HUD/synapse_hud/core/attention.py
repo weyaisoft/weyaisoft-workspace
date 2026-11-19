@@ -537,9 +537,10 @@ class Attention:
 
     # the owner, in the attention panel (the window host calls these after his real click).
 
-    def answer(self, item_id, n, comment=""):
+    def answer(self, item_id, n, comment="", surface="panel", device=None):
         """the owner's choice n on an ask or review: ("answered", choice), ("refused", the panel's words) or ("gone",
-        None) when it is no longer open."""
+        None) when it is no longer open. surface phone, device its serial: answered from a screen paired as Away from
+        home (issue 335), every check the same."""
         node, words = self.item(item_id), self.words()
         if node is None or node["fields"]["status"] != "open":
             return "gone", None
@@ -559,18 +560,19 @@ class Attention:
             return "refused", words["reject_needs_comment"]
         choice = choices[n]
         if not self._close(node, "answered", {"choice": choice, "text": text.strip(), "answered_at": self.clock(),
-                                              "surface": "panel"}):
+                                              "surface": surface, **({"device": device} if device else {})}):
             return "gone", None
         return "answered", choice
 
-    def dismiss(self, item_id):
+    def dismiss(self, item_id, surface="panel", device=None):
         node = self.item(item_id)
         if node is None or node["fields"]["status"] != "open":
             return "gone", None
         if node["fields"]["kind"] != "notify":
             return "refused", "only a notify is dismissed; answer this one"
         if not self._close(node, "answered", {"choice": self.words()["dismissed"], "text": "",
-                                              "answered_at": self.clock(), "surface": "panel"}):
+                                              "answered_at": self.clock(), "surface": surface,
+                                              **({"device": device} if device else {})}):
             return "gone", None
         return "answered", self.words()["dismissed"]
 

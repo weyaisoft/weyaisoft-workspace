@@ -65,6 +65,11 @@ button{font:inherit;color:inherit}
 .ask{padding:12px 0;border-top:1px solid var(--t-line)}
 .ask:first-child{border-top:0}
 .ask .svc{color:var(--t-accent);font-weight:600}
+/* The Attention view with Answer from your phone on (issue 335): the body as typed, images in the width, a comment box. */
+.attention-body{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.attention-media{display:block;max-width:100%;height:auto;margin-top:8px;border-radius:var(--t-radius)}
+.attention-comment{display:block;box-sizing:border-box;width:100%;min-height:72px;margin-top:8px;padding:8px;font:inherit;color:var(--t-ink);background:var(--t-soft);border:1px solid var(--t-line);border-radius:var(--t-radius)}
+.attention-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .msg{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:18px;padding:10px 16px;z-index:5;max-width:90%;
   box-sizing:border-box;border:var(--t-edge) solid var(--t-accent);border-radius:var(--t-radius);background:var(--t-soft)}
 .msg.bad{border-color:var(--t-alert)}

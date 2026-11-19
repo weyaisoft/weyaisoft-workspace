@@ -163,8 +163,15 @@
                 "surface": {
                   "enum": [
                     "panel",
-                    "auto"
-                  ]
+                    "auto",
+                    "phone"
+                  ],
+                  "description": "Where the owner answered: the PC's attention panel, auto (an FYI closed by fyi_auto_dismiss), or phone (a screen paired as Away from home, with Answer from your phone on; issue 335)."
+                },
+                "device": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._-]{1,64}$",
+                  "description": "With surface phone: the serial of the screen whose device token answered."
                 }
               }
             }
