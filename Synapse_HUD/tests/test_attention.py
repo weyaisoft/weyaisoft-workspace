@@ -544,6 +544,22 @@ class Show(Base):
         self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\DISPLAY2")["bell"], "top")
         self.assertEqual(self.attention.bell_at(), ("top", "\\\\.\\DISPLAY2"))
 
+    def test_owner_place_kept_on_the_primary_wins_when_the_dock_is_on_another_monitor(self):
+        """The dock now names DISPLAY2; the place the owner kept for it on the primary is under "primary" in the layout's
+        frames, so an agent naming the primary by its device name meets it (review B)."""
+        item = self.ask()
+        self.attention.monitors = lambda: [{"name": "\\\\.\\DISPLAY1", "primary": True},
+                                           {"name": "\\\\.\\DISPLAY2", "primary": False}]
+        dock = self.store.get(DOCK)
+        self.store.update(DOCK, {"settings": {**dock["settings"], "placement": {
+            **(dock["settings"].get("placement") or {}), "monitor": "\\\\.\\DISPLAY2"}}}, dock["revision"])
+        from synapse_hud.core import layouts
+        layout, _ = layouts.in_use(self.store)
+        self.store.update(layout["id"], {"fields": {**layout["fields"], "frames": {"primary": {DOCK: {
+            "placement": {"anchor": "bottom_left", "offset_x": 40, "offset_y": -40}}}}}}, layout["revision"])
+        self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\DISPLAY1")["bell"], "kept_by_owner")
+        self.assertIsNone(self.attention.bell_at())
+
     def test_open_brings_up_the_panel_on_the_item_unless_he_reads_another(self):
         first, second = self.ask(), self.ask()
         self.assertEqual(self.show(id=first, open=True)["panel"], "open")

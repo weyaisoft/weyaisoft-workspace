@@ -480,7 +480,8 @@ class Attention:
     def kept_by_owner(self, monitor=None):
         """Whether the owner gave the bell's dock a place himself on the monitor a call draws it on: on its own screen,
         its own place differs from the one the layout in use plans for it; on another, the layout keeps one of his
-        there (its frames). A dock naming no monitor is on the primary, so a call naming the primary is on its own."""
+        there (its frames). A dock naming no monitor is on the primary, and its frames there are kept under "primary", so
+        a call naming the primary by its device name is on that screen either way."""
         from . import layouts
         found = panel_of(self.store)
         layout, _ = layouts.in_use(self.store)
@@ -492,12 +493,12 @@ class Attention:
             return False
         node = self.store.get(dock_id)
         screen = layouts.screen(self.tree.settings(dock_id)["values"])
-        on = monitor.lower() if monitor else screen
-        if screen == layouts.PRIMARY and any(m["primary"] and m["name"].lower() == on for m in self._monitors()):
-            on = screen
+        on = {monitor.lower() if monitor else screen}
+        if any(m["primary"] and m["name"].lower() in on for m in self._monitors()):
+            on.add(layouts.PRIMARY)  # The primary by its device name is also the screen frames keep as "primary".
         f = layout["fields"]
-        if on != screen:
-            return bool(((f.get("frames") or {}).get(on) or {}).get(dock_id))
+        if screen not in on:
+            return any(((f.get("frames") or {}).get(name) or {}).get(dock_id) for name in on)
         plan = layouts.planned(f.get("docks") or {}, dock_id)
         now = layouts.place_of(node["settings"]).get("placement")
         if plan is None or now is None:
