@@ -327,6 +327,24 @@ class Buttons(Base):
         self.assertFalse({"\u2028", "\u202e"} & set(what))
         self.assertEqual(what.count("\n"), 4)  # Its own: the blank line, then arguments and folder.
 
+    def test_describe_and_find_hide_a_command_buttons_tool_from_all_but_its_owner(self):  # Review B: as scene_get.
+        self.make(items=[self.button({"kind": "command", "service": "ta", "tool": "secretdelete"})])
+        item, run = self.node("p1", "go"), self.node("p1", "go") + ct.RUN_SUFFIX
+        hidden = "Runs one of training_assistant's commands"
+        for caller in (OTHER, TA):
+            got = self.call("describe", {"node": item}, caller)
+            beh = self.call("describe", {"node": run}, caller)["node"]
+            found = self.call("find", {"text": "secretdelete"}, caller)["found"]
+            if caller == OTHER:
+                self.assertTrue(got["node"]["fields"]["does"].startswith(hidden))
+                self.assertTrue(beh["description"].startswith(hidden))
+                self.assertNotIn("secretdelete", str(got) + str(beh))
+                self.assertEqual(found, [])
+            else:
+                self.assertIn("secretdelete", got["node"]["fields"]["does"])
+                self.assertIn("secretdelete", beh["description"])
+                self.assertEqual([f["id"] for f in found], [run])
+
     def test_a_program_ask_too_long_to_show_is_refused_never_cut(self):  # Review B: cap from config.
         self.config(programs_ask_max=300)
         e = self.refused("container_create", {"container_id": "p1", "items": [

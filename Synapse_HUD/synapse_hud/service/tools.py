@@ -348,6 +348,19 @@ class Tools:
                 "revision": node["revision"], "fields": fields, "settings": node["settings"],
                 "permissions": node["permissions"]}
 
+    def seen(self, caller, node):
+        """shown(), with a container's command or program button's does, and its behaviour's description (each names
+        its tool or program), in the overlay's words that hide them for anyone but its owner and the owner (REQ-0048), as
+        scene_get and part_get read it."""
+        out = self.shown(node)
+        hidden = None if caller in (OWNER, node["owner"]) else scene_read.hidden_does(self.store, node)
+        if hidden is not None:
+            if "does" in out["fields"]:
+                out["fields"]["does"] = hidden
+            if node["kind"] == "behaviour":
+                out["description"] = hidden
+        return out
+
     def runs_with(self, node, action):
         """(permission, nodes) for doing action on node; permission None when the node cannot do it."""
         if action in VIEW_ACTIONS:
@@ -409,7 +422,7 @@ class Tools:
                 behaviour = {"id": found["id"], **{k: v for k, v in self.shown(found)["fields"].items()
                                                     if k in ("capability", "inputs")}}
         f = kind["fields"]
-        return {"answer": "allow", "node": self.shown(node),
+        return {"answer": "allow", "node": self.seen(call.caller, node),
                 "where": [{"id": n["id"], "kind": n["kind"], "label": n["label"]}
                           for n in self.tree.path(node["id"])[:-1]],
                 "holds": [{"id": c["id"], "kind": c["kind"], "label": c["label"]}
@@ -431,7 +444,8 @@ class Tools:
         for node in nodes:
             if "kind" in a and node["kind"] != a["kind"]:
                 continue
-            if text and not any(text in (node[k] or "").lower() for k in ("id", "label", "description")):
+            said = self.seen(call.caller, node)["description"]  # Matched on what the caller may read, never more.
+            if text and not any(text in (v or "").lower() for v in (node["id"], node["label"], said)):
                 continue
             if not self.visible(call.caller, node):
                 continue
@@ -441,7 +455,7 @@ class Tools:
             if self.answer(call.caller, call.permission, node["id"]) != "allow":
                 continue
             found.append({"id": node["id"], "kind": node["kind"], "label": node["label"],
-                          "description": node["description"], "parent_id": node["parent_id"]})
+                          "description": said, "parent_id": node["parent_id"]})
         return {"answer": "allow", "found": found[:limit], "more": len(found) > limit}
 
     def matrix(self, call):

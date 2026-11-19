@@ -31,6 +31,23 @@ def _behaviour(store, node):
     return beh if beh is not None and beh["kind"] == "behaviour" else None
 
 
+def hidden_does(store, node):
+    """For a container's command or program button, or its behaviour, whose does and description name its tool or
+    program: the overlay's words that hide them (config.containers' scene_command or scene_program, REQ-0048). None
+    for any other node."""
+    item = node
+    if node["kind"] == "behaviour":
+        item = store.get(node["parent_id"]) if node["parent_id"] else None
+        if item is None or item["fields"].get("behaviour") != node["id"]:
+            return None
+    meta = item["fields"].get("item")
+    if not (isinstance(meta, dict) and meta.get("action") in ("command", "program")):
+        return None
+    words = (store.get(containers_mod.CONFIG) or {}).get("fields", {}).get("words", {})
+    return containers_mod._fill(words.get(f"scene_{meta['action']}", ""),
+                                owner=containers_mod.short(item["owner"])) or None
+
+
 def item(store, node):
     """One thing a part holds as drawn: its id (an item's own id in a container), kind, label and what it does."""
     meta = node["fields"].get("item")
@@ -39,9 +56,7 @@ def item(store, node):
            "label": f.get("label") or node["label"], "does": f.get("does") or None, "tooltip": f.get("tooltip")}
     beh = _behaviour(store, node)
     if isinstance(meta, dict) and meta.get("action") in ("command", "program"):  # Its does names the tool or program.
-        words = (store.get(containers_mod.CONFIG) or {}).get("fields", {}).get("words", {})
-        out["does"] = containers_mod._fill(words.get(f"scene_{meta['action']}", ""),
-                                           owner=containers_mod.short(node["owner"])) or None
+        out["does"] = hidden_does(store, node)
     if beh is not None:
         out["runs"] = beh["fields"].get("capability")  # What kind of thing it runs, never with what.
         target = (beh["fields"].get("inputs") or {}).get("target")
