@@ -190,7 +190,7 @@ class Attention:
         # attention_show (show): the calls, oldest first, {id, poster, place (None: the bell stays), monitor, kept};
         # the item the panel opens on next (open_on); the panel's selection and notice per attention list id (ui, the
         # window host's); the view the panel opens in (panel_view, Tools sets it); and a callable giving this PC's
-        # monitor names (monitors, the window host sets it).
+        # monitors, [{name, primary}] (monitors, the window host sets it).
         self.calls = []
         self.open_on = None
         self.ui = {}
@@ -375,7 +375,7 @@ class Attention:
         if bell is not None and bell not in places:
             raise AttentionError(w["places"].replace("{places}", ", ".join(places)) if places else w["no_places"])
         if monitor is not None:
-            monitor = next((m for m in (self.monitors() if self.monitors else []) if m.lower() == monitor.lower()),
+            monitor = next((m["name"] for m in self._monitors() if m["name"].lower() == monitor.lower()),
                            None) or self._no_monitor(w, monitor)
         node = self._own(caller, item_id, open_only=True)
         if node["fields"]["kind"] == "notify" and node["fields"]["urgency"] == "fyi":
@@ -401,6 +401,9 @@ class Attention:
             self.panel_view.open(*opening)
         self._wake()
         return out
+
+    def _monitors(self):
+        return self.monitors() if self.monitors else []
 
     @staticmethod
     def _no_monitor(w, monitor):
@@ -477,7 +480,7 @@ class Attention:
     def kept_by_owner(self, monitor=None):
         """Whether the owner gave the bell's dock a place himself on the monitor a call draws it on: on its own screen,
         its own place differs from the one the layout in use plans for it; on another, the layout keeps one of his
-        there (its frames)."""
+        there (its frames). A dock naming no monitor is on the primary, so a call naming the primary is on its own."""
         from . import layouts
         found = panel_of(self.store)
         layout, _ = layouts.in_use(self.store)
@@ -490,6 +493,8 @@ class Attention:
         node = self.store.get(dock_id)
         screen = layouts.screen(self.tree.settings(dock_id)["values"])
         on = monitor.lower() if monitor else screen
+        if screen == layouts.PRIMARY and any(m["primary"] and m["name"].lower() == on for m in self._monitors()):
+            on = screen
         f = layout["fields"]
         if on != screen:
             return bool(((f.get("frames") or {}).get(on) or {}).get(dock_id))

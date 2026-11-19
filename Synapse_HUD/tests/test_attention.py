@@ -492,7 +492,7 @@ class Show(Base):
         fyi = self.post(kind="notify", title="fyi", urgency="fyi")["id"]
         self.assertEqual(self.refused(id=fyi, bell="top"), words["fyi"])
         self.assertIn("no open item", self.refused("agent:beta", id=item, bell="top"))  # Only the caller's own.
-        self.attention.monitors = lambda: ["\\\\.\\DISPLAY1"]
+        self.attention.monitors = lambda: [{"name": "\\\\.\\DISPLAY1", "primary": True}]
         self.assertEqual(self.refused(id=item, bell="top", monitor="DISPLAY9"), "no monitor DISPLAY9")
         with self.assertRaises(Refused) as e:
             self.show(id=item, bell="middle")
@@ -529,6 +529,20 @@ class Show(Base):
         self.assertEqual(self.show(id=item, bell="top")["bell"], "kept_by_owner")
         self.assertIsNone(self.attention.bell_at())
         self.assertIsNone(self.moved())
+
+    def test_owner_place_wins_when_the_agent_names_the_primary_monitor(self):
+        """The dock names no monitor, so it is on the primary: an agent naming that monitor by its device name still
+        meets the owner's own place there (review A); another monitor, where he kept none, still takes the bell."""
+        item = self.ask()
+        self.attention.monitors = lambda: [{"name": "\\\\.\\DISPLAY1", "primary": True},
+                                           {"name": "\\\\.\\DISPLAY2", "primary": False}]
+        dock = self.store.get(DOCK)
+        self.store.update(DOCK, {"settings": {**dock["settings"], "placement": {
+            "anchor": "bottom_left", "offset_x": 40, "offset_y": -40}}}, dock["revision"])  # His edit-mode move.
+        self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\display1")["bell"], "kept_by_owner")
+        self.assertIsNone(self.attention.bell_at())
+        self.assertEqual(self.show(id=item, bell="top", monitor="\\\\.\\DISPLAY2")["bell"], "top")
+        self.assertEqual(self.attention.bell_at(), ("top", "\\\\.\\DISPLAY2"))
 
     def test_open_brings_up_the_panel_on_the_item_unless_he_reads_another(self):
         first, second = self.ask(), self.ask()

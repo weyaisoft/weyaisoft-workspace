@@ -663,7 +663,8 @@ class Host:
         # agent's attention_show can open the panel on its item.
         self.attn_ui = attention.ui if attention is not None else {}
         if attention is not None:
-            attention.monitors = lambda: [m["name"] for m in win32.monitors()]  # attention_show's monitor names.
+            attention.monitors = lambda: [{"name": m["name"], "primary": bool(m["primary"])}  # attention_show's.
+                                          for m in win32.monitors()]
         self.bell = None  # What the bell shows now (update_bell): count, state, chime number and when it chimed.
         self.chimed = None  # The open needs_you and urgent items the bell has counted (None: not looked at yet).
         self.attn_key = None  # What, of the items and the time, changes what is drawn (watch_attention).

@@ -3,7 +3,8 @@ screens package and control.py: screens found over adb and given their row once,
 Full screen on a TV), opening a screen's page once, Full screen through Synapse Screen, the page's state and taps, the
 agents' screens_list and screen_show_request, the phones' and tablets' cameras, and their battery's low and hot
 alerts (posted and withdrawn with their clear margins, the Settings window's Screens rows). adb is a stand-in (the
-device boundary); the store, behaviours, permissions, tool server and window host are the real ones, on temp databases."""
+device boundary); the store, behaviours, permissions, tool server and window host are the real ones, on temp
+databases."""
 import hashlib
 import json
 import shutil
