@@ -669,9 +669,10 @@
     var nodes = (model && model.nodes) || {};
     return Object.keys(nodes).filter(function (id) { return nodes[id].kind === "launcher"; })[0] || null;
   }
-  // A launcher row's mouse-down keeps the keyboard in the search field (its click still runs the row).
+  // A mouse-down anywhere in the launcher but its search field keeps the keyboard there (a row's click still runs it,
+  // its list still scrolls): a blurred search gives the foreground back, which would put the launcher away.
   document.addEventListener("mousedown", function (e) {
-    if (e.target.closest && e.target.closest(".ln-row")) e.preventDefault();
+    if (e.target.closest && e.target.closest(".ln") && !e.target.closest("[data-lsearch]")) e.preventDefault();
   });
   // The launcher's window lost the keyboard: the host puts it away if another app has it now (dismiss_on_blur).
   window.addEventListener("blur", function () {

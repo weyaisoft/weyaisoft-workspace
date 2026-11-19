@@ -391,9 +391,10 @@
   opacity: calc(var(--t-noise) * var(--t-grain-strength)); }
 /* Heading case and tracking on titles and headings; the label style on labels; the active style on a chosen option. */
 :is(.tbar .ttl, .c-heading, .menu .mt, .sl-head, .cl-head .t, .sc-head .t) { text-transform: var(--t-heading-case); letter-spacing: calc(var(--t-heading-tracking) * 1em); }
-[data-t-label=caps] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { text-transform: uppercase;
-  letter-spacing: calc(var(--t-label-tracking) * 1em); }
-[data-t-label=mono] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span) { font-family: var(--t-font-mono); }
+[data-t-label=caps] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span, .ln-grp, .ln-runs) {
+  text-transform: uppercase; letter-spacing: calc(var(--t-label-tracking) * 1em); }
+[data-t-label=mono] :is(.key .lb, .menu .sh, .c-control > .lab, .opts span, .ln-grp, .ln-runs) {
+  font-family: var(--t-font-mono); }
 [data-t-active=underline] .opts span.on { background: none; box-shadow: inset 0 calc(-1 * var(--t-active-bar)) 0 var(--t-accent); }
 [data-t-active=glow] .opts span.on { background: var(--t-active-glow); color: var(--t-accent-fg); text-shadow: 0 0 var(--t-active-glow-blur) var(--t-accent);
   box-shadow: inset 0 0 0 var(--d-hair) var(--t-accent), inset 0 0 var(--t-active-glow-spread) var(--t-active-glow-edge); }
@@ -555,8 +556,7 @@
 .ln-search:focus { outline: 2px solid var(--t-accent); outline-offset: -1px; }
 .ln-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin;
   scrollbar-color: var(--t-line) transparent; }
-.ln-grp { margin: var(--ln-sp2) 0 var(--ln-sp1); color: var(--t-muted); font-size: var(--ln-caption);
-  text-transform: uppercase; letter-spacing: .04em; }
+.ln-grp { margin: var(--ln-sp2) 0 var(--ln-sp1); color: var(--t-muted); font-size: var(--ln-caption); }
 .ln-row { display: flex; align-items: center; gap: var(--ln-sp2); width: 100%; padding: var(--ln-row-pad) var(--ln-sp2);
   border: 0; border-radius: var(--ln-radius); background: none; color: var(--t-ink); font: inherit; text-align: left;
   cursor: pointer; }

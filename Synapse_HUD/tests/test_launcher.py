@@ -326,14 +326,15 @@ out.posted = window.__posted.filter(function (m) { return m.type === "launch" ||
 document.getElementById("out").textContent = JSON.stringify(out);
 """
 
-    def test_typing_narrows_by_name_or_group_arrows_move_enter_runs_the_highlighted_and_escape_dismisses(self):
+    def page(self, steps):
+        """The steps' outcome in headless Edge, started hidden."""
         edge = next((p for p in (Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
                                  Path("C:/Program Files/Microsoft/Edge/Application/msedge.exe")) if p.exists()), None)
         if edge is None:
             self.skipTest("Microsoft Edge is not installed")
         out_dir = Path(tempfile.mkdtemp(prefix="hud-launcher-page-"))
         self.addCleanup(shutil.rmtree, out_dir, ignore_errors=True)
-        page = harness(self.store, out_dir, self.STEPS)
+        page = harness(self.store, out_dir, steps)
         got = subprocess.run([str(edge), "--headless=new", "--disable-gpu", "--no-first-run",
                               f"--user-data-dir={out_dir / 'profile'}", "--allow-file-access-from-files",
                               "--virtual-time-budget=3000", "--dump-dom", page.as_uri()],
@@ -341,7 +342,31 @@ document.getElementById("out").textContent = JSON.stringify(out);
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         dom = got.stdout
         start = dom.index('<pre id="out">') + len('<pre id="out">')
-        out = json.loads(dom[start:dom.index("</pre>", start)].replace("&quot;", '"').replace("&amp;", "&"))
+        return json.loads(dom[start:dom.index("</pre>", start)].replace("&quot;", '"').replace("&amp;", "&"))
+
+    def test_a_press_anywhere_in_it_but_the_search_leaves_the_keyboard_in_the_search(self):
+        """A press on a group heading, the list's space or the refusal line would blur the search, and the field's
+        blur gives the foreground back, which puts the launcher away: only the search field itself takes a press."""
+        out = self.page("""
+function down(node) { return !node.dispatchEvent(new MouseEvent("mousedown", {bubbles: true, cancelable: true})); }
+var s = document.querySelector("[data-lsearch]");
+document.getElementById("out").textContent = JSON.stringify({heading: down(document.querySelector(".ln-grp")),
+  list: down(document.querySelector(".ln-list")), row: down(document.querySelector(".ln-row")), search: down(s)});
+""")
+        self.assertEqual(out, {"heading": True, "list": True, "row": True, "search": False})
+
+    def test_group_headings_and_what_each_runs_take_the_themes_label_style(self):
+        """Synapse_Overlay panel.html: .grp and .runs take the theme's label style; the HUD's label style is
+        data-t-label (plain in the theme in use here), not capitals of its own."""
+        out = self.page("""
+var g = getComputedStyle(document.querySelector(".ln-grp")), r = getComputedStyle(document.querySelector(".ln-runs"));
+document.getElementById("out").textContent = JSON.stringify({grp: g.textTransform, runs: r.textTransform,
+  label: document.querySelector("[data-t-label]") ? document.querySelector("[data-t-label]").dataset.tLabel : null});
+""")
+        self.assertEqual(out, {"grp": "none", "runs": "none", "label": "plain"})
+
+    def test_typing_narrows_by_name_or_group_arrows_move_enter_runs_the_highlighted_and_escape_dismisses(self):
+        out = self.page(self.STEPS)
         themes = [t["id"] for t in self.store.children("store.themes") if t["kind"] == "theme"]
         self.assertTrue(out["open"] and out["focused"], out)
         self.assertEqual(out["all"], 3 + len(themes) + 1 + 3)  # Docks, Themes, the one camera here, Overlay.
