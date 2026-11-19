@@ -19,7 +19,8 @@ set it, no tool does): the owner's camera while it is here; else a phone's back 
 phone's front camera, then any camera not on a TV. Screens show the pick: a Camera tab on a phone or tablet (its
 picture while the active mode allows the camera; the gate is not yet wired to core/modes.py, so it stays shut and
 the tab says so) and on a TV the camera panel drawn over what it shows (Screens.overlay, at the screen's corner),
-which that screen's Camera switch on the Screens panel turns off; an x, where one shows, closes it until that switch changes.
+which that screen's Camera switch on the Screens panel turns off; an x, where one shows, closes it until that switch
+changes.
 
 Camera windows (REQ-0033): any listed camera opens in a window of its own, a dock made once per camera from the
 template template.camera_window (id hud.camera.<12 hex of its id's SHA-256>, so where the owner moves it is kept per
