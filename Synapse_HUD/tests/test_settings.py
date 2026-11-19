@@ -329,6 +329,31 @@ class SettingsHost(unittest.TestCase):
                                                            "client_id": "q2"})["seq"], 5)  # Its client_id is free.
         self.assertTrue(host.dirty.is_set())  # A post redraws the count.
 
+    def test_the_pc_feed_panel_opens_on_a_pc_entry_and_the_feeds_settings_rows_are_live(self):
+        """Issue 344: an entry routed to pc opens the PC's feed panel, whose rows the window host hands its page as
+        view values; Settings' Built-in layouts and views and Screen layouts are drawn by the Feed's own pages."""
+        from types import SimpleNamespace
+
+        from synapse_hud.core.feed import Feed
+        from synapse_hud.host.host import Host
+        feed = Feed(self.store)
+        settings = self.store.get("store.settings")
+        self.store.update(settings["id"], {"settings": {
+            "io_grants": [{"principal": "agent:alpha", "output_post": True}],
+            "io_routes": [{"name": "PC", "stream": "output", "target": "pc"}]}}, settings["revision"])
+        screens = SimpleNamespace(listeners=[], feed=feed, lines=lambda node: [], rows=lambda: [])
+        host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: 100.0, screens=screens)
+        self.assertFalse(self.hud.view.is_open("hud.feed"))
+        self.assertNotIn("hud.feed.view", host.current_view()["values"])
+        feed.post("output", "agent:alpha", {"kind": "answer", "text": "Forty-two."})
+        self.assertTrue(self.hud.view.is_open("hud.feed"))
+        rows = host.current_view()["values"]["hud.feed.view"]["panes"][1]["rows"]
+        self.assertEqual([r["label"] for r in rows], ["Forty-two."])
+        layouts = host.registry.rows(self.store.get("setting.io_shipped_layouts"))
+        self.assertIn("Questions | Answers", [i["label"] for r in layouts for i in r.get("items", [])])
+        screen_rows = host.registry.rows(self.store.get("setting.io_screen_layouts"))
+        self.assertTrue(screen_rows[0]["status"]["text"].startswith("No screens yet"))
+
     def test_the_window_opens_under_the_control_dock_wherever_it_is_and_above_it_in_a_bottom_corner(self):
         """Synapse_Overlay cog.py:9-14: Settings opens below the control dock, above it in a bottom corner, lined up
         with its corner's edge. The HUD's sat at a fixed top_right -16,68, under Control only where Control shipped:

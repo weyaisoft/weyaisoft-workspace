@@ -1,0 +1,90 @@
+{
+  "id": "setting.io_my_views",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "My views",
+  "description": "My views.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "My views",
+    "target": "store.settings",
+    "path": "io_my_views",
+    "row_label": "label",
+    "help": "Your own Feed views. One still used by one of your layouts cannot be removed.",
+    "fields": {
+      "label": {
+        "title": "Name",
+        "order": 1
+      },
+      "id": {
+        "title": "Id",
+        "order": 2,
+        "read_only": true
+      },
+      "stream": {
+        "title": "Stream",
+        "order": 3,
+        "labels": {
+          "input": "Input",
+          "output": "Output",
+          "both": "Both, paired"
+        }
+      },
+      "style": {
+        "title": "Style",
+        "order": 4,
+        "options_live": "io_styles"
+      },
+      "text_role": {
+        "title": "Text size role",
+        "order": 5,
+        "labels": {
+          "body": "Body",
+          "strong": "Strong",
+          "heading": "Heading",
+          "key": "Key"
+        }
+      },
+      "show_source": {
+        "title": "Show sender",
+        "order": 6
+      },
+      "show_time": {
+        "title": "Show time",
+        "order": 7
+      },
+      "show_kind": {
+        "title": "Show kind",
+        "order": 8
+      },
+      "show_partial": {
+        "title": "Show live text",
+        "order": 9
+      },
+      "karaoke": {
+        "title": "Karaoke",
+        "order": 10
+      },
+      "summary_over": {
+        "title": "Summary over (characters)",
+        "order": 11
+      },
+      "keep": {
+        "title": "Entries kept",
+        "order": 12
+      },
+      "follow": {
+        "title": "Follow new entries",
+        "order": 13,
+        "labels": {
+          "always": "Always",
+          "unless_scrolled": "Unless scrolled back"
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

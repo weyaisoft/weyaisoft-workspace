@@ -23,6 +23,8 @@ import json
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from ..feed_views import PAGES as VIEWS
+from ..feed_views import served
 from .screens import Refused
 
 PAGE = Path(__file__).resolve().parents[2] / "pages"
@@ -32,6 +34,7 @@ FILES = {"/screen": (PAGE / "screen.html", "text/html; charset=utf-8"),
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 MAX_BODY = 4096
+VIEW_TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8"}
 
 
 def owns(path):
@@ -90,6 +93,24 @@ class ScreenPages:
                 return _json(405, {"error": "GET only"})
             file, ctype = FILES[parts.path]
             return 200, file.read_bytes(), ctype
+        if parts.path.startswith("/screen/views/"):  # A view style's template or stylesheet, as config.feed lists.
+            if method != "GET":
+                return _json(405, {"error": "GET only"})
+            name = parts.path[len("/screen/views/"):]
+            if name not in served(self.screens.store) or not (VIEWS / name).is_file():
+                return _json(404, {"error": "no such page"})
+            return 200, (VIEWS / name).read_bytes(), VIEW_TYPES[name.rsplit(".", 1)[1]]
+        if parts.path == "/screen/entry":  # Full text: one entry this screen's Feed shows, whole.
+            if method != "GET":
+                return _json(405, {"error": "GET only"})
+            q = parse_qs(parts.query)
+            serial = self._check((q.get("s") or [""])[0], (q.get("t") or [""])[0])
+            if serial is None:
+                return _json(403, {"error": "not a screen's page"})
+            try:
+                return _json(200, self.screens.entry(serial, (q.get("id") or [""])[0]))
+            except Refused as e:
+                return _json(e.status, {"error": str(e)})
         if parts.path in ("/screen/state", "/screen/explanation", "/screen/quiz"):
             if method != "GET":
                 return _json(405, {"error": "GET only"})

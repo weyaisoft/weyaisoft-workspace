@@ -1,0 +1,66 @@
+/* Full text (full.html; Synapse_Overlay views/full.css). Colours are the theme's variables (or mixes of them),
+   sizes the type scale's roles (data-role, screen.css): nothing here names a colour, font or text size of its own. */
+.fd-ftx{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:10px}
+[data-narrow="1"] .fd-ftx{grid-template-columns:minmax(0,1fr) 230px}
+[data-narrow="2"] .fd-ftx{grid-template-columns:minmax(0,1fr)}
+[data-narrow="2"] .fd-rail{display:none}
+.fd-fdoc{overflow:hidden}
+.fd-tb{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 12px 4px 8px;flex:none;
+  border-bottom:1px solid var(--t-line);background:color-mix(in srgb,var(--t-soft) 60%,transparent)}
+.fd-back{padding:6px 8px}
+.fd-vr{width:1px;height:20px;background:var(--t-line);flex:none}
+.fd-ttl{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fd-tb .fd-t{margin-left:0}
+.fd-ra,.fd-here{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--t-radius);
+  white-space:nowrap;cursor:pointer;color:var(--t-accent);
+  border:1px solid color-mix(in srgb,var(--t-accent) 40%,transparent);
+  background:color-mix(in srgb,var(--t-accent) 10%,transparent);flex:none}
+.fd-doc{flex:1;min-height:0;overflow-y:auto;padding:16px 36px 40px;scrollbar-width:thin;-webkit-user-select:text;
+  user-select:text}
+[data-narrow="2"] .fd-doc{padding:12px 14px 30px}
+.fd-meta{color:var(--t-muted);margin-bottom:14px}
+.fd-md{max-width:46em}
+.fd-md h1{margin:0 0 8px}
+.fd-md h2,.fd-md h3{margin:22px 0 8px;color:var(--t-ink)}
+.fd-md p{line-height:1.6;margin:0 0 10px}
+.fd-md .md-plain{white-space:pre-wrap;overflow-wrap:anywhere}
+.fd-md ul,.fd-md ol{margin:0 0 14px;padding-left:22px;line-height:1.55}
+.fd-md li{margin:3px 0}
+.fd-md li::marker{color:var(--t-accent)}
+.fd-md b{font-weight:var(--t-strong-w)}
+.fd-md blockquote{margin:0 0 12px;padding:4px 14px;font-style:italic;color:var(--t-muted)}
+.fd-md code{font-family:var(--t-mono-ff);font-size:var(--t-mono-size);padding:1px 5px;border-radius:5px;
+  background:var(--t-soft);border:1px solid var(--t-line)}
+.fd-md pre{margin:0 0 16px;padding:12px 16px;border-radius:var(--t-radius);background:var(--t-soft);
+  border:1px solid var(--t-line);
+  line-height:1.5;white-space:pre;overflow-x:auto;font-family:var(--t-mono-ff);font-size:var(--t-mono-size)}
+.fd-md pre code{padding:0;border:0;background:none}
+.fd-md table{width:100%;margin:0 0 16px;border-collapse:separate;border-spacing:0;border:1px solid var(--t-line);
+  border-radius:var(--t-radius);overflow:hidden}
+.fd-md th,.fd-md td{text-align:left;padding:6px 14px;border-top:1px solid var(--t-line)}
+.fd-md tr:first-child :is(th,td){border-top:0}
+.fd-md td:first-child{color:var(--t-muted)}
+.fd-md th{color:var(--t-muted);background:color-mix(in srgb,var(--t-soft) 60%,transparent);
+  font-weight:var(--t-strong-w)}
+.fd-md hr{border:0;border-top:1px solid var(--t-line);margin:18px 0}
+.fd-md .fd-link{white-space:normal;padding:0;text-decoration:underline;text-underline-offset:2px}
+/* A paragraph picked with a tap, and the one being read. */
+.fd-md .md-b{position:relative;border-radius:var(--t-radius);cursor:pointer}
+.fd-md .md-b[data-sel="1"]{box-shadow:0 0 0 1px color-mix(in srgb,var(--t-accent) 45%,transparent);
+  background:color-mix(in srgb,var(--t-accent) 5%,transparent)}
+.fd-md :is(p,blockquote,li,h1,h2,h3).md-b{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+.fd-md li.md-b{margin-left:0;padding-left:4px}
+.fd-here{display:flex;width:max-content;margin:8px 0 4px;height:30px}
+/* The rail: what it answers, its contents and links. */
+.fd-rail{overflow:hidden}
+.fd-rbd{padding:0 16px 14px;display:flex;flex-direction:column;overflow-y:auto;min-height:0}
+.fd-rrow{display:flex;flex-direction:column;gap:7px;padding:12px 0;border-top:1px solid var(--t-line)}
+.fd-rrow:first-child{border-top:0;padding-top:4px}
+.fd-rrow p{margin:0}
+.fd-rh{color:var(--t-muted)}
+.fd-toc{display:flex;flex-direction:column;gap:2px}
+.fd-tc{display:flex;align-items:center;gap:8px;padding:5px 8px;margin:0 -8px;border:0;border-radius:var(--t-radius);
+  background:none;color:var(--t-muted);text-align:left;cursor:pointer}
+.fd-tn{width:18px;flex:none;color:var(--t-muted);font-variant-numeric:tabular-nums}
+.fd-tl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-rrow .fd-link{color:color-mix(in srgb,var(--t-muted) 60%,var(--t-ink))}

@@ -597,34 +597,163 @@ class PageTests(ScreensBase):
         self.assertEqual(camera["text"], "Off: the active mode does not allow the camera.")
 
 
-class ExplanationBrowserTests(unittest.TestCase):
+def feed_fixture():
+    """The split-qa Feed state, as Feed.screen sends it, of a quiz question q1 and its answer a1 choosing B, as
+    script for a page test that holds question and options."""
+    show = {"kind": False, "partial": True, "source": True, "time": True}
+    view = {"follow": "unless_scrolled", "karaoke": True, "keep": 20, "text_role": "body"}
+    entry = {"from": "agent:ta", "posted": "2026-11-19T10:00:00Z", "clipped": False, "format": "plain", "summary": "",
+             "spoken": "", "partial": False, "urgency": "needs_you", "conversation": "quiz", "links": [],
+             "paired": True}
+    state = {"version": "v1", "layout": "split-qa", "label": "Questions | Answers", "arrangement": "auto",
+             "now_speaking": "bar", "note": None, "styles": {
+                 "log": {"label": "Running log", "template": "/screen/views/log.html", "css": "/screen/views/log.css"},
+                 "cards": {"label": "Cards with summary", "template": "/screen/views/cards.html",
+                           "css": "/screen/views/cards.css"}},
+             "panes": [
+                 {"view": {**view, "id": "questions", "label": "Questions", "stream": "input", "style": "log",
+                           "summary_over": 0, "show": show}, "title": "Questions", "stream": "input", "share": 40,
+                  "filter": {}, "entries": [{**entry, "id": "q1", "stream": "input", "kind": "question",
+                                             "text": "QUESTION", "chars": 1, "in_reply_to": None, "question": None,
+                                             "answered": True, "options": "OPTIONS"}]},
+                 {"view": {**view, "id": "answers", "label": "Answers", "stream": "output", "style": "cards",
+                           "summary_over": 600, "show": {**show, "kind": True}}, "title": "Answers",
+                  "stream": "output", "share": 60, "filter": {},
+                  "entries": [{**entry, "id": "a1", "stream": "output", "kind": "answer", "text": "B", "chars": 1,
+                               "in_reply_to": "q1", "question": {"id": "q1", "from": "agent:ta", "text": "QUESTION",
+                                                                 "clipped": False},
+                               "answered": False, "selected": "SELECTED"}]}]}
+    return json.dumps(state).replace('"QUESTION"', "question").replace('"OPTIONS"', "options").replace(
+        '"SELECTED"', "[options[1]]")
+
+
+class PageScript:
+    """The screen page run in node on a small stand-in DOM: elements with attributes, simple selectors (a tag, classes
+    and [attr] or [attr="value"] parts), cloning, and template HTML parsed into elements, enough for the Feed's view
+    templates. fetch is answered by each test; a view file is answered from synapse_hud/pages/views."""
+    TAB = "explanation"
+
     def run_page(self, steps, hash_value=""):
         node = shutil.which("node")
         if not node:
             self.skipTest("Node is not installed")
         page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "screen.js"
-        script = """
+        script = r"""
 const assert = require('node:assert/strict');
 const calls = [];
+const camel = name => name.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+const VOID = new Set(['br', 'hr', 'img', 'input', 'meta', 'link']);
 class Element {
   children = [];
   dataset = {};
+  attrs = {};
   style = {setProperty() {}, removeProperty() {}};
-  classList = {add: name => { this.className = ((this.className || '') + ' ' + name).trim(); }};
+  classList = {add: name => { if (!this.classList.contains(name)) this.className = ((this.className || '') + ' ' +
+                 name).trim(); },
+               remove: name => {
+                 this.className = (this.className || '').split(' ').filter(c => c !== name).join(' ');
+               },
+               contains: name => (this.className || '').split(' ').includes(name),
+               toggle: (name, on) => { (on ? this.classList.add : this.classList.remove)(name); }};
   text = '';
-  appendChild(child) { this.children.push(child); }
+  parentNode = null;
+  static tall = 0;  // A test's panes' scroll height (clientHeight 100); 0: nothing to scroll.
+  scrollTop = 0;
+  scrollHeight = Element.tall;
+  clientHeight = Element.tall ? 100 : 0;
+  constructor(tag) { this.tagName = (tag || 'div').toUpperCase(); }
+  appendChild(child) {
+    if (child.tagName === '#FRAGMENT') { child.children.slice().forEach(c => this.appendChild(c)); return child; }
+    if (child.parentNode) child.parentNode.removeChild(child);
+    this.children.push(child);
+    child.parentNode = this;
+    return child;
+  }
+  insertBefore(child, ref) {
+    if (!ref) return this.appendChild(child);
+    if (child.parentNode) child.parentNode.removeChild(child);
+    this.children.splice(this.children.indexOf(ref), 0, child);
+    child.parentNode = this;
+    return child;
+  }
+  removeChild(child) { this.children.splice(this.children.indexOf(child), 1); child.parentNode = null; return child; }
+  get firstChild() { return this.children[0] || null; }
+  get nextSibling() {
+    const sibs = this.parentNode ? this.parentNode.children : [];
+    return sibs[sibs.indexOf(this) + 1] || null;
+  }
   set textContent(value) { this.text = value; this.children = []; }
   get textContent() { return this.text + this.children.map(child => child.textContent).join(' '); }
-  querySelector() { return null; }
-  querySelectorAll() { return []; }
-  setAttribute() {}
+  set innerHTML(html) {  // The view templates: tags, attributes in double quotes, text and comments.
+    const into = this.tagName === 'TEMPLATE' ? (this.content = new Element('#fragment')) : this;
+    const stack = [into];
+    const re = /<!--[\s\S]*?-->|<\/([\w-]+)\s*>|<([\w-]+)((?:\s+[^\s=>\/]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const top = stack[stack.length - 1];
+      if (m[1]) stack.pop();
+      else if (m[2]) {
+        const n = top.appendChild(new Element(m[2]));
+        (m[3].match(/[^\s=]+(?:="[^"]*")?/g) || []).forEach(a => {
+          const at = a.indexOf('=');
+          n.setAttribute(at < 0 ? a : a.slice(0, at), at < 0 ? '' : a.slice(at + 2, -1));
+        });
+        if (!m[4] && !VOID.has(n.tagName.toLowerCase())) stack.push(n);
+      }
+      else if (m[5] && m[5].trim()) top.appendChild(Object.assign(new Element('#text'), {text: m[5]}));
+    }
+  }
+  setAttribute(name, value) {
+    value = String(value);
+    if (name === 'class') this.className = value;
+    else if (name === 'id') this.id = value;
+    else this.attrs[name] = value;
+    if (name.startsWith('data-')) this.dataset[camel(name)] = value;
+  }
+  getAttribute(name) {
+    if (name === 'class') return this.className || null;
+    if (name === 'id') return this.id || null;
+    if (name in this.attrs) return this.attrs[name];
+    return name.startsWith('data-') && camel(name) in this.dataset ? this.dataset[camel(name)] : null;
+  }
+  hasAttribute(name) { return this.getAttribute(name) !== null; }
+  removeAttribute(name) { delete this.attrs[name]; delete this.dataset[camel(name)]; }
+  cloneNode(deep) {
+    const c = new Element(this.tagName);
+    for (const k of ['className', 'id', 'text', 'hidden', 'href', 'target', 'rel', 'type'])
+      if (k in this) c[k] = this[k];
+    c.attrs = {...this.attrs};
+    c.dataset = {...this.dataset};
+    if (deep) this.children.forEach(child => c.appendChild(child.cloneNode(true)));
+    return c;
+  }
+  matches(selector) {
+    const m = /^([\w-]+)?((?:\.[\w-]+)*)((?:\[[^\]]+\])*)$/.exec(selector);
+    if (!m) throw new Error('selector ' + selector);
+    if (m[1] && m[1].toUpperCase() !== this.tagName) return false;
+    if (m[2] && !m[2].slice(1).split('.').every(c => this.classList.contains(c))) return false;
+    return (m[3].match(/\[[^\]]+\]/g) || []).every(part => {
+      const a = /^\[([\w-]+)(?:=("?)(.*)\2)?\]$/.exec(part), got = this.getAttribute(a[1]);
+      return a[3] === undefined ? got !== null : got === a[3];
+    });
+  }
+  querySelectorAll(selector) {
+    const out = [], walk = n => n.children.forEach(c => { if (c.matches(selector)) out.push(c); walk(c); });
+    walk(this);
+    return out;
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   listeners = {};
   addEventListener(type, fn) { this.listeners[type] = fn; }
-  closest(selector) { return (this.className || '').split(' ').includes(selector.slice(1)) ? this : null; }
+  closest(selector) { for (let n = this; n; n = n.parentNode) if (n.matches(selector)) return n; return null; }
+  getBoundingClientRect() { return {top: 0, bottom: 0}; }
+  focus() {}
 }
 const root = new Element();
-globalThis.document = {getElementById: () => root, documentElement: new Element(),
-  createElement: () => new Element(), listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }};
+globalThis.document = {getElementById: () => root, documentElement: new Element(), head: new Element('head'),
+  createElement: tag => new Element(tag), createDocumentFragment: () => new Element('#fragment'),
+  createTextNode: text => Object.assign(new Element('#text'), {text: String(text)}),
+  listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; }};
 const find = (node, cls) => (node.className || '').split(' ').includes(cls) ? node :
   node.children.map(child => find(child, cls)).find(Boolean) || null;
 const tap = node => {  // A trusted tap: the page's capture listener first, then the button's own.
@@ -641,14 +770,14 @@ globalThis.history = {replaceState: (_, __, url) => {
   location.search = current.search;
   location.hash = current.hash;
 }};
-globalThis.localStorage = {getItem: () => 'explanation'};
+globalThis.localStorage = {getItem: () => TABVALUE, setItem() {}};
 let tick, now = 1000, stateSequence = 0;
 Date.now = () => now;
 globalThis.setInterval = fn => { tick = fn; };
 globalThis.fetch = (url, options = {}) => new Promise(resolve => {
-  calls.push({url, headers: options.headers || {}, reply: (status, body) => {
+  calls.push({url, headers: options.headers || {}, body: options.body, reply: (status, body) => {
     if (status === 200 && url.startsWith('/screen/state?')) body = {state_seq: ++stateSequence, ...body};
-    resolve({status, ok: status === 200, json: async () => body});
+    resolve({status, ok: status === 200, json: async () => body, text: async () => body});
   }});
 });
 const WORDS = {explanation_pending: 'Waiting for the answer.', explanation_loading: 'Loading the explanation.',
@@ -666,15 +795,24 @@ const take = path => {
   assert.ok(call && call.url.startsWith(path + '?'), 'expected ' + path);
   return call;
 };
+const views = () => {  // Every view file asked for so far, answered from the pages folder.
+  for (let at; (at = calls.findIndex(call => call.url.startsWith('/screen/views/'))) >= 0;) {
+    const call = calls.splice(at, 1)[0];
+    call.reply(200, require('node:fs').readFileSync(VIEWDIR + call.url.slice(14), 'utf8'));
+  }
+};
 const loadPage = () => eval(require('node:fs').readFileSync(process.argv[1], 'utf8'));
 if (location.hash) location.search += '&owner_launch=fixture';
 loadPage();
 """ + "\n(async () => {\n" + steps + "\n})().catch(error => { console.error(error); process.exitCode = 1; });"
-        script = script.replace("HASHVALUE", json.dumps(hash_value))
+        script = script.replace("HASHVALUE", json.dumps(hash_value)).replace("TABVALUE", json.dumps(self.TAB))
+        script = script.replace("VIEWDIR", json.dumps(str(page.parent / "views") + "/"))
         done = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=30,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.assertEqual(done.returncode, 0, done.stderr)
 
+
+class ExplanationBrowserTests(PageScript, unittest.TestCase):
     def test_a_slow_poll_and_result_cannot_restore_an_old_pair(self):
         self.run_page("""
 take('/screen/state').reply(200, state('Old question', 'old'));
@@ -796,10 +934,7 @@ const rationale = {full: ['FULL: B keeps the list, so every record survives the 
 const routed = {...state(question, 'pair'), tabs: ['explanation', 'feed'], quiz_controls: true,
   words: {...WORDS, quiz_full: 'Full', quiz_normal: 'Normal', quiz_simple: 'Simple', hst_typical: 'HST {name} s'},
   quiz_feed: {key: 'pair', answer_id: 'a1'},
-  feed: {version: 'v1', panes: [
-    {stream: 'input', title: 'Questions', share: 1, entries: [{id: 'q1', text: question, options}]},
-    {stream: 'output', title: 'Answers', share: 1,
-     entries: [{id: 'a1', in_reply_to: 'q1', text: 'B', selected: [options[1]]}]}]}};
+  feed: FEED};
 take('/screen/state').reply(200, routed);
 await settle();
 const hst = {typical_seconds: 42, reference_group: 'learners', basis: 'estimate'};
@@ -831,13 +966,14 @@ for (const mode of ['full', 'normal', 'simple']) {
 tap(root.children[0].children[1].children[1]);  // The Feed tab.
 await settle();
 takeAny('/screen/explanation').reply(200, saved);  // The same exact pair, read again for the Feed's answer card.
+views();  // Its view styles' templates and stylesheets.
 await settle();
 const feedText = root.textContent;
 assert.match(feedText, /HST 42 s/);  // HST stays on the answer card.
 assert.ok(feedText.includes('QLINE 1') && feedText.includes('QLAST'), 'the Feed keeps the whole question');
 assert.match(feedText, /Distractor A: cache the generator/);
 assert.match(feedText, /B\. Keep the list/);
-""")
+""".replace("FEED", feed_fixture()))
 
     def test_a_temporary_lookup_failure_recovers_and_final_is_cached(self):
         self.run_page("""
@@ -866,6 +1002,271 @@ take('/screen/state').reply(403, {});
 await settle();
 assert.doesNotMatch(root.textContent, /Question|Saved explanation/);
 """)
+
+
+class FeedBrowserTests(PageScript, unittest.TestCase):
+    """The Feed tab on the screen page: entries drawn from the view style's template with textContent only, links only
+    for http and https, a long entry's summary with Full text and Read aloud, Full text's Markdown built from nodes
+    (no HTML from the text), Read aloud from here, and Jump to latest while scrolled back."""
+    TAB = "feed"
+    SETUP = r"""
+Element.tall = 1000;  // Panes made from here on are taller than they show.
+const slots = (node, name) => node.querySelectorAll('[data-slot="' + name + '"]');
+const all = node => [node].concat(...node.children.map(all));
+const acted = () => {  // The page's one tap sent to /screen/act, as its body.
+  const at = calls.findIndex(call => call.url === '/screen/act');
+  assert.ok(at >= 0, 'expected /screen/act');
+  return JSON.parse(calls.splice(at, 1)[0].body);
+};
+const tags = node => all(node).map(n => n.tagName);
+const hrefs = node => all(node).filter(n => n.tagName === 'A').map(n => n.href);
+const view = {follow: 'unless_scrolled', karaoke: true, keep: 50, summary_over: 200, text_role: 'body', id: 'answers',
+  label: 'Answers', stream: 'output', style: 'STYLE', show: {kind: true, partial: true, source: true, time: true}};
+const base = {from: 'agent:builder', kind: 'answer', posted: '2026-11-19T10:00:00Z', clipped: false, format: 'plain',
+  summary: '', spoken: '', partial: false, urgency: 'normal', conversation: 'desk', in_reply_to: null, question: null,
+  answered: false, paired: false, links: [], stream: 'output'};
+const entry = (id, text, more) => ({...base, id, text, chars: text.length, ...more});
+const feed = (entries, version) => ({boot: 1, tabs: ['feed'], tilt: 0, text_size: 100, kind: 'tablet', listed: true,
+  words: {tab_feed: 'Feed', feed_off: 'Waiting for Feed entries.', full_title: 'Full text', full_back: '‹ Summary',
+          full_words: '{name} words', full_loading: 'loading the rest…', full_opening: 'Opening'},
+  feed: {version, layout: 'answers-only', label: 'Answers only', arrangement: 'full', now_speaking: 'bar', note: null,
+         styles: {STYLE: {label: 'Style', template: '/screen/views/STYLE.html', css: '/screen/views/STYLE.css'}},
+         panes: [{view, title: 'Answers', stream: 'output', share: 1, filter: {}, entries}]}});
+"""
+
+    def run_feed(self, steps, style="cards"):
+        self.run_page(self.SETUP.replace("STYLE", style) + steps)
+
+    def test_entries_are_text_only_and_link_only_http_or_https(self):
+        self.run_feed(r"""
+const hostile = '<img src=x onerror=alert(1)><script>alert(2)</script><b>bold?</b>';
+take('/screen/state').reply(200, feed([entry('e1', hostile, {links: [{label: 'Bad', url: 'javascript:alert(1)'},
+  {label: 'Data', url: 'data:text/html,hi'}, {label: 'Good', url: 'https://example.com/a'},
+  {label: 'Plain', url: 'http://example.com/b'}]})], 'v1'));
+await settle();
+views();
+await settle();
+const shown = root.textContent;
+assert.ok(shown.includes(hostile), 'the poster\'s words are drawn as written');
+for (const tag of ['IMG', 'SCRIPT', 'B']) assert.ok(!tags(root).includes(tag), tag + ' was made from entry text');
+assert.deepEqual(hrefs(root), ['https://example.com/a', 'http://example.com/b']);
+assert.doesNotMatch(shown, /Bad|Data/);
+""")
+
+    def test_a_long_entry_shows_its_summary_with_full_text_and_read_aloud(self):
+        self.run_feed(r"""
+const long = 'A switch learns which MAC address sits behind each port and sends frames only there. '.repeat(3);
+take('/screen/state').reply(200, feed([entry('e1', long, {summary: 'Switches learn MAC addresses.'})], 'v1'));
+await settle();
+views();
+await settle();
+assert.match(root.textContent, /Switches learn MAC addresses\./);
+assert.ok(!root.textContent.includes(long.trim()), 'the whole text waits for Full text');
+assert.match(root.textContent, /Full text .* 45 .* words/);
+const read = slots(root, 'read')[0];
+read.listeners.click({stopPropagation() {}});
+assert.deepEqual(acted(), {action: 'voice_read', id: 'e1', s: 'tablet', t: 'page-token'});
+""", style="log")
+
+    def test_full_text_builds_markdown_from_nodes_and_reads_from_a_tapped_paragraph(self):
+        self.run_feed(r"""
+const md = ['## Hub vs switch', '', 'A **hub** repeats every frame. <img src=x onerror=alert(1)>', '',
+  '- one', '- two', '', '| a | b |', '| --- | --- |', '| 1 | 2 |', '', '```', '<script>alert(1)</script>', '```', '',
+  '## Links', '',
+  'See [good](https://example.com/c), [bad](javascript:alert(1)) and https://example.com/d.'].join('\n');
+assert.ok(md.length > 200);
+take('/screen/state').reply(200, feed([entry('e1', md, {format: 'markdown', summary: 'Hubs and switches.',
+  clipped: true, text: md.slice(0, 40)})], 'v1'));
+await settle();
+views();
+await settle();
+slots(root, 'full')[0].listeners.click({stopPropagation() {}});
+const read = takeAny('/screen/entry');
+assert.match(read.url, /[?&]id=e1(&|$)/);
+read.reply(200, entry('e1', md, {format: 'markdown'}));
+views();
+await settle();
+await settle();
+const made = tags(root);
+for (const tag of ['H2', 'UL', 'LI', 'TABLE', 'TH', 'TD', 'PRE', 'CODE', 'B'])
+  assert.ok(made.includes(tag), tag + ' is drawn');
+assert.ok(!made.includes('IMG') && !made.includes('SCRIPT'), 'nothing from the text is HTML');
+assert.ok(root.textContent.includes('<script>alert(1)</script>') && root.textContent.includes('<img src=x'));
+assert.deepEqual(hrefs(root), ['https://example.com/c', 'https://example.com/d']);
+assert.match(root.textContent, /bad/);
+const body = slots(root, 'body')[0];
+const para = body.children.find(n => n.tagName === 'UL').children[1];
+body.listeners.click({target: para});
+const here = all(root).find(n => (n.className || '').split(' ').includes('fd-here'));
+here.listeners.click({stopPropagation() {}});
+assert.deepEqual(acted(), {action: 'voice_read', id: 'e1', from: md.indexOf('- two'), s: 'tablet', t: 'page-token'});
+""")
+
+    def test_read_aloud_from_here_counts_characters_as_the_service_does_past_an_emoji(self):
+        # The service reads text[from:] in Python characters; an emoji is one there but two UTF-16 units here.
+        self.run_feed(r"""
+const md = '## 🚀 Launch 🚀\n\nFirst 🙂 paragraph.\n\n' + 'Second paragraph. '.repeat(15);
+take('/screen/state').reply(200, feed([entry('e1', md, {format: 'markdown', chars: [...md].length})], 'v1'));
+await settle();
+views();
+await settle();
+slots(root, 'full')[0].listeners.click({stopPropagation() {}});
+takeAny('/screen/entry').reply(200, entry('e1', md, {format: 'markdown', chars: [...md].length}));
+views();
+await settle();
+await settle();
+const body = slots(root, 'body')[0];
+body.listeners.click({target: body.children[2]});
+all(root).find(n => (n.className || '').split(' ').includes('fd-here')).listeners.click({stopPropagation() {}});
+const from = [...md.slice(0, md.indexOf('Second'))].length;
+assert.deepEqual(acted(), {action: 'voice_read', id: 'e1', from, s: 'tablet', t: 'page-token'});
+""")
+
+    def test_full_text_draws_a_hostile_200000_character_line_quickly(self):
+        # Runs of [ ([label](address)), a heading's closing #s and a table's |---| line took quadratic time: one
+        # 200,000-character line (the Feed's limit) froze the tablet for tens of seconds.
+        most = 200000
+        for shape, line, tag in (("[", "'['.repeat(MOST)", "P"), ("[a](", "'[a]('.repeat(MOST / 4)", "P"),
+                                 ("closing #s", "'# ' + '#'.repeat(MOST - 3) + 'x'", "H1"),
+                                 ("|---|", "'|'.repeat(20000) + ' '.repeat(MOST - 20001) + 'x'", "TABLE")):
+            with self.subTest(shape=shape):
+                self.run_feed(r"""
+const md = LINE;
+assert.equal(md.length, MOST);
+take('/screen/state').reply(200, feed([entry('e1', md, {format: 'markdown', clipped: true, text: md.slice(0, 40)})],
+                                      'v1'));
+await settle();
+views();
+await settle();
+slots(root, 'full')[0].listeners.click({stopPropagation() {}});
+views();
+await settle();
+const began = performance.now();  // Date.now is the page's fixed clock here.
+takeAny('/screen/entry').reply(200, entry('e1', md, {format: 'markdown'}));
+await settle();
+await settle();
+const took = Math.round(performance.now() - began), drawn = slots(root, 'body')[0].children;
+assert.equal(drawn[0].tagName, 'TAG');
+assert.ok(drawn[0].textContent.length > 10000, 'the whole line was drawn, not the 40-character preview');
+assert.ok(took < 1000, 'drew in ' + took + ' ms');
+""".replace("LINE", line).replace("MOST", str(most)).replace("TAG", tag))
+
+    def test_scrolled_back_new_entries_wait_behind_jump_to_latest(self):
+        self.run_feed(r"""
+take('/screen/state').reply(200, feed([entry('e1', 'One')], 'v1'));
+await settle();
+views();
+await settle();
+let list = slots(root, 'list')[0];
+assert.equal(slots(root, 'jump')[0].getAttribute('data-show'), '0');
+Object.assign(list, {scrollHeight: 1000, clientHeight: 100, scrollTop: 300});
+list.listeners.scroll();  // the owner scrolls back.
+now += 1100;
+tick();
+const poll = take('/screen/state');
+assert.match(poll.url, /&feed=v1$/);
+poll.reply(200, feed([entry('e1', 'One'), entry('e2', 'Two')], 'v2'));
+await settle();
+const jump = slots(root, 'jump')[0];
+assert.equal(jump.getAttribute('data-show'), '1');
+assert.equal(slots(jump, 'jump-count')[0].textContent, '1');
+list = slots(root, 'list')[0];
+assert.equal(list.scrollTop, 300, 'the pane stays where it was left');
+Object.assign(list, {scrollHeight: 1000, clientHeight: 100});
+jump.listeners.click();
+assert.equal(jump.getAttribute('data-show'), '0');
+assert.equal(list.scrollTop, 1000);
+""", style="log")
+
+
+class ScreenFeedTests(ScreensBase):
+    """The screen page's Feed reads (issue 344): view style files served only as config.feed lists them, Full text of an
+    entry shown on this screen alone (it records delivery.opened_full), Read aloud from the page, and each screen's
+    layout from Settings' Screen layouts or screen_layout_set."""
+    get = PageTests.get
+    post = PageTests.post
+
+    def setUp(self):
+        super().setUp()
+        self.step()
+        self.pages = ScreenPages(self.screens, PORT)
+        self.token = self.screens.token("R3CT001")
+
+    def feed(self):
+        from synapse_hud.core.feed import Feed
+
+        feed = self.screens.feed = Feed(self.store, clock=lambda: self.now[0])
+        node = self.store.get("store.settings")
+        self.store.update(node["id"], {"settings": {
+            "io_grants": [{"principal": "agent:ta", "input_post": True, "output_post": True}],
+            "io_routes": [{"name": "Answers", "stream": "output", "target": "screen:galaxy-s22"}]}}, node["revision"])
+        return feed
+
+    def test_view_files_are_served_only_as_config_feed_lists_them(self):
+        status, body = self.get("/screen/views/log.html")
+        self.assertEqual(status, 200)
+        self.assertIn(b'data-part="entry"', body)
+        self.assertEqual(self.pages.handle("GET", "/screen/views/log.css", {"Host": f"localhost:{PORT}"}, None)[2],
+                         "text/css; charset=utf-8")
+        for path in ("/screen/views/nope.html", "/screen/views/../screen.js", "/screen/views/", "/screen/views/x.js"):
+            self.assertEqual(self.get(path)[0], 404, path)
+        self.assertEqual(self.pages.handle("POST", "/screen/views/log.html", {"Host": f"localhost:{PORT}"},
+                                           lambda n: b"")[0], 405)
+
+    def test_full_text_reads_only_an_entry_shown_here_and_records_it_was_opened(self):
+        feed = self.feed()
+        long = "word " * 400
+        shown = feed.post("output", "agent:ta", {"kind": "answer", "text": long, "summary": "Short."})
+        url = f"/screen/entry?s=R3CT001&t={self.token}&id={shown['id']}"
+        self.assertEqual(self.get(url)[0], 403)  # The Feed is not shown on this screen yet.
+        self.set("R3CT001", "show_feed", True)
+        self.assertEqual(self.get(url.replace(self.token, "0" * 64))[0], 403)
+        self.assertEqual(self.get(f"/screen/entry?s=R3CT001&t={self.token}&id=io-0000000000000000")[0], 404)
+        elsewhere = feed.post("input", "agent:ta", {"kind": "question", "text": "routed nowhere here"})
+        self.assertEqual(self.get(f"/screen/entry?s=R3CT001&t={self.token}&id={elsewhere['id']}")[0], 404)
+        self.assertFalse(feed.entries["output"][shown["id"]]["delivery"]["opened_full"])
+        status, whole = self.get(url)
+        self.assertEqual((status, whole["text"], whole["summary"]), (200, long, "Short."))
+        self.assertNotIn("voice", whole)
+        self.assertTrue(feed.entries["output"][shown["id"]]["delivery"]["opened_full"])
+
+    def test_read_aloud_from_the_page_reads_an_entry_shown_here_from_a_character(self):
+        feed = self.feed()
+        read = []
+        feed.reader = lambda entry, speaker, start: read.append((entry["id"], speaker, start))
+        shown = feed.post("output", "agent:ta", {"kind": "answer", "text": "One. Two. Three."})
+        self.assertEqual(self.post({"action": "voice_read", "id": shown["id"]})[0], 403)  # No Feed tab here.
+        self.set("R3CT001", "show_feed", True)
+        self.assertEqual(self.post({"action": "voice_read", "id": shown["id"], "from": 5})[0], 200)
+        self.assertEqual(self.post({"action": "voice_read", "id": "io-0000000000000000"})[0], 404)
+        self.assertEqual(read, [(shown["id"], "pc-default", 5)])
+
+    def test_screen_layouts_rows_and_screen_layout_set_choose_a_screens_layout(self):
+        from synapse_hud.core.feed_views import ScreenLayoutsPage
+
+        page = ScreenLayoutsPage(self.store, lambda: self.screens)
+        setting = self.store.get("setting.io_screen_layouts")
+        rows = {r["field"]: r for r in page.rows(setting)}
+        self.assertEqual((rows["R3CT001"]["label"], rows["R3CT001"]["value"]), ("Galaxy S22+", ""))
+        self.assertIn({"id": "tv-captions", "label": "TV captions"}, rows["R3CT001"]["options"])
+        self.assertEqual(page.apply(setting, {"op": "set", "field": "R3CT001", "value": "answers-only"}), "saved")
+        self.assertEqual(self.rows()["R3CT001"]["io_layout"], "answers-only")
+        with self.assertRaisesRegex(ScreenError, "nope is not a screen layout"):
+            page.apply(setting, {"op": "set", "field": "R3CT001", "value": "nope"})
+        with self.assertRaisesRegex(ValueError, "no longer listed"):
+            page.apply(setting, {"op": "set", "field": "NOPE", "value": "answers-only"})
+        tools = Tools(self.store, self.permissions, self.behaviours, screens=self.screens)
+        args = {"screen": "Galaxy S22+", "layout": "answers-only"}
+        self.assertEqual(tools.call(AGENT, "screen_layout_set", args)["status"], "unchanged")
+        self.assertEqual(tools.call(AGENT, "screen_layout_set", {**args, "layout": "tv-captions"})["status"], "done")
+        self.assertEqual(self.rows()["R3CT001"]["io_layout"], "tv-captions")
+        with self.assertRaisesRegex(Refused, "nope is not a screen layout"):
+            tools.call(AGENT, "screen_layout_set", {**args, "layout": "nope"})
+        with self.assertRaisesRegex(Refused, "no screen Nobody"):
+            tools.call(AGENT, "screen_layout_set", {**args, "screen": "Nobody"})
+        self.assertEqual(self.rows()["R3CT001"]["io_layout"], "tv-captions")
+        self.assertEqual(page.apply(setting, {"op": "set", "field": "R3CT001", "value": ""}), "saved")
+        self.assertNotIn("io_layout", self.rows()["R3CT001"])
 
 
 class CameraTests(ScreensBase):

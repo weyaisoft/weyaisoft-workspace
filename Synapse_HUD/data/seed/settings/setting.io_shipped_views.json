@@ -1,0 +1,19 @@
+{
+  "id": "setting.io_shipped_views",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Built-in views",
+  "description": "The shipped views, read-only, each with Duplicate.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Built-in views",
+    "live": "io_shipped_views",
+    "live_words": {
+      "note": "Read-only: Duplicate one to change it."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

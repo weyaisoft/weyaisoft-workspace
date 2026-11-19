@@ -1,0 +1,503 @@
+{
+  "id": "kind.feed",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "feed",
+  "description": "The Feed's own data (REQ-0041 to REQ-0043; docs/reference/overlay-buttons/feed.md): its limits, its words, the view styles (each a template and stylesheet in synapse_hud/pages/views), the shipped views and screen layouts (an io-layouts.v1 set, Synapse_Overlay io_layouts/shipped.json), where the owner's own layout files are, and the settings and PC panel it uses. $defs.layouts checks each of his own files.",
+  "order": 77,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limits",
+        "words",
+        "styles",
+        "full",
+        "shipped",
+        "own",
+        "settings",
+        "panel"
+      ],
+      "$defs": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,39}$"
+        },
+        "filter": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which of the entries routed to its screen a pane shows. Empty: every entry of its view's stream.",
+          "properties": {
+            "from": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "pattern": "^(owner|(?:agent|provider):[A-Za-z0-9][A-Za-z0-9._-]{0,117})$"
+              },
+              "description": "Principals."
+            },
+            "kind": {
+              "type": "array",
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "question",
+                  "transcript",
+                  "prompt",
+                  "message",
+                  "command",
+                  "answer",
+                  "update",
+                  "result",
+                  "notice"
+                ]
+              }
+            }
+          }
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "stream",
+            "style"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "stream": {
+              "enum": [
+                "input",
+                "output",
+                "both"
+              ],
+              "description": "both: both streams in one pane, each answer showing the question it answers."
+            },
+            "style": {
+              "$ref": "#/$defs/id",
+              "description": "A view style's id from config.feed's styles."
+            },
+            "text_role": {
+              "enum": [
+                "body",
+                "strong",
+                "heading",
+                "key"
+              ],
+              "default": "body",
+              "description": "Which type-scale role the entry text uses."
+            },
+            "show": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "time": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "kind": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "partial": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Show live text while it is still coming in."
+                }
+              }
+            },
+            "karaoke": {
+              "type": "boolean",
+              "default": true,
+              "description": "Highlight each word while it is spoken (once the screen voice is built)."
+            },
+            "summary_over": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000,
+              "default": 600,
+              "description": "Longer entries show their summary (or opening sentences) with Full text and Read aloud. 0: always the full text. Overlay io-layouts.v1."
+            },
+            "keep": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "Entries kept on screen (the router keeps at most 500 per screen)."
+            },
+            "follow": {
+              "enum": [
+                "always",
+                "unless_scrolled"
+              ],
+              "default": "unless_scrolled",
+              "description": "Scroll to new entries; unless_scrolled stops while scrolled back, with Jump to latest."
+            }
+          }
+        },
+        "pane": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "view"
+          ],
+          "properties": {
+            "view": {
+              "$ref": "#/$defs/id"
+            },
+            "filter": {
+              "$ref": "#/$defs/filter"
+            },
+            "share": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 80,
+              "default": 50,
+              "description": "The pane's share of a split, in percent."
+            }
+          }
+        },
+        "screen_layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "arrangement",
+            "panes"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "arrangement": {
+              "enum": [
+                "full",
+                "side_by_side",
+                "stacked",
+                "auto"
+              ]
+            },
+            "panes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "$ref": "#/$defs/pane"
+              },
+              "description": "One for full, two for a split."
+            },
+            "now_speaking": {
+              "enum": [
+                "bar",
+                "none"
+              ],
+              "default": "bar"
+            }
+          }
+        },
+        "layouts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "views",
+            "screen_layouts"
+          ],
+          "description": "An io-layouts.v1 file (Synapse_Overlay schemas/io-layouts.v1): the shipped set in config.feed, and each of the owner's own files in runtime/io_layouts.",
+          "properties": {
+            "schema_version": {
+              "const": 1
+            },
+            "views": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "$ref": "#/$defs/view"
+              }
+            },
+            "screen_layouts": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "$ref": "#/$defs/screen_layout"
+              }
+            },
+            "defaults": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tablet": {
+                  "$ref": "#/$defs/id"
+                },
+                "phone": {
+                  "$ref": "#/$defs/id"
+                },
+                "tv": {
+                  "$ref": "#/$defs/id"
+                },
+                "pc": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "template",
+            "css"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "template": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}\\.html$"
+            },
+            "css": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}\\.css$"
+            },
+            "sketch": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Its tile, as Synapse_Overlay's io-view-styles.v1 sketch."
+            }
+          }
+        }
+      },
+      "properties": {
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bytes_most",
+            "entries_most",
+            "line_most",
+            "note_most",
+            "own_most",
+            "placed_most",
+            "question_most",
+            "read_budget",
+            "rows_most",
+            "text_most",
+            "wait_tick_s"
+          ],
+          "properties": {
+            "entries_most": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000,
+              "description": "Entries a stream holds, the oldest first out (io_hub.py ENTRIES_MAX)."
+            },
+            "bytes_most": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 20000000,
+              "description": "Bytes of posts a stream holds; a larger entry is 413 (io_hub.py CHARS_MAX)."
+            },
+            "text_most": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 200000,
+              "description": "Characters of an entry's text a feed carries; Full text reads the rest (Synapse_Overlay feed.py TEXT_MOST)."
+            },
+            "question_most": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 4000,
+              "description": "Characters of the question an answer shows (feed.py QUESTION_MOST)."
+            },
+            "rows_most": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "description": "Entries per pane on the PC panel (feed.py ROWS_MOST)."
+            },
+            "line_most": {
+              "type": "integer",
+              "minimum": 20,
+              "maximum": 2000,
+              "description": "Characters of a PC panel row's text (feed.py _row)."
+            },
+            "note_most": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 2000,
+              "description": "Characters of a layout note the page shows (feed.py pick)."
+            },
+            "read_budget": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 4000000,
+              "description": "Characters of entries in one input_read or output_read reply, at least one entry (io_hub.py READ_BUDGET)."
+            },
+            "wait_tick_s": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5,
+              "description": "A waiting read looks again at least this often, its grant checked each time (io_hub.py WAIT_TICK_S)."
+            },
+            "placed_most": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000,
+              "description": "Entries kept per place a route names (io_router.py PLACED_MAX)."
+            },
+            "own_most": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40,
+              "description": "Rows in My views and in My screen layouts (overlay-settings.v1 io-my-*)."
+            }
+          }
+        },
+        "words": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[^\u0000-\u001f]*$"
+          },
+          "description": "Every word the Feed says: refusals, the ask on the trusted surface, the PC panel, notes and the Settings rows' words ({name} fields filled in)."
+        },
+        "styles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/style"
+          }
+        },
+        "full": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template",
+            "css"
+          ],
+          "properties": {
+            "template": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}\\.html$"
+            },
+            "css": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,39}\\.css$"
+            }
+          },
+          "description": "Full text's template and stylesheet (Synapse_Overlay views/full.html)."
+        },
+        "shipped": {
+          "$ref": "#/$defs/layouts"
+        },
+        "own": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "folder",
+            "last",
+            "file"
+          ],
+          "properties": {
+            "folder": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,39}$"
+            },
+            "last": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,39}$"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,39}\\.json$"
+            }
+          },
+          "description": "the owner's own layout files: folder and last (each file's last good copy) under the runtime folder; file is the one My views and My screen layouts write."
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "urn:synapse-hud:node#/$defs/id"
+          },
+          "description": "The setting records the Feed's code serves, by role."
+        },
+        "panel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dock",
+            "beside"
+          ],
+          "properties": {
+            "dock": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "beside": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          },
+          "description": "The PC feed panel's dock and the dock it opens beside."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

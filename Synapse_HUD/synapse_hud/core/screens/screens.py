@@ -65,7 +65,7 @@ import time
 from pathlib import Path
 
 from ..capabilities import CapabilityError
-from ..feed import fingerprint, screen_target
+from ..feed import FeedError, fingerprint, screen_target
 from ..permissions import OWNER
 from ..store import StaleRevision
 from ..themes import theme_in_use, use_theme
@@ -901,7 +901,8 @@ class Screens:
         if "feed" in tabs and self.feed is not None:
             name = out["name"]
             duplicate = sum(screen_target(saved["name"]) == screen_target(name) for saved in rows) > 1
-            out["feed"] = self.feed.screen(name, out["kind"], same_name=duplicate, version=feed_version)
+            out["feed"] = self.feed.screen(name, out["kind"], same_name=duplicate, version=feed_version,
+                                           layout_id=(row or {}).get("io_layout"), where=True)
         if selection and selection["key"] and "feed" in tabs:
             out["quiz_feed"] = {"key": selection["key"], "answer_id": selection["answer_id"]}
         if quiz_owner:
@@ -922,6 +923,54 @@ class Screens:
             out["camera"] = self.camera(serial, self.token(serial)) if self.camera is not None else {
                 "name": None, "state": "stopped", "text": words.get("cameras_off", ""), "src": None}
         return out
+
+    def _feed_place(self, serial):
+        """(name, kind, same name as another screen) of serial's screen, as its Feed tab is drawn."""
+        rows = self._rows()
+        name = self._name(serial)
+        device = self.discovery.devices.get(serial) if self.discovery else None
+        duplicate = sum(screen_target(saved["name"]) == screen_target(name) for saved in rows) > 1
+        return name, device["kind"] if device else None, duplicate
+
+    def entry(self, serial, entry_id):
+        """Full text: the whole of one entry this screen's Feed shows (GET /screen/entry), which records that the owner
+        opened it (delivery.opened_full). Refused 403 when the Feed is not shown here, 404 when the entry is not."""
+        if self.feed is None or "feed" not in self._tabs(self._row(serial)[1]):
+            raise Refused(403, "the feed is not shown on this screen")
+        name, kind, duplicate = self._feed_place(serial)
+        found = self.feed.screen_full(name, kind, entry_id, same_name=duplicate)
+        if found is None:
+            raise Refused(404, "no such entry on this screen")
+        self.feed.opened(entry_id)
+        return {k: v for k, v in found.items() if k != "voice"}
+
+    def set_layout(self, name, layout):
+        """A screen's Feed layout (its row's io_layout; None: the default for its kind), as Settings' Screen layouts
+        pick and screen_layout_set set it. "done" or "unchanged"; ScreenError when there is no such screen or
+        layout."""
+        from ..feed_views import config, fill, library
+        words = (config(self.store) or {}).get("words") or {}
+        if layout is not None and layout not in {i for i, _ in library(self.store).choices()}:
+            raise ScreenError(fill(words.get("not_a_layout", "{id} is not a screen layout"), id=str(layout)[:40]))
+        row = next((r for r in self._rows() if r["name"] == name), None)
+        if row is None:
+            raise ScreenError(words.get("screen_gone", "that screen is no longer listed"))
+        if row.get("io_layout") == layout:
+            return "unchanged"
+
+        def change(old):
+            out = [dict(r) for r in old]
+            hit = next((r for r in out if r["name"] == name and r["serial"] == row["serial"]), None)
+            if hit is None:
+                raise ScreenError(words.get("screen_gone", "that screen is no longer listed"))
+            if layout is None:
+                hit.pop("io_layout", None)
+            else:
+                hit["io_layout"] = layout
+            return out
+        self._set("screens", change)
+        self._tell()
+        return "done"
 
     def _quiz_selection(self, row, rows):
         if not row or self.feed is None:
@@ -1069,6 +1118,13 @@ class Screens:
             elif action in ("voice_stop", "voice_read", "voice_pause", "voice_seek"):
                 if "feed" not in tabs:
                     raise Refused(403, "the feed is not shown on this screen")
+                if action == "voice_read" and self.feed is not None:  # Read aloud, or Full text's from here.
+                    name, kind, duplicate = self._feed_place(serial)
+                    try:
+                        self.feed.read_aloud(name, kind, body.get("id"), body.get("from", 0), same_name=duplicate)
+                    except FeedError as e:
+                        raise Refused(e.status, str(e)) from None
+                    return self.state(serial, owner_proof=owner_proof, remote=remote)
                 if action != "voice_stop" or self.voice is None:
                     raise Refused(409, "the voice is off" if self.voice is None else "not here yet")
                 self.voice.stop(f"screen {self._name(serial)}")  # Stops all speech, here and everywhere.

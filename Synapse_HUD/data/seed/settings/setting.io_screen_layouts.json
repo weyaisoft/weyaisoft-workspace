@@ -1,0 +1,19 @@
+{
+  "id": "setting.io_screen_layouts",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Screen layouts",
+  "description": "Each screen's Feed layout (Synapse_Overlay's Screen layouts tab).",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Screen layouts",
+    "live": "io_screen_layouts",
+    "live_words": {
+      "note": "Each screen's Feed tab layout."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

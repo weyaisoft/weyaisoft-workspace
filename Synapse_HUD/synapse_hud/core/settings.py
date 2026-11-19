@@ -302,6 +302,9 @@ class Registry:
             rows = self.tree.settings(holders[0]["id"])["values"].get("screens") or [] if holders else []
             return [{"id": "", "label": words.get("none", "Nowhere")}] + [
                 {"id": r["serial"], "label": r["name"]} for r in rows if r.get("remote")]
+        if f.get("options_live") in ("io_layouts", "io_views", "io_styles"):  # The Feed's, as they are now.
+            from .feed_views import options
+            return options(self.store, f["options_live"])
         if "options_from" in f:
             src = f["options_from"]
             match = src.get("match") or {}
@@ -718,8 +721,19 @@ class Registry:
             dup = next((x for x in labels if labels.count(x) > 1), None)
             if dup is not None:
                 refuse("two_rows", f"{title}: two rows are named {str(dup)[:LABEL_MAX]}", name=shown_label(dup))
+        own = f.get("target") == STORE and f.get("path") in ("io_my_views", "io_my_layouts")
+        if own:  # My views and My screen layouts: ids made from names, the whole file checked first (feed_views).
+            from . import feed_views
+            if op != "remove":
+                at = message["row"] if op == "edit" else len(rows) - 1
+                rows[at] = row = feed_views.row_fill(self.store, f["path"], rows[:at] + rows[at + 1:], rows[at])
+            why = feed_views.list_problem(self.store, f["path"], rows)
+            if why:
+                raise SettingsError(f"{title}: {why}")
         self._write(node, rows)
         self._row_secrets(node, op, was, None if op == "remove" else row.get(f["row_label"]), secrets)
+        if own:
+            feed_views.write_own(self.store)  # the owner's own layout file follows his lists.
 
     def _record_op(self, node, schema, op, message):
         """Add, Edit or Remove on a records list (Synapse_Overlay settings.py row_add, row_edit, row_remove): the
