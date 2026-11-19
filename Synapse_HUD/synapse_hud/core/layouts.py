@@ -35,6 +35,7 @@ import re
 import threading
 import time
 
+from . import autohide
 from .capabilities import NODE_ID, Capability, CapabilityError
 from .store import RecordInvalid, StaleRevision
 from .tree import Tree
@@ -265,6 +266,9 @@ def use(store, layout_id, log=lambda line: None):
             if why:
                 raise LayoutError(f"{new['label']}: the place it gives {d['label'] or d['id']} is not usable "
                                   f"({why[0]})")
+            why = autohide.place_problem(autohide.config(store), d["id"], d["label"] or d["id"], place)
+            if why:  # The Control dock and the bell's dock always show (Synapse_Overlay layout.py:105-106).
+                raise LayoutError(f"{new['label']}: {why}")
             settings = with_place(d["settings"], place)
             if settings != d["settings"]:
                 _update(store, d["id"], lambda node, p=place: {"settings": with_place(node["settings"], p)})

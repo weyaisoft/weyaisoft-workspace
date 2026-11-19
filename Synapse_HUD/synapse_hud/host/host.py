@@ -115,6 +115,17 @@ too, until the video has been gone grace_s. A notification created since the vid
 the bell's dock (show.with_attention) and an open attention panel, with the bell alone in its dock (every other key
 left out, as Hide everything leaves keys out). Never hidden by it: the trusted ask surface (sync_ask) and docks set
 keep_above (an ask or a standing warning).
+
+Per-dock auto-hide (REQ-0003, REQ-0043; core/autohide.py, Synapse_Overlay host.py autohide_loop): a thread of its own
+looks at the pointer every config.auto_hide tick_s. A dock with frame.auto_hide_s (Gaming's and Quiet's panels: 10)
+hides once the pointer has been away from its place that long, a field in it focused or edit mode on counting as the
+pointer over it, and shows again when the pointer comes over where it sits; opened afresh, shown by an agent or
+changed in its records it shows again for its time. A dock shown on hover stays hidden until the pointer is over its
+place (drawn once, never shown, so that place is known) and goes hover_hide_s after it leaves. A dock shown on its
+hotkey shows while its own key (held on the hotkey thread with Synapse's own keys, let go while no shown dock names it)
+has it on. A dock with hide_under_pointer goes while the pointer is over it, only while it lets clicks through. Edit
+mode shows them all. These come after every other reason a dock is hidden (Host.why_not: hover, timer, hotkey,
+under_pointer). A rule that fails autohide's checks is not used and said once in the log.
 """
 from __future__ import annotations
 
@@ -129,6 +140,7 @@ from pathlib import Path
 
 from synapse_hud import lifecycle
 from synapse_hud.core import apps as apps_mod
+from synapse_hud.core import autohide as autohide_mod
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core import hotkeys as hotkeys_mod
 from synapse_hud.core.alerts import Alerts
@@ -780,6 +792,12 @@ class Host:
         self.video = video_mod.VideoHide(self.video_config, lambda: bool(self.registry.look().get("video_hide", True)),
                                          self.open_latest, self.detect_video, self.wall, log=self.log)
         self.video_win = self.video_media = None  # user32 and Windows' media sessions, made by run().
+        # Per-dock auto-hide (core/autohide.py): the pointer looked at on a thread of its own once run() starts it.
+        self.auto = autohide_mod.Tracker()
+        self.auto_memo = None  # (store generation, {dock id: its rule or None})
+        self.auto_said = {}  # dock id -> why its rule is refused, as last logged
+        self.auto_marks = {}  # dock id -> its records' ids and revisions: a change shows a timed dock again
+        self.auto_edit = False  # Edit mode at the last view change (on: every auto-hidden dock shows)
         self.voice_panel = None  # The speaking panel (core/voice/panel.py): its texts are view values.
         if voice is not None:  # Settings, Voice: its live rows and plays; the speaking panel opens while speech plays.
             from synapse_hud.core.voice.panel import SpeakingPanel, VoicePage
@@ -847,6 +865,7 @@ class Host:
                 self.log("hotkeys off: their thread did not start")
         self.video_win, self.video_media = video_mod.Win(), video_mod.MediaSessions()
         threading.Thread(target=self.watch_video, name="video", daemon=True).start()
+        threading.Thread(target=self.watch_autohide, name="autohide", daemon=True).start()
         for dock_id in self.wanted():
             self._open(dock_id)
         webview.start(self._loop, gui="edgechromium", private_mode=True, debug=False)
@@ -902,6 +921,10 @@ class Host:
             self.log(f"hotkeys: the owner's keys are not usable ({why}); the defaults are held")
         self.hotkeys_refused = why
         self.hotkeys.want(keys)
+        docks = self.dock_keys()  # The docks' own keys (Synapse_Overlay layout_keys): held while a shown dock names
+        if self.holder.paused is None:  # one; one no dock names any more is turned off.
+            self.auto.keep_keys(docks)
+        self.hotkeys.want_docks(docks)
         owner = self.holder.paused
         if owner is not None and owner not in self.wanted():
             self.hotkeys.pause(owner, False)
@@ -919,7 +942,14 @@ class Host:
         """A hotkey pressed (on a thread of its own): what the hotkeys record says the action runs, as the owner. Only a
         press made with its modifiers held on a keyboard device gets here (win32.Hotkeys.press): one a program makes up
         never. With
-        shows_first, everything hidden is shown first (Synapse_Overlay open_themes, host.py:1593-1604)."""
+        shows_first, everything hidden is shown first (Synapse_Overlay open_themes, host.py:1593-1604). A dock's own
+        key turns the docks it shows on or off (Synapse_Overlay toggle_key)."""
+        if action.startswith(hotkeys_mod.DOCK_KEY):
+            key = action[len(hotkeys_mod.DOCK_KEY):]
+            on = self.auto.toggle(key)
+            self.log(f"hotkey {key}: the docks it shows {'on' if on else 'off'}")
+            self.dirty.set()
+            return
         spec = self.hotkey_rules.by_action.get(action) if self.hotkey_rules else None
         if spec is None:
             return
@@ -1000,6 +1030,112 @@ class Host:
             except Exception:  # noqa: BLE001 - logged; the next look tries again.
                 self.log(f"video: {traceback.format_exc(limit=3)}")
             self.stopping.wait(wait)
+
+    # Per-dock auto-hide (core/autohide.py; docs/reference/overlay-buttons/auto-hide.md).
+
+    def auto_rules(self):
+        """{dock id: its rule, or None while it is refused}, read again only after the store changed. A refused rule is
+        said once in the log (Synapse_Overlay: a layout failing its checks is said and not used)."""
+        generation = self.store.generation
+        memo = self.auto_memo
+        if memo is not None and memo[0] == generation:
+            return memo[1]
+        cfg = autohide_mod.config(self.store)
+        rules, refused = autohide_mod.rules(self.store, cfg, self.hotkey_rules, typed=self.registry.typed)
+        for dock_id, why in refused.items():
+            if self.auto_said.get(dock_id) != why:
+                self.log(autohide_mod.fill(cfg["words"]["not_used"], dock=dock_id, reason=why))
+        self.auto_said, self.auto_memo = refused, (generation, rules)
+        return rules
+
+    def auto_why(self, dock_id):
+        """Why the dock's own rule hides it now ("hover", "timer", "hotkey", "under_pointer"), or None."""
+        return self.auto.reason(dock_id, self.auto_rules().get(dock_id), self.clock(), self.view.edit)
+
+    def auto_fill(self, dock_id, why):
+        """What a reason's words fill in for the scene: the dock's time (timer) or its key (hotkey)."""
+        rule = self.auto_rules().get(dock_id) or {}
+        if why == "timer":
+            return {"s": rule.get("auto_hide_s")}
+        if why == "hotkey":
+            return {"key": rule.get("hotkey")}
+        return {}
+
+    def dock_keys(self):
+        """The docks' own keys to hold: each key a dock shown on its hotkey names, unless the owner closed it."""
+        out = set()
+        for dock_id, rule in self.auto_rules().items():
+            if rule and rule["show"] == autohide_mod.HOTKEY and rule["hotkey"]:
+                try:
+                    if self.why_not(dock_id) != "held_hidden":
+                        out.add(rule["hotkey"])
+                except (NotFound, StoreError):
+                    continue
+        return out
+
+    def watch_autohide(self):
+        """Until quit: the pointer looked at every config.auto_hide tick_s (Synapse_Overlay autohide_loop); a dock
+        that hides or shows draws every dock again."""
+        while not self.stopping.is_set():
+            wait = 0.25
+            try:
+                cfg = autohide_mod.config(self.store)
+                if cfg is not None:
+                    wait = float(cfg["tick_s"])
+                    if self.autohide_tick(cfg):
+                        self.dirty.set()
+            except Exception:  # noqa: BLE001 - logged; the next look tries again.
+                self.log(f"auto-hide: {traceback.format_exc(limit=3)}")
+            self.stopping.wait(wait)
+
+    def autohide_tick(self, cfg=None, pointer=None):
+        """One look at the pointer against every auto-hiding dock's place (where its window was last placed: device
+        px, as the cursor); a field focused in it counts as the pointer over it. Returns the docks that changed."""
+        cfg = cfg or autohide_mod.config(self.store)
+        if cfg is None:
+            return []
+        with self.lock:
+            windows = dict(self.windows)
+        docks = {}
+        for dock_id, rule in self.auto_rules().items():  # Not a closed one (Synapse_Overlay: drawn, not closed).
+            if autohide_mod.tracked(rule) and not rule["closed"] and not (
+                    rule["show"] == "opened" and not self.view.is_open(dock_id)):
+                w = windows.get(dock_id)
+                docks[dock_id] = (rule, list(w.dock) if w is not None and w.dock else None,
+                                  bool(w is not None and w.focused))
+        if docks and pointer is None:
+            pointer = win32.cursor()
+        return self.auto.tick(self.clock(), pointer, docks, self.view.edit, cfg["hover_hide_s"])
+
+    def auto_changes(self):
+        """A timed dock whose records changed shows again for its time (Synapse_Overlay drawn(): a redraw shows an
+        auto-hidden part again)."""
+        if self.auto_marks.get(None) == self.store.generation:
+            return  # Nothing written since the last look.
+        now, rules = self.clock(), self.auto_rules()
+        self.auto_marks[None] = self.store.generation
+        for dock_id in [d for d in self.auto_marks if d is not None and not (rules.get(d) or {}).get("auto_hide_s")]:
+            self.auto_marks.pop(dock_id)
+        for dock_id, rule in rules.items():
+            if not rule or not rule["auto_hide_s"]:
+                continue
+            try:
+                mark = tuple((n["id"], n["revision"]) for n in self.tree.subtree(dock_id))
+            except (NotFound, StoreError):
+                continue
+            if dock_id in self.auto_marks and self.auto_marks[dock_id] != mark:
+                self.auto.seen(dock_id, rule, now)
+            self.auto_marks[dock_id] = mark
+
+    def auto_measure(self):
+        """The docks shown on hover not placed yet: drawn once, never shown, so the pointer has a place to come to."""
+        out = []
+        for dock_id, rule in self.auto_rules().items():
+            if rule and rule["show"] == autohide_mod.HOVER:
+                window = self.windows.get(dock_id)
+                if (window is None or not window.dock) and self.why_not(dock_id) == "hover":
+                    out.append(dock_id)
+        return out
 
     def watch_programs(self, wait):
         """Until quit: each program button's state looked at again every `program.scan_s` (Synapse_Overlay's docks
@@ -1206,6 +1342,9 @@ class Host:
             return "hidden"
         if self.view.hidden_by_everything(dock_id, bool(values.get("keep_above")), self._ids):
             return "everything"
+        why = self.auto_why(dock_id)
+        if why:
+            return why  # Its own rule: auto-hide, hover, its hotkey, under the pointer (Synapse_Overlay hidden_why).
         if not (self.view.edit or self._draws_something(dock_id)):
             return "empty"
         return None
@@ -1630,6 +1769,7 @@ class Host:
                 dpi = round(win32.scale(w.hwnd) * 96)
                 entry = {"key": key, "rect": win32.rect(w.hwnd) or [0, 0, 0, 0], "dpi": dpi,
                          "scale": round(dpi / 96, 4), "visible": shown, "why": why,
+                         "why_fill": self.auto_fill(key, why) if why in autohide_mod.REASONS else {},
                          "collapsed": bool(shown and w.kept and self.view.everything is not None),
                          "z": order.get(w.hwnd, len(order)), "file": None, "size": None, "page_size": None,
                          "alpha": None, "error": None}
@@ -1954,7 +2094,9 @@ class Host:
             closing = None if self.cause_open else self.cause  # This sync draws what it did; later ones are not its.
         self.sync_opened()
         self.update_bell()
+        self.auto_changes()
         wanted = self.wanted()
+        measure = self.auto_measure()
         self.sampler.set_active(bool(self._holding("monitor_view") & set(wanted)))  # Read only while it shows.
         with self.lock:
             for dock_id in [d for d in self.windows if self.store.get(d) is None
@@ -1962,7 +2104,7 @@ class Host:
                 self.hide_tip(self.windows[dock_id])
                 self.hide_menu(self.windows[dock_id])
                 self.windows.pop(dock_id).close()
-            for dock_id in wanted:
+            for dock_id in [*wanted, *measure]:
                 if dock_id not in self.windows:
                     self._open(dock_id)
             raises, self.raises = self.raises, []
@@ -1994,6 +2136,8 @@ class Host:
                             now = self.current_view()  # Its list as it opens, not the item chosen before it shut.
                 if only is None or not was or dock_id in only:
                     self.present(window, self.model_for(window, now))
+            elif dock_id in measure and not window.visible:  # Shown on hover, not placed yet: drawn, never shown.
+                self.present(window, self.model_for(window, now))
             elif window.visible and window.hwnd:
                 if self._opened_dock(dock_id) and window.leaving is None:
                     ms = self.leave_ms()
@@ -2030,6 +2174,14 @@ class Host:
     def _view_changed(self, view, raised):
         with self.lock:
             self.raises += [r for r in raised if r not in self.raises]
+        now, edit = self.clock(), bool(view.edit)
+        if edit and not self.auto_edit:
+            self.auto.edit_on(now)  # Edit mode shows every auto-hidden dock (Synapse_Overlay set_edit).
+        self.auto_edit = edit
+        if raised:  # Opened or shown afresh: a timed dock shows again for its time (Synapse_Overlay drawn()).
+            rules = self.auto_rules()
+            for node_id in raised:
+                self.auto.seen(node_id, rules.get(node_id), now)
         self.dirty.set()
 
     # Stacking.

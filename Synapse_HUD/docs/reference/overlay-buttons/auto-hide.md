@@ -122,3 +122,25 @@ Lacks:
 - Edit mode showing auto-hidden docks, and the hidden reasons hover, timer, hotkey and under_pointer in the scene.
 - The layout checks (cog and bell always show, hide under the pointer only on click-through parts, a part's hotkey not
   taken).
+
+Built (hud/auto-hide, issue 341):
+
+- `synapse_hud/core/autohide.py`: each dock's rule from its own settings (`frame.auto_hide_s`, `show.when` hover or
+  hotkey, `show.hotkey`, `show.hide_under_pointer`), the checks, and the Tracker (last seen, hidden, under, the keys
+  turned on). Values and words are `config.auto_hide` (kind `auto_hide`): tick_s 0.25, hover_hide_s 1, the always
+  docks (`hud.control`, `hud.notifications`), the click-through docks (`hud.bars`, the status bars) and the refusals.
+- The host (`synapse_hud/host/host.py`): a thread looks at the pointer every tick_s against each dock's last placed
+  rect; `Host.why_not` gives hover, timer, hotkey and under_pointer after every other reason; a dock opened, shown by an
+  agent or changed in its records shows again for its time; a hover dock not placed yet is drawn once and never shown,
+  so its place is known; edit mode shows them all. A dock's own key is held by `hotkeys.Holder` with Synapse's keys
+  (ids from 100, none while a keycap waits or Synapse_Overlay holds its mutex) and flips its docks.
+- The scene: `config.scene_capture` hidden_why words for the four reasons, timer naming the seconds and hotkey the key.
+- The checks refuse a rule where it is written (`setting.change` on a dock's show or frame, an agent's create of a
+  dock, a layout giving the Control dock or the bell's dock auto_hide_s); a rule refused some other way is not used
+  and said once in the host log. A dock key that is one of Synapse's keys loses to Synapse's key.
+- No Synapse_Overlay setting is per-dock auto-hide: its auto-hide settings are video-hide, bell-hide-after and
+  bell-back-every, already HUD settings (`video_hide`, `bell_hide_after`, `bell_back_every`) with its titles,
+  defaults and ranges.
+
+Not built: a HUD layout carries no show rule (only places), so Gaming's monitor-bars hide_under_pointer and Quiet's
+show needed are not in the shipped layouts; the overlay's part_get rule reporting has no HUD tool.

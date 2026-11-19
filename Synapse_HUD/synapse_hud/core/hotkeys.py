@@ -17,12 +17,19 @@ try them again on retry() so closing the other program is enough. While the owne
 every key is let go so the press reaches the page; while Synapse_Overlay's service holds its mutex (blocked) none is
 held, so the overlay's keys are never taken (ARC-0011, ARC-0015). The Windows calls are passed in (register, unregister:
 synapse_hud/host/win32.py), so tests never hold a real key.
+
+Holder also holds the docks' own keys (a dock shown on its hotkey, core/autohide.py), as the overlay's host holds its
+layout keys (host.py:1634-1660): each key a shown dock names is held under an id of its own from DOCK_IDENT, a key no
+dock names any more is let go, a refused one is said once with the others and tried again on retry(); none is held
+while paused or blocked. A press of one reaches the action DOCK_KEY + its name.
 """
 from __future__ import annotations
 
 import threading
 
 KIND = "hotkeys"
+DOCK_KEY = "dock:"  # A dock's own key's action: this and the key's name (core/autohide.py flips its docks).
+DOCK_IDENT = 100  # A dock key's hotkey id: this and up (Synapse's own actions keep 1 to 4; overlay LAYOUT_KEY_BASE).
 
 
 def _fill(text, **values):
@@ -206,15 +213,19 @@ def types_character(rules, name):
 
 def keys_now(store, rules):
     """the owner's keys as the setting has them ({action: key}); the defaults when they are not usable as they stand (a
-    value written some other way, or a dock's show rule since given one of them), as the overlay falls back to its
-    defaults (settings.py:2265-2280). (keys, why not his) with why None when they are his."""
+    value written some other way), as the overlay falls back to its defaults (settings.py:2265-2280). A dock's show
+    rule given one of them since does not take it: that dock's rule is refused (core/autohide.check, as the overlay's
+    layout check refuses a part key that is one of its own). (keys, why not his) with why None when they are his."""
     from .tree import Tree
     setting = store.get(rules.setting)
     keys = None
     if setting is not None:
         path = setting["fields"]["path"]
         keys = Tree(store).settings(setting["fields"]["target"])["values"].get(path)
-    why = rules.problem(keys, dock_keys(store, rules), typed=no_typing)
+    own = keys if rules.problem(keys, None, typed=no_typing) is None else rules.defaults
+    # A dock naming one of the keys has its rule refused (core/autohide.check), so it takes none of them.
+    docks = {k: v for k, v in dock_keys(store, rules).items() if k not in own.values()}
+    why = rules.problem(keys, docks, typed=no_typing)
     return (dict(keys), None) if why is None else (dict(rules.defaults), why)
 
 
@@ -257,13 +268,35 @@ class Holder:
         self.tried = None  # The want last tried (the note says nothing until it is the one set)
         self.blocked = False
         self.said = ()  # The refused keys last said (said once, not at every retry)
+        self.dock_want = set()  # The docks' own keys wanted (key names)
+        self.dock_held = {}  # key name -> its id, held for Synapse now
+        self.dock_ids = {}  # key name -> its id, kept for the process's life so a press names the key it was held for
 
     def ident(self, action):
         return self.rules.order.index(action) + 1
 
     def action(self, ident):
-        """The action a WM_HOTKEY's id is, or None."""
-        return self.rules.order[ident - 1] if isinstance(ident, int) and 1 <= ident <= len(self.rules.order) else None
+        """The action a WM_HOTKEY's id is (a dock's key: DOCK_KEY and its name), or None."""
+        if isinstance(ident, int) and 1 <= ident <= len(self.rules.order):
+            return self.rules.order[ident - 1]
+        with self.lock:
+            name = next((k for k, i in self.dock_ids.items() if i == ident), None)
+        return DOCK_KEY + name if name is not None else None
+
+    def dock_ident(self, name):
+        with self.lock:
+            if name not in self.dock_ids:
+                self.dock_ids[name] = DOCK_IDENT + len(self.dock_ids)
+            return self.dock_ids[name]
+
+    def set_dock_want(self, names):
+        """The keys the shown docks name now; True when they changed (apply() then holds them)."""
+        names = set(names)
+        with self.lock:
+            if names == self.dock_want:
+                return False
+            self.dock_want = names
+            return True
 
     def set_want(self, keys):
         """the owner's keys as the setting has them now; True when they changed (apply() then holds them)."""
@@ -286,7 +319,7 @@ class Holder:
         with self.lock:
             return {"want": dict(self.want) if self.want is not None else None, "held": dict(self.held),
                     "tried": dict(self.tried) if self.tried is not None else None,
-                    "paused": self.paused is not None, "blocked": self.blocked}
+                    "paused": self.paused is not None, "blocked": self.blocked, "docks": sorted(self.dock_held)}
 
     def apply(self):
         """Hold what is wanted now (the overlay's _register_own_keys, host.py:2060-2091): let go of each action whose
@@ -296,7 +329,8 @@ class Holder:
         with self.lock:
             paused = self.paused is not None
             want = {} if paused or blocked or self.want is None else dict(self.want)
-            held = dict(self.held)
+            dock_want = set() if paused or blocked else set(self.dock_want)
+            held, dock_held = dict(self.held), dict(self.dock_held)
             was_blocked, self.blocked = self.blocked, blocked
         changed = [a for a in self.rules.order if want.get(a) != held.get(a)]
         for action in changed:
@@ -316,9 +350,18 @@ class Holder:
             if key is not None and key not in held.values() and \
                     self.register(self.ident(action), *self.rules.parse(key)):
                 held[action] = key
-        refused = tuple(want[a] for a in failed)
+        for name in [n for n in dock_held if n not in dock_want]:  # A key no shown dock names: let go.
+            self.unregister(dock_held.pop(name))
+        dock_failed = []
+        for name in sorted(dock_want - set(dock_held)):
+            parsed, ident = self.rules.parse(name), self.dock_ident(name)
+            if parsed is not None and name not in held.values() and self.register(ident, *parsed):
+                dock_held[name] = ident
+            else:
+                dock_failed.append(name)
+        refused = tuple(want[a] for a in failed) + tuple(dock_failed)
         with self.lock:
-            self.held = held
+            self.held, self.dock_held = held, dock_held
             said, self.said = self.said, refused
             if not paused and not blocked and self.want is not None:
                 self.tried = dict(self.want)
@@ -335,8 +378,8 @@ class Holder:
         closing that program (or the overlay) is enough. Nothing while a window waits on a key."""
         blocked = bool(self.blocked_now())
         with self.lock:
-            due = self.paused is None and (blocked != self.blocked or (
-                not blocked and self.want is not None and self.held != self.want))
+            due = self.paused is None and (blocked != self.blocked or (not blocked and (
+                (self.want is not None and self.held != self.want) or set(self.dock_held) != self.dock_want)))
         if due:
             self.apply()
         return due
@@ -345,5 +388,8 @@ class Holder:
         """Let go of every key (the thread is ending)."""
         with self.lock:
             held, self.held = dict(self.held), {}
+            docks, self.dock_held = dict(self.dock_held), {}
         for action in held:
             self.unregister(self.ident(action))
+        for ident in docks.values():
+            self.unregister(ident)

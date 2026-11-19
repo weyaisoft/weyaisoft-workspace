@@ -148,13 +148,31 @@ def _change_setting(ctx):
                     raise CapabilityError(f"{'.'.join(path)} is not inside an object setting")
             here[path[-1]] = ctx.inputs["value"]
         try:
-            store.update(target_id, {"settings": settings}, target["revision"])
+            if target["kind"] == "dock" and path[0] in ("show", "frame"):
+                _rule_checked(store, target_id, settings, target["revision"])
+            else:
+                store.update(target_id, {"settings": settings}, target["revision"])
         except StaleRevision as e:
             last = e
             continue
         ctx.report("done", result={"target": target_id, "setting": ctx.inputs["setting"]})
         return
     raise last
+
+
+def _rule_checked(store, dock_id, settings, revision):
+    """A dock's show or frame written only if no dock's auto-hide rule is refused by it that was not before
+    (core/autohide.py's checks, Synapse_Overlay layout.py:101-119): refused, nothing changes."""
+    from . import autohide
+    from . import hotkeys as hotkeys_mod
+    cfg, hk = autohide.config(store), hotkeys_mod.Rules.load(store)
+    with store.tx():
+        _, before = autohide.rules(store, cfg, hk)
+        store.update(dock_id, {"settings": settings}, revision)
+        _, after = autohide.rules(store, cfg, hk)
+        new = [why for d, why in after.items() if before.get(d) != why]
+        if new:
+            raise CapabilityError(new[0])
 
 
 def _open(ctx):

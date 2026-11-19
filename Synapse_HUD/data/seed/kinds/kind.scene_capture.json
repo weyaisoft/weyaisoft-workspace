@@ -191,6 +191,10 @@
             "video",
             "hidden",
             "everything",
+            "hover",
+            "timer",
+            "hotkey",
+            "under_pointer",
             "empty"
           ],
           "properties": {
@@ -254,6 +258,30 @@
               "maxLength": 300,
               "pattern": "^[^\u0000-\u001f]*$"
             },
+            "hover": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "timer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "hotkey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
+            "under_pointer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\u0000-\u001f]*$"
+            },
             "empty": {
               "type": "string",
               "minLength": 1,
@@ -261,7 +289,7 @@
               "pattern": "^[^\u0000-\u001f]*$"
             }
           },
-          "description": "A snapshot's hidden_because for a dock window that does not show, one per reason the host leaves a dock out (Host.why_not)."
+          "description": "A snapshot's hidden_because for a dock window that does not show, one per reason the host leaves a dock out (Host.why_not); timer fills {s} (the dock's auto_hide_s), hotkey fills {key} (its own key)."
         }
       }
     },
