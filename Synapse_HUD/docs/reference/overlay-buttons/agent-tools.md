@@ -212,8 +212,8 @@ and providers); layout_save and layout_show as tool:items too. Saved container l
 in `store.container_layouts`, each its saver's. dock_add, dock_edit and overlay_on_request always ask the owner first
 (owner_says: only his Approve lets them through; each ask names the agent, as the overlay's do), as action:dock_add
 or action:dock_edit on the dock and action:overlay_on_request on the Overlay on setting; with his grant the change is
-made as his own click on the dock's menu, or his switch, makes it. dock_slot_start runs the slot as the caller (capability:program.start, an ask for agents
-by the defaults: the overlay's programs scope).
+made as his own click on the dock's menu, or his switch, makes it. dock_slot_start runs the slot as the caller
+(capability:program.start, an ask for agents by the defaults: the overlay's programs scope).
 
 Differences from the overlay, each for a HUD rule or a HUD fact:
 
