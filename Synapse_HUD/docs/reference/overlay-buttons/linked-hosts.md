@@ -255,4 +255,5 @@ no row status or controls, and there is no agent to install. Built on feat/linke
 
 - The per-host status bars (`host_bar`): the HUD has no status strip (`monitor-strip`) for them to sit beside.
 - `monitor_get`'s hosts: the HUD has no `monitor_get` tool (stack-monitor.md, section 4).
-- The mode gate on a linked camera shown on screens: the HUD has no modes (cameras.md, section 4); windows view it.
+- The mode gate on a linked camera shown on screens: not wired to the HUD's capture modes (cameras.md, section 4);
+  windows view it.

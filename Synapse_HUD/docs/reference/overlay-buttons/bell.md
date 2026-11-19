@@ -148,7 +148,8 @@ Not built:
 
 - agents calling the owner by moving the bell (attention_show and bell_places): wait on the Layout lane's placement work.
 - The launcher Attention entry: the HUD has no launcher.
-- Full-screen video auto-hide: the HUD has no full-screen video detection.
+- Full-screen video auto-hide: built since (`synapse_hud/host/video.py`, [video-hide.md](video-hide.md) section 4),
+  including the bell coming back alone for a notification made during the video.
 - Escalation and send to phone: the HUD has no phone channel.
 - The attention-monitor and panel-width settings: the panel sits under the Notifications dock at the width its style
   gives (as the Services panel).

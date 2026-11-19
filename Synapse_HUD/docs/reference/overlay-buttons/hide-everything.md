@@ -103,6 +103,7 @@ a service restart: everything shows again (overlay issue #87)
 
 ## 4. What the HUD does not have yet
 
-- The Ctrl+Alt+Backspace hotkey (the HUD host registers no global hotkeys: `synapse_hud/host/host.py:37`).
-- The hotkey path that hides the Notifications dock too (the HUD has the click path, `hide_everything` with keep).
+- The Ctrl+Alt+Backspace hotkey: built since ([hotkeys.md](hotkeys.md) section 5; `synapse_hud/core/hotkeys.py`,
+  `synapse_hud/host/win32.py`). The HUD holds no key while Synapse_Overlay's service holds its mutex.
+- The hotkey path that hides the Notifications dock too: not checked against the HUD's hotkey action since it was built.
 - Marks windows hidden with everything (no marks in the HUD).
