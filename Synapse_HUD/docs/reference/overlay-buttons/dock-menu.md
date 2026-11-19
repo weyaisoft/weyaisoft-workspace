@@ -202,9 +202,11 @@ Built on hud/dock-menus ([dock-menus.md](dock-menus.md) has the entry-by-entry t
 Browse, Rename, Fill with most used, Remove this dock (two presses), Close this dock and the menu's note line. The
 lock holding the frame and limiting the menus was built before (decision dock-controls). Still not in the HUD:
 
-- The "full" limit (59 apps): the HUD has no slot cap.
 - Rename committing on Enter, Tab or leaving the field: the HUD saves it by its check icon (decision settings-window).
-- A script slot's menu leaving out Bring to front and Layout (`docks.py:364-372`).
+
+Built on hud/rightclick: the "full" limit (the dock kind's `keys_max` setting, 59: Add an app, Browse and Fill are
+not offered on a full dock; adding through them is not capped) and a script slot's menu leaving out Bring to front,
+Behaviour and Layout.
 
 Built on hud/new-dock ([docks.md](docks.md) has the table): scripts docks with their Browse for scripts, and the empty
 dock's + key. The + key, line by line from `synapse_overlay/host/panel.html:1513-1548` and `panel.html:3687-3688`:

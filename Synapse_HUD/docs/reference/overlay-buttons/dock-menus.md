@@ -28,7 +28,7 @@ Speaking) leave it out as the other panels already do. Agents reach none of thes
 needs the dock its menu was opened for); every run goes through Behaviours.run and so through the permission engine
 (decision permission-asks), the owner's included.
 
-Not built: the "full" limit (the overlay's 59 apps: the HUD has no slot cap), scripts docks' Browse (no scripts dock
+Not built: scripts docks' Browse (no scripts dock
 in the HUD), the overlay's agent tools dock_edit, dock_add and dock_new (an agent's dock changes go through the
 generic tools), the strip's ("hud") and agents' panels' ("panel") Locked in place and Move and resize (see the table).
 
@@ -170,8 +170,9 @@ layout "Layout" (choice: Off / When it starts / When it's in front): edit mode, 
 
 The HUD draws every dock's and key's menu from menu and menu_entry records (decision menu-layering): the dock kind's
 default menu `menu.dock` (Show as; Opacity, Clicks pass through, Reset), the button kind's `menu.button` (Move to
-dock, Show as, Remove from dock), and each node's own menu adding or leaving out entries. A dock's right-click and its
-title bar's ⋯ open the same menu (REQ-0006). Lists taken from `drawing.menu()` over the shipped records, edit mode on.
+dock, Show as, Remove from dock), and each node's own menu adding or leaving out entries. Since hud/rightclick a
+right-click opens a menu only on an app key of one of the owner's docks (the overlay's panel.html:4253); a dock's menu
+opens from its title bar's ⋯. Lists taken from `drawing.menu()` over the shipped records, edit mode on.
 
 ### A dock's own menu and its ⋯
 
@@ -190,11 +191,11 @@ title bar's ⋯ open the same menu (REQ-0006). Lists taken from `drawing.menu()`
 
 | Key | Overlay | HUD before | HUD now |
 |---|---|---|---|
-| A program key (slot) | edit mode: Start / Bring to front, Close, Restart, Move left, Move right, Remove from the dock, Behaviour, Layout; out of edit mode Start / Bring to front, Close, Restart | Start / Bring to front, Close (warning), Restart, Move left, Move right, Remove from the dock, Start in the background, Layout; Move to dock, Show as | unchanged. Behaviour is the toggle Start in the background (decision menu-entry-values); Move to dock and Show as come from the button menu (REQ-0006) and show out of edit mode too |
-| Control keys (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings) | right-click: nothing | Move to dock, Show as, Remove from dock (Docks adds its docks list, Theme its themes) | unchanged: REQ-0006 gives every button a right-click menu of the menu kind (the owner's framework); decision node-move moves a key with everything it does |
-| Hide everything | right-click: nothing | Move to dock, Show as, Remove from dock | unchanged (REQ-0006; decision hide-everything keeps this key the way back, and it is on no other dock to move it from) |
+| A program key (slot) | edit mode: Start / Bring to front, Close, Restart, Move left, Move right, Remove from the dock, Behaviour, Layout; out of edit mode Start / Bring to front, Close, Restart | Start / Bring to front, Close (warning), Restart, Move left, Move right, Remove from the dock, Start in the background, Layout; Move to dock, Show as | the overlay's (hud/rightclick): Behaviour and Layout are radios, Move to dock and Show as are left out, a script's key leaves out Bring to front, Behaviour and Layout |
+| Control keys (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings) | right-click: nothing | Move to dock, Show as, Remove from dock (Docks adds its docks list, Theme its themes) | right-click: nothing (hud/rightclick). Docks' and Theme's menus still open on their press, with the button entries; the other keys' button entries are not reached |
+| Hide everything | right-click: nothing | Move to dock, Show as, Remove from dock | right-click: nothing (hud/rightclick); its button entries are not reached |
 | Mute, the bell | right-click: nothing | nothing (their menus leave out every entry) | unchanged |
-| Stop (Speaking panel) | not a key in the overlay | Move to dock, Show as, Remove from dock | unchanged |
+| Stop (Speaking panel) | not a key in the overlay | Move to dock, Show as, Remove from dock | right-click: nothing (hud/rightclick) |
 
 ### Entry by entry, the Dock section
 
