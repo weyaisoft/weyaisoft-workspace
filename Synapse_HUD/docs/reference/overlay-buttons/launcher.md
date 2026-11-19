@@ -117,7 +117,7 @@ Read at Synapse_Overlay master `885a329` (2026-11-16).
 - UNTRACED: how the owner could close the launcher for good (`programs.py:182-189` keeps a closed one shut until restart),
   since its page hides the x (`panel.html:4011`).
 
-## 4. What the HUD does not have yet
+## 4. What the HUD did not have (before hud/launcher)
 
 Has:
 
@@ -134,3 +134,42 @@ Lacks:
 - The groups: Docks (new empty, most used, scripts), Themes (one per skin, the one in use marked), Cameras (one per
   camera here now).
 - The Overlay entries: Edit overlays, Attention (with the bell's dock closed too), Stack monitor.
+
+## 5. How the HUD does it (hud/launcher, issue 345)
+
+- Data: the dock `hud.launcher` (`data/seed/scene/hud.launcher.json`: show.when opened, the new show.over_everything,
+  which the store refuses on any record but one the seed ships with it, `store.py` SHOWN_OVER; no title bar, agents,
+  providers and screens refused everything on it), its menu that leaves out every dock entry,
+  and the launcher node `hud.launcher.list` (kind `launcher`, `data/seed/kinds/launcher.json`): its words and its
+  groups in order. Docks are its own entries (each runs `hud.launcher.list.dock`, dock.new with the line's make);
+  Themes is one entry per theme in the themes store (`hud.launcher.list.theme`, setting.change of the theme in use; the
+  one in use with icon_current and runs_current); Cameras one per camera here now (`hud.launcher.list.camera`,
+  camera.window open); Overlay's entries press a button as the owner's click does (`hud.control.edit`,
+  `hud.notifications.bell`, `hud.control.monitor`, the last only while `hud.control` shows). Its look is
+  `style.launcher`. Each layout gives it the overlay's place: Desk, Gaming and Quiet a region 0.4 of the screen in its
+  middle, Wide the left 0.25, full height (anchor full: the host tells the page the region's size, `frame.size`).
+- The hotkey: `config.hotkeys.launcher` is now an open of `hud.launcher` with mode toggle, so Ctrl+Alt+L again puts
+  it away.
+- The commands: `synapse_hud/core/launcher.py` builds them from the groups; the window host hands the page only what
+  it draws (view values, while open) and finds an entry again before running it.
+- Focus (`synapse_hud/host/host.py` watch_launcher, launcher_take, launcher_shut, launcher_message): opened, the window
+  in front is remembered; once its window shows it may activate, takes the foreground and focuses its page, and the
+  page clears the search and focuses it (`hud.js` launcherOpen). Escape, a command run, the page's blur while another
+  app has the foreground, or the hotkey again closes it, and the foreground goes back to that window.
+- The page (`draw.js` launcher and launcherRows, `hud.js` launcherKey): the search narrows by name or group (any
+  case), each keystroke highlights the first row again, Up and Down move it, Enter asks the host to run it, a click
+  runs any row; "No command matches" when none does.
+- Enter: keys act as nobody on the HUD (decision trusted-ask-surface, `by_owner`), with two exceptions, both the owner,
+  19 November 2026. Rename commits on Enter, Tab or blur (dock-menus.md), and Enter in the launcher's search runs its
+  highlighted entry, every one as the overlay's does (each entry's `by_key`, true on all of them; an entry set false
+  runs on a click only and Enter on it says "<label> runs on a click only"). Enter counts only as the owner's own key
+  while the launcher has the keyboard (`host.py` real_enter): the launcher's window is in front and an Enter key went
+  down on a keyboard device just before (the record's `enter.fresh_s`, 1 s; the page's Enter waits up to
+  `enter.catch_up_s`, 0.25 s, for it to be read), with that window in front as it did (Raw Input on the hotkey thread,
+  `win32.Hotkeys.take_enter`, which keeps nothing of any other key), each press used once. A program's made-up Enter
+  (it comes with no device), a page message with no key behind it, an agent, an Enter pressed in another app just
+  before the launcher opened, the key repeats of an Enter held down (the page ignores a repeat, and only the first
+  key-down after a key-up on a keyboard device counts), or Enter after the launcher was put away runs nothing.
+- Where the HUD differs: a command that fails stays open with its reason, where the overlay puts the launcher away
+  whatever happened. The commands are listed under
+  their own groups in the records' order, not under "Commands" with the headings above the search.

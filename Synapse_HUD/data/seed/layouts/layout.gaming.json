@@ -204,6 +204,19 @@
           "hide_under_pointer": true
         }
       },
+      "hud.launcher": {
+        "placement": {
+          "anchor": "full",
+          "region": {
+            "x": 0.3,
+            "y": 0.3,
+            "width": 0.4,
+            "height": 0.4
+          },
+          "offset_x": 0,
+          "offset_y": 0
+        }
+      },
       "hud.camera.*": {
         "placement": {
           "anchor": "bottom_right",

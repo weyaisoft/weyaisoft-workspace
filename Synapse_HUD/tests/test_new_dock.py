@@ -250,6 +250,24 @@ class AgentRoutes(Base):
         self.agent("delete", {"node": one})
         self.assertEqual(Tree(self.store).settings(two)["values"]["placement"], place)
 
+    def test_only_a_dock_shipped_with_it_shows_over_everything(self):
+        """PR 349 review A: show.over_everything (shown through Hide everything, full-screen video and held_hidden) is
+        the shipped launcher's alone: an agent's approved create of a dock with it is refused, as is setting it on
+        another shipped dock; the same dock without it is made."""
+        from synapse_hud.core.store import RecordInvalid
+        from synapse_hud.service.tools import Refused
+        dock = self.record("agent.dock", None, "dock", {"title": "Mine"},
+                           {"show": {"when": "opened", "over_everything": True}})
+        with self.assertRaises((Refused, RecordInvalid)):
+            self.agent("create", dock)
+        self.assertIsNone(self.store.get("agent.dock"))
+        control = self.store.get("hud.control")
+        with self.assertRaises(RecordInvalid):
+            self.store.update("hud.control", {"settings": {**control["settings"], "show": {
+                "when": "opened", "over_everything": True}}}, control["revision"])
+        del dock["record"]["settings"]["show"]["over_everything"]
+        self.assertEqual(self.agent("create", dock)["answer"], "allow")
+
 
 class Stacking(Base):
     """New docks stack as Synapse_Overlay's do (docks.parts: each dock's place is its turn in the list): removing one

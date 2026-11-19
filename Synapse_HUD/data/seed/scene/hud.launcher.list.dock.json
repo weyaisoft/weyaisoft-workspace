@@ -1,0 +1,20 @@
+{
+  "id": "hud.launcher.list.dock",
+  "parent_id": "hud.launcher.list",
+  "kind": "behaviour",
+  "label": "Make a dock",
+  "description": "The launcher's Docks entries: makes the dock the entry names (config.new_dock), as the Docks menu's Make does.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.new",
+    "inputs": {
+      "make": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

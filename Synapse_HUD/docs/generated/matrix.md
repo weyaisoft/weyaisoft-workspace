@@ -24,8 +24,9 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | feed | - | - | - | describe, find | - |
 | feed_view | - | - | - | describe, find | - |
 | heading | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| hotkeys | - | - | - | describe, find | hide_everything, feature.not_built |
+| hotkeys | - | - | - | describe, find | hide_everything, feature.not_built, open |
 | kind | - | - | - | describe, find, act, create, move, delete | - |
+| launcher | - | - | - | describe, find | dock.new, setting.change, camera.window |
 | layout | - | - | - | describe, find | - |
 | layout_list | - | - | - | describe, find | layout.auto, layout.lights, layout.save, layout.theme, layout.use |
 | light_list | - | - | - | describe, find | lights.set |
