@@ -1,9 +1,10 @@
 """The watcher: `pythonw -m synapse_hud.supervisor` starts the HUD (`-m synapse_hud`, hidden) and starts it again when
 it stops unexpectedly, as Synapse_Overlay's service starts a new window host and redraws the docks it lost.
 
-scripts/hud_service.py start launches this, detached and hidden. It holds the watch mutex (one watcher per runtime
-folder) and the HUD's stop event from before the HUD starts until it ends, so a stop asked while the HUD is down is
-still seen. Then:
+scripts/hud_service.py start launches this, detached and hidden, and so does the logon task (hud_service.py logon-on).
+It holds the watch mutex (one watcher per runtime folder) and the HUD's stop event from before the HUD starts until it
+ends, so a stop asked while the HUD is down is still seen. A running record left by a HUD killed at shutdown is cleared
+before the first start (as hud_service.py start does), so it is not taken for that HUD coming up. Then:
 
 - the HUD exits 0 (a clean stop: hud_service.py stop, or the HUD's own quit, or another copy already running): the
   watcher ends too, and the HUD stays stopped;
@@ -118,6 +119,8 @@ def watch(runtime=lifecycle.RUNTIME, port=None, windows=True, start=_start, valu
     try:
         command = hud_command(runtime, port, windows, python, watcher=os.getpid())
         restarts, came_up, stopped_at = deque(), False, None
+        if adopt is None and not lifecycle.held(lifecycle.names(runtime)[0]):  # Started at logon, not by hud_service.py
+            lifecycle.clear_state(runtime)  # start: a record a HUD killed at shutdown left is not this HUD coming up.
         proc = _adopt(adopt, runtime, log) if adopt is not None else start(command)
         while True:
             code, up = _wait(proc, runtime, lambda: stopped_at is not None and log(

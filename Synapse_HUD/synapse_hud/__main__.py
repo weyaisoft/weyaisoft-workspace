@@ -10,7 +10,8 @@ and linked host's ssh tunnel is recorded as it starts, and what a HUD that was k
 this one starts its own (children.py). --watcher PID: the watcher that started it, replaced if it is killed while
 this runs (supervisor.keep_watched). The running record
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
-that cannot be taken, exits 2 with the reason in runtime/service.log (where the watcher, synapse_hud/supervisor.py,
+that cannot be taken, exits 2 with the reason in runtime/service.log, which also gets the lifecycle lines starting,
+started (with the port), stopping and stopped, as Synapse_Overlay's (and where the watcher, synapse_hud/supervisor.py,
 which starts this again after an unexpected stop, logs each restart); the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log, and the
 cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, the screens
@@ -25,6 +26,7 @@ from __future__ import annotations
 import argparse
 import faulthandler
 import json
+import os
 import sys
 import threading
 import time
@@ -47,7 +49,9 @@ def main(argv=None):
     try:
         from synapse_hud import children
         args.runtime.mkdir(parents=True, exist_ok=True)
-        children.end_left(args.runtime, _log_file(args.runtime / "service.log"))  # What a killed HUD left running.
+        service_log = _quiet(_log_file(args.runtime / "service.log"))  # A failed line never stops a start or a stop.
+        service_log(f"starting: pid {os.getpid()}, runtime {args.runtime}")  # The lifecycle lines, as the overlay's.
+        children.end_left(args.runtime, service_log)  # What a killed HUD left running.
         if args.watcher is not None:  # A watcher killed while this runs is replaced (supervisor.keep_watched).
             from synapse_hud import supervisor
             threading.Thread(target=supervisor.keep_watched, args=(args.runtime, claim, args.watcher),
@@ -58,7 +62,7 @@ def main(argv=None):
             store, services, server, parts = build(args.runtime, port=args.port)
         except Exception as e:  # noqa: BLE001 - logged by type and reason, then exit 2 (REQ-0051).
             args.runtime.mkdir(parents=True, exist_ok=True)
-            _log_file(args.runtime / "service.log")(f"start-up failed: {type(e).__name__}: {str(e)[:2000]}")
+            service_log(f"start-up failed: {type(e).__name__}: {str(e)[:2000]}")
             return 2
         host_log = _log_file(Path(args.runtime) / "host.log")
         crash = _crash_log(Path(args.runtime))
@@ -92,11 +96,13 @@ def main(argv=None):
             voice.start()  # Kokoro loads with the first sentence; nothing is said until something asks.
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
+            service_log(f"started: port {server.port}")
             if args.no_windows:
                 claim.wait_for_stop()
             else:
                 run_host(args.runtime, store, parts, claim, log=host_log)
         finally:
+            service_log("stopping")
             runner.close()  # Each service Synapse started is stopped, before the store closes.
             voice.close()  # Speech stops and its speakers close, before the store.
             lights.close()  # Synapse's OpenRGB ends; the lighting keeper keeps iCUE's devices lit; before the store.
@@ -110,6 +116,7 @@ def main(argv=None):
             tracked.clear()  # Each was stopped above.
             faulthandler.disable()
             crash.close()
+            service_log("stopped")
     finally:
         lifecycle.clear_state(args.runtime)
         claim.release()
@@ -138,6 +145,16 @@ def _log_file(path, max_bytes=LOG_BYTES, kept=LOGS_KEPT):
             with open(path, "a", encoding="utf-8") as f:
                 f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line + "\n")
     return write
+
+
+def _quiet(write):
+    """write, but a line that cannot be written (the disk full, the file held) is dropped instead of raising."""
+    def quiet(line):
+        try:
+            write(line)
+        except OSError:
+            pass
+    return quiet
 
 
 def _line_log(path):

@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import psutil
@@ -79,6 +80,10 @@ class Control(unittest.TestCase):
         self.assertTrue(lines[1].startswith("already running"))
         self.assertEqual(lines[-1], "stopped")
         self.assertRegex((self.runtime / "crash.log").read_text(encoding="utf-8"), r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d started")
+        said = [line[20:] for line in (self.runtime / "service.log").read_text(encoding="utf-8").splitlines()]
+        life = [s for s in said if s.split(":")[0] in ("starting", "started", "stopping", "stopped")]
+        self.assertEqual([s.split(":")[0] for s in life], ["starting", "started", "stopping", "stopped"])  # Overlay's.
+        self.assertIn(f"started: port {port}", life)
 
     def test_a_start_made_while_the_watcher_waits_waits_its_restart_wait_too(self):
         hold = lifecycle.Claim.watch(self.runtime)  # A watcher waiting restart_wait_s to start the HUD again.
@@ -177,6 +182,14 @@ class Control(unittest.TestCase):
         self.assertEqual(len(started), 1)
         self.assertIn("ended before it took the watch; not starting another", lines[-1])
 
+    def test_quiet_drops_a_line_that_cannot_be_written_instead_of_raising(self):
+        from synapse_hud.__main__ import _log_file, _quiet
+        folder = self.runtime / "service.log"
+        folder.mkdir()  # A path that cannot be opened as a file: every write raises OSError.
+        with self.assertRaises(OSError):
+            _log_file(folder)("stopping")
+        _quiet(_log_file(folder))("stopping")  # Dropped: the closes after it in the stop still run.
+
     def test_a_log_dates_each_line_and_rolls_over_keeping_three_old_files_as_the_overlays(self):
         from synapse_hud.__main__ import _log_file
         path = self.runtime / "host.log"
@@ -188,6 +201,55 @@ class Control(unittest.TestCase):
         self.assertRegex(path.read_text(encoding="utf-8"), r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d line 29 x")
         self.assertIn("line 27 ", (self.runtime / "host.log.1").read_text(encoding="utf-8"))  # Newest old file is .1.
         self.assertNotIn("line 00 ", "".join(p.read_text(encoding="utf-8") for p in self.runtime.iterdir()))
+
+
+class LogonTask(unittest.TestCase):
+    """The logon task (as Synapse_Overlay's overlay_service.py logon-on): the XML schtasks is given; no real call."""
+
+    def test_the_task_runs_the_watcher_here_at_owner_logon_without_elevation_one_copy(self):
+        import xml.etree.ElementTree as ET
+        ns = {"t": "http://schemas.microsoft.com/windows/2004/02/mit/task"}
+        root = ET.fromstring(hud_service.task_xml(r"PC\owner & co").encode("utf-16"))
+        self.assertEqual(root.find("t:Triggers/t:LogonTrigger/t:UserId", ns).text, r"PC\owner & co")  # Escaped, kept.
+        self.assertEqual(root.find("t:Principals/t:Principal/t:RunLevel", ns).text, "LeastPrivilege")
+        self.assertEqual(root.find("t:Principals/t:Principal/t:LogonType", ns).text, "InteractiveToken")
+        self.assertEqual(root.find("t:Settings/t:MultipleInstancesPolicy", ns).text, "IgnoreNew")
+        self.assertEqual(root.find("t:Settings/t:ExecutionTimeLimit", ns).text, "PT0S")
+        self.assertEqual(root.find("t:Settings/t:DisallowStartIfOnBatteries", ns).text, "false")
+        run = root.find("t:Actions/t:Exec", ns)
+        self.assertEqual(run.find("t:Command", ns).text, f'"{hud_service.PYTHONW}"')
+        self.assertEqual(run.find("t:Arguments", ns).text, "-m synapse_hud.supervisor")  # The watcher, not the HUD.
+        self.assertEqual(run.find("t:WorkingDirectory", ns).text, str(lifecycle.ROOT))
+
+    def test_logon_on_and_off_call_schtasks_hidden_on_the_synapse_hud_task(self):
+        calls = []
+
+        def run(args, **kw):
+            seen = Path(args[args.index("/XML") + 1]).read_text(encoding="utf-16") if "/XML" in args else None
+            calls.append((args, kw, seen))
+            return subprocess.CompletedProcess(args, 0, stdout="SUCCESS", stderr="")
+        said = []
+        env = {"USERDOMAIN": "PC", "USERNAME": "owner"}
+        self.assertEqual(hud_service.logon_on(run=run, out=said.append, environ=env), 0)
+        self.assertEqual(hud_service.logon_off(run=run, out=said.append), 0)
+        (on, on_kw, xml), (off, off_kw, _) = calls
+        self.assertEqual(on[1:5] + on[6:], ["/Create", "/TN", "Synapse HUD", "/XML", "/F"])
+        self.assertIn(r"<UserId>PC\owner</UserId>", xml)
+        self.assertEqual(off[1:], ["/Delete", "/TN", "Synapse HUD", "/F"])
+        for kw in (on_kw, off_kw):
+            self.assertEqual(kw["creationflags"], hud_service.CREATE_NO_WINDOW)  # Every child process starts hidden.
+        self.assertEqual(said, ["SUCCESS", "SUCCESS"])
+        failed = lambda args, **kw: subprocess.CompletedProcess(args, 1, stdout="", stderr="ERROR: Access is denied.")
+        self.assertEqual(hud_service.logon_off(run=failed, out=said.append), 1)
+        self.assertEqual(said[-1], "ERROR: Access is denied.")
+
+    def test_the_logon_task_refuses_another_runtime_folder_port_or_no_windows(self):
+        from unittest import mock
+        with mock.patch.object(hud_service, "logon_on") as on:  # A broken refusal must never make a real task.
+            for extra in (["--runtime", "elsewhere"], ["--port", "0"], ["--no-windows"]):
+                with self.assertRaises(SystemExit):
+                    hud_service.main(["logon-on", *extra])
+        on.assert_not_called()
 
 
 def _watcher(runtime):
@@ -272,6 +334,34 @@ class Watcher(unittest.TestCase):
         self.assertIn("after 2 restarts within 300 s; giving up (restart_limit 2)", self.lines[-1])
         self.assertFalse(lifecycle.watched(self.runtime))
         self.assertIsNone(lifecycle.read_state(self.runtime))
+
+    def test_a_record_left_by_an_unclean_shutdown_is_not_taken_for_the_first_hud_coming_up(self):
+        lifecycle.write_state(self.runtime, state="running", port=8850)  # Left by a HUD killed at shutdown.
+
+        class Fails:  # The logon task's first HUD: it fails before it comes up (no running record of its own).
+            def wait(self, timeout=None):
+                return 2
+        start = lambda command: self.started.append(command) or Fails()  # noqa: E731
+        self.assertEqual(supervisor.watch(self.runtime, port=0, windows=False, start=start,
+                                          values=lambda runtime: (0, 5, 300), log=self.lines.append), 2)
+        self.assertEqual(len(self.started), 1)  # Not started again: it never came up.
+        self.assertIn("exited with code 2 before it came up; not starting it again", self.lines[-1])
+
+    def test_a_copy_this_user_cannot_reach_does_not_end_the_watcher_before_it_logs_the_failed_start(self):
+        lifecycle.write_state(self.runtime, state="running", port=8850)  # An elevated copy's record.
+
+        def denied(opener, access, name):
+            raise PermissionError("a copy is running that this user cannot reach")
+
+        class Fails:  # Its own HUD cannot take the mutex either, and exits.
+            def wait(self, timeout=None):
+                return 1
+        start = lambda command: self.started.append(command) or Fails()  # noqa: E731
+        with mock.patch.object(lifecycle, "_open", denied):
+            supervisor.watch(self.runtime, port=0, windows=False, start=start, values=lambda runtime: (0, 0, 300),
+                             log=self.lines.append)
+        self.assertEqual(len(self.started), 1)  # The watcher did not die before its first start.
+        self.assertTrue(self.lines)  # And said why it stopped.
 
 
 if __name__ == "__main__":
