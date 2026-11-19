@@ -118,6 +118,25 @@ class ShippedModes(Base):
         self.assertGreater(now["version"], active["version"])
 
 
+class CameraGate(Base):
+    """Modes.allows, the cameras' gate (Synapse_Overlay Cameras.allowed): a screen's camera only while the active mode
+    has the capture on; a mode state that cannot be read allows nothing."""
+
+    def test_off_allows_no_camera_and_a_mode_with_the_camera_on_allows_it(self):
+        self.assertFalse(self.modes.allows("camera"))  # Off, the fallback, allows nothing.
+        self.modes.switch("mode.note-taker")
+        self.assertFalse(self.modes.allows("camera"))
+        self.assertEqual(self.click("setting.mode_captures", op="set", field="camera", value=True), "asked")
+        ask_id, _ = self.asked()
+        self.assertEqual(self.approve(ask_id)["state"], "done")  # The copy "Note-taker + Camera" is active.
+        self.assertTrue(self.modes.allows("camera"))
+        self.assertFalse(self.modes.allows("screen"))
+
+    def test_a_mode_state_that_cannot_be_read_allows_nothing(self):
+        self.modes.active = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("store gone"))
+        self.assertFalse(self.modes.allows("camera"))
+
+
 class Refusals(Base):
     def test_a_mode_that_takes_a_name_ignoring_case_is_refused_with_the_reason_and_never_used(self):
         self.store.create({"id": "mode.dup", "parent_id": "store.modes", "kind": "mode", "label": "dup",

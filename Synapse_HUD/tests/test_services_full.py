@@ -81,6 +81,23 @@ class TokenReader(Base):
         self.assertEqual(services.call("svc", "status", {}, owner=OWNER)["state"], "ok")
 
 
+class CameraGateWired(Base):
+    def test_build_gives_the_cameras_the_active_modes_camera_capture(self):
+        """Regression: build() gave Cameras no gate, so a screen's camera stayed shut whatever the mode."""
+        from synapse_hud.service import build
+        store, services, server, parts = build(self.dir / "runtime", port=0)
+        self.addCleanup(store.close)
+        self.addCleanup(services.close)
+        cameras, modes = parts["cameras"], parts["modes"]
+        self.assertEqual(cameras.capture(), "camera")  # From the camera list's kind, not code.
+        self.assertFalse(cameras.allowed())  # Off.
+        mode = store.get("mode.note-taker")
+        store.update("mode.note-taker", {"fields": {**mode["fields"], "captures": [*mode["fields"]["captures"],
+                                                                                    "camera"]}}, mode["revision"])
+        modes.switch("mode.note-taker")
+        self.assertTrue(cameras.allowed())
+
+
 class SettingsServices(Base):
     def test_add_edit_and_remove_a_service_with_its_token_sealed_never_shown(self):
         rec = self.add("svc", status_tool="status", run_args='-m svc "a b"')

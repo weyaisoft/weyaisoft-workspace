@@ -107,9 +107,10 @@ the agent tools `cameras_list` and `camera_window`. Still missing, because what 
   (`docs/evidence/screens/README.md`); a screen's picture waits on the modes' gate below.
 - A linked host's cameras (`host_agent/link.py`): built with linked hosts on feat/linked-hosts
   ([linked-hosts.md](linked-hosts.md), `docs/evidence/linked-hosts/README.md`).
-- The modes' camera gate (`captures_on`): the HUD has capture modes now (`synapse_hud/core/modes.py`), but Cameras is
-  built with no mode check (`synapse_hud/service/__init__.py`), so a screen's camera stays shut; windows view cameras
-  whatever the mode, as the overlay's do.
+- The modes' camera gate (`captures_on`): built on hud/camera-gate. A screen's camera runs only while the active mode
+  has the camera capture on (`Modes.allows`, `synapse_hud/core/modes.py`; the capture named by the camera list's
+  `camera_capture` setting); a mode that cannot be read allows nothing. Windows view cameras whatever the mode, as the
+  overlay's do.
 - The Settings window's Cameras group rows (each camera's name and Connected/Disconnected words, `row_view`): built on
   hud/camera-rename, section 5 below. The Cameras group's note "N more cameras found but not listed" and the
   launcher's Cameras heading are still not built.

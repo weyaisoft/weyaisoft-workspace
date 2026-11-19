@@ -1,7 +1,7 @@
 """The camera feeds, ported from Synapse_Overlay's camera/feeds.py (ARC-0020): one reader per camera while it has a
 viewer allowed to run it, and each viewer gets the newest frame at its own rate. A camera window the owner opened may run
 its camera whatever the active mode (REQ-0033 r4); a screen's tab or TV panel only while the mode allows the camera
-(not yet wired to core/modes.py, so allowed() is always false and screens are sent nothing: the gate fails closed).
+(Modes.allows("camera"), core/modes.py; a mode that cannot be read allows nothing: the gate fails closed).
 
 A Feed holds its camera's newest frame and that frame's number. A reader (readers.py, ps3eye.py) runs on its own thread
 and hands each frame to its sink: JPEG bytes, or a callable that makes them. The JPEG is made once per frame, and only
@@ -104,11 +104,14 @@ class Feeds:
 
     def _read_gate(self):
         """Read whether the mode allows the camera (outside Feeds.lock): kept unless it allows the camera and a newer
-        reading was kept."""
+        reading was kept. A gate that raises allows nothing (the gate must never be what keeps a camera on)."""
         with self.lock:
             self.readings += 1
             n = self.readings
-        allowed = self.allowed()
+        try:
+            allowed = bool(self.allowed())
+        except Exception:  # noqa: BLE001 - fail closed: else tick() raises before it stops a screen's camera.
+            allowed = False
         with self.lock:
             if n > self.kept or not allowed:
                 self.kept, self.allowed_now = max(n, self.kept), allowed

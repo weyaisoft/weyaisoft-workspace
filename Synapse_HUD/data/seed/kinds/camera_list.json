@@ -362,6 +362,13 @@
         "pattern": "^(auto|[A-Za-z0-9._-]+)$",
         "description": "The camera screens show: auto, or a camera's id. Set only by the Cameras panel's Automatic and Show on your screens (Synapse_Overlay's camera-pick, readOnly in Settings)."
       },
+      "camera_capture": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[a-z][a-z0-9_]*$",
+        "description": "The capture of the capture modes (hud.modes) that must be on in the active mode for a screen to show a camera; a window the owner opened shows it whatever the mode (Synapse_Overlay's Cameras.allowed, \"camera\" in mode_active's captures_on)."
+      },
       "camera_timing": {
         "type": "object",
         "additionalProperties": false,
@@ -391,6 +398,7 @@
     "default_settings": {
       "cameras": [],
       "camera_pick": "auto",
+      "camera_capture": "camera",
       "camera_timing": {
         "find_s": 5,
         "retry_s": 5,
