@@ -511,7 +511,7 @@ class ScreenLayoutsPage:
             value = row.get("io_layout") or ""
             options = list(choices)
             if value and value not in [o["id"] for o in options]:
-                options.append({"id": value, "label": f"{value} (gone)"})
+                options.append({"id": value, "label": fill(w["layout_gone"], id=value)})
             out.append({**base, "field": row["serial"], "label": row["name"], "kind": "choice", "value": value,
                         "options": options})
         return out

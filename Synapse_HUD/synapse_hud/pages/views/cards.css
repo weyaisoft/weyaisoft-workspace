@@ -20,7 +20,7 @@
 .fd-card[data-open="0"]{display:flex;align-items:center;padding:0 12px;min-height:44px;cursor:pointer;
   color:var(--t-muted)}
 .fd-card[data-open="0"] .fd-chd{flex:1;flex-wrap:nowrap}
-.fd-card[data-open="0"] :is(.fd-q,.fd-text,.fd-acts,.fd-links,.fd-st,.fd-kind){display:none}
+.fd-card[data-open="0"] :is(.fd-q,.fd-sel,.fd-text,.fd-opts,.feed-hst,.fd-acts,.fd-links,.fd-st,.fd-kind){display:none}
 .fd-card[data-open="0"] .fd-cv{display:inline;order:-2;color:var(--t-muted)}
 .fd-card[data-open="0"] .fd-line{display:block;order:-1;flex:1;min-width:0;overflow:hidden;white-space:nowrap;
   text-overflow:ellipsis;color:var(--t-ink);opacity:.82}

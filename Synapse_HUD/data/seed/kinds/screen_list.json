@@ -168,7 +168,13 @@
             "attention_dismiss",
             "attention_comment",
             "attention_mock",
-            "attention_answered"
+            "attention_answered",
+            "feed_template_failed",
+            "full_title",
+            "full_back",
+            "full_words",
+            "full_loading",
+            "full_opening"
           ],
           "properties": {
             "tab_deck": {
@@ -592,6 +598,36 @@
               "maxLength": 300
             },
             "attention_answered": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "feed_template_failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full_back": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full_words": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full_loading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full_opening": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300

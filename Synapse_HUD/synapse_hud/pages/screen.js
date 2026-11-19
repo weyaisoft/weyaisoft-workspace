@@ -171,6 +171,466 @@
     });
     return d;
   }
+  // Full text's Markdown (Synapse_Overlay karaoke.js markdown and plain): headings, lists, quotes, code, tables, rules,
+  // `code`, **bold**, *em*, [label](address) and bare addresses, built from DOM nodes with textContent only (never
+  // HTML); a link only for an http or https address, anything else its words alone. Each block (.md-b) says where its
+  // first character is in the text (data-from): Read aloud from here starts there.
+  var MD = (function () {
+    var INLINE = new RegExp([/`([^`\n]+)`/, /\*\*(?=\S)([^*\n]+?)\*\*/, /__(?=\S)([^_\n]+?)__/,
+      /\*(?=[^\s*])([^*\n]+?)\*/,
+      /(^|[^\w])_(?=[^\s_])([^_\n]+?)_(?!\w)/, /\[([^\]\n]+)\]\(([^)\s]+)\)/,
+      /(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/].map(function (r) { return r.source; }).join("|"), "g");
+    var FENCE = /^\s{0,3}(```|~~~)/, HEAD = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+    var ITEM = /^(\s*)([-*+]|\d{1,3}[.)])\s+/, QUOTE = /^\s{0,3}>\s?/, RULE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
+    var ROW = /^\s*\|/, SEP = /^\s*\|?[\s:|-]+\|[\s:|-]*$/;
+    function text(into, s) { if (s) into.appendChild(document.createTextNode(s.replace(/\s+/g, " "))); }
+    function link(href) {
+      var a = el("a", "fd-lk fd-link");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      return a;
+    }
+    function inline(into, part) {
+      var at = 0, m;
+      INLINE.lastIndex = 0;
+      while ((m = INLINE.exec(part))) {
+        var start = m.index, node, inner;
+        if (m[5] !== undefined) start += m[5].length;  // _em_ after the character before it.
+        text(into, part.slice(at, start));
+        if (m[1] !== undefined) { node = el("code"); inner = m[1]; }
+        else if (m[2] !== undefined || m[3] !== undefined) { node = el("b"); inner = m[2] || m[3]; }
+        else if (m[4] !== undefined || m[6] !== undefined) { node = el("em"); inner = m[4] || m[6]; }
+        else if (m[7] !== undefined) { node = webUrl(m[8]) ? link(webUrl(m[8])) : el("span"); inner = m[7]; }
+        else { node = webUrl(m[9]) ? link(webUrl(m[9])) : el("span"); inner = m[9]; }
+        if (m[1] !== undefined) node.textContent = inner; else text(node, inner);
+        into.appendChild(node);
+        at = m.index + m[0].length;
+      }
+      text(into, part.slice(at));
+    }
+    function lines(t) {
+      var out = [], at = 0;
+      t.split("\n").forEach(function (x) { out.push({s: at, e: at + x.length, t: x}); at += x.length + 1; });
+      return out;
+    }
+    function cells(line) {  // Each cell's text of a table row, trimmed.
+      return line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map(function (c) { return c.trim(); });
+    }
+    function markdown(src) {
+      var out = document.createDocumentFragment(), L = lines(src), i = 0, list = null, heads = [], blocks = [];
+      function block(node, s) {
+        node.classList.add("md-b");
+        node.setAttribute("data-from", String(s));
+        blocks.push({from: s});
+        out.appendChild(node);
+        return node;
+      }
+      while (i < L.length) {
+        var ln = L[i], t = ln.t, m;
+        if (!t.trim()) { list = null; i++; continue; }
+        if (FENCE.test(t)) {
+          var fence = FENCE.exec(t)[1], j = i + 1;
+          while (j < L.length && L[j].t.trim().indexOf(fence) !== 0) j++;
+          var pre = el("pre"), code = el("code", null, L.slice(i + 1, j).map(function (x) { return x.t; }).join("\n"));
+          pre.appendChild(code);
+          pre.setAttribute("data-role", "mono");
+          block(pre, ln.s);
+          list = null;
+          i = Math.min(j + 1, L.length);
+          continue;
+        }
+        if ((m = HEAD.exec(t))) {
+          var level = m[1].length, h = el(level === 1 ? "h1" : level === 2 ? "h2" : "h3");
+          h.setAttribute("data-role", level === 1 ? "key" : "heading");
+          inline(h, m[2]);
+          block(h, ln.s);
+          heads.push({label: m[2].replace(/[*_`]/g, ""), from: ln.s});
+          list = null;
+          i++;
+          continue;
+        }
+        if (RULE.test(t)) { out.appendChild(el("hr")); list = null; i++; continue; }
+        if (ROW.test(t)) {
+          var table = el("table"), body = el("tbody"), j2 = i, first = true;
+          while (j2 < L.length && ROW.test(L[j2].t)) {
+            if (!SEP.test(L[j2].t)) {
+              var tr = el("tr");
+              cells(L[j2].t).forEach(function (c) {
+                var td = el(first ? "th" : "td");
+                inline(td, c);
+                tr.appendChild(td);
+              });
+              body.appendChild(tr);
+              first = false;
+            }
+            j2++;
+          }
+          table.appendChild(body);
+          block(table, ln.s);
+          list = null;
+          i = j2;
+          continue;
+        }
+        if ((m = ITEM.exec(t))) {
+          var ordered = /\d/.test(m[2]);
+          if (!list || list.ordered !== ordered) {
+            list = {ordered: ordered, el: el(ordered ? "ol" : "ul")};
+            out.appendChild(list.el);
+          }
+          var li = el("li"), end = i + 1;
+          while (end < L.length && L[end].t.trim() && /^\s{2,}\S/.test(L[end].t) && !ITEM.test(L[end].t)) end++;
+          inline(li, [t.slice(m[0].length)].concat(L.slice(i + 1, end).map(function (x) { return x.t; })).join(" "));
+          li.classList.add("md-b");
+          li.setAttribute("data-from", String(ln.s));
+          blocks.push({from: ln.s});
+          list.el.appendChild(li);
+          i = end;
+          continue;
+        }
+        if (QUOTE.test(t)) {
+          var q = el("blockquote"), j3 = i, said = [];
+          while (j3 < L.length && QUOTE.test(L[j3].t)) { said.push(L[j3].t.replace(QUOTE, "")); j3++; }
+          inline(q, said.join(" "));
+          block(q, ln.s);
+          list = null;
+          i = j3;
+          continue;
+        }
+        var stop = i;
+        while (stop < L.length && L[stop].t.trim() && (stop === i || !(FENCE.test(L[stop].t) || HEAD.test(L[stop].t) ||
+               ITEM.test(L[stop].t) || QUOTE.test(L[stop].t) || RULE.test(L[stop].t) || ROW.test(L[stop].t)))) stop++;
+        var p = el("p");
+        p.setAttribute("data-role", "body");
+        inline(p, L.slice(i, stop).map(function (x) { return x.t; }).join(" "));
+        block(p, ln.s);
+        list = null;
+        i = stop;
+      }
+      return {node: out, heads: heads, blocks: blocks};
+    }
+    function plain(src) {  // Plain text: a paragraph per run of lines, its line breaks kept.
+      var out = document.createDocumentFragment(), L = lines(src), i = 0, blocks = [];
+      while (i < L.length) {
+        if (!L[i].t.trim()) { i++; continue; }
+        var j = i;
+        while (j < L.length && L[j].t.trim()) j++;
+        var p = el("p", "md-plain md-b", L.slice(i, j).map(function (x) { return x.t; }).join("\n"));
+        p.setAttribute("data-role", "body");
+        p.setAttribute("data-from", String(L[i].s));
+        blocks.push({from: L[i].s});
+        out.appendChild(p);
+        i = j;
+      }
+      return {node: out, heads: [], blocks: blocks};
+    }
+    return {markdown: markdown, plain: plain};
+  })();
+
+  // The Feed (Synapse_Overlay screen.js and karaoke.js) ---------------------------------------------------------------
+  // The panes of the screen's layout, each drawn from its view style's template (/screen/views/<file>, fetched once):
+  // the pane part cloned once per pane and the entry part once per entry, every data-slot filled with textContent
+  // (never as HTML), and a link drawn only for an http or https address. Each pane keeps its scroll: it follows new
+  // entries while at the foot (or always, by its view), and while scrolled back it stays and offers Jump to latest. An
+  // entry longer than its view's summary_over shows its summary or opening sentences with Full text (the whole entry,
+  // read from /screen/entry, which tells the PC it was opened) and Read aloud. Full text renders Markdown (headings,
+  // lists, quotes, code, tables, links) from DOM nodes with textContent only, its contents beside it, and Read aloud
+  // from here on a tapped paragraph (or the one at the top).
+  var tpls = {}, sheets = {}, panes = {}, opened = {}, full = null, fullTpl = null, after = [];
+  function loadSheet(href) {
+    if (sheets[href]) return;
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.onload = function () { draw(true); };  // Laid out again once the style lands: panes settle at their foot.
+    document.head.appendChild(link);
+    sheets[href] = true;
+  }
+  function parts(text, need) {  // The template's parts by data-part, or "failed" without the ones needed.
+    var t = document.createElement("template"), out = {};
+    t.innerHTML = text;  // The service's own file, as config.feed lists it; entry text never goes in as HTML.
+    Array.prototype.forEach.call(t.content.querySelectorAll("[data-part]"), function (n) {
+      out[n.getAttribute("data-part")] = n;
+    });
+    return need.every(function (k) { return out[k]; }) ? out : "failed";
+  }
+  function loadStyle(id, st) {
+    if (tpls[id]) return;
+    tpls[id] = "loading";
+    loadSheet(st.css);
+    fetch(st.template, {cache: "no-store"})
+      .then(function (r) { if (!r.ok) throw new Error("template"); return r.text(); })
+      .then(function (text) { tpls[id] = parts(text, ["pane", "entry"]); draw(true); })
+      .catch(function () { tpls[id] = "failed"; draw(true); });
+  }
+  function slot(node, name) { return node.querySelector('[data-slot="' + name + '"]'); }
+  function fill(node, name, text) {  // A leaf slot's words, or the slot gone when there are none.
+    var s = slot(node, name);
+    if (s && text) s.textContent = String(text);
+    else if (s) s.parentNode.removeChild(s);
+    return text ? s : null;
+  }
+  function drop(node, name) { var s = slot(node, name); if (s) s.parentNode.removeChild(s); return null; }
+  function webUrl(u) {
+    try {
+      var x = new URL(u);
+      return (x.protocol === "http:" || x.protocol === "https:") && x.host ? x.href : null;
+    } catch (e) { return null; }
+  }
+  function hhmm(iso) {
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? "" : d.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+  }
+  function opening(text, most) {  // The opening sentences of a long entry without a summary, at most most characters.
+    if (text.length <= most) return text;
+    var cut = text.slice(0, most), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "),
+                                                  cut.lastIndexOf("\n"));
+    if (end > most / 3) return cut.slice(0, end + 1).trim();
+    var space = cut.lastIndexOf(" ");
+    return (space > most / 2 ? cut.slice(0, space) : cut) + "…";
+  }
+  function wordCount(e) {
+    var n = (e.text.match(/\S+/g) || []).length;
+    return e.clipped && e.text.length ? Math.round(n * e.chars / e.text.length) : n;
+  }
+  function addLinks(box, link, list) {  // Only http and https addresses become links; none: the slot goes.
+    var good = (list || []).filter(function (x) { return webUrl(x.url); });
+    if (!box) return;
+    if (!good.length || !link) { box.parentNode.removeChild(box); return; }
+    good.forEach(function (x) {
+      var a = link.cloneNode(true);
+      a.textContent = x.label || webUrl(x.url);
+      a.href = webUrl(x.url);
+      a.addEventListener("click", function (ev) { ev.stopPropagation(); });
+      box.appendChild(a);
+    });
+  }
+  function entryNode(p, e, view, newest) {
+    var n = p.entry.cloneNode(true), long = view.summary_over > 0 && e.chars > view.summary_over;
+    n.id = e.id;
+    n.setAttribute("data-id", e.id);
+    n.setAttribute("data-stream", e.stream);
+    n.setAttribute("data-urgency", e.urgency);
+    n.setAttribute("data-partial", e.partial ? "1" : "0");
+    n.setAttribute("data-answered", e.answered ? "1" : "0");
+    n.setAttribute("data-paired", e.paired ? "1" : "0");
+    n.setAttribute("data-long", long ? "1" : "0");
+    fill(n, "source", view.show.source ? e.from : "");
+    fill(n, "kind", view.show.kind ? e.kind : "");
+    fill(n, "time", view.show.time ? hhmm(e.posted) : "");
+    var shown = long ? (e.summary || opening(e.text, view.summary_over)) : e.text;
+    var text = fill(n, "text", shown);
+    if (text) text.setAttribute("data-role", view.text_role);
+    fill(n, "line", e.summary || opening(e.text, 200));
+    var q = slot(n, "question");
+    if (q && e.question) fill(q, "question-text", "“" + e.question.text + (e.question.clipped ? "…" : "") + "”");
+    else if (q) q.parentNode.removeChild(q);
+    fill(n, "selected", (e.selected || []).map(optionLabel).join(", "));
+    var opts = slot(n, "options");
+    if (opts && e.options && e.options.length)
+      e.options.forEach(function (o) { opts.appendChild(el("li", null, optionLabel(o))); });
+    else if (opts) opts.parentNode.removeChild(opts);
+    var hst = slot(n, "hst");
+    if (hst && !lost && S.quiz_feed && S.quiz_feed.answer_id === e.id && explanation &&
+        explanation.key === S.quiz_feed.key && explanation.result.hst)
+      hst.appendChild(hstDetails(explanation.result.hst, e.id));
+    else if (hst) hst.parentNode.removeChild(hst);
+    var acts = slot(n, "actions");
+    if (acts && !long) acts.parentNode.removeChild(acts);
+    else if (acts) {
+      fill(n, "words", String(wordCount(e)));
+      var fullKey = slot(n, "full"), read = slot(n, "read");
+      if (fullKey) fullKey.addEventListener("click", function (ev) { ev.stopPropagation(); openFull(e); });
+      if (read) read.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        act({action: "voice_read", id: e.id});
+      });
+    }
+    addLinks(slot(n, "links"), p.link, e.links);
+    if (n.hasAttribute("data-collapse")) {  // The newest open, the rest folded; a tap opens or folds one.
+      n.setAttribute("data-open", (e.id in opened ? opened[e.id] : newest) ? "1" : "0");
+      n.addEventListener("click", function () { opened[e.id] = n.getAttribute("data-open") !== "1"; draw(true); });
+    }
+    return n;
+  }
+  function paneNode(f, p, i) {
+    var t = tpls[p.view.style];
+    if (typeof t !== "object") {
+      var wait = panel(p.view.label);
+      wait.box.classList.add("fd-pane");
+      wait.body.appendChild(el("div", "hint", t === "failed" ? W("feed_template_failed") : "…"));
+      return wait.box;
+    }
+    var box = t.pane.cloneNode(true), list = slot(box, "list"), jump = slot(box, "jump");
+    var key = f.layout + ":" + i, st = panes[key] || (panes[key] = {bottom: true, top: 0, known: null, fresh: 0});
+    var known = {}, fresh = 0;
+    fill(box, "title", p.view.label);
+    fill(box, "note", (f.styles[p.view.style] || {}).label);
+    p.entries.forEach(function (e, j) {
+      list.appendChild(entryNode(t, e, p.view, j === p.entries.length - 1));
+      known[e.id] = true;
+      if (st.known && !st.known[e.id]) fresh++;
+    });
+    st.known = known;
+    var follow = p.view.follow === "always" || st.bottom;
+    st.fresh = follow ? 0 : st.fresh + fresh;
+    function showJump() {
+      list.setAttribute("data-top", list.scrollTop > 2 ? "0" : "1");  // Scrolled down: its top fades (screen.css).
+      if (!jump) return;
+      jump.setAttribute("data-show", st.bottom ? "0" : "1");
+      var count = slot(jump, "jump-count"), more = slot(jump, "jump-new");
+      if (count) count.textContent = String(st.fresh);
+      if (more) more.hidden = !st.fresh;
+    }
+    if (jump) jump.addEventListener("click", function () {
+      st.bottom = true;
+      st.fresh = 0;
+      list.scrollTop = list.scrollHeight;
+      showJump();
+    });
+    after.push(function () {  // Once drawn: at the foot while following, else where it was left.
+      list.scrollTop = follow ? list.scrollHeight : st.top;
+      var set = list.scrollTop;
+      st.bottom = follow || list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+      showJump();
+      list.addEventListener("scroll", function () {
+        if (list.scrollTop === set) return;  // The page's own move above, not a reader's.
+        set = -1;
+        st.top = list.scrollTop;
+        st.bottom = list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+        if (st.bottom) st.fresh = 0;
+        showJump();
+      });
+    });
+    return box;
+  }
+  function feedView() {
+    if (full) return fullView();
+    var f = S.feed;
+    if (!f || !f.panes || !f.layout) {
+      var none = el("section", "p empty");
+      none.appendChild(el("div", null, W("feed_off")));
+      if (f && f.note) none.appendChild(el("div", "hint", f.note));
+      return none;
+    }
+    Object.keys(f.styles).forEach(function (id) { loadStyle(id, f.styles[id]); });
+    var wrap = el("div", "fd-wrap"), grid = el("section", "feed"), arr = f.arrangement;
+    if (arr === "auto") arr = window.innerWidth >= window.innerHeight ? "side_by_side" : "stacked";
+    grid.setAttribute("data-arr", f.panes.length === 2 ? arr : "full");
+    if (f.panes.length === 2) {
+      grid.style.setProperty("--a", f.panes[0].share + "fr");
+      grid.style.setProperty("--b", f.panes[1].share + "fr");
+    }
+    f.panes.forEach(function (p, i) { grid.appendChild(paneNode(f, p, i)); });
+    if (f.note) wrap.appendChild(el("div", "hint fd-note", f.note));
+    wrap.appendChild(grid);
+    return wrap;
+  }
+  // Full text: always read from the PC, so it knows Full text was opened (delivery.opened_full).
+  function openFull(e) {
+    full = {entry: e, text: e.clipped ? null : e.text, r: null, sel: null, top: 0};
+    fetch("/screen/entry?s=" + encodeURIComponent(SERIAL) + "&t=" + encodeURIComponent(TOKEN) + "&id=" +
+          encodeURIComponent(e.id), {cache: "no-store"})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (x) {
+        if (full && full.entry.id === e.id && x && x.text !== full.text) {
+          full.text = x.text;
+          full.r = null;
+          draw(true);
+        }
+        else if (full && full.entry.id === e.id && full.text === null) { full.text = e.text; draw(true); }
+      })
+      .catch(function () {
+        if (full && full.entry.id === e.id && full.text === null) { full.text = e.text; draw(true); }
+      });
+    draw(true);
+  }
+  function loadFull() {
+    if (fullTpl) return;
+    fullTpl = "loading";
+    loadSheet("/screen/views/full.css");
+    fetch("/screen/views/full.html", {cache: "no-store"})
+      .then(function (r) { if (!r.ok) throw new Error("template"); return r.text(); })
+      .then(function (text) { fullTpl = parts(text, ["full", "toc", "here"]); draw(true); })
+      .catch(function () { fullTpl = "failed"; draw(true); });
+  }
+  function closeFull() { full = null; draw(true); }
+  function fullView() {  // The whole entry, formatted and scrollable, with its contents and Back to the summary.
+    var e = full.entry;
+    loadFull();
+    if (typeof fullTpl !== "object") {
+      var wait = panel(W("full_title"));
+      wait.box.querySelector(".ph").insertBefore(btn("fd-lk", W("full_back"), W("full_back"), closeFull),
+                                                 wait.box.querySelector(".ph").firstChild);
+      wait.body.appendChild(el("div", "hint", fullTpl === "failed" ? W("feed_template_failed") : "…"));
+      return wait.box;
+    }
+    var text = full.text === null ? e.text : full.text;
+    if (!full.r || full.r.text !== text)
+      full.r = {text: text, made: e.format === "markdown" ? MD.markdown(text) : MD.plain(text)};
+    var r = full.r.made, box = fullTpl.full.cloneNode(true), body = slot(box, "body"), doc = slot(box, "doc");
+    body.appendChild(r.node.cloneNode(true));
+    slot(box, "back").addEventListener("click", closeFull);
+    fill(box, "source", e.from);
+    fill(box, "title", r.heads.length ? r.heads[0].label : e.question ? e.question.text :
+         e.kind.charAt(0).toUpperCase() + e.kind.slice(1));
+    fill(box, "time", hhmm(e.posted));
+    fill(box, "meta", [e.kind.charAt(0).toUpperCase() + e.kind.slice(1), W("full_words", wordCount({text: text})),
+                       full.text === null ? W("full_loading") : ""].filter(Boolean).join(" · "));
+    var q = slot(box, "question");
+    if (e.question) fill(q, "question-text", e.question.text + (e.question.clipped ? "…" : ""));
+    else q.parentNode.removeChild(q);
+    addLinks(slot(box, "links"), fullTpl.link, e.links);
+    var toc = slot(box, "toc"), heads = r.heads.slice();
+    if (heads.length && r.blocks.length && r.blocks[0].from < heads[0].from)
+      heads.unshift({label: W("full_opening"), from: r.blocks[0].from});
+    if (heads.length < 2) drop(box, "contents");
+    else heads.forEach(function (h, i) {
+      var item = fullTpl.toc.cloneNode(true);
+      fill(item, "n", String(i + 1));
+      fill(item, "label", h.label);
+      item.addEventListener("click", function () {
+        var b = body.querySelector('.md-b[data-from="' + h.from + '"]');
+        if (b) doc.scrollTop = b.offsetTop - doc.offsetTop - 8;
+      });
+      toc.appendChild(item);
+    });
+    function readFrom(from) { act({action: "voice_read", id: e.id, from: from > 0 ? from : 0}); }
+    function pick(b) {  // A tapped paragraph: picked, with its own Read aloud from here.
+      Array.prototype.forEach.call(body.querySelectorAll('.md-b[data-sel="1"]'), function (x) {
+        x.removeAttribute("data-sel");
+      });
+      Array.prototype.forEach.call(body.querySelectorAll(".fd-here"), function (x) { x.parentNode.removeChild(x); });
+      full.sel = b ? +b.getAttribute("data-from") : null;
+      if (!b) return;
+      b.setAttribute("data-sel", "1");
+      var here = fullTpl.here.cloneNode(true);
+      here.addEventListener("click", function (ev) { ev.stopPropagation(); readFrom(full.sel); });
+      if (/^(TABLE|PRE)$/.test(b.tagName)) b.parentNode.insertBefore(here, b.nextSibling);
+      else b.appendChild(here);
+    }
+    body.addEventListener("click", function (ev) {
+      if (ev.target.closest("a")) return;
+      var b = ev.target.closest(".md-b");
+      pick(b && +b.getAttribute("data-from") !== full.sel ? b : null);
+    });
+    if (full.sel !== null) pick(body.querySelector('.md-b[data-from="' + full.sel + '"]'));
+    slot(box, "read-from").addEventListener("click", function () {
+      if (full.sel !== null) { readFrom(full.sel); return; }
+      var top = doc.getBoundingClientRect().top, from = 0;  // Else the first paragraph still in view at the top.
+      Array.prototype.some.call(body.querySelectorAll(".md-b"), function (b) {
+        if (b.getBoundingClientRect().bottom > top + 4) { from = +b.getAttribute("data-from"); return true; }
+        return false;
+      });
+      readFrom(from);
+    });
+    after.push(function () {
+      doc.scrollTop = full.top;
+      doc.addEventListener("scroll", function () { full.top = doc.scrollTop; });
+    });
+    return box;
+  }
+
   var VIEWS = {
     deck: function () {
       var g = el("section", "deck"), grid = /^(\d)x(\d)$/.exec(S.deck_grid || "") || [0, 3, 4];
@@ -252,50 +712,7 @@
       });
       return v.box;
     },
-    feed: function () {
-      var split = el("section", "feed");
-      if (!S.feed || !S.feed.panes) {
-        split.appendChild(el("div", "hint", W("feed_off")));
-        return split;
-      }
-      split.style.setProperty("--questions", S.feed.panes[0].share + "fr");
-      split.style.setProperty("--answers", S.feed.panes[1].share + "fr");
-      S.feed.panes.forEach(function (pane) {
-        var v = panel(pane.title);
-        v.body.dataset.feedStream = pane.stream;
-        if (!pane.entries.length) v.body.appendChild(el("div", "hint", W("feed_off")));
-        pane.entries.forEach(function (entry) {
-          var card = el("article", "feed-entry");
-          card.id = entry.id;
-          if (entry.in_reply_to) {
-            var link = el("a", "feed-link", W("feed_question_link") || S.feed.panes[0].title);
-            link.href = "#" + entry.in_reply_to;
-            link.addEventListener("click", function (event) {
-              event.preventDefault();
-              var question = document.getElementById(entry.in_reply_to);
-              if (question) { question.focus(); question.scrollIntoView({block: "nearest"}); }
-            });
-            card.appendChild(link);
-          } else if (pane.stream === "input") card.tabIndex = -1;
-          var selected = (entry.selected || []).map(optionLabel).join(", ");
-          if (selected) card.appendChild(el("div", "feed-selected", selected));
-          if (entry.summary && entry.summary !== entry.text && entry.summary !== selected)
-            card.appendChild(el("div", "feed-summary", entry.summary));
-          card.appendChild(el("div", "feed-text", entry.text));
-          if (!lost && S.quiz_feed && S.quiz_feed.answer_id === entry.id && explanation &&
-              explanation.key === S.quiz_feed.key && explanation.result.hst)
-            card.appendChild(hstDetails(explanation.result.hst, entry.id));
-          if (entry.options && entry.options.length) {
-            var options = el("ul", "feed-options");
-            entry.options.forEach(function (opt) { options.appendChild(el("li", null, optionLabel(opt))); });
-            card.appendChild(options);
-          }
-          v.body.appendChild(card);
-        });
-        split.appendChild(v.box);
-      });
-      return split;
-    },
+    feed: feedView,
     explanation: function () {
       var v = panel(W("tab_explanation")), current = S.explanation;
       v.box.classList.add("explanation-view");  // Only the saved rationale: the question and its choices are the Feed's.
@@ -375,14 +792,9 @@
     root.setAttribute("data-kind", S.kind || "");
     var k = applySize(S.text_size), tabs = S.tabs.slice();
     if (tabs.indexOf(tab) < 0) tab = tabs[0] || "";
-    var feedScroll = new Map();
     var oldExplanation = root.querySelector(".explanation-view[data-explanation-key]");
     var explanationScroll = oldExplanation && S.explanation &&
       oldExplanation.dataset.explanationKey === S.explanation.key ? oldExplanation.scrollTop : 0;
-    root.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
-      if (pane.scrollHeight - pane.scrollTop - pane.clientHeight > 2)
-        feedScroll.set(pane.dataset.feedStream, pane.scrollTop);
-    });
     var focusId = document.activeElement && document.activeElement.id;
     root.textContent = "";
     root.appendChild(header(tabs));
@@ -390,6 +802,8 @@
     if (on && (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth))
       strip.scrollLeft = on.offsetLeft - 8;  // The chosen tab stays in sight on a strip that scrolls.
     var main = el("main", "main");
+    after = [];
+    if (tab !== "feed") full = null;  // Full text closes when the Feed tab is left.
     if (tab !== "camera") endCamera();
     if (tab && VIEWS[tab]) main.appendChild(VIEWS[tab]());
     else {
@@ -401,9 +815,9 @@
     root.appendChild(main);
     var explanationView = main.querySelector(".explanation-view");
     if (explanationView) explanationView.scrollTop = explanationScroll;
-    main.querySelectorAll("[data-feed-stream]").forEach(function (pane) {
-      pane.scrollTop = feedScroll.has(pane.dataset.feedStream) ? feedScroll.get(pane.dataset.feedStream) : pane.scrollHeight;
-    });
+    var settle = after;
+    after = [];
+    settle.forEach(function (go) { go(); });  // The Feed's panes and Full text keep their scroll.
     if (/^io-[0-9a-f]{16}$/.test(focusId || "")) {
       var focused = document.getElementById(focusId);
       if (focused) focused.focus({preventScroll: true});
