@@ -1102,6 +1102,26 @@ here.listeners.click({stopPropagation() {}});
 assert.deepEqual(acted(), {action: 'voice_read', id: 'e1', from: md.indexOf('- two'), s: 'tablet', t: 'page-token'});
 """)
 
+    def test_read_aloud_from_here_counts_characters_as_the_service_does_past_an_emoji(self):
+        # The service reads text[from:] in Python characters; an emoji is one there but two UTF-16 units here.
+        self.run_feed(r"""
+const md = '## 🚀 Launch 🚀\n\nFirst 🙂 paragraph.\n\n' + 'Second paragraph. '.repeat(15);
+take('/screen/state').reply(200, feed([entry('e1', md, {format: 'markdown', chars: [...md].length})], 'v1'));
+await settle();
+views();
+await settle();
+slots(root, 'full')[0].listeners.click({stopPropagation() {}});
+takeAny('/screen/entry').reply(200, entry('e1', md, {format: 'markdown', chars: [...md].length}));
+views();
+await settle();
+await settle();
+const body = slots(root, 'body')[0];
+body.listeners.click({target: body.children[2]});
+all(root).find(n => (n.className || '').split(' ').includes('fd-here')).listeners.click({stopPropagation() {}});
+const from = [...md.slice(0, md.indexOf('Second'))].length;
+assert.deepEqual(acted(), {action: 'voice_read', id: 'e1', from, s: 'tablet', t: 'page-token'});
+""")
+
     def test_scrolled_back_new_entries_wait_behind_jump_to_latest(self):
         self.run_feed(r"""
 take('/screen/state').reply(200, feed([entry('e1', 'One')], 'v1'));

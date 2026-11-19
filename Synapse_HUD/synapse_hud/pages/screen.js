@@ -209,9 +209,13 @@
       }
       text(into, part.slice(at));
     }
-    function lines(t) {
+    function lines(t) {  // Each line and where it starts, in characters as the service counts them (an emoji is one).
       var out = [], at = 0;
-      t.split("\n").forEach(function (x) { out.push({s: at, e: at + x.length, t: x}); at += x.length + 1; });
+      t.split("\n").forEach(function (x) {
+        var n = Array.from(x).length;
+        out.push({s: at, e: at + n, t: x});
+        at += n + 1;
+      });
       return out;
     }
     function cells(line) {  // Each cell's text of a table row, trimmed.
