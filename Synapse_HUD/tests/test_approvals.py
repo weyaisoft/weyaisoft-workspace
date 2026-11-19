@@ -471,6 +471,30 @@ class HostTests(unittest.TestCase):
         self.assertNotIn(dock, host.wanted())
         self.assertEqual(self.hud.events.read("agent:alpha")[-1]["by"], "owner")
 
+    def test_repeated_short_asks_never_keep_another_ask_off_the_surface(self):
+        """Review A (round 3): the surface showed the ask soonest to expire, so an agent asking again and again with
+        timeout_s 1 took every turn and each lapsed before a click could answer it; another caller's ask never showed.
+        The oldest pending ask shows first, as docs/reference/overlay-buttons/approvals.md says."""
+        from types import SimpleNamespace
+        host = self.host([100.0], [500, 300, 300, 120])
+        host.ask_window = SimpleNamespace(ask=True, want=False, visible=False, hwnd=0, drawn=None, frame=None, seq=0,
+                                          draw=lambda model: True)
+        clock = [1000.0]
+        self.perms.clock = lambda: clock[0]
+
+        def short():
+            return self.tools.call("agent:alpha", "approval_ask", {"tool": "wipe", "inputs_sha256": DIGEST, "what": "Wipe?",
+                                              "timeout_s": 1})["ask_id"]
+
+        first = short()
+        other = self.tools.call("agent:beta", "approval_mode_request", {"mode": "bypass"})["ask_id"]
+        host.sync_ask(True)
+        self.assertEqual(host.ask_shown, first)
+        clock[0] += 1  # The short one lapses; its caller asks again at once.
+        short()
+        host.sync_ask(True)
+        self.assertEqual(host.ask_shown, other)
+
     def test_owner_click_on_a_service_ask_hands_the_grant_only_to_ask_wait(self):
         from tests.test_host import DRAWN, FRAME, AsksAndEdit
         now = [100.0]

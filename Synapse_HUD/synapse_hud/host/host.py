@@ -3565,8 +3565,8 @@ class Host:
         hides = self.view.hidden_by_everything(ASK_DOCK, keep_above=True)  # Kept above: only an agent's hide spares it.
         with self.lock:
             shown = self.ask_shown
-            if shown not in pending:
-                shown = min(pending, key=lambda k: pending[k]["expires"]) if pending else None
+            if shown not in pending:  # The oldest: an ask with a short timeout_s never jumps ahead of one already
+                shown = next(iter(pending), None)  # waiting, so repeating one cannot keep the owner's other asks away.
             fresh, self.ask_shown = shown != self.ask_shown, shown
             self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
             away = shown is not None and hides

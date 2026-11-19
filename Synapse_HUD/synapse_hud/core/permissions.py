@@ -216,7 +216,8 @@ class Permissions:
         return decision._replace(ask_id=ask_id, action=action, node_id=node_id)
 
     def pending(self):
-        """The asks waiting for the owner, for the trusted surface: {ask_id: {caller, action, node_id, ...}}."""
+        """The asks waiting for the owner, for the trusted surface: {ask_id: {caller, action, node_id, ...}}, oldest
+        first (the order they were asked in)."""
         with self.lock:
             self._expire()
             out = {k: dict(v) for k, v in self.asks.items()}
