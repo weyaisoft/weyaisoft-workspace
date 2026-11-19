@@ -1,0 +1,21 @@
+{
+  "id": "hud.launcher.list.camera",
+  "parent_id": "hud.launcher.list",
+  "kind": "behaviour",
+  "label": "Open a camera",
+  "description": "The launcher's Cameras entries: opens the camera the entry names in its own window, with the camera on.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.window",
+    "inputs": {
+      "camera": {
+        "$choice": "id"
+      },
+      "act": "open"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

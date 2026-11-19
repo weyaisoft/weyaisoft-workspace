@@ -1,0 +1,22 @@
+{
+  "id": "hud.launcher.menu",
+  "parent_id": "hud.launcher",
+  "kind": "menu",
+  "label": "Launcher menu",
+  "description": "The launcher has no menu (Synapse_Overlay panel.html: no ⋯ on the launcher): every dock entry is left out, so a right-click opens nothing.",
+  "order": 50,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": [
+      "menu.dock.show_as",
+      "menu.dock.opacity",
+      "menu.dock.click_through",
+      "menu.dock.reset"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

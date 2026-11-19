@@ -284,7 +284,8 @@
     ],
     "capabilities": [
       "hide_everything",
-      "feature.not_built"
+      "feature.not_built",
+      "open"
     ],
     "render": null
   },

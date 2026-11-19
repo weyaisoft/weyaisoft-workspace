@@ -129,6 +129,14 @@ MERGED = ("fields", "settings")  # The body keys merged key by key at every dept
 # Merged whole even so: a placement is one unit (placement.beside counts the offsets from the other dock, so the owner's
 # offsets and a shipped beside must not mix). One he changed at all stays his whole; else the shipped one is taken.
 WHOLE = (("settings", "placement"),)
+SHOWN_OVER = "settings/show/over_everything: only a dock Synapse ships with it (the launcher) shows over everything"
+
+
+def _over_everything(rec):
+    """Whether a record's own settings set show.over_everything: shown through Hide everything, full-screen video and
+    held_hidden (host.py why_not)."""
+    show = (rec.get("settings") or {}).get("show")
+    return isinstance(show, dict) and bool(show.get("over_everything"))
 
 
 def _merge(mine, old, new, path=()):
@@ -441,6 +449,10 @@ class Store:
         errors = kinds.errors(rec)
         if errors:
             raise RecordInvalid(errors)
+        if _over_everything(rec):  # Only on a row the seed loaded with it: never a record an agent or the owner writes.
+            row = db.execute("SELECT seed_body FROM nodes WHERE id = ?", (rec["id"],)).fetchone()
+            if adding or row is None or row["seed_body"] is None or not _over_everything(json.loads(row["seed_body"])):
+                raise RecordInvalid([SHOWN_OVER])
         parent = None
         if rec["parent_id"] is not None:
             row = db.execute("SELECT * FROM nodes WHERE id = ?", (rec["parent_id"],)).fetchone()

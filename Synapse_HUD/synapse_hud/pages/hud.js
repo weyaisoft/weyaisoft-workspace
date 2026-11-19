@@ -23,6 +23,9 @@
   var mui = {tab: null, logs: {}};
   // The Cameras panel's cards open or shut (draw.js cameraList): the page's own, by list node, as the overlay's groups.
   var cui = {};
+  // The launcher's search (draw.js launcher): what is typed and the row highlighted, started afresh each time the host
+  // opens it (launcherOpen), as Synapse_Overlay's launcher.reset.
+  var lui = {q: "", sel: 0};
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -116,7 +119,7 @@
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     // The open menu is not drawn here: it has a window of its own (menuSay).
     var view = Object.assign({}, model.view, {menu: null, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
-                                              motion: local.motion, picking: appsOpen()});
+                                              launcher_ui: lui, motion: local.motion, picking: appsOpen()});
     var f = model.view.frame || null;
     frame(f);
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
@@ -532,6 +535,11 @@
       if (d.value !== undefined) act.value = JSON.parse(d.value);
       post(how(e, act)); return;
     }
+    var le = e.target.closest("[data-lentry]");  // A launcher command: run on the owner's click (the host checks it).
+    if (le) {
+      post(how(e, {type: "press", node: nodeOf(e), entry: le.dataset.lentry, label: le.dataset.llabel}));
+      return;
+    }
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }
     if (sui.sure) { sui.sure = null; redraw(); }  // A click elsewhere: the question asked once is dropped.
@@ -614,6 +622,7 @@
     var out = range && (d.sslider || d.lslider || d.fid) && r.parentNode.querySelector("output");
     if (out) out.textContent = Math.round(Number(r.value) * Number(d.scale || 1) * 100) / 100 + (d.unit || "");
     if (d.find) { sui.q = r.value; sui.sure = null; redraw(); return; }  // Find narrows the rows as it is typed.
+    if (d.lsearch) { lui.q = r.value; lui.sel = 0; redraw(); return; }  // The launcher: first row highlighted again.
     if (d.fid && !d.sslider) sui.drafts[d.fid] = range ? Number(r.value) : r.value;
   });
   hud.addEventListener("change", function (e) {
@@ -635,7 +644,44 @@
       post({type: "change", node: id, value: e.target.type === "number" ? Number(e.target.value) : e.target.value});
     }
   });
+  // The launcher's search field (Synapse_Overlay panel.html buildLauncher): Escape puts the launcher away, Up and Down
+  // move the highlight, Enter asks the host to run the highlighted row (the host runs it only for the owner's own Enter
+  // key while the launcher has the keyboard, and only a row whose by_key allows it), Tab stays.
+  function launcherKey(e) {
+    var node = e.target.dataset.lsearch;
+    if (e.key === "Escape") { e.preventDefault(); post({type: "launcher", node: node, act: "dismiss"}); return; }
+    if (e.key === "Tab") { e.preventDefault(); return; }
+    var rows = SynapseDraw.launcherRows(((model && model.view.values) || {})[node], lui.q);
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (e.repeat) return;  // A held Enter's repeats (one held since another app had the keyboard) run nothing.
+      var r = rows[Math.min(lui.sel, rows.length - 1)];
+      if (r) post({type: "launch", node: node, entry: r.entry.id, label: r.entry.label});
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    lui.sel = Math.max(0, Math.min(rows.length - 1, lui.sel + (e.key === "ArrowDown" ? 1 : -1)));
+    redraw();
+    var on = hud.querySelector(".ln-row.sel");
+    if (on && on.scrollIntoView) on.scrollIntoView({block: "nearest"});
+  }
+  function launcherNode() {
+    var nodes = (model && model.nodes) || {};
+    return Object.keys(nodes).filter(function (id) { return nodes[id].kind === "launcher"; })[0] || null;
+  }
+  // A mouse-down anywhere in the launcher but its search field keeps the keyboard there (a row's click still runs it,
+  // its list still scrolls): a blurred search gives the foreground back, which would put the launcher away.
+  document.addEventListener("mousedown", function (e) {
+    if (e.target.closest && e.target.closest(".ln") && !e.target.closest("[data-lsearch]")) e.preventDefault();
+  });
+  // The launcher's window lost the keyboard: the host puts it away if another app has it now (dismiss_on_blur).
+  window.addEventListener("blur", function () {
+    var n = launcherNode();
+    if (n) post({type: "launcher", node: n, act: "blur"});
+  });
   document.addEventListener("keydown", function (e) {
+    if (e.target.dataset && e.target.dataset.lsearch) { launcherKey(e); return; }
     // A text field's keys, as Synapse_Overlay's panel.html hookField: Escape puts back the value it had when it took
     // focus, and Tab, or Enter outside a multi-line box, mean done; each blurs it, so the host gives focus back.
     if (e.target.matches && e.target.matches(FIELD)) {
@@ -748,6 +794,14 @@
     },
     // What the owner did on this dock's menu in the menu window that only changes the menu (menuState).
     menuState: menuState,
+    // The launcher shown, its window in front: a fresh search, which takes the keyboard (Synapse_Overlay ta.open).
+    launcherOpen: function () {
+      lui = {q: "", sel: 0};
+      redraw();
+      var s = hud.querySelector("[data-lsearch]");
+      if (s) { s.value = ""; s.focus(); }
+      return !!s;
+    },
     // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
     leave: function (ms) {
       clearTimeout(motionTimer);

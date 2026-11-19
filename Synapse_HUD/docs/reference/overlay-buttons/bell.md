@@ -154,7 +154,8 @@ bell's dock, so it opens next to the moved bell, where the overlay keeps it at i
 
 Not built:
 
-- The launcher Attention entry: the HUD has no launcher.
+- The launcher Attention entry: built since (issue 345, [launcher.md](launcher.md) section 5): it presses the bell as
+  the owner's click does, so the attention panel opens or shuts with the bell's dock closed too.
 - Full-screen video auto-hide: built since (`synapse_hud/host/video.py`, [video-hide.md](video-hide.md) section 4),
   including the bell coming back alone for a notification made during the video.
 - Escalation and send to phone: built since (issue 335): Settings, Attention, Send to phone after (escalate_after,
