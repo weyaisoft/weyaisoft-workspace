@@ -88,7 +88,7 @@ class ServiceTests(unittest.TestCase):
     def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
         status, manual, _ = self.request("GET", "/utcp", self.alpha)
         self.assertEqual(status, 200)
-        self.assertEqual(manual["manual_version"], "1.5.0")  # 1.5.0: the approvals tools (issue 343).
+        self.assertEqual(manual["manual_version"], "1.6.0")  # 1.6.0: containers, items and events (issue 354).
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
@@ -110,7 +110,10 @@ class ServiceTests(unittest.TestCase):
                                         "feed_clear",  # A publisher's own Feed entries cleared.
                                         "monitor_get", "monitor_panel",  # The stack monitor's agent tools.
                                         "approval_ask", "ask_wait", "grant_redeem",  # A service's own asks.
-                                        "approval_mode_get", "approval_mode_request"})  # Approval modes.
+                                        "approval_mode_get", "approval_mode_request",  # Approval modes.
+                                        "container_create", "container_list", "container_get",  # Containers
+                                        "container_delete", "item_add", "item_update", "item_move",  # (issue 354).
+                                        "item_remove", "events_wait", "event_result"})
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

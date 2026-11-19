@@ -77,6 +77,7 @@ from synapse_hud.core.attention import AttentionError
 from synapse_hud.core.cameras.cameras import CameraError
 from synapse_hud.core.screens.screens import ScreenError
 from synapse_hud.core import approvals as approvals_mod
+from synapse_hud.core import containers as containers_mod
 from synapse_hud.core import docks as docks_mod
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
@@ -149,7 +150,7 @@ class Call:
 class Tools:
     def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
                  lights=None, attention=None, providers=None, linked=None, runner=None, voice=None, modes=None,
-                 scene=None, monitor=None):
+                 scene=None, monitor=None, services=None, containers=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.cameras, self.screens, self.lights, self.linked = cameras, screens, lights, linked
         self.runner = runner  # The services Synapse runs (core/services_run.py): services_list, service_request.
@@ -162,6 +163,8 @@ class Tools:
         self.scene = scene  # The scene's pictures (core/scene.py): scene_capture, scene_snapshot.
         self.monitor = monitor  # The window host (its monitor_listing): monitor_get; set once the host is made.
         self.renders = renders or Renders(store, behaviours)
+        # Agents' containers and items (core/containers.py): container_*, item_*, events_wait, event_result.
+        self.containers = containers or containers_mod.Containers(store, behaviours, services)
         self.tree = Tree(store)
         self.settings_values = SettingsValues(store)  # settings_get: the owner's settings with their version.
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -189,7 +192,12 @@ class Tools:
                              "feed.clear": self.feed_clear,
                              "approvals.ask": self.approval_ask, "approvals.wait": self.ask_wait,
                              "approvals.redeem": self.grant_redeem, "approvals.mode_get": self.approval_mode_get,
-                             "approvals.mode_request": self.approval_mode_request}
+                             "approvals.mode_request": self.approval_mode_request,
+                             "containers.create": self.container_create, "containers.list": self.container_list,
+                             "containers.get": self.container_get, "containers.delete": self.container_delete,
+                             "items.add": self.item_add, "items.update": self.item_update,
+                             "items.move": self.item_move, "items.remove": self.item_remove,
+                             "events.wait": self.events_wait, "events.result": self.event_result}
 
     # Records.
 
@@ -223,7 +231,7 @@ class Tools:
             raise Refused(409, "stale", str(e)) from None
         except NotFound as e:
             raise Refused(404, "not_found", str(e)[:2000]) from None
-        except (StoreError, CapabilityError, AttentionError) as e:
+        except (StoreError, CapabilityError, AttentionError, containers_mod.ContainerError) as e:
             raise Refused(400, "refused", str(e)[:2000]) from None
 
     # Permission.
@@ -533,6 +541,96 @@ class Tools:
         except (NotAllowed, StoreError) as e:
             raise Refused(409, "refused", str(e)[:600]) from None
         return {"answer": "allow", "status": "applied", **self.permissions.approval_mode_info(caller)}
+
+    # Containers and items (core/containers.py, Synapse_Overlay's hub.py): checked as the tool's permission (tool:items,
+    # which the permission defaults allow for agents and providers) on the permission defaults for a new container,
+    # the caller's list and its events, and on the container itself otherwise. An item that starts a program is checked
+    # as tool:programs as well (Synapse_Overlay's programs scope; an ask for agents by the permission defaults), in
+    # config.containers' words, the grant bound to the call's inputs.
+
+    def _items_permit(self, call, node_id, items=()):
+        actions, say = [call.permission], None
+        if self.containers.has_program(items):
+            words = self.containers.config()["words"]
+            programs = [i["action"]["program"] for i in items if i.get("type") == "button"
+                        and (i.get("action") or {}).get("kind") == "program"]
+            say = {"what": fill_words(words["programs_what"], caller=call.caller) + "\n\n" + "\n".join(programs),
+                   "where": words["programs_where"]}
+            actions.append("tool:programs")
+        return self.permit(call, [node_id], actions, words=say)
+
+    def _container(self, call):
+        try:
+            return self.containers.find(call.caller, call.args["container_id"], call.args.get("owner"))
+        except containers_mod.ContainerError as e:
+            raise Refused(400, "refused", str(e)) from None
+
+    def container_create(self, call):
+        a = call.args
+        items = a.get("items", [])
+        asked = self._items_permit(call, BASE, items)
+        if asked:
+            return asked
+        return {"answer": "allow", **self.containers.create(call.caller, a["container_id"], a.get("container"),
+                                                           items)}
+
+    def container_list(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        return asked or {"answer": "allow", **self.containers.list(call.caller)}
+
+    def container_get(self, call):
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.get(call.caller, call.args["container_id"],
+                                                                  call.args.get("owner"))}
+
+    def container_delete(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.delete(call.caller, a["container_id"],
+                                                                     a["expected_version"])}
+
+    def item_add(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self._items_permit(call, node["id"], [a["item"]])
+        return asked or {"answer": "allow", **self.containers.item_add(call.caller, a["container_id"], a["item"],
+                                                                       a.get("owner"), a.get("position"))}
+
+    def item_update(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self._items_permit(call, node["id"], [a["item"]])
+        return asked or {"answer": "allow", **self.containers.item_update(
+            call.caller, a["container_id"], a["item_id"], a["expected_version"], a["item"], a.get("owner"))}
+
+    def item_move(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.item_move(
+            call.caller, a["container_id"], a["item_id"], a["expected_version"], a["position"], a.get("owner"))}
+
+    def item_remove(self, call):
+        a = call.args
+        node = self._container(call)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        return asked or {"answer": "allow", **self.containers.item_remove(
+            call.caller, a["container_id"], a["item_id"], a["expected_version"], a.get("owner"))}
+
+    def events_wait(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        if asked:
+            return asked
+        timeout = call.args.get("timeout_s", call.record["fields"]["input_schema"]["properties"]["timeout_s"]
+                                .get("default", 0))
+        return {"answer": "allow", **self.containers.events_wait(call.caller, call.args.get("after", 0), timeout)}
+
+    def event_result(self, call):
+        asked = self.permit(call, [BASE], [call.permission])
+        return asked or {"answer": "allow", **self.containers.event_result(call.caller, call.args["seq"],
+                                                                           call.args.get("offset", 0))}
 
     # Attention items (core/attention.py): the caller's own only.
 
@@ -1123,6 +1221,10 @@ class Tools:
         kind = self.store.kinds.by_name.get(record["kind"])
         if kind is None:
             raise Refused(400, "refused", "record.kind: there is no kind of that name")
+        if call.caller != OWNER and str(record.get("id")).startswith((containers_mod.CONTAINER_PREFIX,
+                                                                         containers_mod.ITEM_PREFIX)):
+            raise Refused(403, "refused", "ids starting ct. or it. are containers' and items': use container_create "
+                                          "and item_add")
         if self.store.shipped_removed(record.get("id")):  # Code and the owner's records may still name it (PR 304).
             raise Refused(403, "refused", f"{record['id']} is a removed shipped record: its id is never taken by "
                                           "another record")

@@ -98,6 +98,7 @@ def main(argv=None):
             lights.start()  # Drives no light until lighting_follow is on (the Lights panel or lights_set).
             voice.start()  # Kokoro loads with the first sentence; nothing is said until something asks.
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
+            parts["tools"].containers.run_sweeper()  # Containers whose lifetime ends go at its end.
             lifecycle.write_state(args.runtime, state="running", port=server.port)
             service_log(f"started: port {server.port}")
             if args.no_windows:
@@ -189,6 +190,7 @@ def run_host(runtime, store, parts, claim, log=None):
         parts["scene"].host = host  # scene_capture and scene_snapshot picture this host's windows (REQ-0048).
     if parts.get("tools") is not None:
         parts["tools"].monitor = host  # monitor_get reads this host's stack monitor sampler.
+        host.containers = parts["tools"].containers  # the owner's x and typed values on agents' containers.
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

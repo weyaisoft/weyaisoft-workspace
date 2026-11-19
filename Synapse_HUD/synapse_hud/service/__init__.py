@@ -97,8 +97,10 @@ def build(runtime, port=None, emit=lambda line: None):
         scene = Scene(store, runtime, modes)  # The scene's pictures (capture only as the mode allows); host set later.
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,
-                                         linked=linked, runner=runner, voice=voice, modes=modes, scene=scene),
+                                         linked=linked, runner=runner, voice=voice, modes=modes, scene=scene,
+                                         services=services),
                             port=port, emit=emit, providers=providers)
+        server.tools.containers.start()  # Toasts and lapsed containers go; the rest are drawn again.
         screens.feed = server.tools.feed
         screens.feed.emit = emit
         screens.quiz_results = services

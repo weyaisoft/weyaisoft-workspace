@@ -23,7 +23,10 @@
             "additionalProperties": false,
             "properties": {
               "id": {
-                "$ref": "urn:synapse-hud:node#/$defs/name"
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Any text up to 200 characters, as Synapse_Overlay's choice items take (overlay-item.v1)."
               },
               "label": {
                 "type": "string",
@@ -43,7 +46,9 @@
               "type": "null"
             },
             {
-              "$ref": "urn:synapse-hud:node#/$defs/name"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
             }
           ]
         }

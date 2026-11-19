@@ -250,6 +250,16 @@
       "who": "provider:*",
       "what": "tool:approval_mode_request",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:items",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:items",
+      "answer": "allow"
     }
   ]
 }

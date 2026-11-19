@@ -530,10 +530,12 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
     (screens/screens.py, with the given screens.Screens), the PC's lights settings (lighting/lights.py, waking the
     given lights.Lights), saying and stopping speech (voice/service.py, with the given voice.service.Voice) and the
-    capture mode changes the owner is asked about first (modes.py, with the given modes.Modes), and a client's approval
-    mode set after the owner's Approve (approvals.py)."""
+    capture mode changes the owner is asked about first (modes.py, with the given modes.Modes), a client's approval
+    mode set after the owner's Approve (approvals.py), and the event and close buttons of agents' containers
+    (containers.py)."""
     from . import approvals as approvals_mod
     from . import apps as apps_mod
+    from . import containers as containers_mod
     from . import docks as docks_mod
     from . import layouts as layouts_mod
     from . import modes as modes_mod
@@ -548,7 +550,8 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
                      *apps_mod.capabilities(apps), *docks_mod.capabilities(), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
                      *lights_mod.capabilities(lights), *voice_mod.capabilities(voice),
-                     *modes_mod.capabilities(modes), *approvals_mod.capabilities()])
+                     *modes_mod.capabilities(modes), *approvals_mod.capabilities(),
+                     *containers_mod.capabilities()])
 
 
 def _copy(value):

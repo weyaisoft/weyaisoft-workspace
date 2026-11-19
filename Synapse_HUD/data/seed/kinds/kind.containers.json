@@ -1,0 +1,421 @@
+{
+  "id": "kind.containers",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "containers",
+  "description": "How agents' containers and items work (Synapse_Overlay's hub.py; agent-tools.md, containers and items): the most items a container holds, the ids Synapse keeps, the items each part holds, a toast's longest life, the event log and long results, and the words of each refusal and ask.",
+  "order": 79,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items_max",
+        "reserved_prefixes",
+        "parts",
+        "mark_types",
+        "value_types",
+        "toast_max_s",
+        "events_kept",
+        "wait_max_s",
+        "wait_budget",
+        "result_inline",
+        "result_page",
+        "results_kept_chars",
+        "inputs_max",
+        "summary_keys",
+        "summary_text",
+        "text_max_length",
+        "sweep_s",
+        "words"
+      ],
+      "properties": {
+        "items_max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "The most items one container holds (Synapse_Overlay BLOCKS_MAX 60: the most blocks its host draws in a part)."
+        },
+        "reserved_prefixes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "description": "Container and item ids starting with any of these are Synapse's own (Synapse_Overlay hub.py OVERLAY_PREFIXES)."
+        },
+        "parts": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                }
+              }
+            ]
+          },
+          "description": "The item types each part holds; null: any but marks (Synapse_Overlay protocol.PART_BLOCKS)."
+        },
+        "mark_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "description": "The marks, which only a marks part holds."
+        },
+        "value_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "description": "The controls a button can bind with $control and an event button reports the values of."
+        },
+        "toast_max_s": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400,
+          "description": "A toast's longest lifetime in seconds (Synapse_Overlay TOAST_MAX_S 600)."
+        },
+        "events_kept": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000,
+          "description": "The events kept, the oldest dropped first (Synapse_Overlay: the last 1000)."
+        },
+        "wait_max_s": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600,
+          "description": "events_wait's longest wait; a wait holds one of the server's threads (Synapse_Overlay WAIT_MAX_S 300)."
+        },
+        "wait_budget": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000,
+          "description": "Characters of events in one events_wait reply (Synapse_Overlay WAIT_BUDGET 40,000)."
+        },
+        "result_inline": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000,
+          "description": "A command result up to this many characters of JSON goes in its event; a longer one is read with event_result (Synapse_Overlay RESULT_INLINE 4000)."
+        },
+        "result_page": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000,
+          "description": "Characters per event_result page (Synapse_Overlay RESULT_PAGE 40,000)."
+        },
+        "results_kept_chars": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1000000000,
+          "description": "Long results kept for event_result, in characters in all, the oldest dropped first (Synapse_Overlay 20,000,000)."
+        },
+        "inputs_max": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000,
+          "description": "Characters of JSON in a command button's inputs (Synapse_Overlay INPUTS_MAX 20,000)."
+        },
+        "summary_keys": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Keys a long result's summary shows (Synapse_Overlay SUMMARY_KEYS 50)."
+        },
+        "summary_text": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "Characters of each text in a long result's summary (Synapse_Overlay SUMMARY_TEXT 200)."
+        },
+        "text_max_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000,
+          "description": "A text input's max_length when it names none (Synapse_Overlay: 200)."
+        },
+        "sweep_s": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600,
+          "description": "How often containers whose lifetime has run out are taken away (Synapse_Overlay: its tick, every second)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ambiguous_owner",
+            "binding",
+            "button_problem",
+            "choice_ids",
+            "choice_value",
+            "container_description",
+            "duplicate",
+            "exists",
+            "frame_min_max",
+            "full",
+            "grant_input",
+            "inputs_long",
+            "item_description",
+            "item_id_fixed",
+            "item_not_yours",
+            "marks_only",
+            "owner_only_click",
+            "no_container",
+            "no_container_of",
+            "no_item",
+            "no_result",
+            "no_services",
+            "not_owner",
+            "number_min_max",
+            "number_value",
+            "offset_past",
+            "part_holds",
+            "programs_what",
+            "programs_where",
+            "reserved",
+            "runs_close",
+            "runs_command",
+            "runs_event",
+            "runs_program",
+            "taken",
+            "text_length",
+            "toast_lifetime",
+            "too_many"
+          ],
+          "properties": {
+            "ambiguous_owner": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "binding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "button_problem": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "choice_ids": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "choice_value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "container_description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "duplicate": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "exists": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "frame_min_max": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "grant_input": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "inputs_long": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "item_description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "item_id_fixed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "item_not_yours": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "marks_only": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "owner_only_click": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_container": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_container_of": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_item": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_result": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_services": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_owner": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "number_min_max": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "number_value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "offset_past": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "part_holds": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "programs_what": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "programs_where": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "reserved": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "runs_close": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "runs_command": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "runs_event": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "runs_program": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "taken": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "text_length": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "toast_lifetime": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "too_many": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
