@@ -20,7 +20,8 @@
       "no_match": "No app matches: try Browse",
       "failed": "The Start menu could not be read ({reason}): use Browse"
     },
-    "unlocked_only": true
+    "unlocked_only": true,
+    "not_full": true
   },
   "settings": {},
   "permissions": []

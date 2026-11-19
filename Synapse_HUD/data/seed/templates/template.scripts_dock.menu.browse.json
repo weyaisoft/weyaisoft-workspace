@@ -29,7 +29,8 @@
       ],
       "fills": "program"
     },
-    "unlocked_only": true
+    "unlocked_only": true,
+    "not_full": true
   },
   "settings": {},
   "permissions": []

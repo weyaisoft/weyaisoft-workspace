@@ -434,6 +434,61 @@ class RestartTests(unittest.TestCase):
                 self.assertIn("did not close", run["error"])
                 self.assertEqual([c[0] for c in desk.calls], ["close", "wait"])
 
+    def test_the_slots_refusals_name_the_program_in_its_records_words(self):
+        """program-slot.md picking an entry, Restart: Bring to front on a program that is not running is refused
+        "<name> is not running" and never starts it (op show); Close and Restart on one not running say the same; a
+        Restart that does not close says "<name> did not close, so it was not started again". The words are the
+        behaviour records', so T3 Code's runs name T3 Code."""
+        from synapse_hud.core import programs
+        APP = "\\".join(["D:", "Apps", "app.exe"])
+
+        class Desk(System):
+            def __init__(self):
+                self.calls, self.alive = [], set()
+
+            def processes(self):
+                return [(pid, APP, []) for pid in self.alive]
+
+            def windows(self):
+                return [(1, pid) for pid in self.alive]
+
+            def tree(self, pids):
+                return list(pids)
+
+            def close_windows(self, pids):
+                self.calls.append("close")
+                return 1
+
+            def wait_ended(self, procs, wait_s):
+                self.calls.append("wait")
+
+            def popen(self, argv, folder=None, group=False):
+                self.calls.append("start")
+                raise AssertionError("started")
+
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory, True)
+        store = Store(directory / "hud.db", assets=directory / "assets")
+        self.addCleanup(store.close)
+        store.load_seed()
+        desk = Desk()
+        behaviours = Behaviours(store, Permissions(store), framework_registry(desk), spawn=lambda body: body())
+        for part in ("front", "close", "restart"):
+            node = store.get(f"hud.programs.t3code.{part}")
+            fields = node["fields"]
+            store.update(node["id"], {"fields": {**fields, "inputs": {**fields["inputs"], "program": APP}}},
+                         node["revision"])
+        with mock.patch.object(programs, "problem", lambda inputs: None):  # No such .exe on this PC.
+            said = [behaviours.run(OWNER, f"hud.programs.t3code.menu.{part}")
+                    for part in ("front", "close", "restart")]
+            self.assertEqual([(r["state"], r.get("error")) for r in said], [("failed", "T3 Code is not running")] * 3)
+            self.assertEqual(desk.calls, [])  # Nothing was started or asked to close.
+            desk.alive = {41}  # Running, and it stays open when asked to close.
+            run = behaviours.run(OWNER, "hud.programs.t3code.menu.restart")
+        self.assertEqual((run["state"], run["error"]),
+                         ("failed", "T3 Code did not close, so it was not started again"))
+        self.assertEqual(desk.calls, ["close", "wait"])
+
 
 if __name__ == "__main__":
     unittest.main()

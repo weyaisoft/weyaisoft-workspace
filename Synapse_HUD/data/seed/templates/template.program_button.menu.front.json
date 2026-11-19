@@ -15,7 +15,8 @@
     "behaviour": "template.program_button.front",
     "states": [
       "open"
-    ]
+    ],
+    "no_script": true
   },
   "settings": {},
   "permissions": []

@@ -16,7 +16,8 @@ program.start: a program that is open (one of its processes, however started, ha
 to the front instead of started again; one this capability is still running for (starting, or a script) is not
 started twice. Otherwise it starts, in the background or brought to the front (input `start`, usually bound to the
 dock's `program.start` setting so the dock decides), and the run reports running with the pid, then done with the
-exit code when it ends.
+exit code when it ends. With open_only (Bring to front) it never starts: one not open is refused with its not_running
+words, and one it is still starting is left to show its window.
 
 program.close: the windows of the program's processes and of every process they started (a launcher stub's child's
 too, as Synapse_Overlay's close does) are asked to close as their own close button would (WM_CLOSE): it is never
@@ -26,7 +27,8 @@ to end (taskkill), and only what is still there after `program.end_wait_s` is en
 whose command line runs it: cmd's /c or /k command starts with it, PowerShell's -File names it (or it is the first
 argument), Python's script argument is it (not a -m or -c run such as IDLE editing it). The tree is taken once, each
 process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning
-before it is the menu entry's confirmation line (REQ-0006), not code.
+before it is the menu entry's confirmation line (REQ-0006), not code. One that is not running is refused with the
+behaviour's not_running words (Synapse_Overlay: "<name> is not running").
 
 A program button shows its program's state (states(), read by the window host every `program.scan_s`): open while
 one of the program's own processes has a window the owner sees, however it was started, or while program.start is still
@@ -34,7 +36,8 @@ running one it started; idle once that ends.
 
 program.restart: a running program is closed as program.close closes it, and once none of its processes is left (within
 `program.restart_wait_s`) started again as program.start starts it; one that does not close in time (it asked to save
-work, say) is left running and not started twice. One that is not running is not started.
+work, say) is left running and not started twice. One that is not running is not started. Its refusals are the
+behaviour's not_running and not_closed words.
 
 How long to wait for a started program's first window before bringing it to the front, for a script to end, and for a
 restarted program to close are the `program` setting's front_wait_s, end_wait_s and restart_wait_s (the behaviour kind
@@ -77,14 +80,19 @@ PROGRAM = {"type": "string", "minLength": 4, "maxLength": PATH_CHARS}
 IDENTITY = {"program": PROGRAM, "app_id": {"type": "string", "pattern": APP_ID},
             "args": {"type": "array", "maxItems": ARGS_MAX, "items": {"type": "string", "maxLength": ARG_CHARS}},
             "folder": {"type": "string", "minLength": 3, "maxLength": PATH_CHARS}}
+WORDS = {"type": "string", "minLength": 1, "maxLength": 200}
+# A refusal's words come from the behaviour record (Synapse_Overlay's slot refusals, program-slot.md); these are said
+# only by a behaviour that gives none (an agent's own).
+NOT_RUNNING, NOT_CLOSED = "it is not running", "it did not close, so it was not started again"
 START_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {**IDENTITY, "start": {"enum": ["background", "front"]}},
+    "properties": {**IDENTITY, "start": {"enum": ["background", "front"]}, "open_only": {"type": "boolean"},
+                   "not_running": WORDS, "not_closed": WORDS},
     "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}],
 }
 # Close names the program as its start does (a dock fill writes the same program, arguments and folder into each of
 # a button's behaviours); its processes are found by program or app id alone.
-CLOSE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": IDENTITY,
+CLOSE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": {**IDENTITY, "not_running": WORDS},
                 "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}]}
 
 
@@ -445,6 +453,14 @@ class Programs:
             front = self.system.front(open_pids, 0)
             ctx.report("done", result={"open": True, "front": front})
             return
+        if inputs.get("open_only"):  # Bring to front: never a start (Synapse_Overlay's op show).
+            with self.lock:
+                starting = key in self.running
+            if starting:  # Started, its window not up yet: nothing more to do.
+                ctx.report("done", result={"open": False, "starting": True})
+            else:
+                ctx.report("failed", error=inputs.get("not_running", NOT_RUNNING))
+            return
         with self.lock:
             if key in self.running:
                 ctx.report("failed", error="it is already starting or running; it has no window to bring forward")
@@ -479,7 +495,7 @@ class Programs:
         inputs = ctx.inputs
         pids = self.pids_of(inputs)
         if not pids:
-            ctx.report("done", result={"running": False})
+            ctx.report("failed", error=inputs.get("not_running", NOT_RUNNING))
             return
         if not is_script(inputs):
             ctx.report("done", result={"asked": self.system.close_windows(pids)})
@@ -496,7 +512,7 @@ class Programs:
         inputs, settings = ctx.inputs, ctx.settings()["program"]
         pids = self.pids_of(inputs)
         if not pids:
-            ctx.report("failed", error="it is not running")
+            ctx.report("failed", error=inputs.get("not_running", NOT_RUNNING))
             return
         procs = self.system.tree(pids)  # Taken now, so a pid given out again later is never waited on.
 
@@ -507,7 +523,7 @@ class Programs:
                 self.system.close_windows(pids)
                 self.system.wait_ended(procs, settings["restart_wait_s"])
             if self.pids_of(inputs):
-                ctx.report("failed", error="it did not close, so it was not started again")
+                ctx.report("failed", error=inputs.get("not_closed", NOT_CLOSED))
                 return
             self.start(ctx)
         ctx.report("running", closing=sorted(pids))
