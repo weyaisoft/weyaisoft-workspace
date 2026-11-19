@@ -1,0 +1,32 @@
+<!-- The chat bubbles view style (config.feed styles; Synapse_Overlay views/chat.html): one bubble per entry, newest
+     at the foot; input on the left, output on the right (data-stream), so a view of both streams reads as a
+     conversation. An entry longer than its view's summary_over shows its summary, or its opening sentences, with Full
+     text and Read aloud. screen.js fills each data-slot with textContent; words written here stay as written. Look:
+     chat.css, from the theme's variables and the type scale's roles (data-role) only. -->
+<section class="p fd-pane fd-chat" data-part="pane">
+  <div class="ph"><span data-slot="title"></span><span class="r" data-slot="note"></span></div>
+  <div class="fd-list" data-slot="list"></div>
+  <div class="fd-empty" data-role="caption" data-slot="empty">Nothing here yet.</div>
+  <button class="fd-jump" type="button" data-role="label"
+    data-slot="jump">↓ Jump to latest<span
+    data-slot="jump-new"> · <span data-slot="jump-count"></span> new</span></button>
+</section>
+<article class="fd-bub" data-part="entry">
+  <div class="fd-bh" data-role="caption">
+    <span class="fd-src" data-slot="source"></span><span class="fd-kind" data-slot="kind"></span><span
+     class="fd-t" data-slot="time"></span>
+  </div>
+  <div class="fd-q" data-role="caption" data-slot="question"><span class="fd-qa">↳ answers:</span><span
+    class="fd-qt" data-slot="question-text"></span></div>
+  <div class="fd-sel" data-role="strong" data-slot="selected"></div>
+  <p class="fd-text" data-slot="text"></p>
+  <ul class="fd-opts" data-role="body" data-slot="options"></ul>
+  <div data-slot="hst"></div>
+  <div class="fd-acts" data-role="label" data-slot="actions"><button class="fd-lk" type="button"
+    data-slot="full">Full text<span class="fd-m"> · <span data-slot="words"></span> words</span></button><button
+    class="fd-lk" type="button" data-slot="read">Read aloud</button></div>
+  <div class="fd-links" data-role="label" data-slot="links"><span class="fd-lh">Links</span></div>
+  <div class="fd-st" data-role="caption"><span data-when="answered">✓ Answered</span><span
+    data-when="live">● Live</span></div>
+</article>
+<a class="fd-lk fd-link" data-part="link" target="_blank" rel="noopener noreferrer"></a>

@@ -1,0 +1,135 @@
+{
+  "id": "tool.io_update",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "io_update",
+  "description": "Change your own partial entry (a live transcript or a streamed answer) by id: any of text, format, summary, spoken, language, links, media, partial, urgency and expires_at. partial false completes it; after that it is final. Each change gives it its stream's next running number, so readers following along see it again under the same id. Needs the Feed grant to send on its stream. Returns id, seq, stream and partial.",
+  "order": 46,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "io_update",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^io-[a-f0-9]{16}$"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 200000,
+          "minLength": 1,
+          "pattern": "[^\\s]"
+        },
+        "format": {
+          "enum": [
+            "plain",
+            "markdown"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "spoken": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^[a-z]{2}(-[a-z]{2})?$"
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "url"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "url": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          },
+          "description": "Links shown under the entry; screens draw only http and https ones."
+        },
+        "media": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^m-[0-9a-f]{16}$"
+          }
+        },
+        "partial": {
+          "type": "boolean",
+          "description": "More is coming: change it with io_update; partial false completes it."
+        },
+        "urgency": {
+          "enum": [
+            "fyi",
+            "needs_you",
+            "urgent"
+          ]
+        },
+        "expires_at": {
+          "type": "string",
+          "maxLength": 40,
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "minProperties": 2
+    },
+    "output_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "seq",
+        "stream",
+        "partial"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^io-[a-f0-9]{16}$"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stream": {
+          "enum": [
+            "input",
+            "output"
+          ]
+        },
+        "partial": {
+          "type": "boolean"
+        }
+      }
+    },
+    "permission": "tool:io_update",
+    "capability": "feed.update",
+    "works_on": []
+  },
+  "settings": {},
+  "permissions": []
+}

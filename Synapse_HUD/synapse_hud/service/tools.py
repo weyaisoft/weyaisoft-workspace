@@ -86,6 +86,8 @@ from synapse_hud.core import docks as docks_mod
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.lighting import lights as lights_mod
+from synapse_hud.core import feed as feed_mod
+from synapse_hud.core import feed_views
 from synapse_hud.core.feed import Feed, FeedError
 from synapse_hud.core.modes import LIST as MODE_LIST
 from synapse_hud.core.modes import STORE as MODES
@@ -194,7 +196,9 @@ class Tools:
                              "docks.new": self.dock_new,
                              "monitor.get": self.monitor_get, "monitor.panel": self.monitor_panel,
                              "feed.input": self.feed_input, "feed.output": self.feed_output,
-                             "feed.clear": self.feed_clear,
+                             "feed.clear": self.feed_clear, "feed.update": self.feed_update,
+                             "feed.read_input": self.feed_read_input, "feed.read_output": self.feed_read_output,
+                             "feed.access": self.feed_access, "screens.layout": self.screen_layout_set,
                              "approvals.ask": self.approval_ask, "approvals.wait": self.ask_wait,
                              "approvals.redeem": self.grant_redeem, "approvals.mode_get": self.approval_mode_get,
                              "approvals.mode_request": self.approval_mode_request,
@@ -961,6 +965,83 @@ class Tools:
     def feed_output(self, call):
         return self._feed_post(call, "output")
 
+    def _feed(self, call, name):
+        if call.record["id"] != f"tool.{name}":
+            raise Refused(403, "denied", "use the published Feed tool")
+
+    def feed_update(self, call):
+        """io_update: the caller's own partial entry, checked as a post on its stream (Synapse_Overlay io_update)."""
+        self._feed(call, "io_update")
+        fields = {k: v for k, v in call.args.items() if k != "id"}
+        try:
+            return self.feed.update(call.caller, call.args["id"], fields)
+        except FeedError as error:
+            raise Refused(error.status, error.code, str(error)) from None
+
+    def _feed_read(self, call, stream):
+        self._feed(call, f"{stream}_read")
+        a = call.args
+        try:
+            return self.feed.read(stream, call.caller, a.get("after", 0), a.get("from"), a.get("kind"),
+                                  a.get("conversation"), a.get("timeout_s", 0))
+        except FeedError as error:
+            raise Refused(error.status, error.code, str(error)) from None
+
+    def feed_read_input(self, call):
+        return self._feed_read(call, "input")
+
+    def feed_read_output(self, call):
+        return self._feed_read(call, "output")
+
+    def feed_access(self, call):
+        """io_access_request (Synapse_Overlay agent_tools.py io_access_request): unchanged when the caller's io_grants
+        row already allows it all; otherwise always an ask on the trusted surface in config.feed's words (an allow rule
+        never lets it through: only his Approve does), the grant bound to the request and the row as the owner read it,
+        so a row changed since asks again. With his grant the row is added or widened (never narrowed) and dated."""
+        self._feed(call, "io_access_request")
+        cfg = feed_views.config(self.store)
+        if cfg is None:
+            raise Refused(501, "no_capability", "the Feed's config record is not here")
+        words, kinds = cfg["words"], self.feed._kinds()
+        request = {**{a: call.inputs.get(a) is True for a in feed_mod.ACTIONS},
+                   "kinds": list(call.inputs.get("kinds") or ()), "own_only": call.inputs.get("own_only") is True}
+        if not any(request[a] for a in feed_mod.ACTIONS):
+            raise Refused(400, "refused", words["name_one"])
+        node = self.store.get(cfg["settings"]["grants"])
+        if node is None:
+            raise Refused(501, "no_capability", "there is no Feed grants setting")
+        asked = feed_mod.grant_of(self.feed._values()["io_grants"], call.caller)
+        if feed_mod.widen(asked, call.caller, request, kinds) is None:
+            return {"answer": "allow", "status": "unchanged", "principal": call.caller}
+        where = feed_mod.ask_words(call.caller, request, asked, words, kinds)
+        if call.inputs.get("why"):
+            where += feed_views.fill(words["why"], why=call.inputs["why"])
+        say = {"what": words["ask_title"], "where": where[:600]}
+        bound = {**call.inputs, "row": asked}  # A grant for this row as it was; changed since, a new ask.
+        waiting = self.permit(call, [node["id"]], [call.permission, "action:io_access_request"], inputs=bound,
+                              words=say, owner_says=True)
+        if waiting:
+            return waiting
+        from datetime import datetime
+        with self.store.lock:
+            rows = [dict(r) for r in self.feed._values()["io_grants"]]
+            old = feed_mod.grant_of(rows, call.caller)
+            if old != asked:
+                raise Refused(409, "refused", f"{call.caller}'s io_grants row changed since it asked; nothing "
+                                              "changed: ask again")
+            new = feed_mod.widen(old, call.caller, request, kinds)
+            new["granted"] = datetime.fromtimestamp(self.feed.clock()).strftime("%Y-%m-%d")
+            if old is None:
+                rows.append(new)
+            else:
+                rows[rows.index(old)] = new
+            try:
+                SettingsRegistry(self.store)._write(node, rows)
+            except SettingsError as e:
+                raise Refused(409, "refused", str(e)[:600]) from None
+        return {"answer": "allow", "status": "done", "principal": call.caller,
+                **{k: new[k] for k in (*feed_mod.ACTIONS, "kinds", "own_only", "granted")}}
+
     def feed_clear(self, call):
         # Only the caller's own entries go (Training_Assistant's owner-run clear calls it as its last step).
         if call.record["id"] != "tool.feed_clear":
@@ -1300,6 +1381,27 @@ class Tools:
         except ScreenError as e:
             raise Refused(409, "refused", str(e)) from None
         return {"answer": "allow", "status": "done", "screen": screen, "field": field, "on": on}
+
+    def screen_layout_set(self, call):
+        """A screen's Feed layout at once, as Settings' Screen layouts pick (Synapse_Overlay's screen_layout_set):
+        already so answers unchanged; otherwise checked as the tool's permission and action:screen_layout_set on the
+        screen list, which the permission defaults allow for agents and providers."""
+        screens, node = self._screen_list()
+        screen, layout = call.args["screen"], call.args["layout"]
+        words = node["fields"]["words"]
+        row = screens.row_named(screen)
+        if row is None:
+            raise Refused(404, "not_found", fill_words(words["no_screen"], screen=str(screen)[:40]))
+        if row.get("io_layout") == layout:
+            return {"answer": "allow", "status": "unchanged", "screen": screen, "layout": layout}
+        asked = self.permit(call, [node["id"]], [call.permission, "action:screen_layout_set"])
+        if asked:
+            return asked
+        try:
+            screens.set_layout(screen, layout)
+        except ScreenError as e:
+            raise Refused(409, "refused", str(e)) from None
+        return {"answer": "allow", "status": "done", "screen": screen, "layout": layout}
 
     def linked_host_set(self, call):
         """Synapse_Overlay's linked_host_set (agent_tools.py:135-166): asks the owner to add or update his Linked hosts row

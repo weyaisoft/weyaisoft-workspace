@@ -1,0 +1,45 @@
+{
+  "id": "style.feed_view",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "PC feed panel look",
+  "description": "How the PC's feed panel draws its entries: the attention panel's width, a heading per pane, each entry's line over its sender, kind and time, a live entry marked in the accent colour.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "feed_view"
+    ],
+    "vars": {
+      "fp-width": {
+        "px": 420
+      },
+      "fp-gap": {
+        "px": 4
+      },
+      "fp-row-pad": "6px 8px",
+      "fp-radius": 0.5,
+      "fp-text": {
+        "text": 16
+      },
+      "fp-meta-text": {
+        "text": 13.6
+      },
+      "fp-head-text": {
+        "text": 13.6
+      },
+      "fp-head-weight": 600,
+      "fp-live-fill": {
+        "mix": [
+          "accent",
+          14
+        ]
+      }
+    },
+    "looks": {},
+    "options": {}
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,31 @@
+/* The big captions view style (captions.html; Synapse_Overlay views/captions.css). Colours are the theme's
+   variables (or mixes of them), sizes the type scale's roles (data-role, screen.css) and the page's two reading
+   sizes made from them (--t-read-size and --t-readbig-size, as the overlay's): the newest entry's text reads big
+   for a screen across the room. Nothing here names a colour,
+   font or text size of its own. */
+.fd-caps{display:flex;flex-direction:column;min-height:0}
+/* On a TV: the whole screen, no panel round it, no pane title. */
+#root[data-kind=tv] .fd-caps.p{border-color:transparent;background:transparent;box-shadow:none}
+#root[data-kind=tv] .fd-caps.p::before{display:none}
+#root[data-kind=tv] .fd-caps > .ph{display:none}
+.fd-caps .fd-list{justify-content:safe center;gap:3vh;padding:2vh 4vw}
+.fd-caps .fd-empty{padding:0 4vw;text-align:center;margin:auto 0;color:var(--t-muted)}
+.fd-cap{flex:none;display:flex;flex-direction:column;gap:1.2vh}
+.fd-ch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-width:0}
+.fd-cap .fd-t{margin-left:0}
+.fd-cap .fd-q{gap:12px;align-items:baseline}
+.fd-cap .fd-qt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fd-cap .fd-text{margin:1vh 0 0;max-width:42em;line-height:1.24;white-space:pre-line}
+.fd-cap .fd-acts{gap:4px 28px}
+.fd-cap .fd-st{margin-top:2px}
+.fd-cap:not([data-partial="1"]) .fd-st{display:none}
+.fd-cap[data-partial="1"] .fd-text{color:var(--t-muted)}
+/* The newest: large, at the page's reading sizes (screen.css). On a TV a heading or key text role reads big and body or
+   strong a step down; on a phone or tablet, held close, the step down. */
+.fd-cap:last-child .fd-text{font-size:var(--t-read-size);font-weight:var(--t-key-w)}
+#root[data-kind=tv] .fd-cap:last-child .fd-text:is([data-role=heading],[data-role=key]){font-size:var(--t-readbig-size)}
+/* The ones before it: one or two dim lines above. */
+.fd-cap:not(:last-child){opacity:.55}
+.fd-cap:not(:last-child) :is(.fd-q,.fd-acts,.fd-st){display:none}
+.fd-cap:not(:last-child) .fd-text{margin:0;font-size:var(--t-body-size);display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}

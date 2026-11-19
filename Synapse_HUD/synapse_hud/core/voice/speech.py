@@ -76,6 +76,7 @@ class Item:
         self.adjust = speaker_row(values, speaker)
         self.gain = values.get("voice_volume", 80) / 100 * self.adjust["volume"] / 100
         self.clips, self.making, self.wavs = {}, set(), {}
+        self.offset = 0  # Where in its entry's text this item's text starts (Read aloud from here).
         self.n, self.first_n, self.state, self.started, self.wall, self.lead = 0, 0, "queued", None, 0.0, 0.0
         self.asked_at, self.heard_at, self.begun = time.monotonic(), None, None
 
@@ -106,6 +107,9 @@ class Speech:
         self.said = set()  # Reasons already logged.
         self.threads = []
         self.on_change = []  # Callables told when what is being said changes (the speaking panel, the Voice page).
+        # Called with (item, state, why) when an item's state changes (queued, speaking, paused, done, interrupted,
+        # skipped): the Feed's delivery fields for the entry it reads.
+        self.on_state = []
         self.last_try = None
         self.was_on = None  # Speak as last seen (setting_changed).
 
@@ -155,6 +159,20 @@ class Speech:
         text, source, opening = chosen(entry, speak, settings.get("voice_reading") or {})
         item = self._item(text, speaker, settings, source=source, opening=opening, entry=entry.get("id"))
         return self._queue(item) if item is not None else None
+
+    def read(self, entry, speaker=audio.PC, start=0):
+        """A screen's Read aloud (Synapse_Overlay speech.py read): the entry's whole text from character start on,
+        cutting in now (what is being said stops, why read). None when nothing is queued."""
+        settings = self._settings()
+        if not settings.get("voice_on", True):
+            return None
+        start = max(0, int(start))
+        item = self._item(entry.get("text", "")[start:], speaker, settings, source="text", entry=entry.get("id"))
+        if item is None:
+            return None
+        item.offset = start
+        self.stop("read aloud", why="read")
+        return self._queue(item)
 
     def say(self, text, speaker=audio.PC):
         """Queue a plain sentence at the end (nothing while Speak is off)."""
@@ -225,7 +243,18 @@ class Speech:
         with self.cv:
             self.pending.append(item)
             self.cv.notify_all()
+        self._state(item, "queued")
         return item
+
+    def _state(self, item, state, why=None):
+        """Tell on_state an item's new state, with how far it got (characters of the text it reads)."""
+        if item.entry is None:
+            return
+        for call in list(self.on_state):
+            try:
+                call(item, state, why)
+            except Exception as e:  # noqa: BLE001 - a listener's fault never stops speech.
+                self._say_once(f"a listener failed: {type(e).__name__}: {e}"[:300])
 
     # Under the lock: what a stop or a try does to the queue.
     def _shelve(self):
@@ -237,25 +266,29 @@ class Speech:
         item.wavs.clear()  # Its first sentence now has the first silence before it.
         self.pending.appendleft(item)
         self.cv.notify_all()
+        self._state(item, "paused")
 
-    def _halt(self, item):
+    def _halt(self, item, why="stop"):
         self.gen += 1
         self.current = None
         item.state = "interrupted"
         self._keep(item)
         self.cv.notify_all()
+        self._state(item, "interrupted", why)
 
-    def stop(self, by="the PC's Stop"):
-        """Stop speaking now: the playing item is interrupted and every waiting one dropped. {"stopped": bool}."""
+    def stop(self, by="the PC's Stop", why="stop"):
+        """Stop speaking now: the playing item is interrupted and every waiting one dropped. {"stopped": bool}. why:
+        the reason an entry's delivery stops record (stop, or read when a Read aloud took over)."""
         with self.cv:
             playing, dropped = self.current, list(self.pending)
             self.pending.clear()
             if playing is None and not dropped:
                 return {"stopped": False}
             if playing is not None:
-                self._halt(playing)
+                self._halt(playing, why)
             for item in dropped:
                 item.state = "interrupted" if item.state == "paused" else "skipped"
+                self._state(item, item.state, why if item.state == "interrupted" else None)
             self.gen += 1
             self.cv.notify_all()
         self.emit({"voice": "stopped", "by": by, "dropped": len(dropped)})
@@ -326,6 +359,7 @@ class Speech:
             return
         try:
             item.state = "speaking"
+            self._state(item, "speaking")
             pauses = item.values.get("voice_pauses") or {}
             while item.n < len(item.sentences):
                 with self.cv:
@@ -380,6 +414,7 @@ class Speech:
             self.current = None
             self._keep(item)
             self.cv.notify_all()
+        self._state(item, state)
         self._changed()
 
     def _keep(self, item):

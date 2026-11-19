@@ -228,6 +228,11 @@
     },
     {
       "who": "provider:*",
+      "what": "action:screen_layout_set",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
       "what": "tool:approval_ask",
       "answer": "allow"
     },
@@ -270,6 +275,11 @@
       "who": "provider:*",
       "what": "tool:styles",
       "answer": "ask"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:screen_layout_set",
+      "answer": "allow"
     }
   ]
 }

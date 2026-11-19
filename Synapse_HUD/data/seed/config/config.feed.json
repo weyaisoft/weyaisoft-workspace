@@ -1,0 +1,245 @@
+{
+  "id": "config.feed",
+  "parent_id": "store.config",
+  "kind": "feed",
+  "label": "Feed",
+  "description": "The Feed's limits, words, view styles, shipped views and screen layouts, the owner's own layout files, its settings and the PC panel (REQ-0041 to REQ-0043; Synapse_Overlay io_hub.py, io_router.py, feed.py, io_layouts/shipped.json and screens/page/views/styles.json).",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "limits": {
+      "entries_most": 2000,
+      "bytes_most": 20000000,
+      "text_most": 4000,
+      "question_most": 300,
+      "rows_most": 30,
+      "line_most": 300,
+      "note_most": 600,
+      "read_budget": 400000,
+      "wait_tick_s": 1,
+      "placed_most": 500,
+      "own_most": 8
+    },
+    "words": {
+      "act_input_post": "send input",
+      "act_input_read": "read input",
+      "act_output_post": "send output",
+      "act_output_read": "read output",
+      "no_grant": "{who} has no grant to {action}; ask owner for one with io_access_request",
+      "kind_grant": "{who}'s grant allows only {kinds}; ask owner for {kind} with io_access_request",
+      "not_yours": "no entry {id} of yours",
+      "final": "{id} is complete (partial false): it is final",
+      "name_one": "name at least one of input_post, input_read, output_post and output_read",
+      "no_question": "selected_options needs in_reply_to naming the question they pick from",
+      "ask_title": "Feed access",
+      "asks": "{who} asks to {what}.",
+      "asks_more": "{who} asks to {what}; its grant would then let it {all}.",
+      "and": " and ",
+      "only_kinds": ", only {kinds}",
+      "any_kind": ", any kind",
+      "own_only": ", only in its own conversations",
+      "every": ", in every conversation",
+      "why": " Why: {why}",
+      "no_layout": "No screen layout {id}: the {kind} one is in use",
+      "none_to_use": "No screen layout to use",
+      "styles_refused": "The view styles could not be read ({why})",
+      "file_refused": "{file} was refused ({why}); its last good copy is in use",
+      "panel_empty": "Nothing yet.",
+      "panel_answers": " · answers: “{question}”",
+      "panel_live": "live",
+      "duplicate": "Duplicate",
+      "icon_duplicate": "icon.add",
+      "duplicated": "Added {name} to your list",
+      "shipped_gone": "that one is no longer shipped; look again",
+      "view_line": "{stream} · {style}",
+      "layout_line": "{arrangement} · {panes}",
+      "stream_input": "Input",
+      "stream_output": "Output",
+      "stream_both": "Both, paired",
+      "arr_full": "Full screen",
+      "arr_side_by_side": "Side by side",
+      "arr_stacked": "Stacked",
+      "arr_auto": "Split, auto",
+      "default_for": "The default for its kind",
+      "no_screens": "No screens yet: a screen appears here once it is found.",
+      "screen_gone": "that screen is no longer listed; look again",
+      "layout_gone": "{id} (gone)",
+      "not_a_layout": "{id} is not a screen layout now",
+      "in_use": "{view} is used by {layout}; change that layout first",
+      "split_needs": "{layout}: a split needs Pane 2's view",
+      "pane_needs": "{layout}: Pane {n} needs one of your views or a shipped one",
+      "not_saved": "it could not be saved ({why})",
+      "not_offered": "that control is not offered here"
+    },
+    "styles": [
+      {
+        "id": "log",
+        "label": "Running log",
+        "template": "log.html",
+        "css": "log.css",
+        "sketch": "t;li30,lw80,lo30,lw64,li30,lw72"
+      },
+      {
+        "id": "chat",
+        "label": "Chat bubbles",
+        "template": "chat.html",
+        "css": "chat.css",
+        "sketch": "t;[li40],[ro56,ro36],[li30]"
+      },
+      {
+        "id": "captions",
+        "label": "Big captions",
+        "template": "captions.html",
+        "css": "captions.css",
+        "sketch": "m;ct40,cw84+,cw58+"
+      },
+      {
+        "id": "latest",
+        "label": "Latest only",
+        "template": "latest.html",
+        "css": "latest.css",
+        "sketch": "m;la30,lw90+,lw94+,lw60+"
+      },
+      {
+        "id": "cards",
+        "label": "Cards with summary",
+        "template": "cards.html",
+        "css": "cards.css",
+        "sketch": "t;[la40,lw90,lw70],[la30,lw80]"
+      }
+    ],
+    "full": {
+      "template": "full.html",
+      "css": "full.css"
+    },
+    "shipped": {
+      "schema_version": 1,
+      "views": [
+        {
+          "id": "questions",
+          "label": "Questions",
+          "stream": "input",
+          "style": "log",
+          "keep": 20,
+          "summary_over": 0
+        },
+        {
+          "id": "input-log",
+          "label": "Input log",
+          "stream": "input",
+          "style": "log",
+          "show": {
+            "kind": true
+          }
+        },
+        {
+          "id": "answers",
+          "label": "Answers",
+          "stream": "output",
+          "style": "cards",
+          "show": {
+            "kind": true
+          }
+        },
+        {
+          "id": "tv-captions",
+          "label": "TV captions",
+          "stream": "output",
+          "style": "captions",
+          "text_role": "key",
+          "keep": 2,
+          "summary_over": 250,
+          "show": {
+            "kind": true
+          }
+        },
+        {
+          "id": "latest",
+          "label": "Latest answer",
+          "stream": "output",
+          "style": "latest",
+          "keep": 1
+        }
+      ],
+      "screen_layouts": [
+        {
+          "id": "split-qa",
+          "label": "Questions | Answers",
+          "arrangement": "auto",
+          "panes": [
+            {
+              "view": "questions",
+              "share": 40
+            },
+            {
+              "view": "answers",
+              "share": 60
+            }
+          ]
+        },
+        {
+          "id": "answers-only",
+          "label": "Answers only",
+          "arrangement": "full",
+          "panes": [
+            {
+              "view": "answers"
+            }
+          ]
+        },
+        {
+          "id": "tv-captions",
+          "label": "TV captions",
+          "arrangement": "full",
+          "panes": [
+            {
+              "view": "tv-captions"
+            }
+          ]
+        },
+        {
+          "id": "stacked-phone",
+          "label": "Stacked phone",
+          "arrangement": "auto",
+          "panes": [
+            {
+              "view": "input-log",
+              "share": 35
+            },
+            {
+              "view": "latest",
+              "share": 65
+            }
+          ]
+        }
+      ],
+      "defaults": {
+        "tablet": "split-qa",
+        "phone": "split-qa",
+        "tv": "split-qa",
+        "pc": "split-qa"
+      }
+    },
+    "own": {
+      "folder": "io_layouts",
+      "last": "io_layouts.last",
+      "file": "cog.json"
+    },
+    "settings": {
+      "grants": "setting.io_grants",
+      "pc_layout": "setting.io_pc_layout",
+      "screen_layouts": "setting.io_screen_layouts",
+      "shipped_views": "setting.io_shipped_views",
+      "shipped_layouts": "setting.io_shipped_layouts",
+      "my_views": "setting.io_my_views",
+      "my_layouts": "setting.io_my_layouts"
+    },
+    "panel": {
+      "dock": "hud.feed",
+      "beside": "hud.notifications"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

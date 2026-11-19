@@ -1,0 +1,19 @@
+{
+  "id": "setting.io_shipped_layouts",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "Built-in screen layouts",
+  "description": "The shipped screen layouts, read-only, each with Duplicate.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Built-in screen layouts",
+    "live": "io_shipped_layouts",
+    "live_words": {
+      "note": "Read-only: Duplicate one to change it."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

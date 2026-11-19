@@ -1,0 +1,89 @@
+{
+  "id": "tool.input_read",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "input_read",
+  "description": "The input stream's entries after running number after (0: all), oldest first, that your Feed grant lets you read (its kinds; own_only: your own, answers to them and your conversations), filtered by from, kind and conversation, waiting up to timeout_s. Returns entries, last_seq for the next after, and more (at most 400,000 characters a reply). An after past the newest reads from the start.",
+  "order": 47,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "input_read",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The last running number you have read."
+        },
+        "from": {
+          "type": "string",
+          "maxLength": 127,
+          "pattern": "^(owner|(?:agent|provider):[A-Za-z0-9][A-Za-z0-9._-]{0,117})$",
+          "description": "Only entries this principal posted."
+        },
+        "kind": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "question",
+              "transcript",
+              "prompt",
+              "message",
+              "command",
+              "answer",
+              "update",
+              "result",
+              "notice"
+            ]
+          }
+        },
+        "conversation": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+        },
+        "timeout_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 0
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries",
+        "last_seq",
+        "more"
+      ],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "last_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "more": {
+          "type": "boolean"
+        }
+      }
+    },
+    "permission": "tool:input_read",
+    "capability": "feed.read_input",
+    "works_on": []
+  },
+  "settings": {},
+  "permissions": []
+}

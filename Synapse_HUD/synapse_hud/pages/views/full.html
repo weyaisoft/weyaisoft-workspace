@@ -1,0 +1,36 @@
+<!-- Full text (config.feed full; Synapse_Overlay views/full.html): one entry whole, opened from its summary's Full
+     text. The document (screen.js renders its Markdown, or plain text, into the body slot from DOM nodes with
+     textContent only) scrolls; beside it the question it answers, its contents (one per heading) and its links. A tap
+     on a paragraph picks it, with its own Read aloud from here; the bar's Read aloud from here reads from the picked
+     paragraph, else the one at the top of the view. Words written here stay as written. Look: full.css. -->
+<div class="fd-ftx" data-part="full">
+  <section class="p fd-fdoc">
+    <div class="fd-tb" data-role="label">
+      <button class="fd-lk fd-back" type="button" data-slot="back" aria-label="Back to the summary">‹ Summary</button>
+      <span class="fd-vr" aria-hidden="true"></span>
+      <span class="fd-src" data-slot="source"></span>
+      <span class="fd-ttl" data-role="strong" data-slot="title"></span>
+      <span class="fd-t" data-role="caption" data-slot="time"></span>
+      <button class="fd-ra" type="button" data-slot="read-from">▶ Read aloud from here</button>
+    </div>
+    <div class="fd-doc" data-slot="doc">
+      <div class="fd-meta" data-role="caption" data-slot="meta"></div>
+      <article class="fd-md" data-slot="body"></article>
+    </div>
+  </section>
+  <aside class="p fd-rail">
+    <div class="ph" data-role="heading">This entry</div>
+    <div class="fd-rbd">
+      <div class="fd-rrow" data-slot="question"><span class="fd-rh" data-role="caption">Answers</span><p
+         data-role="body" data-slot="question-text"></p></div>
+      <div class="fd-rrow" data-slot="contents"><span class="fd-rh" data-role="caption">Contents</span><nav
+         class="fd-toc" data-role="body" data-slot="toc"></nav></div>
+      <div class="fd-rrow" data-role="label" data-slot="links"><span
+        class="fd-rh" data-role="caption">Links</span></div>
+    </div>
+  </aside>
+</div>
+<button class="fd-tc" type="button" data-part="toc"><span class="fd-tn" data-role="label" data-slot="n"></span><span
+  class="fd-tl" data-slot="label"></span></button>
+<button class="fd-here" type="button" data-role="label" data-part="here">▶ Read aloud from here</button>
+<a class="fd-lk fd-link" data-part="link" target="_blank" rel="noopener noreferrer"></a>

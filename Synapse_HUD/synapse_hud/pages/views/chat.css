@@ -1,0 +1,26 @@
+/* The chat bubbles view style (chat.html; Synapse_Overlay views/chat.css). Colours are the theme's variables (or
+   mixes of them), sizes the type scale's roles (data-role, screen.css), corners the theme's radius grown by a step:
+   nothing here names a colour, font or text size of its own. Input sits left in the theme's soft tint, output right
+   in its accent's. */
+.fd-chat .fd-list{gap:10px;padding:4px 16px 16px}
+.fd-bub{flex:none;align-self:flex-start;max-width:min(84%,52em);min-width:min(12em,84%);padding:10px 14px 11px;
+  border:1px solid var(--t-line);border-radius:calc(var(--t-radius) + 12px);
+  border-bottom-left-radius:calc(var(--t-radius) + 3px);
+  background:color-mix(in srgb,var(--t-soft) 80%,transparent)}
+.fd-bub[data-stream=output]{align-self:flex-end;border-radius:calc(var(--t-radius) + 12px);
+  border-bottom-right-radius:calc(var(--t-radius) + 3px);
+  border-color:color-mix(in srgb,var(--t-accent) 34%,transparent);
+  background:color-mix(in srgb,var(--t-accent) 15%,transparent)}
+.fd-bh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0;color:var(--t-muted)}
+.fd-bub .fd-src{height:auto;padding:0;border:0;background:none;
+  color:color-mix(in srgb,var(--t-accent) 55%,var(--t-ink))}
+.fd-bub[data-stream=input] .fd-src{color:var(--t-muted)}
+.fd-bub .fd-text{margin:5px 0 0;line-height:1.45}
+.fd-bub .fd-q{margin-top:4px}
+.fd-bub .fd-acts{margin-top:8px}
+.fd-bub .fd-links{margin-top:8px;padding-top:8px;border-top:1px solid var(--t-line)}
+.fd-bub .fd-st{margin-top:6px}
+.fd-bub:not([data-answered="1"]):not([data-partial="1"]) .fd-st{display:none}
+.fd-bub[data-paired="1"]{box-shadow:0 0 0 2px color-mix(in srgb,var(--t-accent) 30%,transparent)}
+.fd-bub[data-partial="1"] .fd-text{color:var(--t-muted)}
+.fd-bub[data-urgency=urgent]{border-color:color-mix(in srgb,var(--t-alert) 55%,transparent)}

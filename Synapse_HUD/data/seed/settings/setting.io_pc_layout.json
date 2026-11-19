@@ -1,0 +1,19 @@
+{
+  "id": "setting.io_pc_layout",
+  "parent_id": "settings.io",
+  "kind": "setting",
+  "label": "PC panel layout",
+  "description": "The PC feed panel's screen layout (Synapse_Overlay io-pc-layout).",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "PC panel layout",
+    "target": "store.settings",
+    "path": "io_pc_layout",
+    "help": "How the PC's feed panel splits what is routed to pc.",
+    "options_live": "io_layouts"
+  },
+  "settings": {},
+  "permissions": []
+}

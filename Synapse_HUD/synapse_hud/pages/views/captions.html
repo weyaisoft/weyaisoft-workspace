@@ -1,0 +1,29 @@
+<!-- The big captions view style (config.feed styles; Synapse_Overlay views/captions.html), made for the TV across the
+     room: the newest entry large in the middle of its pane, the one before it small and dim above. On a TV (#root
+     data-kind) the pane is borderless and its words largest. screen.js fills each data-slot with textContent; words
+     written here stay as written. Look: captions.css, from the theme's variables and the type scale's roles only. -->
+<section class="p fd-pane fd-caps" data-part="pane">
+  <div class="ph"><span data-slot="title"></span><span class="r" data-slot="note"></span></div>
+  <div class="fd-list" data-slot="list"></div>
+  <div class="fd-empty" data-role="key" data-slot="empty">Nothing to show yet.</div>
+  <button class="fd-jump" type="button" data-role="label"
+    data-slot="jump">↓ Jump to latest<span
+    data-slot="jump-new"> · <span data-slot="jump-count"></span> new</span></button>
+</section>
+<article class="fd-cap" data-part="entry">
+  <div class="fd-ch" data-role="label">
+    <span class="fd-src" data-slot="source"></span><span class="fd-kind" data-slot="kind"></span><span
+     class="fd-t" data-role="caption" data-slot="time"></span>
+  </div>
+  <div class="fd-q" data-role="body" data-slot="question"><span class="fd-qa">↳</span><span
+    class="fd-qt" data-slot="question-text"></span></div>
+  <div class="fd-sel" data-role="strong" data-slot="selected"></div>
+  <p class="fd-text" data-slot="text"></p>
+  <ul class="fd-opts" data-role="body" data-slot="options"></ul>
+  <div class="fd-acts" data-role="label" data-slot="actions"><button class="fd-lk" type="button"
+    data-slot="read">Read aloud</button><button
+    class="fd-lk" type="button" data-slot="full">Full text<span class="fd-m"> · <span data-slot="words"></span>
+    words</span></button></div>
+  <div class="fd-st" data-role="caption"><span data-when="live">● Still coming in</span></div>
+</article>
+<a class="fd-lk fd-link" data-part="link" target="_blank" rel="noopener noreferrer"></a>

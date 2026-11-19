@@ -57,6 +57,10 @@ def build(runtime, port=None, emit=lambda line: None):
     from .server import ToolServer
     from .tools import Tools
 
+    def spoken_to(item):  # Characters of the item's text played before its current sentence.
+        n = min(item.n, len(item.sentences))
+        return item.words[item.sentences[n - 1][1] - 1]["end"] if n else 0
+
     runtime = Path(runtime)
     store = Store(runtime / "hud.db", assets=runtime / "assets")
     try:
@@ -103,6 +107,9 @@ def build(runtime, port=None, emit=lambda line: None):
         server.tools.containers.start()  # Toasts and lapsed containers go; the rest are drawn again.
         screens.feed = server.tools.feed
         screens.feed.emit = emit
+        screens.feed.reader = voice.speech.read  # A screen's Read aloud (Full text's from here).
+        voice.speech.on_state.append(lambda item, state, why: screens.feed.spoken(
+            item.entry, state, item.offset + spoken_to(item), why))
         screens.quiz_results = services
         screens.quiz_controls = QuizControls(services, screens.secrets)
         screens.modes = modes

@@ -2,15 +2,15 @@
   "id": "setting.io_grants",
   "parent_id": "settings.io",
   "kind": "setting",
-  "label": "Feed publishing grants",
-  "description": "Give a verified principal permission to publish questions or answers.",
+  "label": "Feed grants",
+  "description": "Who may use the input and output streams: a row per repo or service with four switches, its kinds and only its own conversations. An agent with no row can ask with io_access_request.",
   "order": 1,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "target": "store.settings",
     "path": "io_grants",
-    "title": "Feed publishing grants",
+    "title": "Feed grants",
     "row_label": "grant",
     "fields": {
       "principal": {
@@ -18,14 +18,36 @@
         "order": 1
       },
       "input_post": {
-        "title": "Send questions",
+        "title": "Send input",
         "order": 2
       },
-      "output_post": {
-        "title": "Send answers",
+      "input_read": {
+        "title": "Read input",
         "order": 3
+      },
+      "output_post": {
+        "title": "Send output",
+        "order": 4
+      },
+      "output_read": {
+        "title": "Read output",
+        "order": 5
+      },
+      "kinds": {
+        "title": "Only these kinds",
+        "order": 6
+      },
+      "own_only": {
+        "title": "Only its own conversations",
+        "order": 7
+      },
+      "granted": {
+        "title": "Granted",
+        "order": 8,
+        "read_only": true
       }
-    }
+    },
+    "help": "Kinds: comma-separated, empty for any. Approve on an ask only ever widens a row."
   },
   "settings": {},
   "permissions": []

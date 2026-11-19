@@ -117,7 +117,13 @@
       "attention_dismiss": "Dismiss",
       "attention_comment": "Comment",
       "attention_mock": "A mock: open it on the PC.",
-      "attention_answered": "Answered"
+      "attention_answered": "Answered",
+      "feed_template_failed": "This view's template could not be read.",
+      "full_title": "Full text",
+      "full_back": "‹ Summary",
+      "full_words": "{name} words",
+      "full_loading": "loading the rest…",
+      "full_opening": "Opening"
     },
     "tv_panel": {
       "width": 480,

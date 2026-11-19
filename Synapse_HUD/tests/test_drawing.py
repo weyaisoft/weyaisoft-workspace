@@ -234,7 +234,7 @@ console.log(JSON.stringify([
                                                      label="Made")
         self.assertEqual(ids(drawing.menu(self.store, Tree(self.store), made["id"]))[1:7],
                          ["add_app", "browse", "rename", "fill", "remove", "close"])
-        for panel in ("hud.settings", "hud.monitor", "hud.layout", "hud.voice"):
+        for panel in ("hud.settings", "hud.monitor", "hud.layout", "hud.voice", "hud.feed"):
             self.assertEqual(ids(drawing.menu(self.store, tree, panel)), ["opacity", "click_through", "reset"], panel)
 
     def test_menu_layers_own_sections_first_and_omit(self):
