@@ -16,6 +16,7 @@
     "confirm": {
       "title": "Close {label}?",
       "text": "Unsaved work will still ask before it closes.",
+      "script_text": "It is asked to end, and ended only if it cannot be asked.",
       "yes": "Close",
       "no": "Cancel"
     },

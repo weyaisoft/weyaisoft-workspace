@@ -3,7 +3,7 @@
   "parent_id": "store.styles",
   "kind": "style",
   "label": "Menu look",
-  "description": "The menu kind's look from the approved REQ-0014 mockup: title, sections and entries with their toggles, choices, sliders, fields and pickers.",
+  "description": "The menu kind's look from the approved REQ-0014 mockup: title, sections and entries with their toggles, choices, sliders, fields and pickers. run_gap: a key's run menu sits this many px under its dock at the key's left edge (Synapse_Overlay host.py POPUP_GAP); watch_ms: how often the host reads Escape while a menu shows (host.py POPUP_STEP_S).",
   "order": 3,
   "owner": "synapse",
   "lifetime": null,
@@ -123,6 +123,8 @@
       "gap": {
         "look": "menu_gap"
       },
+      "run_gap": 4,
+      "watch_ms": 20,
       "warn_yes_look": "primary",
       "warn_no_look": "normal",
       "save_icon": "icon.check",

@@ -10,7 +10,8 @@
   "fields": {
     "capability": "program.close",
     "inputs": {
-      "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe"
+      "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe",
+      "not_running": "T3 Code is not running"
     }
   },
   "settings": {},

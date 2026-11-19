@@ -14,7 +14,6 @@
     "icon": "icon.move",
     "behaviour": "hud.programs.t3code.right",
     "unlocked_only": true,
-    "edit_only": true,
     "not_at": "last"
   },
   "settings": {},

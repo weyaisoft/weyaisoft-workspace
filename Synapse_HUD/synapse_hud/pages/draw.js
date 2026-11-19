@@ -668,18 +668,24 @@
     });
     return found;
   }
-  // The picker entry of menu m named id that carries a list (options), or null.
+  // The picker entry of menu m named id that carries a list (options), or null. A choice's options are on its own
+  // line, never a list behind it.
   function pickerOf(m, id) {
     var found = null;
     if (!m || !id) return null;
-    m.sections.forEach(function (s) { s.entries.forEach(function (e) { if (e.id === id && e.options) found = e; }); });
+    m.sections.forEach(function (s) {
+      s.entries.forEach(function (e) { if (e.id === id && e.options && e.entry_type !== "choice") found = e; });
+    });
     return found;
   }
   function entry(ctx, e, o) {
-    // A slider or a field holds its own control, which a button may not contain: that line is not a button.
-    var holds = e.entry_type === "slider" || e.entry_type === "field";
+    // A field that commits on keys (Rename) is its line until the owner's click opens it (view.field: host.py
+    // open_field), as Synapse_Overlay's Rename turns into its field when clicked.
+    var shut = e.entry_type === "field" && e.key_commit && ctx.view.field !== e.id;
+    // A slider, a field or a choice holds its own controls, which a button may not contain: that line is not a button.
+    var holds = !shut && (e.entry_type === "slider" || e.entry_type === "field" || e.entry_type === "choice");
     var mi = el(holds ? "div" : "button", "mi"); if (!holds) mi.type = "button";
-    mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = e.entry_type;
+    mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = shut ? "opens" : e.entry_type;
     // A confirmation line (a string confirm) acts on a second click, as Synapse_Overlay's (panel.html dockUi.confirm):
     // the first click arms it, and armed it reads its confirm words in the confirm look. A warning (an object) shows
     // as a form when chosen.
@@ -687,13 +693,23 @@
     look(ctx, mi, "menu", armed ? o.confirm_look : "normal");
     if (e.tip) mi.title = e.tip;
     mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", armed ? e.confirm : e.label));
-    var trail = el("span"), t = e.entry_type;
-    if (t === "toggle") {
+    var trail = el("span"), t = shut ? "opens" : e.entry_type;
+    if (t === "opens") {  // Its line shows what the field holds (the dock's name).
+      trail = el("span", "val");
+      if (e.value !== undefined && e.value !== null) trail.appendChild(el("span", null, e.value));
+    } else if (t === "toggle") {
       mi.setAttribute("role", "menuitemcheckbox"); mi.setAttribute("aria-checked", String(!!e.value));
       trail = el("span", "tg" + (e.value ? " on" : ""));
     } else if (t === "choice") {
-      trail = el("span", "opts");
-      (e.options || []).forEach(function (x) { trail.appendChild(el("span", x.id === e.value ? "on" : "", x.label)); });
+      // Its options as radio buttons on the line, the one held marked (Synapse_Overlay's Behaviour and Layout radios):
+      // choosing one runs the entry with it.
+      trail = el("span", "opts"); trail.setAttribute("role", "radiogroup"); trail.setAttribute("aria-label", e.label);
+      (e.options || []).forEach(function (x) {
+        var on = x.id === e.value, b = el("span", on ? "on" : "", x.label);
+        b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", String(on));
+        b.dataset.option = x.id;
+        trail.appendChild(b);
+      });
     } else if (t === "picker") {
       trail = el("span", "val");
       if (e.value !== undefined && e.value !== null) trail.appendChild(el("span", null, e.value));
@@ -707,6 +723,7 @@
     } else if (t === "field") {
       var fi = el("input", "fld"); fi.type = "text"; fi.value = e.value === null || e.value === undefined ? "" : e.value;
       if (e.max_length) fi.maxLength = e.max_length; fi.setAttribute("aria-label", e.label);
+      if (e.key_commit) { fi.dataset.commit = "keys"; fi.dataset.was = fi.value; }  // Enter, Tab or leaving it saves.
       fi.spellcheck = false; fi.autocomplete = "off"; fi.dataset.fid = "field:" + e.id;
       if (e.fills) {
         // Its text is saved by its check icon, never by Enter or leaving it: keys on a dock act as nobody (the
@@ -737,13 +754,15 @@
   // edge (kept clear of the frame's sides) and gap (from the dock), the button style's tooltip_gap (from the key).
   // at: the anchor's and its dock's boxes (a, dk) where they are not drawn here (the tooltip and menu windows: tip and
   // menu below), and for a dock's own menu the bottom of its title bar (bar, frame px; null when it has none).
+  // mode run: a key's run menu, under its dock at the key's left edge, the menu style's run_gap from the dock
+  // (Synapse_Overlay host.py Popup: POPUP_GAP), above the dock when there is no room below, kept on the screen.
   function place(ctx, box, anchor, mode, at) {
     var container = ctx.container, mo = style(ctx, "menu").options, bo = style(ctx, "button").options;
-    var edge = mo.edge || 0, gap = mo.gap || 0, tipGap = bo.tooltip_gap || 0;
+    var edge = mo.edge || 0, gap = mode === "run" ? mo.run_gap || 0 : mo.gap || 0, tipGap = bo.tooltip_gap || 0;
     var c = container.getBoundingClientRect(), a = at ? at.a : anchor.getBoundingClientRect();
     var dk = at ? at.dk : (anchor.closest(".dock") || anchor).getBoundingClientRect();
     var w = box.offsetWidth, h = box.offsetHeight;
-    var left = mode === "tip" ? a.left - c.left + a.width / 2 - w / 2 : a.left - c.left - edge;
+    var left = mode === "tip" ? a.left - c.left + a.width / 2 - w / 2 : a.left - c.left - (mode === "run" ? 0 : edge);
     left = Math.max(edge, Math.min(left, Math.max(edge, c.width - w - edge)));
     var below = mode === "tip" ? a.bottom - c.top + tipGap : dk.bottom - c.top + gap;
     var up = c.height > 0 && below + h > c.height - edge && dk.top - c.top - h - gap >= 0;
@@ -1555,7 +1574,9 @@
     box = container.firstChild;
     if (!box) return null;
     var c = container.getBoundingClientRect();
-    place(ctx, box, null, "menu", {a: inFrame(c, at.key), dk: inFrame(c, at.dock), bar: at.bar});
+    // Out of edit mode a key's right-click menu is its run menu, under the key (Synapse_Overlay's quick menu).
+    var run = !view.edit && !!(model.menus[view.menu] || {}).right_click;
+    place(ctx, box, null, run ? "run" : "menu", {a: inFrame(c, at.key), dk: inFrame(c, at.dock), bar: at.bar});
     if (moving && box.dataset.up) motionVars(box, look.motion_menus, look, "up", "--menu");  // Auto: away from the dock.
     return box;
   }

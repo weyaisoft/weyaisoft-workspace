@@ -1,0 +1,21 @@
+{
+  "id": "menu.button.left",
+  "parent_id": "menu.button",
+  "kind": "menu_entry",
+  "label": "Move left",
+  "description": "Moves the key one place towards the start of its dock.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "button",
+    "entry_type": "action",
+    "label": "Move left",
+    "icon": "icon.move",
+    "behaviour": "behaviour.move_left",
+    "unlocked_only": true,
+    "not_at": "first"
+  },
+  "settings": {},
+  "permissions": []
+}

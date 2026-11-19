@@ -217,6 +217,15 @@ def _unlocked(store, node_id, doing):
         raise CapabilityError(f"{node.get('label') or node_id} is in a locked dock: unlock it to {doing}")
 
 
+def _not_full(store, dock_id):
+    """Refuse a key into a dock that holds its keys_max already, in its full_note words (Synapse_Overlay docks.py:
+    "the dock is full (59 apps)")."""
+    from .tree import Tree
+    room, words = Tree(store).room(dock_id)
+    if room == 0:
+        raise CapabilityError(words)
+
+
 def _remove(ctx):
     from .tree import Tree
     node = _removable(ctx.store, ctx.inputs["target"])
@@ -267,6 +276,8 @@ def _move(ctx):
             raise CapabilityError(f"{node['label'] or target} is already in {parent['label'] or to}")
         _unlocked(store, target, "move it")
         _unlocked(store, to, "move anything into it")
+        if node["kind"] == "button":
+            _not_full(store, to)  # Checked in the move's own transaction.
         row =[n["order"] for n in store.children(to) if n["kind"] == node["kind"]]
         tree = Tree(store)
         tree.move(target, to, node["revision"], order=max(row, default=-1) + 1)

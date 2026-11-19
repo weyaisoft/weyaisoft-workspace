@@ -55,12 +55,25 @@
     if (!entry || entry.dataset.type === "slider") return;  // A slider's range says what changed, on release (change).
     var id = entry.dataset.entry;
     var chose = {type: "choose", node: node, entry: id};
-    if (entry.dataset.type === "field") {  // A field acts only by its check icon, with the text typed.
+    if (entry.dataset.type === "opens") {  // Rename's line: the owner's own click opens its field (host.py open_field).
+      post(how(e, {type: "field_open", node: node, entry: id}));
+      return;
+    }
+    if (entry.dataset.type === "field") {  // A field acts by its check icon, with the text typed.
       if (!e.target.closest("[data-save]")) return;
       var input = entry.querySelector("input");
       chose.value = input ? input.value : "";
       post(how(e, chose));
       state({close: true});
+      return;
+    }
+    // One of a choice's radio options (Behaviour, Layout): chosen with that option, and the menu stays open with the
+    // new one marked once the host has it; the one already marked does nothing (Synapse_Overlay panel.html choiceLine).
+    if (entry.dataset.type === "choice") {
+      var opt = e.target.closest("[data-option]");
+      if (!opt || !entry.contains(opt) || opt.getAttribute("aria-checked") === "true") return;
+      chose.option = opt.dataset.option;
+      post(how(e, chose));
       return;
     }
     if (!entry.dataset.confirmed && SynapseDraw.warningOf(m, id)) { state({confirm: id}); return; }  // Its warning first.
@@ -83,16 +96,37 @@
     if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) { hovered = null; post({type: "field", on: false}); }
   });
   document.addEventListener("focusin", function (e) {
-    if (e.target.matches && e.target.matches(FIELD)) { before = e.target.value; post({type: "focus"}); }
+    if (!(e.target.matches && e.target.matches(FIELD))) return;
+    before = e.target.value; post({type: "focus"});
+    // Each focus is a new edit: after Escape (or leaving it unchanged) Rename commits again; the host still takes one
+    // commit per opening.
+    if (e.target.dataset && e.target.dataset.commit === "keys") delete e.target.dataset.done;
   });
+  // Rename alone (key_commit, data-commit keys) commits its text on Enter, Tab or leaving it, once, if changed; the
+  // host takes it only for the field the owner's click opened (the owner, 19 November 2026: Rename alone commits on Enter,
+  // Tab or blur). Escape puts the old text back and commits nothing. Every other field saves nothing by a key.
+  function keyCommit(f, close) {
+    if (!f.dataset || f.dataset.commit !== "keys" || f.dataset.done) return;
+    f.dataset.done = "yes";
+    var entry = f.closest("[data-entry]"), node = view().menu;
+    if (!entry || !node || f.value.trim() === String(f.dataset.was || "").trim()) return;
+    post({type: "choose", node: node, entry: entry.dataset.entry, value: f.value, key: true});
+    if (close) state({close: true});
+  }
   document.addEventListener("focusout", function (e) {
-    if (e.target.matches && e.target.matches(FIELD)) post({type: "blur"});
+    if (!(e.target.matches && e.target.matches(FIELD))) return;
+    keyCommit(e.target, false);
+    post({type: "blur"});
   });
   document.addEventListener("keydown", function (e) {
     if (!(e.target.matches && e.target.matches(FIELD))) return;
     if (e.key === "Escape") {  // Puts back the text it had when it took focus.
-      e.target.value = before; e.preventDefault(); note(e.target); e.target.blur();
-    } else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.target.blur(); }  // Done; saves nothing.
+      e.target.value = before; e.preventDefault(); note(e.target);
+      if (e.target.dataset) e.target.dataset.done = "yes";  // Nothing to commit.
+      e.target.blur();
+    } else if (e.key === "Enter" || e.key === "Tab") {  // Done: Rename commits it; any other field saves nothing.
+      e.preventDefault(); keyCommit(e.target, true); e.target.blur();
+    }
   });
   function note(f) {  // Keep what a field holds; the search's text filters the list at once.
     if (!f.dataset.fid) return;

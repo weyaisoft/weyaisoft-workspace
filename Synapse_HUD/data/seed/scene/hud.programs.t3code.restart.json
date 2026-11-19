@@ -13,7 +13,9 @@
       "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe",
       "start": {
         "$setting": "program.start"
-      }
+      },
+      "not_running": "T3 Code is not running",
+      "not_closed": "T3 Code did not close, so it was not started again"
     }
   },
   "settings": {},

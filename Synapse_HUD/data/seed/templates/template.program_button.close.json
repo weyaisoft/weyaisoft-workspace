@@ -10,7 +10,8 @@
   "fields": {
     "capability": "program.close",
     "inputs": {
-      "program": "{program}"
+      "program": "{program}",
+      "not_running": "{name} is not running"
     }
   },
   "settings": {},

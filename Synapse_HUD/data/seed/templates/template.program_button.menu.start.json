@@ -2,23 +2,30 @@
   "id": "template.program_button.menu.start",
   "parent_id": "template.program_button.menu",
   "kind": "menu_entry",
-  "label": "Start in the background",
-  "description": "The {name} menu's Start in the background toggle: on starts it behind other windows, off in front.",
+  "label": "Behaviour",
+  "description": "The {name} menu's Behaviour: Start in the background (behind other windows) or Bring to the front.",
   "order": 7,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "section": "program",
-    "entry_type": "toggle",
-    "label": "Start in the background",
+    "entry_type": "choice",
+    "label": "Behaviour",
     "icon": "icon.hide",
     "setting": "program.start",
-    "values": {
-      "on": "background",
-      "off": "front"
-    },
+    "options": [
+      {
+        "id": "background",
+        "label": "Start in the background"
+      },
+      {
+        "id": "front",
+        "label": "Bring to the front"
+      }
+    ],
     "unlocked_only": true,
-    "edit_only": true
+    "edit_only": true,
+    "no_script": true
   },
   "settings": {},
   "permissions": []

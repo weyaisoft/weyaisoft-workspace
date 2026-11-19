@@ -152,7 +152,9 @@ ASK_DOCK = "hud.ask"
 OVERRIDE_DOCK = "hud.override"  # The override's standing warning (REQ-0046), open while the override is on.
 TIP_DOCK = "hud.tip"  # The tooltip window's name (its title): no dock record, the host's own window.
 MENU_DOCK = "hud.menu"  # The menu window's name (its title): no dock record, the host's own window.
-MENU_STATES = ("pick", "confirm", "armed")  # What the menu window may ask the dock's page to show on its menu.
+MENU_STATES = ("pick", "confirm", "armed", "field")  # A dock's menu's state, as its page says it.
+RELAYED = ("pick", "confirm", "armed")  # What the menu window may ask the dock's page to show on its menu (not field:
+# a Rename field opens only on the owner's real click there, checked here: open_field).
 ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
 APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
@@ -703,6 +705,8 @@ class Host:
         self.raises = []
         self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
         self.closes = {}  # dock id -> n: its open menu closed by a press on another window, numbered like opens
+        self.escape_watching = False  # A thread reads Escape while a menu shows (watch_escape).
+        self.key_field = None  # [dock window, menu node, entry, shown]: the Rename field the owner opened (open_field).
         self.clicks.on_press = self.outside_press
         self.webview = None
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
@@ -1149,7 +1153,8 @@ class Host:
         got the click (real_release); press: the press alone, with no release yet (a drag starting). Only then does
         it act as the owner. Injected input (another program's SendInput or mouse_event, voice control, eye trackers)
         and keys (watching the keyboard would see every key he types) act as nobody. The press and release are used
-        up, so they never count for a second message."""
+        up, so they never count for a second message. One exception, the owner, 19 November 2026: Rename alone commits
+        on Enter, Tab or blur, and only in the Rename field his own click here opened (open_field, key_commit)."""
         at, bound, window.press = self._at(message), window.press, None
         if at is None or bound is None or armed_at is None or bound[2] < armed_at:
             return False
@@ -1819,10 +1824,57 @@ class Host:
             for window in self.windows.values():
                 if getattr(window, "menu_open", False) and window.hwnd and win32.root(window.hwnd) != hit \
                         and window is not on_menu:
-                    window.menu_open = False
-                    self.open_count += 1
-                    self.closes[window.node_id] = self.open_count
-                    self.dirty.set()
+                    self._shut_menu_of(window)
+
+    def _shut_menu_of(self, window):
+        """Tell window's page its open menu has shut (numbered like openings, view.close), as a press elsewhere, Escape
+        or another part's menu taking the menu window shuts it. Called with self.lock held."""
+        window.menu_open = False
+        self.open_count += 1
+        self.closes[window.node_id] = self.open_count
+        self.dirty.set()
+
+    def watch_escape(self):
+        """While a menu shows, Escape shuts it (Synapse_Overlay's Popup._watch reads Escape every POPUP_STEP_S): the
+        docks and the menu window never take the keyboard, so the host reads Escape's state (only that key, never what
+        the owner types) every style.menu watch_ms. Escape already held when the menu opened counts once let go and
+        pressed again; while a field in the menu window has the keyboard, its own Escape puts its text back instead."""
+        with self.lock:
+            if self.escape_watching:
+                return
+            self.escape_watching = True
+        ms = ((self.store.get("style.menu") or {}).get("fields", {}).get("options", {})).get("watch_ms")
+        if not isinstance(ms, (int, float)) or isinstance(ms, bool) or ms <= 0:
+            with self.lock:
+                self.escape_watching = False
+            self.log(f"style.menu watch_ms is {ms!r}, not a number of ms above 0: Escape does not shut menus")
+            return
+        step = ms / 1000
+
+        def run():
+            try:
+                down = win32.escape_down()
+                while not self.stopping.is_set():
+                    with self.lock:
+                        on = self.menu_on
+                    if on is None:
+                        return
+                    self.stopping.wait(step)
+                    now = win32.escape_down()
+                    pressed, down = now and not down, now
+                    menu = self.menu_window
+                    with self.lock:
+                        if pressed and self.menu_on is on and not getattr(menu, "focused", False):
+                            self._shut_menu_of(on[0])
+            except Exception:  # noqa: BLE001 - logged; the next menu shown watches again.
+                self.log(f"menu Escape watch: {traceback.format_exc(limit=3)}")
+            finally:
+                with self.lock:
+                    self.escape_watching = False
+                    again = self.menu_on is not None
+                if again and not self.stopping.is_set():
+                    self.watch_escape()  # A menu shown as this watch ended.
+        threading.Thread(target=run, daemon=True, name="menu-escape").start()
 
     def sync_opened(self):
         """Menus the open capability opened (a press that opens a picker): each is drawn as the menu of the element it
@@ -1954,6 +2006,9 @@ class Host:
                     continue
                 window.leaving = None
                 self.hide_tip(window)
+                with self.lock:
+                    if self.menu_on is not None and self.menu_on[0] is window:
+                        self._shut_menu_of(window)  # The dock hid: its menu has shut (Synapse_Overlay's popup).
                 self.hide_menu(window)
                 win32.put_away(window.hwnd)
                 window.visible = False
@@ -2459,12 +2514,22 @@ class Host:
                     menu_at={"key": message["key"], "dock": message["dock"], "bar": bar})
         drawn_model = {**model, "view": view}
         with self.lock:  # Asked and handed over in one order, so the newest ask is the model drawn last.
+            if self.menu_on is not None and self.menu_on[0] is not window:
+                self._shut_menu_of(self.menu_on[0])  # Another part's menu takes the window: the first one has shut.
+            held = self.key_field
+            if held is not None and (held[0] is not window or held[1] != node):
+                self.key_field = None  # Another menu shows: the field the owner opened went.
+            elif held is not None and states.get("field") == held[2]:
+                held[3] = True  # The dock's page shows it open.
+            elif held is not None and held[3]:
+                self.key_field = None  # Shown open, now shut.
             self.menu_on = (window, node, window.frame)
             if window.hwnd:
                 menu.follow_scale(win32.scale(window.hwnd))
             again = not menu.draw(drawn_model) and menu.drawn
         if again:
             self.show_menu(menu.drawn)  # Drawn already for this menu where it is: shown again as it was.
+        self.watch_escape()
 
     def _menu_message(self, window, message, kind, turn):
         """The menu window's page: ready, drawn, down (the owner's press bound to its mouse-down, as on a dock), choose (an
@@ -2488,6 +2553,27 @@ class Host:
                 window.page_focus()
             elif kind == "blur":
                 window.page_blur()
+            elif kind == "field_open":  # the owner's click on a Rename line: its field opens (key_commit).
+                real = not turn.late and self.by_owner(window, message)
+                turn.done()
+                self.open_field(window, message, real)
+            elif kind == "choose" and message.get("key") is True:  # A Rename field's Enter, Tab or blur.
+                turn.done()
+                with self.lock:
+                    on, armed = self.menu_on, self.key_field
+                    ok = on is not None and armed is not None and \
+                        tuple(armed[:3]) == (on[0], message.get("node"), message.get("entry"))
+                    if ok:
+                        self.key_field = None  # One commit per opening.
+                if not ok or not on[0].visible:
+                    self.log(f"{window.node_id}: choose by a key ignored: {message.get('entry')!r} is not a Rename "
+                             "field the owner's click opened")
+                else:
+                    self.choose(on[0], message, window.model, by_key=True)
+                    # Committed: its field turns back into its line (Synapse_Overlay's Rename), so it never shows a
+                    # field that no longer commits; another commit needs his click on that line again.
+                    said = json.dumps({"node": on[1], "field": None}, ensure_ascii=True)
+                    on[0].jobs.put(("js", f"window.synapseHud && window.synapseHud.menuState({said})"))
             elif kind == "choose":
                 with self.lock:
                     on = self.menu_on
@@ -2507,7 +2593,7 @@ class Host:
                 with self.lock:
                     on = self.menu_on
                 said = {"close": True} if message.get("close") is True else \
-                    {k: message[k] for k in MENU_STATES if isinstance(message.get(k), str)}
+                    {k: message[k] for k in RELAYED if isinstance(message.get(k), str)}
                 if on is None or message.get("node") != on[1] or len(said) != 1:
                     return
                 said["node"] = on[1]
@@ -2515,6 +2601,23 @@ class Host:
                                 f"{json.dumps(said, ensure_ascii=True)})"))
         except Exception:  # noqa: BLE001 - logged; the page carries on.
             self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
+
+    def open_field(self, menu_window, message, real):
+        """the owner's real click on a key_commit field's line in the menu window (Rename): its field opens on the dock's
+        page and is the one field whose Enter, Tab or blur may commit (the owner, 19 November 2026: Rename alone commits
+        on Enter, Tab or blur). Anything else, or a click that was not his, opens nothing."""
+        with self.lock:
+            on = self.menu_on
+        node, entry = message.get("node"), message.get("entry")
+        menu = ((menu_window.model or {}).get("menus") or {}).get(node) if on is not None and node == on[1] else None
+        drawn = next((e for s in (menu or {}).get("sections", []) for e in s["entries"] if e["id"] == entry), None)
+        if not real or drawn is None or drawn.get("entry_type") != "field" or not drawn.get("key_commit"):
+            self.log(f"{menu_window.node_id}: field_open ignored: not the owner's own click on a Rename line showing")
+            return
+        with self.lock:
+            self.key_field = [on[0], node, entry, False]  # False until the dock's page says it shows open.
+        said = json.dumps({"node": node, "field": entry}, ensure_ascii=True)
+        on[0].jobs.put(("js", f"window.synapseHud && window.synapseHud.menuState({said})"))
 
     def show_menu(self, drawn):
         """The menu window's page drew: if it drew the newest menu asked for, and its dock still shows where the page
@@ -2551,6 +2654,7 @@ class Host:
             if owner is not None and (self.menu_on is None or self.menu_on[0] is not owner):
                 return
             self.menu_on = None
+            self.key_field = None  # Its Rename field went with it.
             if menu is not None and menu.visible and menu.hwnd:
                 win32.put_away(menu.hwnd)
                 menu.visible = False
@@ -2565,9 +2669,9 @@ class Host:
             return None
         return self.store.get(node_id)
 
-    def choose(self, window, message, drawn_model=None):
+    def choose(self, window, message, drawn_model=None, by_key=False):
         """An entry of a menu of window's dock, as drawn from drawn_model (the menu window's: what the owner saw), else
-        from the model last handed to the dock's page."""
+        from the model last handed to the dock's page. by_key: a Rename field's Enter, Tab or blur (key_commit)."""
         model = window.model if drawn_model is None else drawn_model
         node_id, entry_id = message.get("node"), message.get("entry")
         node = self.store.get(node_id) if isinstance(node_id, str) and model and node_id in model["nodes"] \
@@ -2582,8 +2686,17 @@ class Host:
             return  # A picker runs only for an entry of the list the page was given.
         entry = self.store.get(entry_id)
         f = entry["fields"]
+        if by_key and not (f.get("entry_type") == "field" and f.get("key_commit") and f.get("fills")):
+            self.log(f"{window.node_id}: chose {entry_id} for {node['id']} by a key: refused, only Rename commits so")
+            return
         if f.get("unlocked_only") and self.tree.locked(node["id"]):
             self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, the dock is locked")
+            layers = drawing._layers(self.store, self.tree, node)
+            said = next((x["fields"]["locked_note"] for x in reversed(layers) if x["fields"].get("locked_note")), None)
+            if said:  # Its menu's refusal words (Synapse_Overlay: the dock is locked: unlock it first).
+                with self.lock:
+                    self.menu_notes[node["id"]] = said
+                self.dirty.set()
             return  # Drawn before the lock: a locked dock allows only what Synapse_Overlay's lock allows.
         offered = drawing.menu(self.store, self.tree, node["id"], self.current_view()) or {"sections": []}
         if not any(e["id"] == entry_id for s in offered["sections"] for e in s["entries"]):
@@ -2616,6 +2729,9 @@ class Host:
                 return
             self.set_setting(node["id"], f["setting"], value)
             self.log(f"{window.node_id}: set {f['setting']} on {node['id']} to {value}")
+        elif f.get("setting") and f.get("entry_type") == "choice":  # One of its options (Behaviour): kept as it is.
+            self.set_setting(node["id"], f["setting"], option)
+            self.log(f"{window.node_id}: set {f['setting']} on {node['id']} to {option}")
         elif f.get("setting") and f.get("entry_type") == "toggle":
             now = drawing._at(self.settings(node["id"]), f["setting"])
             values = f.get("values")  # A toggle over a setting that is not true or false: its on and off values.
