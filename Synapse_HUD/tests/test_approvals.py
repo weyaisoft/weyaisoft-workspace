@@ -11,6 +11,7 @@ from pathlib import Path
 
 from synapse_hud.core.answers import Answers
 from synapse_hud.core.approvals import Approvals, free_step
+from synapse_hud.core.approvals import config as approvals_config
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.kept import Kept, KeptError
@@ -230,6 +231,23 @@ class ApprovalTests(unittest.TestCase):
         look.join(5)
         self.assertEqual(found, [0], "a free step was looked for for ever")
         self.assertEqual(free_step(0, {0, 72}, 72), 144)
+        # Review A (round 3): the warning's own making, not only the helper, stops at step 0.
+        self.perms.set_approval_mode("agent:alpha", "bypass", OWNER)
+        first = self.store.get(self.approvals.warnings.dock_id("agent:alpha"))["settings"]["placement"]["offset_y"]
+
+        class Taken(set):
+            looks = 0
+
+            def __contains__(self, y):
+                Taken.looks += 1
+                if Taken.looks > 100:
+                    raise AssertionError("a free step was looked for for ever")
+                return set.__contains__(self, y)
+
+        warning = {**approvals_config(self.store)["warning"], "step_y": 0}
+        dock = self.approvals.warnings.dock_id("agent:beta")
+        self.approvals.warnings._make(dock, "agent:beta", warning, Taken({first}))
+        self.assertEqual(self.store.get(dock)["settings"]["placement"]["offset_y"], first)
 
     def test_owner_closing_the_warning_as_an_agent_asks_for_bypass_again_leaves_it_at_ask(self):
         """Review B: approval_mode_request read bypass as on, then set bypass as the owner, so his x landing between the
