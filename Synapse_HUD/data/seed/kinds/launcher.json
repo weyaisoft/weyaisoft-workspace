@@ -13,6 +13,7 @@
       "additionalProperties": false,
       "required": [
         "words",
+        "enter",
         "groups"
       ],
       "$defs": {
@@ -91,6 +92,29 @@
             "click_only": {
               "$ref": "#/$defs/text",
               "description": "The reason when Enter was pressed on an entry that runs on a click only ({label})."
+            }
+          }
+        },
+        "enter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fresh_s",
+            "catch_up_s"
+          ],
+          "description": "How the window host tells the owner's own Enter in the search (host.py real_enter).",
+          "properties": {
+            "fresh_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2,
+              "description": "An Enter key-down older than this, in seconds, when the page's Enter arrives was not the one that sent it (1). At most host.py CLICK_FRESH_S, the bound on the owner's own click."
+            },
+            "catch_up_s": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "How long, in seconds, the page's Enter waits for its key's raw input to be read (0.25, as host.py CATCH_UP_S for a click). At most host.py ORDER_WAIT_S, as long as the page's next message waits on this one."
             }
           }
         },

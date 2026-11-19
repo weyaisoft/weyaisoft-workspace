@@ -16,6 +16,10 @@
       "gone": "that command is no longer in the list",
       "click_only": "{label} runs on a click only"
     },
+    "enter": {
+      "fresh_s": 1,
+      "catch_up_s": 0.25
+    },
     "groups": [
       {
         "id": "docks",

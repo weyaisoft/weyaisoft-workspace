@@ -189,7 +189,6 @@ FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A press or release older than this when the page's message arrives was not the one that sent it.
 CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its click (posted at the same time) to be read.
-ENTER_FRESH_S = 1  # An Enter key-down older than this when the launcher's Enter arrives was not the one that sent it.
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
 CLICKS = ("press", "choose", "control", "drag", "setting", "act")  # Page messages that act as the owner on his own click.
 LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
@@ -1097,19 +1096,20 @@ class Host:
             if took and front and front not in self.hwnds():
                 self.view.close(dock_id)
 
-    def real_enter(self, window):
+    def real_enter(self, window, node):
         """Whether the launcher page's Enter is the owner's own key: its window has the keyboard (it is in front) and an
-        Enter key went down on a keyboard device just before (ENTER_FRESH_S) while it was in front, not used by an
-        earlier Enter (win32.Hotkeys.take_enter, which keeps nothing of any other key): one pressed in another app
-        before the launcher opened never counts. A program's made-up Enter comes with no
-        device, so it never counts, nor does a page message with no key behind it. Its raw input may be read just after
-        the page's message, so this waits up to CATCH_UP_S for it. The second exception to keys acting as nobody
+        Enter key went down on a keyboard device just before (the launcher record's enter.fresh_s) while it was in
+        front, not used by an earlier Enter (win32.Hotkeys.take_enter, which keeps nothing of any other key): one
+        pressed in another app before the launcher opened never counts. A program's made-up Enter comes with no device,
+        so it never counts, nor does a page message with no key behind it. Its raw input may be read just after the
+        page's message, so this waits up to enter.catch_up_s for it. The second exception to keys acting as nobody
         (the owner, 19 November 2026: Enter runs every launcher entry, as Synapse_Overlay's; the first is Rename)."""
         hotkeys = self.hotkeys
         if hotkeys is None or not window.hwnd or win32.foreground() != window.hwnd:
             return False
-        end = time.monotonic() + CATCH_UP_S
-        while not hotkeys.take_enter(ENTER_FRESH_S, window.hwnd):
+        timing = node["fields"]["enter"]  # kind.launcher: from the launcher's record.
+        end = time.monotonic() + float(timing["catch_up_s"])
+        while not hotkeys.take_enter(float(timing["fresh_s"]), window.hwnd):
             if time.monotonic() >= end:
                 return False
             time.sleep(0.01)
@@ -2750,7 +2750,8 @@ class Host:
                 self.launcher_message(window, message)
             elif kind == "launch":  # Enter in its search: only the owner's real Enter while it has the keyboard.
                 node = self._own_node(window, message.get("node"))
-                real = node is not None and node["kind"] == "launcher" and not turn.late and self.real_enter(window)
+                real = (node is not None and node["kind"] == "launcher" and not turn.late
+                        and self.real_enter(window, node))
                 turn.done()
                 if real:
                     self.launcher_act(window, node, message, by_key=True)

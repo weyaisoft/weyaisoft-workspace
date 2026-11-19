@@ -23,7 +23,7 @@ from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import System
 from synapse_hud.core.services import Services
-from synapse_hud.core.store import Store
+from synapse_hud.core.store import RecordInvalid, Store
 from synapse_hud.core.themes import theme_in_use
 from synapse_hud.host.win32 import VK_RETURN
 
@@ -304,6 +304,27 @@ class Running(Base):
         self.assertFalse(self.hud.view.is_open("hud.attention"))
         self.launch(host, w, "overlay.attention")
         self.assertTrue(self.hud.view.is_open("hud.attention"))
+
+    def test_the_enter_timing_comes_from_the_launchers_record(self):
+        """Review B: how fresh the owner's Enter must be and how long the page's Enter waits for it are the launcher
+        record's enter.fresh_s and enter.catch_up_s (kind.launcher), not the host's code; past the schema's bound,
+        refused."""
+        node = self.store.get(LIST)
+        fields = json.loads(json.dumps(node["fields"]))
+        with self.assertRaises(RecordInvalid):
+            self.store.update(LIST, {"fields": {**fields, "enter": {"fresh_s": 5, "catch_up_s": 0.5}}},
+                              node["revision"])
+        self.store.update(LIST, {"fields": {**fields, "enter": {"fresh_s": 0.5, "catch_up_s": 0.5}}}, node["revision"])
+        host = self.host()
+        self.foreground([0x500])
+        w = self.window(host)
+        takes = mock.Mock(return_value=False)
+        host.hotkeys = SimpleNamespace(take_enter=takes)
+        ticks = iter([100.0, 100.3, 100.6])
+        with mock.patch("synapse_hud.host.host.time.monotonic", side_effect=lambda: next(ticks)), \
+                mock.patch("synapse_hud.host.host.time.sleep"):
+            self.assertFalse(host.real_enter(w, self.store.get(LIST)))
+        self.assertEqual(takes.call_args_list, [mock.call(0.5, w.hwnd)] * 2)  # Still waiting at 0.3, past 0.25.
 
     def test_enter_on_an_entry_set_to_click_only_says_so_and_runs_nothing(self):
         """by_key stays a data choice: an entry set false runs on a click only, and Enter on it says so at the top."""
