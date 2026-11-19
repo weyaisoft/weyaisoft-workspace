@@ -17,8 +17,8 @@ than that are not listed. The setting is written only when it changes.
 The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
 set it, no tool does): the owner's camera while it is here; else a phone's back camera, one on the cable first, then a
 phone's front camera, then any camera not on a TV. Screens show the pick: a Camera tab on a phone or tablet (its
-picture while the active mode allows the camera; the gate is not yet wired to the HUD's capture modes, core/modes.py, so it stays shut and the tab says so)
-and on a TV the camera panel drawn over what it shows (Screens.overlay, at the screen's corner), which that screen's
+picture while the active mode allows the camera; the gate is not yet wired to core/modes.py, so it stays shut and
+the tab says so) and on a TV the camera panel drawn over what it shows (Screens.overlay, at the screen's corner), which that screen's
 Camera switch on the Screens panel turns off; an x, where one shows, closes it until that switch changes.
 
 Camera windows (REQ-0033): any listed camera opens in a window of its own, a dock made once per camera from the

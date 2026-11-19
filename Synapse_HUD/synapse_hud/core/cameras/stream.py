@@ -8,7 +8,7 @@ camera id under a secret this run made (Cameras.stream_key), so only the page th
 
 GET /camera/stream?s=<serial>&t=<its page token>&n=<epoch>[&fps=1..30]: a screen's picture (Synapse_Overlay's): the
 picked camera, at the fps given or the screen's camera frame rate, while the screen shows the camera, the pick and the
-mode are unchanged and the mode allows the camera (not yet wired to the HUD's capture modes, core/modes.py: refused 409 until it is).
+mode are unchanged and the mode allows the camera (not yet wired to core/modes.py: refused 409 until it is).
 GET /camera/panel, /camera/panel.js, /camera/panel.css: the TV's camera panel (fixed files), drawn by Synapse Screen.
 GET /camera/state?s=&t=: what the panel shows (Cameras.screen_view), the theme's tokens it is drawn in, its words, and
 close: whether its x is shown (Screens.touch: a touch screen this PC read, never a TV).
