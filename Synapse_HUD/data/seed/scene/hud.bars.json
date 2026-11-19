@@ -21,7 +21,6 @@
       "click_through": true
     },
     "show": {
-      "when": "always",
       "closable": false
     },
     "sizing": {

@@ -1,0 +1,33 @@
+{
+  "id": "config.auto_hide",
+  "parent_id": "store.config",
+  "kind": "auto_hide",
+  "label": "Auto-hide",
+  "description": "Per-dock auto-hide (REQ-0003, REQ-0043): Synapse_Overlay's pointer look every 0.25 s, its hover dock's 1 s, the docks that always show (its cog and bell), the docks that let clicks through (its monitor-bars) and the words for a rule refused.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "tick_s": 0.25,
+    "hover_hide_s": 1,
+    "always": [
+      "hud.control",
+      "hud.notifications"
+    ],
+    "click_through": [
+      "hud.bars"
+    ],
+    "words": {
+      "always": "{dock}: the Control dock and the bell's dock always show",
+      "pair": "{dock}: show hotkey and a hotkey go together",
+      "own": "{dock}: {key} is Synapse's key for {action}",
+      "taken": "{dock}: {key} already shows {other}",
+      "types": "{dock}: {key} types {char} on this keyboard",
+      "not_a_key": "{dock}: {key} is not a key the HUD can hold",
+      "under_pointer": "{dock}: hide under the pointer is only for a dock that lets clicks through, not shown on hover",
+      "not_used": "auto-hide: {dock}'s rule is not used ({reason})"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

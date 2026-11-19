@@ -55,9 +55,32 @@
                   ]
                 }
               }
+            },
+            "show": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "when": {
+                  "enum": [
+                    "always",
+                    "hover",
+                    "hotkey",
+                    "needs_owner"
+                  ]
+                },
+                "hotkey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "hide_under_pointer": {
+                  "type": "boolean"
+                }
+              },
+              "description": "When the dock shows while this layout is in use (Synapse_Overlay's layout rule: show always, hover, hotkey or needed, a hotkey, hide_under_pointer), under any the dock's own record sets itself (the overlay's plan frame wins over the rule). Read from this layout's docks plan only, never from frames, and never written onto the dock: another layout in use brings its own or none."
             }
           },
-          "description": "A dock's place: its placement and sizing, and its frame's opacity, lock, clicks pass through and auto-hide (Synapse_Overlay's layout region plus frames file entry)."
+          "description": "A dock's place: its placement and sizing, its frame's opacity, lock, clicks pass through and auto-hide (Synapse_Overlay's layout region plus frames file entry), and when it shows (show)."
         }
       },
       "properties": {
