@@ -204,11 +204,13 @@ class Cameras:
         return list(values.get("cameras") or []), values.get("camera_pick") or AUTO
 
     def capture(self):
-        """camera_capture as the camera list has it, else as its kind ships it: the capture the active mode must have
-        on for a screen's picture (build() hands Modes.allows of it to the gate)."""
+        """camera_capture as the camera list itself sets it, else as its kind ships it: the capture the active mode must
+        have on for a screen's picture (build() hands Modes.allows of it to the gate). Read from the list alone, never
+        inherited: a dock above it must not change what the privacy gate checks (issue 329)."""
         node = self.holder()
-        if node is not None:
-            return self.tree.settings(node["id"])["values"]["camera_capture"]
+        own = (node or {}).get("settings", {}).get("camera_capture")
+        if isinstance(own, str) and own:
+            return own
         return self.store.kinds.by_name["camera_list"]["fields"]["default_settings"]["camera_capture"]
 
     def timing(self):

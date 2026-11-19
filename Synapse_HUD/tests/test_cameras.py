@@ -434,6 +434,20 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class CaptureSettingTests(CameraBase):
+    def test_the_gates_capture_is_read_from_the_camera_list_alone_never_a_dock_above_it(self):
+        """Regression (issue 329): camera_capture came through the settings cascade, so a dock above the camera list
+        could change what the privacy gate checks."""
+        self.assertEqual(self.cams.capture(), "camera")  # The kind's default.
+        parent = self.store.get(self.store.get(LIST)["parent_id"])
+        self.store.update(parent["id"], {"settings": {**parent["settings"], "camera_capture": "screen"}},
+                          parent["revision"])
+        self.assertEqual(self.cams.capture(), "camera")  # Not inherited.
+        node = self.store.get(LIST)
+        self.store.update(LIST, {"settings": {**node["settings"], "camera_capture": "screen"}}, node["revision"])
+        self.assertEqual(self.cams.capture(), "screen")  # The list's own setting is used.
+
+
 class PanelClickTests(CameraBase):
     """the owner's real clicks on the Cameras panel and a camera window, through the window host (raw input stood in)."""
 
