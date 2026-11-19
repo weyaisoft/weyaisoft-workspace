@@ -38,6 +38,7 @@
       "no_item": "no item {item_id} in {key}",
       "no_skin": "no skin {skin_id} (skins_list lists them)",
       "no_theme": "no theme {theme_id}: save the theme first",
+      "built_in": "{id} is a built-in {kind}: save yours under another id",
       "no_layout": "no layout {layout_id} (layouts_list lists them)",
       "no_containers": "you have no containers to save as a layout",
       "layout_taken": "layout {layout_id} is another client's",

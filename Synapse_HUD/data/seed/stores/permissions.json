@@ -264,12 +264,12 @@
     {
       "who": "agent:*",
       "what": "tool:styles",
-      "answer": "allow"
+      "answer": "ask"
     },
     {
       "who": "provider:*",
       "what": "tool:styles",
-      "answer": "allow"
+      "answer": "ask"
     }
   ]
 }

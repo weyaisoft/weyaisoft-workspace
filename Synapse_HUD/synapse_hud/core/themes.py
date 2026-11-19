@@ -104,6 +104,26 @@ def active_skin(store):
     return next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
 
 
+def built_in(store, record_id):
+    """A shipped theme or skin (data/seed), or one whose id the seed keeps reserved: never one an agent may save over."""
+    return store.from_seed(record_id) or store.shipped_removed(record_id)
+
+
+def trusted_look(store):
+    """(theme, skin) the trusted ask surface is drawn in: built-in records only, so no theme or skin an agent saved
+    (theme_save, skin_save, then skin_set) changes how it looks. The theme in use when it is built in, else the themes
+    store's fallback; its first built-in skin, or none."""
+    theme = theme_in_use(store)
+    if not store.from_seed(theme["id"]):
+        fallback = store.get(store.get(STORE_ID)["fields"]["fallback"] or "")
+        if fallback is None or fallback["kind"] != "theme" or not store.from_seed(fallback["id"]):
+            raise NotFound("no built-in theme to draw the ask in")
+        theme = fallback
+    skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]
+                 and store.from_seed(s["id"])), None)
+    return theme, skin
+
+
 def listing(store):
     """The skins and themes, built-in and the owner's own, and the skin and theme in use. Every record is checked by its
     kind when written, so none is refused here (the overlay's refused files)."""

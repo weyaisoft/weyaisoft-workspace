@@ -653,8 +653,10 @@ class Tools:
                                                                            call.args.get("offset", 0))}
 
     # Styles (core/themes.py; Synapse_Overlay's skins_list, skin_set, theme_save and skin_save): checked as the tool's
-    # permission on the themes store (tool:describe for the list; tool:styles, which the permission defaults allow for
-    # agents and providers, for the rest); each acts at once, as the overlay's. A theme or skin saved is the owner's own.
+    # permission on the themes store (tool:describe for the list; tool:styles for the rest, an ask for agents and
+    # providers by the permission defaults, so the owner allows it per agent as he grants the overlay's styles scope per
+    # token). A theme or skin saved is the owner's own; an agent's never takes a built-in's id, and the trusted ask
+    # surface is drawn in built-in looks only (themes.trusted_look).
 
     def _tool_words(self):
         try:
@@ -677,20 +679,27 @@ class Tools:
                                                        skin_id=call.args["skin_id"])) from None
         return {"answer": "allow", "active_skin": call.args["skin_id"]}
 
+    def _not_built_in(self, call, kind, record_id):
+        if call.caller != OWNER and themes_mod.built_in(self.store, record_id):
+            raise Refused(409, "built_in", fill_words(self._tool_words()["built_in"], kind=kind,
+                                                      id=record_id.partition(".")[2]))
+
     def theme_save(self, call):
+        v2, fields = themes_mod.theme_fields(_copy(call.args["theme"]))
+        self._not_built_in(call, "theme", f"theme.{v2['theme_id']}")
         asked = self.permit(call, [themes_mod.STORE_ID], [call.permission])
         if asked:
             return asked
-        v2, fields = themes_mod.theme_fields(_copy(call.args["theme"]))
         themes_mod.save(self.store, "theme", f"theme.{v2['theme_id']}", v2["label"], fields,
                         f"The {v2['label']} theme, saved with theme_save.")
         return {"answer": "allow", "saved": v2["theme_id"], "refused": []}
 
     def skin_save(self, call):
+        doc = _copy(call.args["skin"])
+        self._not_built_in(call, "skin", f"skin.{doc['skin_id']}")
         asked = self.permit(call, [themes_mod.STORE_ID], [call.permission])
         if asked:
             return asked
-        doc = _copy(call.args["skin"])
         theme = self.store.get(f"theme.{doc['theme_id']}")
         if theme is None or theme["kind"] != "theme":
             raise Refused(404, "not_found", fill_words(self._tool_words()["no_theme"], theme_id=doc["theme_id"]))
@@ -699,8 +708,9 @@ class Tools:
         return {"answer": "allow", "saved": doc["skin_id"], "refused": []}
 
     # Frames and saved container layouts (core/containers.py; Synapse_Overlay's frame_set, frame_reset, layouts_list,
-    # layout_save and layout_show): only the caller's own containers, checked as tool:styles on the container or on
-    # store.container_layouts; layout_save and layout_show as tool:items too, and a program item as tool:programs.
+    # layout_save and layout_show): only the caller's own containers, checked as tool:styles (an ask for agents by the
+    # defaults) on the container or on store.container_layouts; layout_save and layout_show as tool:items too, and a
+    # program item as tool:programs.
 
     def frame_set(self, call):
         a = call.args

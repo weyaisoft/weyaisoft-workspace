@@ -207,8 +207,9 @@ as the overlay's words that hide its tool and program, never its own line naming
 The rest (`synapse_hud/core/scene_read.py`, `core/themes.py`, `core/docks.py`, `config.agent_tools` for every ask's and
 refusal's words): scene_get, part_get, docks_list, panels_get, skins_list, layouts_list and dock_apps are reads, checked
 as tool:describe, each dock read only where the rules let the caller describe it and see it. skin_set, theme_save,
-skin_save, frame_reset, frame_set, layout_save and layout_show act at once, checked as tool:styles (allowed for agents
-and providers); layout_save and layout_show as tool:items too. Saved container layouts are `container_layout` records
+skin_save, frame_reset, frame_set, layout_save and layout_show are checked as tool:styles, an ask for agents and
+providers by the defaults until the owner allows it for an agent (as he grants the overlay's styles scope per token);
+layout_save and layout_show as tool:items too. Saved container layouts are `container_layout` records
 in `store.container_layouts`, each its saver's. dock_add, dock_edit and overlay_on_request always ask the owner first
 (owner_says: only his Approve lets them through; each ask names the agent, as the overlay's do), as action:dock_add
 or action:dock_edit on the dock and action:overlay_on_request on the Overlay on setting; with his grant the change is
@@ -229,6 +230,9 @@ Differences from the overlay, each for a HUD rule or a HUD fact:
 - the owner's typed values reach a container's text and number fields (the page's change message); a toggle or choice
   click on an agent's container is not sent by the page yet.
 - Style, layout and panel files are records the store checks when written, so refused is always empty.
+- An agent's theme_save or skin_save never takes a built-in's id (refused, built_in), and the trusted ask surface is
+  drawn only in built-in looks: the theme in use when it is built in, else the themes store's fallback, with a
+  built-in skin (themes.trusted_look), so no theme or skin an agent saves changes how an ask looks.
 - A skin is a theme with changes for some parts: skin_set puts its theme in use, and the skin in use is the one whose
   theme is in use.
 - A frame is one per dock (its settings), not one per monitor: frame_reset's monitor names no other, and frame_set

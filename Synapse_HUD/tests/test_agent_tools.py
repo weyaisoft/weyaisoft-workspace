@@ -86,6 +86,12 @@ class Base(unittest.TestCase):
         grant = self.perms.approve(out["ask_id"], OWNER)
         return ask, self.call(name, {**args, "grant": grant}, caller)
 
+    def allow(self, what, *callers):
+        """the owner lets these callers do what at once (a rule of his on the permission defaults, per agent)."""
+        base = self.store.get("store.permissions")
+        rules = base["permissions"] + [{"who": c, "what": what, "answer": "allow"} for c in callers]
+        self.store.update("store.permissions", {"permissions": rules}, base["revision"])
+
     def make(self, cid="p1", caller=TA, items=None, **spec):
         items = items if items is not None else [{"item_id": "t", "type": "heading", "text": "Hello"},
                                                  {"item_id": "go", "type": "button", "label": "Go",
@@ -93,7 +99,15 @@ class Base(unittest.TestCase):
         return self.call("container_create", {"container_id": cid, "container": spec, "items": items}, caller)
 
 
-class Styles(Base):
+class Styled(Base):
+    """the owner has allowed the styles tools (tool:styles, an ask by default) for these callers."""
+
+    def setUp(self):
+        super().setUp()
+        self.allow("tool:styles", TA, OTHER, "agent:nobody")
+
+
+class Styles(Styled):
     THEME = {"schema_version": 1, "theme_id": "mine", "label": "Mine", "font": "Segoe UI", "radius": 8, "edge": 1,
              "tokens": {"ink": "#111111", "muted": "#555555", "accent": "#3366ff", "alert": "#cc3333",
                         "ok": "#33aa55", "paper": "#ffffff", "code": "#222222", "line": "#cccccc",
@@ -119,8 +133,23 @@ class Styles(Base):
         e = self.refused("skin_save", {"skin": {**skin, "skin_id": "other", "theme_id": "absent"}})
         self.assertIn("no theme absent", e.detail)
 
+    def test_styles_ask_owner_first_for_an_agent_he_has_not_allowed(self):  # Review B: per agent, as per token.
+        out = self.call("theme_save", {"theme": self.THEME}, "agent:unallowed")
+        self.assertEqual((out["answer"], out["action"]), ("ask", "tool:styles"))
+        self.assertIsNone(self.store.get("theme.mine"))
+        self.assertEqual(self.call("skin_set", {"skin_id": "aurora"}, "agent:unallowed")["answer"], "ask")
 
-class Frames(Base):
+    def test_an_agent_never_saves_over_a_built_in_theme_or_skin(self):  # Review B: even where the owner allows styles.
+        before = self.store.get("theme.aurora")
+        e = self.refused("theme_save", {"theme": {**self.THEME, "theme_id": "aurora"}})
+        self.assertEqual((e.status, e.code), (409, "built_in"))
+        skin = {"schema_version": 1, "skin_id": "aurora", "label": "Mine", "theme_id": "aurora"}
+        self.assertEqual(self.refused("skin_save", {"skin": skin}).code, "built_in")
+        self.assertEqual(self.store.get("theme.aurora"), before)
+        self.assertEqual(self.perms.pending(), {})  # Refused before the owner is asked.
+
+
+class Frames(Styled):
     def test_frame_set_keeps_a_frame_on_your_own_container_and_reset_forgets_it(self):
         self.make()
         out = self.call("frame_set", {"container_id": "p1", "opacity": 0.5, "locked": True,
@@ -141,7 +170,7 @@ class Frames(Base):
         self.assertEqual(self.refused("frame_set", {"container_id": "p1"}).code, "bad_args")  # Nothing to set.
 
 
-class Layouts(Base):
+class Layouts(Styled):
     def test_save_list_and_show_bring_your_containers_back_whole(self):
         self.make()
         saved = self.call("layout_save", {"layout_id": "desk", "label": "Desk"})

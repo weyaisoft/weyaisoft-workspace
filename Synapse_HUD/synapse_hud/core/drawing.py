@@ -25,7 +25,7 @@ from . import hotkeys
 from . import monitor as monitor_page
 from .settings import Registry
 from .store import NotFound
-from .themes import theme_in_use
+from .themes import theme_in_use, trusted_look
 from .tree import Tree
 
 STYLES = "store.styles"
@@ -89,7 +89,10 @@ def base(store, root_id, view=None, theme=None):
     text_scale = view.pop("text_scale", None) or 100
     look = registry.look()
     styles = _styles(store, look, text_scale)
-    if theme is None:
+    trusted = view.pop("trusted", False)  # The trusted ask surface: built-in looks only (themes.trusted_look).
+    if trusted:
+        theme, skin = trusted_look(store)
+    elif theme is None:
         theme = theme_in_use(store)
     else:
         found = store.get(theme)
@@ -97,7 +100,8 @@ def base(store, root_id, view=None, theme=None):
             raise NotFound(f"no theme {theme!r}")
         theme = found
     part = (styles.get(root["kind"], {}).get("options") or {}).get("skin_part")
-    skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
+    if not trusted:
+        skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
 
     omit = set(view.get("omit") or ())  # Not drawn, nor what they hold (keys Hide everything hides).
     drawn, order = {}, [root]

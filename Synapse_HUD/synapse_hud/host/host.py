@@ -3870,7 +3870,7 @@ class Host:
         words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
                  "{node}": node["label"] if node else ask["node_id"]}
         own = ask.get("words") or {}  # The capability's own words (a Disable: what Synapse will do), in their place.
-        model = drawing.model(self.store, ASK_DOCK, {"edit": False, "text_scale": self.text_scale,
+        model = drawing.model(self.store, ASK_DOCK, {"edit": False, "text_scale": self.text_scale, "trusted": True,
                                                      **({"frame": window.frame} if window.frame else {})})
         for text_id, key in zip(ASK_TEXTS, ("what", "where")):
             if text_id in model["nodes"]:
