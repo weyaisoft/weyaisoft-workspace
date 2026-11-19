@@ -282,7 +282,11 @@
         },
         "fills": {
           "$ref": "urn:synapse-hud:node#/$defs/name",
-          "description": "For a field that runs a behaviour: the behaviour input its text is given as, saved by the field's check icon (Rename's label; keys on a dock act as nobody, so Enter saves nothing)."
+          "description": "For a field that runs a behaviour: the behaviour input its text is given as, saved by the field's check icon (keys on a dock act as nobody, decision settings-window), or with key_commit also by Enter, Tab or leaving it (the owner, 19 November 2026: Rename alone commits on Enter, Tab or blur)."
+        },
+        "key_commit": {
+          "type": "boolean",
+          "description": "For a field that fills a behaviour input: drawn as its line until the owner's own mouse click on that line opens it (Synapse_Overlay's Rename), and then Enter, Tab or leaving it commits its text, checked as the check icon's save is, and Escape puts the old text back. The owner, 19 November 2026: Rename alone commits on Enter, Tab or blur; every other field and entry still needs his click."
         },
         "asks_file": {
           "type": "object",

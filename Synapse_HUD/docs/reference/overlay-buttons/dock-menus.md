@@ -171,8 +171,8 @@ layout "Layout" (choice: Off / When it starts / When it's in front): edit mode, 
 The HUD draws every dock's and key's menu from menu and menu_entry records (decision menu-layering): the dock kind's
 default menu `menu.dock` (Show as; Opacity, Clicks pass through, Reset), the button kind's `menu.button` (Move to
 dock, Show as, Remove from dock), and each node's own menu adding or leaving out entries. Since hud/rightclick a
-right-click opens a menu only on an app key of one of the owner's docks (the overlay's panel.html:4253); a dock's menu
-opens from its title bar's ⋯. Lists taken from `drawing.menu()` over the shipped records, edit mode on.
+right-click opens a menu on every key and nowhere else (the owner's ruling on issue 325, REQ-0006; the overlay's
+panel.html:4253 for a dock's empty space); a dock's menu opens from its title bar's ⋯. Lists taken from `drawing.menu()` over the shipped records, edit mode on.
 
 ### A dock's own menu and its ⋯
 
@@ -191,11 +191,11 @@ opens from its title bar's ⋯. Lists taken from `drawing.menu()` over the shipp
 
 | Key | Overlay | HUD before | HUD now |
 |---|---|---|---|
-| A program key (slot) | edit mode: Start / Bring to front, Close, Restart, Move left, Move right, Remove from the dock, Behaviour, Layout; out of edit mode Start / Bring to front, Close, Restart | Start / Bring to front, Close (warning), Restart, Move left, Move right, Remove from the dock, Start in the background, Layout; Move to dock, Show as | the overlay's (hud/rightclick): Behaviour and Layout are radios, Move to dock and Show as are left out, a script's key leaves out Bring to front, Behaviour and Layout |
-| Control keys (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings) | right-click: nothing | Move to dock, Show as, Remove from dock (Docks adds its docks list, Theme its themes) | right-click: nothing (hud/rightclick). Docks' and Theme's menus still open on their press, with the button entries; the other keys' button entries are not reached |
-| Hide everything | right-click: nothing | Move to dock, Show as, Remove from dock | right-click: nothing (hud/rightclick); its button entries are not reached |
+| A program key (slot) | edit mode: Start / Bring to front, Close, Restart, Move left, Move right, Remove from the dock, Behaviour, Layout; out of edit mode Start / Bring to front, Close, Restart | Start / Bring to front, Close (warning), Restart, Move left, Move right, Remove from the dock, Start in the background, Layout; Move to dock, Show as | the overlay's plus every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button (hud/rightclick): Behaviour and Layout are radios, a script's key leaves out Bring to front, Behaviour and Layout |
+| Control keys (Docks, Edit, Layout, Theme, Services, Stack monitor, Cameras, Screens, Lights, Settings) | right-click: nothing | Move to dock, Show as, Remove from dock (Docks adds its docks list, Theme its themes) | every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button; Docks' and Theme's menus also open on their press |
+| Hide everything | right-click: nothing | Move to dock, Show as, Remove from dock | every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button |
 | Mute, the bell | right-click: nothing | nothing (their menus leave out every entry) | unchanged |
-| Stop (Speaking panel) | not a key in the overlay | Move to dock, Show as, Remove from dock | right-click: nothing (hud/rightclick) |
+| Stop (Speaking panel) | not a key in the overlay | Move to dock, Show as, Remove from dock | every key's right-click menu (the owner's ruling on issue 325, keeping REQ-0006): Move to dock, Move left, Move right, Show as and Remove from dock, from the button kind's menu.button |
 
 ### Entry by entry, the Dock section
 
@@ -203,7 +203,7 @@ opens from its title bar's ⋯. Lists taken from `drawing.menu()` over the shipp
 |---|---|---|---|---|
 | Add an app | picker in the menu, search, Browse inside it | picker in the menu window, search field, loading/none/no-match lines | `*.menu.add_app` (picks Start apps, `apps`), `behaviour.add_app` -> `dock.add_app` | Browse is its own line (next row) |
 | Browse | icon in the picker | entry "Browse for an app" | `*.menu.browse` (`asks_file`), `behaviour.browse_app` -> `dock.add_app` | its own line |
-| Rename | field, Enter/Tab/leaving commits | field with a check icon that saves | `*.menu.rename` (`fills: label`), `behaviour.rename_dock` -> `dock.rename` | saved by its check icon only (decision settings-window: keys act as nobody); an empty name puts back the dock's shipped name (the HUD has no "Programs n" naming, docks.md section 4) |
+| Rename | field, Enter/Tab/leaving commits | a line the owner's click opens into its field; Enter, Tab or leaving it commits, Escape puts it back, its check icon saves too | `*.menu.rename` (`fills: label`, `key_commit`), `behaviour.rename_dock` -> `dock.rename` | the one exception to keys acting as nobody (the owner, 19 November 2026: Rename alone commits on Enter, Tab or blur), only in the field his own click opened; an empty name puts back the dock's shipped name (the HUD has no "Programs n" naming, docks.md section 4) |
 | Fill with most used | note while loading, menu stays open | same | `*.menu.fill` (`working`, `keeps_open`), `behaviour.fill_dock` -> `dock.fill_most_used` with target | none |
 | Remove this dock | two presses | two presses (confirm line) | `*.menu.remove`, `behaviour.remove_node` -> `node.remove` | none |
 | Close this dock | as the × | as the × | `*.menu.close`, `behaviour.close_dock` -> `dock.set_shown` close | none |

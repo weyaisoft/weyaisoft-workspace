@@ -202,9 +202,10 @@ Built on hud/dock-menus ([dock-menus.md](dock-menus.md) has the entry-by-entry t
 Browse, Rename, Fill with most used, Remove this dock (two presses), Close this dock and the menu's note line. The
 lock holding the frame and limiting the menus was built before (decision dock-controls). Still not in the HUD:
 
-- Rename committing on Enter, Tab or leaving the field: the HUD saves it by its check icon (decision settings-window).
-
-Built on hud/rightclick: the "full" limit (the dock kind's `keys_max` setting, 59: Add an app, Browse and Fill are
+Built on hud/rightclick: Rename as the overlay's, a line that the owner's own click opens into its field, which
+commits on Enter, Tab or leaving it and puts the old text back on Escape (the owner, 19 November 2026: Rename alone
+commits on Enter, Tab or blur; the menu entry's `key_commit`, checked by the host in `open_field`; every other field
+and entry still needs his click). Also the "full" limit (the dock kind's `keys_max` setting, 59: Add an app, Browse and Fill are
 not offered on a full dock; adding through them is not capped) and a script slot's menu leaving out Bring to front,
 Behaviour and Layout.
 

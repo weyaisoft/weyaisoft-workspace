@@ -1270,7 +1270,7 @@ console.log(draws);
             self.assertEqual(window.model["view"]["states"][t3], "open")
             self.assertEqual([e for e in self._entries(window.model, t3) if e.startswith(t3)],
                              ["hud.programs.t3code.menu.front", "hud.programs.t3code.menu.close",
-                              "hud.programs.t3code.menu.restart"])
+                              "hud.programs.t3code.menu.restart", "hud.programs.t3code.menu.remove"])
             seen["windows"] = []  # Still running, its window shut: not open.
             host.dirty.clear()
             host.scan_programs()
@@ -1375,8 +1375,6 @@ console.log(draws);
         now = [100.0]
         host = self._host(now, [500, 300, 386, 120])
         t3 = "hud.programs.t3code"
-        own = self.store.get(t3 + ".menu")  # A program key's menu leaves Move to dock out (program-slot.md): the
-        self.store.update(own["id"], {"fields": {**own["fields"], "omit": []}}, own["revision"])  # button kind's.
 
         def pick(window, option):
             window.model = host.model_for(window)
@@ -1964,6 +1962,67 @@ console.log(JSON.stringify({marked, chosen}));
                                                          "entry": "t.menu.layout", "option": "start", "pointer": True,
                                                          "x": 5, "y": 5}]})
 
+    def test_rename_commits_on_enter_tab_or_blur_and_escape_puts_it_back(self):
+        """the owner, 19 November 2026: Rename alone commits on Enter, Tab or blur. In the menu window (menu.js), its line
+        opens only by the owner's click (field_open, which the host checks); in the open field Enter, Tab and leaving it
+        each send its text once, marked as a key's commit; Escape puts the old text back and sends nothing; another
+        field's Enter sends nothing."""
+        import json
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "menu.js"
+        script = """
+const handlers = {}, doc = {}, posts = [];
+const el = () => ({style: {setProperty() {}, removeProperty() {}}, querySelectorAll: () => [], scrollTop: 0,
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { doc[t] = f; }};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1,
+                     pywebview: {api: {page_message: (m) => posts.push(m)}}};
+globalThis.SynapseDraw = {menu: () => el(), pickerOf: () => null, warningOf: () => null};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({full: {view: {frame: {width: 800, height: 600, x: 0, y: 0}, menu: "hud.programs"},
+  menus: {"hud.programs": {sections: []}}}}, 1);
+posts.splice(0);
+const entry = {dataset: {entry: "hud.programs.menu.rename"}};
+const field = (commit) => {
+  const f = {value: "Programs", dataset: commit ? {commit: "keys", was: "Programs"} : {},
+             matches: () => true, closest: (s) => s === "[data-entry]" ? entry : null};
+  f.blur = () => doc.focusout({target: f});
+  doc.focusin({target: f});
+  return f;
+};
+const key = (f, k) => doc.keydown({target: f, key: k, preventDefault() {}});
+const out = {};
+handlers.click({isTrusted: true, detail: 1, clientX: 5, clientY: 5, target: {closest: (s) => s === "[data-entry]" ?
+  {dataset: {entry: "hud.programs.menu.rename", type: "opens"}} : null}});
+out.open = posts.splice(0);
+for (const k of ["Enter", "Tab"]) { const f = field(true); f.value = "By " + k; key(f, k); out[k] = posts.splice(0); }
+let f = field(true); f.value = "By blur"; f.blur(); out.blur = posts.splice(0);
+f = field(true); f.value = "Typed"; key(f, "Escape"); out.escape = [f.value, posts.splice(0)];
+f = field(true); key(f, "Enter"); out.unchanged = posts.splice(0);
+f = field(false); f.value = "Other"; key(f, "Enter"); out.other = posts.splice(0);
+console.log(JSON.stringify(out));
+"""
+        run = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        out = json.loads(run.stdout.strip().splitlines()[-1])
+        said = lambda text: {"type": "choose", "node": "hud.programs", "entry": "hud.programs.menu.rename",  # noqa
+                             "value": text, "key": True}
+        close, focus, blur = ({"type": "menu_state", "node": "hud.programs", "close": True}, {"type": "focus"},
+                              {"type": "blur"})
+        self.assertEqual(out["open"], [{"type": "field_open", "node": "hud.programs",
+                                        "entry": "hud.programs.menu.rename", "pointer": True, "x": 5, "y": 5}])
+        self.assertEqual(out["Enter"], [focus, said("By Enter"), close, blur])
+        self.assertEqual(out["Tab"], [focus, said("By Tab"), close, blur])
+        self.assertEqual(out["blur"], [focus, said("By blur"), blur])
+        self.assertEqual(out["escape"], ["Programs", [focus, blur]])
+        self.assertEqual(out["unchanged"], [focus, blur])  # The same name: nothing to save.
+        self.assertEqual(out["other"], [focus, blur])  # Not Rename: a key saves nothing.
+
     def test_escape_or_another_docks_menu_shuts_the_menu_showing(self):
         """program-slot.md the menu window: it shuts on Escape (the host reads it every style.menu watch_ms, as
         Synapse_Overlay's Popup._watch) and when another part's menu takes the window; Escape already held when it
@@ -2088,7 +2147,7 @@ console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], opene
 """)
         frame = {"width": 853, "height": 506, "x": 50, "y": 4}
         self.assertEqual(out, [0, 0, {"type": "menu_view", "node": "hud.programs.paint", "pick": None, "confirm": None,
-                                      "armed": None, "motion": None, "key": [60, 8, 36, 36], "dock": [50, 4, 300, 44],
+                                      "armed": None, "field": None, "motion": None, "key": [60, 8, 36, 36], "dock": [50, 4, 300, 44],
                                       "bar": None, "frame": frame},
                                False, "menu.button.close", {"type": "menu_view", "node": None}])
 
@@ -2307,7 +2366,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         model = host.model_for(window)
         self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),  # Alone on its dock: no moves.
                          ["hud.programs.t3code.menu.layout", "hud.programs.t3code.menu.remove",
-                          "hud.programs.t3code.menu.start"])  # Layout: unlocked only (docks.py).
+                          "hud.programs.t3code.menu.start", "menu.button.move"])  # Layout: unlocked only (docks.py).
         self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
         self.assertEqual(self._entries(model, "hud.programs"),  # No Add an app, Browse, Fill, Remove or Reset.
                          ["menu.dock.show_as", "hud.programs.menu.rename", "hud.programs.menu.close",
@@ -2381,6 +2440,91 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self._choose(host, now, window, "hud.programs", rename, value="Work")
         self.assertEqual((self.store.get("hud.programs")["label"], host.model_for(window)["menus"]["hud.programs"]
                           ["title"]), ("Work", "Work"), logged)
+
+    def test_a_control_keys_menu_moves_it_in_its_dock_and_to_another_dock(self):
+        """the owner's ruling on issue 325: any key can move to any of his docks and change its place in its dock. Move
+        right and Move left on Edit swap it with its neighbour and the order is saved; Show as keeps the option picked;
+        Move to dock moves it; on a locked dock each is refused with the menu's locked note."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        control = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        edit = "hud.control.edit"
+        row = lambda: [c["id"] for c in self.store.children("hud.control") if c["kind"] == "button"]  # noqa: E731
+        start = row()
+        at = start.index(edit)
+        self._choose(host, now, control, edit, "menu.button.right")
+        self.assertEqual(row().index(edit), at + 1, logged)
+        self._choose(host, now, control, edit, "menu.button.left")
+        self.assertEqual(row(), start, logged)
+        self._choose(host, now, control, edit, "menu.button.left", real=False)  # Not his click: nothing moves.
+        self.assertEqual(row(), start, logged)
+        self._choose(host, now, control, edit, "menu.button.show_as", option="labels")
+        self.assertEqual(self.store.get(edit)["settings"]["item_style"], "labels", logged)
+        host.set_setting("hud.control", "frame.locked", True)
+        control.model = host.model_for(control)  # Drawn locked: its moves are not offered.
+        self.assertNotIn("menu.button.right", self._entries(control.model, edit))
+        self._choose_drawn(host, now, control, edit, "menu.button.right", drawn=self._unlocked(host, control))
+        self.assertEqual((row(), host.menu_notes.get(edit)), (start, "the dock is locked: unlock it first"), logged)
+        host.set_setting("hud.control", "frame.locked", False)
+        self._choose(host, now, control, edit, "menu.button.move", option="hud.programs")
+        self.assertEqual(self.store.get(edit)["parent_id"], "hud.programs", logged)
+
+    def _unlocked(self, host, window):
+        """The model as drawn before the dock was locked (a menu left open across the lock)."""
+        host.set_setting(window.node_id, "frame.locked", False)
+        drawn = host.model_for(window)
+        host.set_setting(window.node_id, "frame.locked", True)
+        return drawn
+
+    def _choose_drawn(self, host, now, window, node, entry, drawn):
+        """the owner's real click on entry of node's menu as it was drawn in drawn."""
+        window.model = drawn
+        menu = self._in_menu(host, window, node)
+        self._click(host, now, now[0] + 5, menu)
+        host.on_message(menu, {"type": "choose", "node": node, "entry": entry, "pointer": True, "x": 100, "y": 50})
+
+    def test_rename_alone_commits_on_a_key_once_owner_click_opened_it(self):
+        """the owner, 19 November 2026: Rename alone commits on Enter, Tab or blur (Synapse_Overlay panel.html:1782-1785),
+        a narrow exception to keys acting as nobody. Only in the Rename field his own click opened (field_open), once
+        per opening, checked as the check icon's save is (40 characters); a key commit for a field he never opened,
+        after a click that was not his, or for any other entry is refused, and no other entry opens by a click."""
+        from types import SimpleNamespace
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        told = []
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None,
+                              jobs=SimpleNamespace(put=told.append))
+        rename, label = "hud.programs.menu.rename", lambda: self.store.get("hud.programs")["label"]  # noqa: E731
+        window.model = host.model_for(window)
+        menu = self._in_menu(host, window, "hud.programs")
+
+        def key(value, entry=rename):
+            host.on_message(menu, {"type": "choose", "node": "hud.programs", "entry": entry, "value": value,
+                                   "key": True})
+
+        def open_field(entry=rename, real=True):
+            if real:
+                self._click(host, now, now[0] + 5, menu)
+            host.on_message(menu, {"type": "field_open", "node": "hud.programs", "entry": entry, "pointer": True,
+                                   "x": 100, "y": 50})
+        key("Never opened")
+        open_field(real=False)  # Not his click: it opens nothing.
+        key("Injected")
+        open_field("menu.dock.opacity")  # Not a Rename field: nothing opens.
+        self.assertEqual((label(), told), ("Programs", []), logged)
+        open_field()
+        self.assertIn('"field": "hud.programs.menu.rename"', told[-1][1])
+        before = self.store.get("hud.programs")["settings"]
+        key(0.5, "menu.dock.opacity")  # Another entry by a key, with Rename open: refused.
+        self.assertEqual(self.store.get("hud.programs")["settings"], before, logged)
+        key("Work")
+        key("Again")  # One commit per opening.
+        self.assertEqual(label(), "Work", logged)
+        open_field()
+        key("x" * 41)  # Past the field's 40, as the check icon's save.
+        self.assertEqual(label(), "Work", logged)
 
     def test_add_an_app_lists_the_start_menu_when_it_opens_and_adds_the_app_picked(self):
         """dock-menus.md Add an app: the Start menu's apps are read when the list opens (loading until then), let go

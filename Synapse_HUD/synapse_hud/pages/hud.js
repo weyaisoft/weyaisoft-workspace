@@ -10,7 +10,9 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null, armed: null}, hoverTimer = 0,
+  var model = null, seq = 0, hoverTimer = 0,
+      local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null, armed: null,
+               field: null},
       waiting = [], opened = 0, closed = 0, shown = null, focused = 0, menuTimer = 0, motionTimer = 0;
   // The settings window's own page state (draw.js settings): the chosen group, Find's words, the cards open in the
   // narrow window, the list form open, the button asked once (sure), and what is typed but not yet saved (drafts).
@@ -212,6 +214,7 @@
       var box = function (r) { return [r.left - c.left, r.top - c.top, r.width, r.height]; };
       var tb = anchor === root && root.querySelector ? root.querySelector(".tbar") : null;
       msg = {type: "menu_view", node: id, pick: local.pick, confirm: local.confirm, armed: local.armed,
+             field: local.field,
              motion: local.menuMotion, key: box(anchor.getBoundingClientRect()), dock: box(dock.getBoundingClientRect()),
              bar: tb ? tb.getBoundingClientRect().bottom - c.top : null, frame: f};
       var v = model.view || {};
@@ -253,6 +256,8 @@
     if (typeof s.pick === "string" && pickerOf(local.menu, s.pick)) local.pick = s.pick;
     else if (typeof s.confirm === "string" && warningOf(local.menu, s.confirm)) local.confirm = s.confirm;
     else if (typeof s.armed === "string" && confirmLine(local.menu, s.armed)) local.armed = s.armed;
+    // A Rename field the host opened for the owner's own click on its line (host.py open_field; menu_entry key_commit).
+    else if (typeof s.field === "string" && keyField(local.menu, s.field)) local.field = s.field;
     else return false;
     menuSay(); plusSay();
     return true;
@@ -332,6 +337,15 @@
     return found;
   }
 
+  // Whether a node's menu entry is a field that commits on Enter, Tab or leaving it once opened (Rename).
+  function keyField(node, id) {
+    var m = model && model.menus[node], found = false;
+    (m ? m.sections : []).forEach(function (s) {
+      s.entries.forEach(function (x) { if (x.id === id && x.entry_type === "field" && x.key_commit) found = true; });
+    });
+    return found;
+  }
+
   // The entry of a node's menu whose confirmation is a warning (Close's), or null.
   function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
 
@@ -383,18 +397,23 @@
   function openMenu(id) {
     clearTimeout(menuTimer);
     var ms = menuMs();
-    local.menu = id; local.pick = null; local.confirm = null; local.armed = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null;
+    local.menu = id; local.pick = null; local.confirm = null; local.armed = null; local.field = null;
+    local.tooltip = null; local.menuMotion = ms ? "enter" : null;
     tipSay(); menuSay();
     if (ms) menuTimer = setTimeout(function () { local.menuMotion = null; }, ms);  // Played: later draws do not replay it.
     post({type: "menu", node: id});
+  }
+  function shut() {  // The menu and all its state go.
+    local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.field = null;
+    local.menuMotion = null; menuSay(); plusSay();
   }
   function closeMenu() {
     if (!local.menu) return;
     clearTimeout(menuTimer);
     var ms = menuMs();
-    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); plusSay(); return; }
+    if (!ms || local.menuMotion === "leave") { shut(); return; }
     local.menuMotion = "leave"; menuSay();
-    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; menuSay(); plusSay(); }, Math.round(ms * 0.7));
+    menuTimer = setTimeout(shut, Math.round(ms * 0.7));
   }
   // A right-click opens a menu only on an app key of one of the owner's own docks (its menu says right_click), as
   // Synapse_Overlay's program slot (panel.html:1307-1321); anywhere else it does nothing (panel.html:4253). Again on
@@ -405,7 +424,10 @@
     if (!m || !m.right_click) return;
     if (local.menu === id && local.menuMotion !== "leave") { closeMenu(); return; }
     openMenu(id);
+    byPress = false;
   });
+  // byPress: the open menu was opened by its key's own press (Theme, Docks), which a second press shuts.
+  var byPress = false;
   // A key's run menu: its right-click menu out of edit mode, shown under the key in the menu window (in edit mode the
   // same menu shows where the dock's ⋯ menu does).
   function runMenu(id) { return !!(id && model && !model.view.edit && (model.menus[id] || {}).right_click); }
@@ -637,11 +659,12 @@
     // is being used, not looked at (docs/evidence/click-under-tooltip).
     clearTimeout(hoverTimer);
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
-    // A press on the dock off the key whose run menu is open shuts it; a right-click on that key toggles it instead
-    // (Synapse_Overlay panel.html:1398-1404). The host shuts it for a press anywhere else.
+    // A press on the dock off the key whose run menu is open shuts it; a right-click on that key toggles it instead,
+    // and so does a press on a key whose own press opened it (Synapse_Overlay panel.html:1398-1404, cog.py 569-580).
+    // The host shuts it for a press anywhere else.
     if (runMenu(local.menu) && local.menuMotion !== "leave") {
       var pk = e.target.closest && e.target.closest("[data-node]");
-      if (!(e.button === 2 && pk && pk.dataset.node === local.menu)) closeMenu();
+      if (!((e.button === 2 || byPress) && pk && pk.dataset.node === local.menu)) closeMenu();
     }
     var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
@@ -750,7 +773,7 @@
         if (m.menus[o.node]) {
           again = local.menu === o.node && local.menuMotion !== "leave";
           // An opening may come at an entry's warning (a running script's key: its Close warning, as the overlay's).
-          if (!again) { local.menu = o.node; local.tooltip = null; local.confirm = o.confirm || null; }
+          if (!again) { local.menu = o.node; local.tooltip = null; local.confirm = o.confirm || null; byPress = true; }
         }
       }
       // A press on another window (Notepad, the desktop) closes the open menu, as a click outside any menu does.

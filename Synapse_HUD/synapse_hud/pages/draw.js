@@ -679,10 +679,13 @@
     return found;
   }
   function entry(ctx, e, o) {
+    // A field that commits on keys (Rename) is its line until the owner's click opens it (view.field: host.py
+    // open_field), as Synapse_Overlay's Rename turns into its field when clicked.
+    var shut = e.entry_type === "field" && e.key_commit && ctx.view.field !== e.id;
     // A slider, a field or a choice holds its own controls, which a button may not contain: that line is not a button.
-    var holds = e.entry_type === "slider" || e.entry_type === "field" || e.entry_type === "choice";
+    var holds = !shut && (e.entry_type === "slider" || e.entry_type === "field" || e.entry_type === "choice");
     var mi = el(holds ? "div" : "button", "mi"); if (!holds) mi.type = "button";
-    mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = e.entry_type;
+    mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = shut ? "opens" : e.entry_type;
     // A confirmation line (a string confirm) acts on a second click, as Synapse_Overlay's (panel.html dockUi.confirm):
     // the first click arms it, and armed it reads its confirm words in the confirm look. A warning (an object) shows
     // as a form when chosen.
@@ -690,8 +693,11 @@
     look(ctx, mi, "menu", armed ? o.confirm_look : "normal");
     if (e.tip) mi.title = e.tip;
     mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", armed ? e.confirm : e.label));
-    var trail = el("span"), t = e.entry_type;
-    if (t === "toggle") {
+    var trail = el("span"), t = shut ? "opens" : e.entry_type;
+    if (t === "opens") {  // Its line shows what the field holds (the dock's name).
+      trail = el("span", "val");
+      if (e.value !== undefined && e.value !== null) trail.appendChild(el("span", null, e.value));
+    } else if (t === "toggle") {
       mi.setAttribute("role", "menuitemcheckbox"); mi.setAttribute("aria-checked", String(!!e.value));
       trail = el("span", "tg" + (e.value ? " on" : ""));
     } else if (t === "choice") {
@@ -717,6 +723,7 @@
     } else if (t === "field") {
       var fi = el("input", "fld"); fi.type = "text"; fi.value = e.value === null || e.value === undefined ? "" : e.value;
       if (e.max_length) fi.maxLength = e.max_length; fi.setAttribute("aria-label", e.label);
+      if (e.key_commit) { fi.dataset.commit = "keys"; fi.dataset.was = fi.value; }  // Enter, Tab or leaving it saves.
       fi.spellcheck = false; fi.autocomplete = "off"; fi.dataset.fid = "field:" + e.id;
       if (e.fills) {
         // Its text is saved by its check icon, never by Enter or leaving it: keys on a dock act as nobody (the
