@@ -23,7 +23,9 @@ def build(runtime, port=None, emit=lambda line: None):
     (core/voice/service.py: Kokoro, the speakers and the speech queue), which the caller starts and closes before the
     store, and the scene's pictures (core/scene.py: scene_capture and scene_snapshot), whose host the window host
     sets when it runs. The tool server also serves
-    each open attention item's HTML mock as its own page (core/attention_pages.py)."""
+    each open attention item's HTML mock as its own page (core/attention_pages.py). parts also holds the tailnet
+    listener (remote.py, issue 335: screen pages and items sent to phone on this PC's Tailscale address only, which
+    also sends due items to phone), which the caller starts after the tool server and closes before it."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.attention import Attention
     from synapse_hud.core.attention_pages import AttentionPages
@@ -49,6 +51,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.voice.service import Voice
 
     from .providers import Providers
+    from .remote import RemoteServer
     from .server import ToolServer
     from .tools import Tools
 
@@ -99,6 +102,9 @@ def build(runtime, port=None, emit=lambda line: None):
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
                               ScreenPages(screens, server.port, emit=emit))
         server.mocks = AttentionPages(attention, server.port, emit=emit)
+        screens.attention = attention  # A screen's Attention view (issue 335).
+        remote = RemoteServer(store, screens, attention, server.port, emit=emit)  # Started and closed by the caller.
+        screens.remote_host = remote.host
     except BaseException:
         store.close()
         raise
@@ -106,4 +112,4 @@ def build(runtime, port=None, emit=lambda line: None):
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
                                     "screens": screens, "lights": lights, "attention": attention,
                                     "linked": linked, "voice": voice, "modes": modes, "kept": kept,
-                                    "scene": scene, "tools": server.tools}
+                                    "scene": scene, "tools": server.tools, "remote": remote}

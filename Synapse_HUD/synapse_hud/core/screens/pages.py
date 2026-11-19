@@ -10,6 +10,12 @@ origin's own script, style, images and requests, and refusals are JSON {"error"}
 Quiz result reads use the state's opaque references. /screen/quiz, /screen/quiz/act and the Deck's /screen/act
 feed_clear additionally require a separate owner proof delivered to the approved ADB device. Quiz service calls are
 separate from the ordinary state poll.
+
+Away from home (issue 335): service/remote.py serves these same pages on this PC's tailnet address with remote set:
+the Host must be that address and port, and s/t a paired screen's device token (Screens.check_remote), never the
+loopback page token. There only, while Answer from your phone is on: GET /screen/attention/media?s&t&i=<item>&m=<n>
+gives an open item's image, and POST /screen/attention/answer {s, t, id, action answer|dismiss, n, comment} answers it
+as the owner from that screen (Screens.answer_remote); off, both are refused and the state carries no body.
 """
 from __future__ import annotations
 
@@ -38,12 +44,23 @@ def _json(status, reply):
 
 
 class ScreenPages:
-    """screens: Screens; port: the tool server's; emit(line): one dict per refusal."""
+    """screens: Screens; port: the tool server's; emit(line): one dict per refusal. remote: for the tailnet listener
+    (remote.py, issue 335), a callable giving this PC's tailnet "address:port" now: the Host must be that one and the
+    token the screen's device token (Screens.check_remote), never its loopback page token."""
 
     owns = staticmethod(owns)
 
-    def __init__(self, screens, port, emit=lambda line: None):
-        self.screens, self.port, self.emit = screens, port, emit
+    def __init__(self, screens, port, emit=lambda line: None, remote=None):
+        self.screens, self.port, self.emit, self.remote = screens, port, emit, remote
+
+    def _own(self):
+        if self.remote is not None:
+            host = self.remote()
+            return {host} if host else set()
+        return {f"localhost:{self.port}", f"127.0.0.1:{self.port}"}
+
+    def _check(self, serial, token):
+        return (self.screens.check_remote if self.remote is not None else self.screens.check)(serial, token)
 
     def serve(self, h, timeout=None):
         """Answer one request on the server's handler h."""
@@ -61,9 +78,10 @@ class ScreenPages:
     def handle(self, method, path, headers, read_body):
         """(status, body bytes, content type) for one /screen request."""
         parts = urlsplit(path)
-        own = {f"localhost:{self.port}", f"127.0.0.1:{self.port}"}
+        own = self._own()
         if (headers.get("Host") or "").lower() not in own:
-            return _json(403, {"error": "this page is served only to localhost"})
+            return _json(403, {"error": "this page is served only to localhost" if self.remote is None
+                               else "this page is served only to this PC's tailnet address"})
         origin = headers.get("Origin")
         if origin is not None and origin not in {f"http://{h}" for h in own}:
             return _json(403, {"error": "requests from another page are refused"})
@@ -76,7 +94,7 @@ class ScreenPages:
             if method != "GET":
                 return _json(405, {"error": "GET only"})
             q = parse_qs(parts.query)
-            serial = self.screens.check((q.get("s") or [""])[0], (q.get("t") or [""])[0])
+            serial = self._check((q.get("s") or [""])[0], (q.get("t") or [""])[0])
             if serial is None:
                 return _json(403, {"error": "not a screen's page"})
             proof = headers.get("X-Synapse-Quiz-Owner")
@@ -92,12 +110,29 @@ class ScreenPages:
                     return _json(e.status, {"error": str(e)})
             self.screens.polled(serial)
             feed_version = (q.get("feed") or [None])[0]
-            return _json(200, self.screens.state(serial, feed_version=feed_version, owner_proof=proof))
+            return _json(200, self.screens.state(serial, feed_version=feed_version, owner_proof=proof,
+                                                 remote=self.remote is not None))
+        if parts.path == "/screen/attention/media" and self.remote is not None:
+            if method != "GET":
+                return _json(405, {"error": "GET only"})
+            q = parse_qs(parts.query)
+            serial = self._check((q.get("s") or [""])[0], (q.get("t") or [""])[0])
+            if serial is None:
+                return _json(403, {"error": "not a screen's page"})
+            index = (q.get("m") or [""])[0]
+            try:
+                data, ctype = self.screens.media_remote(serial, (q.get("i") or [""])[0],
+                                                        int(index) if index.isdigit() and len(index) < 4 else None)
+            except Refused as e:
+                return _json(e.status, {"error": str(e)})
+            return 200, data, ctype
+        if parts.path == "/screen/attention/answer" and self.remote is not None:
+            return self._act(method, headers, read_body, answer=True)
         if parts.path in ("/screen/act", "/screen/quiz/act"):
             return self._act(method, headers, read_body, quiz=parts.path == "/screen/quiz/act")
         return _json(404, {"error": "no such page"})
 
-    def _act(self, method, headers, read_body, quiz=False):
+    def _act(self, method, headers, read_body, quiz=False, answer=False):
         if method != "POST":
             return _json(405, {"error": "POST only"})
         if (headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
@@ -114,16 +149,19 @@ class ScreenPages:
             return _json(400, {"error": "the body must be a JSON object"})
         if not isinstance(body, dict):
             return _json(400, {"error": "the body must be a JSON object"})
-        serial = self.screens.check(body.get("s"), body.get("t"))
+        serial = self._check(body.get("s"), body.get("t"))
         if serial is None:
             return _json(403, {"error": "not a screen's page"})
         try:
+            if answer:  # Over Tailscale only, with the device token (issue 335).
+                return _json(200, self.screens.answer_remote(serial, body))
             if quiz:
                 action = {key: value for key, value in body.items() if key not in ("s", "t")}
                 view = "explanation" if action.get("action") == "mode" else "deck"
                 result = self.screens.quiz(serial, headers.get("X-Synapse-Quiz-Owner"), view, action)
                 return _json(202 if action.get("action") != "mode" else 200, result)
-            return _json(200, self.screens.act(serial, body, owner_proof=headers.get("X-Synapse-Quiz-Owner")))
+            return _json(200, self.screens.act(serial, body, owner_proof=headers.get("X-Synapse-Quiz-Owner"),
+                                               remote=self.remote is not None))
         except Refused as e:
             return _json(e.status, {"error": str(e)})
 

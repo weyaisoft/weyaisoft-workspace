@@ -1,0 +1,17 @@
+{
+  "id": "setting.allow_remote_answers",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Answer from your phone",
+  "description": "The Answer from your phone setting (Synapse_Overlay allow-remote-answers; issue 335).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "allow_remote_answers",
+    "title": "Answer from your phone"
+  },
+  "settings": {},
+  "permissions": []
+}

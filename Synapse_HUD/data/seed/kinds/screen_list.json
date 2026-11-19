@@ -29,7 +29,7 @@
         "switches": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 8,
+          "maxItems": 9,
           "uniqueItems": true,
           "items": {
             "enum": [
@@ -40,7 +40,8 @@
               "show_feed",
               "show_explanation",
               "show_camera",
-              "full_screen"
+              "full_screen",
+              "remote"
             ]
           },
           "description": "The switches a card draws, in order (the screens list's readOnly fields, Synapse_Overlay settings.py READ_ONLY screens); labels and help are the screens setting's titles and descriptions."
@@ -153,7 +154,21 @@
             "feed_off",
             "live_camera",
             "panel_close",
-            "starting"
+            "starting",
+            "tab_attention",
+            "attention_head",
+            "attention_none",
+            "urgency_urgent",
+            "urgency_needs_you",
+            "urgency_fyi",
+            "notice_channel",
+            "notice_text",
+            "notice_listening",
+            "attention_head_on",
+            "attention_dismiss",
+            "attention_comment",
+            "attention_mock",
+            "attention_answered"
           ],
           "properties": {
             "tab_deck": {
@@ -510,9 +525,79 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 300
+            },
+            "tab_attention": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_head": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_none": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "urgency_urgent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "urgency_needs_you": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "urgency_fyi": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "notice_channel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "notice_text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "notice_listening": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_head_on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_dismiss": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_comment": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_mock": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "attention_answered": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
             }
           },
-          "description": "Every word a screen's page and a TV's camera panel show ({name}: the screen's)."
+          "description": "Every word a screen's page and a TV's camera panel show ({name}: the screen's). The notice_ words are Synapse Screen's for an attention item sent away from home (issue 335): notice_channel names its Android notification channel (80: a guard), notice_text is the line under the item's title ({from}: who sent it, {urgency}: its urgency_ word), notice_listening is the app's standing notification while it waits for them."
         },
         "tv_panel": {
           "type": "object",
@@ -612,6 +697,12 @@
               "readOnly": true,
               "description": "Hides the status and navigation bars. TVs are always full screen."
             },
+            "remote": {
+              "title": "Away from home",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Its page and items sent to phone, over Tailscale, in Synapse Screen."
+            },
             "text_size": {
               "title": "Text size",
               "type": "integer",
@@ -670,7 +761,7 @@
             }
           }
         },
-        "description": "the owner's screens (Synapse_Overlay's screens setting): added when adb first finds them. Each one's show switches and Full screen are set only from the Screens panel (readOnly in Settings); the rest in Settings."
+        "description": "the owner's screens (Synapse_Overlay's screens setting): added when adb first finds them. Each one's show switches, Full screen and Away from home are set only from the Screens panel (readOnly in Settings); the rest in Settings. Away from home (issue 335) pairs the screen for Tailscale: while it is on adb the HUD gives Synapse Screen there a device token of its own (kept only as its SHA-256, in screens_known) and this PC's tailnet address; turned off, or the row removed, that token is refused at once."
       },
       "screens_known": {
         "type": "array",
@@ -703,10 +794,100 @@
             },
             "page_shown": {
               "type": "boolean"
+            },
+            "remote": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "token_sha256",
+                    "host"
+                  ],
+                  "properties": {
+                    "token_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "host": {
+                      "type": "string",
+                      "maxLength": 21,
+                      "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3}){3}:[0-9]{1,5}$"
+                    }
+                  }
+                }
+              ],
+              "description": "Its Away from home pairing (issue 335): the SHA-256 of the device token Synapse Screen there was given (never the token) and the tailnet address and port it was given with. Null or absent: not paired."
             }
           }
         },
         "description": "Every screen adb has found, kept across restarts (Synapse_Overlay's store tables screens and screen_ids): a screen listed has had its row and is never given one again (the owner removed it), its android_id refuses another device giving its serial, and page_shown says its browser was given the page (a restart never opens a second tab). Written only by Synapse's screens."
+      },
+      "screens_remote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "interfaces",
+          "network",
+          "app_hosts",
+          "look_s",
+          "wait_s",
+          "retry_s"
+        ],
+        "properties": {
+          "interfaces": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "The network adapters whose address in network the HUD also answers on: Tailscale's own (its adapter on Windows is named Tailscale). 4: a guard, no measurement sets it."
+          },
+          "network": {
+            "enum": [
+              "100.64.0.0/10"
+            ],
+            "description": "Tailscale's address range (its CGNAT range): the only addresses the HUD answers on besides loopback, and the only ones Synapse Screen accepts besides its app_hosts. Never 0.0.0.0, never the LAN."
+          },
+          "app_hosts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "localhost"
+              ]
+            },
+            "description": "Host names Synapse Screen loads pages from at the tool server's port, besides the tailnet address it was paired with (scripts/build_screen_app.py builds them in). localhost: the adb reverse tunnel. 4: a guard, no measurement sets it."
+          },
+          "look_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "How often this PC's tailnet address is looked for (answering on it once Tailscale starts, stopping when it goes) and items waiting too long are sent. 1: the screens service's own step; 3600: the longest wait any HUD record allows. No measurement sets either end."
+          },
+          "wait_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300,
+            "description": "How long Synapse Screen's ask for items sent to it is held open while there is none. 300: a guard under the idle time mobile networks are commonly said to keep a connection, not measured here; 1: the least wait."
+          },
+          "retry_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "After an ask that failed (the PC or the tailnet away), how long Synapse Screen waits before it asks again. 1 and 3600 as look_s. No measurement sets either end."
+          }
+        },
+        "description": "Away from home over Tailscale (issue 335, the owner 19 November 2026): the HUD answers screen pages and Synapse Screen's ask for items sent to phone on this PC's tailnet address and loopback only, never 0.0.0.0 or the LAN; agents' tool routes stay on loopback."
       },
       "screens_timing": {
         "type": "object",
@@ -899,6 +1080,18 @@
     "default_settings": {
       "screens": [],
       "screens_known": [],
+      "screens_remote": {
+        "interfaces": [
+          "Tailscale"
+        ],
+        "network": "100.64.0.0/10",
+        "app_hosts": [
+          "localhost"
+        ],
+        "look_s": 5,
+        "wait_s": 50,
+        "retry_s": 30
+      },
       "screens_timing": {
         "polling_s": 4,
         "awake_every_s": 10,

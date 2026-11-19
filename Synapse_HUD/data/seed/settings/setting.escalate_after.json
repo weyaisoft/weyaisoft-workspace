@@ -1,0 +1,19 @@
+{
+  "id": "setting.escalate_after",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Send to phone after",
+  "description": "The Send to phone after setting (Synapse_Overlay escalate-after; issue 335).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "escalate_after",
+    "title": "Send to phone after",
+    "help": "For items that need you. 0 for never.",
+    "unit": "min"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -46,6 +46,26 @@ class SigningKeyTests(unittest.TestCase):
         self.assertFalse(key_dir.exists())
 
 
+JDK = TOOLS / "screen-build" / "jdk" / "bin"
+
+
+@unittest.skipUnless((JDK / "javac.exe").is_file(),
+                     "the build's JDK is not in runtime/tools (python scripts/build_screen_app.py fetches it)")
+class AllowedCheckTests(unittest.TestCase):
+    def test_the_url_rule_takes_localhost_and_the_paired_tailnet_address_only(self):
+        """Issue 335: AllowedCheck, as the build runs it, with Config from the data (localhost, 100.64.0.0/10)."""
+        rules = build.app_rules(ROOT / "runtime")
+        self.assertEqual(rules, {"hosts": ["localhost"], "networks": ["100.64.0.0/10"]})
+        with tempfile.TemporaryDirectory() as tmp:
+            gen = Path(tmp) / "Config.java"
+            gen.write_text(build.config_java(8850, rules), encoding="utf-8")
+            build.run([JDK / "javac.exe", "-encoding", "UTF-8", "-nowarn", "-d", Path(tmp) / "out", gen,
+                       build.SOURCE / "src" / "com" / "synapse" / "screen" / "Allowed.java",
+                       build.SOURCE / "check" / "AllowedCheck.java"])
+            said = build.run([JDK / "java.exe", "-cp", Path(tmp) / "out", "com.synapse.screen.AllowedCheck"])
+        self.assertRegex(said.strip(), r"^Allowed: \d+ cases passed$")
+
+
 @unittest.skipUnless((TOOLS / APK).is_file() and (TOOLS / INFO).is_file(),
                      "Synapse Screen is not built in runtime/tools (python scripts/build_screen_app.py)")
 class BuiltTests(unittest.TestCase):

@@ -82,12 +82,16 @@ KEY_SECRET = "screen-pages/key"
 SERIAL = re.compile(r"[A-Za-z0-9._-]{1,64}")
 TOKEN = re.compile(r"[0-9a-f]{64}")
 STEP_S = 1  # The loop's step: screens_timing's least interval.
+REMOTE = "remote"  # The row's Away from home switch (issue 335).
+ATTENTION_MAX = 20  # The Attention view's items, as the Approvals tab's asks.
 
 
 def tabs_of(row, kind=None):
-    """The tabs a screen's row gives it; the camera is a tab on any screen but a TV (a TV shows it as a panel)."""
+    """The tabs a screen's row gives it; the camera is a tab on any screen but a TV (a TV shows it as a panel); a
+    screen Away from home has the Attention view (issue 335)."""
     tabs = [t for t in TABS if row and row.get(f"show_{t}")]
-    return tabs + ["camera"] if row and row.get("show_camera") and kind != "tv" else tabs
+    tabs = tabs + ["camera"] if row and row.get("show_camera") and kind != "tv" else tabs
+    return tabs + ["attention"] if row and row.get(REMOTE) else tabs
 
 
 def fill(text, **values):
@@ -144,6 +148,11 @@ class Screens:
         self.placed = set()  # Serials the owner turned a part on for since the last step.
         self.adb = self.discovery = self.app = self.battery = None
         self.alerts = None  # The battery alerts' seam (battery.AttentionAlerts); None: LoggedAlerts.
+        self.attention = None  # core/attention.Attention: the Attention view's items (issue 335).
+        self.remote_host = lambda: None  # This PC's tailnet "address:port" now (remote.RemoteServer.host), or None.
+        self.remote_done = set()  # (serial, host) paired this run: a screen is given a new token once a run.
+        self.remote_retry = {}  # serial -> when a pairing the app did not take is tried again
+        self.remote_said = None
         rows = self._rows()
         self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
         self.feed = self.modes = None
@@ -247,6 +256,7 @@ class Screens:
                 self.discovery.tunnel(serial)
         self._open_due()
         self._full_due()
+        self._remote_due()
         self._overlays_due()
         self.battery.step(self._serving(), self._values(), self._alerts())
         devices = {s: (d["kind"], d["name"], tuple(d["transports"])) for s, d in self.discovery.devices.items()}
@@ -442,8 +452,10 @@ class Screens:
         return self._tv(serial) or bool((self._row(serial)[1] or {}).get("full_screen"))
 
     def _in_app(self, serial, uses):
-        """Whether serial's page goes in Synapse Screen: it has no browser (or has the app), or Full screen is on."""
-        return uses == "app" or uses == "browser" and self.full(serial)
+        """Whether serial's page goes in Synapse Screen: it has no browser (or has the app), or Full screen or Away
+        from home is on (only the app raises items sent to phone)."""
+        return uses == "app" or uses == "browser" and (self.full(serial)
+                                                      or bool((self._row(serial)[1] or {}).get(REMOTE)))
 
     def _full_due(self):
         """Send each changed Full screen switch once: open the page again in the app, full screen or not."""
@@ -673,6 +685,135 @@ class Screens:
             return None
         return serial if hmac.compare_digest(token, self.token(serial)) else None
 
+    # Away from home over Tailscale (issue 335) ---------------------------------------------------------------------------
+    def paired(self, serial):
+        """Whether serial is paired for Tailscale now: its row's Away from home is on and Synapse Screen there was given
+        a device token (its SHA-256 in the known list)."""
+        row = self._row(serial)[1] if isinstance(serial, str) else None
+        return bool(row and row.get(REMOTE) and (self.known().get(serial) or {}).get(REMOTE))
+
+    def check_remote(self, serial, token):
+        """serial when token is the device token Synapse Screen there was given and it is still paired, else None. Only
+        the SHA-256 is kept; it is compared in constant time."""
+        if not isinstance(serial, str) or not isinstance(token, str):
+            return None
+        if not SERIAL.fullmatch(serial) or not TOKEN.fullmatch(token) or not self.paired(serial):
+            return None
+        kept = self.known()[serial][REMOTE]["token_sha256"]
+        return serial if hmac.compare_digest(hashlib.sha256(token.encode("ascii")).hexdigest(), kept) else None
+
+    def _set_remote(self, serial, pairing):
+        def change(old):
+            return [{**k, REMOTE: pairing} if k["serial"] == serial else k for k in old]
+        self._set("screens_known", change)
+
+    def _remote_due(self):
+        """Pair each screen whose Away from home is on, once a run while it is on adb (and again when this PC's tailnet
+        address changes): Synapse Screen there gets a new device token and the address; only its SHA-256 is kept, so
+        the token it had before is refused from then on. A screen whose switch went off, or whose row went, is unpaired
+        at once (its token refused), and told so while it is on adb."""
+        rows = {r["serial"]: r for r in self._rows()}
+        for serial, k in sorted(self.known().items()):
+            if k.get(REMOTE) and not (rows.get(serial) or {}).get(REMOTE):
+                self._set_remote(serial, None)
+                self.remote_done = {(s, h) for s, h in self.remote_done if s != serial}
+                d = self.discovery.devices.get(serial)
+                if d is not None and self.app.uses.get(serial) == "app":
+                    self.app.unpair(d["transport"])
+                self.emit({"screens": "unpaired from Tailscale", "serial": serial})
+        host = self.remote_host()
+        for serial, row in sorted(rows.items()):
+            d = self.discovery.devices.get(serial)
+            if (not row.get(REMOTE) or d is None or (serial, host) in self.remote_done
+                    or self.clock() < self.remote_retry.get(serial, 0)):
+                continue
+            if host is None:
+                if self.remote_said != "no address":
+                    self.remote_said = "no address"
+                    self.emit({"screens": "not paired: Tailscale has no address on this PC yet", "serial": serial})
+                continue
+            if self.app.kind(serial, d["transport"]) is None or not self.app.ready(serial, d["transport"]):
+                continue
+            token = pysecrets.token_hex(32)
+            if not self.app.pair(d["transport"], f"http://{host}/", serial, token):
+                self.emit({"screens": "not paired: Synapse Screen did not take it", "serial": serial})
+                self.remote_retry[serial] = self.clock() + self.timing()["app_retry_s"]  # As a failed install.
+                continue
+            self._set_remote(serial, {"token_sha256": hashlib.sha256(token.encode("ascii")).hexdigest(),
+                                      "host": host})
+            self.remote_done.add((serial, host))
+            self.remote_said = None
+            self.emit({"screens": "paired for Tailscale", "serial": serial, "host": host})
+
+    def remote_answers(self):
+        """Answer from your phone (allow_remote_answers, the owner's, off by default), read at each request so turning it
+        off stops bodies and answers at once."""
+        return self.tree.settings("store.settings")["values"].get("allow_remote_answers") is True
+
+    def attention_view(self, full=False):
+        """The Attention view's items: the open ones, most urgent then oldest first, {title, from, urgency}; never the
+        body or media. full (a paired screen over Tailscale with Answer from your phone on): as the PC panel shows
+        each, within its limits: its id, kind, body, the choices it is answered with (a review's Approve and Reject),
+        whether it takes a comment, and its media as {index, type} (images fetched one by one; a mock stays on the
+        PC)."""
+        if self.attention is None:
+            return []
+        from ..attention import agent_name, flat, panel_order
+        words = self.attention.words() if full else None
+        out = []
+        for n in panel_order(self.attention.open_items())[:ATTENTION_MAX]:
+            f = n["fields"]
+            item = {"title": flat(f["title"])[:200], "from": agent_name(n["owner"])[:80], "urgency": f["urgency"]}
+            if full:
+                review = f["kind"] == "review"
+                item.update(id=n["id"][len("attention."):], kind=f["kind"], body=f.get("body") or "",
+                            choices=list(words["decide"]) if review else list(f.get("choices") or []),
+                            allow_text=review or bool(f.get("allow_text")),
+                            media=[] if f.get("media_gone") else [{"index": i, "type": m["type"]}
+                                                                  for i, m in enumerate(f.get("media") or [])])
+            out.append(item)
+        return out
+
+    def _answering(self, serial):
+        if not self.remote_answers():
+            raise Refused(403, "answering from the phone is off")
+        if not self.paired(serial):
+            raise Refused(403, "not a paired screen")
+
+    def answer_remote(self, serial, body):
+        """the owner's answer from serial's Attention view over Tailscale (the device token already checked): {action
+        answer, id, n, comment} for an ask or review, {action dismiss, id} for a notify, through the PC panel's own
+        answer() and dismiss(), recorded as surface phone from serial. Refused while Answer from your phone is off."""
+        self._answering(serial)
+        from ..attention import ITEM_ID
+        item_id, action = body.get("id"), body.get("action")
+        if not (isinstance(item_id, str) and ITEM_ID.match(item_id)) or action not in ("answer", "dismiss"):
+            raise Refused(400, "id is an item's and action answer or dismiss")
+        if action == "dismiss":
+            outcome, said = self.attention.dismiss(item_id, surface="phone", device=serial)
+        else:
+            outcome, said = self.attention.answer(item_id, body.get("n"), body.get("comment") or "",
+                                                  surface="phone", device=serial)
+        if outcome == "gone":
+            raise Refused(409, "that item is no longer open")
+        if outcome == "refused":
+            raise Refused(409, said)
+        self.emit({"screens": "answered from the phone", "serial": serial, "item": item_id})
+        return {"status": "answered", "choice": said}
+
+    def media_remote(self, serial, item_id, index):
+        """(bytes, type) of an open item's image for serial's Attention view, while Answer from your phone is on;
+        never a mock (it stays on the PC, as its sandboxed page is the PC's)."""
+        self._answering(serial)
+        from ..attention import IMAGES
+        node = self.attention.item(item_id) if self.attention is not None else None
+        if node is None or node["fields"]["status"] != "open":
+            raise Refused(404, "no such open item")
+        media = self.attention.media(node)
+        if not (isinstance(index, int) and 0 <= index < len(media)) or media[index]["type"] not in IMAGES:
+            raise Refused(404, "no such image")
+        return media[index]["data"], media[index]["type"]
+
     def _quiz_binding(self, serial, row):
         if self.quiz_controls is None or not row or not (row.get("show_deck") or row.get("show_explanation")):
             return None
@@ -719,13 +860,16 @@ class Screens:
         nodes = [n for n in self.store.nodes("theme") if home and n["parent_id"] == home["id"]]
         return sorted(nodes, key=lambda n: (n["order"], n["id"]))
 
-    def state(self, serial, feed_version=None, owner_proof=None):
-        """What the screen's page draws: only what its parts show."""
+    def state(self, serial, feed_version=None, owner_proof=None, remote=False):
+        """What the screen's page draws: only what its parts show. remote: asked over Tailscale with the screen's
+        device token (pages.py remote mode), so its Attention view is full while Answer from your phone is on."""
         from ..drawing import theme_vars
         with self.store.lock:
             rows = self._rows()
             row = next((r for r in rows if r["serial"] == serial), None)
             tabs = self._tabs(row)
+            if remote:  # Its camera is served only on loopback, and its src would carry the loopback page token.
+                tabs = [t for t in tabs if t != "camera"]
             selection = self._quiz_selection(row, rows) if {"explanation", "feed"}.intersection(tabs) else None
             quiz_owner = self._quiz_owner(serial, row, owner_proof) if owner_proof else None
             self.state_seq += 1
@@ -765,6 +909,12 @@ class Screens:
         if "explanation" in tabs:
             out["explanation"] = ({k: selection[k] for k in ("question", "answered", "key")}
                                   if selection is not None else None)
+        if "attention" in tabs:
+            full = remote and self.remote_answers() and self.paired(serial)
+            out["attention"] = self.attention_view(full=full)
+            out["attention_answers"] = full
+            if full:
+                out["attention_comment_max"] = self.attention.limits()["text_answer_max"]
         if "capture" in tabs and self.modes is not None:
             active = self.modes.active()
             out["capture"] = {"name": active["name"], "on": self.modes.labels(active["captures_on"])}
@@ -880,9 +1030,9 @@ class Screens:
         except QuizError as error:
             raise Refused(error.status, str(error)) from None
 
-    def act(self, serial, body, owner_proof=None):
-        """One tap from the screen's page, checked against what the screen shows now. Returns the new state; Refused
-        when the tap is not allowed or not valid."""
+    def act(self, serial, body, owner_proof=None, remote=False):
+        """One tap from the screen's page, checked against what the screen shows now. Returns the new state (remote:
+        the tap came over Tailscale, so it is the tailnet state); Refused when the tap is not allowed or not valid."""
         action = body.get("action")
         row = self._row(serial)[1]
         tabs = self._tabs(row)
@@ -942,7 +1092,7 @@ class Screens:
             raise
         except Exception as e:  # noqa: BLE001 - the store's refusal, in its words.
             raise Refused(409, str(e)[:300]) from None
-        return self.state(serial, owner_proof=owner_proof)
+        return self.state(serial, owner_proof=owner_proof, remote=remote)
 
     # Agent tools ----------------------------------------------------------------------------------------------------
     def listing(self):
@@ -983,7 +1133,7 @@ def capabilities(screens=None):
             return ["screen.show runs on a screens list"]
         field = ctx.inputs["field"]
         if ctx.caller != OWNER and field not in SHOW:
-            label = "Explanation" if field == "show_explanation" else "Full screen"
+            label = {"show_explanation": "Explanation", REMOTE: "Away from home"}.get(field, "Full screen")
             return [f"only the owner sets a screen's {label}, from the Screens panel"]
         return []
 
@@ -995,10 +1145,10 @@ def capabilities(screens=None):
         ctx.report("done", result={"status": status})
 
     return [Capability("screen.show", "Turns one of a screen's switches on or off: a part it shows (deck, capture, "
-                       "theme, approvals, feed, camera, explanation) or, but on a TV, its Full screen. "
-                       "Only the Screens panel sets Explanation and Full screen.",
+                       "theme, approvals, feed, camera, explanation), but on a TV its Full screen, or Away from "
+                       "home (Tailscale). Only the Screens panel sets Explanation, Full screen and Away from home.",
                        {"type": "object", "additionalProperties": False, "required": ["screen", "field", "on"],
                         "properties": {"screen": {"type": "string", "minLength": 1, "maxLength": 40},
-                                       "field": {"enum": [*SHOW, "show_explanation", "full_screen"]},
+                                       "field": {"enum": [*SHOW, "show_explanation", "full_screen", REMOTE]},
                                        "on": {"type": "boolean"}}},
                        go, prepare=here)]
