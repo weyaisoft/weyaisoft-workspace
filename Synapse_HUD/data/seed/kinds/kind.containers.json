@@ -45,6 +45,7 @@
         "summary_keys",
         "summary_text",
         "text_max_length",
+        "programs_ask_max",
         "sweep_s",
         "words"
       ],
@@ -171,6 +172,12 @@
           "maximum": 20000,
           "description": "A text input's max_length when it names none (Synapse_Overlay: 200)."
         },
+        "programs_ask_max": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 4000,
+          "description": "The most characters a tool:programs ask's what may have: a call whose program lines need more is refused, never cut, so the owner sees every program he approves (config.approvals' what_max: 2000)."
+        },
         "sweep_s": {
           "type": "number",
           "minimum": 0.1,
@@ -210,6 +217,7 @@
             "part_holds",
             "programs_line",
             "programs_none",
+            "programs_too_long",
             "programs_what",
             "programs_where",
             "reserved",
@@ -366,6 +374,11 @@
               "maxLength": 300
             },
             "programs_none": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "programs_too_long": {
               "type": "string",
               "minLength": 1,
               "maxLength": 300

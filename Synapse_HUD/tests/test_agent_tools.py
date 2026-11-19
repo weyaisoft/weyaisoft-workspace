@@ -294,6 +294,11 @@ class Docks(Base):
         self.assertNotIn("Approve me", ask["words"]["where"])
         self.assertEqual(self.store.get("hud.programs")["label"], "Approve me")
 
+    def test_a_renames_label_draws_no_line_on_the_ask(self):  # Review B: the schema lets U+2028 and bidi through.
+        out = self.call("dock_edit", {"dock": "hud.programs", "op": "rename", "label": "Mine Safe: Approve"})
+        what = self.perms.pending()[out["ask_id"]]["words"]["what"]
+        self.assertTrue(what.endswith("\n\nMine\\u2028Safe: Approve"), what)
+
     def test_dock_slot_start_runs_as_the_caller_so_it_asks(self):
         slot = self.call("docks_list", {})["docks"][0]["slots"][0]["slot"]
         out = self.call("dock_slot_start", {"dock": "hud.programs", "slot": slot})

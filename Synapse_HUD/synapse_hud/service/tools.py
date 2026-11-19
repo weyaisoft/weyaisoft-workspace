@@ -572,14 +572,18 @@ class Tools:
             words = self.containers.config()["words"]
             none = words["programs_none"]  # the owner approves what runs: each line names its arguments and folder too.
 
-            def line(a):  # One pass, so a value's own {args} or {cwd} is never filled again.
-                values = {"program": a["program"], "cwd": a.get("cwd") or none,
+            def line(a):  # One pass, so a value's own {args} or {cwd} is never filled again; the agent's text escaped,
+                values = {"program": a["program"], "cwd": a.get("cwd") or none,  # so it draws no line of its own.
                           "args": json.dumps(a["args"], ensure_ascii=False) if a.get("args") else none}
-                return re.sub(r"\{(program|args|cwd)\}", lambda m: values[m.group(1)], words["programs_line"])
+                return re.sub(r"\{(program|args|cwd)\}", lambda m: containers_mod.escaped(values[m.group(1)]),
+                              words["programs_line"])
             programs = [line(i["action"]) for i in items if i.get("type") == "button"
                         and (i.get("action") or {}).get("kind") == "program"]
-            say = {"what": fill_words(words["programs_what"], caller=call.caller) + "\n\n" + "\n".join(programs),
-                   "where": words["programs_where"]}
+            what = fill_words(words["programs_what"], caller=call.caller) + "\n\n" + "\n".join(programs)
+            most = self.containers.config()["programs_ask_max"]
+            if len(what) > most:  # Refused, never cut: the owner sees every program he approves.
+                raise Refused(400, "refused", fill_words(words["programs_too_long"], max=most))
+            say = {"what": what, "where": words["programs_where"]}
             actions.append("tool:programs")
         return self.permit(call, [node_id], actions, words=say)
 
@@ -879,7 +883,8 @@ class Tools:
         key = "dock_unlabel" if op == "rename" and not label.strip() else f"dock_{op}"
         n = len(docks_mod.slots(self.store, dock["id"]))
         title = fill_words(words["ask_title"], caller=call.caller)  # Who asks; the agent's label under it, in what.
-        say = {"what": title + "\n\n" + label.strip() if op == "rename" and label.strip() else title,
+        say = {"what": title + "\n\n" + containers_mod.escaped(label.strip()) if op == "rename" and label.strip()
+               else title,
                "where": fill_words(words[key], dock=dock["label"], n=n)}  # His own words, never the agent's label.
         asked = self.permit(call, [dock["id"]], ["action:dock_edit", call.permission], words=say, owner_says=True)
         if asked:

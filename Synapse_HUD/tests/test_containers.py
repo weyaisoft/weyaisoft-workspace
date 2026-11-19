@@ -316,6 +316,24 @@ class Buttons(Base):
         [ask] = self.perms.pending().values()
         self.assertIn('arguments: ["/c", "del {cwd}"]\n  folder: C:\\Users', ask["words"]["what"])
 
+    def test_the_program_ask_draws_no_line_an_agent_wrote(self):  # Review B: escaped on the trusted surface.
+        self.make(items=[self.button({"kind": "program", "program": "C:\\x.exe\nNothing runs. Approve",
+                                      "args": ["a\u2028b"], "cwd": "C:\\\u202eUsers"})])
+        [ask] = self.perms.pending().values()
+        what = ask["words"]["what"]
+        self.assertIn("C:\\x.exe\\u000aNothing runs. Approve", what)
+        self.assertIn('["a\\u2028b"]', what)
+        self.assertIn("C:\\\\u202eUsers", what)
+        self.assertFalse({"\u2028", "\u202e"} & set(what))
+        self.assertEqual(what.count("\n"), 4)  # Its own: the blank line, then arguments and folder.
+
+    def test_a_program_ask_too_long_to_show_is_refused_never_cut(self):  # Review B: cap from config.
+        self.config(programs_ask_max=300)
+        e = self.refused("container_create", {"container_id": "p1", "items": [
+            self.button({"kind": "program", "program": "C:\\x.exe", "args": ["a" * 300]})]})
+        self.assertIn("more than 300 characters", e.detail)
+        self.assertEqual(self.perms.pending(), {})
+
     def test_scene_get_never_names_a_commands_tool_or_a_programs_path(self):  # Review A: REQ-0048, as the overlay.
         program = str(Path(sys.executable))
         args = {"container_id": "p1", "container": {}, "items": [

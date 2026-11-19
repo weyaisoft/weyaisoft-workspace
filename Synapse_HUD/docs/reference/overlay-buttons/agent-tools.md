@@ -201,7 +201,8 @@ close: container.close). The dock kind's `container` field and the item face's `
 prefixes, the items each part holds, the event log, long results and every refusal's words are `config.containers`.
 Checked as tool:items (allowed for agents and providers by the permission defaults); an item that starts a program is
 checked as tool:programs as well, an ask for agents by the defaults (the overlay's programs scope), whose words show
-the owner each program with its arguments and folder. To agents (scene_get, part_get) a command or program button reads
+the owner each program with its arguments and folder, the agent's control, bidi and line-separator characters written
+as their codes; an ask that would need more than config.containers' programs_ask_max characters is refused, never cut. To agents (scene_get, part_get) a command or program button reads
 as the overlay's words that hide its tool and program, never its own line naming them.
 
 The rest (`synapse_hud/core/scene_read.py`, `core/themes.py`, `core/docks.py`, `config.agent_tools` for every ask's and

@@ -64,6 +64,7 @@
     "summary_keys": 50,
     "summary_text": 200,
     "text_max_length": 200,
+    "programs_ask_max": 2000,
     "sweep_s": 1,
     "words": {
       "exists": "container {container_id} already exists; delete it first or change its items",
@@ -99,6 +100,7 @@
       "programs_where": "Containers: a button that starts a program",
       "programs_line": "{program}\n  arguments: {args}\n  folder: {cwd}",
       "programs_none": "none",
+      "programs_too_long": "the programs to approve need more than {max} characters to show: add fewer program buttons in one call",
       "scene_command": "Runs one of {owner}'s commands (its tool and inputs are not shown to agents)",
       "scene_program": "Starts a program (its path and arguments are not shown to agents)",
       "runs_command": "Runs {tool} on {service}",

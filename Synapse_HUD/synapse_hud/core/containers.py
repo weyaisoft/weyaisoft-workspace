@@ -33,6 +33,7 @@ import itertools
 import json
 import threading
 import time
+import unicodedata
 
 from .capabilities import Capability, CapabilityError
 from .permissions import OWNER
@@ -88,6 +89,16 @@ def _fill(text, **values):
     for k, v in values.items():
         out = out.replace("{" + k + "}", str(v))
     return out
+
+
+def escaped(text):
+    """An agent's text as the trusted ask surface may show it: every control, format (bidi) and line or paragraph
+    separator character written as its code (U+2028 as \\u2028), so the text cannot draw a line or turn words round."""
+    def one(c):
+        if unicodedata.category(c) not in ("Cc", "Cf", "Zl", "Zp"):
+            return c
+        return f"\\u{ord(c):04x}" if ord(c) <= 0xFFFF else f"\\U{ord(c):08x}"
+    return "".join(one(c) for c in str(text))
 
 
 def clip(text, limit):
