@@ -286,6 +286,12 @@ class LayoutRules(Auto):
         layouts.use(self.store, "layout.quiet")
         self.assertEqual(self.host.auto_rules()["hud.bars"]["show"], "always")
 
+    def test_leaving_a_layout_keeps_no_frame_for_a_dock_only_its_show_rule_differs_on(self):
+        layouts.use(self.store, "layout.gaming")
+        layouts.use(self.store, "layout.desk")  # Gaming's frames kept as he leaves it: hud.bars was never moved.
+        frames = self.store.get("layout.gaming")["fields"].get("frames") or {}
+        self.assertNotIn("hud.bars", frames.get(layouts.PRIMARY) or {})
+
     def test_save_as_new_layout_copies_them(self):
         layouts.use(self.store, "layout.gaming")
         new = layouts.save_new(self.store)

@@ -184,7 +184,8 @@ def target(layout, dock_id, on=PRIMARY):
 def capture(store, layout):
     """The frames a layout keeps as the owner leaves it: its frames on every screen, with each dock's on the screen it is
     on now replaced by its place now where that differs from what the layout plans for it (or it plans none), else
-    dropped. A dock gone since is dropped on every screen."""
+    dropped. A dock gone since is dropped on every screen. A plan's show rule is not part of a place (place_of never
+    has one), so it is left out of the comparison."""
     plan = layout["fields"].get("docks") or {}
     found = docks(store)
     alive = {d["id"] for d in found}
@@ -192,7 +193,8 @@ def capture(store, layout):
            for on, kept in _copy(layout["fields"].get("frames") or {}).items()}
     for d in found:
         now, here = place_of(d["settings"]), out.setdefault(screen(d["settings"]), {})
-        if now != planned(plan, d["id"]):
+        want = planned(plan, d["id"])
+        if now != ({k: v for k, v in want.items() if k != "show"} if want is not None else None):
             here[d["id"]] = now
         else:
             here.pop(d["id"], None)
