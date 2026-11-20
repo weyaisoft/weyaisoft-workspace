@@ -1,0 +1,158 @@
+> Carried over from the reference repository `memory-like-a-sieve` (`stages/core-config-design.md`, tag `reference-2026-11-20`, commit 6ce9ee6). A written design only: no code came with it. Where it describes "today" or the old code, that is the old system.
+
+# Sieve core: editable, configurable, extendable, testable (design for the owner's approval)
+
+Owner, 2026-11-20: "settings, patterns, rules, hooks, buckets, everything that makes up core can be edited easily,
+configured easily, extended easily, tested easily." Nothing here is built. The owner approves first.
+
+## How it is today (checked in the code, 2026-11-20)
+
+- **Buckets.** The ten names are in `schema/buckets.json`, but each bucket's reader is its own Python file with its
+  instructions written inside the code. A new bucket means new code.
+- **Patterns.** About 50 word patterns sit inside the code (CAUSE 20, the stop check 10, the after-tool record 8, the
+  compaction check 6, and others). Changing one means editing Python.
+- **Model instructions.** About 10 sit inside the code.
+- **Settings.** Nine on/off switches are environment variables, spread across files. The model and effort are fixed in
+  the code.
+- **Hooks.** Which part runs at which hook moment is written only in the live test harness, not in anything that can
+  be shipped. The installer only installs the recording hook.
+- **Core rules and the user's rules are tangled.** CAUSE's checks fire only when the user's CLAUDE.md says the same
+  rule.
+- **Tests.** 38 test files in Python. Checking a changed pattern means writing a Python test.
+
+## The design
+
+### 1. Everything that makes up the core is a file, not code
+
+One folder, `core/`, shipped with the package:
+
+| File | What it holds |
+|---|---|
+| `settings.json` | every switch and value: model, effort, proxy address, read-back on/off, impact on/off, timeouts, limits |
+| `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
+| `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what it does (stop, ask, warn, record), on/off, and its test examples |
+| `hooks.json` | the four moments: which Claude Code events, which parts run, in what order, with what time limit |
+| `instructions/*.md` | every model instruction as plain text, one file each |
+
+The code only carries out what these files say.
+
+### 2. Three layers, later ones win
+
+1. **The core** (shipped, never edited in place).
+2. **The user** (`~/.sieve/config/`): their own changes for every repo.
+3. **The repo** (`.sieve/` in the repo): changes for that repo only.
+
+A layer can change a value, switch something off or add something. It can't silently remove anything: Sieve can always
+show what was changed and where (`sieve explain`).
+
+### 3. The user's rules stay theirs
+
+The user's rules stay in CLAUDE.md and skills, as now. Each core rule says whether it always applies or only when the
+user's own rules state it (`needs_user_rule: true/false`). This settles, rule by rule, the earlier question of whether
+core rules hold in a repo whose CLAUDE.md doesn't mention them.
+
+### 4. Extending it
+
+- **A new bucket:** an entry in `buckets.json` and an instructions file. No code.
+- **A new rule using existing kinds of check:** an entry in `rules.json` with its patterns and examples. No code.
+- **A new kind of check:** a small Python file with one known function, named in `hooks.json` or `rules.json`. The
+  only case that needs code.
+
+### 5. Testing it
+
+- **Every pattern carries examples:** sentences or commands it must catch, and ones it must not. `sieve test` runs
+  them all in seconds. This would have caught today's faults (for example, "whether the tests pass" as a must-not).
+- **`sieve check`** validates every file before anything runs. A broken setting fails loudly, not silently.
+- **`sieve explain`** shows the final settings and where each value came from.
+- **Replays:** a saved session runs through the hooks with a given configuration, and the result is compared with
+  what should happen. This is how a change is tested on real sessions before it goes live.
+
+## Change memory (DIFFMEM) as part of the core
+
+DIFFMEM (`stages/diffmem-plan.md`, `diffmem-results.md`) records exactly what each tool call changed, shell commands
+included (the transcript records the command, not the change), by snapshotting the working tree before and after each
+call. Its results:
+- **Capture: passed** (replay 14 of 14; live 11 of 11). It is the one part of Sieve installed live on both PCs today.
+- **Exact search over the changes, joined to tasks and decisions: passed.** It answered all six history questions,
+  where Git alone answered one fully and two in part.
+- **Following code through rename, move, copy and split, with SemAtlas: passed.**
+- **Finding the code for a decision by meaning: failed.** Decision words reach the code only when the words match.
+
+**Making decision-to-code robust (proposed, 2026-11-20).** It failed because the link was guessed afterwards, by
+matching words or meaning. The core should record the link when the change is made, while the reason is known:
+1. **The read-back fixes what was approved.** A confirmed read-back lists the decisions and answers the owner
+   approved, numbered.
+2. **Each change is tied to an approved item as it happens.** The changes made after a confirmed read-back belong to
+   its items. When only one item is approved, plain code ties it. When several are, the agent says which item the change
+   is for (in the call's description), and Sieve checks that the item exists and is approved.
+3. **The commit carries them.** Sieve adds the item ids to the commit message, so the link survives in Git and anyone
+   can see it.
+4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
+   decision X now" is a lookup, not a search.
+5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.
+
+In the design it is the core's after-tool record (the Actions and Results & Evidence buckets), a part named in
+`hooks.json`, with its limits (paths and file types covered, time limits) in `settings.json`. It is also the base layer
+for SemAtlas: each recorded change gives the file and lines, and SemAtlas turns those into a code id.
+
+## SemAtlas as an extension: new repos addressed from the start
+
+SemAtlas gives every piece of code (a function, a class) a lasting id and can say where that id is now, or that it is
+ambiguous or lost (its identity contract, `sa_identity.py`, stdlib Python, passed M3). It also builds a map for search
+by meaning (model calls). Today Sieve uses it only after the fact, in experiments, from pinned copies.
+
+In the design it plugs in through the extension slot, named in `settings.json` and `hooks.json`, switchable per repo:
+
+| Hook moment | What happens |
+|---|---|
+| First session in a new repo (SessionStart) | Sieve registers the repo (its id, as the capture hook does now) and SemAtlas maps it at HEAD: an id for every unit. Run once, in the background, never blocking the session. |
+| After tool (PostToolUse) | Each edit the capture hook records gets the unit id of the place it changed, at that moment. Tasks and decisions are then tied to code ids from the start, instead of rebuilt later. (Per change, because the link work showed the contract alone loses an edit followed by a move.) |
+| After a commit | SemAtlas moves its map forward to the new commit. |
+| Before tool (PreToolUse) | When the agent is about to edit a unit, Sieve brings in the decisions and tasks tied to that unit's id. This is the payoff for the core aim: the right decisions in context when they matter. |
+| When asked "where is X now" | SemAtlas locates the id: the current place, or "ambiguous"/"lost", said plainly. |
+
+Search by meaning is a second switch, off by default, because its map costs model calls to build and update.
+
+**What is proven and what isn't:** the identity contract passed its own test (M3); per-change ids agreed with Sieve's
+link on every labelled link (C10 design work). But the last full trial (C10) was inconclusive, and its "where is it
+now" answers were weak, so the before-tool step above is untested.
+
+SemAtlas is Python too, which bears on the language decision below.
+
+## Order of work, each step tested before the next
+
+1. Settings and switches into `settings.json`.
+2. Patterns into `rules.json`, each with its examples, and `sieve test`.
+3. Model instructions into files.
+4. `hooks.json`, and the installer writing Claude Code's hooks from it.
+5. The buckets' entries.
+6. The layers, `sieve check` and `sieve explain`.
+
+After each step the whole offline suite must pass unchanged. That proves moving something into a file changed no
+behaviour.
+
+## A clean start: the new core in its own repository (owner, 2026-11-20)
+
+The owner doesn't want the old system or its follow-up work contaminating the new core. Proposed:
+1. **Freeze this repository as reference.** Tag its state, and put a line at the top of its CLAUDE.md: reference only,
+   no new work here.
+2. **A new, empty repository for Sieve Core,** with its own CLAUDE.md holding only the core aim and the owner's working
+   rules, and its own agent memory (Claude keeps memory per folder, so nothing old loads by accident).
+3. **Only written designs come across,** each citing its source here: the ten buckets, the four hook moments, the
+   read-back, this design, the split between core rules and the user's rules, decision-to-code at the moment of change.
+4. **The code is written fresh** against those designs, test first. Old code may be read for lessons but not copied in
+   bulk. Anything taken over is rewritten to the new design, tested in the new repo, and its record says where it came
+   from.
+5. **The faults the old system hit come across as data,** for example as must-not examples in the new rules files,
+   each citing the old record.
+6. **The owner's working preferences come across deliberately** (plain short reporting, one question at a time, verify
+   before stating, at most three delegates, no technical questions), listed in the new CLAUDE.md. Nothing else from the
+   old memory.
+
+## Decisions for the owner
+
+1. **The language of the npm package.** Sieve is written in Python. An npm package can carry the Python, so anyone
+   installing it also needs Python, or Sieve can be rewritten in JavaScript, which installs anywhere Node runs but is a
+   large rewrite.
+2. **Whether core rules apply by default** in a repo whose CLAUDE.md doesn't state them (the default for
+   `needs_user_rule`).

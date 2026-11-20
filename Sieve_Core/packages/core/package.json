@@ -1,0 +1,11 @@
+{
+  "name": "sieve-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Keeps the right things in an agent's context and enforces the owner's rules, through Claude Code hooks.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": { "sieve-hook": "dist/hook.js" },
+  "files": ["dist", "config"],
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js\"; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR/Sieve_Core/packages/core/dist/hook.js\"; node \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js\"; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR/Sieve_Core/packages/core/dist/hook.js\"; node \"$f\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

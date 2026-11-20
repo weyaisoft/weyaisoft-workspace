@@ -1,0 +1,68 @@
+# Sieve Core
+
+Sieve keeps the right things in an agent's context and enforces the owner's rules. It is built around **ten buckets**
+(`docs/design/buckets.md`) and **four hook moments**:
+
+| Moment | Claude Code events | Job |
+|---|---|---|
+| Before execution | SessionStart, UserPromptSubmit | Load the rules, goals and open work that apply; ask for the read-back after an answer |
+| Before tool | PreToolUse, PermissionRequest | Check the proposed action; stop one that breaks a rule; hold changes until a read-back is confirmed |
+| After tool | PostToolUse, PostToolUseFailure, PreCompact, PostCompact | Record what really happened; update state; repair what a compaction summary lost |
+| On stop | Stop, SubagentStop, SessionEnd | Check completion and unfinished commitments |
+
+The designs are in `docs/design/`: the buckets, the approval read-back, and the core's configuration design (settings,
+buckets, rules, hooks and instructions as editable files in three layers; extendable; tested by examples).
+
+**Stack (owner, 2026-11-20):** TypeScript and Node for the core, its hooks and the npm package; React for the app that
+displays and configures Sieve once the core works. One repository, three packages: `packages/core` (the npm package),
+`packages/cli`, `packages/app`.
+
+**Sieve runs in this repository (owner, 2026-11-20):** agents working here use Sieve Core. Each piece is switched on in
+`.claude/settings.json` as soon as it is built and tested here. The first piece is the read-back and the hold on
+changes.
+
+## Working in this repository
+
+- This is the `Sieve_Core/` project of the `weyaisoft-workspace` monorepo. Follow the monorepo's README: its shared
+  folder takes no commits; work in a worktree, push a branch, open and merge a pull request.
+- Install, build and test from this folder: `npm install`, `npm run build`, `npm test` (fail-fast). On the Ubuntu PC,
+  where npm isn't installed system-wide, run npm through corepack with caches in temp:
+  `COREPACK_HOME=/tmp/claude-1000/corepack npm_config_cache=/tmp/claude-1000/npm-cache corepack npm@10.9.2 <command>`.
+- **This project's own hooks run `packages/core/dist/hook.js`** (`.claude/settings.json`; the command finds it whether
+  the session starts in this folder or one above it, as T3 worktrees do). Build after changing the core, or the hooks
+  keep running the old build. Sieve's state for sessions here is in `.sieve/state/` (not committed).
+- The core's rules, patterns, settings and instructions are files in `packages/core/config/`. Every pattern carries
+  examples it must and must not match, and the tests run them all.
+
+## The reference repository
+
+`<workspace>/memory-like-a-sieve` on the Ubuntu PC (tag `reference-2026-11-20`) holds the old system and its follow-up work.
+It is **reference only**: read it for lessons; never copy its code in bulk. Anything taken from it is rewritten to the
+new design, tested here, and its record says where it came from. Faults it found come across as test examples.
+
+## Working with the owner
+
+- **Short, plain replies.** The answer first, a few lines, no jargon or test codes. Details go in the records.
+- **One question at a time,** and only about goals or permissions, never code-level questions: decide those cautiously
+  yourself.
+- **Verify before stating.** Check git, the records and the tests before any claim about where things stand. Label
+  anything unchecked.
+- **Read back before acting on an approval:** list what you take the owner to have approved, what it will do and what
+  it replaces, and wait for their yes.
+- **Fix the mechanism, not the test.** A fix must hold for other wordings and other repos, shown by tests on cases
+  that weren't the one that failed.
+- **A failure isn't finished until its cause is shown:** the system under test, the label or reference, the data, or
+  the test's design, with evidence.
+- **Open commitments** are in `docs/open-commitments.md`. Read it at the start of every session and after any
+  compaction.
+
+## Hard rules
+
+- No secrets in code, commits or logs. Never print `.env` values, tokens or `~/.codex/config.toml` whole.
+- Model calls only through the cliproxy (127.0.0.1:18317); never a provider API key.
+- Every child process starts hidden (`windowsHide: true` in Node).
+- No force-push, no history rewrite.
+- No writes outside this repository except scratch and temp.
+- Tests run fail-fast; test first for every fix.
+- At most three sub-agents or delegates at once; long runs are the delegate's own tracked task, never detached.
+- Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

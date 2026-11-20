@@ -1,0 +1,34 @@
+# Open commitments (read at the start of every session)
+
+## The aim: Sieve Core working, used in this repository, then published on npm
+
+- [x] Repository started (2026-11-20); the reference repository frozen (`reference-2026-11-20`).
+- [x] Workspace: TypeScript, Node, three packages, tests running fail-fast.
+- [x] First piece: the approval read-back and the hold on changes, test first (38 tests), switched on in this
+      repository (2026-11-20). Not yet: a live session here confirming it; Sieve's own lookup of what a decision
+      replaces; the on-stop check; linking confirmed answers to decisions; a file lock for hooks running at once.
+      Known limit: whether a message is an answer is judged by patterns (with examples); a reading to back them up
+      is still to design.
+- [ ] The core's files (`docs/design/core-config.md`): settings, rules with examples, hooks, buckets, instructions;
+      three layers; `sieve test`, `sieve check`, `sieve explain`.
+- [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
+- [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
+- [ ] Decision-to-code linked when the change is made.
+- [ ] The app (React) to display and configure Sieve, once the core works.
+- [ ] Package and publish on npm (owner has an account).
+
+## Open questions for the owner (one at a time)
+
+- When more than one approved item is open, may the agent be required to say which item each change is for?
+- Do core rules apply by default in a repo whose CLAUDE.md doesn't state them?
+
+## Faults the old system hit (to become test examples here)
+
+From `memory-like-a-sieve/stages/core-recheck.md` (tag `reference-2026-11-20`):
+- a refusal ("...will tell you whether the tests pass") read as a claim that tests pass;
+- a detail reported lost after compaction when it sat inside a longer word with punctuation ("cache_key(user_id, page)");
+- a passing fallback test run (`pytest || unittest`, pytest missing) recorded as "did not run";
+- a general go-ahead ("Now implement it") read as approving a choice the owner had left to the agent;
+- a one-off instruction ("for this urgent sign-off...") stored as replacing a standing decision;
+- an answer given before the tool calls dropped at Stop, so a correct answer was sent back;
+- a trailing colon cut from a stored choice.

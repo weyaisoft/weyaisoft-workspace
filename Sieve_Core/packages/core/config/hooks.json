@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "moments": {
+    "before_execution": { "events": ["SessionStart", "UserPromptSubmit"] },
+    "before_tool": { "events": ["PreToolUse", "PermissionRequest"] },
+    "after_tool": { "events": ["PostToolUse", "PostToolUseFailure", "PreCompact", "PostCompact"] },
+    "on_stop": { "events": ["Stop", "SubagentStop", "SessionEnd"] }
+  },
+  "parts": {
+    "UserPromptSubmit": ["readback"],
+    "PreToolUse": ["readback"]
+  }
+}
