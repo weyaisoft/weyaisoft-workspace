@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "what": "The ten buckets (docs/design/buckets.md). Each: what it holds, its reader's instructions file, what the brief shows from it, the hook moments that use it, its status values and where its entries may come from. A layer adds a bucket with an entry here and an instructions file. Status values and what the brief shows are approved (owner, 2026-11-17); the definitions and moments are a draft.",
+  "sources": {
+    "rule_files": "CLAUDE.md and the files it loads (fills Rules only)",
+    "owner": "the owner's messages",
+    "assistant": "the agent's replies",
+    "thinking": "the agent's thinking, marked as such",
+    "hook_output": "hook output and injected text",
+    "tool_calls": "tool calls, filed mechanically",
+    "tool_results": "tool output, filed mechanically"
+  },
+  "buckets": {
+    "rules": {
+      "number": 1,
+      "name": "Rules",
+      "contains": "Instructions, restrictions, permissions, preferences, exceptions and conditions",
+      "instructions": "bucket-rules",
+      "brief": "What the agent must, must not or should do, with when each applies",
+      "moments": [
+        "before_execution",
+        "before_tool",
+        "after_tool",
+        "on_stop"
+      ],
+      "statuses": [],
+      "sources": [
+        "rule_files"
+      ]
+    },
+    "goals_requirements": {
+      "number": 2,
+      "name": "Goals & Requirements",
+      "contains": "What we're trying to achieve, what the system must do and what success looks like",
+      "instructions": "bucket-goals_requirements",
+      "brief": "What we're trying to achieve",
+      "moments": [
+        "before_execution",
+        "on_stop"
+      ],
+      "statuses": [],
+      "sources": [
+        "owner"
+      ]
+    },
+    "questions": {
+      "number": 3,
+      "name": "Questions",
+      "contains": "Questions asked, questions answered, unresolved questions and questions that need revisiting",
+      "instructions": "bucket-questions",
+      "brief": "Unanswered questions (open or needing revisiting), and the questions each current decision answered",
+      "moments": [
+        "before_execution",
+        "on_stop"
+      ],
+      "statuses": [
+        "open",
+        "answered",
+        "needs_revisiting"
+      ],
+      "sources": [
+        "owner",
+        "assistant"
+      ]
+    },
+    "decisions": {
+      "number": 4,
+      "name": "Decisions",
+      "contains": "Historical decisions, current decisions, reasoning, rejected alternatives and superseded decisions",
+      "instructions": "bucket-decisions",
+      "brief": "Current decisions with their reasons; superseded and rejected ones with why, linked to the choice made instead",
+      "moments": [
+        "before_execution",
+        "before_tool"
+      ],
+      "statuses": [
+        "current",
+        "superseded",
+        "rejected"
+      ],
+      "sources": [
+        "owner",
+        "assistant",
+        "thinking"
+      ]
+    },
+    "commitments_tasks": {
+      "number": 5,
+      "name": "Commitments & Tasks",
+      "contains": "What someone agreed to do, what's assigned, what's outstanding and what's completed",
+      "instructions": "bucket-commitments_tasks",
+      "brief": "Outstanding work with who agreed; completed work linked to its evidence",
+      "moments": [
+        "before_execution",
+        "on_stop"
+      ],
+      "statuses": [
+        "outstanding",
+        "completed",
+        "dropped"
+      ],
+      "sources": [
+        "owner",
+        "assistant"
+      ]
+    },
+    "actions": {
+      "number": 6,
+      "name": "Actions",
+      "contains": "What the agent actually did: tool calls, commands, file edits, searches, executions",
+      "instructions": "bucket-actions",
+      "brief": "Not shown for its own sake: the evidence behind completed work and corrections",
+      "moments": [
+        "after_tool"
+      ],
+      "statuses": [],
+      "sources": [
+        "tool_calls"
+      ]
+    },
+    "results_evidence": {
+      "number": 7,
+      "name": "Results & Evidence",
+      "contains": "What happened as a result of those actions, including test results, failures and verification",
+      "instructions": "bucket-results_evidence",
+      "brief": "Not shown for its own sake: the evidence linked from completed work",
+      "moments": [
+        "after_tool",
+        "on_stop"
+      ],
+      "statuses": [],
+      "sources": [
+        "tool_results"
+      ]
+    },
+    "knowledge_facts": {
+      "number": 8,
+      "name": "Knowledge & Facts",
+      "contains": "Established information, discoveries, technical details, relationships and assumptions",
+      "instructions": "bucket-knowledge_facts",
+      "brief": "Not shown for its own sake: the evidence behind decisions and the current state; assumptions marked as such",
+      "moments": [
+        "before_execution"
+      ],
+      "statuses": [
+        "established",
+        "assumption"
+      ],
+      "sources": [
+        "owner",
+        "assistant",
+        "thinking"
+      ]
+    },
+    "problems_corrections": {
+      "number": 9,
+      "name": "Problems & Corrections",
+      "contains": "Mistakes, failures, contradictions, user corrections, attempted fixes and lessons learned",
+      "instructions": "bucket-problems_corrections",
+      "brief": "What went wrong and what was learned",
+      "moments": [
+        "before_execution",
+        "after_tool"
+      ],
+      "statuses": [],
+      "sources": [
+        "owner",
+        "assistant",
+        "hook_output",
+        "tool_results"
+      ]
+    },
+    "current_state": {
+      "number": 10,
+      "name": "Current State",
+      "contains": "Where the project, task, environment or investigation currently stands",
+      "instructions": "bucket-current_state",
+      "brief": "Where everything stands right now: the latest statement about each thing",
+      "moments": [
+        "before_execution",
+        "after_tool",
+        "on_stop"
+      ],
+      "statuses": [],
+      "sources": []
+    }
+  }
+}

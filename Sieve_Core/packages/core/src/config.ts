@@ -10,7 +10,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const CORE_CONFIG = resolve(dirname(fileURLToPath(import.meta.url)), "..", "config");
-export const FILES = ["settings.json", "rules.json", "hooks.json"] as const;
+export const FILES = ["settings.json", "rules.json", "hooks.json", "buckets.json"] as const;
 export type Layer = { name: "core" | "user" | "repo"; dir: string };
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -33,6 +33,19 @@ export interface ReadOnlyList {
   must_hold: string[];
 }
 
+export interface Bucket {
+  number: number;
+  name: string;
+  contains: string;
+  /** The reader's instructions file, in instructions/ in any layer. */
+  instructions: string;
+  /** What the brief shows from it. */
+  brief: string;
+  moments: string[];
+  statuses: string[];
+  sources: string[];
+}
+
 export interface Config {
   settings: { state_dir: string; readback: { enabled: boolean; impact: boolean } };
   rules: {
@@ -46,6 +59,7 @@ export interface Config {
     command: string | null;
     timeout_seconds: number;
   };
+  buckets: { sources: Record<string, string>; buckets: Record<string, Bucket> };
   instructions: (name: string) => string;
   origin: Record<string, string>; // "settings.readback.impact" -> "repo"
 }
