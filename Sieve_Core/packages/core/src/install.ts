@@ -70,7 +70,8 @@ export function installHooks(project: string, config: Config): InstallResult {
   const after = { ...settings, hooks } as Settings;
   if (!Object.keys(hooks).length) delete after.hooks;
   const text = `${JSON.stringify(after, null, 2)}\n`;
-  const changed = text !== before;
+  // Compared as data, not text: line ends (git on Windows checks out CRLF) and indentation are left as they are.
+  const changed = before === null || JSON.stringify(settings) !== JSON.stringify(after);
   if (changed) {
     mkdirSync(join(project, ".claude"), { recursive: true });
     const temporary = `${file}.${process.pid}.tmp`;

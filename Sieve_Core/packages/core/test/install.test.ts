@@ -48,6 +48,20 @@ describe("installing Sieve's hooks", () => {
     expect(sieveCommands("PreToolUse")).toHaveLength(1);
   });
 
+  // Old fault, 2026-11-20: git on Windows checks the file out with CRLF line ends, and the install rewrote it.
+  for (const [what, reshape] of [
+    ["Windows line ends", (text: string) => text.replace(/\n/g, "\r\n")],
+    ["other indentation", (text: string) => JSON.stringify(JSON.parse(text), null, 4)],
+  ] as const) {
+    it(`leaves the file alone when only its ${what} differ`, () => {
+      install();
+      const reshaped = reshape(readFileSync(settingsFile(), "utf8"));
+      writeFileSync(settingsFile(), reshaped);
+      expect(install().changed).toBe(false);
+      expect(readFileSync(settingsFile(), "utf8")).toBe(reshaped);
+    });
+  }
+
   it("changes nothing when run again", () => {
     install();
     const first = readFileSync(settingsFile(), "utf8");
