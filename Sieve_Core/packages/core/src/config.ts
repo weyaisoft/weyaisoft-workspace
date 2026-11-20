@@ -40,7 +40,12 @@ export interface Config {
     patterns: Record<string, Pattern>;
     lists: { "readback.read_only": ReadOnlyList } & Record<string, unknown>;
   };
-  hooks: { moments: Record<string, { events: string[] }>; parts: Record<string, string[]> };
+  hooks: {
+    moments: Record<string, { events: string[] }>;
+    parts: Record<string, string[]>;
+    command: string | null;
+    timeout_seconds: number;
+  };
   instructions: (name: string) => string;
   origin: Record<string, string>; // "settings.readback.impact" -> "repo"
 }

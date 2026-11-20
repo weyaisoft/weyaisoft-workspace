@@ -32,6 +32,9 @@ const PARTS: Record<string, Part> = {
   },
 };
 
+/** The parts hooks.json may name. */
+export const PART_NAMES: string[] = Object.keys(PARTS);
+
 export function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env): HookOutput {
   const event = String(input.hook_event_name ?? "");
   const project = env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();

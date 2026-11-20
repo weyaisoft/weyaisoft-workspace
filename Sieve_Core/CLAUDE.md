@@ -39,7 +39,9 @@ changes.
 - Install, build and test from this folder: `npm install`, `npm run build`, `npm test` (fail-fast). On the Ubuntu PC,
   where npm isn't installed system-wide, run npm through corepack with caches in temp:
   `COREPACK_HOME=/tmp/claude-1000/corepack npm_config_cache=/tmp/claude-1000/npm-cache corepack npm@10.9.2 <command>`.
-- **This project's own hooks run `packages/core/dist/hook.js`** (`.claude/settings.json`; the command finds it whether
+- **This project's own hooks run `packages/core/dist/hook.js`** (`.claude/settings.json`, written by
+  `node packages/cli/dist/sieve.js install` from `hooks.json` and this repo's layer `.sieve/config/hooks.json`: never
+  edit the hooks there by hand; the command finds it whether
   the session starts in this folder or one above it, as T3 worktrees do). Build after changing the core, or the hooks
   keep running the old build. Sieve's state for sessions here is in `.sieve/state/` (not committed).
 - The core's rules, patterns, settings and instructions are files in `packages/core/config/`. Every pattern carries

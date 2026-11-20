@@ -1,0 +1,110 @@
+// The installer (docs/design/core-config.md, step 4): Claude Code's hooks are written from hooks.json, never by hand.
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadConfig } from "../src/config.js";
+import { DEFAULT_HOOK_COMMAND, installHooks, SIEVE_MARK } from "../src/install.js";
+
+let project: string;
+let env: NodeJS.ProcessEnv;
+const settingsFile = () => join(project, ".claude", "settings.json");
+const read = () => JSON.parse(readFileSync(settingsFile(), "utf8"));
+const install = () => installHooks(project, loadConfig(project, env));
+const sieveCommands = (event: string) =>
+  ((read().hooks?.[event] ?? []) as { hooks: { command: string }[] }[]).flatMap((g) => g.hooks.map((h) => h.command)).filter((c) => c.includes(SIEVE_MARK));
+
+function repoFile(name: string, value: object): void {
+  mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+  writeFileSync(join(project, ".sieve", "config", name), JSON.stringify(value));
+}
+
+beforeEach(() => {
+  project = mkdtempSync(join(tmpdir(), "sieve-install-"));
+  env = { SIEVE_HOME: join(project, "home"), PATH: process.env.PATH };
+});
+afterEach(() => rmSync(project, { recursive: true, force: true }));
+
+describe("installing Sieve's hooks", () => {
+  it("writes one hook for each event that has parts, with the time limit from hooks.json", () => {
+    const result = install();
+    expect(result.changed).toBe(true);
+    const hooks = read().hooks;
+    expect(Object.keys(hooks).sort()).toEqual(["PreToolUse", "UserPromptSubmit"]);
+    const entry = hooks.UserPromptSubmit[0].hooks[0];
+    expect(entry).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 10 });
+    expect(entry.command).toContain(SIEVE_MARK);
+  });
+
+  it("keeps the project's other settings and other hooks", () => {
+    mkdirSync(join(project, ".claude"));
+    const other = { matcher: "Bash", hooks: [{ type: "command", command: "echo mine" }] };
+    writeFileSync(settingsFile(), JSON.stringify({ permissions: { allow: ["Bash(ls)"] }, hooks: { PreToolUse: [other], Stop: [other] } }));
+    install();
+    const settings = read();
+    expect(settings.permissions).toEqual({ allow: ["Bash(ls)"] });
+    expect(settings.hooks.Stop).toEqual([other]);
+    expect(settings.hooks.PreToolUse).toContainEqual(other);
+    expect(sieveCommands("PreToolUse")).toHaveLength(1);
+  });
+
+  it("changes nothing when run again", () => {
+    install();
+    const first = readFileSync(settingsFile(), "utf8");
+    expect(install().changed).toBe(false);
+    expect(readFileSync(settingsFile(), "utf8")).toBe(first);
+  });
+
+  it("replaces Sieve's old hand-written entries rather than adding a second", () => {
+    mkdirSync(join(project, ".claude"));
+    const old = { hooks: [{ type: "command", command: 'f="$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js"; node "$f"', timeout: 10 }] };
+    writeFileSync(settingsFile(), JSON.stringify({ hooks: { UserPromptSubmit: [old], PreToolUse: [old] } }));
+    install();
+    expect(read().hooks.UserPromptSubmit).toHaveLength(1);
+    expect(sieveCommands("UserPromptSubmit")).toEqual([DEFAULT_HOOK_COMMAND]);
+  });
+
+  it("removes Sieve's hook from an event that no longer has parts, and leaves others' hooks there", () => {
+    install();
+    const settings = read();
+    settings.hooks.PreToolUse.push({ hooks: [{ type: "command", command: "echo mine" }] });
+    writeFileSync(settingsFile(), JSON.stringify(settings));
+    repoFile("hooks.json", { parts: { PreToolUse: [] } });
+    install();
+    expect(sieveCommands("PreToolUse")).toEqual([]);
+    expect(read().hooks.PreToolUse).toEqual([{ hooks: [{ type: "command", command: "echo mine" }] }]);
+  });
+
+  it("drops an event left empty once Sieve's hook is gone", () => {
+    install();
+    repoFile("hooks.json", { parts: { PreToolUse: [] } });
+    install();
+    expect(read().hooks.PreToolUse).toBeUndefined();
+  });
+
+  it("uses the command and time limit a layer sets", () => {
+    repoFile("hooks.json", { command: "node ./my/hook.js", timeout_seconds: 5 });
+    install();
+    const entry = read().hooks.UserPromptSubmit[0].hooks[0];
+    expect(entry.command).toBe(`node ./my/hook.js ${SIEVE_MARK}`);
+    expect(entry.timeout).toBe(5);
+  });
+
+  it("refuses, and writes nothing, when hooks.json names a part Sieve doesn't have", () => {
+    repoFile("hooks.json", { parts: { UserPromptSubmit: ["readback", "nosuchpart"] } });
+    expect(() => install()).toThrow(/nosuchpart/);
+    expect(existsSync(settingsFile())).toBe(false);
+  });
+
+  it("refuses when hooks.json gives parts to an event outside the four moments", () => {
+    repoFile("hooks.json", { parts: { OnTuesday: ["readback"] } });
+    expect(() => install()).toThrow(/OnTuesday/);
+  });
+
+  it("refuses, and leaves the file as it was, when the project's settings aren't valid JSON", () => {
+    mkdirSync(join(project, ".claude"));
+    writeFileSync(settingsFile(), "{ broken");
+    expect(() => install()).toThrow(/not valid JSON/);
+    expect(readFileSync(settingsFile(), "utf8")).toBe("{ broken");
+  });
+});

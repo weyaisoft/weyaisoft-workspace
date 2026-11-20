@@ -1,13 +1,43 @@
 {
   "schema_version": 1,
+  "what": "The four hook moments, which parts run at which Claude Code event, and the hook command. `sieve install` writes Claude Code's hooks from this file. command: null runs the installed core's dist/hook.js; a layer may set its own.",
+  "command": null,
+  "timeout_seconds": 10,
   "moments": {
-    "before_execution": { "events": ["SessionStart", "UserPromptSubmit"] },
-    "before_tool": { "events": ["PreToolUse", "PermissionRequest"] },
-    "after_tool": { "events": ["PostToolUse", "PostToolUseFailure", "PreCompact", "PostCompact"] },
-    "on_stop": { "events": ["Stop", "SubagentStop", "SessionEnd"] }
+    "before_execution": {
+      "events": [
+        "SessionStart",
+        "UserPromptSubmit"
+      ]
+    },
+    "before_tool": {
+      "events": [
+        "PreToolUse",
+        "PermissionRequest"
+      ]
+    },
+    "after_tool": {
+      "events": [
+        "PostToolUse",
+        "PostToolUseFailure",
+        "PreCompact",
+        "PostCompact"
+      ]
+    },
+    "on_stop": {
+      "events": [
+        "Stop",
+        "SubagentStop",
+        "SessionEnd"
+      ]
+    }
   },
   "parts": {
-    "UserPromptSubmit": ["readback"],
-    "PreToolUse": ["readback"]
+    "UserPromptSubmit": [
+      "readback"
+    ],
+    "PreToolUse": [
+      "readback"
+    ]
   }
 }
