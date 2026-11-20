@@ -1,0 +1,219 @@
+{
+  "what": "When the read-back fires: the agent's last reply, the owner's message, and whether a read-back must be asked for. The tests run every case; the same file compares one build with another (fires before, fires now).",
+  "replies": {
+    "questions": "Three things need your call:\n1. Use Redis for the cache?\n2. Add a CACHE_TTL setting?\n3. Rename reports.py?",
+    "one_question": "Built and tested. Should I start on the core's files?",
+    "proposal": "I'd recommend Redis here. The design is open until you say go.",
+    "readback_open": "Read-back:\n1. Should I start on the core's files? Still open.\nNothing to confirm.",
+    "readback_answered": "Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\n2. still open\n3. still open\nConfirm?",
+    "done": "I've added the cache module and the tests pass."
+  },
+  "fires": [
+    [
+      "questions",
+      "yes go ahead"
+    ],
+    [
+      "questions",
+      "no"
+    ],
+    [
+      "questions",
+      "No, only 2 and 3"
+    ],
+    [
+      "questions",
+      "2 and 3"
+    ],
+    [
+      "questions",
+      "do 2 and 3"
+    ],
+    [
+      "questions",
+      "do 2 and 3?"
+    ],
+    [
+      "questions",
+      "Redis?"
+    ],
+    [
+      "questions",
+      "only 2?"
+    ],
+    [
+      "questions",
+      "use Redis"
+    ],
+    [
+      "questions",
+      "both"
+    ],
+    [
+      "questions",
+      "skip 3"
+    ],
+    [
+      "questions",
+      "1 yes, 2 no, 3 later"
+    ],
+    [
+      "questions",
+      "yes, but why the TTL?"
+    ],
+    [
+      "questions",
+      "no — why not use Memcached?"
+    ],
+    [
+      "questions",
+      "why not both?"
+    ],
+    [
+      "questions",
+      "how about only 2?"
+    ],
+    [
+      "questions",
+      "what about just 1 and 3?"
+    ],
+    [
+      "questions",
+      "what does 2 do? if it's safe then yes"
+    ],
+    [
+      "questions",
+      "why 3?\nanyway, go with 2"
+    ],
+    [
+      "questions",
+      "you decide"
+    ],
+    [
+      "one_question",
+      "yes"
+    ],
+    [
+      "one_question",
+      "not yet, fix the hook first"
+    ],
+    [
+      "proposal",
+      "Now implement it and run the tests."
+    ],
+    [
+      "proposal",
+      "go with Memcached instead"
+    ],
+    [
+      "readback_open",
+      "use Redis"
+    ],
+    [
+      "readback_open",
+      "start on them"
+    ],
+    [
+      "readback_answered",
+      "no I meant only questions 3 and 2"
+    ],
+    [
+      "readback_answered",
+      "2 is fine too"
+    ],
+    [
+      "done",
+      "yes go ahead"
+    ],
+    [
+      "one_question",
+      "Should I start on the core's files?<<<<No, leave it as is."
+    ],
+    [
+      "proposal",
+      "why are you waiting for me? is phase 1 complete? if it is, move on"
+    ],
+    [
+      "proposal",
+      "why aren't we just writing our own sign-in instead?"
+    ],
+    [
+      "questions",
+      "what are you on about? we want the CLI tools first"
+    ],
+    [
+      "proposal",
+      "what if we kept the old cache?"
+    ],
+    [
+      "proposal",
+      "could we inject the rules before each tool instead?"
+    ],
+    [
+      "questions",
+      "should we drop 3?"
+    ],
+    [
+      "proposal",
+      "who said webpage?  nothing stopping it building proper apps"
+    ],
+    [
+      "proposal",
+      "what do you mean the format? we just need to do the work"
+    ],
+    [
+      "proposal",
+      "is this a joke. where did i approve a different stack?"
+    ],
+    [
+      "one_question",
+      "why does it need that? you can create seats as you see fit"
+    ]
+  ],
+  "quiet": [
+    [
+      "one_question",
+      "whats in claude.md so far?"
+    ],
+    [
+      "readback_open",
+      "how can we stop hooks firing like that when im not approving something?"
+    ],
+    [
+      "questions",
+      "why do you need a CACHE_TTL setting?"
+    ],
+    [
+      "questions",
+      "What does renaming reports.py break?"
+    ],
+    [
+      "questions",
+      "Can you explain option 2 first?"
+    ],
+    [
+      "questions",
+      "Is there a test for the cache yet?"
+    ],
+    [
+      "proposal",
+      "how does Redis compare with Memcached?"
+    ],
+    [
+      "proposal",
+      "where would the TTL live?"
+    ],
+    [
+      "done",
+      "now add a docstring to app/cache.py"
+    ],
+    [
+      "done",
+      "what changed?"
+    ],
+    [
+      "done",
+      "is it up to date? and did the fix go live?"
+    ]
+  ]
+}

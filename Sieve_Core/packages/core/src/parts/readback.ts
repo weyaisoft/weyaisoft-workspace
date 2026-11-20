@@ -39,6 +39,16 @@ export function instructions(config: Config): string {
     .trim();
 }
 
+export const STILL_WAITS =
+  "The owner asked a question; answer it. The earlier answer still waits for the owner to confirm your read-back, " +
+  "so changes stay held until they do.";
+
+/** The owner's message only asks: a question of their own, with nothing in it that answers or chooses. */
+function ownerOnlyAsks(config: Config, prompt: string): boolean {
+  const text = prompt.trim();
+  return pattern(config, "readback.owner_asks").test(text) && !pattern(config, "readback.owner_answers").test(text);
+}
+
 function plainYes(config: Config, text: string): boolean {
   const said = text.replace(/\s+/g, " ").trim();
   return pattern(config, "readback.plain_yes").test(said) && !pattern(config, "readback.not_plain_yes").test(said);
@@ -57,11 +67,15 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
     save(file(folder), { ...state, pending: null });
     return "The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.";
   }
+  const said = prompt.replace(/\s+/g, " ").trim();
+  // The owner asking a question of their own is not an answer, whatever the agent's last reply asked (old fault,
+  // 2026-11-20: "whats in claude.md so far?" was read back as an approval). A read-back already waiting stays held.
+  if (ownerOnlyAsks(config, prompt)) return state.pending ? STILL_WAITS : "";
   const answering =
     shown ||
     pattern(config, "readback.asks").test(prose(before)) ||
     pattern(config, "readback.awaits").test(prose(before)) ||
-    pattern(config, "readback.approves").test(prompt.replace(/\s+/g, " ").trim());
+    pattern(config, "readback.approves").test(said);
   if (!answering) {
     if (state.pending) save(file(folder), { ...state, pending: null });
     return "";

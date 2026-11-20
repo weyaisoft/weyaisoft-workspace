@@ -16,7 +16,9 @@
         "readback.awaits",
         "readback.approves",
         "readback.plain_yes",
-        "readback.not_plain_yes"
+        "readback.not_plain_yes",
+        "readback.owner_asks",
+        "readback.owner_answers"
       ],
       "lists": [
         "readback.read_only"
@@ -130,6 +132,64 @@
         "confirmed",
         "yes go ahead",
         "that's right"
+      ]
+    },
+    "readback.owner_asks": {
+      "what": "The owner's message is a question of their own: it opens with a question word and every sentence in it is a question (a statement after the question, such as \"who said webpage? it can build proper apps\", answers). Then it is not an answer, unless readback.owner_answers finds one in it. \"How about\", \"what about\", \"why not\", \"what if\" and \"can, could, should or shall we\" offer a choice, so they are not questions here; nor is a bare option (\"Redis?\").",
+      "regex": "^\\W*(?!(?:how|what) about\\b|why not\\b|what if\\b|(?:can|could|should|shall) we\\b)(?:(?:what'?s|whats|what|how|why|where|when|who|whose)\\b|(?:can|could|would|will|is|are|was|were|do|does|did|have|has|should)\\s+(?:you|we|i|it|this|that|there|these|those|they|the|sieve|claude)\\b)(?:[^.!?\\n]|\\.(?=\\S))*\\?+(?:\\s+(?:[^.!?\\n]|\\.(?=\\S))+\\?+)*[^\\w]*$",
+      "flags": "i",
+      "must_match": [
+        "whats in claude.md so far?",
+        "how can we stop hooks firing like that when im not approving something?",
+        "why do you need that?",
+        "Can you explain option 2 first?",
+        "Is there a test for the cache yet?",
+        "What does renaming reports.py break?",
+        "where would the TTL live?",
+        "are these processes or rules?",
+        "is it up to date? and did the fix go live?",
+        "what was the 1gb reserve for anyway?#"
+      ],
+      "must_not_match": [
+        "Redis?",
+        "only 2?",
+        "do 2 and 3?",
+        "why not both?",
+        "how about only 2?",
+        "what about just 1 and 3?",
+        "yes, but why the TTL?",
+        "no — why not use Memcached?",
+        "whats in claude.md so far",
+        "use Redis",
+        "what if we kept the old cache?",
+        "could we inject the rules before each tool instead?",
+        "should we run the full suite?",
+        "who said webpage?  nothing stopping it building proper apps",
+        "what do you mean the format? we just need to do the work",
+        "is this a joke. where did i approve a different stack?",
+        "why does it need that? you can create seats as you see fit"
+      ]
+    },
+    "readback.owner_answers": {
+      "what": "Words anywhere in the owner's message that answer, choose, refuse or redirect, so a message that also asks is still read back. Kept wide on purpose: a wrong match only asks for a read-back, a missed one lets the agent act unconfirmed.",
+      "regex": "\\b(?:yes|yeah|yep|yup|no|nope|ok(?:ay)?|go ahead|go for it|go with|do it|approved?|agreed|proceed|sounds good|both|all of them|none of them|you decide|your call|up to you|fine|pick|choose|skip|leave it|keep it|instead|rather|prefer|move on|carry on|crack on|continue|go on|we want|i want|let'?s)\\b|<{3,}",
+      "flags": "i",
+      "must_match": [
+        "what does 2 do? if it's safe then yes",
+        "why 3?\nanyway, go with 2",
+        "is that fine?",
+        "why 3? skip it",
+        "Should the PC log in automatically? I'd turn it on.<<<<No leave it as is.",
+        "why are you waiting for me? is phase 1 complete? if it is, move on",
+        "why aren't we just writing our own sign-in instead?",
+        "what are you on about? we want the CLI tools first",
+        "why 3? I'd rather keep 2"
+      ],
+      "must_not_match": [
+        "whats in claude.md so far?",
+        "how can we stop hooks firing like that when im not approving something?",
+        "why do you need a CACHE_TTL setting?",
+        "Can you define the TTL?"
       ]
     }
   },
