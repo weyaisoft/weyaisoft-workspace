@@ -125,3 +125,36 @@ describe("what may run while a read-back waits", () => {
   for (const command of list.must_pass) it(`passes: ${command}`, () => expect(readOnly(command, list)).toBe(true));
   for (const command of list.must_hold) it(`holds: ${command}`, () => expect(readOnly(command, list)).toBe(false));
 });
+
+// When the read-back fires (test/readback-cases.json). Old fault (2026-11-20): it fired on the owner's own questions,
+// because it looked only at the agent's last reply, and after one read-back every message fired another.
+const CASES = JSON.parse(readFileSync(join(__dirname, "readback-cases.json"), "utf8")) as {
+  replies: Record<string, string>;
+  fires: [string, string][];
+  quiet: [string, string][];
+};
+
+describe("when the read-back fires", () => {
+  for (const [reply, prompt] of CASES.fires) {
+    it(`fires: ${reply} → ${JSON.stringify(prompt)}`, () => {
+      agentSaid(CASES.replies[reply] as string);
+      expect(say(prompt)).toContain("Read-back:");
+    });
+  }
+  for (const [reply, prompt] of CASES.quiet) {
+    it(`stays quiet: ${reply} → ${JSON.stringify(prompt)}`, () => {
+      agentSaid(CASES.replies[reply] as string);
+      expect(say(prompt)).toBe("");
+    });
+  }
+
+  it("keeps holding changes when the owner asks a question while a read-back waits", () => {
+    agentSaid(QUESTIONS);
+    say("yes go ahead");
+    agentSaid("Read-back:\n1. Redis: yes.\n2. still open\n3. still open\nConfirm?");
+    const told = say("why does 3 need a rename?");
+    expect(told).not.toContain("Read-back:\n");
+    expect(told).toContain("still waits");
+    held(tool(EDIT));
+  });
+});

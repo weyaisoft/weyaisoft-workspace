@@ -9,6 +9,14 @@
       replaces; the on-stop check; linking confirmed answers to decisions; a file lock for hooks running at once.
       Known limit: whether a message is an answer is judged by patterns (with examples); a reading to back them up
       is still to design.
+- [x] Read-back no longer fires on the owner's own questions (owner, 2026-11-20; first live session here showed it:
+      "whats in claude.md so far?" was read back as an approval, and every message after a read-back fired another).
+      Cause: it looked only at the agent's last reply. Now a message that only asks (question word, every sentence a
+      question, no answer words) stays quiet, and a read-back already waiting stays held. Regression check: the 38
+      earlier tests unchanged; 51 cases in `packages/core/test/readback-cases.json`; old and new code side by side over
+      16,326 past owner messages (319 sessions): none started firing, 161 stopped, all checked by hand as real
+      questions; the answers the first version lost (an answer pasted under the question, "move on", "instead",
+      a question followed by a statement) became test cases.
 - [ ] The core's files (`docs/design/core-config.md`): settings, rules with examples, hooks, buckets, instructions;
       three layers; `sieve test`, `sieve check`, `sieve explain`.
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
