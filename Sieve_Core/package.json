@@ -1,0 +1,17 @@
+{
+  "name": "sieve-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.2",
+  "workspaces": ["packages/core", "packages/cli"],
+  "scripts": {
+    "build": "tsc -b packages/core",
+    "test": "vitest run --bail 1",
+    "check": "tsc -b packages/core && vitest run --bail 1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.6.3",
+    "vitest": "2.1.8"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "state_dir": ".sieve/state",
+  "readback": {
+    "enabled": true,
+    "impact": true
+  }
+}

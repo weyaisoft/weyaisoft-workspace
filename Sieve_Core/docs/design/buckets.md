@@ -1,0 +1,148 @@
+> Carried over from the reference repository `memory-like-a-sieve` (`BUCKET_DEFINITIONS.md`, tag `reference-2026-11-20`, commit 6ce9ee6). A written design only: no code came with it. Where it describes "today" or the old code, that is the old system.
+
+# Bucket definitions
+
+**Status: draft, not approved.** This is the agent's reading of the owner's ten-bucket table, written out so it can be
+corrected before the reading pass is built on it. Once approved, the definitions move into `schema/buckets.json`,
+which is the one place the reading pass reads them from.
+
+Every example is a real line from the sample session (Fleet session `533afc39`), quoted as typed.
+
+## What an agent needs to know
+
+**Approved by the owner on 2026-11-17.** This is what the memory system delivers to an agent; the buckets are how it
+is stored. Each item is kept as the original from the transcript, with where it came from, and the original outranks
+anything a compaction summary says about it (see "When a summary and the record disagree" below).
+
+| Information | What it tells the agent | Where it is stored |
+|---|---|---|
+| Historical decisions | What was previously agreed or rejected | Decisions, status `superseded` or `rejected` |
+| Latest decisions | What is currently agreed | Decisions, status `current` |
+| Questions answered | What problems those decisions were intended to resolve | Questions, status `answered`, linked to the decision that answered it |
+| Reasons for decisions | Why one approach was preferred | Decisions, the entry's `reason` |
+| Rejected alternatives | What was considered and why it wasn't chosen | Decisions, status `rejected`, with its `reason`, linked to the decision chosen instead |
+| Rules and constraints | What the agent must, must not or should do | Rules |
+| Goals and requirements | What we're trying to achieve | Goals & Requirements |
+| Commitments | What the agent or user agreed to do | Commitments & Tasks, with who agreed |
+| Completed work | What has actually been accomplished | Commitments & Tasks, status `completed`, linked to its evidence in Results & Evidence |
+| Outstanding work | What remains to be done | Commitments & Tasks, status `outstanding` |
+| Unanswered questions | What still needs investigating or deciding | Questions, status `open` or `needs_revisiting` |
+| Dependencies | What relies on other work or decisions | A `depends_on` link between the entries |
+| Mistakes and corrections | What went wrong and what was learned | Problems & Corrections |
+| Current state | Where everything stands right now | Current State |
+
+Actions and Knowledge & Facts are not delivered for their own sake: they are the evidence behind the items above.
+
+### When a summary and the record disagree
+
+A compaction summary is the model's rewrite of the session, and it can change what it carries. In the experiment's
+lanes-8 run, a summary turned the rule's `/notes/failed.txt` into `/notes/failled.txt`; the next summaries kept the
+typo, the agent wrote to the wrong file, and a later summary called the typo "the original rule text" and the correct
+hook note the discrepancy. So the record wins: after each compaction the memory system compares what the summary says
+with the record, and re-sends anything it changed, saying which version is the original and where it came from.
+
+## The ten buckets
+
+### 1. Rules
+**Belongs:** what the written rule files say: `CLAUDE.md` and the files it loads. One rule is one line of such a
+file. A rule is fixed by the file, not by the conversation, so it changes only when the file changes. The transcript
+shows which version of the file was in force at each point.
+**Does not belong:** anything said in the conversation. You correcting the agent is a Problem & Correction, and you
+choosing to add or change a rule is a Decision. Neither is a rule until it is written into the file.
+**Example:** "No force-push or history rewrite." (from the global `CLAUDE.md` loaded in the sample session)
+**Also recorded for each rule** (decided by the owner): when it applies, and which of the four hook moments checks it
+(before execution, before tool, after tool, on stop).
+
+### 2. Goals & Requirements
+**Belongs:** what must be true at the end: an aim, something the system must do, or what success looks like.
+**Does not belong:** who is going to do it (Commitments & Tasks), or how the agent should behave (Rules).
+**Example:** "the orchestrator should be able to decide exactly what its lineage needs in the VM from the CUA's full
+catalogue"
+
+### 3. Questions
+**Belongs:** a question asked by you or by the agent. The entry holds the question; its status says whether it was
+answered, and it links to where the answer landed.
+**Does not belong:** the answer itself (usually Knowledge & Facts or Decisions), or a request phrased as a question
+("can you fix that?" is a task).
+**Examples:** "whats that server thats running?" (you) · "Is the one you're looking at on the Windows PC?" (agent)
+
+### 4. Decisions
+**Belongs:** one choice being settled, by you or by the agent, with the reasoning (the entry's `reason`) and
+whatever was turned down (each its own entry, status `rejected`, with why, linked to the choice made instead).
+**Does not belong:** a standing instruction (Rules). A decision to add or change a rule is filed here; the rule itself
+arrives in Rules only through the rule file.
+**Examples:** "Approve rule 10" · "use what i said --claude-review or --codex-review ignore review-model that was a
+mistake" (a decision, a rejected alternative and a correction in one message)
+
+### 5. Commitments & Tasks
+**Belongs:** someone agreeing to do something, or being told to: who, what, and whether it is done.
+**Does not belong:** the doing of it (Actions), or the outcome wanted (Goals & Requirements).
+**Examples:** "I'll push the branch, open the PR, set the metric's start time, merge and update this PC." (agent) ·
+"yes do that then report the results in a summary to me" (you, assigning)
+
+### 6. Actions
+**Belongs:** what the agent actually did: every tool call. Filed by the mechanical pass.
+**Does not belong:** what the agent said it did or would do.
+**Example:** `Bash: List ssh keys and git credential settings`
+
+### 7. Results & Evidence
+**Belongs:** what one action returned: tool output, test results, errors, background task outcomes. Each stays tied to
+the action that produced it. Filed by the mechanical pass.
+**Does not belong:** a conclusion drawn from results (Knowledge & Facts).
+**Example:** `Exit code 1`, linked to the action above.
+
+### 8. Knowledge & Facts
+**Belongs:** something that stays true beyond the action that revealed it: a discovery, a technical detail, how two
+things relate. An unverified one is kept and marked as an assumption.
+**Does not belong:** raw output (Results & Evidence), or where things stand right now (Current State).
+**Example:** "T3 lists it under Servers because the agent opened the port."
+
+### 9. Problems & Corrections
+**Belongs:** something that went wrong and what was done about it: a mistake, a failure, a contradiction, you
+correcting the agent, an attempted fix, a lesson. Labelled failures are filed by the mechanical pass.
+**Does not belong:** a rule. A correction stays here even when it says how to behave from now on; it becomes a rule
+only when it is written into the rule file.
+**Examples:** "stop sending me voice please" (you) · "I was wrong to leave that waiting on a session there." (agent)
+
+### 10. Current State
+**Belongs:** where things stand at the end of the session. Nothing is filed here directly: it is worked out from the
+other nine, and only the latest statement about each thing holds.
+**Does not belong:** how things stood earlier in the session. That history stays in the other buckets.
+**Example of the evidence it draws on:** "PR 200 is merged and installed on Ubuntu."
+
+## When one passage fits two buckets
+
+A passage is stored once per bucket it belongs in, and the entries link to each other.
+
+| Passage | Filed as |
+|---|---|
+| A correction that also says how to behave from now on ("stop sending me voice please") | Problems & Corrections only |
+| A decision to add or change a rule ("Approve rule 10") | Decisions only; the rule arrives through the rule file |
+| A question and its answer | Questions, plus the answer in Knowledge & Facts or Decisions |
+| A finding and the output that showed it | Knowledge & Facts, linked to the entries in Results & Evidence |
+| A task and the goal it serves | Commitments & Tasks, linked to Goals & Requirements |
+
+## Status values
+
+Taken from the wording of the owner's table. **Approved by the owner on 2026-11-17**, with "What an agent needs to
+know" above.
+
+| Bucket | Status |
+|---|---|
+| Questions | `open`, `answered`, `needs_revisiting` |
+| Decisions | `current`, `superseded`, `rejected` |
+| Commitments & Tasks | `outstanding`, `completed`, `dropped` |
+| Knowledge & Facts | `established`, `assumption` |
+
+The other buckets carry no status.
+
+## Where entries may come from
+
+| Source | May fill |
+|---|---|
+| Rule files (`CLAUDE.md` and the files it loads) | 1 only, and nothing else fills 1 |
+| Your messages | 2, 3, 4, 5, 8 and 9 |
+| Assistant replies | 3, 4, 5, 8 and 9 |
+| Assistant thinking | 4 and 8 only, marked as coming from thinking |
+| Hook output and injected text | 9 only: where it quotes a rule, the rule is already in the rule file |
+| Compaction summaries | Nothing new: they restate what the session already holds. Where one disagrees with the record, the record wins (see "When a summary and the record disagree") |

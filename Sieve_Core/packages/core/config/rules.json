@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "readback",
+      "what": "After the owner answers or approves, the agent reads back what is approved, what it does and what it replaces, and changes nothing until the owner confirms.",
+      "source": "owner, 2026-11-20 (docs/design/approval-readback.md)",
+      "moments": [
+        "before_execution",
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "readback.mark",
+        "readback.asks",
+        "readback.awaits",
+        "readback.approves",
+        "readback.plain_yes",
+        "readback.not_plain_yes"
+      ],
+      "lists": [
+        "readback.read_only"
+      ]
+    }
+  ],
+  "patterns": {
+    "readback.mark": {
+      "what": "The agent's reply is a read-back: a line starting with \"Read-back\".",
+      "regex": "^\\W*read-?back\\b",
+      "flags": "im",
+      "must_match": [
+        "Read-back:\n1. Redis: yes",
+        "**Read-back**\n1. ...",
+        "Here it is.\nreadback:\n1. ..."
+      ],
+      "must_not_match": [
+        "I'll read back the rule",
+        "The read-back step is done",
+        "Rollback: none"
+      ]
+    },
+    "readback.asks": {
+      "what": "The agent's reply asks the owner something: a question mark in its prose (code, inline code and quotations are taken out first).",
+      "regex": "\\?(?:\\s|$|\\*|\\))",
+      "flags": "",
+      "must_match": [
+        "Use Redis for the cache?",
+        "Shall I go ahead? I'd start with the tests.",
+        "(Do you want the TTL?)",
+        "**Ready to merge?**"
+      ],
+      "must_not_match": [
+        "I added `x?.y` handling.",
+        "The pattern is a+?b and it works.",
+        "Done. All tests pass."
+      ]
+    },
+    "readback.awaits": {
+      "what": "The agent's reply waits for the owner's say without a question mark: a proposal or a choice left open.",
+      "regex": "\\b(?:until you (?:say|confirm|approve|decide|tell me)|let me know (?:if|whether|which|what|when|how)|(?:shall|should) i\\b|want me to\\b|if you (?:approve|agree|confirm|want|prefer|like)|your call\\b|up to you\\b|say (?:go|the word|yes)\\b|i (?:propose|suggest|recommend)\\b|i'?d (?:suggest|recommend|propose)\\b|waiting (?:for|on) your)",
+      "flags": "i",
+      "must_match": [
+        "The design is open until you say go.",
+        "Let me know if you want the TTL constant too.",
+        "I propose we split the module in two.",
+        "I'd recommend Redis here.",
+        "If you approve, I'll add it to settings.py.",
+        "Say the word and I'll push it.",
+        "Waiting for your decision on the backend."
+      ],
+      "must_not_match": [
+        "I added the cache module and the tests pass.",
+        "You said to use Redis, so I did.",
+        "The suggestion box in the UI now saves drafts.",
+        "Recommended settings are in the README."
+      ]
+    },
+    "readback.approves": {
+      "what": "The owner's message opens as an approval, a go-ahead, or a choice handed to the agent.",
+      "regex": "^\\W*(?:yes|yep|yeah|yup|y|ok(?:ay)?|sure|go ahead|go for it|do it|approved?|agreed|fine|proceed|carry on|sounds good|let'?s do (?:it|that)|you decide|your call|up to you|all of them|both|now (?:implement|build|do|add|make|write) it)\\b",
+      "flags": "i",
+      "must_match": [
+        "yes go ahead",
+        "Yes, but only 2",
+        "ok proceed",
+        "you decide",
+        "Now implement it and run the tests.",
+        "Sounds good.",
+        "both"
+      ],
+      "must_not_match": [
+        "why do you need that?",
+        "no",
+        "add a docstring to app/cache.py",
+        "yesterday's run failed",
+        "okayish, but explain first",
+        "bother"
+      ]
+    },
+    "readback.plain_yes": {
+      "what": "The owner's whole message is a plain yes (checked with readback.not_plain_yes).",
+      "regex": "^\\W*(?:yes|yep|yeah|yup|y|ok(?:ay)?|sure|go ahead|go for it|do it|confirmed?|approved?|correct|that'?s (?:right|it|fine|correct)|fine|proceed|please do|all good|looks (?:good|right))\\b",
+      "flags": "i",
+      "must_match": [
+        "yes",
+        "Yes.",
+        "confirmed",
+        "that's right",
+        "Looks good, go ahead"
+      ],
+      "must_not_match": [
+        "no I meant only questions 3 and 2",
+        "maybe",
+        "add tests first"
+      ]
+    },
+    "readback.not_plain_yes": {
+      "what": "Words that make a yes conditional or partial, so it is not a plain yes.",
+      "regex": "\\b(?:no|nope|not|don'?t|do not|never|stop|wait|hold|cancel|but|instead|unless|only|except|why|what|how|which|maybe|later|first)\\b|\\?",
+      "flags": "i",
+      "must_match": [
+        "yes but only 2 and 3",
+        "yes, after you explain why",
+        "ok, wait",
+        "yes?",
+        "yes, tests first"
+      ],
+      "must_not_match": [
+        "yes",
+        "confirmed",
+        "yes go ahead",
+        "that's right"
+      ]
+    }
+  },
+  "lists": {
+    "readback.read_only": {
+      "what": "Shell programs that only look, so they may run while a read-back waits. Anything else, any redirection to a file, or anything not understood is held. git branch, tag and remote count only when they list (no names, no changing flags).",
+      "programs": [
+        "ls",
+        "cat",
+        "head",
+        "tail",
+        "wc",
+        "grep",
+        "rg",
+        "pwd",
+        "echo",
+        "printf",
+        "which",
+        "stat",
+        "file",
+        "du",
+        "df",
+        "date",
+        "whoami",
+        "env",
+        "tree",
+        "diff",
+        "sort",
+        "uniq",
+        "cut",
+        "jq",
+        "true"
+      ],
+      "git": [
+        "status",
+        "diff",
+        "log",
+        "show",
+        "rev-parse",
+        "ls-files",
+        "blame",
+        "grep",
+        "branch",
+        "remote",
+        "describe",
+        "shortlog",
+        "tag"
+      ],
+      "find_forbidden": [
+        "-delete",
+        "-exec",
+        "-execdir",
+        "-ok",
+        "-fprint",
+        "-fprintf",
+        "-fls"
+      ],
+      "must_pass": [
+        "git status",
+        "ls -la src",
+        "grep -rn readback packages | head -20",
+        "git log --oneline -5 && git diff --stat",
+        "find . -name '*.ts'",
+        "cat package.json 2>/dev/null",
+        "git branch -a",
+        "git remote -v",
+        "git tag --list"
+      ],
+      "must_hold": [
+        "echo x > app/cache.py",
+        "sed -i 's/a/b/' f.py",
+        "git commit -m x",
+        "rm -rf dist",
+        "npm install",
+        "find . -name '*.tmp' -delete",
+        "cat a > b",
+        "python3 script.py",
+        "git branch -D old",
+        "git tag -d v1",
+        "tee out.txt",
+        "ls; touch x",
+        "git remote add origin x",
+        "git branch new-feature"
+      ],
+      "git_listing": [
+        "branch",
+        "tag",
+        "remote"
+      ],
+      "git_listing_forbidden": [
+        "-d",
+        "-D",
+        "-m",
+        "-M",
+        "-c",
+        "-C",
+        "--delete",
+        "--move",
+        "--copy",
+        "--force",
+        "-f",
+        "--set-upstream-to",
+        "-u",
+        "--unset-upstream",
+        "--edit-description"
+      ]
+    }
+  }
+}

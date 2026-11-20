@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "buckets": [
+    {
+      "number": 1,
+      "key": "rules",
+      "name": "Rules",
+      "contains": "Instructions, restrictions, permissions, preferences, exceptions and conditions"
+    },
+    {
+      "number": 2,
+      "key": "goals_requirements",
+      "name": "Goals & Requirements",
+      "contains": "What we're trying to achieve, what the system must do and what success looks like"
+    },
+    {
+      "number": 3,
+      "key": "questions",
+      "name": "Questions",
+      "contains": "Questions asked, questions answered, unresolved questions and questions that need revisiting"
+    },
+    {
+      "number": 4,
+      "key": "decisions",
+      "name": "Decisions",
+      "contains": "Historical decisions, current decisions, reasoning, rejected alternatives and superseded decisions"
+    },
+    {
+      "number": 5,
+      "key": "commitments_tasks",
+      "name": "Commitments & Tasks",
+      "contains": "What someone agreed to do, what's assigned, what's outstanding and what's completed"
+    },
+    {
+      "number": 6,
+      "key": "actions",
+      "name": "Actions",
+      "contains": "What the agent actually did: tool calls, commands, file edits, searches, executions"
+    },
+    {
+      "number": 7,
+      "key": "results_evidence",
+      "name": "Results & Evidence",
+      "contains": "What happened as a result of those actions, including test results, failures and verification"
+    },
+    {
+      "number": 8,
+      "key": "knowledge_facts",
+      "name": "Knowledge & Facts",
+      "contains": "Established information, discoveries, technical details, relationships and assumptions"
+    },
+    {
+      "number": 9,
+      "key": "problems_corrections",
+      "name": "Problems & Corrections",
+      "contains": "Mistakes, failures, contradictions, user corrections, attempted fixes and lessons learned"
+    },
+    {
+      "number": 10,
+      "key": "current_state",
+      "name": "Current State",
+      "contains": "Where the project, task, environment or investigation currently stands"
+    }
+  ]
+}
