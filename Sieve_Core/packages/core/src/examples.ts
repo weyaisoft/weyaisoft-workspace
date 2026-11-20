@@ -19,7 +19,7 @@ const LIST_CHECKS: Record<string, (list: never, item: string) => boolean> = {
   "readback.read_only": (list: ReadOnlyList, command: string) => readOnly(command, list),
 };
 
-function layersOf(config: Config, prefix: string): string[] {
+export function layersOf(config: Config, prefix: string): string[] {
   const found = new Set<string>();
   for (const [path, layer] of Object.entries(config.origin)) {
     if (path === prefix || path.startsWith(`${prefix}.`)) found.add(layer);

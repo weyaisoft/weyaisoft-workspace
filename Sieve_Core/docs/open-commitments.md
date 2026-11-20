@@ -17,7 +17,7 @@
       16,326 past owner messages (319 sessions): none started firing, 161 stopped, all checked by hand as real
       questions; the answers the first version lost (an answer pasted under the question, "move on", "instead",
       a question followed by a statement) became test cases.
-- [ ] The core's files (`docs/design/core-config.md`): settings, rules with examples, hooks, buckets, instructions;
+- [x] The core's files (`docs/design/core-config.md`): settings, rules with examples, hooks, buckets, instructions;
       three layers; `sieve test`, `sieve check`, `sieve explain`. Owner approved the work, 2026-11-20, in the design's
       order, one pull request per step.
       - [x] 1. Settings in `config/settings.json` (came with the first piece).
@@ -26,13 +26,15 @@
       - [x] 3. Model instructions in `config/instructions/` (came with the first piece).
       - [x] 4. `hooks.json` (command, time limit, moments, parts) and `sieve install`, which writes Claude Code's
             hooks from it, keeping other hooks and settings. This repo's own hooks are now written by it.
-            Known limit: a session started one folder above (T3 worktrees) reads that folder's `.sieve/`, not
-            `Sieve_Core/.sieve/`; to settle when the layers are checked (step 6).
+            Settled in step 6: the hook takes the project from `SIEVE_PROJECT` when set, and this repo's command
+            sets it, so a session started one folder above (T3 worktrees) uses `Sieve_Core/.sieve/` too.
       - [x] 5. The buckets' entries: `config/buckets.json` (what each holds, what the brief shows, moments, status
             values, sources), keyed so a layer can add one, and one reader's instructions file each
             (`instructions/bucket-<key>.md`, from `docs/design/buckets.md`). Which moments use which bucket is my
             draft; the definitions themselves are still the owner's unapproved draft. No reader runs yet.
-      - [ ] 6. `sieve check` and `sieve explain` (the three layers already load).
+      - [x] 6. `sieve check` (valid JSON; settings of the right type and none Sieve doesn't know; rules, patterns,
+            hooks and buckets naming only what exists; a warning when a layer drops items from a list) and
+            `sieve explain` (what each layer changed and removed, or every value under a path, with its layer).
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.

@@ -62,6 +62,7 @@ export interface Config {
   buckets: { sources: Record<string, string>; buckets: Record<string, Bucket> };
   instructions: (name: string) => string;
   origin: Record<string, string>; // "settings.readback.impact" -> "repo"
+  removed: Removal[];
 }
 
 export function layers(project: string, env: NodeJS.ProcessEnv = process.env): Layer[] {
@@ -77,14 +78,26 @@ function isObject(value: Json | undefined): value is { [key: string]: Json } {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function merge(base: Json, over: Json, path: string, origin: Record<string, string>, layer: string): Json {
+/** What a layer took out: a list it replaced that no longer holds some of the earlier items. */
+export interface Removal {
+  path: string;
+  layer: string;
+  items: string[];
+}
+
+function merge(base: Json, over: Json, path: string, origin: Record<string, string>, layer: string, removed: Removal[]): Json {
   if (!isObject(base) || !isObject(over)) {
     origin[path] = layer;
+    if (Array.isArray(base) && Array.isArray(over)) {
+      const kept = new Set(over.map((item) => JSON.stringify(item)));
+      const items = base.filter((item) => !kept.has(JSON.stringify(item))).map((item) => (typeof item === "string" ? item : JSON.stringify(item)));
+      if (items.length) removed.push({ path, layer, items });
+    }
     return over;
   }
   const out: { [key: string]: Json } = { ...base };
   for (const [key, value] of Object.entries(over)) {
-    out[key] = key in base ? merge(base[key] as Json, value, `${path}.${key}`, origin, layer) : value;
+    out[key] = key in base ? merge(base[key] as Json, value, `${path}.${key}`, origin, layer, removed) : value;
     if (!(key in base)) mark(value, `${path}.${key}`, origin, layer);
   }
   return out;
@@ -105,6 +118,7 @@ export function readJson(path: string): Json {
 
 export function loadConfig(project: string, env: NodeJS.ProcessEnv = process.env): Config {
   const origin: Record<string, string> = {};
+  const removed: Removal[] = [];
   const merged: Record<string, Json> = {};
   for (const file of FILES) {
     const key = file.replace(".json", "");
@@ -117,11 +131,11 @@ export function loadConfig(project: string, env: NodeJS.ProcessEnv = process.env
       }
       const read = readJson(path);
       if (layer.name === "core") mark(read, key, origin, "core");
-      value = layer.name === "core" ? read : merge(value, read, key, origin, layer.name);
+      value = layer.name === "core" ? read : merge(value, read, key, origin, layer.name, removed);
     }
     merged[key] = value;
   }
-  const config = { ...(merged as unknown as Omit<Config, "instructions" | "origin">), origin } as Config;
+  const config = { ...(merged as unknown as Omit<Config, "instructions" | "origin" | "removed">), origin, removed } as Config;
   config.instructions = (name: string) => {
     for (const layer of [...layers(project, env)].reverse()) {
       const path = join(layer.dir, "instructions", `${name}.md`);

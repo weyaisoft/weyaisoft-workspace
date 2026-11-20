@@ -158,3 +158,18 @@ describe("when the read-back fires", () => {
     held(tool(EDIT));
   });
 });
+
+describe("which project the hook works for", () => {
+  it("uses SIEVE_PROJECT over CLAUDE_PROJECT_DIR, for sessions that start one folder above the project", () => {
+    const above = mkdtempSync(join(tmpdir(), "sieve-above-"));
+    try {
+      env = { ...env, CLAUDE_PROJECT_DIR: above, SIEVE_PROJECT: project };
+      agentSaid(QUESTIONS);
+      say("yes go ahead");
+      expect(() => readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8")).not.toThrow();
+      expect(() => readFileSync(join(above, ".sieve", "state", "A", "readback.json"), "utf8")).toThrow();
+    } finally {
+      rmSync(above, { recursive: true, force: true });
+    }
+  });
+});

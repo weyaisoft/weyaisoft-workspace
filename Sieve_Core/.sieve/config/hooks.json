@@ -1,4 +1,4 @@
 {
-  "what": "This repository's layer: the hook command finds the core's build whether a session starts in Sieve_Core/ or one folder above it (T3 worktrees).",
-  "command": "f=\"$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js\"; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR/Sieve_Core/packages/core/dist/hook.js\"; node \"$f\""
+  "what": "This repository's layer: the hook command finds Sieve_Core/ whether a session starts in it or one folder above it (T3 worktrees), and names it as the project (SIEVE_PROJECT), so this layer and the state in Sieve_Core/.sieve/ are used either way.",
+  "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/dist/hook.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/dist/hook.js\""
 }

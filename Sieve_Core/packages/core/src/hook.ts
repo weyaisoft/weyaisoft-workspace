@@ -37,7 +37,8 @@ export const PART_NAMES: string[] = Object.keys(PARTS);
 
 export function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env): HookOutput {
   const event = String(input.hook_event_name ?? "");
-  const project = env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+  // SIEVE_PROJECT names the project when the session starts elsewhere (a T3 worktree starts one folder above it).
+  const project = env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   let config: Config;
   try {
     config = loadConfig(project, env);
