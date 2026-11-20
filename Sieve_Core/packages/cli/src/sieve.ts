@@ -2,15 +2,19 @@
 /**
  * The `sieve` command (docs/design/core-config.md, "Testing it"). `sieve test` runs every pattern's and list's
  * examples over the merged layers (core, the user's, the repository's) and fails if any example breaks.
- * `sieve install` writes Claude Code's hooks into the project's .claude/settings.json from hooks.json.
+ * `sieve install` writes Claude Code's hooks into the project's .claude/settings.json from hooks.json. `sieve check`
+ * validates every file in every layer; `sieve explain` shows the final values and where each came from.
  */
 import { pathToFileURL } from "node:url";
-import { installHooks, loadConfig, runExamples, type Config } from "sieve-core";
+import { checkConfig, explainConfig, installHooks, loadConfig, runExamples, type Config } from "sieve-core";
 
 const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
   "  sieve test      run every pattern's and list's examples, in every layer",
   "  sieve install   write Claude Code's hooks for this project from hooks.json",
+  "  sieve check     validate every file in every layer",
+  "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
+  "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
 ].join("\n");
 
 type Print = (line: string) => void;
@@ -45,14 +49,39 @@ function install(project: string, config: Config, print: Print): number {
   }
 }
 
+function check(project: string, env: NodeJS.ProcessEnv, print: Print): number {
+  const result = checkConfig(project, env);
+  for (const warning of result.warnings) print(`! ${warning}`);
+  for (const problem of result.problems) print(`✗ ${problem}`);
+  const layers = `layers: ${result.layers.join(", ")}`;
+  if (!result.problems.length) {
+    print(`sieve check: every file is valid (${layers}).`);
+    return 0;
+  }
+  print(`sieve check: ${result.problems.length} ${result.problems.length === 1 ? "problem" : "problems"} (${layers}).`);
+  return 1;
+}
+
+function explain(config: Config, prefix: string, print: Print): number {
+  const lines = explainConfig(config, prefix).filter((line) => prefix || line.layer !== "core");
+  for (const line of lines) print(`${line.path} = ${line.value} (${line.layer})`);
+  for (const removal of config.removed) {
+    if (!prefix || removal.path.startsWith(prefix)) print(`${removal.path} (${removal.layer}): removes ${removal.items.join(", ")}`);
+  }
+  if (!prefix) print(lines.length || config.removed.length ? "Everything else is the core's." : "No layer changes the core.");
+  return 0;
+}
+
 export function run(args: string[], env: NodeJS.ProcessEnv, print: Print): number {
   const at = args.indexOf("--project");
-  const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.CLAUDE_PROJECT_DIR || process.cwd();
-  const command = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--project");
-  if (command !== "test" && command !== "install") {
+  const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || process.cwd();
+  const words = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--project");
+  const [command, prefix = ""] = words;
+  if (!["test", "install", "check", "explain"].includes(command ?? "")) {
     print(USAGE);
     return 2;
   }
+  if (command === "check") return check(project, env, print);
   let config: Config;
   try {
     config = loadConfig(project, env);
@@ -60,6 +89,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print): numbe
     print(`sieve: ${(error as Error).message}`);
     return 1;
   }
+  if (command === "explain") return explain(config, prefix, print);
   return command === "test" ? test(config, print) : install(project, config, print);
 }
 

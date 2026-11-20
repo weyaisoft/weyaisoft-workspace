@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js\"; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR/Sieve_Core/packages/core/dist/hook.js\"; node \"$f\" # sieve-core",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/dist/hook.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/dist/hook.js\" # sieve-core",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js\"; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR/Sieve_Core/packages/core/dist/hook.js\"; node \"$f\" # sieve-core",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/dist/hook.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/dist/hook.js\" # sieve-core",
             "timeout": 10
           }
         ]

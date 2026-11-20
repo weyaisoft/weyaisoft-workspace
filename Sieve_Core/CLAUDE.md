@@ -24,8 +24,10 @@ changes.
 ## Starting a session here
 
 1. Read `docs/open-commitments.md`: what is built, what is next, and the open questions for the owner.
-2. **Built so far:** the approval read-back with the hold on changes (it runs on your own session here). **Next:** the
-   core's files as designed in `docs/design/core-config.md`, then the ten buckets and four hook moments.
+2. **Built so far:** the approval read-back with the hold on changes (it runs on your own session here), and the core's
+   files as designed in `docs/design/core-config.md`: settings, rules, hooks, buckets and instructions in three layers,
+   with `sieve test`, `sieve check`, `sieve explain` and `sieve install` (`node packages/cli/dist/sieve.js`).
+   **Next:** the ten buckets and four hook moments.
 3. **Reaching the other PC** (SSH, Tailscale, PowerShell quirks, GitHub limits): your global `~/.claude/CLAUDE.md`
    on either PC says how. Don't ask the owner.
 4. **Questions for the session that set this project up** (on the Ubuntu PC, in T3): send them with
