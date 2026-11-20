@@ -5,6 +5,8 @@
   "description": "Keeps the right things in an agent's context and enforces the owner's rules, through Claude Code hooks.",
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
   "bin": { "sieve-hook": "dist/hook.js" },
   "files": ["dist", "config"],
   "engines": { "node": ">=22" }

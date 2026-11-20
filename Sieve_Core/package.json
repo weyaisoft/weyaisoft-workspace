@@ -5,9 +5,9 @@
   "packageManager": "npm@10.9.2",
   "workspaces": ["packages/core", "packages/cli"],
   "scripts": {
-    "build": "tsc -b packages/core",
+    "build": "tsc -b packages/core packages/cli",
     "test": "vitest run --bail 1",
-    "check": "tsc -b packages/core && vitest run --bail 1"
+    "check": "tsc -b packages/core packages/cli && vitest run --bail 1"
   },
   "devDependencies": {
     "@types/node": "22.10.2",

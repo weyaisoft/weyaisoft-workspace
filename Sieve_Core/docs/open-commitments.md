@@ -18,7 +18,15 @@
       questions; the answers the first version lost (an answer pasted under the question, "move on", "instead",
       a question followed by a statement) became test cases.
 - [ ] The core's files (`docs/design/core-config.md`): settings, rules with examples, hooks, buckets, instructions;
-      three layers; `sieve test`, `sieve check`, `sieve explain`.
+      three layers; `sieve test`, `sieve check`, `sieve explain`. Owner approved the work, 2026-11-20, in the design's
+      order, one pull request per step.
+      - [x] 1. Settings in `config/settings.json` (came with the first piece).
+      - [x] 2. Patterns and lists with examples in `config/rules.json`; `sieve test` runs them over all three layers and
+            names the layer that broke one (`packages/cli`).
+      - [x] 3. Model instructions in `config/instructions/` (came with the first piece).
+      - [ ] 4. `hooks.json`, and an installer writing Claude Code's hooks from it.
+      - [ ] 5. The buckets' entries (`config/buckets.json`, one instructions file each).
+      - [ ] 6. `sieve check` and `sieve explain` (the three layers already load).
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
