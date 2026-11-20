@@ -1,0 +1,4 @@
+{
+  "what": "This repository's layer: the hook command finds the core's build whether a session starts in Sieve_Core/ or one folder above it (T3 worktrees).",
+  "command": "f=\"$CLAUDE_PROJECT_DIR/packages/core/dist/hook.js\"; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR/Sieve_Core/packages/core/dist/hook.js\"; node \"$f\""
+}

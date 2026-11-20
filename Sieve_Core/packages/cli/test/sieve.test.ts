@@ -94,3 +94,23 @@ describe("the command line", () => {
     expect(out).toContain("sieve test");
   });
 });
+
+describe("sieve install", () => {
+  it("writes the project's hooks, then reports them up to date", () => {
+    const first = sieve("install");
+    expect(first.code).toBe(0);
+    expect(first.out).toContain("wrote");
+    expect(first.out).toContain("UserPromptSubmit, PreToolUse");
+    const second = sieve("install");
+    expect(second.out).toContain("already up to date");
+  });
+
+  it("writes nothing and fails when hooks.json names an unknown part", () => {
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "config", "hooks.json"), JSON.stringify({ parts: { Stop: ["nosuchpart"] } }));
+    const { code, out } = sieve("install");
+    expect(code).toBe(1);
+    expect(out).toContain("nothing written");
+    expect(out).toContain("nosuchpart");
+  });
+});

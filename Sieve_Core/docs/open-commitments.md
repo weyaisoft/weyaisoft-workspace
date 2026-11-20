@@ -24,7 +24,10 @@
       - [x] 2. Patterns and lists with examples in `config/rules.json`; `sieve test` runs them over all three layers and
             names the layer that broke one (`packages/cli`).
       - [x] 3. Model instructions in `config/instructions/` (came with the first piece).
-      - [ ] 4. `hooks.json`, and an installer writing Claude Code's hooks from it.
+      - [x] 4. `hooks.json` (command, time limit, moments, parts) and `sieve install`, which writes Claude Code's
+            hooks from it, keeping other hooks and settings. This repo's own hooks are now written by it.
+            Known limit: a session started one folder above (T3 worktrees) reads that folder's `.sieve/`, not
+            `Sieve_Core/.sieve/`; to settle when the layers are checked (step 6).
       - [ ] 5. The buckets' entries (`config/buckets.json`, one instructions file each).
       - [ ] 6. `sieve check` and `sieve explain` (the three layers already load).
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
