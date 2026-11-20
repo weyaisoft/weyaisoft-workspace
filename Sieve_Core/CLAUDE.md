@@ -21,6 +21,17 @@ displays and configures Sieve once the core works. One repository, three package
 `.claude/settings.json` as soon as it is built and tested here. The first piece is the read-back and the hold on
 changes.
 
+## Starting a session here
+
+1. Read `docs/open-commitments.md`: what is built, what is next, and the open questions for the owner.
+2. **Built so far:** the approval read-back with the hold on changes (it runs on your own session here). **Next:** the
+   core's files as designed in `docs/design/core-config.md`, then the ten buckets and four hook moments.
+3. **Reaching the other PC** (SSH, Tailscale, PowerShell quirks, GitHub limits): your global `~/.claude/CLAUDE.md`
+   on either PC says how. Don't ask the owner.
+4. **Questions for the session that set this project up** (on the Ubuntu PC, in T3): send them with
+   `t3_thread_send`, `environmentId` `7e3d21a5-5817-4e42-879c-2d4ee7946909`, `threadId`
+   `1436e8c5-6bac-4cc3-b2ee-2ca97a0906d0`. Questions about goals or permissions go to the owner instead.
+
 ## Working in this repository
 
 - This is the `Sieve_Core/` project of the `weyaisoft-workspace` monorepo. Follow the monorepo's README: its shared
@@ -37,6 +48,8 @@ changes.
 ## The reference repository
 
 `<workspace>/memory-like-a-sieve` on the Ubuntu PC (tag `reference-2026-11-20`) holds the old system and its follow-up work.
+From Windows, read it over SSH, for example
+`ssh linux-host "git -C <workspace>/memory-like-a-sieve show reference-2026-11-20:stages/core-recheck.md"`.
 It is **reference only**: read it for lessons; never copy its code in bulk. Anything taken from it is rewritten to the
 new design, tested here, and its record says where it came from. Faults it found come across as test examples.
 
