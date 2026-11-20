@@ -28,7 +28,10 @@
             hooks from it, keeping other hooks and settings. This repo's own hooks are now written by it.
             Known limit: a session started one folder above (T3 worktrees) reads that folder's `.sieve/`, not
             `Sieve_Core/.sieve/`; to settle when the layers are checked (step 6).
-      - [ ] 5. The buckets' entries (`config/buckets.json`, one instructions file each).
+      - [x] 5. The buckets' entries: `config/buckets.json` (what each holds, what the brief shows, moments, status
+            values, sources), keyed so a layer can add one, and one reader's instructions file each
+            (`instructions/bucket-<key>.md`, from `docs/design/buckets.md`). Which moments use which bucket is my
+            draft; the definitions themselves are still the owner's unapproved draft. No reader runs yet.
       - [ ] 6. `sieve check` and `sieve explain` (the three layers already load).
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).

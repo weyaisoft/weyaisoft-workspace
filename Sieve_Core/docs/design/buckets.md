@@ -3,8 +3,10 @@
 # Bucket definitions
 
 **Status: draft, not approved.** This is the agent's reading of the owner's ten-bucket table, written out so it can be
-corrected before the reading pass is built on it. Once approved, the definitions move into `schema/buckets.json`,
-which is the one place the reading pass reads them from.
+corrected before the reading pass is built on it. The definitions are now in the core's configuration
+(2026-11-20): `packages/core/config/buckets.json` (names, what the brief shows, moments, status values, sources) and one
+reader's instructions file per bucket, `packages/core/config/instructions/bucket-<key>.md`. This file stays the design
+they came from; a change to a definition is made in both.
 
 Every example is a real line from the sample session (Fleet session `533afc39`), quoted as typed.
 

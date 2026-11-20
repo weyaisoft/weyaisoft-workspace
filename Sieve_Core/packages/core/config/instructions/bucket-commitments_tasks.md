@@ -1,0 +1,7 @@
+Bucket 5, Commitments & Tasks: What someone agreed to do, what's assigned, what's outstanding and what's completed.
+(Definition from docs/design/buckets.md, a draft the owner has not yet approved.)
+
+Belongs: someone agreeing to do something, or being told to: who, what, and whether it is done.
+Does not belong: the doing of it (Actions), or the outcome wanted (Goals & Requirements).
+Examples: "I'll push the branch, open the PR, set the metric's start time, merge and update this PC." (agent) ·
+"yes do that then report the results in a summary to me" (you, assigning)
