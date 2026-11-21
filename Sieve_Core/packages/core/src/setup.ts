@@ -9,7 +9,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { dirname, join } from "node:path";
 import { checkConfig } from "./check.js";
 import { loadConfig, type Config } from "./config.js";
-import { effortsFor, isSkipped, readKey, textModels, type Connection, type KeyEntry, type Machine, type Systems } from "./systems.js";
+import { realPost, type Post } from "./models.js";
+import { effortsFor, isSkipped, NOT_TEXT, readKey, textModels, type Connection, type KeyEntry, type Machine, type Systems } from "./systems.js";
 
 /** What setup uses to look around; tests give their own. Every command runs hidden, with arguments, never a shell line. */
 export interface Probe {
@@ -17,11 +18,14 @@ export interface Probe {
   platform: NodeJS.Platform;
   run(command: string, args: string[], timeoutMs?: number): string | null;
   get(url: string, headers: Record<string, string>, timeoutMs?: number): Promise<{ status: number; body: unknown } | null>;
+  /** Asks the cliproxy about each model; without it, setup doesn't. */
+  post?: Post;
 }
 
 export function defaultProbe(home: string): Probe {
   return {
     home,
+    post: realPost,
     platform: process.platform,
     run(command, args, timeoutMs = 30000) {
       const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true, timeout: timeoutMs, stdio: ["ignore", "pipe", "pipe"] });
@@ -174,6 +178,40 @@ const CLAUDE_KEYS: { suffix: string; field: string; read_with: string; header: (
   { suffix: "claude-api-key", field: "env.ANTHROPIC_API_KEY", read_with: "json", header: (k) => ({ "X-Api-Key": k }) },
 ];
 
+/**
+ * What the cliproxy says about the models: each one's effort levels (asked with a level it can't know, which it
+ * refuses by listing the valid ones, without calling the provider), and whether the models a role suggests or uses
+ * run at all (a one-token call each).
+ */
+async function askModels(repo: Partial<Systems>, config: Config, post: Post, url: string, headers: Record<string, string>): Promise<void> {
+  const entries = Object.values(repo.providers ?? {}).flatMap((p) => Object.entries(p.models));
+  const chat = `${url}/v1/chat/completions`;
+  for (const [id, entry] of entries) {
+    if (NOT_TEXT.test(id)) continue;
+    const response = await post(chat, headers, { model: id, max_tokens: 1, messages: [{ role: "user", content: "." }], reasoning_effort: "sieve-probe" }, 8000);
+    const body = response?.body as { error?: { message?: string } } | null;
+    const levels = /valid levels:\s*([a-z]+(?:\s*,\s*[a-z]+)*)/i.exec(body?.error?.message ?? "");
+    if (response?.status === 400 && levels) {
+      entry.efforts = levels[1]!.split(",").map((l) => l.trim());
+      entry.efforts_from = "cliproxy";
+    }
+  }
+  const roles = { ...config.systems.roles, ...(repo.roles ?? {}) };
+  const wanted = new Set<string>();
+  for (const role of Object.values(roles)) {
+    for (const m of [role?.model, ...(role?.fallbacks ?? []).map((f) => f.model), ...(role?.suggest?.models ?? [])]) if (m) wanted.add(m);
+  }
+  for (const [id, entry] of entries) {
+    if (!wanted.has(id)) continue;
+    const response = await post(chat, headers, { model: id, max_tokens: 1, messages: [{ role: "user", content: "Reply with one word." }] }, 30000);
+    if (response?.status === 200) delete entry.unavailable;
+    else {
+      const message = (response?.body as { error?: { message?: string } } | null)?.error?.message;
+      entry.unavailable = response ? `${response.status}${message ? `: ${message.slice(0, 160)}` : ""}` : "no answer";
+    }
+  }
+}
+
 export interface DetectResult {
   file: string;
   notes: string[];
@@ -268,6 +306,7 @@ export async function detect(project: string, env: NodeJS.ProcessEnv, probe: Pro
           }
           repo.providers = providers;
           listed = true;
+          if (probe.post) await askModels(repo, config, probe.post, url, value && key ? key.header(value) : {});
         }
         break;
       }
@@ -328,11 +367,14 @@ export function openQuestions(config: Config): Question[] {
     }
   }
   const models = textModels(s);
+  const stated = new Set(
+    Object.values(s.providers ?? {}).flatMap((p) => Object.entries(p?.models ?? {}).filter(([, m]) => m?.efforts_from === "cliproxy").map(([id]) => id)),
+  );
   for (const [name, family] of Object.entries(s.known_efforts ?? {})) {
     if (family.confirmed) continue;
     let matches: string[] = [];
     try {
-      matches = models.filter((m) => new RegExp(family.match).test(m));
+      matches = models.filter((m) => !stated.has(m) && new RegExp(family.match).test(m));
     } catch {
       continue;
     }

@@ -7,6 +7,7 @@
  */
 import { join } from "node:path";
 import { pattern, type Config, type ReadOnlyList } from "../config.js";
+import type { Decision } from "../judge.js";
 import { load, save } from "../state.js";
 
 export interface ReadbackState {
@@ -54,29 +55,53 @@ function plainYes(config: Config, text: string): boolean {
   return pattern(config, "readback.plain_yes").test(said) && !pattern(config, "readback.not_plain_yes").test(said);
 }
 
-/** UserPromptSubmit: the read-back's step for this owner message. Returns the text for the agent, or "". */
-export function onPrompt(config: Config, folder: string, before: string, prompt: string, now: string): string {
+/** Whether a read-back is waiting for the owner's yes in this session. */
+export function isPending(folder: string): boolean {
+  return load<ReadbackState>(file(folder), structuredClone(EMPTY)).pending !== null;
+}
+
+/**
+ * What the owner's message does, by the patterns: confirms the read-back, answers or approves something, only asks,
+ * or none of these. The judge (judge.ts) gives the same four when a model reads it instead.
+ */
+export function patternDecision(config: Config, before: string, prompt: string): Decision {
+  if (pattern(config, "readback.mark").test(before) && plainYes(config, prompt)) return "confirm";
+  // The owner asking a question of their own is not an answer, whatever the agent's last reply asked (old fault,
+  // 2026-11-20: "whats in claude.md so far?" was read back as an approval).
+  if (ownerOnlyAsks(config, prompt)) return "question";
+  const said = prompt.replace(/\s+/g, " ").trim();
+  const answering =
+    pattern(config, "readback.mark").test(before) ||
+    pattern(config, "readback.asks").test(prose(before)) ||
+    pattern(config, "readback.awaits").test(prose(before)) ||
+    pattern(config, "readback.approves").test(said);
+  return answering ? "answer" : "other";
+}
+
+/**
+ * UserPromptSubmit: the read-back's step for this owner message, given what it does (from the judge, or the patterns
+ * when none is given). Returns the text for the agent, or "".
+ */
+export function onPrompt(config: Config, folder: string, before: string, prompt: string, now: string, decision?: Decision): string {
   const state = load<ReadbackState>(file(folder), structuredClone(EMPTY));
   if (!config.settings.readback.enabled) {
     if (state.pending) save(file(folder), { ...state, pending: null });
     return "";
   }
   const shown = pattern(config, "readback.mark").test(before);
-  if (shown && plainYes(config, prompt)) {
+  let does = decision ?? patternDecision(config, before, prompt);
+  // A yes with no read-back to confirm answers whatever was asked; after a read-back, anything but a yes or a
+  // question of the owner's own asks for the read-back again.
+  if (does === "confirm" && !shown) does = "answer";
+  if (does === "other" && shown) does = "answer";
+  if (does === "confirm") {
     state.confirmed.push({ readback: before.slice(0, 4000), owner: prompt.slice(0, 300), at: now });
     save(file(folder), { ...state, pending: null });
     return "The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.";
   }
-  const said = prompt.replace(/\s+/g, " ").trim();
-  // The owner asking a question of their own is not an answer, whatever the agent's last reply asked (old fault,
-  // 2026-11-20: "whats in claude.md so far?" was read back as an approval). A read-back already waiting stays held.
-  if (ownerOnlyAsks(config, prompt)) return state.pending ? STILL_WAITS : "";
-  const answering =
-    shown ||
-    pattern(config, "readback.asks").test(prose(before)) ||
-    pattern(config, "readback.awaits").test(prose(before)) ||
-    pattern(config, "readback.approves").test(said);
-  if (!answering) {
+  // A read-back already waiting stays held while the owner asks.
+  if (does === "question") return state.pending ? STILL_WAITS : "";
+  if (does === "other") {
     if (state.pending) save(file(folder), { ...state, pending: null });
     return "";
   }

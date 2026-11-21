@@ -132,7 +132,7 @@ describe("sieve setup asks the rest, one question at a time, each skippable", ()
   it("suggests a model the cliproxy offers, with an effort and a reason, and lists only text models", async () => {
     await detect(project, env, probe());
     const judge = openQuestions(loadConfig(project, env)).find((q) => q.path === "roles.judge.model")!;
-    expect(judge.suggestion).toBe("claude-haiku-5-5");
+    expect(judge.suggestion).toBe("claude-sonnet-5-5");
     expect(judge.why).toContain("fast");
     expect(judge.options).toContain("gpt-6-luna");
     expect(judge.options).not.toContain("gpt-image-2");
@@ -187,5 +187,47 @@ describe("sieve setup asks the rest, one question at a time, each skippable", ()
     await detect(project, env, probe());
     expect(existsSync(repoFile())).toBe(true);
     expect(existsSync(join(project, "sieve-home", "config", "systems.json"))).toBe(false);
+  });
+});
+
+describe("sieve setup asks the cliproxy itself what each model can do", () => {
+  // The cliproxy names a model's valid effort levels when given one it doesn't know, without calling the provider.
+  const post =
+    (levels: Record<string, string[]>, broken: string[] = []): Probe["post"] =>
+    async (_url, _headers, body) => {
+      const b = body as { model: string; reasoning_effort?: string };
+      if (b.reasoning_effort === "sieve-probe") {
+        const known = levels[b.model];
+        return known
+          ? { status: 400, body: { error: { message: `level "sieve-probe" not supported, valid levels: ${known.join(", ")}` } } }
+          : { status: 200, body: { choices: [{ message: { content: "x" } }] } };
+      }
+      if (broken.includes(b.model)) return { status: 503, body: { error: { message: "auth_unavailable: no auth available" } } };
+      return { status: 200, body: { choices: [{ message: { content: "x" } }] } };
+    };
+
+  it("records each model's effort levels as the cliproxy states them", async () => {
+    await detect(project, env, probe({ post: post({ "claude-haiku-5-5": ["low", "medium", "high", "xhigh", "max"], "gpt-6-luna": ["low", "medium", "high"] }) }));
+    const models = saved().providers;
+    expect(models.anthropic.models["claude-haiku-5-5"]).toMatchObject({ efforts: ["low", "medium", "high", "xhigh", "max"], efforts_from: "cliproxy" });
+    expect(models.openai.models["gpt-6-luna"].efforts).toEqual(["low", "medium", "high"]);
+    expect(models.anthropic.models["claude-opus-5-5"].efforts).toBeUndefined();
+  });
+
+  it("doesn't ask to confirm effort levels the cliproxy has stated for every model of a family", async () => {
+    const all = ["low", "medium", "high", "xhigh", "max"];
+    await detect(project, env, probe({ post: post({ "claude-haiku-5-5": all, "claude-sonnet-5-5": all, "claude-opus-5-5": all, "gpt-6-luna": all }) }));
+    const paths = openQuestions(loadConfig(project, env)).map((q) => q.path);
+    expect(paths.filter((p) => p.startsWith("known_efforts"))).toEqual([]);
+  });
+
+  it("marks a model it suggests as unavailable when the cliproxy can't run it, and stops offering it", async () => {
+    await detect(project, env, probe({ post: post({}, ["claude-sonnet-5-5"]) }));
+    expect(saved().providers.anthropic.models["claude-sonnet-5-5"].unavailable).toContain("auth_unavailable");
+    const judge = openQuestions(loadConfig(project, env)).find((q) => q.path === "roles.judge.model")!;
+    expect(judge.options).not.toContain("claude-sonnet-5-5");
+    expect(judge.suggestion).not.toBe("claude-sonnet-5-5");
+    const refused = answer(project, env, "roles.judge.model", "claude-sonnet-5-5");
+    expect(refused.problems.join("\n")).toContain("the cliproxy can't run it");
   });
 });

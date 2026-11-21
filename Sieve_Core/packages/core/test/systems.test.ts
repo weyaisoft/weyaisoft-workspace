@@ -167,3 +167,12 @@ describe("reading a key", () => {
     expect(readKey(loadConfig(project, env).systems, "k", join(project, "h"))).toBe(value);
   });
 });
+
+describe("the judge switched on", () => {
+  it("warns when the judge is on but no model has been chosen for it", () => {
+    const dir = join(project, ".sieve", "config");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "settings.json"), JSON.stringify({ readback: { judge: true } }));
+    expect(checkConfig(project, env).warnings.join("\n")).toContain("settings.readback.judge is on, but roles.judge has no model: the patterns decide until one is chosen");
+  });
+});

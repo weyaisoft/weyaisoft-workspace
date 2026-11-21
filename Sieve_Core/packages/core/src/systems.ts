@@ -49,6 +49,14 @@ export interface KeyEntry {
   used_for?: string;
 }
 
+export interface ModelEntry {
+  efforts?: string[];
+  /** "cliproxy" when the cliproxy stated the effort levels itself. */
+  efforts_from?: string;
+  /** Why the cliproxy can't run it, when a call failed at setup. */
+  unavailable?: string;
+}
+
 export interface Choice {
   model: string | null;
   effort: string | null;
@@ -67,7 +75,7 @@ export interface Systems {
   connections: Record<string, Connection>;
   proxies: Record<string, Proxy>;
   subscriptions: Record<string, unknown>;
-  providers: Record<string, { models: Record<string, { efforts?: string[] }> }>;
+  providers: Record<string, { models: Record<string, ModelEntry> }>;
   keys: Record<string, KeyEntry>;
   read_with: Record<string, string>;
   known_efforts: Record<string, { match: string; levels: string[]; source: string; confirmed?: boolean }>;
@@ -78,7 +86,7 @@ export interface Systems {
 
 export const WHEN_ALL_FAIL = ["patterns", "skip"];
 const KEY_FIELDS = ["machine", "file", "field", "read_with", "used_for"];
-const NOT_TEXT = /image|embed|tts|whisper|dall-e|audio|moderation/i;
+export const NOT_TEXT = /image|embed|tts|whisper|dall-e|audio|moderation/i;
 
 /** Every model the cliproxy offers, by id. */
 export function availableModels(systems: Systems): string[] {
@@ -87,10 +95,10 @@ export function availableModels(systems: Systems): string[] {
 
 /** The models that take and give text: the ones a role can use. */
 export function textModels(systems: Systems): string[] {
-  return availableModels(systems).filter((id) => !NOT_TEXT.test(id));
+  return availableModels(systems).filter((id) => !NOT_TEXT.test(id) && !modelEntry(systems, id)?.unavailable);
 }
 
-function modelEntry(systems: Systems, model: string): { efforts?: string[] } | undefined {
+function modelEntry(systems: Systems, model: string): ModelEntry | undefined {
   for (const provider of Object.values(systems.providers ?? {})) {
     if (provider?.models && model in provider.models) return provider.models[model];
   }
@@ -134,6 +142,11 @@ function checkChoice(systems: Systems, choice: Choice, path: string, problems: s
   }
   if (!availableModels(systems).includes(choice.model)) {
     problems.push(`${path}: model "${choice.model}" is not one the cliproxy offers (systems.providers)`);
+    return;
+  }
+  const unavailable = modelEntry(systems, choice.model)?.unavailable;
+  if (unavailable) {
+    problems.push(`${path}: model "${choice.model}" is listed, but the cliproxy can't run it (${unavailable}); run sieve setup again once it can`);
     return;
   }
   const levels = effortsFor(systems, choice.model);
@@ -198,6 +211,9 @@ export function checkSystems(config: Config, raw: Record<string, unknown>): { pr
     if (!role.model && !isSkipped(systems, `roles.${name}`)) {
       warnings.push(`roles.${name}: no model chosen yet; \`sieve setup\` asks the owner (or skip it there)`);
     }
+  }
+  if (config.settings.readback?.judge && !systems.roles?.judge?.model) {
+    warnings.push("settings.readback.judge is on, but roles.judge has no model: the patterns decide until one is chosen (sieve setup)");
   }
   return { problems, warnings };
 }

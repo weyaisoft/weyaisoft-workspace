@@ -23,13 +23,13 @@ function agentSaid(text: string): void {
   writeFileSync(transcript, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
 }
 
-function say(prompt: string): string {
-  const out = handle({ hook_event_name: "UserPromptSubmit", session_id: "A", transcript_path: transcript, cwd: project, prompt }, env);
+async function say(prompt: string): Promise<string> {
+  const out = await handle({ hook_event_name: "UserPromptSubmit", session_id: "A", transcript_path: transcript, cwd: project, prompt }, env);
   return (out.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "";
 }
 
-function tool(call: object): { permissionDecision?: string; permissionDecisionReason?: string } {
-  const out = handle({ hook_event_name: "PreToolUse", session_id: "A", transcript_path: transcript, cwd: project, ...call }, env);
+async function tool(call: object): Promise<{ permissionDecision?: string; permissionDecisionReason?: string }> {
+  const out = await handle({ hook_event_name: "PreToolUse", session_id: "A", transcript_path: transcript, cwd: project, ...call }, env);
   return (out.hookSpecificOutput ?? {}) as { permissionDecision?: string; permissionDecisionReason?: string };
 }
 
@@ -51,70 +51,70 @@ beforeEach(() => {
 afterEach(() => rmSync(project, { recursive: true, force: true }));
 
 describe("the read-back", () => {
-  it("asks for a read-back after an answer, and holds changes until it is confirmed", () => {
+  it("asks for a read-back after an answer, and holds changes until it is confirmed", async () => {
     agentSaid(QUESTIONS);
-    const told = say("yes go ahead");
+    const told = await say("yes go ahead");
     for (const words of ["Read-back:", "still open", "Approving this will", "replaces"]) expect(told).toContain(words);
-    held(tool(EDIT));
-    held(tool(bash("echo x > app/cache.py")));
-    expect(tool(bash("git status")).permissionDecision).toBeUndefined(); // looking is fine: the impact needs it
+    held(await tool(EDIT));
+    held(await tool(bash("echo x > app/cache.py")));
+    expect((await tool(bash("git status"))).permissionDecision).toBeUndefined(); // looking is fine: the impact needs it
   });
 
-  it("lets changes through after a plain yes to the read-back, and keeps what was confirmed", () => {
+  it("lets changes through after a plain yes to the read-back, and keeps what was confirmed", async () => {
     agentSaid(QUESTIONS);
-    say("yes go ahead");
+    await say("yes go ahead");
     agentSaid("Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\n2. still open\n3. still open\nConfirm?");
-    expect(say("yes")).toContain("confirmed your read-back");
-    expect(tool(EDIT).permissionDecision).toBeUndefined();
+    expect(await say("yes")).toContain("confirmed your read-back");
+    expect((await tool(EDIT)).permissionDecision).toBeUndefined();
     const state = JSON.parse(readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8"));
     expect(state.confirmed[0].owner).toBe("yes");
     expect(state.confirmed[0].readback).toContain("1. Redis: yes.");
   });
 
-  it("asks again after a correction, which approves only what it names", () => {
+  it("asks again after a correction, which approves only what it names", async () => {
     agentSaid(QUESTIONS);
-    say("yes go ahead");
+    await say("yes go ahead");
     agentSaid("Read-back:\n1. Redis: yes.\n2. CACHE_TTL: yes.\n3. Rename: yes.\nConfirm?");
-    expect(say("no I meant only questions 3 and 2")).toContain("Read-back:");
-    held(tool(EDIT));
+    expect(await say("no I meant only questions 3 and 2")).toContain("Read-back:");
+    held(await tool(EDIT));
   });
 
-  it("needs no read-back for a new request when nothing was asked", () => {
+  it("needs no read-back for a new request when nothing was asked", async () => {
     agentSaid("I've added the cache module and the tests pass.");
-    expect(say("now add a docstring to app/cache.py")).toBe("");
-    expect(tool(EDIT).permissionDecision).toBeUndefined();
+    expect(await say("now add a docstring to app/cache.py")).toBe("");
+    expect((await tool(EDIT)).permissionDecision).toBeUndefined();
   });
 
-  it("asks for one after a general go-ahead to a proposal with no question mark (old fault: read as approval)", () => {
+  it("asks for one after a general go-ahead to a proposal with no question mark (old fault: read as approval)", async () => {
     agentSaid("The key format is f\"user:{id}\". The design is open until you say go.");
-    expect(say("Now implement it and run the tests.")).toContain("Read-back:");
+    expect(await say("Now implement it and run the tests.")).toContain("Read-back:");
   });
 
-  it("reads a handed-over choice back as the agent's own", () => {
+  it("reads a handed-over choice back as the agent's own", async () => {
     agentSaid(QUESTIONS);
-    expect(say("you decide")).toContain("decided by me");
+    expect(await say("you decide")).toContain("decided by me");
   });
 
-  it("leaves out the impact lines when the repo's settings switch them off", () => {
+  it("leaves out the impact lines when the repo's settings switch them off", async () => {
     repoSettings({ readback: { impact: false } });
     agentSaid(QUESTIONS);
-    const told = say("yes");
+    const told = await say("yes");
     expect(told).toContain("Read-back:");
     expect(told).not.toContain("Approving this will");
     expect(loadConfig(project, env).origin["settings.readback.impact"]).toBe("repo");
   });
 
-  it("does nothing when the repo's settings switch it off", () => {
+  it("does nothing when the repo's settings switch it off", async () => {
     repoSettings({ readback: { enabled: false } });
     agentSaid(QUESTIONS);
-    expect(say("yes")).toBe("");
-    expect(tool(EDIT).permissionDecision).toBeUndefined();
+    expect(await say("yes")).toBe("");
+    expect((await tool(EDIT)).permissionDecision).toBeUndefined();
   });
 
-  it("says so, and blocks nothing, when a config file is broken", () => {
+  it("says so, and blocks nothing, when a config file is broken", async () => {
     mkdirSync(join(project, ".sieve", "config"), { recursive: true });
     writeFileSync(join(project, ".sieve", "config", "settings.json"), "{ not json");
-    const out = handle({ hook_event_name: "PreToolUse", session_id: "A", transcript_path: transcript, cwd: project, ...EDIT }, env);
+    const out = await handle({ hook_event_name: "PreToolUse", session_id: "A", transcript_path: transcript, cwd: project, ...EDIT }, env);
     expect(String(out.systemMessage)).toContain("not valid JSON");
     expect(out.hookSpecificOutput).toBeUndefined();
   });
@@ -136,36 +136,36 @@ const CASES = JSON.parse(readFileSync(join(__dirname, "readback-cases.json"), "u
 
 describe("when the read-back fires", () => {
   for (const [reply, prompt] of CASES.fires) {
-    it(`fires: ${reply} → ${JSON.stringify(prompt)}`, () => {
+    it(`fires: ${reply} → ${JSON.stringify(prompt)}`, async () => {
       agentSaid(CASES.replies[reply] as string);
-      expect(say(prompt)).toContain("Read-back:");
+      expect(await say(prompt)).toContain("Read-back:");
     });
   }
   for (const [reply, prompt] of CASES.quiet) {
-    it(`stays quiet: ${reply} → ${JSON.stringify(prompt)}`, () => {
+    it(`stays quiet: ${reply} → ${JSON.stringify(prompt)}`, async () => {
       agentSaid(CASES.replies[reply] as string);
-      expect(say(prompt)).toBe("");
+      expect(await say(prompt)).toBe("");
     });
   }
 
-  it("keeps holding changes when the owner asks a question while a read-back waits", () => {
+  it("keeps holding changes when the owner asks a question while a read-back waits", async () => {
     agentSaid(QUESTIONS);
-    say("yes go ahead");
+    await say("yes go ahead");
     agentSaid("Read-back:\n1. Redis: yes.\n2. still open\n3. still open\nConfirm?");
-    const told = say("why does 3 need a rename?");
+    const told = await say("why does 3 need a rename?");
     expect(told).not.toContain("Read-back:\n");
     expect(told).toContain("still waits");
-    held(tool(EDIT));
+    held(await tool(EDIT));
   });
 });
 
 describe("which project the hook works for", () => {
-  it("uses SIEVE_PROJECT over CLAUDE_PROJECT_DIR, for sessions that start one folder above the project", () => {
+  it("uses SIEVE_PROJECT over CLAUDE_PROJECT_DIR, for sessions that start one folder above the project", async () => {
     const above = mkdtempSync(join(tmpdir(), "sieve-above-"));
     try {
       env = { ...env, CLAUDE_PROJECT_DIR: above, SIEVE_PROJECT: project };
       agentSaid(QUESTIONS);
-      say("yes go ahead");
+      await say("yes go ahead");
       expect(() => readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8")).not.toThrow();
       expect(() => readFileSync(join(above, ".sieve", "state", "A", "readback.json"), "utf8")).toThrow();
     } finally {
