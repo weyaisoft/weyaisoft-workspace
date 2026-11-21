@@ -17,9 +17,10 @@ import { ModelsView } from "./views/Models";
 import { RulesView } from "./views/Rules";
 import { SessionsView, type SessionRecord } from "./views/Sessions";
 import { SettingsView } from "./views/Settings";
+import { Skills } from "./views/Skills";
 import { WriteNotice } from "./views/WriteNotice";
 
-const TABS = ["Buckets", "Rules", "Settings & hooks", "Models", "Sessions", "Check"] as const;
+const TABS = ["Buckets", "Rules", "Skills", "Settings & hooks", "Models", "Sessions", "Check"] as const;
 type Tab = (typeof TABS)[number];
 
 function Loading<T>({ data, error, children }: { data: T | null; error: string | null; children: (data: T) => JSX.Element }) {
@@ -108,6 +109,7 @@ export function App() {
       <main>
         {tab === "Buckets" && <Buckets />}
         {tab === "Rules" && <Rules />}
+        {tab === "Skills" && <Skills />}
         {tab === "Settings & hooks" && <Settings />}
         {tab === "Models" && <Models />}
         {tab === "Sessions" && <Sessions />}

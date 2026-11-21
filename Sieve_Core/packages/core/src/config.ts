@@ -51,7 +51,12 @@ export interface Bucket {
 export interface RuleCheck {
   what?: string;
   tools: string[];
-  pattern: string;
+  /** What the call writes or runs that breaks the rule (a pattern's name). A check names this, paths, or both. */
+  pattern?: string;
+  /** The file the call writes, by a pattern's name: the check applies only to files it matches. */
+  paths?: string;
+  /** The rule is kept when this skill has been used in the session (a plugin's skill of that name counts). */
+  requires_skill?: string;
   /** A match this pattern also matches is allowed (a fake value, say). */
   allow?: string;
   /** Files this check doesn't apply to. */
@@ -68,6 +73,8 @@ export interface Config {
     /** SemAtlas: lasting code ids (atlas/, parts/atlas.ts). Search by meaning is not built; it must stay false. */
     atlas?: { enabled: boolean; search_by_meaning?: boolean };
     readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
+    /** Which skills may run in this repo (skills.ts): every one except those listed, or only those listed; suggest: the judge names fitting ones. */
+    skills?: { enabled: boolean; mode: "all_except" | "only"; list: string[]; suggest: boolean };
   };
   rules: {
     /** Merged across layers by id; a layer switches one off with enabled: false. */

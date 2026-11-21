@@ -34,7 +34,11 @@ export interface Overview {
 export interface RuleCheckView {
   what?: string;
   tools: string[];
-  pattern: string;
+  pattern?: string;
+  /** The files it applies to, by a pattern's name. */
+  paths?: string;
+  /** The skill that keeps the rule once used in the session. */
+  requires_skill?: string;
   allow?: string;
   except_paths?: string;
   action: string;
@@ -123,6 +127,40 @@ export interface CheckResponse {
   problems: string[];
   warnings: string[];
   layers: string[];
+}
+
+export interface SkillCountsView {
+  suggested: number;
+  used: number;
+  ignored: number;
+  stopped: number;
+  turns_used: number;
+  problems_when_used: number;
+  turns_not: number;
+  problems_when_not: number;
+}
+
+export interface SkillRow {
+  name: string;
+  description: string;
+  source: "user" | "project" | "command" | "plugin";
+  plugin: string | null;
+  /** Claude may run it itself; otherwise only the owner, by typing it. */
+  model_invocable: boolean;
+  /** Allowed in this repo. */
+  allowed: boolean;
+  counts: SkillCountsView | null;
+}
+
+export interface SkillsResponse {
+  enabled: boolean;
+  mode: "all_except" | "only";
+  list: string[];
+  suggest: boolean;
+  skills: SkillRow[];
+  turns: { all: number; with_skill: number; problems_with_skill: number; without_skill: number; problems_without_skill: number; problems_unplaced: number };
+  /** How problems are linked to turns: a link, not proof. */
+  note: string;
 }
 
 export interface WriteResult {

@@ -152,6 +152,7 @@ describe("the hold while a read-back waits", () => {
 
   it("is switched on at Stop after the reading pass by the core's hooks.json", () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
-    expect(hooks.parts.Stop).toEqual(["reading", "stopcheck"]);
+    // The skills part (2026-11-21) closes the turn after them: it only records.
+    expect(hooks.parts.Stop).toEqual(["reading", "stopcheck", "skills"]);
   });
 });
