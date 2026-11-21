@@ -91,7 +91,8 @@
       "repair"
     ],
     "SessionEnd": [
-      "finish_turn"
+      "finish_turn",
+      "skills"
     ]
   },
   "background": {

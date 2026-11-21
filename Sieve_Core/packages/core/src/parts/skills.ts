@@ -6,7 +6,10 @@
  * use them. Before a tool: a Skill call for a skill that isn't allowed is stopped (its input is {"skill": name,
  * "args"?: text}, checked in real transcripts). After it ran: its use is recorded. At Stop: the turn is summed up.
  */
-import type { Config } from "../config.js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pattern, type Config } from "../config.js";
+import { load, save } from "../state.js";
 import { endTurn, loadSkills, recordSkill, refreshSkills, skillAllowed, skillOfPrompt, skillSettings, startTurn, type Skill } from "../skills.js";
 
 /** What the judge is offered: the allowed skills Claude may run itself, with what each is for. */
@@ -78,6 +81,40 @@ export function onAfterTool(config: Config, root: string, folder: string, tool: 
   if (tool !== "Skill" || !ok || !skillSettings(config).enabled) return;
   const name = typeof input.skill === "string" ? input.skill.replace(/^\//, "") : "";
   if (name) recordSkill(root, folder, "used", name, now, "agent", agent);
+}
+
+/**
+ * Stop and SessionEnd: skills Claude Code's own switch refused (skillOverrides, which `sieve install` writes) are
+ * counted as stopped. No hook sees those (found in the Docker test runs, 2026-11-21); Claude Code writes the refusal
+ * into the transcript as a local command's output (rules.json, skills.claude_code_refused). Only new, whole lines are
+ * read, so each refusal counts once; a line the agent or the owner wrote is never one.
+ */
+export function claudeCodeRefusals(config: Config, root: string, folder: string, transcript: string, now: string): void {
+  if (!skillSettings(config).enabled || !transcript) return;
+  let text: string;
+  try {
+    text = readFileSync(transcript, "utf8");
+  } catch {
+    return;
+  }
+  const lines = text.split("\n");
+  const whole = lines.length - 1; // the last piece is empty, or a line still being written
+  const file = join(folder, "skills-transcript.json");
+  const seen = load<{ lines: number }>(file, { lines: 0 });
+  const refused = pattern(config, "skills.claude_code_refused");
+  for (let i = Math.min(seen.lines, whole); i < whole; i++) {
+    let entry: { type?: unknown; subtype?: unknown; content?: unknown };
+    try {
+      entry = JSON.parse(lines[i] ?? "");
+    } catch {
+      continue;
+    }
+    if (entry.type !== "system" || entry.subtype !== "local_command" || typeof entry.content !== "string") continue;
+    const name = refused.exec(entry.content)?.[1];
+    // The owner typed it: Claude Code refuses a typed /name; a skill it hides, the agent never calls.
+    if (name) recordSkill(root, folder, "stopped", name, now, "owner");
+  }
+  save(file, { lines: whole });
 }
 
 /** Stop: the turn ends; a suggested skill left unused was ignored. */

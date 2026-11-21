@@ -133,7 +133,12 @@ const PARTS: Record<string, Part> = {
       skills.onTool(c, ctx.root, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, new Date().toISOString(), agentOf(input)),
     onAfterTool: (c, folder, input, ok, ctx) =>
       skills.onAfterTool(c, ctx.root, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, ok, new Date().toISOString(), agentOf(input)),
-    onStop: async (c, folder, _input, ctx) => skills.onStop(c, ctx.root, folder, new Date().toISOString()),
+    onStop: async (c, folder, input, ctx) => {
+      skills.claudeCodeRefusals(c, ctx.root, folder, String(input.transcript_path ?? ""), new Date().toISOString());
+      skills.onStop(c, ctx.root, folder, new Date().toISOString());
+    },
+    onEnd: async (c, folder, input, ctx) =>
+      skills.claudeCodeRefusals(c, ctx.root, folder, String(input.transcript_path ?? ""), new Date().toISOString()),
   },
   // After the judge: the allowed skills it named as fitting the owner's message, and the agent told to use them.
   skill_suggest: {
