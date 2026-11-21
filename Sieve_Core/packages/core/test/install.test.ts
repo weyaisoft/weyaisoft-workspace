@@ -30,7 +30,8 @@ describe("installing Sieve's hooks", () => {
     const result = install();
     expect(result.changed).toBe(true);
     const hooks = read().hooks;
-    expect(Object.keys(hooks).sort()).toEqual(["PostToolUse", "PostToolUseFailure", "PreToolUse", "UserPromptSubmit"]);
+    expect(Object.keys(hooks).sort()).toEqual(["PostToolUse", "PostToolUseFailure", "PreToolUse", "Stop", "UserPromptSubmit"]);
+    expect(hooks.Stop[0].hooks[0]).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 300, async: true });
     const entry = hooks.UserPromptSubmit[0].hooks[0];
     expect(entry).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 10 });
     expect(entry.command).toContain(SIEVE_MARK);
@@ -39,11 +40,13 @@ describe("installing Sieve's hooks", () => {
   it("keeps the project's other settings and other hooks", () => {
     mkdirSync(join(project, ".claude"));
     const other = { matcher: "Bash", hooks: [{ type: "command", command: "echo mine" }] };
-    writeFileSync(settingsFile(), JSON.stringify({ permissions: { allow: ["Bash(ls)"] }, hooks: { PreToolUse: [other], Stop: [other] } }));
+    writeFileSync(settingsFile(), JSON.stringify({ permissions: { allow: ["Bash(ls)"] }, hooks: { PreToolUse: [other], Stop: [other], SubagentStop: [other] } }));
     install();
     const settings = read();
     expect(settings.permissions).toEqual({ allow: ["Bash(ls)"] });
-    expect(settings.hooks.Stop).toEqual([other]);
+    expect(settings.hooks.SubagentStop).toEqual([other]);
+    expect(settings.hooks.Stop).toContainEqual(other);
+    expect(sieveCommands("Stop")).toHaveLength(1);
     expect(settings.hooks.PreToolUse).toContainEqual(other);
     expect(sieveCommands("PreToolUse")).toHaveLength(1);
   });

@@ -59,6 +59,8 @@ export interface Config {
     parts: Record<string, string[]>;
     command: string | null;
     timeout_seconds: number;
+    /** Per-event settings: run in the background (Claude Code delivers its output on the next turn), its own time limit. */
+    events: Record<string, { async?: boolean; timeout_seconds?: number }>;
   };
   buckets: { sources: Record<string, string>; buckets: Record<string, Bucket> };
   systems: Systems;

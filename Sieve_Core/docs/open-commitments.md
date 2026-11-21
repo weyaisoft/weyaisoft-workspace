@@ -59,6 +59,12 @@
             table row, with its file, line and section, in `.sieve/state/buckets/rules.json`; rebuilt before each owner
             message only when a file changed, each change kept in `rules-history.jsonl`. `sieve rules` lists them
             (this repo: 105 rules in 4 files). When a rule applies and which moment checks it: filled by part 3.
+      - [x] 3. The reading pass at Stop (2026-11-21): in the background (async hook, 300 s), the batch model (Sonnet 5.5
+            medium) reads what was said since the last pass into Goals, Questions, Decisions, Commitments, Knowledge,
+            Problems and Current State (`.sieve/state/buckets/`), and settles open items (a question answered...).
+            Every item quotes the exact words it came from; one whose words aren't there is dropped. A failed pass is
+            announced and the same text read next time. Live trial on this session: 16 items in 23 s, none dropped.
+            Still to do: when a rule applies and which moment checks it (Rules bucket) is not yet filled.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.

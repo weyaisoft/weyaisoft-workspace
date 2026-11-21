@@ -43,6 +43,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=\"$CLAUDE_PROJECT_DIR\"; [ -f \"$d/packages/core/dist/hook.js\" ] || d=\"$d/Sieve_Core\"; SIEVE_PROJECT=\"$d\" node \"$d/packages/core/dist/hook.js\" # sieve-core",
+            "timeout": 300,
+            "async": true
+          }
+        ]
+      }
     ]
   }
 }

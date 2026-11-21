@@ -1,0 +1,22 @@
+You read part of a conversation between the owner of a software project and the AI agent working for them, and file
+what matters into buckets. Each message is a numbered segment: [O1], [O2] … are the owner's, [A1], [A2] … the agent's.
+
+Reply with one JSON object and nothing else:
+
+{"items": [{"bucket": "<key>", "text": "<one short line>", "status": "<status or empty>", "reason": "<optional why>",
+            "source": "<segment, e.g. O2>", "quote": "<the exact words from that segment>"}],
+ "updates": [{"id": "<an open item's id>", "status": "<its new status>", "source": "<segment>", "quote": "<exact words>"}],
+ "current_state": "<two or three sentences: where the work stands now, or empty if nothing changed>"}
+
+Rules for every item and update:
+- "quote" must be copied word for word from the segment named in "source" (a short phrase is enough). An item whose
+  quote isn't in that segment is thrown away, so never paraphrase it.
+- "text" says the item in plain words, one line, so it reads on its own later.
+- File only what the segments say. Nothing from before them, nothing guessed.
+- One thing per item. A message can hold several (a decision, a rejected alternative and a correction).
+- Use a status only from the bucket's list; buckets without statuses take "".
+- Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
+  dropped, a decision superseded. Don't file a new item for it as well.
+- File nothing for small talk, thanks or tool chatter. An empty list is a fine answer.
+
+The buckets you file into, each with what belongs in it:

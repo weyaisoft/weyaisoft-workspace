@@ -1,0 +1,147 @@
+// The reading pass at Stop (part 3; owner, 2026-11-20): a model (the batch role, through the cliproxy) reads what was
+// said since the last pass into the buckets. Every item carries the exact words it came from, and an item whose words
+// aren't there is dropped. It runs in the background; a failure is announced and the same text is read next time.
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { handle } from "../src/hook.js";
+import type { Post } from "../src/models.js";
+
+let project: string;
+let transcript: string;
+let env: NodeJS.ProcessEnv;
+let calls: { model: string; user: string }[];
+
+function said(...entries: [string, string][]): void {
+  const lines = entries.map(([who, text]) =>
+    who === "owner"
+      ? { type: "user", message: { role: "user", content: text } }
+      : { type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } },
+  );
+  appendFileSync(transcript, lines.map((l) => `${JSON.stringify(l)}\n`).join(""));
+}
+
+function layer(): void {
+  const dir = join(project, ".sieve", "config");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "systems.json"),
+    JSON.stringify({
+      machines: { box: { hostname: "BOX" } },
+      proxies: { box: { machine: "box", url: "http://127.0.0.1:8317", key: null } },
+      providers: { anthropic: { models: { a: {}, b: {} } } },
+      roles: { batch: { model: "a", effort: null, fallbacks: [{ model: "b", effort: null }] } },
+    }),
+  );
+}
+
+/** A cliproxy whose models answer in turn from the list: text, or an HTTP status. */
+const proxy =
+  (...answers: (string | number)[]): Post =>
+  async (_url, _headers, body) => {
+    const b = body as { model: string; messages: { content: string }[] };
+    calls.push({ model: b.model, user: b.messages[1]!.content });
+    const answer = answers.shift();
+    if (answer === undefined || typeof answer === "number") return { status: answer ?? 500, body: null };
+    return { status: 200, body: { choices: [{ message: { content: answer } }] } };
+  };
+
+const stop = (post: Post) => handle({ hook_event_name: "Stop", session_id: "S", transcript_path: transcript, cwd: project }, env, post);
+const bucket = (key: string) => JSON.parse(readFileSync(join(project, ".sieve", "state", "buckets", `${key}.json`), "utf8")).items;
+
+beforeEach(() => {
+  project = mkdtempSync(join(tmpdir(), "sieve-reading-"));
+  transcript = join(project, "t.jsonl");
+  writeFileSync(transcript, "");
+  env = { SIEVE_HOME: join(project, "sieve-home"), HOME: join(project, "home"), SIEVE_HOSTNAME: "BOX" };
+  calls = [];
+  layer();
+});
+afterEach(() => rmSync(project, { recursive: true, force: true }));
+
+const ITEMS = {
+  items: [
+    { bucket: "decisions", text: "Use Redis for the cache", status: "current", source: "O1", quote: "use redis for the cache" },
+    { bucket: "commitments_tasks", text: "Add the cache module with tests", status: "outstanding", source: "A1", quote: "I'll add the cache module" },
+    { bucket: "questions", text: "Should reports.py be renamed?", status: "open", source: "A1", quote: "Should I rename reports.py?" },
+  ],
+  updates: [],
+  current_state: "Redis chosen for the cache; the module is next.",
+};
+
+describe("the reading pass", () => {
+  it("files what was said into the buckets, each item with its source and exact words", async () => {
+    said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
+    const out = await stop(proxy(JSON.stringify(ITEMS)));
+    expect(out.systemMessage).toBeUndefined();
+    expect(bucket("decisions")[0]).toMatchObject({ text: "Use Redis for the cache", status: "current", quote: "use redis for the cache", source: { session: "S", role: "owner" } });
+    expect(bucket("commitments_tasks")[0]).toMatchObject({ status: "outstanding", source: { role: "agent" } });
+    expect(bucket("questions")[0].id).toMatch(/^q-/);
+    expect(bucket("current_state")[0]).toMatchObject({ text: "Redis chosen for the cache; the module is next." });
+    expect(calls[0]!.user).toContain("[O1] ok use redis for the cache");
+    expect(calls[0]!.user).toContain("[A1] I'll add the cache module");
+  });
+
+  it("reads only what is new since the last pass, and calls no model when nothing is", async () => {
+    said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
+    await stop(proxy(JSON.stringify(ITEMS)));
+    await stop(proxy());
+    expect(calls).toHaveLength(1);
+    said(["owner", "yes rename it"]);
+    await stop(proxy(JSON.stringify({ items: [], updates: [], current_state: "" })));
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.user).toContain("[O1] yes rename it");
+    expect(calls[1]!.user).not.toContain("use redis");
+  });
+
+  it("drops an item whose words aren't in the text it names, or that names a bucket or status that doesn't exist", async () => {
+    said(["owner", "ok use redis for the cache"]);
+    const made = {
+      items: [
+        { bucket: "decisions", text: "Use Postgres", status: "current", source: "O1", quote: "use postgres" },
+        { bucket: "wishes", text: "x", status: "open", source: "O1", quote: "use redis" },
+        { bucket: "decisions", text: "Redis", status: "maybe", source: "O1", quote: "use redis" },
+        { bucket: "decisions", text: "Redis", status: "current", source: "A9", quote: "use redis" },
+      ],
+      updates: [],
+      current_state: "",
+    };
+    await stop(proxy(JSON.stringify(made)));
+    expect(existsSync(join(project, ".sieve", "state", "buckets", "decisions.json"))).toBe(false);
+    const log = readFileSync(join(project, ".sieve", "state", "reading.jsonl"), "utf8");
+    expect(log).toContain('"dropped":4');
+  });
+
+  it("updates an open item when the text settles it, with the words that settle it", async () => {
+    said(["owner", "ok use redis for the cache"], ["agent", "I'll add the cache module and its tests. Should I rename reports.py?"]);
+    await stop(proxy(JSON.stringify(ITEMS)));
+    const id = bucket("questions")[0].id;
+    said(["owner", "yes rename it"]);
+    await stop(proxy(JSON.stringify({ items: [], updates: [{ id, status: "answered", source: "O1", quote: "yes rename it" }], current_state: "" })));
+    expect(calls[1]!.user).toContain(`${id} (questions, open): Should reports.py be renamed?`);
+    expect(bucket("questions")[0]).toMatchObject({ status: "answered" });
+    expect(bucket("questions")[0].history.at(-1)).toMatchObject({ status: "answered", quote: "yes rename it" });
+  });
+
+  it("switches to the fallback model on an answer it can't read, and announces it", async () => {
+    said(["owner", "ok use redis for the cache"]);
+    const out = await stop(proxy("I think the owner decided on Redis.", JSON.stringify({ items: [], updates: [], current_state: "" })));
+    expect(calls.map((c) => c.model)).toEqual(["a", "b"]);
+    expect(out.systemMessage).toContain("Sieve (batch): a failed (its answer could not be used");
+  });
+
+  it("when every model fails, says the step was skipped and reads the same text next time", async () => {
+    said(["owner", "ok use redis for the cache"]);
+    const out = await stop(proxy(500, 500));
+    expect(out.systemMessage).toContain("skipping this step");
+    await stop(proxy(JSON.stringify(ITEMS)));
+    expect(calls[2]!.user).toContain("[O1] ok use redis for the cache");
+  });
+
+  it("runs in the background at Stop with its own time limit", async () => {
+    const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
+    expect(hooks.parts.Stop).toContain("reading");
+    expect(hooks.events.Stop).toMatchObject({ async: true, timeout_seconds: 300 });
+  });
+});
