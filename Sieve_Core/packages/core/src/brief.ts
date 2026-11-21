@@ -31,7 +31,7 @@ const SECTIONS: Section[] = [
 const line = (s: Section, i: BucketItem) => `- ${i.text}${i.reason ? ` (because ${i.reason})` : ""}${s.ids ? ` [${i.id}]` : ""}`;
 
 /** Every live item, by section, with the current state. */
-function live(root: string): { state: BucketItem | null; sections: { section: Section; items: BucketItem[] }[] } {
+export function live(root: string): { state: BucketItem | null; sections: { section: Section; items: BucketItem[] }[] } {
   const state = loadBucket(root, "current_state")[0] ?? null;
   return { state: state?.text ? state : null, sections: SECTIONS.map((section) => ({ section, items: loadBucket(root, section.bucket).filter(section.live) })) };
 }
