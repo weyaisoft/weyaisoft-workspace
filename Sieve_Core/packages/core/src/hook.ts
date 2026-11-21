@@ -2,15 +2,20 @@
 /**
  * Sieve's one hook entry point. Claude Code runs it for each event with the event's JSON on stdin; hooks.json says
  * which parts run for which event. It never blocks by failing: a part that breaks is logged and reported to the owner
- * as a system message, and nothing it would have decided is applied.
+ * as a system message, and nothing it would have decided is applied. A part that calls a model hands back what it
+ * announced (every fallback; owner, 2026-11-21): the owner sees it as a system message, the agent is told to pass it
+ * on, and it is recorded in the state folder's models.jsonl.
  */
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadConfig, type Config } from "./config.js";
+import { judge } from "./judge.js";
+import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import { lastReply } from "./transcript.js";
-import { sessionFolder, stateRoot } from "./state.js";
+import { load, save, sessionFolder, stateRoot } from "./state.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
   string,
@@ -18,15 +23,35 @@ export type HookInput = { hook_event_name?: string; session_id?: string; transcr
 >;
 export type HookOutput = Record<string, unknown>;
 
+/** What a part may use besides the event: the time left within the hook's limit, and where model calls go. */
+export interface HookContext {
+  deadlineMs: number;
+  home: string;
+  /** This machine's name, to find its cliproxy in systems.json. */
+  host: string;
+  post?: Post;
+  /** Model calls the part made, with what they announced. */
+  calls: RoleResult[];
+}
+
 interface Part {
-  onPrompt?: (c: Config, folder: string, input: HookInput) => string;
+  onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
   onTool?: (c: Config, folder: string, input: HookInput) => string | null;
 }
 
 const PARTS: Record<string, Part> = {
   readback: {
-    onPrompt: (c, folder, input) =>
-      readback.onPrompt(c, folder, lastReply(String(input.transcript_path ?? "")), String(input.prompt ?? ""), new Date().toISOString()),
+    onPrompt: async (c, folder, input, ctx) => {
+      const before = lastReply(String(input.transcript_path ?? ""));
+      const prompt = String(input.prompt ?? "");
+      let decision;
+      if (c.settings.readback.enabled && c.settings.readback.judge) {
+        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post });
+        ctx.calls.push(judged.result);
+        decision = judged.decision ?? undefined;
+      }
+      return readback.onPrompt(c, folder, before, prompt, new Date().toISOString(), decision);
+    },
     onTool: (c, folder, input) =>
       readback.onTool(c, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>),
   },
@@ -35,7 +60,33 @@ const PARTS: Record<string, Part> = {
 /** The parts hooks.json may name. */
 export const PART_NAMES: string[] = Object.keys(PARTS);
 
-export function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env): HookOutput {
+/**
+ * What the owner and the agent are told about model calls, and the record of them. A role with no model chosen is
+ * announced once per session; every other switch, every time.
+ */
+function announce(root: string, folder: string, event: string, calls: RoleResult[]): string[] {
+  const said: string[] = [];
+  const seen = load<{ unchosen: string[] }>(join(folder, "announced.json"), { unchosen: [] });
+  for (const call of calls) {
+    if (call.unchosen && seen.unchosen.includes(call.role)) continue;
+    if (call.unchosen) seen.unchosen.push(call.role);
+    said.push(...call.announcements);
+  }
+  if (calls.some((c) => c.unchosen)) save(join(folder, "announced.json"), seen);
+  try {
+    mkdirSync(root, { recursive: true });
+    const session = folder.split(/[\\/]/).pop();
+    for (const { role, outcome, used, attempts, announcements } of calls) {
+      const line = { at: new Date().toISOString(), event, session, role, outcome, used, attempts, announcements };
+      appendFileSync(join(root, "models.jsonl"), `${JSON.stringify(line)}\n`);
+    }
+  } catch {
+    // the record is best effort; the announcement itself still goes out
+  }
+  return said;
+}
+
+export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env, post?: Post): Promise<HookOutput> {
   const event = String(input.hook_event_name ?? "");
   // SIEVE_PROJECT names the project when the session starts elsewhere (a T3 worktree starts one folder above it).
   const project = env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
@@ -49,6 +100,9 @@ export function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env): 
   const folder = sessionFolder(root, String(input.session_id ?? ""));
   const texts: string[] = [];
   const problems: string[] = [];
+  // Leave a second and a half of the hook's limit for everything after the model calls.
+  const home = env.HOME || env.USERPROFILE || homedir();
+  const ctx: HookContext = { deadlineMs: config.hooks.timeout_seconds * 1000 - 1500, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [] };
   for (const name of config.hooks.parts[event] ?? []) {
     const part = PARTS[name];
     try {
@@ -59,7 +113,7 @@ export function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env): 
           return { hookSpecificOutput: { hookEventName: event, permissionDecision: "deny", permissionDecisionReason: reason } };
         }
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
-        const text = part.onPrompt(config, folder, input);
+        const text = await part.onPrompt(config, folder, input, ctx);
         if (text) texts.push(text);
       }
     } catch (error) {
@@ -72,13 +126,18 @@ export function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env): 
       }
     }
   }
+  const said = ctx.calls.length ? announce(root, folder, event, ctx.calls) : [];
+  if (said.length) {
+    texts.unshift(`Sieve switched models (no fallback is silent). Tell the owner in one line at the start of your reply:\n${said.join("\n")}`);
+  }
   const out: HookOutput = {};
   if (texts.length) out.hookSpecificOutput = { hookEventName: event, additionalContext: texts.join("\n\n") };
-  if (problems.length) out.systemMessage = `Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`;
+  const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];
+  if (said.length || failed.length) out.systemMessage = [...said, ...failed].join("\n");
   return out;
 }
 
-function main(): void {
+async function main(): Promise<void> {
   let input: HookInput = {};
   try {
     input = JSON.parse(readFileSync(0, "utf8") || "{}") as HookInput;
@@ -86,8 +145,8 @@ function main(): void {
     process.stdout.write(JSON.stringify({ systemMessage: `Sieve got input it couldn't read: ${(error as Error).message}` }));
     return;
   }
-  const out = handle(input);
+  const out = await handle(input);
   if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void main();

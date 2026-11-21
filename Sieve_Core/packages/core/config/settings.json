@@ -3,6 +3,7 @@
   "state_dir": ".sieve/state",
   "readback": {
     "enabled": true,
-    "impact": true
+    "impact": true,
+    "judge": false
   }
 }

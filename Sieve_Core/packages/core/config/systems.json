@@ -15,7 +15,7 @@
   },
   "known_efforts": {
     "claude-5": {
-      "match": "^claude-(opus|sonnet|fable)-5",
+      "match": "^claude-(opus|sonnet|fable|haiku)-5",
       "levels": ["low", "medium", "high", "xhigh", "max"],
       "source": "Claude Code's own effort setting for Claude 5 models; confirm at setup"
     },
@@ -42,7 +42,7 @@
       "timeout_seconds": 8,
       "fallbacks": [],
       "when_all_fail": "patterns",
-      "suggest": { "models": ["claude-haiku-5-5", "gpt-6-luna", "claude-sonnet-5-5"], "effort": "low", "why": "fast and cheap, since it runs on every message; the choice is confirmed by its score on the read-back's test cases" }
+      "suggest": { "models": ["claude-sonnet-5-5", "claude-opus-5-5", "gpt-6-luna"], "effort": "low", "why": "scored best on the read-back's 60 cases (2026-11-21: Sonnet 5.5 59/60 twice, median 0.7 s; Opus 5.5 58/60, 0.8 s; GPT-6 Luna 58/60, 1.2 s; Haiku 5.5 53/60) and runs on every message, so it must be fast" }
     },
     "batch": {
       "what": "Reads whole sessions into the ten buckets at Stop. Slower is fine; accuracy matters.",

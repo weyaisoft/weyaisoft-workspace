@@ -39,10 +39,12 @@
       and the Ubuntu PC (specs, GPUs, SSH routes), both cliproxies and their models, where keys are kept (never
       values), and model roles with fallbacks. Filled in this repo's layer, `.sieve/config/systems.json`. Still to
       settle with the owner: subscriptions, effort levels, and each role's model and effort (`sieve setup questions`).
-- [ ] The model judge for the read-back (owner, 2026-11-21): through the cliproxy on the owner's subscriptions, the
-      model from the `judge` role with its fallbacks, the patterns as the last resort; scored on the 51 cases and past
-      messages before it is switched on; fixes "1 yes 2 yes" (not read as a plain yes) and "doesnt…" (not a question
-      word). Every fallback announced to the owner and the agent, never silent; check that T3 shows it to the owner.
+- [x] The model judge for the read-back (owner, 2026-11-21; `docs/design/judge.md`): through the cliproxy on the
+      owner's subscriptions, the `judge` role with its fallbacks, the patterns as the last resort, every switch
+      announced and recorded. Scored on 60 cases and 120 real past messages: Claude Sonnet 5.5 at low effort is best
+      (59/60, 0.7 s). Effort levels now come from the cliproxy itself.
+      - [ ] Switch it on here once the owner chooses the judge's model and effort (`sieve setup`).
+      - [ ] Check that T3 shows the owner Sieve's announcements (system messages).
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
       bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at

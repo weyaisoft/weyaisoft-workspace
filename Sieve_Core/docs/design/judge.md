@@ -1,0 +1,43 @@
+# The read-back's judge (owner, 2026-11-21)
+
+The owner found the patterns too rigid ("there has to be a better way than regex word matching"). A model now reads
+whether the owner's message **confirms** a read-back, **answers** or approves something, only asks a **question**, or
+does none of these (**other**). The read-back acts on that the same way it acts on the patterns' reading
+(`patternDecision` in `packages/core/src/parts/readback.ts`).
+
+- **Runs on the owner's subscriptions:** through the cliproxy on the machine itself, never a provider key. The model,
+  effort, time limit and fallbacks are the `judge` role in `systems.json`; the instructions are
+  `config/instructions/judge-readback.md`.
+- **No silent fallback:** each failed model is announced (switching to the next), and when every one fails the
+  patterns decide and that is announced too. The owner sees it as a system message, the agent is told to pass it on in
+  one line, and it is recorded in `.sieve/state/models.jsonl`. A judge with no model chosen is announced once per
+  session.
+- **Within the hook's limit:** no model is tried past the hook's time limit less 1.5 s.
+- **Switched on by `settings.readback.judge`** (off in the core; a layer turns it on once a model is chosen).
+
+## How the model was chosen
+
+`tools/score-judge.mjs` runs candidates over the 51 labelled cases in `packages/core/test/readback-cases.json` plus 9
+from this project's own sessions (60 in all). The instructions' examples were reworded so none repeats a case.
+
+| Model, effort | Right (of 60) | Median | Slowest 10% |
+|---|---|---|---|
+| Patterns | 59 (misses "1 yes 2 yes") | – | – |
+| Claude Sonnet 5.5, low | 59, 59 (two runs; misses "only 2?") | 0.7 s | 0.8–1.0 s |
+| Claude Opus 5.5, low | 58 | 0.8 s | 1.0 s |
+| GPT-6 Luna, low | 58 | 1.2 s | 1.5 s |
+| Claude Haiku 5.5, low | 53 | 0.8 s | 1.1 s |
+
+The patterns score high on cases written for them. On 120 real past owner messages the patterns had never been
+tuned to (`tools/sample-judge.mjs`; 60 where the patterns fire, 60 where they don't), Sonnet 5.5 differed from the
+patterns on 33. Read by hand: the judge was right on most of them, quiet on questions, notifications and fresh
+instructions the patterns read back, and catching answers the patterns missed ("10" and "title" picked from a list,
+"i meant no dont apply for that type of job", corrections). About 4 were arguable either way.
+
+Deepinfra's model (deepseek) failed every call: its account has no balance, so it isn't on a subscription.
+
+## Effort levels
+
+The cliproxy refuses an effort level it doesn't know by listing the valid ones, without calling the provider.
+`sieve setup` asks it for every model this way and records the levels (`efforts_from: "cliproxy"`); the families in
+`known_efforts` are used only for models it can't state.
