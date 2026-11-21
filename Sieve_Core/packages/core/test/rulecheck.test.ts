@@ -110,9 +110,9 @@ describe("no file edits through shell commands", () => {
 });
 
 describe("rule checks are configured in rules.json", () => {
-  it("are switched on before tools by the core's hooks.json, after the read-back", () => {
+  it("are switched on before tools by the core's hooks.json, after the read-back (and before the change snapshot)", () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
-    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck"]);
+    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck", "changes"]);
   });
 
   it("are checked by sieve check: patterns must exist and the action must be stop or warn", () => {
@@ -156,7 +156,7 @@ describe("rule checks are configured in rules.json", () => {
     mkdirSync(join(project, ".sieve", "config"), { recursive: true });
     writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [{ id: "no_secrets", source: "repo note" }] }));
     const rules = loadConfig(project, env).rules.rules;
-    expect(rules.map((r) => r.id)).toEqual(["readback", "no_secrets", "edit_with_tools"]);
+    expect(rules.map((r) => r.id)).toEqual(["readback", "no_secrets", "edit_with_tools", "change_memory"]);
     expect(rules[1]).toMatchObject({ id: "no_secrets", source: "repo note" });
     expect(rules[1]!.checks).toHaveLength(2);
   });

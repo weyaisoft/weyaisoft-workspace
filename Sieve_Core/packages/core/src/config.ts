@@ -60,7 +60,7 @@ export interface RuleCheck {
 }
 
 export interface Config {
-  settings: { state_dir: string; record: { enabled: boolean }; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
+  settings: { state_dir: string; record: { enabled: boolean }; /** Change memory: the exact change of each call (parts/changes.ts). */ changes?: { enabled: boolean }; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
   rules: {
     /** Merged across layers by id; a layer switches one off with enabled: false. */
     rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; enabled?: boolean; checks?: RuleCheck[] }[];

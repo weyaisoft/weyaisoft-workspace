@@ -90,6 +90,20 @@
           "action": "stop"
         }
       ]
+    },
+    {
+      "id": "change_memory",
+      "what": "Every call that can change files has its exact change kept (the project's tree before and after, the files, the whole diff), tied to the approved item it is for after a confirmed read-back; a commit's changes carry those items into links.jsonl. Recorded only: no command is rewritten and no git hook installed.",
+      "source": "owner, 2026-11-21 (docs/design/core-config.md, \"Change memory (DIFFMEM) as part of the core\" and \"Making decision-to-code robust\")",
+      "moments": [
+        "before_tool",
+        "after_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "changes.item_ref",
+        "changes.git_commit"
+      ]
     }
   ],
   "patterns": {
@@ -208,6 +222,48 @@
         "Done: the cache module is in place and the setting is added.",
         "All 296 tests pass.",
         "It took 2 minutes."
+      ]
+    },
+    "changes.item_ref": {
+      "what": "A tool call's description (or the agent's words before it) naming the approved item(s) the change is for: \"for 2\", \"item 1\", \"items 1 and 2\", \"#3\". A number followed by a unit (\"for 2 minutes\") is not an item.",
+      "regex": "(?:\\b(?:items?|for|re:?)\\s*#?|#)\\d+(?:\\s*(?:,|and|&|\\+|or)\\s*#?\\d+)*(?![\\d.]|\\s*(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|ms|s\\b|times?|files?|lines?|tests?|%))",
+      "flags": "i",
+      "must_match": [
+        "Add the setting (for 2)",
+        "Items 1 and 2: wire it up",
+        "Do #3",
+        "item 2",
+        "re: #4 rename",
+        "For 1, 3: both files"
+      ],
+      "must_not_match": [
+        "Wait for 2 minutes then build",
+        "Tidy up",
+        "Run for 10 seconds",
+        "Bump version 2.0",
+        "Retry for 3 times",
+        "Sleep for 2.5 s",
+        "Show the last 20 lines"
+      ]
+    },
+    "changes.git_commit": {
+      "what": "A shell command that runs git commit (options before the subcommand allowed), so the commits it makes are linked to the approved items their changes were for.",
+      "regex": "\\bgit(?:\\s+(?:-[Cc]\\s+(?:\"[^\"]*\"|'[^']*'|\\S+)|--?[\\w-]+(?:=\\S+)?))*\\s+commit(?![-\\w])",
+      "flags": "",
+      "must_match": [
+        "git commit -m x",
+        "git add -A && git commit -am 'x'",
+        "git -C Sieve_Core commit -m x",
+        "git -c user.name=x commit",
+        "git commit --amend --no-edit",
+        "git -C \"D:/My Repo\" commit -F msg.txt"
+      ],
+      "must_not_match": [
+        "git log --grep commit",
+        "git commit-tree abc",
+        "git show HEAD",
+        "echo commit",
+        "git status"
       ]
     },
     "readback.mark": {
