@@ -26,12 +26,41 @@
     },
     {
       "id": "no_secrets",
-      "what": "No secrets in Sieve's files: systems.json says where a key is kept and how Sieve reads it, never the key itself. `sieve check` fails on any value that looks like one, naming where it is, never what it is.",
+      "what": "No secrets in code, commits, logs or Sieve's files: systems.json says where a key is kept and how Sieve reads it, never the key itself. A secret-looking value written into a file is stopped (.env files, where keys are kept, and values marked as fake are allowed); one in a command is warned about. `sieve check` fails on any value in Sieve's files that looks like one, naming where it is, never what it is.",
       "source": "owner, 2026-11-21 (\"point to where keys are located such as the .env and the tools used to safely read them\"); CLAUDE.md hard rules",
-      "moments": [],
+      "moments": [
+        "before_tool"
+      ],
       "needs_user_rule": false,
       "patterns": [
-        "systems.secret_value"
+        "systems.secret_value",
+        "rules.secret_allowed",
+        "rules.secret_store_path"
+      ],
+      "checks": [
+        {
+          "what": "Writing a secret-looking value into a file.",
+          "tools": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "NotebookEdit"
+          ],
+          "pattern": "systems.secret_value",
+          "allow": "rules.secret_allowed",
+          "except_paths": "rules.secret_store_path",
+          "action": "stop"
+        },
+        {
+          "what": "A command carrying a secret-looking value (warned, not stopped: full commit hashes look the same).",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "systems.secret_value",
+          "allow": "rules.secret_allowed",
+          "action": "warn"
+        }
       ]
     }
   ],
@@ -230,6 +259,41 @@
         "how can we stop hooks firing like that when im not approving something?",
         "why do you need a CACHE_TTL setting?",
         "Can you define the TTL?"
+      ]
+    },
+    "rules.secret_allowed": {
+      "what": "A secret-looking value that is marked as made up: a test example or a placeholder.",
+      "regex": "fake|example|dummy|placeholder|redacted|0123456789abcdef|x{8,}",
+      "flags": "i",
+      "must_match": [
+        "sk-ant-api03-FAKEFAKEFAKEFAKE1234",
+        "0123456789abcdef0123456789abcdef01234567",
+        "ghp_EXAMPLE0000000000000000",
+        "sk-xxxxxxxxxxxxxxxxxxxx"
+      ],
+      "must_not_match": [
+        "sk-live-9fQ2xLm4Rt8Vb1Nc7Kd3Wp6Z",
+        "8fa3d00e5c1b2a4f6e7d8c9b0a1f2e3d4c5b6a7f",
+        "Bearer q8Lk2Vn5Tz9Rb3Xw"
+      ]
+    },
+    "rules.secret_store_path": {
+      "what": "A file where keys are meant to be kept: .env or .env.<name>, but not the example files committed beside it.",
+      "regex": "(?:^|[\\\\/])\\.env(?:\\.(?!example$|sample$|template$|dist$)[^\\\\/]+)?$",
+      "flags": "i",
+      "must_match": [
+        ".env",
+        "C:\\Users\\me\\proj\\.env",
+        "deploy/.env.local",
+        "/srv/app/.env.production"
+      ],
+      "must_not_match": [
+        ".env.example",
+        "deploy/.env.sample",
+        "src/env.ts",
+        ".envrc",
+        "notes/.env/readme.md",
+        ".env.template"
       ]
     }
   },

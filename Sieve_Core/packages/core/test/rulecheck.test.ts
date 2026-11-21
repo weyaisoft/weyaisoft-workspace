@@ -1,0 +1,104 @@
+// Rule checks before tools (part 7; owner, 2026-11-20): a core rule in rules.json may carry checks, each naming the
+// tools it looks at, the pattern that breaks it, what is allowed anyway, and whether a match stops the call or warns.
+// The first is no_secrets: a secret-looking value written into a file is stopped (.env files, where keys belong, and
+// values marked as fake are allowed); one in a command is warned about, since full commit hashes look the same.
+// The secrets below are put together at run time, so this file holds none.
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { checkConfig } from "../src/check.js";
+import { handle } from "../src/hook.js";
+
+const KEY = ["sk", "live", "9fQ2xLm4Rt8Vb1Nc7Kd3Wp6Z"].join("-");
+const BEARER = `Authorization: ${["Bearer", "q8Lk2Vn5Tz9Rb3Xw"].join(" ")}`;
+
+let project: string;
+let env: NodeJS.ProcessEnv;
+
+const tool = async (tool_name: string, tool_input: Record<string, unknown>) =>
+  handle({ hook_event_name: "PreToolUse", session_id: "T", cwd: project, tool_name, tool_input }, env);
+const decision = (out: Record<string, unknown>) => (out.hookSpecificOutput as { permissionDecision?: string } | undefined)?.permissionDecision;
+const reason = (out: Record<string, unknown>) => String((out.hookSpecificOutput as { permissionDecisionReason?: string }).permissionDecisionReason);
+
+beforeEach(() => {
+  project = mkdtempSync(join(tmpdir(), "sieve-rulecheck-"));
+  env = { SIEVE_HOME: join(project, "sieve-home"), HOME: join(project, "home") };
+});
+afterEach(() => rmSync(project, { recursive: true, force: true }));
+
+describe("no secrets written into files", () => {
+  it("stops a Write whose content holds a secret, naming the rule and never the value", async () => {
+    const out = await tool("Write", { file_path: join(project, "src", "client.ts"), content: `const key = "${KEY}";\n` });
+    expect(decision(out)).toBe("deny");
+    expect(reason(out)).toContain("no_secrets");
+    expect(reason(out)).not.toContain(KEY);
+    expect(JSON.stringify(out)).not.toContain(KEY);
+  });
+
+  it("stops an Edit, a MultiEdit and a NotebookEdit that would add one", async () => {
+    expect(decision(await tool("Edit", { file_path: "a.ts", old_string: "x", new_string: `token: "${KEY}"` }))).toBe("deny");
+    const edits = [{ old_string: "a", new_string: "b" }, { old_string: "c", new_string: BEARER }];
+    expect(decision(await tool("MultiEdit", { file_path: "a.ts", edits }))).toBe("deny");
+    expect(decision(await tool("NotebookEdit", { notebook_path: "n.ipynb", new_source: `key = '${KEY}'` }))).toBe("deny");
+  });
+
+  it("allows it in a .env file, where keys are kept, but not in .env.example", async () => {
+    expect(await tool("Write", { file_path: join(project, ".env"), content: `API_KEY=${KEY}\n` })).toEqual({});
+    expect(await tool("Write", { file_path: "deploy/.env.local", content: `API_KEY=${KEY}\n` })).toEqual({});
+    expect(decision(await tool("Write", { file_path: ".env.example", content: `API_KEY=${KEY}\n` }))).toBe("deny");
+  });
+
+  it("allows values marked as fake, as test examples are", async () => {
+    expect(await tool("Edit", { file_path: "t.ts", old_string: "x", new_string: '"sk-ant-api03-FAKEFAKEFAKEFAKE1234"' })).toEqual({});
+  });
+
+  it("lets ordinary writes through", async () => {
+    expect(await tool("Write", { file_path: "a.ts", content: "const commit = 'see the log';\n" })).toEqual({});
+    expect(await tool("Read", { file_path: KEY })).toEqual({});
+  });
+});
+
+describe("secrets in commands", () => {
+  it("warns about a command carrying one, without stopping it or repeating the value", async () => {
+    const out = await tool("Bash", { command: `curl -H "${BEARER}" http://127.0.0.1:8317/v1/models` });
+    expect(decision(out)).toBeUndefined();
+    expect(out.systemMessage).toContain("no_secrets");
+    expect(JSON.stringify(out)).not.toContain(BEARER);
+  });
+
+  it("says nothing about ordinary commands", async () => {
+    expect(await tool("Bash", { command: "git status" })).toEqual({});
+  });
+});
+
+describe("rule checks are configured in rules.json", () => {
+  it("are switched on before tools by the core's hooks.json, after the read-back", () => {
+    const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
+    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck"]);
+  });
+
+  it("are checked by sieve check: patterns must exist and the action must be stop or warn", () => {
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    const rules = {
+      rules: [{ id: "bad", what: "x", source: "test", moments: ["before_tool"], needs_user_rule: false, checks: [{ tools: ["Write"], pattern: "no.such", action: "explode" }] }],
+    };
+    writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify(rules));
+    const { problems } = checkConfig(project, env);
+    expect(problems.join("\n")).toContain('rule bad: a check names a pattern "no.such"');
+    expect(problems.join("\n")).toContain('rule bad: a check\'s action is "explode"');
+  });
+
+  it("a repo can add its own rule with a check", async () => {
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    const rules = {
+      rules: [{ id: "no_force_push", what: "No force-push.", source: "test", moments: ["before_tool"], needs_user_rule: false, checks: [{ tools: ["Bash"], pattern: "repo.force_push", action: "stop" }] }],
+      patterns: { "repo.force_push": { what: "A force-push.", regex: "\\bgit\\s+push\\b.*\\s(?:-f|--force)\\b", flags: "", must_match: ["git push -f origin x"], must_not_match: ["git push origin x"] } },
+    };
+    writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify(rules));
+    const out = await tool("Bash", { command: "git push --force origin main" });
+    expect(decision(out)).toBe("deny");
+    expect(reason(out)).toContain("No force-push.");
+    expect(await tool("Bash", { command: "git push origin main" })).toEqual({});
+  });
+});

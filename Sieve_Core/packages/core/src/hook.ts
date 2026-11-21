@@ -15,6 +15,7 @@ import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
+import * as rulecheck from "./parts/rulecheck.js";
 import * as stopcheck from "./parts/stopcheck.js";
 import * as brief from "./brief.js";
 import * as repair from "./repair.js";
@@ -45,7 +46,8 @@ export interface HookContext {
 
 interface Part {
   onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
-  onTool?: (c: Config, folder: string, input: HookInput) => string | null;
+  /** Before a tool call: the reason to stop it, or null; or a warning that lets it through. */
+  onTool?: (c: Config, folder: string, input: HookInput) => string | null | { warn: string };
   /** After a tool call; ok is false for PostToolUseFailure. */
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean) => void;
   /** At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the agent. */
@@ -73,6 +75,13 @@ const PARTS: Record<string, Part> = {
     },
     onTool: (c, folder, input) =>
       readback.onTool(c, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>),
+  },
+  // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about.
+  rulecheck: {
+    onTool: (c, _folder, input) => {
+      const { stop, warn } = rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>);
+      return stop ?? (warn ? { warn } : null);
+    },
   },
   record: {
     onAfterTool: (c, folder, input, ok) => record.onAfterTool(c, folder, input, ok, new Date().toISOString()),
@@ -174,7 +183,9 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
       if (!part) throw new Error(`hooks.json names a part "${name}" that Sieve doesn't have`);
       if (event === "PreToolUse" && part.onTool) {
         const reason = part.onTool(config, folder, input);
-        if (reason) {
+        if (reason && typeof reason === "object") {
+          reports.push(reason.warn);
+        } else if (reason) {
           return { hookSpecificOutput: { hookEventName: event, permissionDecision: "deny", permissionDecisionReason: reason } };
         }
       } else if (event === "UserPromptSubmit" && part.onPrompt) {

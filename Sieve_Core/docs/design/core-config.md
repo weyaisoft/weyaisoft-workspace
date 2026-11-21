@@ -55,6 +55,9 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
 
 - **A new bucket:** an entry in `buckets.json` and an instructions file. No code.
 - **A new rule using existing kinds of check:** an entry in `rules.json` with its patterns and examples. No code.
+  Built (2026-11-21): a rule's `checks` name the tools, the pattern that breaks it, an `allow` pattern and
+  `except_paths` for what is fine anyway, and `action` stop or warn; they run before each tool call
+  (`src/parts/rulecheck.ts`).
 - **A new kind of check:** a small Python file with one known function, named in `hooks.json` or `rules.json`. The
   only case that needs code.
 
