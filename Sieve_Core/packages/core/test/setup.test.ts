@@ -208,6 +208,21 @@ describe("sieve setup asks the cliproxy itself what each model can do", () => {
       return { status: 200, body: { choices: [{ message: { content: "x" } }] } };
     };
 
+  // No cap without proof (owner, 2026-11-21): setup's probes set no time limit of their own. The one-token answer stays:
+  // it is there so a check that only asks "does this model answer?" costs next to nothing.
+  it("asks the cliproxy without a time limit of its own, and with a one-token answer", async () => {
+    const seen: { timeoutMs?: number; max?: unknown }[] = [];
+    const inner = post({ "claude-haiku-5-5": ["low"] });
+    await detect(project, env, probe({ post: async (url, headers, body, timeoutMs) => {
+      seen.push({ timeoutMs, max: (body as { max_tokens?: unknown }).max_tokens });
+      return inner(url, headers, body, timeoutMs);
+    } }));
+    expect(seen.length).toBeGreaterThan(0);
+    for (const s of seen) expect(s).toEqual({ timeoutMs: Infinity, max: 1 });
+    const scripts = calls.map((c) => Buffer.from(c.args.at(-1) ?? "", "base64").toString("utf16le") + c.args.join(" ")).join("\n");
+    expect(scripts).not.toMatch(/TimeoutSec|curl -s -m/);
+  });
+
   it("records each model's effort levels as the cliproxy states them", async () => {
     await detect(project, env, probe({ post: post({ "claude-haiku-5-5": ["low", "medium", "high", "xhigh", "max"], "gpt-6-luna": ["low", "medium", "high"] }) }));
     const models = saved().providers;
