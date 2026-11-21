@@ -58,7 +58,8 @@
       "record"
     ],
     "Stop": [
-      "reading"
+      "reading",
+      "stopcheck"
     ],
     "PreCompact": [
       "repair"

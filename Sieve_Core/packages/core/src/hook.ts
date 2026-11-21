@@ -15,6 +15,7 @@ import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
+import * as stopcheck from "./parts/stopcheck.js";
 import * as brief from "./brief.js";
 import * as repair from "./repair.js";
 import { readingPass } from "./reading.js";
@@ -47,8 +48,8 @@ interface Part {
   onTool?: (c: Config, folder: string, input: HookInput) => string | null;
   /** After a tool call; ok is false for PostToolUseFailure. */
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean) => void;
-  /** At Stop; it may call models, whose announcements the hook passes on. */
-  onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
+  /** At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the agent. */
+  onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<string | void>;
   /** At SessionStart: text for the agent. */
   onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
   /** At PreCompact: instructions for the compaction summary (written as plain text). */
@@ -88,6 +89,15 @@ const PARTS: Record<string, Part> = {
         post: ctx.post,
       });
       if (result.call) ctx.calls.push(result.call);
+    },
+  },
+  // The on-stop check: changes made while a read-back waited, and promised work left outstanding. It reports only.
+  stopcheck: {
+    onStop: async (c, folder, input, ctx) => {
+      const session = folder.split(/[\\/]/).pop() ?? "";
+      const reply =
+        typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""));
+      return stopcheck.onStop(c, ctx.root, folder, session, reply, new Date().toISOString());
     },
   },
   // The brief: what is still live in the buckets, whole at the start, then only what is new.
@@ -153,6 +163,7 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const texts: string[] = [];
   const plain: string[] = [];
   const problems: string[] = [];
+  const reports: string[] = [];
   // Leave a second and a half of the hook's limit for everything after the model calls.
   const home = env.HOME || env.USERPROFILE || homedir();
   const limit = config.hooks.events?.[event]?.timeout_seconds ?? config.hooks.timeout_seconds;
@@ -178,7 +189,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
         const text = part.onStart(config, folder, input, ctx);
         if (text) texts.push(text);
       } else if (event === "Stop" && part.onStop) {
-        await part.onStop(config, folder, input, ctx);
+        const text = await part.onStop(config, folder, input, ctx);
+        if (text) reports.push(text);
       } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
         part.onAfterTool(config, folder, input, event === "PostToolUse");
       }
@@ -199,9 +211,10 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const out: HookOutput = {};
   // PreCompact's output is read as plain instructions for the summary, not JSON.
   if (plain.length) out.plain = plain.join("\n\n");
-  if (texts.length) out.hookSpecificOutput = { hookEventName: event, additionalContext: texts.join("\n\n") };
+  // Stop takes no hookSpecificOutput; its (background) systemMessage reaches the agent on the next turn as well.
+  if (texts.length && event !== "Stop") out.hookSpecificOutput = { hookEventName: event, additionalContext: texts.join("\n\n") };
   const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];
-  if (said.length || failed.length) out.systemMessage = [...said, ...failed].join("\n");
+  if (said.length || failed.length || reports.length) out.systemMessage = [...said, ...reports, ...failed].join("\n");
   return out;
 }
 

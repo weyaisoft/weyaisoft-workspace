@@ -73,6 +73,13 @@
             by id; after it, the summary is compared with the buckets (by id, or most of an item's words whatever
             punctuation surrounds them: an old fault); when the session starts again the whole brief comes back with
             what the summary dropped, and a reminder of a read-back still waiting.
+      - [x] 6. The on-stop check (2026-11-21): after each turn, after the reading pass, Sieve reports (never blocks)
+            file changes made while a read-back was waiting for the owner's yes (also filed under Problems &
+            Corrections), and work the agent said it would do this turn that is still outstanding when its last reply
+            asks the owner nothing. Each is reported once. PowerShell commands are now held while a read-back waits
+            (they weren't before). The reading pass is told not to add conditions or reasons nobody said, and not to
+            guess what an unclear remark refers to: re-run twice on the exchange it had misread, both errors were gone.
+      - [ ] 7. Rule checks before tools: core rules checked by pattern; CLAUDE.md rules shown in the brief.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.
