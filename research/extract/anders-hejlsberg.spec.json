@@ -269,104 +269,179 @@
     {
       "id": "anders-hejlsberg-dec-0001",
       "problem": "Structural assignability silently accepts object literals with misspelled or extra properties.",
-      "constraints": ["Structural typing must keep allowing wider values in general"],
+      "constraints": [
+        "Structural typing must keep allowing wider values in general"
+      ],
       "alternatives": [],
       "choice": "Treat object literals as 'fresh': a fresh literal assigned to a variable or passed for a parameter of a non-empty target type is an error if it specifies properties the target lacks; freshness is lost on type assertion or widening; an index signature in the target permits the excess properties it matches.",
       "rationale": "The literal's own type is never captured, so information about excess or misspelled properties would otherwise be silently lost.",
       "basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0001"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0001"
+      ],
       "event_at": "2015-07-21",
       "published_at": "2015-07-11",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
       "outcome": "Merged. PR body later documents an option to suppress the errors (#4484, not collected).",
-      "questions": ["q-strictness-rollout", "q-soundness-tradeoff"]
+      "questions": [
+        "q-strictness-rollout",
+        "q-soundness-tradeoff"
+      ]
     },
     {
       "id": "anders-hejlsberg-dec-0002",
       "problem": "null and undefined were assignable to every type, so their misuse could not be detected.",
-      "constraints": ["Existing code and declaration files assume the lax rule"],
-      "alternatives": ["A pragma in declaration files to verify null-awareness per file (contemplated, then struck through)"],
+      "constraints": [
+        "Existing code and declaration files assume the lax rule"
+      ],
+      "alternatives": [
+        "A pragma in declaration files to verify null-awareness per file (contemplated, then struck through)"
+      ],
       "choice": "Null-aware types behind a global --strictNullChecks switch; new syntax accepted and harmless in regular mode so updated declaration files stay backward compatible.",
       "rationale": "Backward compatibility for declaration files used by code not yet on the switch.",
       "basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0003", "anders-hejlsberg-ev-0004"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0003",
+        "anders-hejlsberg-ev-0004"
+      ],
       "event_at": "2016-03-21",
       "published_at": "2016-02-18",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
       "outcome": "Merged 2016-03-21.",
-      "questions": ["q-strictness-rollout"]
+      "questions": [
+        "q-strictness-rollout"
+      ]
     },
     {
       "id": "anders-hejlsberg-dec-0003",
       "problem": "Function parameters were compared bivariantly, accepting assignments that are not provably sound.",
-      "constraints": ["Generic types such as Array<T> must stay mostly covariant", "Limit breakage"],
-      "alternatives": ["Also check method parameters strictly (much bigger break; many generic types would become invariant; 'may continue to explore')"],
+      "constraints": [
+        "Generic types such as Array<T> must stay mostly covariant",
+        "Limit breakage"
+      ],
+      "alternatives": [
+        "Also check method parameters strictly (much bigger break; many generic types would become invariant; 'may continue to explore')"
+      ],
       "choice": "--strictFunctionTypes: contravariant checking for function-type parameters, methods and constructors excluded; included in the --strict family.",
       "rationale": "Catch provably unsound assignments while keeping common generic types covariant; breaking only for --strict users. Background, not an alternative considered in the PR: unlike C# and Scala variance annotations, TypeScript's variance emerges from structural use.",
       "basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0005"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0005"
+      ],
       "event_at": "2017-10-02",
       "published_at": "2017-09-21",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
       "outcome": "Merged 2017-10-02.",
-      "questions": ["q-soundness-tradeoff", "q-strictness-rollout", "q-preset-defaults"]
+      "questions": [
+        "q-soundness-tradeoff",
+        "q-strictness-rollout",
+        "q-preset-defaults"
+      ]
     },
     {
       "id": "anders-hejlsberg-dec-0004",
       "problem": "readonly properties can be made mutable by assigning the containing object to a mutable type.",
-      "constraints": ["readonly was added late; strict checking would break much code", "lib.dom.d.ts fails to check under the flag; the PR carried a workaround, with the real fix belonging in the DOM generator (review comment 2024-07-17, anders-hejlsberg-ev-0021)"],
-      "alternatives": ["Put it in --strict (as --strictReadonly): 'too breaky'", "A second, stronger readonly-like modifier: 'would just add to the confusion'", "Per-module or per-type control: 'very hard to reason about'", "Make Readonly<T> skip method-origin properties: rejected", "Strict checking of methods too: dropped 2024-04-25"],
+      "constraints": [
+        "readonly was added late; strict checking would break much code",
+        "lib.dom.d.ts fails to check under the flag; the PR carried a workaround, with the real fix belonging in the DOM generator (review comment 2024-07-17, anders-hejlsberg-ev-0021)"
+      ],
+      "alternatives": [
+        "Put it in --strict (as --strictReadonly): 'too breaky'",
+        "A second, stronger readonly-like modifier: 'would just add to the confusion'",
+        "Per-module or per-type control: 'very hard to reason about'",
+        "Make Readonly<T> skip method-origin properties: rejected",
+        "Strict checking of methods too: dropped 2024-04-25"
+      ],
       "choice": "Proposed 2024-04-23 as a separate global opt-in --enforceReadonly flag outside --strict; revised 2024-04-25 to exclude methods (when a target property is a method, the source's readonly state is ignored). On 2024-07-18 he added that it might move into --strict once enough code is updated.",
       "rationale": "Close the last gap in readonly checking for users willing to pay the migration cost without breaking everyone.",
       "basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0006", "anders-hejlsberg-ev-0007", "anders-hejlsberg-ev-0008", "anders-hejlsberg-ev-0009", "anders-hejlsberg-ev-0010", "anders-hejlsberg-ev-0021"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0006",
+        "anders-hejlsberg-ev-0007",
+        "anders-hejlsberg-ev-0008",
+        "anders-hejlsberg-ev-0009",
+        "anders-hejlsberg-ev-0010",
+        "anders-hejlsberg-ev-0021"
+      ],
       "event_at": "2024-04-25",
       "published_at": "2024-04-23",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
       "outcome": "PR closed without merge (collected envelope); closure reason not collected.",
-      "questions": ["q-strictness-rollout", "q-preset-defaults", "q-soundness-tradeoff"]
+      "questions": [
+        "q-strictness-rollout",
+        "q-preset-defaults",
+        "q-soundness-tradeoff"
+      ]
     },
     {
       "id": "anders-hejlsberg-dec-0005",
       "problem": "In the Go port, type ordering by type ID depended on type creation order, so union constituents could be ordered and reduced differently depending on when unions were materialized.",
-      "constraints": ["Must not resolve constituent types or members to compare", "Small performance cost acceptable", "A source file may belong to several programs"],
-      "alternatives": ["Keep type-ID ordering", "Compare file paths (he noted lib.d.ts install location could affect ordering, but on 2024-12-31 still thought path sorting fine; replaced by file indices 2025-01-08 without a stated reason)", "Store an index on SourceFile (ruled out: a source file can belong to several programs)"],
-      "choice": "Total ordering of types by kind, then name, then declaration order (comparing the file's index in the program's file list), literal values, ultimately falling back to IDs.",
-      "rationale": "Same ordering regardless of when and how unions are materialized; less sensitive to code movement and file renames.",
+      "constraints": [
+        "Must not resolve constituent types or members to compare",
+        "Small performance cost acceptable",
+        "A source file may belong to several programs"
+      ],
+      "alternatives": [
+        "Keep type-ID ordering",
+        "Compare file paths (he noted lib.d.ts install location could affect ordering, but on 2024-12-31 still thought path sorting fine; replaced by file indices 2025-01-08 without a stated reason)",
+        "Store an index on SourceFile (ruled out: a source file can belong to several programs)"
+      ],
+      "choice": "Aim: an ordering of types independent of when unions are materialized. The merged comparator orders by kind, then name, then type-specific tie-breakers (declaration order via the file's index in the program's file list, literal values), with a final ID fallback that the code itself calls unstable for reverse-mapped types.",
+      "rationale": "Make ordering independent of when and how unions are materialized and less sensitive to code movement and file renames (stated aim; the ID fallback keeps some order dependence).",
       "basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0011", "anders-hejlsberg-ev-0012", "anders-hejlsberg-ev-0013", "anders-hejlsberg-ev-0018", "anders-hejlsberg-ev-0019", "anders-hejlsberg-ev-0020"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0011",
+        "anders-hejlsberg-ev-0012",
+        "anders-hejlsberg-ev-0013",
+        "anders-hejlsberg-ev-0018",
+        "anders-hejlsberg-ev-0019",
+        "anders-hejlsberg-ev-0020"
+      ],
       "event_at": "2025-01-08",
       "published_at": "2024-12-27",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": "Merged 2025-01-08; extra checker field measured <0.5% cost on VS Code (self-reported).",
-      "questions": ["q-deterministic-ordering"]
+      "questions": [
+        "q-deterministic-ordering"
+      ]
     },
     {
       "id": "anders-hejlsberg-dec-0006",
-      "problem": "Under erasableSyntaxOnly, 'x as T' followed by a higher-precedence operator cannot be erased by a type-stripping tool without changing the expression's meaning.",
-      "constraints": ["Do not break real-world code"],
-      "alternatives": ["Report an error but keep parsing (the issue's request)", "Stop parsing at any higher-precedence operator after as/satisfies (first version; it would reject an expression in VS Code that a reviewer pointed out and he confirmed)"],
-      "choice": "Parser stops the expression when a higher-precedence operator follows as/satisfies, unless no other operator has been consumed before it.",
+      "problem": "Under erasableSyntaxOnly, when 'x as T' is followed by a higher-precedence operator, erasing the type assertion can change how the expression is grouped.",
+      "constraints": [
+        "Do not break real-world code"
+      ],
+      "alternatives": [
+        "Report an error in erasableSyntaxOnly mode (the issue's request)",
+        "Stop parsing at any higher-precedence operator after as/satisfies (first version; it would reject an expression in VS Code that a reviewer pointed out and he confirmed)"
+      ],
+      "choice": "As he describes the revised behaviour after the VS Code report (with accepted and rejected examples): the parser ends the expression at a higher-precedence operator following as/satisfies, but accepts that operator when no earlier binary operator has been consumed. The exact comparison in the final merged code (typescript-go #4192) is not shown in the collected parser diff.",
       "rationale": "Such an operator cannot meaningfully belong to the expression; narrowed after a reviewer identified VS Code code the first rule would reject.",
       "basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0014", "anders-hejlsberg-ev-0015", "anders-hejlsberg-ev-0022"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0014",
+        "anders-hejlsberg-ev-0015",
+        "anders-hejlsberg-ev-0022"
+      ],
       "event_at": "2026-06-04",
       "published_at": "2026-06-03",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": "PR typescript-go #4192, which he opened, merged 2026-06-04 (anders-hejlsberg-ev-0022).",
-      "questions": ["q-erasable-syntax"]
+      "questions": [
+        "q-erasable-syntax"
+      ]
     }
   ],
   "methods": [
@@ -376,12 +451,24 @@
       "description": "Observed pattern, synthesised by E-Profiles: stricter checks arrive as compiler-wide flags whose placement depends on breakage. --strictNullChecks (2016) was a new global switch; --strictFunctionTypes (2017) joined the --strict family in its introducing PR, breaking only --strict users; the unmerged --enforceReadonly proposal (2024) stayed outside --strict as 'too breaky', with inclusion in --strict a possible later step. Cross-mode compatibility (updated code still compiles without the flag) is stated for null-aware declaration files and for the readonly proposal. A general staging rule is inferred, not stated.",
       "basis": "inferred",
       "effectiveness": "unknown",
-      "evidence_ids": ["anders-hejlsberg-ev-0003", "anders-hejlsberg-ev-0004", "anders-hejlsberg-ev-0005", "anders-hejlsberg-ev-0007", "anders-hejlsberg-ev-0009", "anders-hejlsberg-ev-0010"],
-      "conditions": ["Type checker with a large installed base (TypeScript, 2016-2024)"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0003",
+        "anders-hejlsberg-ev-0004",
+        "anders-hejlsberg-ev-0005",
+        "anders-hejlsberg-ev-0007",
+        "anders-hejlsberg-ev-0009",
+        "anders-hejlsberg-ev-0010"
+      ],
+      "conditions": [
+        "Type checker with a large installed base (TypeScript, 2016-2024)"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-strictness-rollout", "q-preset-defaults"]
+      "questions": [
+        "q-strictness-rollout",
+        "q-preset-defaults"
+      ]
     },
     {
       "id": "anders-hejlsberg-meth-0002",
@@ -389,12 +476,19 @@
       "description": "Cross-case reading by E-Profiles of two stated exemptions. Shipped (2017): --strictFunctionTypes excludes parameters of method and constructor declarations so generic types like Array<T> stay mostly covariant. Unmerged proposal (2024): --enforceReadonly ignores the source's readonly state when the target property is declared as a method. A general policy across tightening checks is inferred.",
       "basis": "inferred",
       "effectiveness": "unknown",
-      "evidence_ids": ["anders-hejlsberg-ev-0005", "anders-hejlsberg-ev-0008"],
-      "conditions": ["Structural type system where methods are mutable and widely used in generic library types"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0005",
+        "anders-hejlsberg-ev-0008"
+      ],
+      "conditions": [
+        "Structural type system where methods are mutable and widely used in generic library types"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-soundness-tradeoff"]
+      "questions": [
+        "q-soundness-tradeoff"
+      ]
     },
     {
       "id": "anders-hejlsberg-meth-0003",
@@ -402,12 +496,23 @@
       "description": "Combined by E-Profiles from separate typescript-go acts: he reports local measurements on compiling VS Code (<0.5% cost of a checker field; 5-10% check-time gain in an unmerged PR, where he questioned CI perf results showing no difference); he confirmed a VS Code expression a reviewer found that his first parse rule would reject, then narrowed the rule; he preferred testing on the Go codebase and requested a typescript-bot top800 run (result not collected as his statement).",
       "basis": "inferred",
       "effectiveness": "observed",
-      "evidence_ids": ["anders-hejlsberg-ev-0013", "anders-hejlsberg-ev-0015", "anders-hejlsberg-ev-0016", "anders-hejlsberg-ev-0017", "anders-hejlsberg-ev-0023"],
-      "conditions": ["typescript-go, 2024-2026", "CI perf pipeline whose results he disputed in #4296"],
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0013",
+        "anders-hejlsberg-ev-0015",
+        "anders-hejlsberg-ev-0016",
+        "anders-hejlsberg-ev-0017",
+        "anders-hejlsberg-ev-0023"
+      ],
+      "conditions": [
+        "typescript-go, 2024-2026",
+        "CI perf pipeline whose results he disputed in #4296"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-proof"]
+      "questions": [
+        "q-proof"
+      ]
     }
   ],
   "evolution": [
@@ -418,10 +523,16 @@
       "published_at": "2024-12-27",
       "collected_at": "2026-11-21",
       "before_ids": [],
-      "after_ids": ["anders-hejlsberg-dec-0005"],
+      "after_ids": [
+        "anders-hejlsberg-dec-0005"
+      ],
       "reason": "Ordering independent of type creation order and of when unions are materialized.",
       "reason_basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0002", "anders-hejlsberg-ev-0011", "anders-hejlsberg-ev-0012"]
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0002",
+        "anders-hejlsberg-ev-0011",
+        "anders-hejlsberg-ev-0012"
+      ]
     },
     {
       "id": "anders-hejlsberg-evo-0002",
@@ -430,10 +541,17 @@
       "published_at": "2024-12-31",
       "collected_at": "2026-11-21",
       "before_ids": [],
-      "after_ids": ["anders-hejlsberg-dec-0005"],
+      "after_ids": [
+        "anders-hejlsberg-dec-0005"
+      ],
       "reason": "Stated for the 2024-12-31 step: kind/name/declaration ordering is less sensitive to code movement and file renaming. The 2025-01-08 switch to file indices states no reason; in the review thread he had noted that lib.d.ts install location could affect path ordering and that an index cannot live on SourceFile, so linking the switch to install-location dependence is inferred.",
       "reason_basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0012", "anders-hejlsberg-ev-0013", "anders-hejlsberg-ev-0018", "anders-hejlsberg-ev-0019"]
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0012",
+        "anders-hejlsberg-ev-0013",
+        "anders-hejlsberg-ev-0018",
+        "anders-hejlsberg-ev-0019"
+      ]
     },
     {
       "id": "anders-hejlsberg-evo-0003",
@@ -442,10 +560,15 @@
       "published_at": "2024-04-25",
       "collected_at": "2026-11-21",
       "before_ids": [],
-      "after_ids": ["anders-hejlsberg-dec-0004"],
+      "after_ids": [
+        "anders-hejlsberg-dec-0004"
+      ],
       "reason": "Readonly<Item> vs interfaces with inherited methods should stay assignable; methods have always been mutable.",
       "reason_basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0006", "anders-hejlsberg-ev-0008"]
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0006",
+        "anders-hejlsberg-ev-0008"
+      ]
     },
     {
       "id": "anders-hejlsberg-evo-0004",
@@ -454,22 +577,15 @@
       "published_at": "2026-06-03",
       "collected_at": "2026-11-21",
       "before_ids": [],
-      "after_ids": ["anders-hejlsberg-dec-0006"],
+      "after_ids": [
+        "anders-hejlsberg-dec-0006"
+      ],
       "reason": "A reviewer identified VS Code code using the pattern, which he confirmed ('It does indeed'), contrary to his prediction of no real-world breakage; no executed test or build failure is documented.",
       "reason_basis": "explicit",
-      "evidence_ids": ["anders-hejlsberg-ev-0014", "anders-hejlsberg-ev-0015"]
-    },
-    {
-      "id": "anders-hejlsberg-evo-0005",
-      "change": "Two related but separate items, not shown to be one change of position: (1) the --strictNullChecks PR body (opened 2016-02-18) contains a struck-out sentence contemplating a declaration-file pragma to verify null-awareness; when it was struck out is unknown. (2) In 2024 he rejects per-module or per-type control of --enforceReadonly checking as hard to reason about.",
-      "event_at": null,
-      "published_at": "2016-02-18",
-      "collected_at": "2026-11-21",
-      "before_ids": [],
-      "after_ids": ["anders-hejlsberg-dec-0002", "anders-hejlsberg-dec-0004"],
-      "reason": "2016: no reason or date for striking the pragma sentence is stated. 2024, explicit for that separate check: mixing weak and strong types in relations is hard to reason about.",
-      "reason_basis": "unknown",
-      "evidence_ids": ["anders-hejlsberg-ev-0004", "anders-hejlsberg-ev-0010"]
+      "evidence_ids": [
+        "anders-hejlsberg-ev-0014",
+        "anders-hejlsberg-ev-0015"
+      ]
     }
   ]
 }

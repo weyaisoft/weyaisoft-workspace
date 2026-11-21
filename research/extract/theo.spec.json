@@ -678,7 +678,7 @@
       "locator": "transcript t=3030s (video 'My AGENTS.md & SKILLS.md Breakdown (Don't copy them)')",
       "event_at": null,
       "published_at": "2026-08-11",
-      "summary": "Does not tell viewers to copy or install his skills (kept in a private 'fleet' repo synced to his machines); compares it to installing every JavaScript package someone else uses; skills should be built from your own needs and agents' failures.",
+      "summary": "Does not tell viewers to copy or install his skills (he describes a 'fleet' repo synced to his machines); compares it to installing every JavaScript package someone else uses; skills should be built from your own needs and agents' failures.",
       "quote": "you shouldn't just go install all of the skills someone uses",
       "limitations": [
         "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
@@ -1487,15 +1487,11 @@
     },
     {
       "id": "theo-dec-0015",
-      "problem": "Whether to share his agent skills.",
-      "constraints": [
-        "The same global file shapes all his agents in every project"
-      ],
-      "alternatives": [
-        "Publish the skills for others to copy"
-      ],
-      "choice": "Keep his skills in a private fleet repo and tell others to write their own rather than install all of someone else's skills (2026-08-11).",
-      "rationale": "The value is the reasoning, not the exact text.",
+      "problem": "Whether others should copy his agent skills.",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "Advises viewers to build skills around their own needs rather than install all of someone else's skills; describes keeping his own skills in a fleet repo (2026-08-11). Whether he decided to keep that repo private is not established by this source.",
+      "rationale": "Skills should fit the user's own needs (his advice in the video). The 'reasoning, not the exact text' rationale concerns his global AGENTS.md (theo-dec-0019).",
       "basis": "explicit",
       "evidence_ids": [
         "theo-ev-0050",
@@ -1506,9 +1502,8 @@
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
-      "outcome": "Skills part reversed when he published tstack (2026-10-24, theo-evo-0011). The global-file practice is a separate record (theo-dec-0019).",
+      "outcome": "Later (2026-10-24) he published tstack as editable starting points; that is consistent with this advice, not a reversal of it (theo-evo-0011). The global-file practice is a separate record (theo-dec-0019).",
       "questions": [
-        "q-instruction-upkeep",
         "q-capability-distribution"
       ]
     },
@@ -1621,9 +1616,9 @@
     {
       "id": "theo-meth-0001",
       "name": "Make per-event work proportional to what changed, not to history size",
-      "description": "Proposed in his unmerged PR #3825 (closed 2026-07-15): replace history-sized scans and re-serialisation with incremental updates and per-thread reads. The narrower part, a replay cap with snapshot fallback, was accepted in the agent-credited #5147 he opened (theo-dec-0003). Effectiveness 'observed' applies only to that merged cap.",
+      "description": "Proposed in his unmerged PR #3825 (closed 2026-07-15): replace history-sized scans and re-serialisation with incremental updates and per-thread reads. The named method was never merged, so its effectiveness is theoretical. Only a narrower containment step shipped: a replay cap with snapshot fallback in the agent-credited #5147 he opened (theo-dec-0003).",
       "basis": "inferred",
-      "effectiveness": "observed",
+      "effectiveness": "theoretical",
       "evidence_ids": [
         "theo-ev-0003",
         "theo-ev-0004"
@@ -1642,7 +1637,7 @@
     {
       "id": "theo-meth-0002",
       "name": "Fail open on uncertain checks; back off only on observed failure",
-      "description": "Documented in the agent-credited PR #5673 ('Made by Claude Opus 5 ... in Claude Code'), which he opened and which was merged: when a cheap pre-check cannot decide (no remotes, probe failed), keep the old behaviour and spend the call; slow down per key on failures instead of globally. His attributable act is accepting this PR; the wording and rationale are the PR's.",
+      "description": "Documented in the agent-credited PR #5673 ('Made by Claude Opus 5 ... in Claude Code'), which he opened and which was merged (merger not identified in the collected data): when a cheap pre-check cannot decide (no remotes, probe failed), keep the old behaviour and spend the call; slow down per key on failures instead of globally. The wording and rationale are the PR's.",
       "basis": "observed",
       "effectiveness": "unknown",
       "evidence_ids": [
@@ -2053,7 +2048,7 @@
     },
     {
       "id": "theo-evo-0011",
-      "change": "From keeping skills in a private fleet repo and advising viewers not to blindly install someone else's whole set of skills (2026-08-11) to publishing his daily skills as t3dotgg/tstack 'so anyone can use them' as editable starting points (2026-10-24). Partial: his global AGENTS.md remains unpublished in collected sources.",
+      "change": "Change in what he shares, not a reversal of his advice: on 2026-08-11 he advised viewers not to install someone else's whole skill set and no published skill set of his appears in collected sources; on 2026-10-24 he published his daily skills as t3dotgg/tstack 'so anyone can use them', framed as editable starting points. His global AGENTS.md remains unpublished in collected sources.",
       "event_at": "2026-10-24",
       "published_at": "2026-10-24",
       "collected_at": "2026-11-21",

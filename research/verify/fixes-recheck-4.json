@@ -1,0 +1,26 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "theo-dec-0015",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Publication removed from alternatives; tstack release described as consistent with the advice, not a reversal.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "theo-evo-0011",
+   "engineer_id": "theo",
+   "action": "fixed",
+   "change": "Reframed as a change in what he shares, not a reversal; private-repo claim removed.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0006",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Choice limited to the behaviour he explicitly described; exact merged comparison marked unverified; problem narrowed to grouping changes.",
+   "added_evidence": []
+  }
+ ]
+}

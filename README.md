@@ -4,7 +4,7 @@
 
 E-Profiles studies attributable work and published reasoning from engineers. It maintains historical, versioned profiles, decisions, methods, outcomes and changes of opinion. Coding agents can query evidence instead of role-playing a famous engineer.
 
-> Status (2026-11-21): **bootstrap, not a completed research system**. Theo and Poteto each have a small, quote-verified evidence sample (status `researching`). The other 13 engineers are unresearched, and their source links are unverified candidates. No method is marked `validated`. The first prediction experiment was invalid by design; see [research/EXPERIMENTS.md](research/EXPERIMENTS.md).
+> Status (2026-11-21): **bootstrap, not a completed research system**. All 15 engineers have a quote-verified evidence sample (status `researching`): 418 evidence, 162 decisions, 68 methods and 83 evolution records, tagged into 28 buckets / 78 questions, with 37 cross-engineer comparisons (hypotheses). Every decision, method and evolution record was checked against its raw source by a verifier from a different model family and corrected where it overstated or misattributed; each record's verification status is shown in `context` and `trace` (see E8 in [research/EXPERIMENTS.md](research/EXPERIMENTS.md)). Retrieval is lexical: blind-labelled recall@8 is 0.58 and it cannot reject off-domain queries (E7). No method is marked `validated`. The first prediction experiment was invalid by design (E3).
 
 ## Start here
 
@@ -43,13 +43,14 @@ The commands return **JSON on stdout**. This is a **local bootstrap reader**, no
 ## Knowledge layout
 
 - `engineers/<id>/sources.json` — source discovery leads and collection status
-- `engineers/<id>/profile.json` — evidence-derived, versioned profile (currently unresearched)
+- `engineers/<id>/profile.json` — evidence-derived, versioned profile (status, summary, principles, research gaps)
 - `engineers/<id>/evidence.jsonl` — attributed source observations; immutable references
 - `engineers/<id>/decisions.jsonl` — decisions, alternatives, rationale and outcomes
 - `engineers/<id>/methods.jsonl` — methods plus **separate observation and effectiveness status**
 - `engineers/<id>/evolution.jsonl` — historical changes and links between versions
 - `taxonomy/buckets.json` — engineering buckets and the decision questions inside them; every decision and method is tagged with the questions it answers
-- `comparisons/comparisons.jsonl` — cross-engineer comparisons per question: where engineers align, the exact variable where they differ, and a test that could settle it. Always `basis: inferred`; hypotheses, not verdicts
+- `comparisons/*.jsonl` — cross-engineer comparisons per question: where engineers align, the exact variable where they differ, and a test that could settle it. Always `basis: inferred`; hypotheses, not verdicts
+- `research/verify/` — cross-family verification briefs, verdicts and fix logs; `rounds.json` orders them and drives each record's verification status
 - `schemas/` — proposed JSON schemas for structured knowledge
 - `research/` — collector and experiment work proposed for agents to implement
 

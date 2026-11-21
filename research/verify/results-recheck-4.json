@@ -1,0 +1,114 @@
+{
+  "verifier": "gpt-6.2-sol",
+  "package": "data/verify/recheck-4.jsonl",
+  "results": [
+    {
+      "record_id": "poteto-meth-0001",
+      "engineer_id": "poteto",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "The full text of #414 reports an internal Opus 5.5 eval with a cross-check on the previous default and no Grok candidate, while #419 reports A/B runs for 19 changes, including three rewrites, with model coverage varying by task. The collected metadata confirms that Poteto opened #419 and #1249 and that both merged, with the merger identities unknown.",
+      "suggested_fix": "Describe the internal eval and its limited coverage for #414, reserve the documented with/without-text protocol for #419, and distinguish the three rewrites from deletions. In the evidence attributions, say Poteto opened #419 and #1249 and give the merge dates without identifying who merged them."
+    },
+    {
+      "record_id": "theo-dec-0015",
+      "engineer_id": "theo",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The August transcript advises viewers against installing someone else's entire skill set and discusses deliberate nonpublication only for the global AGENTS.md. The later tstack README calls the published skills editable starting points, so the release does not establish a reversal of the August advice or make publication an alternative he considered then.",
+      "suggested_fix": "Keep the explicit August advice and remove publication from the alternatives. Record the later release separately with the initial tstack commit (6efae364201abc9d9f07443e9caa461f42e51090) and README as evidence, and remove the private-repo claim from theo-ev-0050's summary."
+    },
+    {
+      "record_id": "theo-meth-0001",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "#3825 was closed unmerged, which establishes the status of that proposal. The later #5147 describes two narrower changes, a capped replay with snapshot fallback and a lighter snapshot read for the HTTP and CLI paths, so the record's \"Only\" wording is too broad.",
+      "suggested_fix": "Say the broader proposal in #3825 was closed unmerged. Describe #5147 as a narrower merged change that capped thread replay and switched the HTTP snapshot route and offline CLI to the existing lightweight command read model."
+    },
+    {
+      "record_id": "theo-meth-0002",
+      "engineer_id": "theo",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "ok"
+      },
+      "issue": "#5673 credits Claude Opus 5 and documents lookup fallback when the probe cannot decide, plus per-branch backoff after failed lookups. The collected metadata shows Theo opened the PR and confirms the merge, while production effectiveness remains unknown.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anders-hejlsberg-dec-0005",
+      "engineer_id": "anders-hejlsberg",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Hejlsberg's comments support the ordering goals, the move to program file indices, and an ID fallback. The reverse-mapped-type wording is visible in the earlier review hunk at #discussion_r1899837223, so the record should identify which revision supports that detail.",
+      "suggested_fix": "Cite the review hunk at https://github.com/microsoft/typescript-go/pull/200#discussion_r1899837223 and attribute the reverse-mapped-type caveat to that revision, or cite the merged diff for the same claim."
+    },
+    {
+      "record_id": "anders-hejlsberg-dec-0006",
+      "engineer_id": "anders-hejlsberg",
+      "record_type": "decisions",
+      "verdict": "insufficient-excerpt",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Hejlsberg's reply documents the revised behavior with accepted and rejected examples after the VS Code report. The collected PR body confirms the issue it addresses, and the collected parser hunk shows the earlier relational-precedence check, leaving the exact comparison against the last earlier binary operator in the merged code unverified.",
+      "suggested_fix": "State the behavior Hejlsberg explicitly described, including that the higher-precedence operator can be accepted when no earlier binary operator has been consumed. Narrow the problem to cases where erasure changes grouping, and cite the final parser diff if retaining the exact implementation detail."
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "minor-issue": 3,
+      "overstated": 1,
+      "supported": 1,
+      "insufficient-excerpt": 1
+    },
+    "by_engineer": {
+      "poteto": 1,
+      "theo": 3,
+      "anders-hejlsberg": 2
+    },
+    "patterns": [
+      "Distinguish advice against wholesale copying from a later decision to publish editable skills.",
+      "Scope evaluation claims to the tests and models reported, and attribute PR opening and merging separately.",
+      "Use the relevant code revision for implementation details and account for all documented changes in a merged fix."
+    ]
+  }
+}

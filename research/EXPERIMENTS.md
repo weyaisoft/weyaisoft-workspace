@@ -87,7 +87,39 @@ methods 19/68 (28%, mostly cross-case syntheses marked explicit), decisions 24/1
 evolution 10/85 (12%). Full source text removed most insufficient-excerpt verdicts (4/42 with a
 1500-character window vs 1/271 with the full text).
 Zero unsupported records across 313: the verbatim-quote check in `build_records.py` prevents
-fabrication; it cannot prevent over-reading. Fix and re-verification results follow.
+fabrication; it cannot prevent over-reading.
+
+**Fix and re-verify.** Three Claude fixers handled 202 flagged records (`fixes-all-{1,2,3}.json`):
+200 fixed, 1 removed (a co-maintainer's commit recorded as Zechner's evolution), 1 kept against
+the verifier (its excerpt was cut off; the full post supports the record); within fixed records,
+several claims were kept by citing passages the verifier had not seen; 2 records were split out
+of records that mixed two decisions. Evidence grew from 357 to 418 records, all quotes verbatim
+in already-collected payloads; no new sources were collected. The same
+cross-family verifier then judged every fixed record fresh:
+
+| Round | Records | Supported | Minor | Material (overstated/misattributed/unsupported) |
+|---|---|---|---|---|
+| recheck-1 | 70 | 35 | 32 | 3 |
+| recheck-2 | 67 | 30 | 30 | 7 |
+| recheck-3 | 73 | 44 | 25 | 4 |
+| recheck-4 (fixes of the above) | 6 | 1 | 3 | 1 (+1 insufficient) |
+
+Material errors fell from 53/313 (17%) to 14/210 re-checked after one fix round (7%), then to 1 of
+6 after the next. The last 3 fixed records are marked `fixed-awaiting-recheck`; one more round was
+not run because each round now changes a handful of records and the status is visible to agents.
+Final state (731 records validated; 313 decision/method/evolution): 221 supported, 89 minor-issue
+(the issue text travels with the record in `context` and `trace`), 3 fixed-awaiting-recheck, 0
+known material errors. 25 comparisons citing corrected records were rewritten by a curator; no
+relation changed (overlaps narrowed), 2 swapped or added a record.
+
+**Threats.** One verifier model family: its own blind spots are untested (a second-family
+verifier on a sample would measure verifier agreement). Minor issues are mostly date and scope
+precision; they are disclosed, not fixed. The verifier sometimes consulted linked primary sources
+beyond the collected payloads (recheck-3), which is stricter than the collection, not looser.
+
+**Verdict.** Keep cross-family verification as a required step after extraction: it found real
+over-reading in 17% of records that the verbatim-quote check cannot catch, and two fix rounds
+removed nearly all of it without human review.
 
 ## E7 — IDF + stemming, calibrated thresholds, blind evaluation (2026-11-21)
 

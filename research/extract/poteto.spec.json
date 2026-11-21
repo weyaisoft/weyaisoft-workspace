@@ -387,7 +387,7 @@
     {
       "id": "poteto-meth-0001",
       "name": "Delete prompt instructions the current model already follows, gated by A/B runs",
-      "description": "Observed in September 2026 PRs (#414, #419): skill instructions were cut after A/B runs with and without each text on tasks that exercise it, keeping a cut only if results held (results reported in the PRs, not independently replicated). Repeating this on every default-model change is not stated as a rule; that would be an inference.",
+      "description": "Observed in September 2026 PRs: in #419 each of its 19 new instruction cuts was kept only after it held up in A/B runs with and without the text on tasks that exercise it (results reported in the PR, not independently replicated). #414 ported 15 earlier cuts from the internal tree, described as redundant, with no A/B procedure stated for them. Repeating this on every default-model change is not stated as a rule; that would be an inference.",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
