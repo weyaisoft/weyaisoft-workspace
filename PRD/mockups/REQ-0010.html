@@ -1,0 +1,429 @@
+<!doctype html>
+<!-- REQ-0010 mockup: Platform settings on CAS's Settings page and on the Map, drawn in CAS's Workbench shell as main
+     b213edba draws it (one side bar, the tool rail, pages with a large title). Three states, switched with the Mockup
+     row at the top right, or by #settings, #edit and #map in the address. Values are the catalogue's and the 17 Nov
+     survey's. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform settings mockup</title>
+<style>
+  :root {
+    --page: #111317; --side: #16181d; --card: #17191e; --card-hi: #1f222a; --sunk: #121418;
+    --line: #2a2e36; --line-soft: #23262d; --fg: #e8eaee; --muted: #9aa1ad; --faint: #8b92a0;
+    --blue: #4f8ff7; --blue-soft: rgba(79, 143, 247, .16); --sel: #1c2a44;
+    --green: #4cc38a; --green-soft: rgba(76, 195, 138, .14);
+    --amber: #e3a952; --amber-soft: rgba(227, 169, 82, .13); --amber-line: #6b5530;
+    --slate: #9fb3d9; --slate-soft: rgba(159, 179, 217, .13); --slate-line: #3e4d6b;
+    --red: #f07a70; --red-soft: rgba(240, 122, 112, .12); --red-line: #7a3a35;
+    --app: #6ea8ff; --group: #a4adbd; --bar: #20232a; --ok: #4cc38a; --no: #f07a70;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--page); color: var(--fg); font: 14px/1.4 Inter, "Segoe UI", system-ui, sans-serif; min-width: 1440px; }
+  svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  input[name=state] { position: absolute; opacity: 0; pointer-events: none; }
+
+  /* The Workbench shell: side bar, page, tool rail */
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr) 52px; height: 900px; }
+  .sidebar { display: flex; flex-direction: column; padding: 14px 12px; background: var(--side); border-right: 1px solid var(--line-soft); }
+  .switcher { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; }
+  .switcher .logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); color: var(--blue); }
+  .switcher b { display: block; font-size: 15px; }
+  .switcher small { color: var(--muted); font-size: 12px; }
+  .switcher .i:last-child { margin-left: auto; color: var(--muted); }
+  .cmd { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
+  .nav-l { padding: 16px 10px 6px; font-size: 12.5px; color: var(--muted); }
+  .nav-i { display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px; border-radius: 8px; font-size: 15px; font-weight: 500; }
+  .nav-i .i { color: #c3c8d1; }
+  .nav-i.on { background: var(--sel); font-weight: 600; }
+  .foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+  .toggle { margin-left: auto; width: 30px; height: 16px; border-radius: 999px; background: #3a3f49; position: relative; }
+  .toggle::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8b92a0; }
+  .rail { display: flex; flex-direction: column; align-items: center; gap: 26px; padding-top: 24px; border-left: 1px solid var(--line-soft); color: #c3c8d1; }
+  .rail .i { width: 18px; height: 18px; }
+
+  .page { position: relative; padding: 26px 40px 0; display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: hidden; }
+  .page h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .lead { padding: 18px 20px; font-weight: 600; font-size: 15px; flex: none; }
+
+  .mock-switch { position: absolute; top: 30px; right: 40px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .mock-switch .seg { display: flex; border: 1px dashed #4a5060; border-radius: 6px; padding: 2px; }
+  .mock-switch label { padding: 3px 10px; border-radius: 4px; cursor: pointer; color: var(--muted); }
+  #s-a:checked ~ .shell label[for=s-a], #s-b:checked ~ .shell label[for=s-b], #s-c:checked ~ .shell label[for=s-c] { background: #2d3240; color: var(--fg); }
+  input[name=state]:focus-visible ~ .shell .seg { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .state { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 16px; }
+  #s-a:checked ~ .shell .state-a, #s-b:checked ~ .shell .state-b, #s-c:checked ~ .shell .state-c { display: flex; }
+  #s-c:checked ~ * .settings-only, #s-a:checked ~ * .map-only, #s-b:checked ~ * .map-only { display: none !important; }
+
+  /* The Platform limits panel */
+  .limits { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 52px; }
+  .limits-h { display: flex; align-items: center; gap: 14px; padding: 14px 20px 12px; border-bottom: 1px solid var(--line-soft); flex: none; }
+  .limits-h .title { display: flex; flex-direction: column; gap: 2px; }
+  .limits-h h3 { margin: 0; font-size: 15px; font-weight: 650; }
+  .limits-h small { color: var(--muted); font-size: 12.5px; }
+  .tally { display: flex; gap: 6px; margin-left: auto; }
+  .tally span { display: flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .tally b { color: var(--fg); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+  .col { min-height: 0; overflow: auto; padding: 4px 0 6px; }
+  .col + .col { border-left: 1px solid var(--line-soft); }
+  .sec { display: flex; align-items: baseline; gap: 8px; padding: 10px 20px 4px; }
+  .sec h4 { margin: 0; font-size: 13.5px; font-weight: 650; }
+  .sec span { font-size: 12px; color: var(--faint); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 56px 52px 104px; column-gap: 9px; align-items: center; height: 34px; padding: 0 20px; border-top: 1px solid transparent; }
+  .row + .row { border-top-color: var(--line-soft); }
+  .row .name { min-width: 0; font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .val { justify-self: end; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+  .row .val em { font-style: normal; color: var(--muted); font-weight: 500; margin-left: 3px; font-size: 12px; }
+  .row .val.world { color: #9ec0fb; }
+  .row .max { font-size: 11.5px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .row .ev { justify-self: start; }
+  .row .max.at { display: flex; align-items: center; gap: 3px; color: #f6b9b3; font-weight: 600; }
+  .row .max.at .i { width: 12px; height: 12px; color: var(--red); }
+  .row.sel { height: auto; padding-top: 7px; padding-bottom: 10px; background: var(--blue-soft); box-shadow: inset 3px 0 0 var(--blue); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: 11.5px; line-height: 18px; border: 1px solid; white-space: nowrap; }
+  .chip .i { width: 12px; height: 12px; }
+  .chip.unproven { color: #f0c98c; border-color: var(--amber-line); background: var(--amber-soft); }
+  .chip.waiting { color: #c9d6f0; border-color: var(--slate-line); background: var(--slate-soft); }
+  .track { position: relative; height: 12px; }
+  .track .rail2 { position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: #333844; border-radius: 2px; }
+  .track .fill { position: absolute; left: 0; top: 5px; height: 2px; background: #6d7686; border-radius: 2px; }
+  .track .cap { position: absolute; right: 0; top: 1px; width: 2px; height: 10px; background: #6d7686; border-radius: 1px; }
+  .track.unproven .cap { background: none; border-right: 2px dashed var(--amber); }
+  .track.waiting .cap { background: none; border-right: 2px dashed var(--slate); }
+  .track .def { position: absolute; top: 2px; width: 1px; height: 8px; background: #8b92a0; }
+  .track .knob { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--fg); border: 2px solid var(--card); box-shadow: 0 0 0 1px #6d7686; }
+  .track.world .knob { background: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .track.at .knob { background: #f6b9b3; box-shadow: 0 0 0 1px var(--red); }
+  .track.at .fill { background: #8a5651; }
+  .edit { grid-column: 1 / 6; margin: 8px 0 0; padding: 10px 12px 10px 14px; background: var(--sunk); border: 1px solid var(--line); border-radius: 9px; display: grid; grid-template-columns: 1fr 1fr; gap: 9px 18px; }
+  .edit .f { display: flex; align-items: center; gap: 8px; }
+  .edit label { font-size: 12.5px; color: var(--muted); }
+  .input { display: flex; align-items: center; width: 132px; height: 30px; padding: 0 9px; border: 1px solid var(--red); border-radius: 6px; background: #1b1d22; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .input .caret { width: 1px; height: 15px; background: var(--fg); margin-left: 1px; }
+  .unit { color: var(--muted); font-size: 13px; }
+  .refused { grid-column: 1 / 3; display: flex; gap: 9px; align-items: flex-start; padding: 8px 10px; border-radius: 7px; background: var(--red-soft); border: 1px solid var(--red-line); color: #f6c9c4; font-size: 13px; }
+  .refused .i { color: var(--red); margin-top: 1px; }
+  .refused b { color: #fde3e0; font-weight: 600; }
+  .why h5, .reach h5 { margin: 0 0 3px; font-size: 12.5px; font-weight: 600; }
+  .why p, .reach p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .toast { position: absolute; left: 40px; bottom: 68px; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 14px; background: #262a33; border: 1px solid #3a404c; border-radius: 9px; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); font-size: 13px; white-space: nowrap; }
+  .toast .i { color: var(--green); }
+  .u { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #5a6170; }
+  .toast .m { color: var(--muted); }
+  .toast[hidden] { display: none; }
+
+  /* The Map page */
+  .fold { display: flex; align-items: center; height: 58px; padding: 0 20px; font-weight: 600; font-size: 15px; flex: none; }
+  .fold .i { margin-left: auto; color: var(--muted); }
+  .capsules { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin-bottom: 52px; }
+  .caps-h { display: flex; align-items: center; gap: 12px; padding: 14px 20px 10px; flex: none; }
+  .caps-h b { font-size: 15px; }
+  .views { display: flex; padding: 2px; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; }
+  .views span { padding: 3px 10px; border-radius: 5px; color: var(--muted); }
+  .views span.on { background: var(--card-hi); color: var(--fg); }
+  .tools { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 20px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); flex: none; }
+  .tool { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; white-space: nowrap; }
+  .tool .i { width: 14px; height: 14px; color: var(--muted); }
+  .grow { flex: 1; }
+  .rule { width: 1px; height: 22px; background: var(--line); }
+  .undo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .undo .i { width: 14px; height: 14px; }
+  .canvas { position: relative; flex: 1; overflow: hidden; background-color: #131519;
+    background-image: radial-gradient(circle, #2a2e36 1px, transparent 1.2px); background-size: 24px 24px; background-position: 12px 12px; }
+  .box { position: absolute; width: 200px; background: var(--card-hi); border: 1px solid #343944; border-radius: 9px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+  .box-h { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border-bottom: 1px solid var(--line-soft); }
+  .box-h .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .box-h .kind { margin-left: auto; font-size: 11px; color: var(--faint); }
+  .box .note { padding: 8px 12px 10px; font-size: 13px; color: var(--muted); }
+  .box.sel { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(79, 143, 247, .25), 0 8px 22px rgba(0, 0, 0, .4); }
+  .box .mini { display: flex; gap: 5px; flex-wrap: wrap; padding: 0 12px 11px; }
+  .ti { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; flex: none; }
+  .ti .i { width: 14px; height: 14px; }
+  .t-app { color: var(--app); background: rgba(110, 168, 255, .14); }
+  .t-page { color: #b9a4f0; background: rgba(185, 164, 240, .14); }
+  .t-group { color: var(--group); background: rgba(164, 173, 189, .14); }
+  .side { position: absolute; top: 16px; right: 16px; width: 288px; background: #1f2229; border: 1px solid #343944; border-radius: 10px; box-shadow: 0 10px 26px rgba(0, 0, 0, .45); padding: 12px; font-size: 13px; }
+  .side-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .side-h b { font-size: 14px; }
+  .side-h small { color: var(--muted); margin-left: auto; font-size: 12px; }
+  .side p { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 7px 8px; align-items: center; margin: 0; }
+  .kv dt { color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .side-a { display: flex; gap: 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 12.5px; }
+  .side-a span { display: flex; align-items: center; gap: 5px; }
+  .side-a .i { width: 14px; height: 14px; color: var(--muted); }
+  .side-a .go { color: #cfe0ff; }
+  .side-a .go .i { color: var(--blue); }
+  .side .near { margin-top: 10px; padding: 8px 10px; border-radius: 7px; background: var(--sunk); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .side .near b { color: var(--fg); font-weight: 600; }
+
+  /* Mockup review bar (from templates/mockup.html) */
+  #review { position: absolute; right: 64px; top: 858px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 4px 8px; background: var(--bar);
+            border: 1px solid #3a404c; border-radius: 8px; font-size: 13px; z-index: 5; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+</head>
+<body data-requirement="REQ-0010">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="updown" viewBox="0 0 16 16"><path d="m5 6 3-3 3 3M5 10l3 3 3-3"/></symbol>
+    <symbol id="right" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
+    <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></symbol>
+    <symbol id="home" viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5M4 6.5V13h8V6.5"/></symbol>
+    <symbol id="chart" viewBox="0 0 16 16"><path d="M2.5 12.5h11M3.5 10l3-3 2.5 2 3.5-4"/></symbol>
+    <symbol id="door" viewBox="0 0 16 16"><path d="M4 13.5V2.5h8v11M2.5 13.5h11M9.5 8h.01"/></symbol>
+    <symbol id="map" viewBox="0 0 16 16"><path d="M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5zM6 2.5v9.5M10 4v9.5"/></symbol>
+    <symbol id="history" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2.5v2.6h2.6M8 5v3l2 1.5"/></symbol>
+    <symbol id="image" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="6" cy="6.5" r="1"/><path d="m3 12 3.5-3.5 2.5 2.5 2-2 2 2"/></symbol>
+    <symbol id="pen" viewBox="0 0 16 16"><path d="M3 13l1-3.5 7-7 2.5 2.5-7 7zM9.5 4l2.5 2.5"/></symbol>
+    <symbol id="gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"/></symbol>
+    <symbol id="help" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M6.5 6.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9v.4M8 11h.01"/></symbol>
+    <symbol id="inbox" viewBox="0 0 16 16"><path d="M2.5 9.5 4 3.5h8l1.5 6v3h-11zM2.5 9.5h3l1 1.5h3l1-1.5h3"/></symbol>
+    <symbol id="file" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4zM9 2v3h3"/></symbol>
+    <symbol id="pulse" viewBox="0 0 16 16"><path d="M1.5 8.5h3l1.5-4 3 8 1.5-4h4"/></symbol>
+    <symbol id="book" viewBox="0 0 16 16"><path d="M4 2.5h8v11H4zM6 13.5v-11"/></symbol>
+    <symbol id="ring" viewBox="0 0 16 16"><rect x="3" y="5.5" width="10" height="5" rx="2.5"/></symbol>
+    <symbol id="group" viewBox="0 0 16 16"><path d="M2 4.5h4.5l1.2 1.5H14v6.5H2z"/></symbol>
+    <symbol id="app" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/></symbol>
+    <symbol id="pagei" viewBox="0 0 16 16"><path d="M4 2.5h8v11H4zM6 5.5h4M6 8h4"/></symbol>
+    <symbol id="flask" viewBox="0 0 16 16"><path d="M6 2h4M6.8 2v4L3 13h10L9.2 6V2"/></symbol>
+    <symbol id="wait" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></symbol>
+    <symbol id="check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+    <symbol id="stop" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M5.5 10.5l5-5"/></symbol>
+    <symbol id="undo" viewBox="0 0 16 16"><path d="M4 6h6a3.5 3.5 0 0 1 0 7H6M4 6l3-3M4 6l3 3"/></symbol>
+    <symbol id="open" viewBox="0 0 16 16"><path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5"/></symbol>
+    <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+    <symbol id="link" viewBox="0 0 16 16"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5"/></symbol>
+  </defs>
+</svg>
+
+<input type="radio" name="state" id="s-a" checked aria-label="Settings">
+<input type="radio" name="state" id="s-b" aria-label="Changing a limit">
+<input type="radio" name="state" id="s-c" aria-label="On the Map">
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Side bar">
+    <div class="switcher"><span class="logo"><svg class="i"><use href="#ring"/></svg></span><span><b>CAS</b><small>Capsuleer store</small></span><svg class="i"><use href="#updown"/></svg></div>
+    <div class="cmd"><svg class="i"><use href="#search"/></svg>Run a command</div>
+    <div class="nav-i"><svg class="i"><use href="#home"/></svg>Home</div>
+    <div class="nav-l">Pages</div>
+    <div class="nav-i"><svg class="i"><use href="#chart"/></svg>Wholesale</div>
+    <div class="nav-i"><svg class="i"><use href="#door"/></svg>Door</div>
+    <div class="nav-l">Workspace</div>
+    <div class="nav-i map-only on"><svg class="i"><use href="#map"/></svg>Map</div><div class="nav-i settings-only"><svg class="i"><use href="#map"/></svg>Map</div>
+    <div class="nav-i"><svg class="i"><use href="#history"/></svg>History</div>
+    <div class="nav-i"><svg class="i"><use href="#image"/></svg>Gallery</div>
+    <div class="foot">
+      <div class="nav-i"><svg class="i"><use href="#pen"/></svg>Edit layout<span class="toggle"></span></div>
+      <div class="nav-i settings-only on"><svg class="i"><use href="#gear"/></svg>Settings</div><div class="nav-i map-only"><svg class="i"><use href="#gear"/></svg>Settings</div>
+      <div class="nav-i"><svg class="i"><use href="#help"/></svg>Help</div>
+    </div>
+  </aside>
+
+  <main class="page">
+    <div class="mock-switch">Mockup state
+      <div class="seg"><label for="s-a">Settings</label><label for="s-b">Changing a limit</label><label for="s-c">On the Map</label></div>
+    </div>
+    <h1 class="settings-only">Settings</h1><h1 class="map-only">Map</h1>
+
+    <!-- States a and b: the Settings page, with Platform limits as its first panel; the page's own settings follow it -->
+    <section class="state state-a state-b settings-only" aria-label="Settings">
+      <div class="card lead">Settings is where you configure the workspace and the capsules you use.</div>
+      <div class="card limits">
+        <div class="limits-h">
+          <div class="title">
+            <h3>Platform limits</h3>
+            <small>This world's limits for every app in it, each set inside its range. A dashed end is a ceiling with no recorded reason yet; red marks a value at its ceiling.</small>
+          </div>
+          <div class="tally" aria-label="Evidence">
+            <span><i class="dot" style="background:var(--green)"></i><b>0</b> measured</span>
+            <span><i class="dot" style="background:var(--amber)"></i><b>17</b> unproven</span>
+            <span><i class="dot" style="background:var(--slate)"></i><b>2</b> waiting on issue 962</span>
+            <span><i class="dot" style="background:var(--blue)"></i><b class="n-world">0</b> set by this world</span>
+          </div>
+        </div>
+        <div class="cols">
+          <div class="col" data-col="runs"></div>
+          <div class="col" data-col="rest"></div>
+        </div>
+      </div>
+      <div class="toast" hidden><svg class="i"><use href="#check"/></svg>Memory a run may hold set to 32 MiB<span class="m">checked against every app</span><span class="u">Undo</span><span class="u">History</span></div>
+    </section>
+
+    <!-- State c: the Map page's Canvas, with the Platform settings box selected -->
+    <section class="state state-c map-only" aria-label="On the Map">
+      <div class="card fold">Types<svg class="i"><use href="#right"/></svg></div>
+      <div class="card fold">What drives what<svg class="i"><use href="#right"/></svg></div>
+      <div class="card fold">Scripts as text<svg class="i"><use href="#right"/></svg></div>
+      <div class="card capsules">
+        <div class="caps-h"><b>Capsules</b><div class="views"><span>Structure</span><span class="on">Canvas</span></div></div>
+        <div class="tools">
+          <span class="tool"><svg class="i"><use href="#plus"/></svg>New capsule</span>
+          <span class="tool"><svg class="i"><use href="#link"/></svg>Link</span>
+          <span class="grow"></span>
+          <span class="undo"><svg class="i"><use href="#undo"/></svg><span class="u">Undo</span>Set Memory a run may hold</span>
+          <span class="rule"></span>
+          <span class="undo"><svg class="i"><use href="#history"/></svg><span class="u">History</span>revision 212</span>
+        </div>
+        <div class="canvas">
+          <div class="box" style="left:28px;top:24px"><div class="box-h"><span class="ti t-app"><svg class="i"><use href="#app"/></svg></span><span class="name">CAS</span><span class="kind">App</span></div><div class="note">Capsuleer store, 2 pages</div></div>
+          <div class="box" style="left:258px;top:24px"><div class="box-h"><span class="ti t-page"><svg class="i"><use href="#pagei"/></svg></span><span class="name">Wholesale</span><span class="kind">Page</span></div><div class="note">4 capsules</div></div>
+          <div class="box" style="left:488px;top:24px"><div class="box-h"><span class="ti t-page"><svg class="i"><use href="#pagei"/></svg></span><span class="name">Door</span><span class="kind">Page</span></div><div class="note">3 capsules</div></div>
+          <div class="box" style="left:28px;top:170px"><div class="box-h"><span class="ti t-group"><svg class="i"><use href="#group"/></svg></span><span class="name">claude</span><span class="kind">Group</span></div><div class="note">The agent's skills and tools. Not on any page.</div></div>
+          <div class="box sel" style="left:258px;top:170px;width:250px">
+            <div class="box-h"><span class="ti t-group"><svg class="i"><use href="#group"/></svg></span><span class="name">Platform settings</span><span class="kind">Group</span></div>
+            <div class="note">19 limits for every app in this world. Not on any page.</div>
+            <div class="mini"><span class="chip unproven">17 unproven</span><span class="chip waiting">2 waiting</span></div>
+          </div>
+          <aside class="side" aria-label="Selected capsule">
+            <div class="side-h"><span class="ti t-group"><svg class="i"><use href="#group"/></svg></span><b>Platform settings</b><small>Group</small></div>
+            <p>The limits every app in this world runs, saves and is used within. Change them on Settings.</p>
+            <dl class="kv">
+              <dt><i class="dot" style="background:var(--green)"></i>Measured</dt><dd>0</dd>
+              <dt><i class="dot" style="background:var(--amber)"></i>Unproven</dt><dd>17</dd>
+              <dt><i class="dot" style="background:var(--slate)"></i>Waiting on issue 962</dt><dd>2</dd>
+              <dt><i class="dot" style="background:var(--blue)"></i>Set by this world</dt><dd>1</dd>
+            </dl>
+            <div class="near"><b>At their ceilings:</b> Items in a list or map, Largest text, Largest file, Files listed from a folder</div>
+            <div class="side-a"><span class="go"><svg class="i"><use href="#open"/></svg>Open in Settings</span><span><svg class="i"><use href="#history"/></svg>History</span></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rail" aria-label="Tool rail">
+    <svg class="i"><use href="#inbox"/></svg><svg class="i"><use href="#file"/></svg><svg class="i"><use href="#pulse"/></svg><svg class="i"><use href="#book"/></svg>
+  </aside>
+</div>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+
+<script>
+  // The limits as the catalogue (settings.json, version 14) and the 17 Nov survey give them today.
+  // [name, help, value, default, min, max, unit, evidence, log scale]
+  const MiB = 1048576
+  const SECTIONS = [
+    ['runs', 'Runs', 'what one run of a script or program may use', [
+      ['Steps a run may take', 'Steps one script run takes, or nodes one program works out', 10000, 10000, 1, 1000000, 'count', 'unproven', true],
+      ['Time a run may take', 'Measured on the run’s recorded clock', 1000, 1000, 1, 60000, 'ms', 'unproven', true],
+      ['Memory a run may hold', 'Every value a run holds at once', 16 * MiB, 16 * MiB, 1, 256 * MiB, 'bytes', 'waiting', true],
+      ['Largest single value', 'Any one value a run makes or an app keeps', MiB, MiB, 1, 16 * MiB, 'bytes', 'unproven', true],
+      ['Triggers waiting', 'Triggers queued while a script runs', 64, 64, 0, 4096, 'count', 'unproven', true],
+      ['Steps in one event chain', 'Shared by every run one event starts', 100000, 100000, 1, 10000000, 'count', 'unproven', true],
+      ['Runs in one event chain', 'Runs one event may cause, one after another', 64, 64, 1, 1024, 'count', 'unproven', true],
+      ['Wait timeout', 'How long a step waits for an event', 10000, 10000, 1, 300000, 'ms', 'unproven', true],
+      ['Action timeout', 'How long an action may take', 30000, 30000, 1, 300000, 'ms', 'unproven', true],
+      ['Call timeout', 'How long a call to another script may take', 30000, 30000, 1, 300000, 'ms', 'unproven', true],
+      ['Shortest timer period', 'Fastest timer, clock, debounce or throttle', 10, 10, 1, 60000, 'ms', 'unproven', true],
+    ]],
+    ['rest', 'Data sizes', 'what an app may keep and move', [
+      ['Items in a list or map', 'Every list and map an app keeps or works on', 1024, 1024, 1, 1024, 'count', 'waiting', true],
+      ['Largest text', 'Any text value, typed or kept', 16384, 16384, 1, 16384, 'bytes', 'unproven', true],
+      ['Largest file', 'A file opened, read, saved or written as CSV', MiB, MiB, 1, MiB, 'bytes', 'unproven', true],
+      ['Files listed from a folder', 'Files a granted folder shows', 1000, 1000, 1, 1000, 'count', 'unproven', true],
+    ]],
+    ['rest', 'Program size', 'checked when a program or script is saved', [
+      ['Nodes in a program', 'Steps, rules and uses inside one program or script', 500, 500, 1, 5000, 'count', 'unproven', true],
+      ['Nested uses', 'Programs using programs, this many deep', 4, 4, 1, 16, 'count', 'unproven', false],
+      ['Wires into one node', 'Wires, lines and bindings arriving', 32, 32, 1, 256, 'count', 'unproven', true],
+      ['Wires out of one node', 'Wires, lines and bindings leaving', 32, 32, 1, 256, 'count', 'unproven', true],
+    ]],
+  ]
+  const n = v => v.toLocaleString('en-GB')
+  function size(v, unit) {
+    if (unit === 'bytes') {
+      if (v >= MiB && v % MiB === 0) return [n(v / MiB), 'MiB']
+      if (v >= 1024 && v % 1024 === 0) return [n(v / 1024), 'KB']
+      return [n(v), v === 1 ? 'byte' : 'bytes']
+    }
+    if (unit === 'ms') {
+      if (v >= 60000 && v % 60000 === 0) return [n(v / 60000), 'min']
+      if (v >= 1000 && v % 1000 === 0) return [n(v / 1000), 's']
+      return [n(v), 'ms']
+    }
+    return [n(v), '']
+  }
+  const text = (v, unit) => size(v, unit).join(' ').trim()
+  const at = (v, min, max, log) => {
+    if (log) { const lo = Math.log(Math.max(min, 1)), hi = Math.log(max); return 100 * (Math.log(Math.max(v, 1)) - lo) / (hi - lo) }
+    return 100 * (v - min) / (max - min)
+  }
+  const CHIP = {
+    unproven: '<span class="chip unproven"><svg class="i"><use href="#flask"/></svg>Unproven</span>',
+    waiting: '<span class="chip waiting"><svg class="i"><use href="#wait"/></svg>Waiting on #962</span>',
+  }
+  function row(l, edits) {
+    const [name, help, value0, def, min, max, unit, ev, log] = l
+    const edit = edits[name] || {}
+    const value = edit.value ?? value0
+    const world = value !== def
+    const top = value === max
+    const [num, u] = size(value, unit)
+    const p = at(value, min, max, log)
+    let html = `<div class="row${edit.open ? ' sel' : ''}" title="${name}: ${help}. Range ${text(min, unit)} to ${text(max, unit)}. ${world ? 'Set by this world' : 'Platform default'}.">
+      <div class="name">${name}</div>
+      <div class="val${world ? ' world' : ''}">${num}<em>${u}</em></div>
+      <div class="track ${ev}${world ? ' world' : ''}${top ? ' at' : ''}"><i class="rail2"></i><i class="fill" style="width:${p}%"></i><i class="cap"></i>${world ? `<i class="def" style="left:${at(def, min, max, log)}%"></i>` : ''}<i class="knob" style="left:${p}%"></i></div>
+      <div class="max${top ? ' at' : ''}">${top ? '<svg class="i"><use href="#stop"/></svg>' : ''}${text(max, unit)}</div>
+      <div class="ev">${CHIP[ev]}</div>`
+    if (edit.open) html += edit.open
+    return html + '</div>'
+  }
+  const LIST_EDIT = `<div class="edit">
+      <div class="f"><label for="x">New value</label><span class="input" id="x">2,048<i class="caret"></i></span><span class="unit">items</span></div>
+      <div class="f" style="justify-content:flex-end;color:var(--muted);font-size:12.5px">Range 1 to 1,024, Platform default 1,024</div>
+      <div class="refused"><svg class="i"><use href="#stop"/></svg><div><b>2,048 is above this limit’s ceiling of 1,024.</b> Nothing was changed.</div></div>
+      <div class="why"><h5>Where 1,024 came from</h5><p>No recorded reason: it came with the first schemas on 26 Oct. Its ceiling is set from list work measured after issue 962 is fixed, over 1,024 to 65,536 items.</p></div>
+      <div class="reach"><h5>When an app reaches it</h5><p>Adding the 1,025th item is refused with “Items in a list or map: 1,024”, as Lifts and Streaks already met. A lower value is refused while an app keeps more.</p></div>
+    </div>`
+  function draw(state) {
+    const edits = state === 'b' ? { 'Items in a list or map': { open: LIST_EDIT }, 'Memory a run may hold': { value: 32 * MiB } } : {}
+    const cols = { runs: '', rest: '' }
+    for (const [col, title, sub, limits] of SECTIONS) cols[col] += `<div class="sec"><h4>${title}</h4><span>${sub}</span></div>` + limits.map(l => row(l, edits)).join('')
+    for (const el of document.querySelectorAll('[data-col]')) el.innerHTML = cols[el.dataset.col]
+    document.querySelector('.n-world').textContent = state === 'b' ? '1' : '0'
+    document.querySelector('.toast').hidden = state !== 'b'
+  }
+  const now = () => document.getElementById('s-b').checked ? 'b' : 'a'
+  const pick = { '#settings': 's-a', '#edit': 's-b', '#map': 's-c' }[location.hash]
+  if (pick) document.getElementById(pick).checked = true
+  document.querySelectorAll('input[name=state]').forEach(input => input.addEventListener('change', () => draw(now())))
+  draw(now())
+
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement
+  document.getElementById('requirement').textContent = requirement
+  const status = document.getElementById('status')
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim()
+    const line = requirement + ' mockup ' + state + (note ? ': ' + note : '')
+    try { await navigator.clipboard.writeText(line); status.textContent = 'Copied, paste in chat' }
+    catch { status.textContent = line }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state))
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state) })
+  }
+</script>
+</body>
+</html>
