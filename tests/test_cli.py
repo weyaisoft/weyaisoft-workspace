@@ -27,14 +27,18 @@ class BootstrapTest(unittest.TestCase):
     def test_sources_have_honest_status(self):
         sources = run("sources", "poteto")["data"]["sources"]
         self.assertGreaterEqual(len(sources), 4)
-        for s in sources:
-            if s["status"] == "verified":
-                self.assertTrue(s["verified_at"], s["id"])
-        # unresearched engineers keep pure candidate seeds
-        self.assertTrue(all(s["status"] == "candidate" for s in run("sources", "dhh")["data"]["sources"]))
+        for eng in run("list")["data"]:
+            for s in run("sources", eng["id"])["data"]["sources"]:
+                if s["status"] == "verified":
+                    self.assertTrue(s["verified_at"], s["id"])
+                    self.assertTrue(s["rights_reviewed_at"], s["id"])
 
     def test_unresearched_engineer_returns_no_matches(self):
-        result = run("context", "Rails monolith architecture", "--engineer", "dhh")
+        unresearched = [e["id"] for e in run("list")["data"]
+                        if run("profile", e["id"])["data"]["status"] == "unresearched"]
+        if not unresearched:
+            self.skipTest("every engineer has records")
+        result = run("context", "architecture performance testing", "--engineer", unresearched[0])
         self.assertEqual(result["data"]["matches"], [])
         self.assertEqual(result["data"]["engineers"][0]["status"], "unresearched")
 

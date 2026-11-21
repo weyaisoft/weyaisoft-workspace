@@ -8,10 +8,10 @@
       "url": "https://github.com/torvalds",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Identity: GitHub API user torvalds (id 1024025, name Linus Torvalds, company Linux Foundation). Commits authored as 'Linus Torvalds <torvalds@linux-foundation.org>' in torvalds/linux resolve to this login. Account is the owner of torvalds/linux and the small own repos below. No personal site linked.",
       "identity_check": {
         "login": "torvalds",
         "id": 1024025,
@@ -32,10 +32,10 @@
       "url": "https://github.com/torvalds/linux",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub mirror of mainline Linux owned by torvalds. Collected 2026-11-21 via tools/collect.py: github-commits (bounded by --path and --since; such runs also store some commits by other authors, which are NOT used as his evidence) and page (single github.com commit pages; github.com robots.txt allows /torvalds/linux/commit/*). Only commits whose git author is Linus Torvalds and that resolve to login torvalds are used. Merge commits often quote sub-maintainer pull text; the only merge used is 666539eecdf4 (his own 'assoc-array-fixes-v2' tag, first-person text). Several 2026 commits carry 'Assisted-by: LLM' trailers. GitHub ToS; store references, hashes and short quotes only (kernel is GPL-2.0)."
     },
     {
       "id": "linus-torvalds-source-03",
@@ -43,10 +43,10 @@
       "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Checked 2026-11-21: git.kernel.org robots.txt disallows cgit commit pages (/pub/scm/.../commit/?id=...) for generic crawlers, so the page collector will not fetch them. Not worked around. The same commits are reachable through the GitHub mirror (source-02), which was used instead."
     },
     {
       "id": "linus-torvalds-source-04",
@@ -54,10 +54,10 @@
       "url": "https://lore.kernel.org/linux-kernel/",
       "kind": "mailing_list",
       "proposed_collector": "public_archive",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Checked 2026-11-21: lore.kernel.org returns HTTP 403 to automated HTTP clients. Not worked around (no browser user-agent spoofing). The documented public-inbox git mirror answered a single 'git ls-remote https://lore.kernel.org/lkml/0' (refs/heads/master, refs/meta/origins), so git access is not blocked, but nothing was cloned: tools/collect.py has no public-inbox adapter (records need collector envelopes), epoch archives are multi-GB, and heavy work belongs on the Ubuntu PC. Mailing-list replies, which hold most of his reasoning, are therefore not in this sample."
     },
     {
       "id": "linus-torvalds-source-05",
@@ -87,10 +87,10 @@
       "url": "https://github.com/torvalds/AudioNoise",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 4531 stars, pushed 2026-05-08; Random digital audio effects"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo of login torvalds. README.md collected at a pinned SHA via github-files on 2026-11-21. No licence-based restriction found that prevents short quotes; store references, hashes and short quotes only."
     },
     {
       "id": "linus-torvalds-source-08",
@@ -98,10 +98,10 @@
       "url": "https://github.com/torvalds/GuitarPedal",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 2511 stars, pushed 2026-11-06; Linus learns analog circuits"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo of login torvalds; commits checked resolve to login torvalds (one merged outside contribution by another login exists and is not used). Collected 2026-11-21: README.md at a pinned SHA (github-files) and commits since 2026-10-03 (github-commits). Some commit text is LLM-assisted: commit 9e6d4f00ca lists a branch 'UART protocol re-do with Opus'. Treat wording as the account holder's published statement, not proof of personal wording."
     },
     {
       "id": "linus-torvalds-source-09",

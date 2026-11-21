@@ -2,12 +2,48 @@
   "schema_version": 1,
   "engineer_id": "anders-hejlsberg",
   "name": "Anders Hejlsberg",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "First sample (17 evidence records, 2015-2026) from his own PRs and comments in microsoft/TypeScript and microsoft/typescript-go. In TypeScript he adds stricter checks (excess properties 2015, strictNullChecks 2016, strictFunctionTypes 2017, --enforceReadonly 2024) as global opt-in flags, putting them in --strict only when the break is tolerable and rejecting per-file pragmas, per-module control and new modifiers; methods are twice exempted from new strictness. --enforceReadonly was closed unmerged. In the Go port he made type ordering total and creation-order independent (2024-25) and restricted as/satisfies parsing for type-stripping tools (2026), narrowing the rule the same day after a real-world test hit VS Code code. He measures cost on compiling VS Code and runs top-N repo tests.",
+  "principles": [
+    {
+      "statement": "Introduce stricter checks as a global opt-in flag; promote to --strict only when breakage allows",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["anders-hejlsberg-meth-0001", "anders-hejlsberg-dec-0002", "anders-hejlsberg-dec-0003", "anders-hejlsberg-dec-0004"]
+    },
+    {
+      "statement": "Exempt methods from new strict type-relation checks",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["anders-hejlsberg-meth-0002", "anders-hejlsberg-dec-0003", "anders-hejlsberg-dec-0004"]
+    },
+    {
+      "statement": "Make compiler internal ordering independent of creation order and file location",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["anders-hejlsberg-dec-0005", "anders-hejlsberg-evo-0001", "anders-hejlsberg-evo-0002"]
+    },
+    {
+      "statement": "Test compiler changes against VS Code and top-N real-world repos; narrow a change that breaks real code",
+      "basis": "observed",
+      "lifecycle": "current",
+      "record_ids": ["anders-hejlsberg-meth-0003", "anders-hejlsberg-evo-0004"]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Discussion threads of most early PRs (#3823, #7140, #18654, #21316, #40336) not collected; only PR bodies.",
+    "Why --enforceReadonly (#58296) was closed unmerged is not collected or attributed.",
+    "Why typescript-go #4296 was closed, and how the merged link-store design (#4329) was chosen, not established.",
+    "Motive for the Go port itself, and his stated reasons for creation-order-independent ordering (e.g. concurrency), not found in collected sources.",
+    "Microsoft devblogs author page and the two interviews were reachable or listed but not collected in this pass; the TypeScript design-goals wiki has no commits by him and is not attributable.",
+    "No independent measurement of any method's effectiveness; performance numbers are self-reported."
+  ],
+  "evidence_ids": [
+    "anders-hejlsberg-ev-0001", "anders-hejlsberg-ev-0002", "anders-hejlsberg-ev-0003", "anders-hejlsberg-ev-0004",
+    "anders-hejlsberg-ev-0005", "anders-hejlsberg-ev-0006", "anders-hejlsberg-ev-0007", "anders-hejlsberg-ev-0008",
+    "anders-hejlsberg-ev-0009", "anders-hejlsberg-ev-0010", "anders-hejlsberg-ev-0011", "anders-hejlsberg-ev-0012",
+    "anders-hejlsberg-ev-0013", "anders-hejlsberg-ev-0014", "anders-hejlsberg-ev-0015", "anders-hejlsberg-ev-0016",
+    "anders-hejlsberg-ev-0017"
+  ]
 }

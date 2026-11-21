@@ -8,10 +8,10 @@
       "url": "https://github.com/dhh",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/dhh (id 2741): name 'David Heinemeier Hansson', company 37signals, blog https://dhh.dk, twitter dhh, created 2008-03-10. Public REST/search API; search quota 30/min was exhausted once during this session. Owns few repos (Omarchy themes, archived plugins); his work is in org repos. GitHub search 2026-11-21: 1911 PRs and 294 issues authored across GitHub, most recent in omacom/*.",
       "identity_check": {
         "login": "dhh",
         "id": 2741,
@@ -32,10 +32,10 @@
       "url": "https://github.com/rails/rails",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo rails/rails (MIT code; discussion text is each actor's own, GitHub ToS). Search 2026-11-21: 156 PRs and 143 issues authored by dhh, 1004 threads commented. All 299 authored items collected (metadata + bodies); dhh's comments collected on #33079, #42999, #50450, #50456. Team repo: attribute per issue/PR/comment only."
     },
     {
       "id": "dhh-source-03",
@@ -46,7 +46,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Not collected yet. GitHub search 2026-11-21: dhh authored 19 PRs/1 issue in hotwired/turbo (266 threads commented), 10 PRs/2 issues in hotwired/stimulus, 7 PRs/2 issues in hotwired/turbo-rails. Candidate for the next pass."
     },
     {
       "id": "dhh-source-04",
@@ -57,7 +57,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Not collected yet. GitHub search 2026-11-21: dhh authored 18 PRs and 9 issues in basecamp/kamal, commented on 193 threads. Candidate for the next pass (deployment / cloud-exit decisions)."
     },
     {
       "id": "dhh-source-05",
@@ -65,10 +65,10 @@
       "url": "https://world.hey.com/dhh",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "HEY World blog. Identity: dhh.dk (blog field of GitHub account dhh) says 'I write on HEY World' linking world.hey.com/dhh; posts are signed David Heinemeier Hansson. Atom feed world.hey.com/dhh/feed.atom holds only the latest 30 posts (2025-12-09 to 2026-10-24); one older post (2021-08-12) collected as a page via a link in rails/rails #42999. robots.txt: 'Allow: /'. Store short quotes only."
     },
     {
       "id": "dhh-source-06",
@@ -79,7 +79,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Not inspected this pass. Speaker attribution in a two-host podcast needs transcript segmentation."
     },
     {
       "id": "dhh-source-07",
@@ -90,7 +90,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 135 stars, pushed 2026-10-25; Standing on the shoulders of giants — a warm sepia-on-paper dark theme for Omarchy"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 135 stars, pushed 2026-10-25; Standing on the shoulders of giants — a warm sepia-on-paper dark theme for Omarchy Not collected: colour-theme repo, low decision signal."
     },
     {
       "id": "dhh-source-08",
@@ -101,7 +101,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 39 stars, pushed 2026-10-25; A jade green Year of the Horse theme for Omarchy, with three original wallpapers"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 39 stars, pushed 2026-10-25; A jade green Year of the Horse theme for Omarchy, with three original wallpapers Not collected: colour-theme repo, low decision signal."
     },
     {
       "id": "dhh-source-09",
@@ -112,7 +112,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 39 stars, pushed 2026-08-17; A cool, carbon-black Pagani Zonda theme for Omarchy"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 39 stars, pushed 2026-08-17; A cool, carbon-black Pagani Zonda theme for Omarchy Not collected: colour-theme repo, low decision signal."
     },
     {
       "id": "dhh-source-10",
@@ -123,7 +123,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 33 stars, pushed 2026-08-17; A dark, golden-brown Lamborghini Diablo theme for Omarchy"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 33 stars, pushed 2026-08-17; A dark, golden-brown Lamborghini Diablo theme for Omarchy Not collected: colour-theme repo, low decision signal."
     },
     {
       "id": "dhh-source-11",
@@ -134,7 +134,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 6 stars, pushed 2026-10-24; A crimson and pale gold Year of the Horse theme for Omarchy, with three original wallpapers"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 6 stars, pushed 2026-10-24; A crimson and pale gold Year of the Horse theme for Omarchy, with three original wallpapers Not collected: colour-theme repo, low decision signal."
     },
     {
       "id": "dhh-source-12",
@@ -142,10 +142,10 @@
       "url": "https://dhh.dk",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: linked from the GitHub profile blog field (first-party link)"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "dhh.dk, linked from the GitHub profile blog field; GitHub Pages static page; self-description and links (HEY World, X, YouTube). Used only to verify the HEY World link; not collected as evidence. robots.txt absent (404)."
     },
     {
       "id": "dhh-source-13",
@@ -179,6 +179,17 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo (archived), 88 stars, pushed 2008-11-27; Rails plugin for picking a non-ssl asset host as often as possible"
+    },
+    {
+      "id": "dhh-source-16",
+      "title": "Omarchy (omacom/omarchy)",
+      "url": "https://github.com/omacom/omarchy",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Found 2026-11-21 via GitHub search of dhh's public activity: 825 PRs and 29 issues authored by dhh, 2667 threads commented, the largest share of his recent activity. Not collected this pass; next target (Linux distribution defaults, AI-aided contributions)."
     }
   ]
 }

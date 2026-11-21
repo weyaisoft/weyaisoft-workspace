@@ -1,0 +1,764 @@
+{
+  "engineer_id": "dhh",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "dhh-ev-0001",
+      "url": "https://github.com/rails/rails/issues/25208",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #25208)",
+      "locator": "issue body",
+      "summary": "Proposes dropping jQuery from the Rails default stack because the UJS hooks Rails relies on can now be written in vanilla JavaScript; says this is not a verdict on jQuery, only that it no longer needs to be a default.",
+      "quote": "This is not a verdict on jQuery. There are still plenty of other reasons for someone to want to use that, but it needn't be part of the default stack any more.",
+      "limitations": [
+        "Implementation PRs were not collected; who wrote the replacement code is not established here."
+      ]
+    },
+    {
+      "id": "dhh-ev-0002",
+      "url": "https://github.com/rails/rails/pull/33079",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #33079), merged 2018-10-01; railties test updates contributed by others (ttanimichi, lsylvester) per his comments",
+      "locator": "PR body",
+      "summary": "Makes Webpacker the default JavaScript compiler for Rails 6: webpacker:install runs in rails new, framework JS loads from an application.js pack, npm dependencies listed in package.json, Sprockets JS compression no longer configured. The body lists changes but gives no rationale.",
+      "quote": "Make Webpacker the default Javascript compiler for Rails 6 with the following changes:",
+      "limitations": [
+        "PR body states what, not why; rationale for Webpack in this period comes from his 2021 retrospective (dhh-ev-0005)."
+      ]
+    },
+    {
+      "id": "dhh-ev-0003",
+      "url": "https://github.com/rails/rails/pull/33079#issuecomment-400193687",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on his PR rails/rails #33079, replying to Dwight Watson",
+      "locator": "issue comment, 2018-06-26",
+      "summary": "Asked why Sprockets stays for CSS and static assets when Webpacker can handle them, he answers that Webpack's support there is awkward and offers no benefit over Sprockets, unlike for JavaScript compilation. Later comments: Webpack can do CSS if you like, but it is not the Rails 6 default.",
+      "quote": "Webpack’s support is awkward in my opinion and does not offer any benefits over Sprockets.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0004",
+      "url": "https://github.com/rails/rails/pull/33079#issuecomment-425762261",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on his PR rails/rails #33079",
+      "locator": "issue comment, 2018-10-01",
+      "summary": "Leaves the default npm dependency versions open (latest released) rather than pinned, stating a general preference for open dependency versioning unless defending against a known incompatibility.",
+      "quote": "I'm a fan of open dependency versioning unless you know that there's a specific incompatibility you're defending against.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0005",
+      "url": "https://world.hey.com/dhh/modern-web-apps-without-javascript-bundling-or-transpiling-a20f2755",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (world.hey.com/dhh, linked as his writing from dhh.dk, the blog on GitHub account dhh)",
+      "locator": "full post",
+      "event_at": null,
+      "published_at": "2021-08-12",
+      "summary": "Says he created Webpacker in 2016 because transpiling and bundling felt worth the complexity, and five years later no longer believes that bargain is worth it for most new apps: ES6 runs in all browsers that matter (IE11 end of life), HTTP/2 removes the penalty for many small files and per-module caching beats one big bundle, and import maps solve digest-stamped references. Announces importmap-rails, no node required. Concessions: JSX/React still need a compiler, the npm ecosystem must publish ESM, and package management without package.json is unresolved. Rails 7 will default to import maps unless new evidence refutes the analysis.",
+      "quote": "I no longer believe that this bargain is worth it for most new applications.",
+      "limitations": [
+        "Publication date read from page text (collector recorded no metadata date).",
+        "Performance claims (per-module caching, HTTP/2 multiplexing) are argued, not measured in the post."
+      ]
+    },
+    {
+      "id": "dhh-ev-0006",
+      "url": "https://github.com/rails/rails/pull/42999",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #42999), merged 2021-08-26",
+      "locator": "PR body",
+      "summary": "Replaces Webpacker with importmap-rails, turbo-rails and stimulus-rails as the rails new default: no Webpack, Yarn, package.json or node. Keeps --webpack as an opt-in for apps that know they need the full JS toolchain (e.g. React); --skip-hotwire and --skip-javascript remain.",
+      "quote": "Let's start with an importmapped Hotwire, then make it easy to go from there to Webpack, if needed later.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0007",
+      "url": "https://github.com/rails/rails/issues/50444",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #50444); his PRs #51799 (merged 2024-05-26) and #52887 (merged 2024-09-14) carried it out",
+      "locator": "issue body",
+      "summary": "Proposes Propshaft replace Sprockets as the Rails 8 asset pipeline because the primary #nobuild Hotwire approach fits Propshaft, and it also works with the jsbundling/cssbundling secondary approach. Acknowledges Propshaft is a small subset of Sprockets and asks for compatibility testing and good error messages where gaps remain.",
+      "quote": "Our primary approach with #nobuild Hotwire is a better fit for Propshaft, and it also works great with out jsbundling/cssbundling secondary approach.",
+      "limitations": [
+        "Quote preserves the source's typo ('with out')."
+      ]
+    },
+    {
+      "id": "dhh-ev-0008",
+      "url": "https://github.com/rails/rails/issues/50442",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #50442, cc rosa); defaults later added in his PRs #52790 and #52804 (merged 2024-09)",
+      "locator": "issue body",
+      "summary": "Solid Queue should be the Rails 8 default Active Job backend: it supports all major databases and lets apps run jobs in production without extra dependencies (Redis), database-specific backends (Good Job) or commercially-restrained backends (Sidekiq). Tables set up by rails new; opt out with --skip-solid-queue or --skip-solid.",
+      "quote": "without either additional dependencies (like Redis), using database-specific backends (like Good Job), or using commercially-restrained backends (like Sidekiq).",
+      "limitations": [
+        "Solid Queue's own authorship is not established here (issue cc's rosa; PR #52790 says it will be the default)."
+      ]
+    },
+    {
+      "id": "dhh-ev-0009",
+      "url": "https://github.com/rails/rails/issues/50480",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #50480); his PR #52889 (merged 2024-09-12) added Solid Cable, crediting npezza93 for the work",
+      "locator": "issue body",
+      "summary": "Action Cable should work across multiple processes out of the box on every supported database, instead of needing Redis or PostgreSQL. Plan: extract the small Active Record cable adapter 37signals built for ONCE #1 (MySQL and SQLite) as the new default.",
+      "quote": "Redis is great, but it's another moving part, and PostgreSQL is also lovely, but it's only one out of our 3 supported databases.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0010",
+      "url": "https://github.com/rails/rails/pull/52889",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #52889), merged 2024-09-12; the work credited to npezza93",
+      "locator": "PR body",
+      "summary": "Adds Solid Cable as the last piece before Rails 8 needs only a database as a dependency for all frameworks.",
+      "quote": "Solid Cable is the last piece before we can fully claim that Rails 8 only requires a database as a dependency to get access to all frameworks and functionality.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0011",
+      "url": "https://github.com/rails/rails/issues/50456",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #50456)",
+      "locator": "issue body",
+      "summary": "Says he has finally relented on adding RuboCop to new apps, on condition that style enforcement is very light; new apps get a starting point for a house style guide and a basic linter.",
+      "quote": "I've finally relented on Rubocop, granted that the style enforcement is kept incredibly light.",
+      "limitations": [
+        "His earlier stance against RuboCop is self-reported here; no dated earlier statement was collected."
+      ]
+    },
+    {
+      "id": "dhh-ev-0012",
+      "url": "https://github.com/rails/rails/issues/50456#issuecomment-1872164041",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50456",
+      "locator": "issue comment, 2023-12-29",
+      "summary": "Considered Standard (after running it on 37signals codebases and discussing it with searls) and rejected it for the default because it was far from his aesthetic preferences; published rubocop-rails-omakase as the base instead (comment 1872162916).",
+      "quote": "But it was a fair ways off my aesthetic preferences, so wasn't going to be suitable for the omakase menu.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0013",
+      "url": "https://github.com/rails/rails/issues/50456#issuecomment-1872342145",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50456, replying to objections",
+      "locator": "issue comment, 2023-12-29",
+      "summary": "Rejects one uniform style guide for all Ruby (which he calls meant for Go); prefers configurable tooling that lets individuals and teams enforce their own dialects, with overridable defaults. A follow-up (1872489845) calls RuboCop's flexibility a feature and gofmt-style uniformity out of spirit with Ruby.",
+      "quote": "it’s actively against what I believe is in the best interest of this language to enforce one uniform style guide upon all. That’s something meant for Go.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0014",
+      "url": "https://github.com/rails/rails/issues/50450",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #50450, cc byroot)",
+      "locator": "issue body",
+      "summary": "The default Puma thread count of 5 assumes slow inline calls; it is wrong for apps with quick queries and third-party calls moved to jobs (the recommended Rails shape). 37signals runs 1 worker : 1 thread after extensive testing, best latency at a small throughput cost. Proposes benchmarking to a new default.",
+      "quote": "So let's find a way to benchmark our way to a good, new default that works for most people, most of the time.",
+      "limitations": [
+        "The 37signals testing is described, not published in the issue body."
+      ]
+    },
+    {
+      "id": "dhh-ev-0015",
+      "url": "https://github.com/rails/rails/issues/50450#issuecomment-1880105452",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50450, replying to p8",
+      "locator": "issue comment, 2024-01-07",
+      "summary": "Any benchmark must include a histogram of per-request latency, because the old default of 5 was optimised for throughput, not tail latency. Elsewhere in the thread he posts raw HEY load-test output (comment 1880421982) and says synthetic results claiming no latency cost do not match HEY/Basecamp tests.",
+      "quote": "I think whatever benchmarks we run has to include a histogram of individual request latency.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0016",
+      "url": "https://github.com/rails/rails/issues/50450#issuecomment-1881376566",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50450",
+      "locator": "issue comment, 2024-01-08",
+      "summary": "Concludes: given byroot's testing and 37signals results, lower the default to 2 threads; invites a community performance-tuning guide. Earlier (1880128000) he says he is not advocating 1, only that 5 is wrong.",
+      "quote": "Okay, given @byroot's testing and our results at 37signals, I say we just proceed with lowering this to 2 threads.",
+      "limitations": [
+        "The merged config change was not collected; the issue thread records the decision, not the commit."
+      ]
+    },
+    {
+      "id": "dhh-ev-0017",
+      "url": "https://world.hey.com/dhh/promoting-ai-agents-3ee04945",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed world.hey.com/dhh/feed.atom)",
+      "locator": "full post",
+      "published_at": "2026-01-07",
+      "summary": "Says agents came alive for him at the end of 2025 once harnesses gave models tools (terminal, tests, web, skills). In-editor autocomplete (Copilot, Cursor) left him cold, a view he gave on the Lex Fridman podcast; autonomous agents are like working with a team: he reviews the final outcome and offers guidance. Agents can make production-grade contributions, but pure vibe coding is not yet viable for his professional work, and he is far from 90%+ agent-written code if he holds the line on quality and cohesion. Uses OpenCode, making it an Omarchy default.",
+      "quote": "Yet pure vibe coding remains an aspirational dream for professional work for me, for now.",
+      "limitations": [
+        "The earlier podcast stance is self-reported here; the podcast was not collected."
+      ]
+    },
+    {
+      "id": "dhh-ev-0018",
+      "url": "https://world.hey.com/dhh/clankers-with-claws-9f86fa71",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed)",
+      "locator": "full post",
+      "published_at": "2026-02-05",
+      "summary": "Runs an OpenClaw personal agent on a Proxmox VM isolated from his personal data and logins. With no skills, MCPs or APIs it signed up for HEY, Fizzy and Basecamp through human interfaces. Concludes machine accommodations (MCPs/CLIs/APIs) still have a place for a while because cold browsing is slow and token-heavy, but bets they are a temporary crutch.",
+      "quote": "virtual machine to be fully isolated from my personal data and logins.",
+      "limitations": [
+        "A single informal experiment (Opus 4.5, partly rerun on Kimi K2.5); no artifacts."
+      ]
+    },
+    {
+      "id": "dhh-ev-0019",
+      "url": "https://world.hey.com/dhh/clankers-with-claws-9f86fa71",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed)",
+      "locator": "closing paragraphs",
+      "published_at": "2026-02-05",
+      "summary": "Agent accommodations (MCPs, CLIs, APIs) are predicted to be a temporary crutch; agents will use human affordances.",
+      "quote": "But I bet this is just a temporary crutch.",
+      "limitations": [
+        "A prediction, not a measured result."
+      ]
+    },
+    {
+      "id": "dhh-ev-0020",
+      "url": "https://world.hey.com/dhh/basecamp-becomes-agent-accessible-3ae6b949",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed); describes a 37signals ('we') launch",
+      "locator": "full post",
+      "published_at": "2026-03-25",
+      "summary": "37signals experimented with native AI features in Fizzy and Basecamp for 18 months but did not ship them because they were not good enough. Instead Basecamp launches agent access: revamped API, a new CLI, and a skill teaching agents to use them, so anything a user can do an agent can do. Few customers ever used the API directly; he expects agents built into mainstream assistants to drive adoption. Fizzy and HEY to follow.",
+      "quote": "Revamped APIs, comprehensive CLIs, and the skills to use them whatever your harness or claws look like.",
+      "limitations": [
+        "Company decision narrated by him; his personal share of the design is not established."
+      ]
+    },
+    {
+      "id": "dhh-ev-0021",
+      "url": "https://world.hey.com/dhh/let-the-agents-democratize-open-source-9fd630a9",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed)",
+      "locator": "full post",
+      "published_at": "2026-06-01",
+      "summary": "Argues against open-source projects erecting barriers to AI-assisted contributions; dismisses quality, attribution and labour justifications as protectionism while conceding agents are imperfect and slop is a problem. The links in that sentence point to other projects' policies (Zig code of conduct, NetBSD commit guidelines, a post on X), not collected.",
+      "quote": "on contributions aided by AI to preserve the privileges of the old programmer guilds.",
+      "limitations": [
+        "Opinion piece; how his own projects (Rails, Omarchy) handle AI-aided PRs was not collected."
+      ]
+    },
+    {
+      "id": "dhh-ev-0022",
+      "url": "https://world.hey.com/dhh/once-again-3e99f755",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed); describes 37signals ('we') decisions",
+      "locator": "full post",
+      "published_at": "2026-03-16",
+      "summary": "The original ONCE model (self-hostable web apps for a one-time fee) did not work beyond recouping Campfire's investment, so Campfire, Writebook and Fizzy were released as open source, which he says worked. ONCE becomes a free application server running many apps on one machine, replacing the original dedicated box or VM per app.",
+      "quote": "The original ONCE model wanted a dedicated box or VM per app, which was just cumbersome and costly to maintain.",
+      "limitations": [
+        "He calls all three releases 'permissive', but his O'Saasy post (dhh-ev-0023) says Fizzy uses O'Saasy, which reserves SaaS rights. Licences were not checked in the repositories.",
+        "No sales or adoption figures given."
+      ]
+    },
+    {
+      "id": "dhh-ev-0023",
+      "url": "https://world.hey.com/dhh/the-o-saasy-license-336c5c8f",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed)",
+      "locator": "full post",
+      "published_at": "2025-12-16",
+      "summary": "Introduces the O'Saasy License: MIT-like, but the right to run the software as a service is reserved to the copyright holder, to get more production-grade code published (for juniors and LLMs) while letting creators earn a return. Used for Fizzy; hosted at osaasy.dev.",
+      "quote": "thus encouraging more code to be open source while allowing the original creators to see a return on their investment.",
+      "limitations": [
+        "Whether a licence with a SaaS restriction counts as open source is contested elsewhere; not assessed here."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "dhh-dec-0001",
+      "problem": "Choose the default JavaScript setup for new Rails 6 applications.",
+      "constraints": [
+        "Rails framework JS (Active Storage, Action Cable, Turbolinks, UJS) must load by default",
+        "Sprockets still handles CSS and static assets"
+      ],
+      "alternatives": [
+        "Keep JavaScript in Sprockets (previous default)",
+        "Let Webpack handle CSS and static assets too (kept optional, not default)"
+      ],
+      "choice": "Make Webpacker the default JavaScript compiler (package.json, npm dependencies at open versions, application.js pack); keep Sprockets for CSS and other assets.",
+      "rationale": "PR body gives no rationale. In comments: Webpack's CSS support is awkward with no benefit over Sprockets (dhh-ev-0003); open dependency versions unless guarding a known incompatibility (dhh-ev-0004). His 2021 retrospective says the transpiling/bundling complexity felt worth the bargain at the time (dhh-ev-0005).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0002",
+        "dhh-ev-0003",
+        "dhh-ev-0004",
+        "dhh-ev-0005"
+      ],
+      "event_at": "2018-10-01",
+      "published_at": "2018-06-07",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "Merged 2018-10-01. Replaced as the default in 2021 (dhh-dec-0002).",
+      "questions": [
+        "q-template-defaults",
+        "q-frontend-build-step"
+      ]
+    },
+    {
+      "id": "dhh-dec-0002",
+      "problem": "Default JavaScript setup for new Rails 7 applications, given the Webpack toolchain's complexity.",
+      "constraints": [
+        "ES6 supported by all major browsers; IE11 end of life",
+        "HTTP/2 widespread",
+        "Import maps native in Chrome/Edge only; shim needed elsewhere",
+        "JSX/React needs a compiler"
+      ],
+      "alternatives": [
+        "Keep Webpacker as default (kept as the --webpack opt-in)",
+        "No JavaScript setup (--skip-javascript)"
+      ],
+      "choice": "Default to importmap-rails with Turbo and Stimulus: no transpiling, no bundling, no node, Yarn or package.json; Webpack only when the app knows it needs it.",
+      "rationale": "Transpiling and bundling are no longer worth their complexity for most new apps: ES6 runs natively, HTTP/2 removes the many-files penalty and per-module caching beats a single bundle, import maps fix digest-stamped references. Rails 7 would default to this unless new evidence refuted the analysis.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0005",
+        "dhh-ev-0006"
+      ],
+      "event_at": "2021-08-26",
+      "published_at": "2021-08-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": "dhh-dec-0001",
+      "outcome": "PR #42999 merged 2021-08-26. No measurement of the claimed caching or developer-experience gains in collected sources.",
+      "questions": [
+        "q-template-defaults",
+        "q-frontend-build-step"
+      ]
+    },
+    {
+      "id": "dhh-dec-0003",
+      "problem": "Choose the Rails 8 default asset pipeline.",
+      "constraints": [
+        "Primary approach is #nobuild Hotwire; jsbundling/cssbundling is the secondary approach",
+        "Gems and plugins depend on Sprockets features Propshaft lacks"
+      ],
+      "alternatives": [
+        "Keep Sprockets as default (kept for existing apps only)"
+      ],
+      "choice": "Make Propshaft the default; from #52887, no new apps start with Sprockets, which stays available to existing applications.",
+      "rationale": "Propshaft fits the #nobuild approach and works with the bundling alternatives; incompatibilities to be found by testing and covered by good error messages.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0007"
+      ],
+      "event_at": "2024-05-26",
+      "published_at": "2023-12-26",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "His PRs #51799 (merged 2024-05-26) and #52887 (merged 2024-09-14) changed the default; outcome measurements not collected.",
+      "questions": [
+        "q-template-defaults",
+        "q-frontend-build-step"
+      ]
+    },
+    {
+      "id": "dhh-dec-0004",
+      "problem": "Rails apps needed Redis (or PostgreSQL, or a commercial gem) to run background jobs, caching and multi-process Action Cable in production.",
+      "constraints": [
+        "Three supported databases: MySQL, PostgreSQL, SQLite",
+        "Must deploy with zero configuration"
+      ],
+      "alternatives": [
+        "Redis-backed defaults (another moving part)",
+        "Database-specific backends such as Good Job",
+        "Commercially restrained backends such as Sidekiq",
+        "PostgreSQL-only Action Cable adapter"
+      ],
+      "choice": "Database-backed defaults for Rails 8: Solid Queue, Solid Cache and Solid Cable, set up by rails new and skippable with --skip-solid; most other Active Job adapters ejected to separate gems (#52929).",
+      "rationale": "Run all frameworks in production with only a database as a dependency, on any supported database, with no configuration (dhh-ev-0008, dhh-ev-0009, dhh-ev-0010).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0008",
+        "dhh-ev-0009",
+        "dhh-ev-0010"
+      ],
+      "event_at": "2024-09-12",
+      "published_at": "2023-12-26",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "His PRs #52790, #52804 and #52889 merged September 2024. No production comparison against Redis collected.",
+      "questions": [
+        "q-template-defaults",
+        "q-build-vs-ecosystem"
+      ]
+    },
+    {
+      "id": "dhh-dec-0005",
+      "problem": "Whether new Rails apps should ship a linter/formatter, and with which style.",
+      "constraints": [
+        "Ruby has many stylistic dialects",
+        "Rails framework code style changes must not make git blame harder"
+      ],
+      "alternatives": [
+        "No linter by default (his earlier position, self-reported)",
+        "Standard (one fixed style)",
+        "The stock RuboCop configuration",
+        "A gofmt-style single enforced style"
+      ],
+      "choice": "Ship RuboCop by default with a very light, overridable rubocop-rails-omakase preset (plus a bin/rubocop binstub), so teams can build their own house style; suggests a pre-commit hook.",
+      "rationale": "Gives new apps a starting point and an established linter while letting each team keep its own dialect; one uniform style is 'meant for Go'; Standard was too far from his preferences for the default.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0011",
+        "dhh-ev-0012",
+        "dhh-ev-0013"
+      ],
+      "event_at": "2023-12-29",
+      "published_at": "2023-12-27",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "rubocop-rails-omakase published (per his comment). The generator change itself was not collected.",
+      "questions": [
+        "q-formatter-choice",
+        "q-preset-defaults"
+      ]
+    },
+    {
+      "id": "dhh-dec-0006",
+      "problem": "Rails' default Puma thread count (5 per worker) gave poor tail latency for apps with quick queries and slow work in jobs.",
+      "constraints": [
+        "Must not regress thread safety",
+        "Resource-starved hosts (e.g. Heroku dynos) may differ"
+      ],
+      "alternatives": [
+        "Keep 5 (throughput-optimised)",
+        "1 thread per worker (37signals' production setting; documented as an option, not the default)",
+        "3 threads"
+      ],
+      "choice": "Lower the default to 2 threads per worker, document the trade-offs, and leave throughput to multiple processes.",
+      "rationale": "Latency matters more than throughput for most apps and throughput is easier to add with processes; HEY/Basecamp tests showed tail latency worsening as threads rose, and byroot's testing supported lowering it.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0014",
+        "dhh-ev-0015",
+        "dhh-ev-0016"
+      ],
+      "event_at": "2024-01-08",
+      "published_at": "2023-12-26",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Decision stated in the thread 2024-01-08; the merged config change was not collected.",
+      "questions": [
+        "q-concurrency-defaults"
+      ]
+    },
+    {
+      "id": "dhh-dec-0007",
+      "problem": "Where to run a persistent personal agent (OpenClaw) that acts on email and web services.",
+      "constraints": [
+        "Agent has long-term memory and persistent execution",
+        "Others run such agents on their own machines with full access"
+      ],
+      "alternatives": [
+        "Run it on his own machine with access to his data and logins"
+      ],
+      "choice": "Run it on a Proxmox virtual machine isolated from his personal data and logins; give it its own email account.",
+      "rationale": "He cites repeated warnings that giving such an agent access to everything on your own machine is risky.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0018"
+      ],
+      "event_at": null,
+      "published_at": "2026-02-05",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-agent-code-isolation"
+      ]
+    },
+    {
+      "id": "dhh-dec-0008",
+      "problem": "Make Basecamp usable by AI agents after native AI features did not reach shipping quality.",
+      "constraints": [
+        "Few customers ever used the API directly",
+        "Agents run in many harnesses and mainstream assistants"
+      ],
+      "alternatives": [
+        "Ship native AI features (tried for 18 months, not shipped)",
+        "Rely on agents operating the human web UI (his February experiment)"
+      ],
+      "choice": "Revamped API plus a new CLI plus a skill that teaches agents to use them, harness-independent; Fizzy and HEY to follow.",
+      "rationale": "Agents are the killer app for AI and will be built into mainstream assistants, so adoption will come through them rather than direct API use.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0020"
+      ],
+      "event_at": "2026-03-25",
+      "published_at": "2026-03-25",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "He says it works remarkably well and fast; no usage data in collected sources.",
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "dhh-dec-0009",
+      "problem": "Whether open-source projects should restrict AI-assisted contributions.",
+      "constraints": [
+        "Agents are imperfect and slop is a problem (his concession)"
+      ],
+      "alternatives": [
+        "Participation barriers on AI-aided contributions (justified by quality, attribution or labour)"
+      ],
+      "choice": "Do not gate contributions on AI assistance; keep participation open.",
+      "rationale": "Wider ability to change software fulfils the original open-source promise; he reads the barriers as protectionism, and says humans have always written buggy, badly attributed code.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0021"
+      ],
+      "event_at": null,
+      "published_at": "2026-06-01",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Stance only; no collected evidence of the contribution policy in his own projects.",
+      "questions": [
+        "q-contribution-gating"
+      ]
+    },
+    {
+      "id": "dhh-dec-0010",
+      "problem": "How to fund and distribute 37signals' self-hostable apps (Campfire, Writebook, Fizzy) and publish production SaaS code.",
+      "constraints": [
+        "One-time-fee sales recouped only Campfire's investment"
+      ],
+      "alternatives": [
+        "Sell self-hostable apps for a one-time fee, one box or VM per app (original ONCE, abandoned)",
+        "Plain MIT licence (SaaS rights not reserved)"
+      ],
+      "choice": "Release the apps as free source code and run them all on one free ONCE application server; for Fizzy, the O'Saasy licence: MIT-like with SaaS rights reserved to the copyright holder.",
+      "rationale": "The market did not want to pay once for self-hosted apps; open release brought self-hosting, contributions and learning; O'Saasy publishes production code while letting creators see a return.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0022",
+        "dhh-ev-0023"
+      ],
+      "event_at": "2026-03-16",
+      "published_at": "2026-03-16",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "He reports that open release 'worked' (people self-host and contribute); no figures. The two posts disagree on whether Fizzy's licence is 'permissive'.",
+      "questions": [
+        "q-oss-commercialization"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "dhh-meth-0001",
+      "name": "Progress by subtraction in framework defaults",
+      "description": "When the platform catches up, remove a dependency or toolchain from the default stack (jQuery 2016, Webpack 2021, Sprockets 2023-24, Redis 2023-24) while keeping it reachable as an opt-in flag or for existing apps, and say the removal is not a verdict on the removed tool.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "dhh-ev-0001",
+        "dhh-ev-0005",
+        "dhh-ev-0006",
+        "dhh-ev-0007",
+        "dhh-ev-0010"
+      ],
+      "conditions": [
+        "Framework controls the generator defaults of new applications",
+        "A platform change (browser ES6, HTTP/2, database-backed infrastructure) makes the dependency optional"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "dhh-meth-0002",
+      "name": "Set runtime defaults from real-app load tests measured by tail latency",
+      "description": "Start from production results on 37signals apps (HEY, Basecamp), require per-request latency histograms rather than throughput averages, publish raw data, and ask the community to rerun public benchmarks before settling the default.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "dhh-ev-0014",
+        "dhh-ev-0015",
+        "dhh-ev-0016"
+      ],
+      "conditions": [
+        "Apps with fast queries and slow work in background jobs",
+        "Ruby GVL; results may differ on resource-starved hosts"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-concurrency-defaults"
+      ]
+    },
+    {
+      "id": "dhh-meth-0003",
+      "name": "Extract framework defaults from in-house production apps",
+      "description": "Build infrastructure for a 37signals product first (e.g. the Active Record cable adapter for ONCE #1, rubocop-rails-omakase from his own style) and then extract it into Rails as the default, rather than adopting a community or commercial package.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "dhh-ev-0009",
+        "dhh-ev-0012"
+      ],
+      "conditions": [
+        "The company runs large production Rails apps that exercise the feature"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-build-vs-ecosystem"
+      ]
+    },
+    {
+      "id": "dhh-meth-0004",
+      "name": "Supervised collaboration with autonomous agents",
+      "description": "Let agents in a terminal harness work autonomously across models (OpenCode), then review the final outcome and give guidance when asked; accept production-grade contributions but not pure vibe coding for professional work, holding the line on quality and cohesion.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "dhh-ev-0017"
+      ],
+      "conditions": [
+        "Professional codebases where quality and cohesion are enforced by the human",
+        "Models and harnesses as of late 2025 / early 2026"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-review-who",
+        "q-tool-adoption"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "dhh-evo-0001",
+      "change": "From making Webpacker the Rails 6 default JavaScript compiler (PR opened 2018-06-07, merged 2018-10-01) to replacing it with import maps and no JavaScript build step as the Rails 7 default (post 2021-08-12, PR merged 2021-08-26). Webpack stays as an opt-in.",
+      "event_at": "2021-08-26",
+      "published_at": "2021-08-12",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "dhh-dec-0001"
+      ],
+      "after_ids": [
+        "dhh-dec-0002"
+      ],
+      "reason": "He says the facts changed: ES6 in all major browsers, HTTP/2 as the norm, and import maps, so the transpiling/bundling bargain is no longer worth it for most new apps.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0002",
+        "dhh-ev-0005",
+        "dhh-ev-0006"
+      ]
+    },
+    {
+      "id": "dhh-evo-0002",
+      "change": "From keeping Sprockets for CSS and static assets as the Rails 6 default (2018) to replacing Sprockets with Propshaft as the Rails 8 default (proposed 2023-12-26; merged 2024-05-26; no new Sprockets apps from 2024-09-14).",
+      "event_at": "2024-05-26",
+      "published_at": "2023-12-26",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "dhh-dec-0001"
+      ],
+      "after_ids": [
+        "dhh-dec-0003"
+      ],
+      "reason": "Propshaft fits the #nobuild Hotwire approach adopted in 2021.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0003",
+        "dhh-ev-0007"
+      ]
+    },
+    {
+      "id": "dhh-evo-0003",
+      "change": "From not shipping RuboCop with Rails (self-reported; earlier statement not collected) to adding a very light RuboCop preset by default (2023-12-27).",
+      "event_at": "2023-12-27",
+      "published_at": "2023-12-27",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "dhh-dec-0005"
+      ],
+      "reason": "Accepted on condition that enforcement stays very light; gives new apps a starting point for a house style and an established linter.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0011"
+      ]
+    },
+    {
+      "id": "dhh-evo-0004",
+      "change": "From AI as in-editor autocomplete that 'left me cold' (stance he dates to a Lex Fridman podcast 'last summer', read as 2025 from the post date; podcast not collected) to promoting autonomous agents as able to make production-grade contributions (2026-01-07).",
+      "event_at": "2026-01-07",
+      "published_at": "2026-01-07",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "dhh-meth-0004"
+      ],
+      "reason": "Better models, and harnesses giving them tools (terminal, tests, web search, skills); autonomous agents feel like a team rather than a pair programmer taking the keyboard.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0017"
+      ]
+    },
+    {
+      "id": "dhh-evo-0005",
+      "change": "From betting that agent accommodations (MCPs, CLIs, APIs) are a temporary crutch, as agents can use human interfaces (2026-02-05), to launching Basecamp agent access built on a revamped API, a new CLI and a skill (2026-03-25). Not a full reversal: the February post also said accommodations keep a place 'for a bit longer'.",
+      "event_at": "2026-03-25",
+      "published_at": "2026-03-25",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "dhh-dec-0008"
+      ],
+      "reason": "Not stated as a change. Likely the cost he noted (cold web use is slow and token-heavy) plus expected agent adoption via mainstream assistants; this is E-Profiles' inference.",
+      "reason_basis": "inferred",
+      "evidence_ids": [
+        "dhh-ev-0019",
+        "dhh-ev-0020"
+      ]
+    },
+    {
+      "id": "dhh-evo-0006",
+      "change": "From selling self-hostable apps for a one-time fee on one box or VM per app (original ONCE) to releasing the apps as free source and running them on one free ONCE application server (2026-03-16), with Fizzy under the O'Saasy licence (2025-12-16).",
+      "event_at": "2026-03-16",
+      "published_at": "2026-03-16",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "dhh-dec-0010"
+      ],
+      "reason": "The market did not pay for one-off self-hosted apps (only Campfire recouped its investment); per-app boxes were cumbersome and costly.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "dhh-ev-0022",
+        "dhh-ev-0023"
+      ]
+    }
+  ]
+}

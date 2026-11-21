@@ -2,12 +2,102 @@
   "schema_version": 1,
   "engineer_id": "dhh",
   "name": "David Heinemeier Hansson (DHH)",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (23 evidence records): his rails/rails issues, PRs and comments 2016-2024 and his HEY World posts 2021 and 2025-12 to 2026-06. Rails defaults: he made Webpacker the Rails 6 JavaScript default (2018), then reversed it in 2021. ES6 everywhere, HTTP/2 and import maps made transpiling and bundling not worth their complexity for most new apps, so Rails 7 defaults to import maps with no node, and Webpack is opt-in. Propshaft replaced Sprockets for the same #nobuild reason (2023-24). Rails 8 makes database-backed Solid Queue, Cache and Cable the defaults, so a database is the only dependency, instead of Redis, database-specific or commercial backends. He relented on shipping RuboCop, but only with a very light, overridable preset, and rejected one uniform style ('meant for Go'). He moved Puma's default from 5 to 2 threads on tail-latency evidence from 37signals apps and others' benchmarks. AI: in-editor autocomplete left him cold; from 2026-01 he promotes autonomous agents under supervised review, though not vibe coding for professional work. He runs a personal agent in an isolated VM, opposes AI-contribution barriers in open source, and narrates 37signals' moves: Basecamp access via API + CLI + skill, and ONCE turned from one-time-fee sales into free source and a shared app server, with Fizzy under the O'Saasy licence.",
+  "principles": [
+    {
+      "statement": "Move forward by taking things out of framework defaults once the platform makes them unnecessary, keeping the old path as an opt-in",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "dhh-meth-0001",
+        "dhh-dec-0002",
+        "dhh-dec-0003",
+        "dhh-dec-0004",
+        "dhh-evo-0001"
+      ]
+    },
+    {
+      "statement": "Default new web apps to no JavaScript build step (import maps, Propshaft); a bundler is for apps that know they need it (e.g. React/JSX)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "dhh-dec-0002",
+        "dhh-dec-0003",
+        "dhh-evo-0001",
+        "dhh-evo-0002"
+      ]
+    },
+    {
+      "statement": "A database should be the only production dependency of a default Rails app",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "dhh-dec-0004"
+      ]
+    },
+    {
+      "statement": "Style tooling should be configurable per team with light defaults, not one enforced style for a whole language",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "dhh-dec-0005",
+        "dhh-evo-0003"
+      ]
+    },
+    {
+      "statement": "Set runtime defaults for latency over throughput, judged by per-request latency histograms from real apps",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "dhh-dec-0006",
+        "dhh-meth-0002"
+      ]
+    },
+    {
+      "statement": "Use autonomous coding agents under human review of the outcome; pure vibe coding is not yet fit for professional work",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "dhh-meth-0004",
+        "dhh-evo-0004"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "His largest recent GitHub activity, omacom/omarchy (825 PRs, 2667 commented threads), was not collected; how his own projects handle AI-aided contributions is therefore unknown.",
+    "hotwired/* (Turbo, Stimulus) and basecamp/kamal threads he authored were found by search but not collected; deployment and cloud-exit decisions have no records.",
+    "HEY World feed exposes only the latest 30 posts (from 2025-12); older posts were reachable only by direct link (one 2021 post collected). No archive listing was collected.",
+    "Earlier stances he reports reversing (no RuboCop in Rails; AI autocomplete on the Lex Fridman podcast) are self-reported; the original statements were not collected.",
+    "Outcomes are unmeasured in collected sources: no data on the no-build default, Solid defaults vs Redis, or the Puma change after merge. The Puma thread records the decision, not the merged commit.",
+    "Two posts disagree on Fizzy's licence ('permissive' vs O'Saasy with SaaS rights reserved); repository licences not checked.",
+    "37signals product decisions (Basecamp agent access, ONCE) are narrated by him as 'we'; his personal share is not established.",
+    "37signals podcast and YouTube not inspected; speaker segmentation needed."
+  ],
+  "evidence_ids": [
+    "dhh-ev-0001",
+    "dhh-ev-0002",
+    "dhh-ev-0003",
+    "dhh-ev-0004",
+    "dhh-ev-0005",
+    "dhh-ev-0006",
+    "dhh-ev-0007",
+    "dhh-ev-0008",
+    "dhh-ev-0009",
+    "dhh-ev-0010",
+    "dhh-ev-0011",
+    "dhh-ev-0012",
+    "dhh-ev-0013",
+    "dhh-ev-0014",
+    "dhh-ev-0015",
+    "dhh-ev-0016",
+    "dhh-ev-0017",
+    "dhh-ev-0018",
+    "dhh-ev-0019",
+    "dhh-ev-0020",
+    "dhh-ev-0021",
+    "dhh-ev-0022",
+    "dhh-ev-0023"
+  ]
 }

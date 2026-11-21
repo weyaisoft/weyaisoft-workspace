@@ -2,12 +2,110 @@
   "schema_version": 1,
   "engineer_id": "linus-torvalds",
   "name": "Linus Torvalds",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (17 evidence records, 2017-2026) from his own commit messages in torvalds/linux and READMEs/commits in his own hobby repos; mailing-list posts are not included (lore.kernel.org blocked). Recurring pattern: he reverts or relaxes his own changes when they regress existing users or real workloads (pty fix reverted for pbuilder, 2017; fully fair page lock relaxed, 2020; ERMS removal undone after a 100Gbps TCP regression and module-load heuristic reverted then redesigned, 2023), and he weighs how realistic the regressing benchmark is. He mitigates user-space misbehaviour (udev, glibc) in the kernel while saying the real fix belongs in user space. In 2026 he removed x86 unchecked user accessors after converting callers so new users cannot appear. He uses LLM tools where his own knowledge is thin (a Python visualizer, January 2026; obscure assoc_array code with 'Assisted-by: LLM' trailers, October 2026) and in hobby firmware work.",
+  "principles": [
+    {
+      "statement": "Do not break user space, even when fixing other bugs: revert a fix that regresses existing users",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-evo-0001"
+      ]
+    },
+    {
+      "statement": "Act on regressions from realistic workloads; discount unrepresentative benchmarks",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-evo-0002"
+      ]
+    },
+    {
+      "statement": "Prefer a bounded compromise over a full revert when the change has real benefits",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-dec-0009",
+        "linus-torvalds-evo-0005"
+      ]
+    },
+    {
+      "statement": "Name the real fix in the caller, but contain its damage on the kernel side with existing mechanisms",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-meth-0002",
+        "linus-torvalds-dec-0007",
+        "linus-torvalds-dec-0010"
+      ]
+    },
+    {
+      "statement": "Late optimistic workarounds that break working systems are reverted at once",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-dec-0006",
+        "linus-torvalds-evo-0003",
+        "linus-torvalds-evo-0004"
+      ]
+    },
+    {
+      "statement": "Remove an obsolete or misused internal API after converting callers, so new users cannot appear",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-dec-0012",
+        "linus-torvalds-meth-0003",
+        "linus-torvalds-evo-0006"
+      ]
+    },
+    {
+      "statement": "Use LLM tools where own knowledge is thin, label kernel commits 'Assisted-by: LLM', keep external testing",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "linus-torvalds-dec-0013",
+        "linus-torvalds-dec-0014",
+        "linus-torvalds-meth-0004",
+        "linus-torvalds-evo-0007"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "lore.kernel.org (LKML) returns HTTP 403 to automated HTTP clients; not worked around. His mailing-list replies, where most kernel review reasoning lives, are absent from this sample.",
+    "The public-inbox git mirror (https://lore.kernel.org/lkml/0) answered git ls-remote on 2026-11-21, so git access works, but nothing was cloned: tools/collect.py has no public-inbox adapter (records need collector envelopes), and the archive is multi-GB (heavy work belongs on the Ubuntu PC). A public-inbox adapter filtered to his From: address is the main next step.",
+    "git.kernel.org robots.txt disallows cgit commit pages for generic crawlers; the GitHub mirror was used for the same commits.",
+    "Only 17 of his own linux commits/merges were collected, chosen by message length and reversal signals from GitHub search samples (2014, 2017, 2020, 2023, 2025-2026); his thousands of merge commits were not reviewed, and they mostly quote sub-maintainer pull text that is not his.",
+    "The 2026-10-20 caller-conversion series behind the __get_user/__put_user removal was seen in the commit list but not individually collected.",
+    "Commits with 'Assisted-by: LLM' (assoc_array, 2026-10) and GuitarPedal commits (one names an 'Opus' branch) may be partly LLM-drafted; per-sentence authorship is unknown.",
+    "Seed sources not yet used: the GitHub blog 'Git turns 20' interview (source-06) and kernel documentation (source-05); his Git design decisions are therefore not covered.",
+    "No outcome measurements were collected for any decision: benchmark numbers cited in commits are other people's reports, and linked mailing-list data is uncollected.",
+    "Whether the 2017 pty follow-up (recreating the path at TIOCGPTPEER time) landed is not established.",
+    "Whether his 2026 LLM use is a change of general stance or task-specific is inferred, not stated (linus-torvalds-evo-0007)."
+  ],
+  "evidence_ids": [
+    "linus-torvalds-ev-0001",
+    "linus-torvalds-ev-0002",
+    "linus-torvalds-ev-0003",
+    "linus-torvalds-ev-0004",
+    "linus-torvalds-ev-0005",
+    "linus-torvalds-ev-0006",
+    "linus-torvalds-ev-0007",
+    "linus-torvalds-ev-0008",
+    "linus-torvalds-ev-0009",
+    "linus-torvalds-ev-0010",
+    "linus-torvalds-ev-0011",
+    "linus-torvalds-ev-0012",
+    "linus-torvalds-ev-0013",
+    "linus-torvalds-ev-0014",
+    "linus-torvalds-ev-0015",
+    "linus-torvalds-ev-0016",
+    "linus-torvalds-ev-0017"
+  ]
 }

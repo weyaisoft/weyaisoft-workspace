@@ -8,10 +8,10 @@
       "url": "https://github.com/ahejlsberg",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/ahejlsberg (id 4226954): name 'Anders Hejlsberg', company Microsoft, bio 'Microsoft Technical Fellow and lead architect of TypeScript...'. Only 4 own repos (talk demos, last pushed 2021); his decision trail lives in microsoft/TypeScript and microsoft/typescript-go, found via search author:ahejlsberg (1249 PRs) and commenter:ahejlsberg (3385 hits).",
       "identity_check": {
         "login": "ahejlsberg",
         "id": 4226954,
@@ -32,10 +32,10 @@
       "url": "https://github.com/microsoft/TypeScript",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "microsoft/TypeScript public; collected his authored PRs with >=40 comments (60 items, 2014-2026) plus his comments on PR #58296 and issue #63527 via tools/collect.py. Attribution per PR author/comment author only; team code not attributed to him. Rights: GitHub ToS, store references and short quotes only."
     },
     {
       "id": "anders-hejlsberg-source-03",
@@ -46,7 +46,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Checked 2026-11-21: GitHub commit authors of TypeScript-Design-Goals.md are RyanCavanaugh (3), orta (1), one unlinked; no commit by ahejlsberg, so the page is team doctrine and not attributable to him. Not collected."
     },
     {
       "id": "anders-hejlsberg-source-04",
@@ -57,7 +57,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Reachable (HTTP 200, 2026-11-21) but not collected in this pass; next lead for first-party writing (release posts may be team-written; check byline per post)."
     },
     {
       "id": "anders-hejlsberg-source-05",
@@ -68,7 +68,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Not inspected in this pass (time box). Interview: separate interviewer from speaker; needs a transcript source before use."
     },
     {
       "id": "anders-hejlsberg-source-06",
@@ -79,7 +79,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Not inspected in this pass (time box). Interview: separate interviewer from speaker; needs a transcript source before use."
     },
     {
       "id": "anders-hejlsberg-source-07",
@@ -90,7 +90,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 67 stars, pushed 2021-09-10; Demos from my TSConf 2021 keynote"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 67 stars, pushed 2021-09-10; Demos from my TSConf 2021 keynote. Not collected 2026-11-21: talk demo code, low decision signal."
     },
     {
       "id": "anders-hejlsberg-source-08",
@@ -101,7 +101,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 53 stars, pushed 2021-04-27; Demos from my Programming Language Experts talk, Apr 2021"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 53 stars, pushed 2021-04-27; Demos from my Programming Language Experts talk, Apr 2021. Not collected 2026-11-21: talk demo code, low decision signal."
     },
     {
       "id": "anders-hejlsberg-source-09",
@@ -112,7 +112,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 153 stars, pushed 2020-10-09; Demos from my TSConf 2020 keynote"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 153 stars, pushed 2020-10-09; Demos from my TSConf 2020 keynote. Not collected 2026-11-21: talk demo code, low decision signal."
     },
     {
       "id": "anders-hejlsberg-source-10",
@@ -123,7 +123,18 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 99 stars, pushed 2020-04-30; Collection of TypeScript demo projects form //build 2016"
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 99 stars, pushed 2020-04-30; Collection of TypeScript demo projects form //build 2016. Not collected 2026-11-21: talk demo code, low decision signal."
+    },
+    {
+      "id": "anders-hejlsberg-source-11",
+      "title": "typescript-go (native port of the TypeScript compiler)",
+      "url": "https://github.com/microsoft/typescript-go",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "microsoft/typescript-go public; collected his authored PRs with >=3 / >=9 comments (2024-2026) plus his comments/review comments on #200, #4192, #4296. Same attribution and rights rules as source-02."
     }
   ]
 }
