@@ -35,7 +35,18 @@
       - [x] 6. `sieve check` (valid JSON; settings of the right type and none Sieve doesn't know; rules, patterns,
             hooks and buckets naming only what exists; a warning when a layer drops items from a list) and
             `sieve explain` (what each layer changed and removed, or every value under a path, with its layer).
-- [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md`.
+- [x] `systems.json` and `sieve setup` (owner, 2026-11-21; `docs/design/core-config.md`, "systems.json"): this PC
+      and the Ubuntu PC (specs, GPUs, SSH routes), both cliproxies and their models, where keys are kept (never
+      values), and model roles with fallbacks. Filled in this repo's layer, `.sieve/config/systems.json`. Still to
+      settle with the owner: subscriptions, effort levels, and each role's model and effort (`sieve setup questions`).
+- [ ] The model judge for the read-back (owner, 2026-11-21): through the cliproxy on the owner's subscriptions, the
+      model from the `judge` role with its fallbacks, the patterns as the last resort; scored on the 51 cases and past
+      messages before it is switched on; fixes "1 yes 2 yes" (not read as a plain yes) and "doesnt…" (not a question
+      word). Every fallback announced to the owner and the agent, never silent; check that T3 shows it to the owner.
+- [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
+      2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
+      bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at
+      SessionStart and UserPromptSubmit; 5. compaction repair; 6. the on-stop check; 7. before-tool rule checks.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.
@@ -44,7 +55,9 @@
 ## Open questions for the owner (one at a time)
 
 - When more than one approved item is open, may the agent be required to say which item each change is for?
-- Do core rules apply by default in a repo whose CLAUDE.md doesn't state them?
+- ~~Do core rules apply by default in a repo whose CLAUDE.md doesn't state them?~~ Yes (owner, 2026-11-21).
+- In `sieve setup`: which subscriptions are behind the cliproxy; whether the effort levels assumed per model family are
+  right; the model and effort for each role (default, judge, batch, summarise) and their fallbacks.
 
 ## Faults the old system hit (to become test examples here)
 
