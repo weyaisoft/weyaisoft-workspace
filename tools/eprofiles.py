@@ -12,6 +12,22 @@ COLLECTION = ROOT / "research" / "collection"
 TAXONOMY = ROOT / "taxonomy" / "buckets.json"
 COMPARISONS = ROOT / "comparisons" / "comparisons.jsonl"
 VALID_RELATIONS = {"aligned", "differs", "partially-aligned", "context-dependent"}
+CALIBRATION = ROOT / "research" / "eval" / "calibration.json"
+
+
+def _calibration():
+    """Match thresholds chosen from data by research/eval/calibrate.py (in-domain labelled
+    queries vs off-domain queries). Without a calibration file: no thresholds."""
+    try:
+        cal = json.loads(CALIBRATION.read_text("utf-8"))
+        score = float(cal["min_score"]) if cal.get("separable") else 0.0
+        return score, int(cal.get("min_terms") or 1)
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0.0, 1
+
+
+MIN_SCORE, MIN_TERMS = _calibration()
+_IDF = {}
 RECORD_TYPES = ("evidence", "decisions", "methods", "evolution")
 VALID_SOURCE_STATES = {"candidate", "verified", "collecting", "active", "blocked", "unavailable", "retired"}
 VALID_BASIS = {"explicit", "observed", "inferred", "disputed", "unknown"}
@@ -119,8 +135,40 @@ def record_date(item):
     return (item.get("event_at") or item.get("published_at") or "")[:10] or None
 
 
+def stem(word):
+    """Light suffix stripping so 'throttling', 'throttled' and 'throttles' match (E7)."""
+    for suffix in ("ingly", "ings", "ing", "edly", "ed", "ies", "es", "s", "ly"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            word = word[: -len(suffix)]
+            return word + "y" if suffix == "ies" else word
+    return word
+
+
 def tokens(text):
-    return {w for w in re.findall(r"[a-z0-9][a-z0-9_-]{2,}", text.lower()) if w not in STOPWORDS}
+    return {stem(w) for w in re.findall(r"[a-z0-9][a-z0-9_-]{2,}", text.lower())
+            if w not in STOPWORDS}
+
+
+def idf_table():
+    """Inverse document frequency of every token over all records of all engineers (each record
+    plus its bucket/question wording is one document). A word found in most records, such as
+    'plan', carries little weight; a rare word carries a lot."""
+    import math
+    if _IDF:
+        return _IDF
+    qindex = questions_index()
+    docs = 0
+    df = {}
+    for e in index():
+        for kind in RECORD_TYPES:
+            for rec in records(e["id"], kind):
+                docs += 1
+                for t in tokens(json.dumps(rec, ensure_ascii=False) + " " +
+                                question_text(rec, qindex)):
+                    df[t] = df.get(t, 0) + 1
+    _IDF.update({t: math.log((docs + 1) / (n + 0.5)) for t, n in df.items()})
+    _IDF["__unseen__"] = math.log(docs + 1)
+    return _IDF
 
 
 def knowable(item, kind, date, ev_dates, as_of):
@@ -136,13 +184,15 @@ def knowable(item, kind, date, ev_dates, as_of):
 
 
 def ranked(query, engineer_ids, kinds, limit=None, as_of=None):
-    """Lexical overlap ranking. as_of hides records dated after it; undated records are kept
-    and flagged, because hiding them would silently drop evidence."""
+    """IDF-weighted lexical ranking: score = sum of the rarity weights of query words found in
+    the record (and its bucket/question wording). Matches below the calibrated MIN_SCORE are
+    dropped. as_of hides records not knowable then; undated records are kept and flagged."""
     q = tokens(query)
     results = []
     if not q:
         return results
     qindex = questions_index()
+    idf = idf_table()
     for eid in engineer_ids:
         ev_dates = {r["id"]: (r.get("published_at") or "")[:10] for r in records(eid, "evidence")}
         for kind in kinds:
@@ -151,8 +201,9 @@ def ranked(query, engineer_ids, kinds, limit=None, as_of=None):
                 if as_of and not knowable(item, kind, date, ev_dates, as_of):
                     continue
                 text = json.dumps(item, ensure_ascii=False) + " " + question_text(item, qindex)
-                score = len(q & tokens(text))
-                if score:
+                matched = q & tokens(text)
+                score = round(sum(idf.get(t, idf["__unseen__"]) for t in matched), 3)
+                if score and len(matched) >= min(MIN_TERMS, len(q)) and score >= MIN_SCORE:
                     results.append({"engineer_id": eid, "record_type": kind, "score": score,
                                     "undated": date is None, "record": item})
     results.sort(key=lambda x: (-x["score"], x["engineer_id"], x["record_type"],

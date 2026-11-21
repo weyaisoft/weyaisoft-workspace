@@ -8,10 +8,10 @@
       "url": "https://github.com/antfu",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/antfu (id 11247099, checked 2026-11-21): name 'Anthony Fu', blog https://antfu.me, company '@vercel | @nuxt' (self-reported, not used in records). Actions attributed per PR/comment via actor id github:antfu:11247099.",
       "identity_check": {
         "login": "antfu",
         "id": 11247099,
@@ -32,10 +32,10 @@
       "url": "https://github.com/vitest-dev/vitest",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Org repo vitest-dev/vitest, public. Only PRs/issues/comments authored by antfu (id 11247099) are attributed to him; teammates' comments recorded as other people's views. Collected: PRs #969, #33, #295, #1278, #1390, #1391, #5208, issue #88 and his comments on #969, #5208, #1929, #88."
     },
     {
       "id": "anthony-fu-source-03",
@@ -43,10 +43,10 @@
       "url": "https://github.com/antfu/eslint-config",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own repo antfu/eslint-config (owner antfu), public. Collected his 13 authored PRs (2023-09 to 2026-04) plus contributor PR #326 (suppayami) and his review comments on it. Most of his work here lands as direct commits, not yet collected."
     },
     {
       "id": "anthony-fu-source-04",
@@ -54,10 +54,10 @@
       "url": "https://antfu.me/posts",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "antfu.me is the blog URL on GitHub account antfu; robots.txt 'Allow: /'. Pages server-render the post body. Footer and feed state CC BY-NC-SA 4.0 (c) Anthony Fu; store references, hashes and short quotes only. Collected 6 posts (2021-11 to 2025-04) with the page adapter."
     },
     {
       "id": "anthony-fu-source-05",
@@ -164,10 +164,10 @@
       "url": "https://antfu.me/feed.xml",
       "kind": "writing",
       "proposed_collector": "feed",
-      "status": "candidate",
+      "status": "unavailable",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: advertised by the site's own <link rel=alternate>"
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Feed https://antfu.me/feed.xml is reachable (RSS 2.0, 74 items, lastBuildDate 2026-11-18) but is not well-formed XML: raw ANSI escape characters in a 2026-09 post (line 147) make the stdlib collector fail with ParseError. Post URLs were read from the feed text and collected one by one under anthony-fu-source-04."
     },
     {
       "id": "anthony-fu-source-15",
@@ -2951,6 +2951,17 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo (archived), 2 stars, pushed 2016-02-21; A simple and useful Restful API for Tornado Web Server with session"
+    },
+    {
+      "id": "anthony-fu-source-x01",
+      "title": "prettier/eslint-plugin-prettier issue #612 (opened by antfu)",
+      "url": "https://github.com/prettier/eslint-plugin-prettier/issues/612",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Public issue in third-party repo prettier/eslint-plugin-prettier opened by antfu (id 11247099). Only his issue body and comments are attributed to him; maintainer BPScott's reply is recorded as another person's view."
     }
   ]
 }

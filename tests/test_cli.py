@@ -39,7 +39,7 @@ class BootstrapTest(unittest.TestCase):
         self.assertEqual(result["data"]["engineers"][0]["status"], "unresearched")
 
     def test_off_domain_task_returns_nothing(self):
-        result = run("context", "write a Kubernetes operator in Go", "--engineer", "theo",
+        result = run("context", "plan a wedding seating chart for cousins", "--engineer", "theo",
                      "--engineer", "poteto")
         self.assertEqual(result["data"]["matches"], [])
 
@@ -134,7 +134,7 @@ class AdvisorTest(unittest.TestCase):
                 self.assertTrue(all(e["url"].startswith("https://") for e in o["evidence"]))
 
     def test_decide_off_domain_gives_no_suggestion(self):
-        data = run("decide", "write a Kubernetes operator in Go")["data"]
+        data = run("decide", "plan a wedding seating chart for cousins")["data"]
         self.assertTrue(data["unmatched"])
         self.assertEqual(data["matched_questions"], [])
 
@@ -273,7 +273,7 @@ class WwtdTest(unittest.TestCase):
 
     def test_unmatched(self):
         import advisor
-        self.assertTrue(advisor.wwtd("write a Kubernetes operator in Go", ["theo"])["unmatched"])
+        self.assertTrue(advisor.wwtd("plan a wedding seating chart for cousins", ["theo"])["unmatched"])
 
     def test_skill_copies_identical(self):
         a = (ROOT / ".agents/skills/wwtd/SKILL.md").read_text("utf-8")

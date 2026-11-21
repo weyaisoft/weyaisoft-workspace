@@ -1,0 +1,71 @@
+{
+ "computed_on": "2026-11-21",
+ "scoring": "idf+stem",
+ "min_terms": 2,
+ "min_score": null,
+ "separable": false,
+ "offdomain_ceiling": 5.243,
+ "indomain_floor": 3.798,
+ "offdomain_best_scores_at_min_terms": {
+  "plan a wedding seating chart for cousins": 0.0,
+  "bake a sourdough loaf with a stiff starter": 0.0,
+  "replace the brake pads on a 2015 hatchback": 0.0,
+  "choose a running shoe for marathon training": 0.0,
+  "write a cover letter for a nursing job": 0.0,
+  "pick paint colours for a north-facing bedroom": 0.0,
+  "train a puppy to stop barking at night": 0.0,
+  "file a tax return as a sole trader": 5.243
+ },
+ "indomain_best_relevant": [
+  {
+   "q": "autonomous agent reviews and merges its own PR",
+   "best_relevant_score": 8.376,
+   "terms": 4
+  },
+  {
+   "q": "how many models should review agent-written code",
+   "best_relevant_score": 7.46,
+   "terms": 4
+  },
+  {
+   "q": "should the agent ask me or just decide",
+   "best_relevant_score": 8.689,
+   "terms": 3
+  },
+  {
+   "q": "pin model versions or always use the latest",
+   "best_relevant_score": 12.848,
+   "terms": 4
+  },
+  {
+   "q": "coordinate many parallel coding agents",
+   "best_relevant_score": 12.21,
+   "terms": 4
+  },
+  {
+   "q": "server crashes when clients reconnect with a huge backlog",
+   "best_relevant_score": 16.502,
+   "terms": 4
+  },
+  {
+   "q": "keep prompts and skill instructions short",
+   "best_relevant_score": 7.504,
+   "terms": 3
+  },
+  {
+   "q": "how to mark commits and comments written by AI",
+   "best_relevant_score": 3.798,
+   "terms": 2
+  },
+  {
+   "q": "what should a project starter include by default",
+   "best_relevant_score": 12.483,
+   "terms": 4
+  },
+  {
+   "q": "third-party API keeps throttling us",
+   "best_relevant_score": 8.603,
+   "terms": 3
+  }
+ ]
+}

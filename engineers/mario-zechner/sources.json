@@ -8,10 +8,10 @@
       "url": "https://github.com/badlogic",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/badlogic (id 514052): name 'Mario Zechner', blog https://mariozechner.at, twitter 'badlogicgames', created 2010-12-08. Public REST; authenticated quota applies. Commits and comments by this login are the attributable unit.",
       "identity_check": {
         "login": "badlogic",
         "id": 514052,
@@ -32,10 +32,10 @@
       "url": "https://github.com/badlogic/pi-mono",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 1035029907, created 2025-08-09 under badlogic/pi-mono; now earendil-works/pi (old URLs redirect; transfer announced in his 2026-04-08 post). MIT. Contributors by commits 2026-11-21: badlogic 4529, mitsuhiko 1039, davidbrai 423. Company-owned since 2026-04: attribute per commit/comment/issue author, not per repo. Commit actor 'pidalf' not identity-checked; not attributed to Mario."
     },
     {
       "id": "mario-zechner-source-03",
@@ -43,10 +43,10 @@
       "url": "https://mariozechner.at/posts/",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "First-party blog on mariozechner.at (GitHub blog field; posts bylined '{ Mario Zechner }'; site source in badlogic/mariozechner.at, BSD-2-Clause for code). RSS at https://mariozechner.at/rss.xml (title/description/date only). /robots.txt serves an HTML page, i.e. no robots rules. Collected 7 posts 2025-06 to 2026-04 with the page adapter; references, hashes and short quotes only."
     },
     {
       "id": "mario-zechner-source-04",
@@ -65,10 +65,10 @@
       "url": "https://x.com/badlogicgames",
       "kind": "social",
       "proposed_collector": "platform_api",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "x.com serves a JS shell to unauthenticated clients; X API read access needs a paid tier and app credentials. Handle 'badlogicgames' is confirmed by the GitHub profile, seed URL matches. Not collected; do not scrape."
     },
     {
       "id": "mario-zechner-source-06",
@@ -131,10 +131,10 @@
       "url": "https://mariozechner.at",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: linked from the GitHub profile blog field (first-party link)"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Same domain as source-03 (linked from GitHub blog field). Posts collected under source-03; no separate collection."
     },
     {
       "id": "mario-zechner-source-12",
@@ -164,10 +164,10 @@
       "url": "https://github.com/badlogic/pi-subagent",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 268 stars, pushed 2026-09-30; "
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo, created 2026-08-04, 268 stars; badlogic is sole contributor (6 commits). No licence file: short quotes only. README install path names earendil-works/pi-subagent (possible mirror, not checked)."
     },
     {
       "id": "mario-zechner-source-15",

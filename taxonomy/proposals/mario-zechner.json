@@ -1,0 +1,40 @@
+{
+  "buckets": [
+    {
+      "id": "agent-tool-design",
+      "name": "Agent tool design",
+      "description": "How an agent's tools and harness features are designed.",
+      "questions": [
+        {
+          "id": "q-harness-core-scope",
+          "question": "Which features (plan mode, to-dos, sub-agents, permission checks, background processes) belong in an agent harness's core, and which should be left to files, the shell or extensions?",
+          "keywords": ["harness", "minimal", "plan mode", "to-do", "sub-agent", "extension", "system prompt", "core"]
+        }
+      ]
+    },
+    {
+      "id": "llm-integration",
+      "name": "LLM integration architecture",
+      "description": "How applications talk to LLM providers: state, caching, provider switching.",
+      "questions": [
+        {
+          "id": "q-llm-session-state",
+          "question": "Where should the canonical state of an LLM conversation live when providers hold hidden state (thinking blobs, server sessions, caches, VMs)?",
+          "keywords": ["session state", "local-first", "Responses API", "prefix cache", "thinking traces", "provider switching"]
+        }
+      ]
+    },
+    {
+      "id": "oss-governance",
+      "name": "Open-source governance and licensing",
+      "description": "Ownership, licensing and commercialization of open-source projects.",
+      "questions": [
+        {
+          "id": "q-oss-commercialization",
+          "question": "How should an open-source project be funded or commercialized without undermining its open core (licence tiers, trademark, ownership)?",
+          "keywords": ["licence", "MIT", "fair source", "trademark", "commercial", "governance", "fork"]
+        }
+      ]
+    }
+  ]
+}

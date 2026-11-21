@@ -1,0 +1,76 @@
+{
+  "buckets": [
+    {
+      "id": "software-distribution",
+      "name": "Software distribution",
+      "description": "How software is packaged and delivered to its users.",
+      "questions": [
+        {
+          "id": "q-module-format",
+          "question": "Which module format(s) should a published JavaScript/TypeScript package ship: CommonJS, ESM, or both?",
+          "keywords": ["esm", "cjs", "commonjs", "dual package", "esm-only", "exports field", "require(esm)"]
+        }
+      ]
+    },
+    {
+      "id": "library-api-design",
+      "name": "Library API design and evolution",
+      "description": "How public library APIs are designed, named, extended and changed.",
+      "questions": [
+        {
+          "id": "q-version-signalling",
+          "question": "How should a package's version numbers signal breaking changes of different size (small technical breaks versus major overhauls)?",
+          "keywords": ["semver", "versioning", "zero-major", "epoch", "breaking change", "major version"]
+        }
+      ]
+    },
+    {
+      "id": "code-style-tooling",
+      "name": "Code style tooling",
+      "description": "How code formatting and style rules are enforced, and by which tools.",
+      "questions": [
+        {
+          "id": "q-formatter-choice",
+          "question": "Should code formatting be enforced by a dedicated opinionated formatter or by a configurable linter, and how should file types the linter cannot handle be formatted?",
+          "keywords": ["prettier", "eslint", "formatter", "dprint", "code style", "linting", "printWidth"]
+        }
+      ]
+    },
+    {
+      "id": "scaffolding-scope",
+      "name": "Scaffolding and defaults scope",
+      "description": "What starters, presets and shared configs include by default.",
+      "questions": [
+        {
+          "id": "q-preset-defaults",
+          "question": "What should a shared configuration preset (lint, build) enable by default, and what should sit behind explicit opt-in flags?",
+          "keywords": ["preset", "shared config", "opt-in", "peer dependencies", "framework support", "defaults"]
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "name": "Testing",
+      "description": "How tests are run, isolated and made reliable.",
+      "questions": [
+        {
+          "id": "q-test-isolation-default",
+          "question": "Should a test runner isolate test files from each other by default, at a performance cost, or make isolation opt-in?",
+          "keywords": ["test isolation", "test runner", "vitest", "jest", "global state", "performance"]
+        }
+      ]
+    },
+    {
+      "id": "dependency-choice",
+      "name": "Dependency and platform choice",
+      "description": "Choosing, recording and managing third-party dependencies and platforms.",
+      "questions": [
+        {
+          "id": "q-dependency-categorization",
+          "question": "How should a project record what each dependency is for and manage its versions beyond dependencies/devDependencies?",
+          "keywords": ["dependencies", "devDependencies", "pnpm catalogs", "monorepo", "version management"]
+        }
+      ]
+    }
+  ]
+}

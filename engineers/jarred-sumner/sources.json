@@ -8,10 +8,10 @@
       "url": "https://github.com/Jarred-Sumner",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/Jarred-Sumner (id 709451): name 'Jarred Sumner', blog https://jarredsumner.com, twitter jarredsumner. The personal site links back to github.com/Jarred-Sumner. Public events (last 300, to 2026-11-19) are almost all in oven-sh/bun, plus oven-sh/WebKit and oven-sh/boringssl. Public REST/search API; GitHub ToS.",
       "identity_check": {
         "login": "Jarred-Sumner",
         "id": 709451,
@@ -32,10 +32,10 @@
       "url": "https://github.com/oven-sh/bun",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Main work found from public activity: repo id 357728969, owner oven-sh, created 2021-04-14. Jarred-Sumner is #1 contributor by commits (8717; robobun bot #2). Search 2026-11-21: 2728 PRs authored, 9452 issues/PRs commented. Team repo with heavy agent/bot use (robobun): attribute per issue/comment/PR authored by Jarred-Sumner, not per repo. Collected #56, #11863, #5486 comments, PR #30412. Licence reported by API as NOASSERTION; discussion text is the actor's own, short quotes only."
     },
     {
       "id": "jarred-sumner-source-03",
@@ -43,10 +43,10 @@
       "url": "https://bun.com/blog",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "bun.com/blog: company blog with per-post JSON-LD author. Attribute per post only: bun-in-rust, bun-lock-text-lockfile, commonjs-is-not-going-away, the-bun-shell, bun-joins-anthropic carry author 'Jarred Sumner'; behind-the-scenes-of-bun-install is by Lydia Hallie (not his). RSS at https://bun.com/rss.xml (no author field). robots.txt allows / except /readme. Short quotes only."
     },
     {
       "id": "jarred-sumner-source-04",
@@ -65,10 +65,10 @@
       "url": "https://jarredsumner.com",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Personal site, named in the GitHub profile blog field and linking back to github.com/Jarred-Sumner. Short bio page only (created Bun; works on Bun and Claude Code at Anthropic; formerly Stripe). Undated; identity use only."
     },
     {
       "id": "jarred-sumner-source-06",
@@ -76,10 +76,10 @@
       "url": "https://x.com/jarredsumner",
       "kind": "social",
       "proposed_collector": "platform_api",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "x.com robots.txt has 'User-agent: * Disallow: /' and the page is a JS app; no API access configured. Not collected. Some of his 2021-2022 posts are embedded in bun.com blog posts, which is the only way they appear in this sample."
     },
     {
       "id": "jarred-sumner-source-07",
