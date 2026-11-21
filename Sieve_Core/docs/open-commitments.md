@@ -60,8 +60,11 @@
 
 - When more than one approved item is open, may the agent be required to say which item each change is for?
 - ~~Do core rules apply by default in a repo whose CLAUDE.md doesn't state them?~~ Yes (owner, 2026-11-21).
-- In `sieve setup`: which subscriptions are behind the cliproxy; whether the effort levels assumed per model family are
-  right; the model and effort for each role (default, judge, batch, summarise) and their fallbacks.
+- In `sieve setup`: which subscriptions are behind the cliproxy, and on which plans. (Effort levels now come from the
+  cliproxy. Roles chosen by the owner, 2026-11-21: judge Sonnet 5.5 low; default and batch Sonnet 5.5 medium;
+  summarise Sonnet 5.5 low; each falling back to Opus 5.5 then GPT-6.1 Sol, except the judge, which falls back to
+  Opus 5.5 then GPT-6 Luna; and a `review` role for code reviews, GPT-6.2 Sol high, falling back to Opus 5.5 high then
+  Sonnet 5.5 high.)
 
 ## Faults the old system hit (to become test examples here)
 
