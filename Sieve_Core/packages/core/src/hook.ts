@@ -161,7 +161,7 @@ const PARTS: Record<string, Part> = {
       const session = folder.split(/[\\/]/).pop() ?? "";
       const reply =
         typeof input.last_assistant_message === "string" ? input.last_assistant_message : lastReply(String(input.transcript_path ?? ""));
-      return stopcheck.onStop(c, ctx.root, folder, session, reply, new Date().toISOString());
+      return stopcheck.onStop(c, ctx.project, ctx.root, folder, session, reply, new Date().toISOString());
     },
   },
   // The brief: what is still live in the buckets, whole at the start, then only what is new.
