@@ -1,77 +1,91 @@
-import type { RulesResponse } from "../../server/types";
+import type { PatternView, RulesResponse, RuleView } from "../../server/types";
+import { Fold, FoldPage, LongText, count } from "../Fold";
 
-/** Core rules (switchable by id), the patterns and lists with their examples, and the Rules bucket from CLAUDE.md. */
-export function RulesView({ data, onToggle }: { data: RulesResponse; onToggle: (id: string, enabled: boolean) => void }) {
-  const failing = data.patterns.filter((p) => p.failures.length).length;
+/** One core rule: its switch and counts in the summary; what it does, its source and its checks inside. */
+function Rule({ r, onToggle }: { r: RuleView; onToggle: (id: string, enabled: boolean) => void }) {
+  const info = [`${r.enabled ? "on" : "off"}${r.enabledBy ? ` (set by ${r.enabledBy})` : ""}`, count(r.checks.length, "check"), r.moments.join(", ") || "no moment"].join(" · ");
   return (
-    <section>
-      <h2>Core rules</h2>
-      <p className="muted">Switching a rule writes <code>"enabled"</code> for its id in the repo layer's rules.json.</p>
-      {data.rules.map((r) => (
-        <div key={r.id} className={r.enabled ? "card" : "card off"}>
-          <h3>
-            <label className="toggle">
-              <input type="checkbox" checked={r.enabled} onChange={() => onToggle(r.id, !r.enabled)} aria-label={`${r.id} ${r.enabled ? "on" : "off"}`} />{" "}
-              {r.id}
-            </label>{" "}
-            <span className="muted small-text">
-              {r.enabled ? "on" : "off"}
-              {r.enabledBy ? ` (set by ${r.enabledBy})` : ""} · layers: {r.layers.join(", ")} · moments: {r.moments.join(", ") || "none"}
-            </span>
-          </h3>
-          <p>{r.what}</p>
-          <p className="muted small-text">Source: {r.source}</p>
-          {r.checks.length > 0 && (
-            <table>
-              <thead>
-                <tr>
-                  <th>Check</th>
-                  <th>Tools</th>
-                  <th>Pattern</th>
-                  <th>Allowed</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.checks.map((c, i) => (
-                  <tr key={i}>
-                    <td>{c.what ?? ""}</td>
-                    <td>{c.tools.join(", ")}</td>
-                    <td>
-                      <code>{c.pattern}</code>
-                    </td>
-                    <td>
-                      {[c.allow, c.except_paths].filter(Boolean).map((n) => (
-                        <code key={n}>{n} </code>
-                      ))}
-                    </td>
-                    <td>{c.action}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      ))}
-
-      <h2>Patterns and lists</h2>
-      <p className={failing ? "problem" : "ok"}>
-        {data.patterns.length} in all; {failing ? `${failing} break an example` : "every example passes"}.
+    <Fold
+      className={r.enabled ? "card" : "card off"}
+      title={
+        <>
+          <input
+            type="checkbox"
+            className="fold-switch"
+            checked={r.enabled}
+            onChange={() => onToggle(r.id, !r.enabled)}
+            aria-label={`${r.id} ${r.enabled ? "on" : "off"}`}
+          />
+          {r.id}
+        </>
+      }
+      info={info}
+    >
+      <LongText text={r.what} />
+      <p className="muted small-text">
+        Source: {r.source} · layers: {r.layers.join(", ")}
       </p>
-      {data.patterns.map((p) => (
-        <details key={p.name} className="card" open={p.failures.length > 0}>
-          <summary>
-            <code>{p.name}</code> <span className="muted small-text">{p.kind} · {p.layers.join(", ")}</span>{" "}
-            {p.failures.length > 0 ? <span className="badge bad">{p.failures.length} failing</span> : <span className="badge good">passes</span>}
-          </summary>
-          <p>{p.what}</p>
-          {p.regex !== undefined && (
-            <p>
-              <code className="regex">
-                /{p.regex}/{p.flags}
-              </code>
-            </p>
-          )}
+      {r.checks.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Check</th>
+                <th>Tools</th>
+                <th>Pattern</th>
+                <th>Allowed</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.checks.map((c, i) => (
+                <tr key={i}>
+                  <td>{c.what ?? ""}</td>
+                  <td>{c.tools.join(", ")}</td>
+                  <td>
+                    <code>{c.pattern}</code>
+                  </td>
+                  <td>
+                    {[c.allow, c.except_paths].filter(Boolean).map((n) => (
+                      <code key={n}>{n} </code>
+                    ))}
+                  </td>
+                  <td>{c.action}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Fold>
+  );
+}
+
+/** One pattern or list: open when it breaks an example; its examples fold (closed unless one fails). */
+function Pattern({ p }: { p: PatternView }) {
+  const failing = p.examples.filter((e) => !e.pass).length;
+  return (
+    <Fold
+      className="card"
+      title={<code>{p.name}</code>}
+      info={
+        <>
+          {p.kind} · {p.layers.join(", ")} ·{" "}
+          {p.failures.length > 0 ? <span className="badge bad">{p.failures.length} failing</span> : <span className="badge good">passes</span>}
+        </>
+      }
+      open={p.failures.length > 0}
+    >
+      <LongText text={p.what} />
+      {p.regex !== undefined && (
+        <p>
+          <code className="regex">
+            /{p.regex}/{p.flags}
+          </code>
+        </p>
+      )}
+      <Fold title="Examples" info={`${p.examples.length}, ${failing > 0 ? `${failing} failing` : "all pass"}`} open={failing > 0}>
+        <div className="table-wrap">
           <table>
             <thead>
               <tr>
@@ -82,9 +96,9 @@ export function RulesView({ data, onToggle }: { data: RulesResponse; onToggle: (
             </thead>
             <tbody>
               {p.examples.map((e, i) => (
-                <tr key={i}>
+                <tr key={i} className={e.pass ? "" : "failed"}>
                   <td>
-                    <code>{e.text}</code>
+                    <LongText pre text={e.text} />
                   </td>
                   <td>{e.must}</td>
                   <td className={e.pass ? "ok" : "problem"}>{e.pass ? "passes" : "fails"}</td>
@@ -92,41 +106,74 @@ export function RulesView({ data, onToggle }: { data: RulesResponse; onToggle: (
               ))}
             </tbody>
           </table>
-          {p.failures
-            .filter((f) => !/^must (match|not match|pass|hold): /.test(f))
-            .map((f) => (
-              <p key={f} className="problem">
-                {f}
-              </p>
-            ))}
-        </details>
-      ))}
+        </div>
+      </Fold>
+      {p.failures
+        .filter((f) => !/^must (match|not match|pass|hold): /.test(f))
+        .map((f) => (
+          <p key={f} className="problem">
+            {f}
+          </p>
+        ))}
+    </Fold>
+  );
+}
 
-      <h2>Rules bucket (from CLAUDE.md and the files it loads)</h2>
-      {data.claudeRules.length === 0 && <p className="muted">No rule files found.</p>}
-      {data.claudeRules.map((f) => (
-        <details key={f.file} className="card">
-          <summary>
-            <code>{f.file}</code> <span className="muted small-text">{f.rules.length} rules</span>
-          </summary>
-          <ul className="items">
-            {f.rules.map((r) => (
-              <li key={r.id} className="item">
-                <span className="muted small-text">
-                  line {r.line}
-                  {r.section ? ` · ${r.section}` : ""}
-                </span>
-                <div>{r.text}</div>
-                {(r.applies || r.moments) && (
-                  <div className="muted small-text">
-                    {r.applies ? `applies: ${r.applies}` : ""} {r.moments ? `moments: ${r.moments.join(", ")}` : ""}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ))}
-    </section>
+/** Core rules (switchable by id), the patterns and lists with their examples, and the Rules bucket from CLAUDE.md. */
+export function RulesView({ data, onToggle }: { data: RulesResponse; onToggle: (id: string, enabled: boolean) => void }) {
+  const failing = data.patterns.filter((p) => p.failures.length).length;
+  const on = data.rules.filter((r) => r.enabled).length;
+  const claudeRuleCount = data.claudeRules.reduce((n, f) => n + f.rules.length, 0);
+  return (
+    <FoldPage>
+      <section>
+        <Fold heading="h2" title="Core rules" info={`${count(data.rules.length, "rule")}, ${on} on`} open>
+          <p className="muted">
+            Switching a rule writes <code>"enabled"</code> for its id in the repo layer's rules.json.
+          </p>
+          {data.rules.map((r) => (
+            <Rule key={r.id} r={r} onToggle={onToggle} />
+          ))}
+        </Fold>
+
+        <Fold heading="h2" title="Patterns and lists" info={`${data.patterns.length}, ${failing ? `${failing} failing` : "all pass"}`} open>
+          <p className={failing ? "problem" : "ok"}>
+            {data.patterns.length} in all; {failing ? `${failing} break an example` : "every example passes"}.
+          </p>
+          {data.patterns.map((p) => (
+            <Pattern key={p.name} p={p} />
+          ))}
+        </Fold>
+
+        <Fold
+          heading="h2"
+          title="Rules bucket (from CLAUDE.md and the files it loads)"
+          info={`${count(data.claudeRules.length, "file")}, ${count(claudeRuleCount, "rule")}`}
+          open
+        >
+          {data.claudeRules.length === 0 && <p className="muted">No rule files found.</p>}
+          {data.claudeRules.map((f) => (
+            <Fold key={f.file} className="card" title={<code>{f.file}</code>} info={count(f.rules.length, "rule")}>
+              <ul className="items">
+                {f.rules.map((r) => (
+                  <li key={r.id} className="item">
+                    <span className="muted small-text">
+                      line {r.line}
+                      {r.section ? ` · ${r.section}` : ""}
+                    </span>
+                    <LongText text={r.text} />
+                    {(r.applies || r.moments) && (
+                      <div className="muted small-text">
+                        {r.applies ? `applies: ${r.applies}` : ""} {r.moments ? `moments: ${r.moments.join(", ")}` : ""}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Fold>
+          ))}
+        </Fold>
+      </section>
+    </FoldPage>
   );
 }

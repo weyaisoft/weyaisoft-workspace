@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { SettingLine, SettingsResponse } from "../../server/types";
+import { Fold, FoldPage, SHORT, count } from "../Fold";
 
 type Save = (file: string, path: string, value: unknown) => void;
 
@@ -111,14 +112,19 @@ function Parts({ event, parts, onSave }: { event: string; parts: string[]; onSav
   );
 }
 
-export function SettingsView({ data, onSave }: { data: SettingsResponse; onSave: Save }) {
+/** Settings grouped by the first part of their name (`settings.readback.judge` is in `readback`), in their order. */
+function groups(lines: SettingLine[], prefix: string): [string, SettingLine[]][] {
+  const out = new Map<string, SettingLine[]>();
+  for (const line of lines) {
+    const name = line.path.slice(prefix.length + 1).split(".")[0] || line.path;
+    out.set(name, [...(out.get(name) ?? []), line]);
+  }
+  return [...out];
+}
+
+function SettingsTable({ lines, file, prefix, onSave }: { lines: SettingLine[]; file: string; prefix: string; onSave: Save }) {
   return (
-    <section>
-      <h2>Settings</h2>
-      <p className="muted">
-        Every merged value and the layer it came from. Changes go to the repo layer only ({data.repo.dir}) and are checked first; a change that would fail
-        the check isn't saved. Values are JSON: <code>true</code>, <code>3</code>, <code>"text"</code>.
-      </p>
+    <div className="table-wrap">
       <table>
         <thead>
           <tr>
@@ -129,64 +135,67 @@ export function SettingsView({ data, onSave }: { data: SettingsResponse; onSave:
           </tr>
         </thead>
         <tbody>
-          {data.settings.map((l) => (
-            <Line key={l.path} line={l} file="settings.json" prefix="settings" onSave={onSave} />
+          {lines.map((l) => (
+            <Line key={l.path} line={l} file={file} prefix={prefix} onSave={onSave} />
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
 
-      <h2>Hooks</h2>
-      <p className="muted">
-        Command: <code>{data.hooks.command ?? "the installed core's dist/hook.js"}</code>. After changing hooks, run <code>sieve install</code> so Claude
-        Code uses them.
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Event</th>
-            <th>Moment</th>
-            <th>Parts</th>
-            <th>Runs</th>
-          </tr>
-        </thead>
-        <tbody>
+export function SettingsView({ data, onSave }: { data: SettingsResponse; onSave: Save }) {
+  const settingGroups = groups(data.settings, "settings");
+  return (
+    <FoldPage>
+      <section>
+        <Fold heading="h2" title="Settings" info={`${count(data.settings.length, "setting")} in ${count(settingGroups.length, "group")}`} open>
+          <p className="muted">
+            Every merged value and the layer it came from. Changes go to the repo layer only ({data.repo.dir}) and are checked first; a change that would
+            fail the check isn't saved. Values are JSON: <code>true</code>, <code>3</code>, <code>"text"</code>.
+          </p>
+          {settingGroups.map(([name, lines]) => {
+            const repo = lines.filter((l) => l.layer === "repo").length;
+            return (
+              <Fold key={name} className="card" title={name} info={`${count(lines.length, "setting")}${repo ? `, ${repo} from repo` : ""}`} open={lines.length <= SHORT}>
+                <SettingsTable lines={lines} file="settings.json" prefix="settings" onSave={onSave} />
+              </Fold>
+            );
+          })}
+        </Fold>
+
+        <Fold heading="h2" title="Hooks" info={count(data.hooks.events.length, "event")} open>
+          <p className="muted">
+            Command: <code>{data.hooks.command ?? "the installed core's dist/hook.js"}</code>. After changing hooks, run <code>sieve install</code> so
+            Claude Code uses them.
+          </p>
           {data.hooks.events.map((e) => (
-            <tr key={e.event}>
-              <td>{e.event}</td>
-              <td>{e.moment ?? <span className="problem">no moment</span>}</td>
-              <td>
-                <Parts event={e.event} parts={e.parts} onSave={onSave} />
-              </td>
-              <td className="muted">
-                {e.async ? "in the background" : "in line"}
+            <Fold key={e.event} className="card" title={e.event} info={`${e.moment ?? "no moment"} · ${count(e.parts.length, "part")}`}>
+              <p>
+                Moment: {e.moment ?? <span className="problem">no moment</span>} · runs {e.async ? "in the background" : "in line"}
                 {e.timeout_seconds ? `, ${e.timeout_seconds} s limit` : ""}
-              </td>
-            </tr>
+              </p>
+              <p>
+                Parts: <Parts event={e.event} parts={e.parts} onSave={onSave} />
+              </p>
+            </Fold>
           ))}
-        </tbody>
-      </table>
-      <details className="card">
-        <summary>Every hooks.json value and its layer</summary>
-        <table>
-          <tbody>
-            {data.hooksLines.map((l) => (
-              <Line key={l.path} line={l} file="hooks.json" prefix="hooks" onSave={onSave} />
-            ))}
-          </tbody>
-        </table>
-      </details>
-      {data.removed.length > 0 && (
-        <>
-          <h3 className="warn">What a layer took out of a list</h3>
-          <ul>
-            {data.removed.map((r) => (
-              <li key={`${r.path}-${r.layer}`} className="warn">
-                {r.path} ({r.layer}): removes {r.items.join(", ")}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
+          <Fold className="card" title="Every hooks.json value and its layer" info={count(data.hooksLines.length, "value")}>
+            <SettingsTable lines={data.hooksLines} file="hooks.json" prefix="hooks" onSave={onSave} />
+          </Fold>
+          {data.removed.length > 0 && (
+            <Fold heading="h3" className="warn" title="What a layer took out of a list" info={data.removed.length} open={data.removed.length <= SHORT}>
+              <ul>
+                {data.removed.map((r) => (
+                  <li key={`${r.path}-${r.layer}`} className="warn">
+                    {r.path} ({r.layer}): removes {r.items.join(", ")}
+                  </li>
+                ))}
+              </ul>
+            </Fold>
+          )}
+        </Fold>
+      </section>
+    </FoldPage>
   );
 }
