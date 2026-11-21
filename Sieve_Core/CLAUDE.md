@@ -28,7 +28,8 @@ changes.
    files as designed in `docs/design/core-config.md`: settings, rules, hooks, buckets and instructions in three layers,
    with `sieve test`, `sieve check`, `sieve explain` and `sieve install` (`node packages/cli/dist/sieve.js`); and
    `.sieve/config/systems.json` from `sieve setup`: both PCs, both cliproxies and their models, where keys are kept
-   (never values), and which model does each of Sieve's jobs.
+   (never values), and which model does each of Sieve's jobs. The app (`packages/app`, `sieve app`) displays and
+   configures Sieve on 127.0.0.1.
    **Next:** the model judge for the read-back, then the ten buckets and four hook moments.
 3. **Reaching the other PC** (SSH, Tailscale, PowerShell quirks, GitHub limits): your global `~/.claude/CLAUDE.md`
    on either PC says how. Don't ask the owner.

@@ -1,0 +1,136 @@
+/** What the app's JSON API returns, shared by the server and the UI (no imports, so the UI can use it as it is). */
+
+export interface Item {
+  id: string;
+  text: string;
+  status: string;
+  reason?: string;
+  quote?: string;
+  source?: { session: string; role: string; at: string };
+  history?: { at: string; status: string; session: string; quote?: string }[];
+  /** Answered, superseded, rejected, completed or dropped: left out of the brief. */
+  settled: boolean;
+}
+
+export interface BucketView {
+  key: string;
+  number: number;
+  name: string;
+  contains: string;
+  statuses: string[];
+  items: Item[];
+  /** How many settled items are left out (when they aren't asked for). */
+  settledCount: number;
+  /** Where this bucket's content lives when it isn't kept as items. */
+  note?: string;
+}
+
+export interface Overview {
+  project: string;
+  stateRoot: string;
+  layers: { name: string; dir: string; files: string[] }[];
+}
+
+export interface RuleCheckView {
+  what?: string;
+  tools: string[];
+  pattern: string;
+  allow?: string;
+  except_paths?: string;
+  action: string;
+}
+
+export interface RuleView {
+  id: string;
+  what: string;
+  source: string;
+  moments: string[];
+  enabled: boolean;
+  /** The layer that set `enabled`, when one did. */
+  enabledBy: string | null;
+  layers: string[];
+  checks: RuleCheckView[];
+  patterns: string[];
+}
+
+export interface PatternView {
+  name: string;
+  kind: "pattern" | "list";
+  what: string;
+  regex?: string;
+  flags?: string;
+  layers: string[];
+  examples: { text: string; must: "match" | "not match" | "pass" | "hold"; pass: boolean }[];
+  failures: string[];
+}
+
+export interface ClaudeRuleFile {
+  file: string;
+  rules: { id: string; line: number; section: string; text: string; applies: string | null; moments: string[] | null }[];
+}
+
+export interface RulesResponse {
+  rules: RuleView[];
+  patterns: PatternView[];
+  claudeRules: ClaudeRuleFile[];
+}
+
+export interface SettingLine {
+  path: string;
+  value: string;
+  layer: string;
+}
+
+export interface SettingsResponse {
+  settings: SettingLine[];
+  hooksLines: SettingLine[];
+  removed: { path: string; layer: string; items: string[] }[];
+  repo: { dir: string; settings: unknown; hooks: unknown };
+  hooks: {
+    command: string | null;
+    events: { event: string; moment: string | null; parts: string[]; async: boolean; timeout_seconds: number | null }[];
+  };
+}
+
+export interface ModelsResponse {
+  roles: Record<string, unknown>;
+  proxies: Record<string, unknown>;
+  keys: Record<string, unknown>;
+  providers: Record<string, { models: Record<string, unknown> }>;
+  machines: Record<string, unknown>;
+  connections: Record<string, unknown>;
+  history: Record<string, unknown>[];
+}
+
+export interface SessionSummary {
+  id: string;
+  modified: string;
+  actions: number;
+  pending: boolean;
+}
+
+export interface SessionDetail {
+  id: string;
+  actions: Record<string, unknown>[];
+  readback: unknown;
+  reading: { offset: number | null; log: Record<string, unknown>[] };
+  stopcheck: unknown;
+  compaction: unknown;
+  models: Record<string, unknown>[];
+}
+
+export interface CheckResponse {
+  problems: string[];
+  warnings: string[];
+  layers: string[];
+}
+
+export interface WriteResult {
+  saved: boolean;
+  problems: string[];
+  warnings: string[];
+  /** The file written, in the repo layer. */
+  file: string;
+  /** hooks.json changed: `sieve install` must run before Claude Code uses it. */
+  install: boolean;
+}

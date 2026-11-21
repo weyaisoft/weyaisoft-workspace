@@ -108,7 +108,22 @@
       the agent's next turn (Claude Code's docs say it does).
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
-- [ ] The app (React) to display and configure Sieve, once the core works.
+- [x] The app (React) to display and configure Sieve (owner approved, 2026-11-21): `packages/app`, started with
+      `node packages/cli/dist/sieve.js app [--port N]` (port 7341 unless given), on 127.0.0.1 only. It reads the
+      project's files through the core's own functions (loadConfig, explainConfig, runExamples, checkConfig, the
+      Rules bucket's parser) and shows: the buckets' live items with status, source and quote (settled ones on
+      request); core rules with their checks and on/off, every pattern's examples passing or failing, and the Rules
+      bucket from CLAUDE.md; settings with the layer each came from, and hooks' parts per event; systems.json roles,
+      fallbacks, cliproxies, where keys are kept, and models.jsonl; each session's after-tool record, read-back and
+      reading-pass log; and `sieve check`. It changes settings.json and hooks.json values and switches rules by id,
+      only in the repo layer, checked first with checkConfig in a copy (a change that leaves any problem is refused,
+      with the problems shown); after a hooks change it says `sieve install` must run. Anything secret-looking from
+      the state is shown as <redacted>. A request from another site (Host, Origin, or not JSON) is refused.
+      Live run on this repo: every endpoint answered; it found the Rules bucket's file has its own shape (fixed, test
+      added); a wrong-typed setting was refused and the file left as it was.
+      Not done: editing systems.json (that is `sieve setup`), adding new rules or patterns from the app, a refusal
+      while the config already fails the check (the owner fixes that by hand), and a look at the pages in a browser
+      by the owner.
 - [ ] Package and publish on npm (owner has an account).
 
 ## Open questions for the owner (one at a time)

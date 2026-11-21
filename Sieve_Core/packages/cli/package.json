@@ -2,10 +2,10 @@
   "name": "sieve-cli",
   "version": "0.0.0",
   "private": true,
-  "description": "The sieve command: test, check and explain Sieve's configuration.",
+  "description": "The sieve command: test, check and explain Sieve's configuration, and start its app.",
   "type": "module",
   "bin": { "sieve": "dist/sieve.js" },
   "files": ["dist"],
-  "dependencies": { "sieve-core": "0.0.0" },
+  "dependencies": { "sieve-core": "0.0.0", "sieve-app": "0.0.0" },
   "engines": { "node": ">=22" }
 }
