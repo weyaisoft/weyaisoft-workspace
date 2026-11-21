@@ -1,6 +1,7 @@
 import type { CheckResponse } from "../../server/types";
+import { Fold, FoldPage, LongText, SHORT, count } from "../Fold";
 
-/** `sieve check`: the problems that would stop Sieve, and the warnings. */
+/** `sieve check`: the problems that would stop Sieve (always open: they need fixing), and the warnings. */
 export function CheckView({ data, onRefresh }: { data: CheckResponse; onRefresh?: () => void }) {
   return (
     <section>
@@ -13,36 +14,32 @@ export function CheckView({ data, onRefresh }: { data: CheckResponse; onRefresh?
           </button>
         )}
       </p>
-      {data.problems.length === 0 ? (
-        <p className="ok">Every file is valid.</p>
-      ) : (
-        <>
-          <h3 className="problem">
-            {data.problems.length} {data.problems.length === 1 ? "problem" : "problems"}
-          </h3>
-          <ul>
-            {data.problems.map((p) => (
-              <li key={p} className="problem">
-                {p}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {data.warnings.length > 0 && (
-        <>
-          <h3 className="warn">
-            {data.warnings.length} {data.warnings.length === 1 ? "warning" : "warnings"}
-          </h3>
-          <ul>
-            {data.warnings.map((w) => (
-              <li key={w} className="warn">
-                {w}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <FoldPage>
+        {data.problems.length === 0 ? (
+          <p className="ok">Every file is valid.</p>
+        ) : (
+          <Fold heading="h3" className="problem" title={count(data.problems.length, "problem")} open>
+            <ul>
+              {data.problems.map((p) => (
+                <li key={p} className="problem">
+                  <LongText text={p} />
+                </li>
+              ))}
+            </ul>
+          </Fold>
+        )}
+        {data.warnings.length > 0 && (
+          <Fold heading="h3" className="warn" title={count(data.warnings.length, "warning")} open={data.warnings.length <= SHORT}>
+            <ul>
+              {data.warnings.map((w) => (
+                <li key={w} className="warn">
+                  <LongText text={w} />
+                </li>
+              ))}
+            </ul>
+          </Fold>
+        )}
+      </FoldPage>
     </section>
   );
 }
