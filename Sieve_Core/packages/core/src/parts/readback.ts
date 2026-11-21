@@ -55,6 +55,13 @@ function plainYes(config: Config, text: string): boolean {
   return pattern(config, "readback.plain_yes").test(said) && !pattern(config, "readback.not_plain_yes").test(said);
 }
 
+/** How many numbered items a read-back approves: its numbered lines, less those it marks still open. */
+export function approvedItems(config: Config, readback: string): number {
+  const item = pattern(config, "readback.item");
+  const open = pattern(config, "readback.item_open");
+  return readback.split("\n").filter((line) => item.test(line) && !open.test(line)).length;
+}
+
 /** Whether a read-back is waiting for the owner's yes in this session. */
 export function isPending(folder: string): boolean {
   return load<ReadbackState>(file(folder), structuredClone(EMPTY)).pending !== null;
@@ -97,7 +104,8 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
   if (does === "confirm") {
     state.confirmed.push({ readback: before, owner: prompt, at: now });
     save(file(folder), { ...state, pending: null });
-    return "The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.";
+    const several = approvedItems(config, before) > 1 ? " Several items are approved: when you report, say which item (by its number) each change is for." : "";
+    return `The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.${several}`;
   }
   // A read-back already waiting stays held while the owner asks.
   if (does === "question") return state.pending ? STILL_WAITS : "";

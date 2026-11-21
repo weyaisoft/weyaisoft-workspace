@@ -100,6 +100,27 @@ describe("changes made while a read-back waited", () => {
   });
 });
 
+describe("changes under several approved items", () => {
+  const TWO = "Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\n2. CACHE_TTL: yes.\n3. still open";
+  function confirmed(): void {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: TWO, owner: "yes", at: "2026-11-21T10:00:00Z" }] }));
+    action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: "app/cache.py" });
+  }
+
+  it("are reported when the agent's reply doesn't say which item each change was for", async () => {
+    confirmed();
+    agentSaid("Done: the cache module is in place and the setting is added.");
+    expect((await stop()).systemMessage).toContain("changed files under 2 approved items without saying which item each change was for");
+  });
+
+  it("are not reported when the reply names the items", async () => {
+    confirmed();
+    agentSaid("For 1: app/cache.py now uses Redis. Item 2 is next.");
+    expect(await stop()).toEqual({});
+  });
+});
+
 describe("work promised this turn and not done", () => {
   it("is reported when the agent stops without asking the owner anything", async () => {
     commitment("c-old", "Old promise", "2000-01-01T00:00:00Z");

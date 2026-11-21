@@ -113,7 +113,9 @@
 
 ## Open questions for the owner (one at a time)
 
-- When more than one approved item is open, may the agent be required to say which item each change is for?
+- ~~When more than one approved item is open, may the agent be required to say which item each change is for?~~ Yes
+  (decided by the agent, owner: "do them all", 2026-11-21): a confirmed read-back approving several items tells the
+  agent to say which item each change is for, and the on-stop check reports changes whose report names none.
 - ~~Do core rules apply by default in a repo whose CLAUDE.md doesn't state them?~~ Yes (owner, 2026-11-21).
 - ~~In `sieve setup`: which subscriptions are behind the cliproxy.~~ Not asked (owner, 2026-11-21): the cliproxy's
   management interface says which models are on a subscription or API and which are available; plans and tiers

@@ -18,7 +18,10 @@
         "readback.plain_yes",
         "readback.not_plain_yes",
         "readback.owner_asks",
-        "readback.owner_answers"
+        "readback.owner_answers",
+        "readback.item",
+        "readback.item_open",
+        "readback.names_item"
       ],
       "lists": [
         "readback.read_only"
@@ -160,6 +163,51 @@
         "NVIDIA GeForce RTX 4090",
         "Sieve reads it in memory and never prints it",
         "risk-assessment-for-the-quarterly-plan"
+      ]
+    },
+    "readback.item": {
+      "what": "A numbered item in a read-back: a line starting with its number.",
+      "regex": "^[ \\t>*_]*\\d+[.)]\\s",
+      "flags": "",
+      "must_match": [
+        "1. Redis: yes.",
+        "**2. Core rules by default:** yes",
+        "  3) still open"
+      ],
+      "must_not_match": [
+        "   Approving this will: change app/cache.py.",
+        "Version 2.0 is out",
+        "It costs 3.50 a month"
+      ]
+    },
+    "readback.item_open": {
+      "what": "A read-back item the owner hasn't answered or approved.",
+      "regex": "still open|not (?:yet )?approved|still waiting|waits for (?:the owner|your)",
+      "flags": "i",
+      "must_match": [
+        "3. still open",
+        "2. **Your rule against limits:** Still waiting for your yes.",
+        "4. Not approved: the rename."
+      ],
+      "must_not_match": [
+        "1. Redis: yes.",
+        "2. Open the cache: yes, approved."
+      ]
+    },
+    "readback.names_item": {
+      "what": "The agent's reply says which approved item a change was for: \"for 2\", \"item 1\", \"#3\", or a numbered report.",
+      "regex": "\\b(?:item|for|re:?)\\s*#?\\d+\\b|#\\d+\\b|^[ \\t>*_]*\\d+[.):]\\s",
+      "flags": "im",
+      "must_match": [
+        "For 1: app/cache.py now uses Redis.",
+        "Item 2 is next.",
+        "Done:\n1. Redis added.\n2. Setting added.",
+        "re #3: renamed"
+      ],
+      "must_not_match": [
+        "Done: the cache module is in place and the setting is added.",
+        "All 296 tests pass.",
+        "It took 2 minutes."
       ]
     },
     "readback.mark": {
