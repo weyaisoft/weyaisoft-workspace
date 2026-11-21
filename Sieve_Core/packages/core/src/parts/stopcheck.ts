@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { pattern, type Config } from "../config.js";
 import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
-import { changesFiles, prose, type ReadbackState } from "./readback.js";
+import { approvedItems, changesFiles, prose, type ReadbackState } from "./readback.js";
 
 interface Seen {
   /** Lines of actions.jsonl already looked at. */
@@ -78,6 +78,17 @@ export function onStop(config: Config, root: string, folder: string, session: st
       const lines = changed.map((a) => `${a.tool} ${String(a.input ?? "")}`);
       said.push(`Sieve: changes were made while a read-back was waiting for the owner's yes:\n${list(lines)}`);
       fileProblem(root, session, now, `The agent changed files while a read-back was waiting for the owner's yes (${lines.join("; ")})`);
+    }
+  }
+
+  // Several items approved (owner, 2026-11-21): the report says which item each change was for.
+  const last = readback.confirmed.at(-1);
+  if (last && config.settings.readback.enabled) {
+    const items = approvedItems(config, last.readback);
+    const readOnly = config.rules.lists["readback.read_only"];
+    const changed = fresh.some((a) => a.ok === true && (a.at ?? "") >= last.at && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly));
+    if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply)) {
+      said.push(`Sieve: the agent changed files under ${items} approved items without saying which item each change was for. Say it in your next reply.`);
     }
   }
 

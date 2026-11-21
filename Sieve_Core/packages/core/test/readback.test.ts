@@ -71,6 +71,18 @@ describe("the read-back", () => {
     expect(state.confirmed[0].readback).toContain("1. Redis: yes.");
   });
 
+  // Owner's open question, decided 2026-11-21 ("do them all"): with several approved items, each change says which.
+  it("asks the agent to say which item each change is for when the confirmed read-back approves several", async () => {
+    agentSaid(QUESTIONS);
+    await say("yes go ahead");
+    agentSaid("Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\n2. CACHE_TTL: yes.\n   Approving this will: add a setting.\n3. still open\nConfirm?");
+    expect(await say("yes")).toContain("say which item (by its number) each change is for");
+    agentSaid(QUESTIONS);
+    await say("yes go ahead");
+    agentSaid("Read-back:\n1. Redis: yes.\n   Approving this will: change app/cache.py.\n2. still open\n3. still open\nConfirm?");
+    expect(await say("yes")).not.toContain("each change is for");
+  });
+
   it("keeps the owner's words and the confirmed read-back whole, however long", async () => {
     agentSaid(QUESTIONS);
     const answer = `yes go ahead ${"and also this ".repeat(60)}END`;
