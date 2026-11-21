@@ -6,7 +6,21 @@
  * validates every file in every layer; `sieve explain` shows the final values and where each came from.
  */
 import { pathToFileURL } from "node:url";
-import { checkConfig, explainConfig, installHooks, loadConfig, runExamples, type Config } from "sieve-core";
+import { homedir } from "node:os";
+import {
+  answer,
+  checkConfig,
+  defaultProbe,
+  detect,
+  explainConfig,
+  installHooks,
+  loadConfig,
+  openQuestions,
+  runExamples,
+  skip,
+  type Config,
+  type Probe,
+} from "sieve-core";
 
 const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
@@ -14,6 +28,10 @@ const USAGE = [
   "  sieve install   write Claude Code's hooks for this project from hooks.json",
   "  sieve check     validate every file in every layer",
   "  sieve explain [path]   show what each layer changed (or every value under path) and where it came from",
+  "  sieve setup [--remote <ssh name>]...   describe the machines, the cliproxy and its models in systems.json, then list the questions left",
+  "  sieve setup questions                  list the questions left",
+  "  sieve setup answer <path> <value>      record the owner's answer (JSON, or text)",
+  "  sieve setup skip <path>                record that the owner skipped it",
   "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
 ].join("\n");
 
@@ -42,6 +60,12 @@ function install(project: string, config: Config, print: Print): number {
     const result = installHooks(project, config);
     const events = result.events.join(", ") || "no events";
     print(result.changed ? `sieve install: wrote ${result.file} (Sieve runs at ${events}).` : `sieve install: ${result.file} already up to date (${events}).`);
+    const unchosen = Object.entries(config.systems.roles ?? {})
+      .filter(([name, role]) => !role.model && !(config.systems.skipped ?? []).some((s) => `roles.${name}` === s || `roles.${name}`.startsWith(`${s}.`)))
+      .map(([name]) => name);
+    if (unchosen.length) {
+      print(`! No model chosen yet for: ${unchosen.join(", ")}. Choose each model and effort with the owner: sieve setup.`);
+    }
     return 0;
   } catch (error) {
     print(`sieve install: nothing written. ${(error as Error).message}`);
@@ -72,11 +96,62 @@ function explain(config: Config, prefix: string, print: Print): number {
   return 0;
 }
 
-export function run(args: string[], env: NodeJS.ProcessEnv, print: Print): number {
+function questions(project: string, env: NodeJS.ProcessEnv, print: Print): number {
+  const open = openQuestions(loadConfig(project, env));
+  if (!open.length) {
+    print("sieve setup: nothing left to ask.");
+    return 0;
+  }
+  print(`Questions left (${open.length}). Ask the owner one at a time; each can be skipped.`);
+  open.forEach((q, i) => {
+    print(`${i + 1}. ${q.path}: ${q.question}`);
+    if (q.suggestion !== null) print(`   Suggested: ${q.suggestion}${q.why ? ` (${q.why})` : ""}`);
+    else if (q.why) print(`   ${q.why}`);
+    if (q.options.length) print(`   Offered: ${q.options.join(", ")}`);
+  });
+  print("Record each: sieve setup answer <path> <value>   or   sieve setup skip <path>");
+  return 0;
+}
+
+async function setup(project: string, env: NodeJS.ProcessEnv, words: string[], remotes: string[], print: Print, probe?: Probe): Promise<number> {
+  const [sub, path, ...rest] = words;
+  if (sub === "questions") return questions(project, env, print);
+  if (sub === "answer" || sub === "skip") {
+    if (!path || (sub === "answer" && !rest.length)) {
+      print(USAGE);
+      return 2;
+    }
+    const result = sub === "answer" ? answer(project, env, path, rest.join(" ")) : skip(project, env, path);
+    if (result.problems.length) {
+      for (const problem of result.problems) print(`✗ ${problem}`);
+      print(`sieve setup: nothing recorded for ${path}.`);
+      return 1;
+    }
+    print(`sieve setup: ${sub === "answer" ? "recorded" : "skipped"} ${path}.`);
+    return 0;
+  }
+  if (sub !== undefined) {
+    print(USAGE);
+    return 2;
+  }
+  const result = await detect(project, env, probe ?? defaultProbe(homedir()), remotes.length ? { remotes } : {});
+  print(`sieve setup: wrote ${result.file} (where keys are kept, never their values).`);
+  for (const note of result.notes) print(`! ${note}`);
+  return questions(project, env, print);
+}
+
+export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?: Probe): number | Promise<number> {
   const at = args.indexOf("--project");
   const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || process.cwd();
-  const words = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--project");
+  const remotes = args.flatMap((a, i) => (args[i - 1] === "--remote" ? [a] : []));
+  const words = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--project" && args[i - 1] !== "--remote");
   const [command, prefix = ""] = words;
+  if (command === "setup") {
+    return setup(project, env, words.slice(1), remotes, print, probe).catch((error: Error) => {
+      print(`sieve setup: ${error.message}`);
+      return 1;
+    });
+  }
   if (!["test", "install", "check", "explain"].includes(command ?? "")) {
     print(USAGE);
     return 2;
@@ -94,5 +169,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print): numbe
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = run(process.argv.slice(2), process.env, (line) => console.log(line));
+  void Promise.resolve(run(process.argv.slice(2), process.env, (line) => console.log(line))).then((code) => {
+    process.exitCode = code;
+  });
 }

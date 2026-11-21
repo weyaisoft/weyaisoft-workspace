@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "what": "The machines Sieve runs on and how they reach each other, the subscriptions, providers, models and effort levels the cliproxy offers, where keys are kept (never their values) and how Sieve reads them, and which model does each of Sieve's jobs, with fallbacks. `sieve setup` fills it in a repository's layer: it finds what it can, then asks the rest (each question can be skipped). A fallback is never silent: Sieve announces every switch.",
+  "remotes": [],
+  "machines": {},
+  "connections": {},
+  "proxies": {},
+  "subscriptions": {},
+  "providers": {},
+  "keys": {},
+  "read_with": {
+    "dotenv": "a KEY=value line in a .env file; field is the variable's name",
+    "json": "a value in a JSON file; field is its dotted path",
+    "json-header": "a header line (Name: value) held in a JSON file; field is the dotted path, then # and the header's name"
+  },
+  "known_efforts": {
+    "claude-5": {
+      "match": "^claude-(opus|sonnet|fable)-5",
+      "levels": ["low", "medium", "high", "xhigh", "max"],
+      "source": "Claude Code's own effort setting for Claude 5 models; confirm at setup"
+    },
+    "openai-reasoning": {
+      "match": "^gpt-[56]",
+      "levels": ["low", "medium", "high", "xhigh"],
+      "source": "Codex's model_reasoning_effort; confirm at setup"
+    }
+  },
+  "roles": {
+    "default": {
+      "what": "Any model step that has no role of its own.",
+      "model": null,
+      "effort": null,
+      "timeout_seconds": 60,
+      "fallbacks": [],
+      "when_all_fail": "skip",
+      "suggest": { "models": ["claude-sonnet-5-5", "claude-opus-5-5", "gpt-6.1-sol"], "effort": "medium", "why": "a capable model at a middle effort, for steps without a role of their own" }
+    },
+    "judge": {
+      "what": "Reads whether the owner's message answers or approves something, for the read-back. Runs on every message, so it must be fast.",
+      "model": null,
+      "effort": null,
+      "timeout_seconds": 8,
+      "fallbacks": [],
+      "when_all_fail": "patterns",
+      "suggest": { "models": ["claude-haiku-5-5", "gpt-6-luna", "claude-sonnet-5-5"], "effort": "low", "why": "fast and cheap, since it runs on every message; the choice is confirmed by its score on the read-back's test cases" }
+    },
+    "batch": {
+      "what": "Reads whole sessions into the ten buckets at Stop. Slower is fine; accuracy matters.",
+      "model": null,
+      "effort": null,
+      "timeout_seconds": 300,
+      "fallbacks": [],
+      "when_all_fail": "skip",
+      "suggest": { "models": ["claude-sonnet-5-5", "claude-opus-5-5", "gpt-6.1-sol"], "effort": "medium", "why": "reads long transcripts accurately without the cost of the largest model" }
+    },
+    "summarise": {
+      "what": "Writes the brief at session start and repairs what a compaction summary lost.",
+      "model": null,
+      "effort": null,
+      "timeout_seconds": 60,
+      "fallbacks": [],
+      "when_all_fail": "skip",
+      "suggest": { "models": ["claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.1-sol"], "effort": "low", "why": "short, well-defined writing that must arrive quickly at session start" }
+    }
+  },
+  "skipped": []
+}

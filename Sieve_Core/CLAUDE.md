@@ -26,8 +26,10 @@ changes.
 1. Read `docs/open-commitments.md`: what is built, what is next, and the open questions for the owner.
 2. **Built so far:** the approval read-back with the hold on changes (it runs on your own session here), and the core's
    files as designed in `docs/design/core-config.md`: settings, rules, hooks, buckets and instructions in three layers,
-   with `sieve test`, `sieve check`, `sieve explain` and `sieve install` (`node packages/cli/dist/sieve.js`).
-   **Next:** the ten buckets and four hook moments.
+   with `sieve test`, `sieve check`, `sieve explain` and `sieve install` (`node packages/cli/dist/sieve.js`); and
+   `.sieve/config/systems.json` from `sieve setup`: both PCs, both cliproxies and their models, where keys are kept
+   (never values), and which model does each of Sieve's jobs.
+   **Next:** the model judge for the read-back, then the ten buckets and four hook moments.
 3. **Reaching the other PC** (SSH, Tailscale, PowerShell quirks, GitHub limits): your global `~/.claude/CLAUDE.md`
    on either PC says how. Don't ask the owner.
 4. **Questions for the session that set this project up** (on the Ubuntu PC, in T3): send them with
@@ -76,7 +78,8 @@ new design, tested here, and its record says where it came from. Faults it found
 ## Hard rules
 
 - No secrets in code, commits or logs. Never print `.env` values, tokens or `~/.codex/config.toml` whole.
-- Model calls only through the cliproxy (127.0.0.1:18317); never a provider API key.
+- Model calls only through the cliproxy on the machine itself (127.0.0.1:8317 on Windows, 127.0.0.1:18317 on Ubuntu;
+  `systems.json` says where each one's key is kept); never a provider API key. Never print a key: read it in memory.
 - Every child process starts hidden (`windowsHide: true` in Node).
 - No force-push, no history rewrite.
 - No writes outside this repository except scratch and temp.

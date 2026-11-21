@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { FILES, layers, loadConfig, readJson, type Config } from "./config.js";
 import { layersOf } from "./examples.js";
 import { plannedHooks } from "./install.js";
+import { checkSystems } from "./systems.js";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -61,11 +62,11 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
 
   // Settings are closed at every level; hooks.json only at its top (new events and parts are checked below).
   for (const layer of ["user", "repo"]) {
-    for (const file of ["settings.json", "hooks.json"]) {
+    for (const file of ["settings.json", "hooks.json", "systems.json"]) {
       const over = raw[layer]?.[file];
       if (over === undefined) continue;
       const name = file.replace(".json", "");
-      const closed = (path: string) => name === "settings" || path === "hooks";
+      const closed = (path: string) => name === "settings" || path === "hooks" || path === "systems";
       compareTypes(over, raw.core![file] as Json, name, layer, closed, problems);
     }
   }
@@ -126,6 +127,17 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     }
   }
   const warnings = config.removed.map((r) => `${r.path} (${r.layer}): removes ${r.items.join(", ")}`);
+  // Core rules apply by default (owner, 2026-11-21): a rule that waits for a repo's own rules to state it is flagged.
+  for (const rule of config.rules.rules ?? []) {
+    if (rule.needs_user_rule) {
+      warnings.push(`rule ${rule.id} (${label(config, "rules.rules")}): needs_user_rule is true, but core rules apply by default; it applies whatever the repo's own rules say`);
+    }
+  }
+  const layered: Record<string, unknown> = {};
+  for (const layer of ["user", "repo"]) if (raw[layer]?.["systems.json"] !== undefined) layered[layer] = raw[layer]!["systems.json"];
+  const systems = checkSystems(config, layered);
+  problems.push(...systems.problems);
+  warnings.push(...systems.warnings);
   return { problems, warnings, layers: found };
 }
 

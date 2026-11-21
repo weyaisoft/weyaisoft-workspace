@@ -28,7 +28,7 @@ One folder, `core/`, shipped with the package:
 
 | File | What it holds |
 |---|---|
-| `settings.json` | every switch and value: model, effort, proxy address, read-back on/off, impact on/off, timeouts, limits |
+| `settings.json` | every switch and value: read-back on/off, impact on/off, timeouts, limits (models, effort and the cliproxy are in `systems.json`, below) |
 | `buckets.json` | the ten buckets: name, what each holds, its reader's instructions file, what the brief shows from it, which hook moments use it |
 | `rules.json` | the core's own enforcement rules: what each guards, at which moment, its patterns, what it does (stop, ask, warn, record), on/off, and its test examples |
 | `hooks.json` | the four moments: which Claude Code events, which parts run, in what order, with what time limit |
@@ -48,8 +48,8 @@ show what was changed and where (`sieve explain`).
 ### 3. The user's rules stay theirs
 
 The user's rules stay in CLAUDE.md and skills, as now. Each core rule says whether it always applies or only when the
-user's own rules state it (`needs_user_rule: true/false`). This settles, rule by rule, the earlier question of whether
-core rules hold in a repo whose CLAUDE.md doesn't mention them.
+user's own rules state it (`needs_user_rule: true/false`). The owner decided (2026-11-21) that core rules apply by
+default, so every core rule has `needs_user_rule: false` and `sieve check` warns about one that doesn't.
 
 ### 4. Extending it
 
@@ -151,8 +151,28 @@ The owner doesn't want the old system or its follow-up work contaminating the ne
 
 ## Decisions for the owner
 
-1. **The language of the npm package.** Sieve is written in Python. An npm package can carry the Python, so anyone
-   installing it also needs Python, or Sieve can be rewritten in JavaScript, which installs anywhere Node runs but is a
-   large rewrite.
-2. **Whether core rules apply by default** in a repo whose CLAUDE.md doesn't state them (the default for
-   `needs_user_rule`).
+1. **The language of the npm package.** Decided (owner, 2026-11-20): TypeScript and Node.
+2. **Whether core rules apply by default** in a repo whose CLAUDE.md doesn't state them. Decided (owner, 2026-11-21):
+   yes. Core rules apply by default; `sieve check` warns about any rule with `needs_user_rule: true`.
+
+## systems.json: the machines, the models and who does what (owner, 2026-11-21)
+
+A sixth file in the layers, filled in a repository's layer by `sieve setup`:
+
+- **Machines and connections:** OS, CPU, cores, memory and GPUs of this machine and the others named (reached over
+  SSH), and each SSH route between them with its network (Tailscale, LAN, internet).
+- **The cliproxy and what it offers:** each machine's local cliproxy, the providers and models it lists, and each
+  model's effort levels (from its own entry, else a known family in `known_efforts`, confirmed at setup).
+- **Keys:** where each is kept (machine, file, the variable or field) and how Sieve reads it (`read_with`: `dotenv`,
+  `json`, `json-header`), never the value. Sieve reads a key in memory only for the request that needs it.
+  `sieve check` fails on any value that looks like a secret, naming where it is, never what it is.
+- **Roles:** which model does each of Sieve's jobs (`default`, `judge`, `batch`, `summarise`; a layer adds more with no
+  code): model, effort, time limit, fallbacks in order, and what happens when all fail (`patterns` or `skip`).
+  `sieve check` fails on a model the cliproxy doesn't offer or an effort it doesn't have.
+- **No silent fallback.** Every switch to a fallback, to the patterns or to skipping a step is announced to the owner
+  and the agent, and recorded; a switch that can't be announced is not made.
+- **Chosen with the owner.** When Sieve is set up in a repository, the agent goes through `sieve setup`'s questions
+  with the owner one at a time (each can be skipped): it shows what the cliproxy offers and suggests a model and effort
+  per role, with a reason. `sieve install` and `sieve check` say which roles have no model yet.
+
+This replaces "model, effort, proxy address" in `settings.json`.

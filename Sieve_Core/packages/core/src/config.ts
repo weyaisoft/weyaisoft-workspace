@@ -8,9 +8,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Systems } from "./systems.js";
 
 export const CORE_CONFIG = resolve(dirname(fileURLToPath(import.meta.url)), "..", "config");
-export const FILES = ["settings.json", "rules.json", "hooks.json", "buckets.json"] as const;
+export const FILES = ["settings.json", "rules.json", "hooks.json", "buckets.json", "systems.json"] as const;
 export type Layer = { name: "core" | "user" | "repo"; dir: string };
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -60,6 +61,7 @@ export interface Config {
     timeout_seconds: number;
   };
   buckets: { sources: Record<string, string>; buckets: Record<string, Bucket> };
+  systems: Systems;
   instructions: (name: string) => string;
   origin: Record<string, string>; // "settings.readback.impact" -> "repo"
   removed: Removal[];
