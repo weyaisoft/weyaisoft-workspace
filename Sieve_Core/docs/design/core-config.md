@@ -89,7 +89,8 @@ matching words or meaning. The core should record the link when the change is ma
    its items. When only one item is approved, plain code ties it. When several are, the agent says which item the change
    is for (in the call's description), and Sieve checks that the item exists and is approved.
 3. **The commit carries them.** Sieve adds the item ids to the commit message, so the link survives in Git and anyone
-   can see it.
+   can see it. (Built 2026-11-21 as a record only: each commit and its items go into `.sieve/state/links.jsonl`; the
+   brief for the work said not to rewrite the agent's command or install git hooks.)
 4. **SemAtlas carries them forward.** The change's code id follows the code through renames and moves, so "where is
    decision X now" is a lookup, not a search.
 5. **Meaning search stays as a fallback** for old history recorded before this, and says plainly that it is a guess.

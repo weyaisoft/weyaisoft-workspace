@@ -10,3 +10,4 @@ export { parseRules, refreshRules, ruleFiles, type Rule, type RulesBucket } from
 export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
 export { loadBucket, type BucketItem } from "./reading.js";
+export { findChanges, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";

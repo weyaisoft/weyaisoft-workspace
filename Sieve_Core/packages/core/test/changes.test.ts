@@ -1,0 +1,302 @@
+// Change memory and decision-to-code links (docs/design/core-config.md, "Change memory (DIFFMEM) as part of the core"
+// and "Making decision-to-code robust"; owner approved, 2026-11-21). For every call that can change files, Sieve
+// snapshots the project's working tree before and after, with its own index and object folder so the repository's
+// index and objects are never touched, and keeps the exact change. After a confirmed read-back each change is tied to
+// the approved item it is for, and a commit's changes carry those items into links.jsonl. These tests use a real git
+// repository with the project one folder down, as Sieve_Core sits in the monorepo.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { handle } from "../src/hook.js";
+import { findChanges, readChanges, readLinks } from "../src/parts/changes.js";
+
+let repo: string;
+let project: string;
+let env: NodeJS.ProcessEnv;
+let transcript: string;
+const root = () => join(project, ".sieve", "state");
+const session = () => join(root(), "C");
+
+const git = (...args: string[]) =>
+  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false", ...args], {
+    cwd: repo,
+    encoding: "utf8",
+    windowsHide: true,
+  });
+
+const base = () => ({ session_id: "C", cwd: project, transcript_path: transcript });
+const pre = (tool: string, id: string, input: object, extra: object = {}) =>
+  handle({ hook_event_name: "PreToolUse", ...base(), tool_name: tool, tool_use_id: id, tool_input: input, ...extra }, env);
+const post = (tool: string, id: string, input: object, extra: object = {}) =>
+  handle({ hook_event_name: "PostToolUse", ...base(), tool_name: tool, tool_use_id: id, tool_input: input, tool_response: {}, ...extra }, env);
+const failed = (tool: string, id: string, input: object) =>
+  handle({ hook_event_name: "PostToolUseFailure", ...base(), tool_name: tool, tool_use_id: id, tool_input: input, error: "Exit code 1" }, env);
+
+/** A call that runs `act` between its before and after hooks, as Claude Code runs the tool between them. */
+async function call(tool: string, id: string, input: object, act: () => void, extra: object = {}): Promise<void> {
+  const out = await pre(tool, id, input, extra);
+  expect(out).toEqual({});
+  act();
+  await post(tool, id, input, extra);
+}
+
+const changes = () => readChanges(root()).filter((c) => !c.note);
+/** Before-snapshots still waiting for their call to finish. */
+const pending = () => (existsSync(join(session(), "changes-pending")) ? readdirSync(join(session(), "changes-pending")) : []);
+const write = (path: string, text: string) => writeFileSync(join(project, path), text);
+
+function confirmed(readback: string): void {
+  mkdirSync(session(), { recursive: true });
+  writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback, owner: "yes", at: "2026-11-21T10:00:00.000Z" }] }));
+}
+
+function agentSaid(text: string): void {
+  writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } })}\n`);
+}
+
+beforeEach(() => {
+  repo = mkdtempSync(join(tmpdir(), "sieve-changes-"));
+  project = join(repo, "proj");
+  mkdirSync(project);
+  transcript = join(repo, "t.jsonl");
+  env = { SIEVE_HOME: join(repo, "sieve-home"), HOME: join(repo, "home") };
+  // The record part runs too, as it does live, so the state folder fills while the snapshots are taken.
+  mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+  writeFileSync(
+    join(project, ".sieve", "config", "hooks.json"),
+    JSON.stringify({ parts: { PreToolUse: ["readback", "changes"], PostToolUse: ["record", "changes"], PostToolUseFailure: ["record", "changes"] } }),
+  );
+  git("init", "-q");
+  writeFileSync(join(repo, ".gitignore"), "proj/.sieve/state/\nt.jsonl\nsieve-home/\nhome/\n");
+  writeFileSync(join(repo, "outside.txt"), "outside\n");
+  write("a.ts", "export const a = 1;\n");
+  write("b.ts", "export const b = 2;\n");
+  git("add", "-A");
+  git("commit", "-q", "-m", "start");
+});
+afterEach(() => rmSync(repo, { recursive: true, force: true }));
+
+describe("the exact change of each call", () => {
+  it("keeps what an edit changed, scoped to the project, without touching the repository's index or objects", async () => {
+    await call("Edit", "e1", { file_path: join(project, "a.ts"), old_string: "1", new_string: "10" }, () => {
+      write("a.ts", "export const a = 10;\n");
+      writeFileSync(join(repo, "outside.txt"), "changed outside the project\n");
+    });
+    const [change] = changes();
+    expect(change).toMatchObject({ id: "e1", tool: "Edit", ok: true, files: [{ path: "a.ts", status: "M" }] });
+    expect(change.before).toMatch(/^[0-9a-f]{40}$/);
+    expect(change.after).toMatch(/^[0-9a-f]{40}$/);
+    expect(change.before).not.toBe(change.after);
+    // The before tree is the project's folder at HEAD: the snapshot is of the project, not the whole repository.
+    expect(change.before).toBe(git("rev-parse", "HEAD:proj").trim());
+    expect(change.diff).toContain("-export const a = 1;");
+    expect(change.diff).toContain("+export const a = 10;");
+    expect(change.diff).not.toContain("outside");
+    // The repository's own index still has nothing staged, and the new content isn't in its objects.
+    expect(git("diff", "--cached", "--name-only")).toBe("");
+    const blob = git("hash-object", "proj/a.ts").trim();
+    expect(() => git("cat-file", "-e", blob)).toThrow();
+  });
+
+  it("keeps a shell command's real effect, not just the command", async () => {
+    await call("Bash", "b1", { command: "./tidy.sh", description: "Tidy the sources" }, () => {
+      unlinkSync(join(project, "b.ts"));
+      mkdirSync(join(project, "lib"));
+      write("lib/c.ts", "export const c = 3;\n");
+    });
+    const [change] = changes();
+    expect(change).toMatchObject({ id: "b1", tool: "Bash", action: "Tidy the sources", input: "./tidy.sh" });
+    expect(change.files).toEqual([
+      { path: "b.ts", status: "D" },
+      { path: "lib/c.ts", status: "A" },
+    ]);
+    expect(change.diff).toContain("+export const c = 3;");
+    expect(change.diff).toContain("-export const b = 2;");
+  });
+
+  it("follows each change from the last: a second call starts where the first left off", async () => {
+    await call("Write", "w1", { file_path: join(project, "a.ts") }, () => write("a.ts", "one\n"));
+    await call("Write", "w2", { file_path: join(project, "a.ts") }, () => write("a.ts", "two\n"));
+    const [first, second] = changes();
+    expect(second?.before).toBe(first?.after);
+    expect(second?.diff).toContain("-one");
+    expect(second?.diff).toContain("+two");
+  });
+
+  it("records a change made by a call that failed", async () => {
+    await pre("Bash", "f1", { command: "npm run gen" });
+    write("gen.ts", "half written\n");
+    await failed("Bash", "f1", { command: "npm run gen" });
+    expect(changes()[0]).toMatchObject({ id: "f1", ok: false, files: [{ path: "gen.ts", status: "A" }] });
+  });
+
+  it("says which sub-agent made the change", async () => {
+    await call("Edit", "s1", { file_path: join(project, "a.ts") }, () => write("a.ts", "x\n"), { agent_id: "a01", agent_type: "general-purpose" });
+    expect(changes()[0]).toMatchObject({ id: "s1", agent: { id: "a01", type: "general-purpose" } });
+  });
+
+  it("takes no snapshot for read-only commands or tools that change nothing, and keeps no line for a call that changed nothing", async () => {
+    await call("Bash", "r1", { command: "git status --short" }, () => write("a.ts", "changed by someone else\n"));
+    await call("Read", "r2", { file_path: join(project, "a.ts") }, () => undefined);
+    await call("Bash", "r3", { command: "npm test" }, () => undefined);
+    expect(changes()).toEqual([]);
+    expect(pending()).toEqual([]);
+  });
+
+  it("leaves Sieve's own state folder out even when git doesn't ignore it", async () => {
+    writeFileSync(join(repo, ".gitignore"), "t.jsonl\nsieve-home/\nhome/\n");
+    await call("Bash", "n1", { command: "make" }, () => write("made.ts", "made\n"));
+    await call("Bash", "n2", { command: "make again" }, () => write("made2.ts", "made\n"));
+    const all = changes().flatMap((c) => c.files.map((f) => f.path));
+    expect(all).toContain("made.ts");
+    expect(all).toContain("made2.ts");
+    expect(all.some((p) => p.startsWith(".sieve"))).toBe(false);
+  });
+
+  it("never keeps anything that looks like a secret in the diff", async () => {
+    const key = "cpa-0123456789abcdef0123456789abcdef";
+    await call("Bash", "k1", { command: "./configure" }, () => write("settings.ts", `export const key = "${key}";\n`));
+    const text = readFileSync(join(session(), "changes.jsonl"), "utf8");
+    expect(text).not.toContain(key);
+    expect(text).toContain("<redacted>");
+  });
+
+  it("keeps a long diff whole", async () => {
+    const body = Array.from({ length: 3000 }, (_, i) => `line ${i}`).join("\n");
+    await call("Write", "l1", { file_path: join(project, "big.ts") }, () => write("big.ts", `${body}\n`));
+    expect(changes()[0]?.diff).toContain("+line 0\n");
+    expect(changes()[0]?.diff).toContain("+line 2999");
+  });
+
+  it("skips quietly outside a git repository, with one note", async () => {
+    const plain = mkdtempSync(join(tmpdir(), "sieve-nogit-"));
+    try {
+      const input = (id: string) => ({ session_id: "N", cwd: plain, tool_name: "Write", tool_use_id: id, tool_input: { file_path: join(plain, "x") } });
+      for (const id of ["n1", "n2"]) {
+        expect(await handle({ hook_event_name: "PreToolUse", ...input(id) }, env)).toEqual({});
+        writeFileSync(join(plain, "x"), id);
+        expect(await handle({ hook_event_name: "PostToolUse", ...input(id) }, env)).toEqual({});
+      }
+      const lines = readChanges(join(plain, ".sieve", "state"));
+      expect(lines).toHaveLength(1);
+      expect(lines[0]?.note).toContain("not in a git repository");
+    } finally {
+      rmSync(plain, { recursive: true, force: true });
+    }
+  });
+
+  it("is switched off by a setting", async () => {
+    writeFileSync(join(project, ".sieve", "config", "settings.json"), JSON.stringify({ changes: { enabled: false } }));
+    await call("Write", "o1", { file_path: join(project, "a.ts") }, () => write("a.ts", "off\n"));
+    expect(existsSync(join(session(), "changes.jsonl"))).toBe(false);
+  });
+
+  it("is switched on by the core's hooks.json, last before a tool so a stopped call takes no snapshot", () => {
+    const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
+    expect(hooks.parts.PreToolUse.at(-1)).toBe("changes");
+    expect(hooks.parts.PostToolUse).toContain("changes");
+    expect(hooks.parts.PostToolUseFailure).toContain("changes");
+  });
+
+  it("takes no snapshot for a call the read-back holds", async () => {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "go", at: "2026-11-21T10:00:00Z" }, confirmed: [] }));
+    const out = await pre("Edit", "h1", { file_path: join(project, "a.ts") });
+    expect(JSON.stringify(out)).toContain("deny");
+    expect(pending()).toEqual([]);
+  });
+});
+
+describe("each change tied to the approved item it is for", () => {
+  it("is tied to the one item when the read-back approves one", async () => {
+    confirmed("Read-back:\n1. Redis for the cache: yes.\n2. The rename: still open.");
+    await call("Edit", "i1", { file_path: join(project, "a.ts") }, () => write("a.ts", "redis\n"));
+    expect(changes()[0]?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "only item", items: [{ number: 1, text: "Redis for the cache: yes." }] });
+  });
+
+  it("is tied to the item the call's description names when several are approved", async () => {
+    confirmed("Read-back:\n1. **Redis:** yes.\n2. **The setting:** yes.\n3. The rename: still open.");
+    await call("Bash", "i2", { command: "./set.sh", description: "Add the setting (for 2)" }, () => write("a.ts", "setting\n"));
+    await call("Bash", "i3", { command: "./both.sh", description: "Items 1 and 2: wire it up" }, () => write("b.ts", "both\n"));
+    await call("Bash", "i4", { command: "./misc.sh", description: "Tidy up" }, () => write("c.ts", "tidy\n"));
+    await call("Bash", "i5", { command: "./rename.sh", description: "Do #3" }, () => write("d.ts", "renamed\n"));
+    const [two, both, none, open] = changes();
+    expect(two?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "description", items: [{ number: 2, text: "The setting: yes." }] });
+    expect(both?.for?.items.map((i) => i.number)).toEqual([1, 2]);
+    expect(none?.for).toEqual({ readback_at: "2026-11-21T10:00:00.000Z", how: "unnamed", items: [] });
+    expect(open?.for).toMatchObject({ how: "unnamed", items: [], note: "names item 3, which the read-back doesn't approve" });
+  });
+
+  it("takes the item from the agent's words before the call when the tool has no description", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    agentSaid("Item 1 is done. Now for 2: the setting.");
+    await call("Edit", "i6", { file_path: join(project, "a.ts") }, () => write("a.ts", "setting\n"));
+    expect(changes()[0]?.for).toMatchObject({ how: "reply", items: [{ number: 2, text: "The setting: yes." }] });
+  });
+
+  it("does not read a duration as an item", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await call("Bash", "i7", { command: "./wait.sh", description: "Wait for 2 minutes then build" }, () => write("a.ts", "built\n"));
+    expect(changes()[0]?.for).toMatchObject({ how: "unnamed", items: [] });
+  });
+
+  it("carries no item before any read-back is confirmed", async () => {
+    await call("Edit", "i8", { file_path: join(project, "a.ts") }, () => write("a.ts", "free\n"));
+    expect(changes()[0]).not.toHaveProperty("for");
+  });
+});
+
+describe("commits carry the links", () => {
+  it("records which approved items a commit's changes were for, without changing the command or the commit", async () => {
+    confirmed("Read-back:\n1. Redis: yes.\n2. The setting: yes.");
+    await call("Bash", "c1", { command: "./redis.sh", description: "for 1" }, () => write("a.ts", "redis\n"));
+    await call("Bash", "c2", { command: "./setting.sh", description: "for 2" }, () => write("b.ts", "setting\n"));
+    await call("Bash", "c3", { command: "./later.sh", description: "for 2" }, () => write("later.ts", "not committed\n"));
+    const command = 'git add a.ts b.ts && git commit -m "Redis and the setting"';
+    await call("Bash", "g1", { command, description: "Commit" }, () => {
+      git("add", "proj/a.ts", "proj/b.ts");
+      git("commit", "-q", "-m", "Redis and the setting");
+    });
+    const sha = git("rev-parse", "HEAD").trim();
+    expect(git("log", "-1", "--format=%B").trim()).toBe("Redis and the setting");
+    const [link] = readLinks(root());
+    expect(link).toMatchObject({ session: "C", commit: sha, subject: "Redis and the setting", files: ["a.ts", "b.ts"], changes: ["c1", "c2"] });
+    expect(link?.items).toEqual([
+      { readback_at: "2026-11-21T10:00:00.000Z", number: 1, text: "Redis: yes." },
+      { readback_at: "2026-11-21T10:00:00.000Z", number: 2, text: "The setting: yes." },
+    ]);
+
+    // The next commit takes only the changes not yet committed.
+    await call("Bash", "g2", { command: "git commit -am 'Later'" }, () => {
+      git("add", "proj/later.ts");
+      git("commit", "-q", "-m", "Later");
+    });
+    const later = readLinks(root())[1];
+    expect(later).toMatchObject({ subject: "Later", files: ["later.ts"], changes: ["c3"] });
+  });
+
+  it("records nothing for a commit command that made no commit", async () => {
+    await call("Bash", "g3", { command: "git commit -m nothing" }, () => undefined);
+    expect(readLinks(root())).toEqual([]);
+  });
+});
+
+describe("finding the code changes for an approved item", () => {
+  it("finds them by number or by words of the item, with the commits that carry them", async () => {
+    confirmed("Read-back:\n1. Redis for the cache: yes.\n2. The setting: yes.");
+    await call("Bash", "q1", { command: "./redis.sh", description: "for 1" }, () => write("a.ts", "redis\n"));
+    await call("Bash", "q2", { command: "./setting.sh", description: "for 2" }, () => write("b.ts", "setting\n"));
+    await call("Bash", "q3", { command: "git commit -am redis" }, () => {
+      git("add", "proj/a.ts");
+      git("commit", "-q", "-m", "redis");
+    });
+    const byNumber = findChanges(root(), "1");
+    expect(byNumber.changes.map((c) => c.id)).toEqual(["q1"]);
+    expect(byNumber.links.map((l) => l.subject)).toEqual(["redis"]);
+    const byWords = findChanges(root(), "the SETTING");
+    expect(byWords.changes.map((c) => c.id)).toEqual(["q2"]);
+    expect(byWords.links).toEqual([]);
+  });
+});

@@ -20,6 +20,25 @@ function ownerSpoke(entry: Entry): boolean {
   return typeof content === "string" || (Array.isArray(content) && content.some((p) => p?.type === "text"));
 }
 
+/** The agent's latest words: the last text it wrote, as it stands when a tool call it made after them is running. */
+export function lastAgentText(path: string): string {
+  const lines = tail(path);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i] as string;
+    if (!line.trim()) continue;
+    let entry: Entry;
+    try {
+      entry = JSON.parse(line) as Entry;
+    } catch {
+      continue;
+    }
+    if (entry.type !== "assistant" || !Array.isArray(entry.message?.content)) continue;
+    const texts = entry.message.content.filter((p) => p?.type === "text" && p.text).map((p) => p.text as string);
+    if (texts.length) return texts.join("\n");
+  }
+  return "";
+}
+
 /** The agent's last reply to the owner: the text of the assistant entries after the owner's last message. */
 export function lastReply(path: string): string {
   let texts: string[] = [];
