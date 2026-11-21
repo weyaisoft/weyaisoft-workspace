@@ -95,8 +95,14 @@ thread_local! {
 
 fn inputs(v: Option<&Json>, image: &Image) -> Result<Inputs, Error> {
     let Some(v) = v else { return Ok(Inputs::new()); };
-    fields(v, &["at","clock","events","completions","ports","values","state","stored","files","until"])?;
+    fields(v, if cfg!(feature = "measure") { &["at","clock","events","completions","ports","values","state","stored","files","until","unbudgeted"] }
+        else { &["at","clock","events","completions","ports","values","state","stored","files","until"] })?;
     let mut inputs = Inputs::new();
+    // Measurement builds only (README, Measurement): a run with no step, time, value or memory budget.
+    #[cfg(feature = "measure")]
+    if v.get("unbudgeted").map(|b| b.as_bool().ok_or_else(|| bad("unbudgeted must be true or false"))).transpose()? == Some(true) {
+        inputs = inputs.unbudgeted();
+    }
     if let Some(at) = v.get("at") { inputs = inputs.at(integer(at)?); }
     // BRN-0130: the host time a recording reaches, as a live run that waited gives it back to make the run again.
     if let Some(until) = v.get("until") { inputs = inputs.recorded_until(integer(until)?); }
@@ -280,10 +286,20 @@ fn traced(r: &mut Json, document: Option<Result<Json, capsule_runtime::Refusal>>
     if asked { r["secret"] = json!(secret); }
 }
 
+/// Measurement builds only: what the run's byte budget counted, as `measured: {peak_bytes, largest_value}`.
+fn measured(_r: &mut Json) {
+    #[cfg(feature = "measure")]
+    {
+        let m = capsule_runtime::measure::last();
+        _r["measured"] = json!({"peak_bytes": m.peak_bytes, "largest_value": m.largest_value});
+    }
+}
+
 fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let v: Json = serde_json::from_slice(bytes).map_err(|e| bad(format!("request isn't JSON: {e}")))?;
     let op = text(&v,"op")?;
     let extra: &[&str] = match op {
+        "open" if cfg!(feature = "measure") => &["op","image","locale","kept","past_ceilings"],
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
@@ -305,7 +321,12 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     if op == "open" {
         let locale = text(&v,"locale")?;
         let raw = v.get("image").filter(|i| i.is_object()).ok_or_else(|| bad("image must be an object"))?;
-        let image = Image::load(&serde_json::to_vec(raw).expect("JSON serialises")).map_err(refused)?;
+        let bytes = serde_json::to_vec(raw).expect("JSON serialises");
+        // Measurement builds only: an image whose lists may declare more than the schema's 1,024 items.
+        #[cfg(feature = "measure")]
+        let image = if v["past_ceilings"] == true { Image::load_past_ceilings(&bytes) } else { Image::load(&bytes) }.map_err(refused)?;
+        #[cfg(not(feature = "measure"))]
+        let image = Image::load(&bytes).map_err(refused)?;
         // What loading left out, each under its capsule id (or a text or settings entry's path) with the refusal's code
         // and reason (goal 6).
         let left_out: serde_json::Map<String,Json> = image.left_out().iter()
@@ -407,6 +428,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                     r["lasting"] = lasting(session);
                     r["chain"] = chain.map_or(Json::Null,|c| c.to_json());
                     traced(&mut r, document, secret);
+                    measured(&mut r);
                     r
                 }),
             // A live run the host asks to trace is traced once it ends, under the run id given here (BRN-0130 O1).
@@ -425,6 +447,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 let mut r = e.to_json();
                 r["lasting"] = lasting(session);
                 traced(&mut r, document, e.reached_secret(image));
+                measured(&mut r);
                 r
             }),
             "command" => { let (result,on) = session.command_on(name,&inputs,focus); Ok(capsule_runtime::command::reply_on(&result,&on)) }

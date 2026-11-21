@@ -466,6 +466,7 @@ impl<'a> Session<'a> {
     pub(crate) fn walk<'i>(&self, owner: &str, inputs: &'i Inputs) -> Result<Walk<'i>, Refusal> {
         let image = self.image;
         let limit = |id: &str| -> Result<i64, Refusal> {
+            if !inputs.budgeted() { return Ok(i64::MAX); }
             let value = match image.setting(owner, id, inputs)? {
                 Resolved::Value { value, .. } => value,
                 Resolved::Off => image.settings[id]["default"].clone(),

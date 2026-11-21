@@ -181,6 +181,9 @@ pub(crate) struct Meter {
 }
 impl Meter {
     pub(crate) fn new(session: &Session, owner: &str, inputs: &Inputs, timed: bool) -> Result<Self, Refusal> {
+        if !inputs.budgeted() {
+            return Ok(Self { owner: owner.into(), steps: i64::MAX, time: None });
+        }
         let steps = whole(session, owner, "logic.step_budget", inputs)?;
         let time = match inputs.at.filter(|_| timed) {
             Some(at) => Some((at, whole(session, owner, "logic.time_budget_ms", inputs)?)),

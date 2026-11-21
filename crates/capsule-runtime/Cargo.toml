@@ -10,3 +10,8 @@ publish = false
 # (and tests emit the valid corpus's image through it).
 capsule-compiler = { path = "../capsule-compiler" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[features]
+# Measurement only (src/measure.rs, REQ-0010): loading past the list ceilings, runs with no budget, and what a run's
+# byte budget counted. No build the app, the store or the agent tool makes turns it on.
+measure = []
