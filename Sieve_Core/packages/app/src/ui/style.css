@@ -208,3 +208,88 @@ footer {
 .toggle {
   cursor: pointer;
 }
+
+/* Folds (Fold.tsx): every section is a <details>; the summary carries the title and what is inside. */
+.fold-tools {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin: 8px 0;
+}
+.fold-tools button.small {
+  margin-left: 0;
+}
+.fold > summary {
+  overflow-wrap: anywhere;
+}
+.fold > summary .fold-title {
+  display: inline;
+  margin: 0;
+}
+.fold-h2 > summary .fold-title {
+  font-size: 1.4em;
+}
+.fold-h3 > summary .fold-title {
+  font-size: 1.12em;
+}
+.fold-h2 {
+  margin-top: 20px;
+}
+.fold-h2 > summary {
+  border-bottom: 1px solid var(--line);
+}
+.fold-info {
+  font-size: 0.85em;
+}
+.fold-switch {
+  margin: 0 6px 0 0;
+}
+.fold .fold:not(.card) {
+  margin: 6px 0;
+}
+.item-head {
+  margin-bottom: 2px;
+}
+
+/* A long text held to CLAMP_LINES lines (Fold.tsx) until Show all; the whole text is in the page either way. */
+.clamp {
+  max-height: calc(1.45em * 4);
+  overflow: hidden;
+}
+.clamped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+button.show-all {
+  margin: 2px 0 0;
+}
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* A narrow window: tables scroll inside their box, code and quotes take the full width, nothing runs off the page. */
+@media (max-width: 640px) {
+  .app {
+    padding: 0 10px 32px;
+  }
+  .card {
+    padding: 6px 10px;
+  }
+  pre {
+    max-width: none;
+  }
+  th,
+  td {
+    padding: 4px;
+  }
+  table.actions td {
+    min-width: 12ch;
+  }
+  blockquote {
+    margin-left: 6px;
+  }
+  .fold-tools {
+    justify-content: flex-start;
+  }
+}

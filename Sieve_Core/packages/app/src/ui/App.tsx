@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type {
   BucketView,
   CheckResponse,
@@ -10,12 +10,12 @@ import type {
   SettingsResponse,
   WriteResult,
 } from "../server/types";
-import { postJson, useApi } from "./api";
+import { getJson, postJson, useApi } from "./api";
 import { BucketsView } from "./views/Buckets";
 import { CheckView } from "./views/Check";
 import { ModelsView } from "./views/Models";
 import { RulesView } from "./views/Rules";
-import { SessionsView } from "./views/Sessions";
+import { SessionsView, type SessionRecord } from "./views/Sessions";
 import { SettingsView } from "./views/Settings";
 import { Skills } from "./views/Skills";
 import { WriteNotice } from "./views/WriteNotice";
@@ -72,15 +72,17 @@ function Models() {
   return <Loading data={data} error={error}>{(d) => <ModelsView data={d} />}</Loading>;
 }
 
+/** Any number of sessions open at once: each one's record is read (again) whenever it is opened. */
 function Sessions() {
-  const [open, setOpen] = useState<string | null>(null);
   const list = useApi<{ sessions: SessionSummary[] }>("sessions");
-  const detail = useApi<SessionDetail>(open ? `sessions/${encodeURIComponent(open)}` : null);
-  return (
-    <Loading data={list.data} error={list.error}>
-      {(d) => <SessionsView sessions={d.sessions} open={open} detail={open && detail.data?.id === open ? detail.data : null} onOpen={setOpen} />}
-    </Loading>
-  );
+  const [details, setDetails] = useState<Record<string, SessionRecord>>({});
+  const onOpen = useCallback((id: string, open: boolean) => {
+    if (!open) return;
+    getJson<SessionDetail>(`sessions/${encodeURIComponent(id)}`)
+      .then((d) => setDetails((all) => ({ ...all, [id]: d })))
+      .catch((e: Error) => setDetails((all) => ({ ...all, [id]: { error: e.message } })));
+  }, []);
+  return <Loading data={list.data} error={list.error}>{(d) => <SessionsView sessions={d.sessions} details={details} onOpen={onOpen} />}</Loading>;
 }
 
 function Check() {

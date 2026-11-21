@@ -119,6 +119,8 @@
       the state is shown as <redacted>. A request from another site (Host, Origin, or not JSON) is refused.
       Live run on this repo: every endpoint answered; it found the Rules bucket's file has its own shape (fixed, test
       added); a wrong-typed setting was refused and the file left as it was.
+      Long pages fold (owner, 2026-11-21): every section, bucket, session, rule, role and list is a fold whose summary
+      counts what is inside, with Expand all / Collapse all per page; long texts are clamped with Show all; nothing dropped.
       Not done: editing systems.json (that is `sieve setup`), adding new rules or patterns from the app, a refusal
       while the config already fails the check (the owner fixes that by hand), and a look at the pages in a browser
       by the owner.
