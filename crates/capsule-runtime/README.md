@@ -157,3 +157,30 @@ build, with zero disagreements: **29.80 s** and **29.63 s** of test-binary time
 (30.009282 s and 29.820991 s for the complete commands). The same sampler found
 no competing Rust processes in either run, and this seat ran no other checks
 alongside them. Both runs meet the isolated 50 s budget.
+
+## Measurement
+
+The `measure` cargo feature exists for REQ-0010's measurements of the platform's limits
+(`evidence/BRN-0161/list-measurements.md`). No build the app, the store or the agent tool makes
+turns it on. It adds `Image::load_past_ceilings` (an image whose lists and maps declare more than
+the schema's 1,024 items, checked otherwise as `Image::load` checks it), `Inputs::unbudgeted` (no
+step, time, value or memory budget) and `measure::last` (the peak live bytes and the largest value
+the last run's byte budget counted, where `ByteBudget` checks `logic.memory_bytes` and
+`logic.value_bytes`). See `src/measure.rs`.
+
+`tests/list_measure.rs` measures map, filter, reduce and use each over long lists. From the
+repository root:
+
+```sh
+# Proves the harness: step counts worked out from each case's shape, right outputs, and each
+# figure exactly where the shipped runtime refuses (the figure fits, one less is refused).
+cargo test --offline -p capsule-runtime --features measure --test list_measure
+# The full table (heavy: run it on the Ubuntu PC). Writes native.json, the images and the item
+# lists to the folder named. LIST_MEASURE_COUNTS=256,1024 tries it on fewer, smaller counts;
+# LIST_MEASURE_REPEATS sets the timed runs per case (3).
+LIST_MEASURE_OUT=/tmp/claude-1000/lm-out cargo test --offline --release -p capsule-runtime \
+  --features measure --test list_measure -- --ignored --nocapture
+```
+
+Then `crates/capsule-runtime-wasm/measure.mjs` runs the same cases in the browser's runtime
+(that crate's README, Measurement).

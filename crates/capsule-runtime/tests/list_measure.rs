@@ -299,7 +299,8 @@ pub fn run(image: &Image, op: Op, list: &Json, budgets: Budgets) -> Outcome {
     let code = |r: &Option<Runtime>| r.as_ref().map(|r| match r { Runtime::Error { code, .. } => code.clone(), other => format!("{other:?}") });
     let started = Instant::now();
     let (refused, steps, out) = if op == Op::UseEach {
-        let r = session.run(owner, "qa.outer.go", &inputs).unwrap();
+        // As the app runs a script (src/runtime.ts through the ABI's run): in a chain, so logic.chain_steps applies too.
+        let (r, _) = session.run_in_chain(owner, "qa.outer.go", &inputs, None, false).unwrap();
         (code(&r.failure), r.steps.len() as u64, r.outputs.get("out").cloned())
     } else {
         let e = session.evaluate(owner, &inputs).unwrap();
@@ -351,8 +352,11 @@ fn the_figures_are_the_budgets_own_thresholds() {
             // The loader past the ceilings changes nothing about the run.
             let past = run(&Image::load_past_ceilings(compiled(op)).unwrap(), op, &list, Budgets::None);
             assert_eq!((past.refused, past.steps, past.peak_bytes, past.largest_value), (None, measured.steps, measured.peak_bytes, measured.largest_value), "{case}");
-            // Each figure is the budget's own threshold in the shipped runtime.
-            for (id, figure, code) in [(MEMORY, measured.peak_bytes, "memory_budget"), (VALUE, measured.largest_value, "value_size"), (STEP_BUDGET, measured.steps, "step_budget")] {
+            // Each figure is the budget's own threshold in the shipped runtime; a script, run in a chain as the app runs
+            // it, also spends its steps from logic.chain_steps.
+            let mut thresholds = vec![(MEMORY, measured.peak_bytes, "memory_budget"), (VALUE, measured.largest_value, "value_size"), (STEP_BUDGET, measured.steps, "step_budget")];
+            if op == Op::UseEach { thresholds.push(("logic.chain_steps", measured.steps, "chain_budget")); }
+            for (id, figure, code) in thresholds {
                 let at = run(&stock, op, &list, Budgets::One(id, figure));
                 assert_eq!(at.refused, None, "{case}: {id} at {figure}");
                 assert_eq!(at.out, measured.out, "{case}: {id} at {figure}");

@@ -199,6 +199,10 @@ impl Session<'_> {
     /// A chain takes its limits from its independent root's snapshot. Causal requests inherit both the snapshot
     /// and these counters; reading a setting again must not reset or relax the shared budget.
     fn chain_settings(&self, owner: &str, inputs: &Inputs) -> Result<(u64, u64), Refusal> {
+        // A measurement build's unbudgeted run (src/measure.rs): its chain's steps aren't bounded either.
+        if !inputs.budgeted() {
+            return Ok((MAX_CHAIN_RUNS, u64::MAX));
+        }
         let limit = |id: &str, max: u64| -> Result<u64, Refusal> {
             let value = match self.image.setting(owner, id, inputs)? {
                 Resolved::Value { value, .. } => value,
