@@ -11,7 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { pattern, type Config } from "../config.js";
 import { loadBucket, type BucketItem } from "../reading.js";
 import { load, save } from "../state.js";
@@ -29,6 +29,25 @@ interface Action {
   tool?: string;
   ok?: boolean;
   input?: string;
+  /** Set when a sub-agent made the call (record.ts). */
+  agent?: unknown;
+}
+
+const FILE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
+
+/**
+ * Whether a call was the agent's own change to the project: not a sub-agent's, and for file tools, a file inside the
+ * project (a file written in scratch or temp changes nothing the owner approved). Found live, 2026-11-21: the report
+ * came back turn after turn while sub-agents wrote their own files in scratch. Shell commands carry no single path,
+ * so they still count.
+ */
+function ownProjectChange(project: string, a: Action): boolean {
+  if (a.agent) return false;
+  if (!FILE_TOOLS.has(String(a.tool ?? ""))) return true;
+  const path = String(a.input ?? "");
+  if (!path) return true;
+  const inside = relative(resolve(project), resolve(project, path));
+  return inside !== "" && !inside.startsWith("..") && !isAbsolute(inside);
 }
 
 function actions(folder: string): Action[] {
@@ -61,7 +80,7 @@ function list(lines: string[]): string {
 }
 
 /** Stop: what the owner should know about this turn, or "". */
-export function onStop(config: Config, root: string, folder: string, session: string, reply: string, now: string): string {
+export function onStop(config: Config, project: string, root: string, folder: string, session: string, reply: string, now: string): string {
   const seen = load<Seen>(join(folder, "stopcheck.json"), { actions: 0, lastAt: "" });
   const said: string[] = [];
 
@@ -86,7 +105,13 @@ export function onStop(config: Config, root: string, folder: string, session: st
   if (last && config.settings.readback.enabled) {
     const items = approvedItems(config, last.readback);
     const readOnly = config.rules.lists["readback.read_only"];
-    const changed = fresh.some((a) => a.ok === true && (a.at ?? "") >= last.at && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly));
+    const changed = fresh.some(
+      (a) =>
+        a.ok === true &&
+        (a.at ?? "") >= last.at &&
+        ownProjectChange(project, a) &&
+        changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly),
+    );
     if (items > 1 && changed && !pattern(config, "readback.names_item").test(reply)) {
       said.push(`Sieve: the agent changed files under ${items} approved items without saying which item each change was for. Say it in your next reply.`);
     }

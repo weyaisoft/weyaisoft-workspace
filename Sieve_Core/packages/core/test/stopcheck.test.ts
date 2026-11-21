@@ -119,6 +119,38 @@ describe("changes under several approved items", () => {
     agentSaid("For 1: app/cache.py now uses Redis. Item 2 is next.");
     expect(await stop()).toEqual({});
   });
+
+  // Found live (2026-11-21): the warning came back turn after turn while sub-agents wrote their own files in scratch.
+  function confirmedOnly(): void {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: null, confirmed: [{ readback: TWO, owner: "yes", at: "2026-11-21T10:00:00Z" }] }));
+    agentSaid("Done: the tests are running.");
+  }
+
+  it("count only the agent's own changes, not a sub-agent's", async () => {
+    confirmedOnly();
+    action({ at: "2026-11-21T10:02:00Z", tool: "Write", ok: true, input: join(project, "src", "a.ts"), agent: { id: "a1", type: "general-purpose" } });
+    action({ at: "2026-11-21T10:03:00Z", tool: "Bash", ok: true, input: "npm install", agent: { id: "a2", type: null } });
+    expect(await stop()).toEqual({});
+  });
+
+  it("count only changes inside the project, not files written in scratch or temp", async () => {
+    confirmedOnly();
+    for (const outside of [join(tmpdir(), "scratch", "run.mjs"), join(project, "..", "elsewhere", "notes.md"), "/tmp/claude-1000/x.json"]) {
+      action({ at: "2026-11-21T10:02:00Z", tool: "Write", ok: true, input: outside });
+    }
+    expect(await stop()).toEqual({});
+  });
+
+  it("still count the agent's own changes inside the project, by full or relative path", async () => {
+    confirmedOnly();
+    action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: join(project, "src", "cache.ts") });
+    expect((await stop()).systemMessage).toContain("changed files under 2 approved items");
+    action({ at: "2026-11-21T10:04:00Z", tool: "Edit", ok: true, input: "src/other.ts" });
+    expect((await stop()).systemMessage).toContain("changed files under 2 approved items");
+    action({ at: "2026-11-21T10:05:00Z", tool: "PowerShell", ok: true, input: "Set-Content x.txt 1" });
+    expect((await stop()).systemMessage).toContain("changed files under 2 approved items");
+  });
 });
 
 describe("work promised this turn and not done", () => {
