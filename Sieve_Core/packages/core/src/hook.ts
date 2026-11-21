@@ -16,6 +16,7 @@ import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
 import * as brief from "./brief.js";
+import * as repair from "./repair.js";
 import { readingPass } from "./reading.js";
 import { refreshRules } from "./rules.js";
 import { lastReply } from "./transcript.js";
@@ -50,6 +51,10 @@ interface Part {
   onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
   /** At SessionStart: text for the agent. */
   onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
+  /** At PreCompact: instructions for the compaction summary (written as plain text). */
+  onPreCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
+  /** At PostCompact, with the summary. */
+  onPostCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => void;
 }
 
 const PARTS: Record<string, Part> = {
@@ -86,6 +91,12 @@ const PARTS: Record<string, Part> = {
     },
   },
   // The brief: what is still live in the buckets, whole at the start, then only what is new.
+  // Compaction repair: what must survive, what the summary dropped, re-sent when the session starts again.
+  repair: {
+    onPreCompact: (_c, _folder, _input, ctx) => repair.beforeCompaction(ctx.root),
+    onPostCompact: (_c, folder, input, ctx) => repair.afterCompaction(ctx.root, folder, String(input.compact_summary ?? ""), new Date().toISOString()),
+    onStart: (_c, folder, input) => repair.onStart(folder, String(input.source ?? "")),
+  },
   brief: {
     onStart: (_c, folder, _input, ctx) => brief.onStart(ctx.root, folder, new Date().toISOString()),
     onPrompt: (_c, folder, _input, ctx) => brief.onPrompt(ctx.root, folder, new Date().toISOString()),
@@ -140,6 +151,7 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const root = stateRoot(project, config.settings.state_dir, env);
   const folder = sessionFolder(root, String(input.session_id ?? ""));
   const texts: string[] = [];
+  const plain: string[] = [];
   const problems: string[] = [];
   // Leave a second and a half of the hook's limit for everything after the model calls.
   const home = env.HOME || env.USERPROFILE || homedir();
@@ -157,6 +169,11 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
         const text = await part.onPrompt(config, folder, input, ctx);
         if (text) texts.push(text);
+      } else if (event === "PreCompact" && part.onPreCompact) {
+        const text = part.onPreCompact(config, folder, input, ctx);
+        if (text) plain.push(text);
+      } else if (event === "PostCompact" && part.onPostCompact) {
+        part.onPostCompact(config, folder, input, ctx);
       } else if (event === "SessionStart" && part.onStart) {
         const text = part.onStart(config, folder, input, ctx);
         if (text) texts.push(text);
@@ -180,6 +197,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
     texts.unshift(`Sieve switched models (no fallback is silent). Tell the owner in one line at the start of your reply:\n${said.join("\n")}`);
   }
   const out: HookOutput = {};
+  // PreCompact's output is read as plain instructions for the summary, not JSON.
+  if (plain.length) out.plain = plain.join("\n\n");
   if (texts.length) out.hookSpecificOutput = { hookEventName: event, additionalContext: texts.join("\n\n") };
   const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];
   if (said.length || failed.length) out.systemMessage = [...said, ...failed].join("\n");
@@ -195,7 +214,8 @@ async function main(): Promise<void> {
     return;
   }
   const out = await handle(input);
-  if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
+  if (typeof out.plain === "string") process.stdout.write(out.plain);
+  else if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void main();

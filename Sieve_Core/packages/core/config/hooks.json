@@ -40,7 +40,8 @@
   },
   "parts": {
     "SessionStart": [
-      "brief"
+      "brief",
+      "repair"
     ],
     "UserPromptSubmit": [
       "rules",
@@ -58,6 +59,12 @@
     ],
     "Stop": [
       "reading"
+    ],
+    "PreCompact": [
+      "repair"
+    ],
+    "PostCompact": [
+      "repair"
     ]
   }
 }

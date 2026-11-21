@@ -69,6 +69,10 @@
             stand, goals, open questions, current decisions with reasons, outstanding work, what went wrong), newest
             first within 6,000 characters; before each owner message only what is new since the last brief. Settled
             items are left out; rules aren't repeated (Claude Code loads the files).
+      - [x] 5. Compaction repair (2026-11-21): before a compaction the summary is told which live items must survive,
+            by id; after it, the summary is compared with the buckets (by id, or most of an item's words whatever
+            punctuation surrounds them: an old fault); when the session starts again the whole brief comes back with
+            what the summary dropped, and a reminder of a read-back still waiting.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.
