@@ -401,6 +401,11 @@ fn table() {
     std::fs::create_dir_all(out.join("items")).unwrap();
     // LIST_MEASURE_COUNTS=256,1024 runs fewer, smaller counts, to try the harness out.
     let counts: Vec<usize> = std::env::var("LIST_MEASURE_COUNTS").map(|c| c.split(',').map(|n| n.trim().parse().unwrap()).collect()).unwrap_or(COUNTS.to_vec());
+    // LIST_MEASURE_OPS=use_each_script runs only the cases named (Op::name, comma-separated).
+    let ops: Vec<Op> = match std::env::var("LIST_MEASURE_OPS") {
+        Ok(names) => names.split(',').map(|name| *OPS.iter().find(|op| op.name() == name.trim()).unwrap_or_else(|| panic!("no case {name}"))).collect(),
+        Err(_) => OPS.to_vec(),
+    };
     let mut rows = vec![];
     for n in counts {
         let lists: Vec<(&str, Json)> = SHAPES.iter().map(|(shape, bytes)| {
@@ -408,7 +413,7 @@ fn table() {
             std::fs::write(out.join(format!("items/{shape}-{n}.json")), serde_json::to_vec(&list).unwrap()).unwrap();
             (*shape, list)
         }).collect();
-        for op in OPS {
+        for op in ops.iter().copied() {
             let bytes = widened(op, n);
             std::fs::write(out.join(format!("images/{}-{n}.json", op.name())), &bytes).unwrap();
             let image = Image::load_past_ceilings(&bytes).unwrap();
