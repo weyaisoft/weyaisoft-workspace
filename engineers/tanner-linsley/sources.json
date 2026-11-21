@@ -8,10 +8,10 @@
       "url": "https://github.com/tannerlinsley",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/tannerlinsley (id 5580297): name 'Tanner Linsley', company '@TanStack', blog tanstack.com, twitter 'tannerlinsley'. Public events 2026-11: TanStack/* (cli, tanstack.com, charts, redact) and kody-hq/kody. Search 2026-11-21: 1087 PRs authored across GitHub; per repo: TanStack/tanstack.com 306, TanStack/router 138, TanStack/query 25, TanStack/form 18, TanStack/table 15, TanStack/ai 12, TanStack/db 7, TanStack/virtual 6. Own non-fork repos (sources 07-102) are mostly starter/demo apps with little rationale text; not mined.",
       "identity_check": {
         "login": "tannerlinsley",
         "id": 5580297,
@@ -32,10 +32,10 @@
       "url": "https://github.com/TanStack",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API orgs/TanStack (id 72518640), blog tanstack.com, 32 public repos; his profile names @TanStack as company. Org repos are team work: attribute only per PR/comment authored by tannerlinsley (see sources 103, 104)."
     },
     {
       "id": "tanner-linsley-source-03",
@@ -43,10 +43,10 @@
       "url": "https://tanstack.com",
       "kind": "docs",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "tanstack.com robots.txt: 'User-agent: * Allow: /'. Blog RSS https://tanstack.com/rss.xml (50 items, 2026-03 to 2026-11) carries per-post authors; posts used here carry the byline 'Posted by Tanner Linsley @tannerlinsley' and are single-author. Multi-author posts (e.g. 'React Server Components Your Way', 2026-04-13) not attributed to him alone and not used. Store references and short quotes only."
     },
     {
       "id": "tanner-linsley-source-04",
@@ -54,10 +54,10 @@
       "url": "https://tannerlinsley.com",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Personal site; robots.txt 'Allow: /'; sitemap lists 6 posts (2018-02 to 2026-09) plus about/appearances and a transcript file. Footer links github tannerlinsley and TanStack; posts signed 'Tanner Linsley'. Rights: personal writing, licence unstated; references and short quotes only."
     },
     {
       "id": "tanner-linsley-source-05",
@@ -68,7 +68,7 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Reachable 2026-11-21 (site robots 'Allow: /'); lists appearances and links a transcript (/transcripts/tanstack-run-2026-09-24.txt). Not inspected for speaker attribution yet; remains a lead."
     },
     {
       "id": "tanner-linsley-source-06",
@@ -76,10 +76,10 @@
       "url": "https://x.com/tannerlinsley",
       "kind": "social",
       "proposed_collector": "platform_api",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub profile names X handle 'tannerlinsley'. x.com serves a JS shell to unauthenticated clients and its robots.txt grants crawl rules to named search bots; X API read access requires a paid tier. Not collected."
     },
     {
       "id": "tanner-linsley-source-07",
@@ -1136,6 +1136,39 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 0 stars, pushed 2013-10-07; Upload and distribute codes with products"
+    },
+    {
+      "id": "tanner-linsley-source-103",
+      "title": "TanStack/query (formerly tannerlinsley/react-query)",
+      "url": "https://github.com/TanStack/query",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 207645083, MIT, created 2019-09-10; tannerlinsley/react-query redirects here. Search 2026-11-21: 25 PRs authored by tannerlinsley. Team project: attribute per PR/comment."
+    },
+    {
+      "id": "tanner-linsley-source-104",
+      "title": "TanStack/router (Router and Start)",
+      "url": "https://github.com/TanStack/router",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 165670309, MIT, created 2019-01-14. Search 2026-11-21: 138 PRs authored by tannerlinsley. Team project with several core maintainers: attribute per PR/comment."
+    },
+    {
+      "id": "tanner-linsley-source-105",
+      "title": "kody-hq/kody",
+      "url": "https://github.com/kody-hq/kody",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Found 2026-11-21 in his public events (PRs, reviews, releases 2026-10/11) and the tanstack.com post 'TanStack + Kody Partnership' (2026-11-17). Not inspected; recent PR bodies are long and may be agent-drafted."
     }
   ]
 }

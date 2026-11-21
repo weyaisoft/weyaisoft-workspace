@@ -1,0 +1,40 @@
+{
+  "buckets": [
+    {
+      "id": "library-api-design",
+      "name": "Library API design and evolution",
+      "description": "How public library APIs are designed, named, extended and changed.",
+      "questions": [
+        {
+          "id": "q-api-redundancy",
+          "question": "Should a library or framework add an alternative API style or syntax for something its existing API already covers, or keep one recommended way?",
+          "keywords": ["multiple ways", "api style", "class api", "syntax sugar", "fragmentation", "mental model", "one way to do it"]
+        }
+      ]
+    },
+    {
+      "id": "compatibility-migration",
+      "name": "Compatibility and migration",
+      "description": "How breaking changes and legacy compatibility are handled for existing users.",
+      "questions": [
+        {
+          "id": "q-feature-withdrawal",
+          "question": "How should a shipped experimental or opt-in feature be withdrawn once some users depend on it?",
+          "keywords": ["experimental", "deprecate", "drop feature", "removal", "codemod", "migration path", "external package"]
+        }
+      ]
+    },
+    {
+      "id": "build-tooling",
+      "name": "Build tooling",
+      "description": "Build pipelines, bundlers and release artifacts.",
+      "questions": [
+        {
+          "id": "q-workspace-tooling",
+          "question": "Which package manager and workspace tooling should a JavaScript monorepo use, and when is it worth migrating?",
+          "keywords": ["pnpm", "yarn", "npm", "lerna", "monorepo", "workspace", "package manager"]
+        }
+      ]
+    }
+  ]
+}

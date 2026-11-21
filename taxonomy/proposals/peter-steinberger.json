@@ -1,0 +1,28 @@
+{
+  "buckets": [
+    {
+      "id": "multi-agent-orchestration",
+      "name": "Multi-agent orchestration",
+      "description": "Coordinating many agents on one goal.",
+      "questions": [
+        {
+          "id": "q-parallel-agent-workspace",
+          "question": "Should parallel coding agents share one working checkout (committing straight to main) or each work in an isolated worktree, branch or checkout?",
+          "keywords": ["worktree", "parallel agents", "same folder", "commit to main", "isolated checkout", "branch", "merge conflicts"]
+        }
+      ]
+    },
+    {
+      "id": "dependency-choice",
+      "name": "Dependency and platform choice",
+      "description": "Existing bucket; one question added.",
+      "questions": [
+        {
+          "id": "q-agent-friendly-stack",
+          "question": "How should languages and dependencies be chosen when coding agents write most of the code (training-data coverage, type-system and lint speed, ecosystem popularity)?",
+          "keywords": ["language choice", "agents", "world knowledge", "training data", "Go", "TypeScript", "Swift", "dependency popularity", "lint speed"]
+        }
+      ]
+    }
+  ]
+}

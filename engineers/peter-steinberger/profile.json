@@ -2,12 +2,64 @@
   "schema_version": 1,
   "engineer_id": "peter-steinberger",
   "name": "Peter Steinberger",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (30 evidence records: one 2016 post, nine 2025 posts on steipete.me, and 2025-11 to 2026-10 commits to his own agent-scripts rules). In 2025-26 his explicit stance on agentic coding changes often and he says so: agent tools went from MCP servers (June 2025) to CLI-first (July 2025 onward), the main harness went from Cursor to Claude Code (Aug 2025) to Codex CLI (Oct 2025) and then to Claude orchestrating while Codex implements (July 2026), up-front specs and plan mode gave way to conversation-first planning, and parallel agents moved from one shared checkout on main to task-owned worktrees (Aug 2026). The reasons he gives are context cost, how well the model follows prompts, and price, and he says to judge tools by using them rather than by benchmarks. At PSPDFKit (2016 post, written as 'we') the company shared a C++ core across platforms with native UI and replaced libdispatch with boost::thread.",
+  "principles": [
+    {
+      "statement": "Expose agent capabilities as CLIs that agents can call and verify, not as MCP servers, except where MCP closes a loop a CLI cannot",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["peter-steinberger-dec-0002", "peter-steinberger-meth-0001", "peter-steinberger-evo-0001"]
+    },
+    {
+      "statement": "Choose harness and model by sustained hands-on use, not benchmarks; route implementation to the model he judges best at code and keep judgment and review in the other",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["peter-steinberger-dec-0004", "peter-steinberger-dec-0005", "peter-steinberger-evo-0002", "peter-steinberger-evo-0003"]
+    },
+    {
+      "statement": "Plan by conversation with the agent, not with up-front specs or harness plan mode; plan only when asked",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["peter-steinberger-dec-0009", "peter-steinberger-evo-0004"]
+    },
+    {
+      "statement": "Shared-checkout, commit-to-main parallel agents for solo work; isolated task worktrees in the 2026 rules (reason not stated)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["peter-steinberger-dec-0006", "peter-steinberger-dec-0007", "peter-steinberger-evo-0005"]
+    },
+    {
+      "statement": "Pick languages and dependencies agents already know well (TypeScript, Go, Swift; popular dependencies), and supply a playbook where training data is thin",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["peter-steinberger-dec-0015", "peter-steinberger-meth-0005"]
+    },
+    {
+      "statement": "Agent instructions are short-lived: the agent writes notes, outdated guidance is pruned, and workflows move into skills",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["peter-steinberger-meth-0003", "peter-steinberger-meth-0004", "peter-steinberger-evo-0008"]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Effectiveness of every method is self-reported; no measurements or replications found.",
+    "He says (2025-10-14) his agent file is written by the agent; agent-scripts rule wording is likely agent-drafted, and many 2026 rules are scoped to OpenClaw/team work rather than personal projects.",
+    "The site feed ends 2026-02-15 ('OpenClaw, OpenAI and the future'); 2026 views come only from agent-scripts commits. That post and later writing were not collected.",
+    "No PR or issue discussions collected: OpenClaw (openclaw/openclaw, mcporter) and his app repos (CodexBar, Peekaboo, summarize, oracle) remain candidates; the attribution of OpenClaw org code to him is unchecked.",
+    "Reasons for the 2026-08-30 worktree reversal and the 2026-10-12 proof-rule change are not stated in the commits.",
+    "PSPDFKit decisions (2016 post) are company decisions written as 'we'; his personal role and whether the post is syndicated from the PSPDFKit blog are unverified.",
+    "X posts (source-06) blocked: unauthenticated access returns a JS shell and the API needs paid credentials. Talks (steipete/speaking) not collected."
+  ],
+  "evidence_ids": [
+    "peter-steinberger-ev-0001", "peter-steinberger-ev-0002", "peter-steinberger-ev-0003", "peter-steinberger-ev-0004",
+    "peter-steinberger-ev-0005", "peter-steinberger-ev-0006", "peter-steinberger-ev-0007", "peter-steinberger-ev-0008",
+    "peter-steinberger-ev-0009", "peter-steinberger-ev-0010", "peter-steinberger-ev-0011", "peter-steinberger-ev-0012",
+    "peter-steinberger-ev-0013", "peter-steinberger-ev-0014", "peter-steinberger-ev-0015", "peter-steinberger-ev-0016",
+    "peter-steinberger-ev-0017", "peter-steinberger-ev-0018", "peter-steinberger-ev-0019", "peter-steinberger-ev-0020",
+    "peter-steinberger-ev-0021", "peter-steinberger-ev-0022", "peter-steinberger-ev-0023", "peter-steinberger-ev-0024",
+    "peter-steinberger-ev-0025", "peter-steinberger-ev-0026", "peter-steinberger-ev-0027", "peter-steinberger-ev-0028",
+    "peter-steinberger-ev-0029", "peter-steinberger-ev-0030"
+  ]
 }

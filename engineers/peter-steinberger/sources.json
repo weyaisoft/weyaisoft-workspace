@@ -8,10 +8,10 @@
       "url": "https://github.com/steipete",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/steipete (id 58493): name 'Peter Steinberger', blog http://steipete.me, twitter 'steipete', created 2009-02-27. steipete.me pages carry author meta 'Peter Steinberger' and link back to github.com/steipete (site source repo steipete/steipete.me). Commits by this login are the attributable unit. Public REST with token.",
       "identity_check": {
         "login": "steipete",
         "id": 58493,
@@ -54,10 +54,10 @@
       "url": "https://steipete.me",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "First-party site steipete.me (GitHub blog field). robots.txt: 'User-agent: * Allow: /'. Pages carry JSON-LD author 'Peter Steinberger' and an edit link to steipete/steipete.me. Collected 10 posts (2016-04-13, 2025-06-01..2025-12-28) with the page adapter; envelopes lack published_at, dates taken from the site feed (source-14). Short quotes only. The 2016 post speaks for PSPDFKit ('we')."
     },
     {
       "id": "peter-steinberger-source-05",
@@ -76,10 +76,10 @@
       "url": "https://x.com/steipete",
       "kind": "social",
       "proposed_collector": "platform_api",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Handle 'steipete' confirmed by the GitHub profile twitter field. x.com serves a JS shell to unauthenticated clients and X API read access needs a paid tier and credentials. Not collected; do not scrape."
     },
     {
       "id": "peter-steinberger-source-07",
@@ -98,10 +98,10 @@
       "url": "https://github.com/steipete/agent-scripts",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 7552 stars, pushed 2026-11-21; Scripts for agents, shared between my repositories."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo steipete/agent-scripts (created 2025-11-08, MIT). Contributors: steipete 695 commits, others 1 each. Collected all 164 commits touching AGENTS.MD since 2025-11-01 (all authored by steipete) and README.md at 35c46c6. He wrote (2025-10-14) that his agent file is written by the agent on his request, so wording is agent-drafted; the commits are his adopted rules. Many rules are scoped to OpenClaw/team work."
     },
     {
       "id": "peter-steinberger-source-09",
@@ -153,10 +153,10 @@
       "url": "http://steipete.me",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: linked from the GitHub profile blog field (first-party link)"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Same domain as source-04 (http link from GitHub blog field; site serves https). Posts collected under source-04; no separate collection."
     },
     {
       "id": "peter-steinberger-source-14",
@@ -164,10 +164,10 @@
       "url": "https://steipete.me/rss.xml",
       "kind": "writing",
       "proposed_collector": "feed",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: advertised by the site's own <link rel=alternate>"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "RSS feed advertised by steipete.me; robots.txt allows it. 106 entries collected 2026-11-21 (2012-04-05..2026-02-15). Entries carry title, date and a short description only, so full posts were fetched with the page adapter under source-04. Latest entry 2026-02-15: no posts after that date in the feed."
     },
     {
       "id": "peter-steinberger-source-15",
@@ -846,10 +846,10 @@
       "url": "https://github.com/steipete/agent-rules",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo (archived), 5668 stars, pushed 2026-05-03; Rules and Knowledge to work better with agents such as Claude Code or Cursor"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo steipete/agent-rules (archived; created 2025-06-12; MIT). README.md collected at 42993e4; its current text was set by steipete in commit d0070fa (2025-12-31, 'Update README.md'). Short quotes only."
     },
     {
       "id": "peter-steinberger-source-77",

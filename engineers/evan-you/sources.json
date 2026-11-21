@@ -8,10 +8,10 @@
       "url": "https://github.com/yyx990803",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API identity_check 2026-11-21: login yyx990803 (id 499550), name Evan You, bio 'Author of @vuejs and @vitejs', blog evanyou.me. Public events feed returned 0 events; authored PRs found via search (292). Used only to attribute actions to this account.",
       "identity_check": {
         "login": "yyx990803",
         "id": 499550,
@@ -32,10 +32,10 @@
       "url": "https://github.com/vuejs/core",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Org repo; only PRs authored by yyx990803 collected (github-items author, since 2023-11-01: 25 items). Used #9674, #10397, #11067 (opened and merged by him). Code in the repo is not attributed to him unless in his PRs. Public GitHub content; short quotes only."
     },
     {
       "id": "evan-you-source-03",
@@ -43,10 +43,10 @@
       "url": "https://github.com/vitejs/vite",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Org repo; PRs and issues authored by yyx990803 collected (15 PRs, 5 issues). Used #4371, #5041, #5060. Issue #1309 (his 2021 persistent-cache proposal) was closed not_planned in 2025 by patak-cat, not by him; not used as a decision."
     },
     {
       "id": "evan-you-source-04",
@@ -54,10 +54,10 @@
       "url": "https://github.com/rolldown/rolldown",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Org repo; issues authored by yyx990803 since 2024 collected (10). Used #543. Public GitHub content; short quotes only."
     },
     {
       "id": "evan-you-source-05",
@@ -208,10 +208,10 @@
       "url": "https://github.com/yyx990803/vite-vs-next-turbo-hmr",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 928 stars, pushed 2023-02-16; Benchmarking Vite vs. Next + turbopack HMR performance"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo (owner yyx990803); README collected at commit 9af46219 authored by yyx990803 (2022-10-28). Later commits are by other contributors."
     },
     {
       "id": "evan-you-source-19",
@@ -927,6 +927,17 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 15 stars, pushed 2011-10-31; Kinect version of @hakimel 's Keylight"
+    },
+    {
+      "id": "evan-you-source-84",
+      "title": "Vue RFCs (vuejs/rfcs PRs and discussions)",
+      "url": "https://github.com/vuejs/rfcs",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "RFC PRs authored by yyx990803 (41), his comments on #17 (28), RFC file 0038 at commit c787b105 (authored by him), and Discussion #369 page (opened by him; drop comment 5059028 by him on 2023-02-21, checked via GraphQL). github.com robots.txt allows /discussions for generic agents. Public GitHub content; short quotes only."
     }
   ]
 }

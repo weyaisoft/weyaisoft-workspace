@@ -1,0 +1,60 @@
+{
+  "buckets": [
+    {
+      "id": "rendering-architecture",
+      "name": "Rendering architecture",
+      "description": "Where and when web UI is rendered (build time, server, client) and how server output reaches the client.",
+      "questions": [
+        {
+          "id": "q-static-vs-dynamic-rendering",
+          "question": "Should a site's pages be generated statically at build time or rendered on demand (server or serverless rendering with caching)?",
+          "keywords": ["static site generation", "ssg", "prerender", "serverless", "ssr", "isr", "build time", "on demand", "static"]
+        },
+        {
+          "id": "q-server-rendering-boundary",
+          "question": "When should UI rendering move to the server (React Server Components or similar) instead of shipping the renderer to the client with plain SSR?",
+          "keywords": ["rsc", "server components", "flight", "ssr", "bundle size", "client javascript", "renderer", "hydration"]
+        },
+        {
+          "id": "q-tree-ownership",
+          "question": "In a mixed server/client rendering model, should the server own the component tree (client islands) or the client own it (server-rendered fragments)?",
+          "keywords": ["use client", "server owned", "client owned", "composite components", "islands", "rsc composition", "tree"]
+        },
+        {
+          "id": "q-ssr-data-streaming",
+          "question": "How should deferred server data (promises, streams) be serialized and streamed to the client during SSR?",
+          "keywords": ["serialization", "streaming", "defer", "suspense", "loader", "promise", "hydration", "ssr"]
+        },
+        {
+          "id": "q-server-client-import-guard",
+          "question": "How should a framework stop server-only code from leaking into client bundles: build-time invariants or runtime warnings?",
+          "keywords": ["server only", "client bundle", "import", "invariant", "bundler", "warning", "rsc", "boundary"]
+        }
+      ]
+    },
+    {
+      "id": "dependency-choice",
+      "name": "Dependency and platform choice",
+      "description": "Choosing, replacing or reimplementing dependencies and platforms.",
+      "questions": [
+        {
+          "id": "q-dependency-projection",
+          "question": "When should a project reimplement a large upstream dependency scoped to its own usage, instead of using upstream or an existing smaller alternative?",
+          "keywords": ["reimplement", "projection", "fork", "smaller react", "preact", "compat", "bundle size", "upstream"]
+        }
+      ]
+    },
+    {
+      "id": "oss-governance",
+      "name": "Open-source governance and licensing",
+      "description": "How open-source projects are run, funded, positioned and maintained.",
+      "questions": [
+        {
+          "id": "q-experiment-promotion",
+          "question": "When should an experimental library be publicly promoted and maintained as a product, rather than published quietly for the author's own use?",
+          "keywords": ["experiment", "marketing", "promote", "maintain", "product", "release", "quiet", "adoption"]
+        }
+      ]
+    }
+  ]
+}
