@@ -95,7 +95,7 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
   if (does === "confirm" && !shown) does = "answer";
   if (does === "other" && shown) does = "answer";
   if (does === "confirm") {
-    state.confirmed.push({ readback: before.slice(0, 4000), owner: prompt.slice(0, 300), at: now });
+    state.confirmed.push({ readback: before, owner: prompt, at: now });
     save(file(folder), { ...state, pending: null });
     return "The owner confirmed your read-back. Act on exactly the answers listed in it; anything it marked still open stays open.";
   }
@@ -105,7 +105,7 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
     if (state.pending) save(file(folder), { ...state, pending: null });
     return "";
   }
-  save(file(folder), { ...state, pending: { owner: prompt.slice(0, 300), at: now } });
+  save(file(folder), { ...state, pending: { owner: prompt, at: now } });
   return instructions(config);
 }
 

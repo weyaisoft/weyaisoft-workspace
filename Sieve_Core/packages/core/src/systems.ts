@@ -75,7 +75,8 @@ export interface Choice {
 
 export interface Role extends Choice {
   what: string;
-  timeout_seconds: number;
+  /** A time limit for each try, when one is wanted; without it a try may take the time the hook has left. */
+  timeout_seconds?: number;
   fallbacks: Choice[];
   when_all_fail: string;
   suggest?: { models: string[]; effort: string; why: string };
@@ -221,7 +222,9 @@ export function checkSystems(config: Config, raw: Record<string, unknown>): { pr
     if (!WHEN_ALL_FAIL.includes(role.when_all_fail)) {
       problems.push(`${path}: when_all_fail "${role.when_all_fail}" is not one of ${WHEN_ALL_FAIL.join(", ")}`);
     }
-    if (typeof role.timeout_seconds !== "number" || role.timeout_seconds <= 0) problems.push(`${path}: needs timeout_seconds above 0`);
+    if (role.timeout_seconds !== undefined && (typeof role.timeout_seconds !== "number" || role.timeout_seconds <= 0)) {
+      problems.push(`${path}: timeout_seconds must be above 0`);
+    }
     checkChoice(systems, role, path, problems);
     (role.fallbacks ?? []).forEach((f, i) => checkChoice(systems, f, `${path}.fallbacks[${i}]`, problems));
     // The owner's model calls run on their subscriptions (2026-11-21); a paid-per-use model is allowed but flagged.

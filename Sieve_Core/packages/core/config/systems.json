@@ -29,7 +29,6 @@
       "what": "Any model step that has no role of its own.",
       "model": null,
       "effort": null,
-      "timeout_seconds": 60,
       "fallbacks": [],
       "when_all_fail": "skip",
       "suggest": { "models": ["claude-sonnet-5-5", "claude-opus-5-5", "gpt-6.1-sol"], "effort": "medium", "why": "a capable model at a middle effort, for steps without a role of their own" }
@@ -38,7 +37,6 @@
       "what": "Reads whether the owner's message answers or approves something, for the read-back. Runs on every message, so it must be fast.",
       "model": null,
       "effort": null,
-      "timeout_seconds": 8,
       "fallbacks": [],
       "when_all_fail": "patterns",
       "suggest": { "models": ["claude-sonnet-5-5", "claude-opus-5-5", "gpt-6-luna"], "effort": "low", "why": "scored best on the read-back's 60 cases (2026-11-21: Sonnet 5.5 59/60 twice, median 0.7 s; Opus 5.5 58/60, 0.8 s; GPT-6 Luna 58/60, 1.2 s; Haiku 5.5 53/60) and runs on every message, so it must be fast" }
@@ -47,7 +45,6 @@
       "what": "Reads whole sessions into the ten buckets at Stop. Slower is fine; accuracy matters.",
       "model": null,
       "effort": null,
-      "timeout_seconds": 300,
       "fallbacks": [],
       "when_all_fail": "skip",
       "suggest": { "models": ["claude-sonnet-5-5", "claude-opus-5-5", "gpt-6.1-sol"], "effort": "medium", "why": "reads long transcripts accurately without the cost of the largest model" }
@@ -56,7 +53,6 @@
       "what": "Writes the brief at session start and repairs what a compaction summary lost.",
       "model": null,
       "effort": null,
-      "timeout_seconds": 60,
       "fallbacks": [],
       "when_all_fail": "skip",
       "suggest": { "models": ["claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6.1-sol"], "effort": "low", "why": "short, well-defined writing that must arrive quickly at session start" }

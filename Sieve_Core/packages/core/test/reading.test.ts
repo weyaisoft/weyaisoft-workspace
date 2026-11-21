@@ -95,6 +95,21 @@ describe("the reading pass", () => {
     expect(calls[1]!.user).not.toContain("use redis");
   });
 
+  // No cap without proof it is needed (owner, 2026-11-21): nothing said is cut before the model reads it, and every open
+  // item is offered to be settled.
+  it("gives the model everything said since the last pass, however long, and every open item", async () => {
+    const long = `FIRSTWORDS ${"word ".repeat(30_000)}LASTWORDS`;
+    said(["owner", long], ["agent", "noted"]);
+    const open = Array.from({ length: 45 }, (_, i) => ({ id: `q-${i}`, text: `Open question ${i}`, status: "open", source: { session: "S", role: "agent", at: "t" }, history: [] }));
+    mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "state", "buckets", "questions.json"), JSON.stringify({ items: open }));
+    await stop(proxy(JSON.stringify({ items: [], updates: [], current_state: "" })));
+    expect(calls[0]!.user).toContain("FIRSTWORDS");
+    expect(calls[0]!.user).toContain("LASTWORDS");
+    expect(calls[0]!.user).toContain("q-0 (questions, open)");
+    expect(calls[0]!.user).toContain("q-44 (questions, open)");
+  });
+
   it("drops an item whose words aren't in the text it names, or that names a bucket or status that doesn't exist", async () => {
     said(["owner", "ok use redis for the cache"]);
     const made = {
@@ -139,9 +154,18 @@ describe("the reading pass", () => {
     expect(calls[2]!.user).toContain("[O1] ok use redis for the cache");
   });
 
-  it("runs in the background at Stop with its own time limit", async () => {
+  // Claude Code doesn't time out background hooks (hooks reference, "Run hooks in the background"), so neither does
+  // Sieve: the model gets as long as it takes.
+  it("runs in the background at Stop with no time limit", async () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
     expect(hooks.parts.Stop).toContain("reading");
-    expect(hooks.events.Stop).toMatchObject({ async: true, timeout_seconds: 300 });
+    expect(hooks.events.Stop).toEqual({ async: true });
+    said(["owner", "ok use redis for the cache"]);
+    let limit = 0;
+    await stop(async (_url, _headers, _body, timeoutMs) => {
+      limit = timeoutMs;
+      return { status: 200, body: { choices: [{ message: { content: JSON.stringify({ items: [], updates: [], current_state: "" }) } }] } };
+    });
+    expect(limit).toBe(Infinity);
   });
 });

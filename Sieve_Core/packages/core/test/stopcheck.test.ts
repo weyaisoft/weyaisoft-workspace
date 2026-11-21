@@ -73,6 +73,19 @@ describe("changes made while a read-back waited", () => {
     expect(problems[0].text).toContain("changed files while a read-back was waiting");
   });
 
+  it("are all listed, however many, with each command whole", async () => {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "yes", at: "2026-11-21T10:00:00Z" }, confirmed: [] }));
+    for (let i = 0; i < 25; i++) action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: `src/file${i}.ts` });
+    const long = `Set-Content out.txt ${"z".repeat(400)}END`;
+    action({ at: "2026-11-21T10:03:00Z", tool: "PowerShell", ok: true, input: long });
+    const out = await stop();
+    for (let i = 0; i < 25; i++) expect(out.systemMessage).toContain(`Edit src/file${i}.ts`);
+    expect(out.systemMessage).toContain(long);
+    const problem = JSON.parse(readFileSync(join(state(), "buckets", "problems_corrections.json"), "utf8")).items[0].text;
+    expect(problem).toContain("src/file24.ts");
+  });
+
   it("are reported once, not again at the next stop", async () => {
     mkdirSync(session(), { recursive: true });
     writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "yes", at: "2026-11-21T10:00:00Z" }, confirmed: [] }));

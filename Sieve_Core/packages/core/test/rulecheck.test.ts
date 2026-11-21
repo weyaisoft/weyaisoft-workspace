@@ -72,6 +72,42 @@ describe("secrets in commands", () => {
   });
 });
 
+// Owner, 2026-11-21: files edited through shell commands came out corrupted. The tool halves backslashes on the way
+// to the shell (checked: 'two\\slashes' arrived as two\slashes), so "\n" in code became a real line break. Files are
+// edited with the Edit and Write tools; a script file written with Write may still be run.
+describe("no file edits through shell commands", () => {
+  const stopped = [
+    ["Bash", "sed -i 's/a/b/' src/x.ts"],
+    ["Bash", "perl -pi -e 's/a/b/' x.ts"],
+    ["Bash", "python - <<'EOF'\nopen('x.ts','w').write(s)\nEOF"],
+    ["Bash", "node -e \"require('fs').writeFileSync('a.json', x)\""],
+    ["Bash", "echo '{}' > config/hooks.json"],
+    ["Bash", "cat a.md >> docs/notes.md"],
+    ["PowerShell", "(Get-Content a.ts) -replace 'x','y' | Set-Content a.ts"],
+    ["PowerShell", "'x' | Out-File notes.md"],
+  ];
+  for (const [name, command] of stopped) {
+    it(`stops ${name}: ${command.split("\n")[0]}`, async () => {
+      const out = await tool(name!, { command });
+      expect(decision(out)).toBe("deny");
+      expect(reason(out)).toContain("edit_with_tools");
+    });
+  }
+  const allowed = [
+    "git status",
+    "npm test 2>&1 | tail -5",
+    "node scratch/add-checks.cjs",
+    "sed -n 1,20p src/x.ts",
+    "node -e \"console.log(require('fs').readFileSync('a.json','utf8'))\"",
+    "node x.mjs > /tmp/claude/scratchpad/out.txt",
+    "npm run build > /dev/null",
+    "node -e \"[1].map(a => a.json)\"",
+  ];
+  for (const command of allowed) {
+    it(`allows: ${command}`, async () => expect(await tool("Bash", { command })).toEqual({}));
+  }
+});
+
 describe("rule checks are configured in rules.json", () => {
   it("are switched on before tools by the core's hooks.json, after the read-back", () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));

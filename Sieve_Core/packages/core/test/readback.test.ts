@@ -71,6 +71,17 @@ describe("the read-back", () => {
     expect(state.confirmed[0].readback).toContain("1. Redis: yes.");
   });
 
+  it("keeps the owner's words and the confirmed read-back whole, however long", async () => {
+    agentSaid(QUESTIONS);
+    const answer = `yes go ahead ${"and also this ".repeat(60)}END`;
+    await say(answer);
+    expect(JSON.parse(readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8")).pending.owner).toBe(answer);
+    const readback = `Read-back:\n${"1. Redis: yes. Approving this will: change app/cache.py.\n".repeat(120)}Confirm?`;
+    agentSaid(readback);
+    await say("yes");
+    expect(JSON.parse(readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8")).confirmed[0].readback).toBe(readback);
+  });
+
   it("asks again after a correction, which approves only what it names", async () => {
     agentSaid(QUESTIONS);
     await say("yes go ahead");

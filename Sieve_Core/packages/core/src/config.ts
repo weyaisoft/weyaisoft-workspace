@@ -70,7 +70,10 @@ export interface Config {
     moments: Record<string, { events: string[] }>;
     parts: Record<string, string[]>;
     command: string | null;
-    timeout_seconds: number;
+    /** A time limit a layer sets; Sieve sets none of its own. */
+    timeout_seconds?: number;
+    /** The limits Claude Code imposes on hooks, with where they are documented. */
+    claude_code?: { timeout_seconds?: Record<string, number>; output_chars?: number; source?: string };
     /** Per-event settings: run in the background (Claude Code delivers its output on the next turn), its own time limit. */
     events: Record<string, { async?: boolean; timeout_seconds?: number }>;
   };

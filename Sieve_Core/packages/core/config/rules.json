@@ -62,9 +62,76 @@
           "action": "warn"
         }
       ]
+    },
+    {
+      "id": "edit_with_tools",
+      "what": "Files are edited with the Edit and Write tools, never through shell commands: on the way to the shell each pair of backslashes becomes one, so escapes in code come out corrupted, and line endings change. A script written to a file with Write may be run.",
+      "source": "owner, 2026-11-21 (\"need to do something about this backslash bollocks and also using the wrong tools in the wrong environment\"); checked the same day: 'two\\\\slashes' reached the shell as two\\slashes",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "patterns": [
+        "rules.shell_file_edit",
+        "rules.scratch_path"
+      ],
+      "checks": [
+        {
+          "what": "Editing a file through a shell command. Use the Edit or Write tool; for a script, Write it to a file in the scratchpad and run that file.",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "rules.shell_file_edit",
+          "allow": "rules.scratch_path",
+          "action": "stop"
+        }
+      ]
     }
   ],
   "patterns": {
+    "rules.shell_file_edit": {
+      "what": "A shell command that changes a file's contents: sed or perl in place, a python or node script that writes a file, PowerShell's content cmdlets, or output redirected into a source or text file.",
+      "regex": "\\bsed\\b[^|;&\\n]*\\s(?:-[a-zA-Z]*i\\b|--in-place)|\\bperl\\b[^|;&\\n]*\\s-[a-zA-Z]*i|\\b(?:python3?|node)\\b[\\s\\S]*?(?:writeFileSync|appendFileSync|(?<!std(?:out|err))\\.write\\(|\\bopen\\([^)]*,\\s*['\"][wa])|\\b(?:Set-Content|Add-Content|Out-File)\\b|(?<![=\\-<>])>>?\\s*['\"]?[^\\s'\"&|;>]+\\.(?:ts|tsx|js|mjs|cjs|json|md|py|sh|ps1|ya?ml|toml|txt)\\b",
+      "flags": "i",
+      "must_match": [
+        "sed -i 's/a/b/' src/x.ts",
+        "sed -i.bak 's/a/b/' x.ts",
+        "perl -pi -e 's/a/b/' x.ts",
+        "python - <<'EOF'\nopen('x.ts','w').write(s)\nEOF",
+        "node -e \"require('fs').writeFileSync('a.json', x)\"",
+        "echo '{}' > config/hooks.json",
+        "cat a.md >> docs/notes.md",
+        "(Get-Content a.ts) -replace 'x','y' | Set-Content a.ts",
+        "'x' | Out-File notes.md"
+      ],
+      "must_not_match": [
+        "git status",
+        "npm test 2>&1 | tail -5",
+        "node scratch/add-checks.cjs",
+        "sed -n 1,20p src/x.ts",
+        "node -e \"console.log(require('fs').readFileSync('a.json','utf8'))\"",
+        "python -c \"import sys; sys.stdout.write('hi')\"",
+        "npm run build > /dev/null",
+        "node -e \"[1].map(a => a.json)\"",
+        "grep -n 'x' a.ts | head"
+      ]
+    },
+    "rules.scratch_path": {
+      "what": "A redirect into the scratchpad or a temp folder, where scratch output belongs.",
+      "regex": "(?:^|[\\\\/])(?:scratchpad|te?mp)[\\\\/]",
+      "flags": "i",
+      "must_match": [
+        "> /tmp/claude/scratchpad/out.txt",
+        "> C:\\Users\\me\\AppData\\Local\\Temp\\claude\\x\\scratchpad\\out.txt",
+        ">> D:/scratch/temp/log.txt"
+      ],
+      "must_not_match": [
+        "> config/hooks.json",
+        "> docs/temperature.md",
+        ">> src/template.ts"
+      ]
+    },
     "systems.secret_value": {
       "what": "A value that looks like a key, token or password rather than a description of where one is kept.",
       "regex": "\\b(?:sk|cpa|rk|pk)-[A-Za-z0-9_-]{16,}|\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN [A-Z ]*PRIVATE KEY|\\b[a-fA-F0-9]{32,}\\b|(?=[A-Za-z0-9_+=-]*\\d)(?=[A-Za-z0-9_+=-]*[A-Za-z])[A-Za-z0-9_+=-]{40,}|\\bBearer\\s+\\S{12,}",

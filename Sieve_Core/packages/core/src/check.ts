@@ -170,7 +170,7 @@ export function explainConfig(config: Config, prefix = ""): ExplainLine[] {
     }
     if (prefix && path !== prefix && !path.startsWith(`${prefix}.`)) return;
     const text = JSON.stringify(value) ?? "null";
-    lines.push({ path, value: text.length > 120 ? `${text.slice(0, 117)}...` : text, layer: layerAt(path) });
+    lines.push({ path, value: text, layer: layerAt(path) });
   };
   for (const file of FILES) {
     const key = file.replace(".json", "") as keyof Config;

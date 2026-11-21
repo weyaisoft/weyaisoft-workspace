@@ -6,7 +6,7 @@
  * announced (every fallback; owner, 2026-11-21): the owner sees it as a system message, the agent is told to pass it
  * on, and it is recorded in the state folder's models.jsonl.
  */
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -173,10 +173,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const plain: string[] = [];
   const problems: string[] = [];
   const reports: string[] = [];
-  // Leave a second and a half of the hook's limit for everything after the model calls.
   const home = env.HOME || env.USERPROFILE || homedir();
-  const limit = config.hooks.events?.[event]?.timeout_seconds ?? config.hooks.timeout_seconds;
-  const ctx: HookContext = { deadlineMs: limit * 1000 - 1500, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
+  const ctx: HookContext = { deadlineMs: deadline(config, event), home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
   for (const name of config.hooks.parts[event] ?? []) {
     const part = PARTS[name];
     try {
@@ -220,13 +218,49 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
     texts.unshift(`Sieve switched models (no fallback is silent). Tell the owner in one line at the start of your reply:\n${said.join("\n")}`);
   }
   const out: HookOutput = {};
+  const fit = (text: string, name: string) => whole(config, folder, event, name, text);
   // PreCompact's output is read as plain instructions for the summary, not JSON.
-  if (plain.length) out.plain = plain.join("\n\n");
+  if (plain.length) out.plain = fit(plain.join("\n\n"), "plain");
   // Stop takes no hookSpecificOutput; its (background) systemMessage reaches the agent on the next turn as well.
-  if (texts.length && event !== "Stop") out.hookSpecificOutput = { hookEventName: event, additionalContext: texts.join("\n\n") };
+  if (texts.length && event !== "Stop") out.hookSpecificOutput = { hookEventName: event, additionalContext: fit(texts.join("\n\n"), "context") };
   const failed = problems.length ? [`Sieve part failed (nothing it would have decided was applied): ${problems.join("; ")}`] : [];
-  if (said.length || failed.length || reports.length) out.systemMessage = [...said, ...reports, ...failed].join("\n");
+  if (said.length || failed.length || reports.length) out.systemMessage = fit([...said, ...reports, ...failed].join("\n"), "message");
   return out;
+}
+
+/** How long the hook's parts may take: a limit a layer sets, else Claude Code's own (hooks.json, claude_code). */
+// The hook's own work around the model call (start-up, reading config and state, writing the answer): measured 66-82
+// ms over 8 runs on windows-host, 2026-11-21 (scratch measure-margin.mjs). 500 ms leaves room for a slower machine.
+const MARGIN_MS = 500;
+function deadline(config: Config, event: string): number {
+  if (config.hooks.events?.[event]?.async) {
+    const own = config.hooks.events[event]?.timeout_seconds ?? config.hooks.timeout_seconds;
+    return own ? own * 1000 - MARGIN_MS : Infinity; // Claude Code doesn't time out background hooks
+  }
+  const cc = config.hooks.claude_code?.timeout_seconds ?? {};
+  const seconds = config.hooks.events?.[event]?.timeout_seconds ?? config.hooks.timeout_seconds ?? cc[event] ?? cc.default;
+  // The margin is the time left to write the answer before Claude Code stops the hook; without one it would discard
+  // everything the hook decided.
+  return seconds ? seconds * 1000 - MARGIN_MS : Infinity;
+}
+
+/**
+ * Text past Claude Code's limit for one field (hooks.json, claude_code.output_chars) would reach the agent as a
+ * preview only. Instead the whole text is saved in the session's folder and the agent is told to read it; what fits
+ * is still given directly. Nothing is cut.
+ */
+function whole(config: Config, folder: string, event: string, name: string, text: string): string {
+  const max = config.hooks.claude_code?.output_chars;
+  if (!max || text.length <= max) return text;
+  const path = join(folder, `${event}-${name}-${Date.now()}.md`);
+  try {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(path, text);
+  } catch {
+    return text; // can't save it: Claude Code keeps its own copy and a preview
+  }
+  const note = `\n\n[Sieve: this is longer than Claude Code passes on, so it is saved whole in ${path}. Read that file now; what is above is only its start.]`;
+  return text.slice(0, max - note.length) + note;
 }
 
 async function main(): Promise<void> {

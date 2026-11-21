@@ -72,6 +72,10 @@ new design, tested here, and its record says where it came from. Faults it found
   that weren't the one that failed.
 - **A failure isn't finished until its cause is shown:** the system under test, the label or reference, the data, or
   the test's design, with evidence.
+- **No limits or caps without proof they are needed** (owner, 2026-11-21). Where something outside sets one (Claude
+  Code, a model, the cliproxy), record where it is documented or how it was measured.
+- **Edit files with the Edit and Write tools, never shell commands** (owner, 2026-11-21): the tool halves backslashes
+  on the way to the shell. Run a script only from a file written with Write. Sieve's `edit_with_tools` rule stops it.
 - **Open commitments** are in `docs/open-commitments.md`. Read it at the start of every session and after any
   compaction.
 
