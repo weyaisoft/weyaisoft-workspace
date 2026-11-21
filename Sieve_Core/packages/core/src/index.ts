@@ -25,6 +25,7 @@ export {
 } from "./skills.js";
 export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
+export { startedDirectly } from "./entry.js";
 export { loadBucket, type BucketItem } from "./reading.js";
 export { findChanges, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
 export { loadMap, locate, type AtlasMap, type ChangeUnit, type Entry as AtlasEntry, type Where } from "./atlas/map.js";
