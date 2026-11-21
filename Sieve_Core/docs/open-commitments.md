@@ -204,7 +204,11 @@
         they test (C10's Q14); a unit renamed and rewritten in one call is LOST, and so is a unit under two body lines
         renamed and moved in one call (the rule's own limits); Python syntax errors aren't detected (a broken Python
         file is read as best it can); functions inside functions aren't units; other languages have file ids only.
-- [ ] Package and publish on npm (owner has an account).
+- [ ] Package and publish on npm (owner approved, 2026-11-21). Ready (#389): sieve-core, sieve-app and sieve-cli at
+      0.1.0 (UNLICENSED until the owner chooses a licence), the names free on npm; the packed files installed into a
+      fresh project ran `sieve install`, `check` and `test`, and the installed hook stopped a shell edit. Waiting for
+      the owner's npm token (asked through the secure prompt; it timed out unanswered). Then: publish core, app, cli
+      in that order, reading the token from the prompt's file inside the command only.
 
 ## Open questions for the owner (one at a time)
 
