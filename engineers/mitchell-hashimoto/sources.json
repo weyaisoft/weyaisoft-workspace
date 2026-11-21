@@ -8,10 +8,10 @@
       "url": "https://github.com/mitchellh",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/mitchellh (id 1299, created 2008-02-27): name 'Mitchell Hashimoto', blog https://mitchellh.com, company '@superlogical', twitter 'mitchellh'. The 2026-04-28 post on that site says 'I'm GitHub user 1299'. Public REST/search API via authenticated gh; search 30/min.",
       "identity_check": {
         "login": "mitchellh",
         "id": 1299,
@@ -43,10 +43,10 @@
       "url": "https://github.com/ghostty-org/ghostty",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 475553026, owner ghostty-org (org repo), MIT, created 2022-03-29, pushed 2026-11-21. mitchellh is #1 contributor by commits (12347). Search 2026-11-21: 1768 PRs authored and 3787 threads commented by mitchellh. Org repo with a GTK subsystem team and other maintainers: attribute per PR body, comment or commit author only. He announced on 2026-04-28 that Ghostty is leaving GitHub with a read-only mirror kept at this URL; whether this repo is now primary or mirror is not established. Collected: PRs 7961, 8289, 8526, 9934, 10412 (author), his comment on 10412 (none by him on 8289), commits touching AGENTS.md since 2025-01-01."
     },
     {
       "id": "mitchell-hashimoto-source-04",
@@ -54,10 +54,10 @@
       "url": "https://mitchellh.com/writing",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "First-party site mitchellh.com (GitHub profile blog field for id 1299; pages link github.com/mitchellh; footer '(c) 2026 Mitchell Hashimoto'). robots.txt returns 404 (no restrictions). No licence stated: references, hashes and short quotes only. Collected 7 posts with page collector, published dates from the site feed: ghostty-leaving-github, ghostty-gtk-rewrite, my-ai-adoption-journey, abandoning-rubygems, non-trivial-vibing, tripwire, ghostty-memory-leak-fix. Two posts state they were written without AI text generation."
     },
     {
       "id": "mitchell-hashimoto-source-05",
@@ -87,10 +87,10 @@
       "url": "https://github.com/mitchellh/vouch",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 5195 stars, pushed 2026-10-11; A community trust management system based on explicit vouches to participate."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own repo mitchellh/vouch (id 1150912706, not a fork, MIT, created 2026-02-05). mitchellh is top contributor (129 commits); 19 of 20 commits touching README.md are his (one by trag1c). Collected README.md at d66fa29 and README commits since 2026-02-01 (first: 6c6ab48 'ghostty extraction', 2026-02-04)."
     },
     {
       "id": "mitchell-hashimoto-source-08",
@@ -153,10 +153,10 @@
       "url": "https://mitchellh.com",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: linked from the GitHub profile blog field (first-party link)"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Same first-party domain as source-04 (GitHub profile blog field). Pages are collected under source-04; this entry is the site root."
     },
     {
       "id": "mitchell-hashimoto-source-14",
@@ -164,10 +164,10 @@
       "url": "https://mitchellh.com/feed.xml",
       "kind": "writing",
       "proposed_collector": "feed",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: advertised by the site's own <link rel=alternate>"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "RSS at https://mitchellh.com/feed.xml advertised by the site. Checked 2026-11-21: 55 items, 2013-01-21 to 2026-11-06, title/link/date only (no body text). Used as an index of posts and publication dates. Feed envelopes were not kept: they share canonical URLs with the page envelopes and build_records.py keys envelopes by canonical_url, so a feed item would shadow the page payload."
     },
     {
       "id": "mitchell-hashimoto-source-15",

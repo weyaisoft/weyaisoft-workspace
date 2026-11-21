@@ -8,10 +8,10 @@
       "url": "https://github.com/antirez",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/antirez (id 65632) checked 2026-11-21: name 'Salvatore Sanfilippo', blog http://invece.org, twitter 'antirez', created 2009-03-21. Public REST API, authenticated via gh token. Identity anchor for the other sources.",
       "identity_check": {
         "login": "antirez",
         "id": 65632,
@@ -32,10 +32,10 @@
       "url": "https://github.com/redis/redis",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo redis/redis (id 156018, owner org 'redis', licence 'Other', created 2009-03-21). antirez is #1 contributor by commits (7189 at check). Search 2026-11-21: 25 PRs authored by antirez created since 2025-04-01 (collected). ORG repo: attribute per PR/comment authored by antirez only; merges here are by others (e.g. sundb). PR bodies carry an appended Cursor Bugbot summary that is NOT antirez's text."
     },
     {
       "id": "antirez-source-03",
@@ -65,10 +65,10 @@
       "url": "https://antirez.com",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Identity chain: GitHub profile blog field -> invece.org, whose page says 'Sometimes I write on my blog at antirez.com'. RSS at https://antirez.com/rss lists posts 2014-2026 (latest 2026-07-28). robots.txt 404 (no restrictions). No licence stated: collect per post with the 'page' adapter, store hashes and short quotes only. Pages show 'antirez N days ago'; publication dates taken from RSS pubDate."
     },
     {
       "id": "antirez-source-06",
@@ -76,10 +76,10 @@
       "url": "https://invece.org",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "First-party site linked from the GitHub profile blog field (http://invece.org redirects to https). Self-description page; links to antirez.com blog, github.com/antirez, Twitter, Hacker News. Used only as identity hop; not collected."
     },
     {
       "id": "antirez-source-07",
@@ -142,10 +142,10 @@
       "url": "http://invece.org",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: linked from the GitHub profile blog field (first-party link)"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Duplicate of antirez-source-06 (same site, http form taken from the GitHub profile blog field). Verified as the identity hop; collect under antirez-source-06 if needed."
     },
     {
       "id": "antirez-source-13",

@@ -34,6 +34,8 @@ def payload_text(env):
     raw = (ROOT / env["payload_pointer"]).read_text("utf-8", errors="replace")
     if env["payload_pointer"].endswith(".json"):
         obj = json.loads(raw)
+        if "snippets" in obj:  # YouTube transcript
+            return " ".join(s["text"] for s in obj["snippets"])
         if "message" in obj and "files" in obj:  # commit: message plus patches
             return obj["message"] + "\n" + "\n".join(f.get("patch") or "" for f in obj["files"])
         return obj.get("body") or ""
@@ -50,17 +52,25 @@ def main(engineer):
         for line in path.read_text("utf-8").splitlines():
             if line.strip():
                 env = json.loads(line)
-                envelopes[env["canonical_url"]] = env  # last revision wins
+                # Several envelopes can share a URL (a feed item and the page it links to,
+                # or revisions); keep all, newest first.
+                envelopes.setdefault(env["canonical_url"], []).insert(0, env)
     out, problems = [], []
     for item in spec["evidence"]:
-        env = envelopes.get(item["url"])
-        if not env:
+        candidates = envelopes.get(item["url"], [])
+        if not candidates:
             problems.append(f"{item['id']}: no collected envelope for {item['url']}")
             continue
-        text = payload_text(env)
         quote = item.get("quote")
-        if quote and norm(quote) not in norm(text):
-            problems.append(f"{item['id']}: quote not found verbatim in collected payload")
+        env = text = None
+        for cand in candidates:
+            cand_text = payload_text(cand)
+            if not quote or norm(quote) in norm(cand_text):
+                env, text = cand, cand_text
+                break
+        if env is None:
+            problems.append(f"{item['id']}: quote not found verbatim in any collected payload "
+                            f"for {item['url']}")
             continue
         limitations = list(item.get("limitations", []))
         for pattern, note in AGENT_MARKERS:

@@ -8,10 +8,10 @@
       "url": "https://github.com/simonw",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/simonw (id 9599): name 'Simon Willison', blog https://simonwillison.net/, company 'Datasette', twitter 'simonw'. simonwillison.net posts link back to simonw repos and issues (e.g. 2019 sqlite-utils 2.0 post links simonw/sqlite-utils#66). Public REST/search with token.",
       "identity_check": {
         "login": "simonw",
         "id": 9599,
@@ -32,10 +32,10 @@
       "url": "https://github.com/simonw/llm",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo simonw/llm. Collected his issues created 2024-08-20..2024-11-10 (github-items) and his comments on #557 and #587 (github-actions). GitHub ToS; discussion text is his own; short quotes only."
     },
     {
       "id": "simon-willison-source-03",
@@ -54,10 +54,10 @@
       "url": "https://simonwillison.net",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own site simonwillison.net (blog field of GitHub simonw). robots.txt honoured by the page collector; one page collected (2019-12-30 sqlite-utils 2.0 post). Short quotes only."
     },
     {
       "id": "simon-willison-source-05",
@@ -98,10 +98,10 @@
       "url": "https://github.com/simonw/sqlite-utils",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 2210 stars, pushed 2026-11-12; Python CLI utility and library for manipulating SQLite databases"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo simonw/sqlite-utils. Collected his issues created 2019-11..2019-12 and his comments on #66. GitHub ToS; short quotes only."
     },
     {
       "id": "simon-willison-source-09",
@@ -131,10 +131,10 @@
       "url": "https://simonwillison.net/atom/everything/",
       "kind": "writing",
       "proposed_collector": "feed",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: advertised by the site's own <link rel=alternate>"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Atom feed advertised by simonwillison.net; robots.txt allows it; latest 30 entries collected 2026-11-21 (2026-11-10..2026-11-20). Entries carry full post HTML; short quotes only. Feed covers only recent entries."
     },
     {
       "id": "simon-willison-source-12",
@@ -351,10 +351,10 @@
       "url": "https://github.com/simonw/datasette-lite",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 419 stars, pushed 2026-11-18; Datasette running in your browser using WebAssembly and Pyodide"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo simonw/datasette-lite. Collected all his PRs (9) and issues (65 in search) plus his comments on #1, #8, #94. Several 2026 PR bodies hold agent-written text in a collapsed <details> block named after the model."
     },
     {
       "id": "simon-willison-source-32",

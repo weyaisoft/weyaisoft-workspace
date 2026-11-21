@@ -2,12 +2,68 @@
   "schema_version": 1,
   "engineer_id": "antirez",
   "name": "Salvatore Sanfilippo (antirez)",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (19 evidence records: his blog 2018-2026 and one redis/redis PR thread from 2026). Two dated reversals. Redis 6 protocol: he planned RESP3-only with no RESP2 mode (2018), then shipped RESP3 as a per-connection opt-in via HELLO (2019) after a per-connection switch was suggested. AI coding: in 2025-07 he said not to use agents and to stay in the loop by moving code by hand to web chats (still so on 2025-12-20). By 2026-01 he let Claude Code build components almost unassisted from a spec and rules file, and he now calls hand-writing code mostly no longer sensible. By 2026-07 he calls reading generated code mostly pointless when you control the ideas, though he still reviews Redis code out of respect for users. One idea runs through both periods: the human owns the vision and design. His methods: give rich context and design hints, keep a rules file and progress log for agents, run agentic QA per release, and check provenance with fresh agents. In Redis he replaced a C++ dependency with a small C fast path to keep the build simple. For his ds4-agent EDIT tool he chose per-line checksum tags and left the final choice to field evidence.",
+  "principles": [
+    {
+      "statement": "The human owns the vision and design; code can be produced by AI (vibe coding is a different thing)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["antirez-dec-0005", "antirez-dec-0006"]
+    },
+    {
+      "statement": "Give the model rich context: design hints, documentation, invariants, and for agents a rules file plus a progress log reread after compaction",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["antirez-meth-0001", "antirez-meth-0002"]
+    },
+    {
+      "statement": "Use agents for QA and review rather than relying on humans reading the code",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["antirez-meth-0003", "antirez-dec-0006"]
+    },
+    {
+      "statement": "Stay in the loop: no coding agents, move code by hand, understand all code written",
+      "basis": "explicit",
+      "lifecycle": "superseded",
+      "record_ids": ["antirez-dec-0003"],
+      "contradicted_by": ["antirez-dec-0005", "antirez-dec-0006"]
+    },
+    {
+      "statement": "Keep builds minimal: a C project should not depend on C++",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["antirez-dec-0008"]
+    },
+    {
+      "statement": "Break protocol compatibility only through a per-connection opt-in, not a global switch (revised from a RESP3-only plan)",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["antirez-dec-0002", "antirez-dec-0001"]
+    },
+    {
+      "statement": "Pick between competing tool designs with field evidence, keeping a switch between them",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": ["antirez-dec-0007"]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "Only 1 of 25 collected redis/redis PRs by antirez (2025-04 to 2026-10) was read in depth (#14661). Arrays (#15162), sorted-set B+ tree (#15635), Streams GC (#14689) and the Vector Sets PRs, with their review threads, are collected as envelopes but not extracted.",
+    "Pre-2018 Redis decisions (Redlock, LRU, lazy free, Streams, modules, licensing posts 2018 and 2025) are on the blog but were not collected in this pass.",
+    "Whether specific Redis PR code was written by hand or with AI is not stated in the collected PR text. The blog says Redis Arrays and the sorted-set work used AI and that he reviewed it, but the PRs carry no agent marker.",
+    "Own repos not collected: ZOT (to check the Z80 claims), ds4 (EDIT tool code, QA markdown), sds, linenoise, kilo. Commit-level evidence of the 2026 agent workflow is missing.",
+    "No 2026 statement of default model choice. He names GPT5.3-codex (2026-02), and Fable and GPT 5.6 (2026-07), but no stated default replaces antirez-dec-0004.",
+    "No YouTube (his AI/coding channel is mentioned in posts), X or Hacker News comments collected. Channel identity and transcript rights not checked.",
+    "Effectiveness claims (ZEXALL pass in 20-30 minutes, EDIT tool savings, QA benefit) are self-reported without measured artifacts. None are validated.",
+    "No held-out prediction evaluation run against these records."
+  ],
+  "evidence_ids": [
+    "antirez-ev-0001", "antirez-ev-0002", "antirez-ev-0003", "antirez-ev-0004", "antirez-ev-0005",
+    "antirez-ev-0006", "antirez-ev-0007", "antirez-ev-0008", "antirez-ev-0009", "antirez-ev-0010",
+    "antirez-ev-0011", "antirez-ev-0012", "antirez-ev-0013", "antirez-ev-0014", "antirez-ev-0015",
+    "antirez-ev-0016", "antirez-ev-0017", "antirez-ev-0018", "antirez-ev-0019"
+  ]
 }

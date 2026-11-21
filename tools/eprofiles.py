@@ -64,13 +64,36 @@ def records(engineer_id, kind):
     return result
 
 
+def load_buckets():
+    """taxonomy/buckets.json plus taxonomy/proposals/*.json. A proposal file adds questions to an
+    existing bucket id or adds a new bucket; proposed entries carry "proposed": true until a
+    curator merges them. This lets parallel research agents extend the taxonomy without editing
+    the same file."""
+    if not TAXONOMY.exists():
+        return []
+    buckets = [dict(b, questions=list(b["questions"])) for b in json_file(TAXONOMY)["buckets"]]
+    by_id = {b["id"]: b for b in buckets}
+    for path in sorted((TAXONOMY.parent / "proposals").glob("*.json")):
+        for b in json_file(path).get("buckets", []):
+            qs = [dict(q, proposed=True, proposed_in=path.name) for q in b.get("questions", [])]
+            if b["id"] in by_id:
+                by_id[b["id"]]["questions"] += qs
+            else:
+                nb = dict(b, questions=qs, proposed=True)
+                buckets.append(nb)
+                by_id[b["id"]] = nb
+    return buckets
+
+
 def questions_index():
     """{question_id: {question, keywords, bucket_id, bucket_name}} from taxonomy/buckets.json."""
     if not TAXONOMY.exists():
         return {}
     out = {}
-    for b in json_file(TAXONOMY)["buckets"]:
+    for b in load_buckets():
         for q in b["questions"]:
+            if q["id"] in out:
+                raise ValueError("duplicate question id " + q["id"])
             out[q["id"]] = {"question": q["question"], "keywords": q.get("keywords", []),
                             "bucket_id": b["id"], "bucket_name": b["name"]}
     return out
@@ -280,7 +303,7 @@ def buckets(engineer_ids):
         cmps.setdefault(c["question_id"], []).append({"id": c["id"], "relation": c["relation"],
                                                       "status": c["status"]})
     out = []
-    for b in json_file(TAXONOMY)["buckets"]:
+    for b in load_buckets():
         qs = []
         for q in b["questions"]:
             positions = by_q.get(q["id"], {})

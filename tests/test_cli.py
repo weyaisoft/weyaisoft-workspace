@@ -84,12 +84,17 @@ class BucketTest(unittest.TestCase):
                     self.assertTrue(rec.get("questions"), rec["id"])
 
     def test_bucket_coverage(self):
-        qs = {q["id"]: q for b in run("buckets")["data"] for q in b["questions"]}
+        two = ["--engineer", "theo", "--engineer", "poteto"]
+        qs = {q["id"]: q for b in run("buckets", *two)["data"] for q in b["questions"]}
         self.assertEqual(qs["q-review-who"]["coverage"], "compared")
         self.assertEqual(qs["q-orchestration"]["coverage"], "single:poteto")
         self.assertIn("theo", qs["q-orchestration"]["gaps"])
-        # no question with two engineers is left without a comparison record
+        # every question Theo and Poteto both answer has a comparison record
         self.assertFalse([q for q in qs.values() if q["coverage"] == "needs-comparison"])
+        # across the whole roster, coverage is always one of the known states
+        for b in run("buckets")["data"]:
+            for q in b["questions"]:
+                self.assertRegex(q["coverage"], r"^(compared|needs-comparison|single:.+|empty)$")
 
     def test_compare_returns_both_sides_and_inferred_comparison(self):
         data = run("compare", "q-model-pinning")["data"]
@@ -114,7 +119,8 @@ class BucketTest(unittest.TestCase):
 class AdvisorTest(unittest.TestCase):
     def test_decide_returns_options_and_inferred_suggestion(self):
         data = run("decide", "set up automated review of agent-written pull requests",
-                   "--constraint", "only Anthropic and OpenAI models available")["data"]
+                   "--constraint", "only Anthropic and OpenAI models available",
+                   "--engineer", "theo", "--engineer", "poteto")["data"]
         qs = {q["question_id"]: q for q in data["matched_questions"]}
         self.assertIn("q-review-who", qs)
         q = qs["q-review-who"]
@@ -185,6 +191,7 @@ class McpTest(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {
                 "name": "eprofiles_decide", "arguments": {
                     "decision": "should the agent ask me or just decide",
+                    "engineers": ["theo", "poteto"],
                     "constraints": ["unattended overnight runs"]}}},
         ]
         proc = subprocess.run([sys.executable, str(MCP)], cwd=ROOT, capture_output=True, text=True,

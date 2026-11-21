@@ -1,0 +1,58 @@
+{
+  "buckets": [
+    {
+      "id": "library-api-design",
+      "name": "Library API design and evolution",
+      "description": "How a published library's public API is named, extended and changed once others depend on it.",
+      "questions": [
+        {
+          "id": "q-api-naming",
+          "question": "Should a library operation reuse an established term from the underlying system, or invent a new name?",
+          "keywords": ["naming", "terminology", "method name", "flag name", "upsert", "alias"]
+        },
+        {
+          "id": "q-breaking-change",
+          "question": "When a published API behaves wrongly but users rely on it, fix it in a breaking major release or keep it and add new names?",
+          "keywords": ["breaking change", "semver", "major version", "deprecation", "backwards compatibility"]
+        },
+        {
+          "id": "q-api-extension",
+          "question": "How should a new capability be added to an existing public function or CLI without breaking callers (positional vs keyword, wrapper types, new flags)?",
+          "keywords": ["signature", "keyword argument", "positional", "type hints", "CLI option", "attachments"]
+        },
+        {
+          "id": "q-abstraction-research",
+          "question": "How should one shared abstraction over many differing upstream APIs be designed?",
+          "keywords": ["provider", "abstraction", "plugin", "multi-modal", "research", "API examples"]
+        }
+      ]
+    },
+    {
+      "id": "browser-runtime",
+      "name": "Server software in the browser",
+      "description": "Running server-side applications client-side (WebAssembly, workers) for demos, previews or offline use.",
+      "questions": [
+        {
+          "id": "q-server-app-in-browser",
+          "question": "How should a server-side web app (e.g. Python ASGI) be run entirely inside a browser?",
+          "keywords": ["pyodide", "webassembly", "service worker", "web worker", "iframe", "ASGI"]
+        }
+      ]
+    },
+    {
+      "id": "agent-autonomy",
+      "questions": [
+        {
+          "id": "q-agent-code-isolation",
+          "question": "Where should code that an agent executes run relative to the agent, and how are network and secrets controlled?",
+          "keywords": ["sandbox", "prompt injection", "allow-list proxy", "credentials", "container", "isolation"]
+        },
+        {
+          "id": "q-agent-spike-to-production",
+          "question": "When may an agent-generated prototype be shipped to production, and what must the human do first?",
+          "keywords": ["prototype", "spike", "research repo", "understanding", "ship", "agent-generated"]
+        }
+      ]
+    }
+  ]
+}

@@ -364,6 +364,48 @@ def github_files(a, http, store):
     return {"ref": ref, "files_matched": len(paths)}
 
 
+def youtube_transcript(a, http, store):
+    """Captions YouTube already shows publicly, via the open-source youtube-transcript-api, plus
+    video metadata via yt-dlp. No login, no download of audio or video. The owner approved this
+    route on 2026-11-21. The video's channel must match the verified channel id, or nothing is
+    stored. Raw transcripts stay in data/raw (gitignored); only hashes and short quotes reach Git."""
+    try:
+        import yt_dlp
+        from youtube_transcript_api import YouTubeTranscriptApi
+    except ImportError as exc:
+        raise RuntimeError("pip install yt-dlp youtube-transcript-api") from exc
+    results = []
+    for vid in a.video:
+        url = f"https://www.youtube.com/watch?v={vid}"
+        with yt_dlp.YoutubeDL({"quiet": True, "skip_download": True, "no_warnings": True}) as ydl:
+            info = ydl.extract_info(url, download=False)
+        http.used += 1
+        if info.get("channel_id") != a.channel_id:
+            results.append({"video": vid, "skipped": f"channel {info.get('channel_id')} is not "
+                                                     f"the verified {a.channel_id}"})
+            continue
+        fetched = YouTubeTranscriptApi().fetch(vid, languages=["en"])
+        http.used += 1
+        snippets = [{"text": s.text, "start": s.start, "duration": s.duration}
+                    for s in fetched.snippets]
+        raw = json.dumps({"video_id": vid, "language": fetched.language_code,
+                          "is_generated": fetched.is_generated, "snippets": snippets},
+                         ensure_ascii=False, sort_keys=True).encode("utf-8")
+        d = info.get("upload_date")
+        published = f"{d[:4]}-{d[4:6]}-{d[6:]}" if d else None
+        store.put(upstream_id=f"youtube:{vid}", canonical_url=url,
+                  actor_id=f"youtube:{a.channel_id}", kind="youtube_transcript",
+                  title=info.get("title"), event_at=None, published_at=published, updated_at=None,
+                  rights=("YouTube captions shown publicly; fetched with open-source tools for "
+                          "research. Store hashes, timestamps and short quotes only."),
+                  raw_bytes=raw, raw_ext=".json",
+                  extra={"duration_s": info.get("duration"), "is_generated": fetched.is_generated,
+                         "caption_language": fetched.language_code})
+        results.append({"video": vid, "title": info.get("title"), "published": published,
+                        "snippets": len(snippets), "generated": fetched.is_generated})
+    return {"videos": results}
+
+
 def text_of(el, *names):
     for name in names:
         found = el.find(name)
@@ -442,6 +484,10 @@ def main():
     gf.add_argument("--glob", action="append", required=True)
     gf.add_argument("--actor", required=True, help="who the content is attributed to")
     gf.add_argument("--rights", required=True)
+    yt = sub.add_parser("youtube-transcript", parents=[common])
+    yt.add_argument("--video", action="append", required=True, help="YouTube video id")
+    yt.add_argument("--channel-id", required=True,
+                    help="verified channel id; videos from any other channel are skipped")
     for name in ("feed", "page"):
         sp = sub.add_parser(name, parents=[common])
         sp.add_argument("--url", required=True)
@@ -457,6 +503,7 @@ def main():
         http = Http(a.max_requests, token)
         fn = {"github-items": github_items, "github-actions": github_actions,
               "github-commits": github_commits, "github-files": github_files,
+              "youtube-transcript": youtube_transcript,
               "feed": feed, "page": page}[a.adapter]
         try:
             detail = fn(a, http, store)
