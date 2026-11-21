@@ -15,6 +15,7 @@ import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
+import { refreshRules } from "./rules.js";
 import { lastReply } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 
@@ -33,6 +34,9 @@ export interface HookContext {
   post?: Post;
   /** Model calls the part made, with what they announced. */
   calls: RoleResult[];
+  /** The project, and the folder Sieve's state for it is kept in. */
+  project: string;
+  root: string;
 }
 
 interface Part {
@@ -60,6 +64,13 @@ const PARTS: Record<string, Part> = {
   },
   record: {
     onAfterTool: (c, folder, input, ok) => record.onAfterTool(c, folder, input, ok, new Date().toISOString()),
+  },
+  // The Rules bucket, rebuilt before the owner's message is read whenever a rule file has changed.
+  rules: {
+    onPrompt: (_c, _folder, _input, ctx) => {
+      refreshRules(ctx.project, ctx.home, ctx.root, new Date().toISOString());
+      return "";
+    },
   },
 };
 
@@ -108,7 +119,7 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const problems: string[] = [];
   // Leave a second and a half of the hook's limit for everything after the model calls.
   const home = env.HOME || env.USERPROFILE || homedir();
-  const ctx: HookContext = { deadlineMs: config.hooks.timeout_seconds * 1000 - 1500, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [] };
+  const ctx: HookContext = { deadlineMs: config.hooks.timeout_seconds * 1000 - 1500, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
   for (const name of config.hooks.parts[event] ?? []) {
     const part = PARTS[name];
     try {

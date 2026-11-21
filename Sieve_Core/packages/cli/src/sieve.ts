@@ -7,6 +7,7 @@
  */
 import { pathToFileURL } from "node:url";
 import { homedir } from "node:os";
+import { resolve } from "node:path";
 import {
   answer,
   checkConfig,
@@ -16,6 +17,7 @@ import {
   installHooks,
   loadConfig,
   openQuestions,
+  refreshRules,
   runExamples,
   skip,
   type Config,
@@ -32,6 +34,7 @@ const USAGE = [
   "  sieve setup questions                  list the questions left",
   "  sieve setup answer <path> <value>      record the owner's answer (JSON, or text)",
   "  sieve setup skip <path>                record that the owner skipped it",
+  "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
   "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
 ].join("\n");
 
@@ -140,6 +143,24 @@ async function setup(project: string, env: NodeJS.ProcessEnv, words: string[], r
   return questions(project, env, print);
 }
 
+/** The Rules bucket, refreshed from the rule files, listed by file. */
+function rules(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): number {
+  const home = env.HOME || env.USERPROFILE || homedir();
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const result = refreshRules(project, home, root, new Date().toISOString());
+  let file = "";
+  for (const rule of result.rules) {
+    if (rule.file !== file) {
+      file = rule.file;
+      print(file);
+    }
+    print(`  ${rule.line}  ${rule.section ? `[${rule.section}] ` : ""}${rule.text}`);
+  }
+  const files = new Set(result.rules.map((r) => r.file)).size;
+  print(`sieve rules: ${result.rules.length} ${result.rules.length === 1 ? "rule" : "rules"} in ${files} ${files === 1 ? "file" : "files"}.`);
+  return 0;
+}
+
 export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?: Probe): number | Promise<number> {
   const at = args.indexOf("--project");
   const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || process.cwd();
@@ -152,7 +173,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules"].includes(command ?? "")) {
     print(USAGE);
     return 2;
   }
@@ -165,6 +186,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     return 1;
   }
   if (command === "explain") return explain(config, prefix, print);
+  if (command === "rules") return rules(project, env, config, print);
   return command === "test" ? test(config, print) : install(project, config, print);
 }
 

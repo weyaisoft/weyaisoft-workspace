@@ -54,6 +54,11 @@
       - [x] 1. The after-tool record (2026-11-21): every tool call, what it was asked in brief, what it returned or how
             it failed, tied to the call, in `.sieve/state/<session>/actions.jsonl`; file contents never kept, long
             output keeps its start and end, anything that looks like a secret redacted first. Switched on here.
+      - [x] 2. The Rules bucket (2026-11-21): every rule file Claude Code loads (the global CLAUDE.md, each CLAUDE.md and
+            CLAUDE.local.md from the root down, and @path imports), one rule per bullet, numbered item, paragraph or
+            table row, with its file, line and section, in `.sieve/state/buckets/rules.json`; rebuilt before each owner
+            message only when a file changed, each change kept in `rules-history.jsonl`. `sieve rules` lists them
+            (this repo: 105 rules in 4 files). When a rule applies and which moment checks it: filled by part 3.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.
