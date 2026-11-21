@@ -80,7 +80,7 @@ const PS = [
 ].join("\n");
 
 const encoded = (script: string) => Buffer.from(script, "utf16le").toString("base64");
-const SSH = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8"];
+const SSH = ["-o", "BatchMode=yes"];
 
 interface Found {
   machine: Machine;
@@ -207,7 +207,7 @@ async function askModels(repo: Partial<Systems>, config: Config, post: Post, url
     if (response?.status === 200) delete entry.unavailable;
     else {
       const message = (response?.body as { error?: { message?: string } } | null)?.error?.message;
-      entry.unavailable = response ? `${response.status}${message ? `: ${message.slice(0, 160)}` : ""}` : "no answer";
+      entry.unavailable = response ? `${response.status}${message ? `: ${message}` : ""}` : "no answer";
     }
   }
 }
@@ -431,7 +431,7 @@ export function openQuestions(config: Config): Question[] {
     if (!matches.length) continue;
     ask({
       path: `known_efforts.${name}.confirmed`,
-      question: `Do models like ${matches.slice(0, 3).join(", ")} offer these effort levels: ${family.levels.join(", ")}? (${family.source})`,
+      question: `Do models like ${matches.join(", ")} offer these effort levels: ${family.levels.join(", ")}? (${family.source})`,
       suggestion: "true",
       why: "the cliproxy doesn't list effort levels, so these come from the tools that use them",
       options: ["true"],

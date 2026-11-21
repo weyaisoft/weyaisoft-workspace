@@ -35,7 +35,7 @@ function isSieve(entry: HookEntry): boolean {
 export function plannedHooks(config: Config): Record<string, HookEntry> {
   const known = new Set(Object.values(config.hooks.moments ?? {}).flatMap((m) => m.events ?? []));
   const command = config.hooks.command ? `${config.hooks.command} ${SIEVE_MARK}` : DEFAULT_HOOK_COMMAND;
-  const timeout = config.hooks.timeout_seconds ?? 10;
+  const timeout = config.hooks.timeout_seconds; // Sieve sets none of its own; Claude Code's applies
   const planned: Record<string, HookEntry> = {};
   for (const [event, parts] of Object.entries(config.hooks.parts ?? {})) {
     if (!known.has(event)) throw new Error(`hooks.json gives parts to "${event}", which isn't an event of any moment`);
@@ -44,7 +44,8 @@ export function plannedHooks(config: Config): Record<string, HookEntry> {
     }
     const options = config.hooks.events?.[event] ?? {};
     if (parts.length) {
-      planned[event] = { type: "command", command, timeout: options.timeout_seconds ?? timeout, ...(options.async ? { async: true } : {}) };
+      const seconds = options.timeout_seconds ?? timeout;
+      planned[event] = { type: "command", command, ...(seconds ? { timeout: seconds } : {}), ...(options.async ? { async: true } : {}) };
     }
   }
   return planned;

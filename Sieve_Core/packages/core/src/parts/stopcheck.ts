@@ -31,8 +31,6 @@ interface Action {
   input?: string;
 }
 
-const MAX_LISTED = 10;
-
 function actions(folder: string): Action[] {
   try {
     return readFileSync(join(folder, "actions.jsonl"), "utf8")
@@ -59,9 +57,7 @@ function waitsForOwner(config: Config, reply: string): boolean {
 }
 
 function list(lines: string[]): string {
-  const shown = lines.slice(0, MAX_LISTED).map((l) => `- ${l}`);
-  if (lines.length > MAX_LISTED) shown.push(`- … and ${lines.length - MAX_LISTED} more`);
-  return shown.join("\n");
+  return lines.map((l) => `- ${l}`).join("\n");
 }
 
 /** Stop: what the owner should know about this turn, or "". */
@@ -79,9 +75,9 @@ export function onStop(config: Config, root: string, folder: string, session: st
       (a) => a.ok === true && (a.at ?? "") >= since && changesFiles(String(a.tool ?? ""), { command: a.input ?? "" }, readOnly),
     );
     if (changed.length) {
-      const lines = changed.map((a) => `${a.tool} ${String(a.input ?? "").split("\n")[0]!.slice(0, 160)}`);
+      const lines = changed.map((a) => `${a.tool} ${String(a.input ?? "")}`);
       said.push(`Sieve: changes were made while a read-back was waiting for the owner's yes:\n${list(lines)}`);
-      fileProblem(root, session, now, `The agent changed files while a read-back was waiting for the owner's yes (${lines.slice(0, 3).join("; ")})`);
+      fileProblem(root, session, now, `The agent changed files while a read-back was waiting for the owner's yes (${lines.join("; ")})`);
     }
   }
 

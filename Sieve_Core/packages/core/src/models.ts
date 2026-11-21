@@ -17,7 +17,7 @@ export const realPost: Post = async (url, headers, body, timeoutMs) => {
       method: "POST",
       headers: { "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(timeoutMs),
+      ...(Number.isFinite(timeoutMs) ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
     });
     return { status: response.status, body: await response.json().catch(() => null) };
   } catch (error) {
@@ -28,7 +28,6 @@ export const realPost: Post = async (url, headers, body, timeoutMs) => {
 export interface CallOptions {
   system: string;
   user: string;
-  maxTokens: number;
   /** Milliseconds from now after which no further model is tried. */
   deadlineMs: number;
   home: string;
@@ -78,7 +77,7 @@ function reasonOf(response: { status: number; body: unknown } | null): string {
   if (response.status === 0) return "it ran out of time";
   const body = response.body as { error?: { message?: string } | string; message?: string } | null;
   const message = typeof body?.error === "string" ? body.error : (body?.error?.message ?? body?.message);
-  return `the cliproxy said ${response.status}${message ? `: ${String(message).slice(0, 160)}` : ""}`;
+  return `the cliproxy said ${response.status}${message ? `: ${String(message)}` : ""}`;
 }
 
 export async function callRole(config: Config, role: string, options: CallOptions): Promise<RoleResult> {
@@ -110,14 +109,13 @@ export async function callRole(config: Config, role: string, options: CallOption
     const choice = chain[i]!;
     const left = options.deadlineMs - (now() - start);
     const next = chain[i + 1];
-    if (left < 500) {
+    if (left <= 0) {
       result.announcements.push(`Sieve (${role}): no time left to try ${label(choice)} within the hook's limit; ${resortText}.`);
       return result;
     }
-    const limit = Math.min(spec.timeout_seconds * 1000, left);
+    const limit = spec.timeout_seconds ? Math.min(spec.timeout_seconds * 1000, left) : left;
     const body: Record<string, unknown> = {
       model: choice.model,
-      max_tokens: options.maxTokens,
       messages: [
         { role: "system", content: options.system },
         { role: "user", content: options.user },
@@ -137,7 +135,7 @@ export async function callRole(config: Config, role: string, options: CallOption
       return result;
     }
     const reason =
-      response?.status !== 200 ? reasonOf(response) : typeof text === "string" && text.trim() ? `its answer could not be used ("${text.trim().slice(0, 60)}")` : "it gave an empty answer";
+      response?.status !== 200 ? reasonOf(response) : typeof text === "string" && text.trim() ? `its answer could not be used ("${text.trim()}")` : "it gave an empty answer";
     result.attempts.push({ model: choice.model!, effort: choice.effort, ok: false, ms, reason });
     result.announcements.push(
       next

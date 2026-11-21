@@ -33,7 +33,7 @@ describe("the after-tool record", () => {
       tool_response: { stdout: " M a.ts\n", stderr: "", interrupted: false },
     });
     expect(out).toEqual({});
-    expect(records()[0]).toMatchObject({ id: "t1", tool: "Bash", ok: true, action: "Show working tree status", input: "git status --short", result: "M a.ts" });
+    expect(records()[0]).toMatchObject({ id: "t1", tool: "Bash", ok: true, action: "Show working tree status", input: "git status --short", result: " M a.ts\n" });
     expect(typeof records()[0].at).toBe("string");
   });
 
@@ -52,14 +52,15 @@ describe("the after-tool record", () => {
     expect(JSON.stringify(records())).not.toContain("xxxxxxxx");
   });
 
-  it("shortens long output, keeping its start and its end", async () => {
+  // No cap without proof it is needed (owner's rule, 2026-11-21): long output is kept whole.
+  it("keeps long output and long commands whole", async () => {
     const stdout = `first line\n${"middle\n".repeat(2000)}last line: 12 passed`;
-    await after({ tool_name: "Bash", tool_use_id: "t5", tool_input: { command: "npm test" }, tool_response: { stdout, stderr: "" } });
-    const result: string = records()[0].result;
-    expect(result.length).toBeLessThan(1700);
-    expect(result).toContain("first line");
-    expect(result).toContain("last line: 12 passed");
-    expect(result).toContain("…");
+    const command = `echo ${"word ".repeat(1000)}`;
+    await after({ tool_name: "Bash", tool_use_id: "t5", tool_input: { command, description: "step ".repeat(100) }, tool_response: { stdout, stderr: "" } });
+    const line = records()[0];
+    expect(line.result).toBe(stdout);
+    expect(line.input).toBe(command);
+    expect(line.action).toBe("step ".repeat(100));
   });
 
   it("never records anything that looks like a secret", async () => {

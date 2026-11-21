@@ -59,15 +59,15 @@
             table row, with its file, line and section, in `.sieve/state/buckets/rules.json`; rebuilt before each owner
             message only when a file changed, each change kept in `rules-history.jsonl`. `sieve rules` lists them
             (this repo: 105 rules in 4 files). When a rule applies and which moment checks it: filled by part 3.
-      - [x] 3. The reading pass at Stop (2026-11-21): in the background (async hook, 300 s), the batch model (Sonnet 5.5
+      - [x] 3. The reading pass at Stop (2026-11-21): in the background (async hook, no time limit), the batch model (Sonnet 5.5
             medium) reads what was said since the last pass into Goals, Questions, Decisions, Commitments, Knowledge,
             Problems and Current State (`.sieve/state/buckets/`), and settles open items (a question answered...).
             Every item quotes the exact words it came from; one whose words aren't there is dropped. A failed pass is
             announced and the same text read next time. Live trial on this session: 16 items in 23 s, none dropped.
             Still to do: when a rule applies and which moment checks it (Rules bucket) is not yet filled.
       - [x] 4. The brief (2026-11-21): at SessionStart the agent gets what is still live in the buckets (where things
-            stand, goals, open questions, current decisions with reasons, outstanding work, what went wrong), newest
-            first within 6,000 characters; before each owner message only what is new since the last brief. Settled
+            stand, goals, open questions, current decisions with reasons, outstanding work, what went wrong), every
+            live item; before each owner message only what is new since the last brief. Settled
             items are left out; rules aren't repeated (Claude Code loads the files).
       - [x] 5. Compaction repair (2026-11-21): before a compaction the summary is told which live items must survive,
             by id; after it, the summary is compared with the buckets (by id, or most of an item's words whatever
@@ -87,6 +87,19 @@
             loads them, and the Rules bucket lists them.
             Still open: a repo layer that lists its own rules replaces the core's list instead of adding to it
             (`sieve check` names what is dropped); rules should merge by id so core rules always apply.
+- [x] No caps without proof (owner's rule, 2026-11-21). Removed every limit Sieve set on its own: the hook time
+      limits (10 s; the judge's 8 s, which made it fail on the owner's messages; 60 and 300 s on other jobs), the
+      answer lengths (the cliproxy answered all four models without one), the brief's 6,000 characters and per-section
+      counts, the record's 1,600/2,000 characters, the reading pass's 60,000 characters, 8 MB and 30 open items, the
+      read-back's 300/4,000 and the judge's 3,000/4,000 characters, the on-stop report's 10 lines, the transcript's last
+      2 MB, ssh's 8-second connect limit and shortened error texts. Kept, with proof in `hooks.json` (`claude_code`):
+      Claude Code's own hook limits (30 s before a message, 600 s otherwise, none for background hooks; 10,000
+      characters per field). Text past that is saved whole to a file and the agent is told to read it. The hook keeps
+      500 ms to answer in time (measured need 66-82 ms).
+- [x] Files are edited with the Edit and Write tools, never through shell commands (owner, 2026-11-21): the tool
+      halves backslashes on the way to the shell, which corrupted code. Core rule `edit_with_tools` stops such
+      commands before they run.
+- [ ] Make sure everything Sieve is supposed to do works, live and on a sub-agent (owner, 2026-11-21).
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.

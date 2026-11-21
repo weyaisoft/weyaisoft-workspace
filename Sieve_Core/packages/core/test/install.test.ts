@@ -26,7 +26,7 @@ beforeEach(() => {
 afterEach(() => rmSync(project, { recursive: true, force: true }));
 
 describe("installing Sieve's hooks", () => {
-  it("writes one hook for each event that has parts, with the time limit from hooks.json", () => {
+  it("writes one hook for each event that has parts, with no time limit of its own (Claude Code's applies)", () => {
     const result = install();
     expect(result.changed).toBe(true);
     const hooks = read().hooks;
@@ -34,9 +34,9 @@ describe("installing Sieve's hooks", () => {
     const withParts = Object.entries(core.parts).filter(([, parts]) => parts.length).map(([event]) => event);
     expect(Object.keys(hooks).sort()).toEqual(withParts.sort());
     expect(withParts).toEqual(expect.arrayContaining(["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"]));
-    expect(hooks.Stop[0].hooks[0]).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 300, async: true });
+    expect(hooks.Stop[0].hooks[0]).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, async: true });
     const entry = hooks.UserPromptSubmit[0].hooks[0];
-    expect(entry).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 10 });
+    expect(entry).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND });
     expect(entry.command).toContain(SIEVE_MARK);
   });
 

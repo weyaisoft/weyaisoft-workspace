@@ -105,7 +105,8 @@ describe("sieve setup finds what it can", () => {
   it("runs every command it starts on Windows through the hidden runner, never a shell string", async () => {
     await detect(project, env, probe(), { remotes: ["linux-host"] });
     expect(calls.map((c) => c.command)).toEqual(["powershell", "ssh"]);
-    expect(calls[1]!.args.slice(0, 4)).toEqual(["-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]);
+    expect(calls[1]!.args.slice(0, 2)).toEqual(["-o", "BatchMode=yes"]);
+    expect(calls[1]!.args.join(" ")).not.toContain("ConnectTimeout");
     const script = Buffer.from(calls[0]!.args.at(-1)!, "base64").toString("utf16le");
     expect(script).toContain("'HKLM:\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*'");
     expect(script).toContain('"$HOME\\.ssh\\config"');

@@ -27,8 +27,6 @@ const PREFIX: Record<string, string> = {
   problems_corrections: "p",
   current_state: "s",
 };
-const MAX_CHARS = 60_000;
-const MAX_BYTES = 8_000_000;
 
 export interface Segment {
   key: string;
@@ -57,7 +55,7 @@ export function readSegments(path: string, offset: number): { segments: Segment[
     return { segments: [], next: offset };
   }
   if (size <= offset) return { segments: [], next: size < offset ? 0 : offset };
-  const start = Math.max(offset, size - MAX_BYTES);
+  const start = offset;
   const buffer = Buffer.alloc(size - start);
   const fd = openSync(path, "r");
   try {
@@ -111,7 +109,7 @@ function openItems(root: string): { id: string; bucket: string; status: string; 
     goals_requirements: () => true,
   };
   for (const [bucket, test] of Object.entries(keep)) {
-    for (const item of loadBucket(root, bucket).filter(test).slice(-30)) open.push({ id: item.id, bucket, status: item.status, text: item.text });
+    for (const item of loadBucket(root, bucket).filter(test)) open.push({ id: item.id, bucket, status: item.status, text: item.text });
   }
   return open;
 }
@@ -124,8 +122,7 @@ export function readingPrompt(config: Config, root: string, segments: Segment[])
     parts.push(`\n## ${key} (statuses: ${b.statuses.length ? b.statuses.join(", ") : "none"})\n${config.instructions(b.instructions).trim()}`);
   }
   const open = openItems(root);
-  let body = segments.map((s) => `[${s.key}] ${s.text}`).join("\n\n");
-  if (body.length > MAX_CHARS) body = `…${body.slice(-MAX_CHARS)}`;
+  const body = segments.map((s) => `[${s.key}] ${s.text}`).join("\n\n");
   const user = [
     "Open items (settle them with updates):",
     open.length ? open.map((o) => `${o.id} (${o.bucket}, ${o.status}): ${o.text}`).join("\n") : "(none)",
@@ -170,7 +167,7 @@ export async function readingPass(
     return { call: null, filed: 0, updated: 0, dropped: 0 };
   }
   const prompt = readingPrompt(config, root, segments);
-  const call = await callRole(config, "batch", { ...options, ...prompt, maxTokens: 16000, accept: (t) => parseJson(t) !== null });
+  const call = await callRole(config, "batch", { ...options, ...prompt, accept: (t) => parseJson(t) !== null });
   if (!call.text) return { call, filed: 0, updated: 0, dropped: 0 };
   const answer = parseJson(call.text)!;
   const bySegment = new Map(segments.map((s) => [s.key, s]));

@@ -2,22 +2,18 @@
  * The after-tool record (part 1 of the buckets and hook moments; owner, 2026-11-20). After each tool call, what the
  * agent actually did and what it returned, or how it failed, goes into the session's actions.jsonl: the raw source
  * for the Actions and Results & Evidence buckets (docs/design/buckets.md, 6 and 7), each result tied to its call.
- * File tools are recorded by the file they touched, never its contents; long output keeps its start and its end;
+ * File tools are recorded by the file they touched, never its contents; everything else is kept whole;
  * anything that looks like a secret (rules.json, systems.secret_value) is redacted before it is written.
  */
 import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { pattern, type Config } from "../config.js";
 
-const LIMIT = 1600;
 const FILE_TOOLS = new Set(["Read", "Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
-/** Keeps the start and the end of long text, with "…" where the middle was. */
-export function shorten(text: string, limit = LIMIT): string {
-  const clean = text.replace(/\r\n/g, "\n").trim();
-  if (clean.length <= limit) return clean;
-  const half = Math.floor((limit - 3) / 2);
-  return `${clean.slice(0, half)}\n…\n${clean.slice(-half)}`;
+/** Text as it is recorded: whole (no cap without proof; owner, 2026-11-21), with Windows line ends made plain. */
+export function plainText(text: string): string {
+  return text.replace(/\r\n/g, "\n");
 }
 
 /** Anything that looks like a secret becomes <redacted>; without the pattern, nothing is written at all. */
@@ -54,13 +50,13 @@ export function onAfterTool(config: Config, folder: string, input: Record<string
   const tool = String(input.tool_name ?? "");
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const line: Record<string, unknown> = { at: now, id: input.tool_use_id ?? null, tool, ok };
-  if (typeof args.description === "string" && args.description) line.action = shorten(redact(config, args.description), 300);
-  line.input = shorten(redact(config, brief(tool, args)), 2000);
+  if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
+  line.input = plainText(redact(config, brief(tool, args)));
   if (ok) {
     const result = returned(tool, input.tool_response);
-    if (result) line.result = shorten(redact(config, result));
+    if (result) line.result = plainText(redact(config, result));
   } else {
-    line.error = shorten(redact(config, String(input.error ?? "failed")));
+    line.error = plainText(redact(config, String(input.error ?? "failed")));
   }
   mkdirSync(folder, { recursive: true });
   appendFileSync(join(folder, "actions.jsonl"), `${JSON.stringify(line)}\n`);

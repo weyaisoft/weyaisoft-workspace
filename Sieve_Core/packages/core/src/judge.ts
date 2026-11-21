@@ -22,16 +22,15 @@ export function parseDecision(text: string): Decision | null {
 }
 
 export function judgeInput(before: string, prompt: string, pending: boolean): string {
-  const reply = before.length > 3000 ? `…${before.slice(-3000)}` : before;
   return [
     `A read-back is waiting for the owner's confirmation: ${pending ? "yes" : "no"}.`,
     "The end of the agent's last reply:",
     "<<<",
-    reply || "(none)",
+    before || "(none)",
     ">>>",
     "The owner's message:",
     "<<<",
-    prompt.slice(0, 4000),
+    prompt,
     ">>>",
   ].join("\n");
 }
@@ -53,7 +52,6 @@ export async function judge(
     system: config.instructions("judge-readback"),
     user: judgeInput(before, prompt, pending),
     // Room for models that think before answering; the answer itself is one word.
-    maxTokens: 1024,
     accept: (text) => parseDecision(text) !== null,
   });
   return { decision: result.text ? parseDecision(result.text) : null, result };

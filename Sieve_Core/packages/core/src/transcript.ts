@@ -1,24 +1,13 @@
 /** Reading Claude Code's session transcript (one JSON entry per line). */
-import { closeSync, openSync, readSync, statSync } from "node:fs";
-
-const TAIL_BYTES = 2_000_000;
+import { readFileSync } from "node:fs";
 
 type Part = { type?: string; text?: string };
 type Entry = { type?: string; isMeta?: boolean; message?: { content?: string | Part[] } };
 
+/** The whole transcript (it used to read only the last 2 MB, so a long tool output after the reply hid it). */
 function tail(path: string): string[] {
   try {
-    const size = statSync(path).size;
-    const start = Math.max(0, size - TAIL_BYTES);
-    const buffer = Buffer.alloc(size - start);
-    const fd = openSync(path, "r");
-    try {
-      readSync(fd, buffer, 0, buffer.length, start);
-    } finally {
-      closeSync(fd);
-    }
-    const lines = buffer.toString("utf8").split("\n");
-    return start > 0 ? lines.slice(1) : lines; // the first line may be cut
+    return readFileSync(path, "utf8").split("\n");
   } catch {
     return [];
   }

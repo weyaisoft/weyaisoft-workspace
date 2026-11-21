@@ -1,6 +1,6 @@
 // systems.json: the machines, how they connect, what the cliproxy offers, where keys are kept (never their values) and
 // which model does each of Sieve's jobs, with fallbacks (owner, 2026-11-21). `sieve check` holds it to that.
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -93,6 +93,13 @@ describe("systems.json in sieve check", () => {
     const result = checkConfig(project, env);
     expect(result.problems).toEqual([]);
     expect(result.warnings.join("\n")).not.toContain("roles.judge");
+  });
+
+  it("sets no time limit on the core's roles (no cap without proof), and still refuses one that isn't above 0", () => {
+    const core = JSON.parse(readFileSync(new URL("../config/systems.json", import.meta.url), "utf8"));
+    for (const role of Object.values(core.roles) as object[]) expect(role).not.toHaveProperty("timeout_seconds");
+    repoSystems({ roles: { judge: { timeout_seconds: 0 } } });
+    expect(checkConfig(project, env).problems.join("\n")).toContain("systems.roles.judge: timeout_seconds must be above 0");
   });
 
   it("fails on a role whose last resort is neither the patterns nor skipping", () => {

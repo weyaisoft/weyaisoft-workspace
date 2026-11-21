@@ -70,6 +70,20 @@ describe("the read-back with the judge", () => {
     expect(asked[0]).toContain("1 yes 2 yes");
   });
 
+  // Sieve sets no time limit of its own: the judge gets the time Claude Code gives a UserPromptSubmit hook (30 seconds by
+  // default, hooks reference "Common fields"), less what Sieve needs to answer. An old 8-second cap made it fail.
+  it("gives the judge the time Claude Code gives the hook, not a limit of Sieve's own", async () => {
+    layer({ readback: { judge: true } }, { judge: { model: "a", effort: null } });
+    agentSaid(READBACK);
+    let limit = 0;
+    await say("yes", async (_u, _h, _b, timeoutMs) => {
+      limit = timeoutMs;
+      return { status: 200, body: { choices: [{ message: { content: "confirm" } }] } };
+    });
+    expect(limit).toBeGreaterThan(25_000);
+    expect(limit).toBeLessThanOrEqual(30_000);
+  });
+
   it("uses the judge's reading: a question without a question word stays quiet", async () => {
     layer({ readback: { judge: true } }, { judge: { model: "a", effort: null } });
     agentSaid(QUESTIONS);

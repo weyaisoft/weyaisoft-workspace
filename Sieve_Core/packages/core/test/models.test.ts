@@ -42,7 +42,7 @@ function proxy(answers: Record<string, string | number | null>, clock?: { t: num
   };
 }
 
-const options = (post: Post, extra: object = {}) => ({ system: "s", user: "u", maxTokens: 10, deadlineMs: 9000, home, host: "box", post, ...extra });
+const options = (post: Post, extra: object = {}) => ({ system: "s", user: "u", deadlineMs: 9000, home, host: "box", post, ...extra });
 
 beforeEach(() => {
   project = mkdtempSync(join(tmpdir(), "sieve-models-"));
@@ -62,7 +62,7 @@ describe("calling a role's model", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.url).toBe("http://127.0.0.1:8317/v1/chat/completions");
     expect(sent[0]!.headers["x-api-key"]).toBe(KEY);
-    expect(sent[0]!.body).toMatchObject({ model: "a", reasoning_effort: "low", max_tokens: 10 });
+    expect(sent[0]!.body).toMatchObject({ model: "a", reasoning_effort: "low" });
   });
 
   it("switches to each fallback in order, announcing every switch with the reason", async () => {
@@ -123,6 +123,16 @@ describe("calling a role's model", () => {
     expect(result.outcome).toBe("patterns");
     expect(result.announcements.at(-1)).toContain("no time left to try c within the hook's limit; using the patterns instead.");
   });
+
+  // No cap without proof it is needed (owner, 2026-11-21): the cliproxy answered every model without max_tokens, and a
+  // role without its own time limit gets all the time the hook has left.
+  it("sets no answer length, and gives a role without a time limit all the time left", async () => {
+    systems({ judge: { model: "a", effort: null, fallbacks: [{ model: "b", effort: null }] } });
+    const clock = { t: 0, cost: 3000 };
+    await callRole(loadConfig(project, env), "judge", options(proxy({ a: 0, b: "ok" }, clock), { deadlineMs: 9000, now: () => clock.t }));
+    expect(sent.map((s) => s.timeoutMs)).toEqual([9000, 6000]);
+    for (const s of sent) expect(s.body).not.toHaveProperty("max_tokens");
+  });
 });
 
 describe("the judge", () => {
@@ -135,12 +145,13 @@ describe("the judge", () => {
     expect(parseDecision("yes")).toBeNull();
   });
 
-  it("gives the model the end of the agent's reply, whether a read-back waits, and the owner's message", () => {
-    const input = judgeInput(`${"x".repeat(5000)}END`, "yes", true);
+  it("gives the model the agent's whole reply, whether a read-back waits, and the owner's whole message", () => {
+    const reply = `START${"x".repeat(5000)}END`;
+    const prompt = `ask${"y".repeat(6000)}end`;
+    const input = judgeInput(reply, prompt, true);
     expect(input).toContain("waiting for the owner's confirmation: yes");
-    expect(input).toContain("…");
-    expect(input).toContain("END");
-    expect(input.length).toBeLessThan(3400);
+    expect(input).toContain(reply);
+    expect(input).toContain(prompt);
   });
 
   it("moves to the next model when one answers with something that isn't a decision", async () => {
