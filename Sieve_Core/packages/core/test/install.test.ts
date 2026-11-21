@@ -1,5 +1,5 @@
 // The installer (docs/design/core-config.md, step 4): Claude Code's hooks are written from hooks.json, never by hand.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -126,5 +126,18 @@ describe("installing Sieve's hooks", () => {
     writeFileSync(settingsFile(), "{ broken");
     expect(() => install()).toThrow(/not valid JSON/);
     expect(readFileSync(settingsFile(), "utf8")).toBe("{ broken");
+  });
+});
+
+// 2026-11-21: a change to hooks.json was merged without `sieve install`, so the committed .claude/settings.json kept the
+// old hooks and the install afterwards left the shared folder with an uncommitted change. The committed file must be
+// what install writes.
+describe("this repository's own hooks", () => {
+  it("are what sieve install writes from the committed hooks.json files", () => {
+    const repo = new URL("../../../", import.meta.url);
+    cpSync(new URL(".sieve/config", repo), join(project, ".sieve", "config"), { recursive: true });
+    mkdirSync(join(project, ".claude"), { recursive: true });
+    writeFileSync(settingsFile(), readFileSync(new URL(".claude/settings.json", repo), "utf8"));
+    expect(install().changed).toBe(false);
   });
 });
