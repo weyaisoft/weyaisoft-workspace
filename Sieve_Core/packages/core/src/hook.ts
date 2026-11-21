@@ -12,13 +12,14 @@ import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadConfig, pattern, type Config } from "./config.js";
-import { judge } from "./judge.js";
+import { judge, type Offered } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
 import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
 import * as rulecheck from "./parts/rulecheck.js";
+import * as skills from "./parts/skills.js";
 import * as stopcheck from "./parts/stopcheck.js";
 import * as brief from "./brief.js";
 import * as repair from "./repair.js";
@@ -45,10 +46,13 @@ export interface HookContext {
   /** The project, and the folder Sieve's state for it is kept in. */
   project: string;
   root: string;
+  /** Skills: what the judge is offered (allowed skills Claude may run), and what it named. */
+  skills?: { offer: Offered[]; suggested: string[] };
 }
 
 interface Part {
-  onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
+  /** Text for the agent, or { block } to stop the owner's message before it reaches the agent (a skill not allowed). */
+  onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | { block: string } | Promise<string>;
   /** Before a tool call: the reason to stop it, or null; or a warning that lets it through; or context for the agent. */
   onTool?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null | { warn: string } | { context: string };
   /** After a tool call; ok is false for PostToolUseFailure. */
@@ -77,9 +81,10 @@ const PARTS: Record<string, Part> = {
       }
       let decision;
       if (c.settings.readback.enabled && c.settings.readback.judge) {
-        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post });
+        const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post }, ctx.skills?.offer);
         ctx.calls.push(judged.result);
         decision = judged.decision ?? undefined;
+        if (ctx.skills) ctx.skills.suggested = judged.skills;
       }
       return readback.onPrompt(c, folder, before, prompt, new Date().toISOString(), decision);
     },
@@ -88,10 +93,29 @@ const PARTS: Record<string, Part> = {
   },
   // Rule checks before tools: a call that breaks a core rule's check is stopped, or warned about.
   rulecheck: {
-    onTool: (c, _folder, input) => {
-      const { stop, warn } = rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>);
+    onTool: (c, folder, input, ctx) => {
+      const { stop, warn } = rulecheck.onTool(c, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, { folder, root: ctx.root });
       return stop ?? (warn ? { warn } : null);
     },
+  },
+  // Skills: the bucket refreshed and a typed /name that isn't allowed blocked, first among the parts that read the
+  // owner's message; a Skill call that isn't allowed stopped; uses recorded; the turn summed up at Stop.
+  skills: {
+    onPrompt: (c, folder, input, ctx) => {
+      const { block, skills: found } = skills.onPrompt(c, ctx.project, ctx.home, ctx.root, folder, String(input.prompt ?? ""), new Date().toISOString());
+      if (block) return { block };
+      ctx.skills = { offer: skills.offer(c, found), suggested: [] };
+      return "";
+    },
+    onTool: (c, folder, input, ctx) =>
+      skills.onTool(c, ctx.root, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, new Date().toISOString(), agentOf(input)),
+    onAfterTool: (c, folder, input, ok, ctx) =>
+      skills.onAfterTool(c, ctx.root, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>, ok, new Date().toISOString(), agentOf(input)),
+    onStop: async (c, folder, _input, ctx) => skills.onStop(c, ctx.root, folder, new Date().toISOString()),
+  },
+  // After the judge: the allowed skills it named as fitting the owner's message, and the agent told to use them.
+  skill_suggest: {
+    onPrompt: (c, folder, _input, ctx) => skills.onSuggested(c, ctx.root, folder, ctx.skills?.suggested ?? [], new Date().toISOString()),
   },
   record: {
     onAfterTool: (c, folder, input, ok) => record.onAfterTool(c, folder, input, ok, new Date().toISOString()),
@@ -155,6 +179,11 @@ const PARTS: Record<string, Part> = {
     },
   },
 };
+
+/** A sub-agent's id, when the call is one of its. */
+function agentOf(input: HookInput): string | undefined {
+  return typeof input.agent_id === "string" && input.agent_id ? input.agent_id : undefined;
+}
 
 /** The parts hooks.json may name. */
 export const PART_NAMES: string[] = Object.keys(PARTS);
@@ -223,6 +252,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
         }
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
         const text = await part.onPrompt(config, folder, input, ctx);
+        // Blocking: "the command doesn't run"; the reason is shown to the owner (hooks.md, "UserPromptSubmit").
+        if (text && typeof text === "object") return { decision: "block", reason: text.block };
         if (text) texts.push(text);
       } else if (event === "PreCompact" && part.onPreCompact) {
         const text = part.onPreCompact(config, folder, input, ctx);

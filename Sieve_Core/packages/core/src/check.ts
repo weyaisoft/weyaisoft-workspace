@@ -88,8 +88,12 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
       if (!(name in (config.rules.lists ?? {}))) problems.push(`rule ${r.id}: names a list "${name}" that isn't in rules.json`);
     }
     for (const c of r.checks ?? []) {
-      for (const name of [c.pattern, c.allow, c.except_paths].filter((n): n is string => n !== undefined)) {
+      for (const name of [c.pattern, c.allow, c.except_paths, c.paths].filter((n): n is string => n !== undefined)) {
         if (!config.rules.patterns?.[name]) problems.push(`rule ${r.id}: a check names a pattern "${name}" that isn't in rules.json`);
+      }
+      if (c.pattern === undefined && c.paths === undefined) problems.push(`rule ${r.id}: a check names neither a pattern nor paths, so it can't match anything`);
+      if (c.requires_skill !== undefined && (typeof c.requires_skill !== "string" || !c.requires_skill)) {
+        problems.push(`rule ${r.id}: requires_skill must be a skill's name`);
       }
       if (c.action !== "stop" && c.action !== "warn") problems.push(`rule ${r.id}: a check's action is "${String(c.action)}"; it must be stop or warn`);
       if (!Array.isArray(c.tools) || !c.tools.length) problems.push(`rule ${r.id}: a check names no tools`);
@@ -111,6 +115,13 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     plannedHooks(config);
   } catch (error) {
     problems.push(`hooks.json: ${(error as Error).message}`);
+  }
+  // Skills (owner, 2026-11-21): all except the listed ones, or only the listed ones.
+  const skills = config.settings.skills;
+  if (skills) {
+    const at = (key: string) => `settings.skills.${key} (${config.origin[`settings.skills.${key}`] ?? "core"})`;
+    if (skills.mode !== "all_except" && skills.mode !== "only") problems.push(`${at("mode")}: must be "all_except" or "only", not ${JSON.stringify(skills.mode)}`);
+    if (!Array.isArray(skills.list) || skills.list.some((n) => typeof n !== "string" || !n)) problems.push(`${at("list")}: must be a list of skill names`);
   }
   // SemAtlas's second switch (docs/design/core-config.md): search by meaning isn't built, so it can't be turned on.
   if (config.settings.atlas?.search_by_meaning) {
@@ -140,9 +151,10 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   const warnings = config.removed.map((r) => `${r.path} (${r.layer}): removes ${r.items.join(", ")}`);
   // Core rules apply by default (owner, 2026-11-21): a rule that waits for a repo's own rules to state it is flagged.
   for (const rule of config.rules.rules ?? []) {
-    if (rule.enabled === false) {
-      warnings.push(`rule ${rule.id} is switched off (${config.origin[`rules.rules.${rule.id}.enabled`] ?? "core"})`);
-    }
+    // A rule the core ships off (one the owner switches on, like skill_for_pptx) is as designed; a layer switching one
+    // off is reported.
+    const offBy = config.origin[`rules.rules.${rule.id}.enabled`] ?? "core";
+    if (rule.enabled === false && offBy !== "core") warnings.push(`rule ${rule.id} is switched off (${offBy})`);
     if (typeof rule.what !== "string" || !rule.what) {
       problems.push(`rule ${rule.id}: says nothing about what it is (a layer that switches a rule off or changes it must use an id that exists)`);
     }

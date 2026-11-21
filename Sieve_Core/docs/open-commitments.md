@@ -204,6 +204,42 @@
         they test (C10's Q14); a unit renamed and rewritten in one call is LOST, and so is a unit under two body lines
         renamed and moved in one call (the rule's own limits); Python syntax errors aren't detected (a broken Python
         file is read as best it can); functions inside functions aren't units; other languages have file ids only.
+- [x] Skills, with the owner deciding which run in each repo (owner approved, 2026-11-21, item 1 of three;
+      `packages/core/src/skills.ts`, `parts/skills.ts`). Switched on here, every skill allowed until the owner chooses.
+      - Built: the Skills bucket (`.sieve/state/buckets/skills.json`, changes in `skills-history.jsonl`), rebuilt before
+        an owner message only when a skill's file changed: ~/.claude/skills, the repo's .claude/skills up to the
+        repository's root, legacy .claude/commands, and enabled plugins' skills and commands as plugin:name (from
+        installed_plugins.json and enabledPlugins), per Claude Code's skills docs ("Choose where skills load"). This
+        repo: 19 skills. The setting `skills` (`mode` all_except or only, `list`; the user layer the default, a repo's
+        layer changes it; `sieve check` validates it). A skill not allowed is stopped: the agent's Skill call before
+        the tool (its input `{"skill", "args"}` checked in real transcripts), and the owner's typed /name at
+        UserPromptSubmit, which Claude Code allows ("If the hook blocks the prompt, the command doesn't run", hooks.md,
+        "UserPromptSubmit"), before the brief or the judge read it. `sieve install` also sets such a skill to "off" in
+        the project's `.claude/settings.json` `skillOverrides` (documented in skills.md, "Override skill visibility
+        from settings": hidden, and refused by name), and takes its own entries out again when the skill is allowed,
+        restoring what was there. Suggestions ride on the judge's one call (`judge-skills.md`, only when skills are
+        offered): it names allowed skills Claude may run that fit, the agent is told to use them; a name not offered is
+        dropped. A rule can require a skill (`requires_skill`, with `paths` on a check): core rule `skill_for_pptx`,
+        off. Measured per skill in `.sieve/state/skills.jsonl`: suggested, used, ignored, stopped, and problems and
+        corrections in turns with and without the skill (an owner's correction counts against the turn before it), as
+        a link, not proof. `sieve skills`, `sieve skills on|off <name>`, and the app's Skills page with a switch per
+        skill.
+      - Measured (windows-host, 2026-11-21, scratch `score-judge-skills.mjs`, Sonnet 5.5 low, the 51 labelled read-back
+        cases, 17 skills offered, 7,815 characters): without skills 50, 50, 50 right in three runs; with them 48, 50,
+        50 (the first run read two answers as other); median 0.57-0.60 s either way. It named no skill on the 51 cases
+        and internal-comms for "draft a status update for the team".
+      - Claude Code limits: plugin skills aren't affected by skillOverrides (skills.md, same section), so only Sieve's
+        hooks stop them; a whole plugin is switched with /plugin. skillOverrides "off" also hides the skill from
+        Claude, so Sieve never sees a call to it.
+      - Unverified: a live session here blocking a typed /name and a Skill call; skillOverrides read from the project's
+        `.claude/settings.json` (the docs name "user, project, and local settings" without the path); whether the
+        suggestions change what the agent does.
+      - Not done: account-synced skills (here `anthropic-skills:*`, under `~/.claude/skills/synced`, and the synced
+        `design` and `cowork-plugin-management` plugins) and Claude Code's built-in skills aren't in the bucket, since
+        their layout isn't documented: they are still stopped by name when the owner lists them as off, but can't be
+        suggested or listed in "only" mode; nested .claude/skills below the project aren't read (Claude Code loads them
+        lazily); the user-layer default isn't written for every repo at once (each repo's `sieve install` applies it);
+        numbers are per repo only; the Rules page doesn't show a check's `paths` and `requires_skill` yet.
 - [ ] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core and sieve-app 0.1.0
       (npm answered 202 Accepted; it showed a placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as
       too close to `sirv-cli`, so the CLI is `sieve-core-cli` (the command is still `sieve`); the core's README in its

@@ -18,6 +18,7 @@ import {
   explainConfig,
   findChanges,
   installHooks,
+  installSkillOverrides,
   languageOf,
   loadConfig,
   mapFor,
@@ -26,10 +27,15 @@ import {
   readChanges,
   readLinks,
   refreshRules,
+  refreshSkills,
   runExamples,
+  skillAllowed,
+  skillSettings,
+  skillStats,
   skip,
   unitsHere,
   where,
+  writeSkillSwitch,
   type AtlasMap,
   type Change,
   type CommitLink,
@@ -49,6 +55,8 @@ const USAGE = [
   "  sieve setup answer <path> <value>      record the owner's answer (JSON, or text)",
   "  sieve setup skip <path>                record that the owner skipped it",
   "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
+  "  sieve skills    list every skill Claude Code can load here, whether this repo allows it, and what happened with each",
+  "  sieve skills on|off <name>   allow or stop one skill in this repo (then sieve install)",
   "  sieve app [--port N]   start the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given; 0 picks a free one)",
   "  sieve changes   list the recorded changes, oldest first, with the approved item each was for, and the linked commits",
   "  sieve changes --item <number or words>   the code changes (with diffs, and the code ids they touched) and commits for one approved item",
@@ -77,11 +85,18 @@ function test(config: Config, print: Print): number {
   return 1;
 }
 
-function install(project: string, config: Config, print: Print): number {
+function install(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): number {
   try {
     const result = installHooks(project, config);
     const events = result.events.join(", ") || "no events";
     print(result.changed ? `sieve install: wrote ${result.file} (Sieve runs at ${events}).` : `sieve install: ${result.file} already up to date (${events}).`);
+    // Skills this repo doesn't allow: switched off in Claude Code's own settings too (skillOverrides), where it can.
+    const home = env.HOME || env.USERPROFILE || homedir();
+    const overrides = installSkillOverrides(project, config, home, env.SIEVE_STATE || resolve(project, config.settings.state_dir));
+    if (overrides.off.length) print(`sieve install: switched off in Claude Code's settings: ${overrides.off.join(", ")} (skillOverrides).`);
+    if (overrides.plugin.length) {
+      print(`! Not allowed here, but plugin skills can't be switched off in Claude Code's settings (only whole plugins, through /plugin): ${overrides.plugin.join(", ")}. Sieve's hooks stop them.`);
+    }
     const unchosen = Object.entries(config.systems.roles ?? {})
       .filter(([name, role]) => !role.model && !(config.systems.skipped ?? []).some((s) => `roles.${name}` === s || `roles.${name}`.startsWith(`${s}.`)))
       .map(([name]) => name);
@@ -293,6 +308,66 @@ function rules(project: string, env: NodeJS.ProcessEnv, config: Config, print: P
   return 0;
 }
 
+/**
+ * `sieve skills`: the Skills bucket, refreshed, each skill on or off here, and what happened with it. `sieve skills
+ * on|off <name>` switches one for this repo (the repo's layer, checked first).
+ */
+function skills(project: string, env: NodeJS.ProcessEnv, config: Config, words: string[], print: Print): number {
+  const [sub, name] = words;
+  if (sub === "on" || sub === "off") {
+    if (!name) {
+      print(USAGE);
+      return 2;
+    }
+    const result = writeSkillSwitch(project, env, name, sub === "on", checkConfig);
+    if (result.problems.length) {
+      for (const problem of result.problems) print(`✗ ${problem}`);
+      print(`sieve skills: nothing changed in ${result.file}.`);
+      return 1;
+    }
+    print(`sieve skills: ${name} is now ${sub} in this repo (${result.file}). Run sieve install so Claude Code's own settings follow.`);
+    return 0;
+  }
+  if (sub !== undefined) {
+    print(USAGE);
+    return 2;
+  }
+  const home = env.HOME || env.USERPROFILE || homedir();
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const found = refreshSkills(project, home, root, new Date().toISOString()).skills;
+  const settings = skillSettings(config);
+  const stats = skillStats(root);
+  const count = (n: string) => {
+    const c = stats.skills[n];
+    return c ? `suggested ${c.suggested}, used ${c.used}, ignored ${c.ignored}, stopped ${c.stopped}` : "";
+  };
+  for (const s of found) {
+    const on = skillAllowed(config, s.name, found);
+    const counted = count(s.name);
+    print(`${on ? "on " : "off"}  ${s.name}  (${s.source}${s.model_invocable ? "" : ", only when typed"})${counted ? `  ${counted}` : ""}`);
+    if (s.description) print(`       ${s.description}`);
+  }
+  // Skills recorded that aren't in the bucket (built into Claude Code, or since removed).
+  for (const n of Object.keys(stats.skills).filter((n) => !found.some((s) => s.name === n))) {
+    print(`${skillAllowed(config, n, found) ? "on " : "off"}  ${n}  (not found in any skill folder)  ${count(n)}`);
+  }
+  const t = stats.turns;
+  if (t.all) {
+    print(
+      `Turns: ${t.all}, ${t.with_skill} with a skill used (${t.problems_with_skill} problems or corrections), ${t.without_skill} without (${t.problems_without_skill})` +
+        `${t.problems_unplaced ? `; ${t.problems_unplaced} not placed in a turn` : ""}.`,
+    );
+    for (const [n, c] of Object.entries(stats.skills).filter(([, c]) => c.turns_used)) {
+      print(`  ${n}: used in ${c.turns_used} turns (${c.problems_when_used} problems or corrections); other turns ${c.turns_not} (${c.problems_when_not}).`);
+    }
+    print(stats.note);
+  }
+  const allowed = found.filter((s) => skillAllowed(config, s.name, found)).length;
+  const mode = settings.mode === "only" ? "only those listed" : "all except those listed";
+  print(`sieve skills: ${found.length} ${found.length === 1 ? "skill" : "skills"}, ${allowed} allowed here (${mode})${settings.enabled ? "" : "; skills are switched off in settings, so nothing is stopped or suggested"}.`);
+  return 0;
+}
+
 /** The app's default port: any free one would do; a fixed one keeps the address the same between runs. */
 const APP_PORT = 7341;
 /** The apps this process started (the command keeps running while one is open). */
@@ -332,7 +407,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "changes", "where", "units"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "skills", "changes", "where", "units"].includes(command ?? "")) {
     print(USAGE);
     return 2;
   }
@@ -346,6 +421,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   }
   if (command === "explain") return explain(config, prefix, print);
   if (command === "rules") return rules(project, env, config, print);
+  if (command === "skills") return skills(project, env, config, words.slice(1), print);
   if (command === "where" || command === "units") {
     const arg = words.slice(1).join(" ");
     if (!arg) {
@@ -361,7 +437,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
     }
     return changes(project, env, config, item, print);
   }
-  return command === "test" ? test(config, print) : install(project, config, print);
+  return command === "test" ? test(config, print) : install(project, env, config, print);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -15,5 +15,11 @@
     "enabled": true,
     "impact": true,
     "judge": false
+  },
+  "skills": {
+    "enabled": true,
+    "mode": "all_except",
+    "list": [],
+    "suggest": true
   }
 }

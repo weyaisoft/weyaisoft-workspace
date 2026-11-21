@@ -104,9 +104,77 @@
         "changes.item_ref",
         "changes.git_commit"
       ]
+    },
+    {
+      "id": "skill_for_pptx",
+      "what": "Work on PowerPoint (.pptx) files uses the pptx skill: a file tool writing a .pptx is stopped, and a shell command naming one is warned about, until the pptx skill (or a plugin's pptx skill) has been used in the session. Off unless the owner switches it on (the app's Rules page, or \"enabled\": true for this id in a layer's rules.json).",
+      "source": "owner, 2026-11-21 (skills read-back, item 1: \"a rule can require an allowed skill for certain work (e.g. edits to .pptx need the pptx skill), using rules.json checks; off unless the owner switches it on\")",
+      "moments": [
+        "before_tool"
+      ],
+      "needs_user_rule": false,
+      "enabled": false,
+      "patterns": [
+        "skills.pptx_path",
+        "skills.pptx_command"
+      ],
+      "checks": [
+        {
+          "what": "Writing a PowerPoint file without the pptx skill. Use the pptx skill first (the Skill tool).",
+          "tools": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "NotebookEdit"
+          ],
+          "paths": "skills.pptx_path",
+          "requires_skill": "pptx",
+          "action": "stop"
+        },
+        {
+          "what": "A command working on a PowerPoint file without the pptx skill (warned: it may only read one). Use the pptx skill first (the Skill tool).",
+          "tools": [
+            "Bash",
+            "PowerShell"
+          ],
+          "pattern": "skills.pptx_command",
+          "requires_skill": "pptx",
+          "action": "warn"
+        }
+      ]
     }
   ],
   "patterns": {
+    "skills.pptx_path": {
+      "what": "A PowerPoint file: .pptx or its template .potx.",
+      "regex": "\\.(?:pptx|potx)$",
+      "flags": "i",
+      "must_match": [
+        "decks/q3.pptx",
+        "C:\\Users\\me\\Deck.PPTX",
+        "brand.potx"
+      ],
+      "must_not_match": [
+        "notes.md",
+        "deck.pptx.md",
+        "pptx/readme.txt"
+      ]
+    },
+    "skills.pptx_command": {
+      "what": "A command naming a PowerPoint file (.pptx or .potx).",
+      "regex": "\\.(?:pptx|potx)\\b",
+      "flags": "i",
+      "must_match": [
+        "python build_deck.py out/q3.pptx",
+        "soffice --convert-to pdf \"Deck.PPTX\"",
+        "Copy-Item brand.potx new.potx"
+      ],
+      "must_not_match": [
+        "npm install pptxgenjs",
+        "git status",
+        "python -m pptx_tools --help"
+      ]
+    },
     "rules.shell_file_edit": {
       "what": "A shell command that changes a file's contents: sed or perl in place, a python or node script that writes a file, PowerShell's content cmdlets, or output redirected into a source or text file.",
       "regex": "\\bsed\\b[^|;&\\n]*\\s(?:-[a-zA-Z]*i\\b|--in-place)|\\bperl\\b[^|;&\\n]*\\s-[a-zA-Z]*i|\\b(?:python3?|node)\\b[\\s\\S]*?(?:writeFileSync|appendFileSync|(?<!std(?:out|err))\\.write\\(|\\bopen\\([^)]*,\\s*['\"][wa])|\\b(?:Set-Content|Add-Content|Out-File)\\b|(?<![=\\-<>])>>?\\s*['\"]?[^\\s'\"&|;>]+\\.(?:ts|tsx|js|mjs|cjs|json|md|py|sh|ps1|ya?ml|toml|txt)\\b",

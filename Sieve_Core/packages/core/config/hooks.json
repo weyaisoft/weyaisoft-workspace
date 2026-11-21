@@ -53,17 +53,21 @@
     ],
     "UserPromptSubmit": [
       "rules",
+      "skills",
       "brief",
-      "readback"
+      "readback",
+      "skill_suggest"
     ],
     "PreToolUse": [
       "readback",
       "rulecheck",
+      "skills",
       "atlas",
       "changes"
     ],
     "PostToolUse": [
       "record",
+      "skills",
       "changes"
     ],
     "PostToolUseFailure": [
@@ -72,7 +76,8 @@
     ],
     "Stop": [
       "reading",
-      "stopcheck"
+      "stopcheck",
+      "skills"
     ],
     "PreCompact": [
       "repair"

@@ -7,6 +7,22 @@ export { DEFAULT_HOOK_COMMAND, installHooks, plannedHooks, SIEVE_MARK, type Inst
 export { availableModels, checkSystems, effortsFor, readKey, textModels, type Role, type Systems } from "./systems.js";
 export { answer, defaultProbe, detect, openQuestions, skip, type Probe, type Question } from "./setup.js";
 export { parseRules, refreshRules, ruleFiles, type Rule, type RulesBucket } from "./rules.js";
+export {
+  findSkills,
+  installSkillOverrides,
+  loadSkills,
+  refreshSkills,
+  skillAllowed,
+  skillSettings,
+  skillStats,
+  skillSwitch,
+  writeSkillSwitch,
+  type Skill,
+  type SkillCounts,
+  type SkillStats,
+  type SkillsBucket,
+  type SkillsSettings,
+} from "./skills.js";
 export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
 export { loadBucket, type BucketItem } from "./reading.js";
