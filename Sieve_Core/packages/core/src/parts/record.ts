@@ -50,6 +50,8 @@ export function onAfterTool(config: Config, folder: string, input: Record<string
   const tool = String(input.tool_name ?? "");
   const args = (input.tool_input ?? {}) as Record<string, unknown>;
   const line: Record<string, unknown> = { at: now, id: input.tool_use_id ?? null, tool, ok };
+  // A sub-agent's calls come to the same session's record; say whose they are.
+  if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
   if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
   line.input = plainText(redact(config, brief(tool, args)));
   if (ok) {

@@ -37,6 +37,15 @@ describe("the after-tool record", () => {
     expect(typeof records()[0].at).toBe("string");
   });
 
+  // Claude Code fires the same hooks for a sub-agent's calls, with agent_id and agent_type (hooks reference, "Hook
+  // locations"); checked live 2026-11-21: they land in the main session's record, so the record says whose they are.
+  it("says which sub-agent made a call, and nothing for the main agent's", async () => {
+    await after({ tool_name: "Bash", tool_use_id: "s1", agent_id: "a01", agent_type: "general-purpose", tool_input: { command: "git status" }, tool_response: { stdout: "" } });
+    await after({ tool_name: "Bash", tool_use_id: "m1", tool_input: { command: "git status" }, tool_response: { stdout: "" } });
+    expect(records()[0]).toMatchObject({ id: "s1", agent: { id: "a01", type: "general-purpose" } });
+    expect(records()[1]).not.toHaveProperty("agent");
+  });
+
   it("records a failure with its error", async () => {
     await failed({ tool_name: "Bash", tool_use_id: "t2", tool_input: { command: "npm test" }, error: "Exit code 1\nTests failed: 3" });
     expect(records()[0]).toMatchObject({ id: "t2", tool: "Bash", ok: false, input: "npm test", error: "Exit code 1\nTests failed: 3" });
