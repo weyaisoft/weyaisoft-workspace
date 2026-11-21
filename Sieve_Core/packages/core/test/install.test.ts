@@ -30,7 +30,7 @@ describe("installing Sieve's hooks", () => {
     const result = install();
     expect(result.changed).toBe(true);
     const hooks = read().hooks;
-    expect(Object.keys(hooks).sort()).toEqual(["PreToolUse", "UserPromptSubmit"]);
+    expect(Object.keys(hooks).sort()).toEqual(["PostToolUse", "PostToolUseFailure", "PreToolUse", "UserPromptSubmit"]);
     const entry = hooks.UserPromptSubmit[0].hooks[0];
     expect(entry).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 10 });
     expect(entry.command).toContain(SIEVE_MARK);
