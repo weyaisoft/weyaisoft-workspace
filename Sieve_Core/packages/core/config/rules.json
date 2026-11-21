@@ -220,7 +220,7 @@
     },
     "systems.secret_value": {
       "what": "A value that looks like a key, token or password rather than a description of where one is kept.",
-      "regex": "\\b(?:sk|cpa|rk|pk)-[A-Za-z0-9_-]{16,}|\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN [A-Z ]*PRIVATE KEY|\\b[a-fA-F0-9]{32,}\\b|(?=[A-Za-z0-9_+=-]*\\d)(?=[A-Za-z0-9_+=-]*[A-Za-z])[A-Za-z0-9_+=-]{40,}|\\bBearer\\s+\\S{12,}",
+      "regex": "\\b(?:sk|cpa|rk|pk)-[A-Za-z0-9_-]{16,}|\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{10,}|\\bAKIA[0-9A-Z]{16}\\b|-----BEGIN [A-Z ]*PRIVATE KEY|\\b[a-fA-F0-9]{32,}\\b|(?=[A-Za-z0-9_+-]*\\d)(?=[A-Za-z0-9_+-]*[a-z])(?=[A-Za-z0-9_+-]*[A-Z])[A-Za-z0-9_+-]{40,}={0,2}|\\bBearer\\s+\\S{12,}",
       "flags": "",
       "must_match": [
         "sk-ant-api03-FAKEFAKEFAKEFAKE1234",
@@ -231,6 +231,8 @@
         "-----BEGIN OPENSSH PRIVATE KEY-----",
         "Authorization: Bearer abcdefghijklmnop1234",
         "AKIA0000FAKE0000FAKE",
+        "KEY=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1uFAKE==",
+        "\"secret\": \"q7Rk2pXz9LmW4vNb8TcY1hJd6FsG3aEuFAKE0oIi\"",
         "token=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0"
       ],
       "must_not_match": [
@@ -245,7 +247,10 @@
         "AMD Ryzen 9 7950X 16-Core Processor",
         "NVIDIA GeForce RTX 4090",
         "Sieve reads it in memory and never prints it",
-        "risk-assessment-for-the-quarterly-plan"
+        "risk-assessment-for-the-quarterly-plan",
+        "ENV EXAMPLE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+        "export EXAMPLE_VERY_LONG_SETTING_NAME_FOR_THE_BUILD_STEP_2=true",
+        "def handle_the_second_version_of_the_example_step_v2(): pass"
       ]
     },
     "readback.not_owner": {
