@@ -87,6 +87,13 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
     for (const name of r.lists ?? []) {
       if (!(name in (config.rules.lists ?? {}))) problems.push(`rule ${r.id}: names a list "${name}" that isn't in rules.json`);
     }
+    for (const c of r.checks ?? []) {
+      for (const name of [c.pattern, c.allow, c.except_paths].filter((n): n is string => n !== undefined)) {
+        if (!config.rules.patterns?.[name]) problems.push(`rule ${r.id}: a check names a pattern "${name}" that isn't in rules.json`);
+      }
+      if (c.action !== "stop" && c.action !== "warn") problems.push(`rule ${r.id}: a check's action is "${String(c.action)}"; it must be stop or warn`);
+      if (!Array.isArray(c.tools) || !c.tools.length) problems.push(`rule ${r.id}: a check names no tools`);
+    }
     for (const moment of r.moments ?? []) {
       if (!moments.includes(moment)) problems.push(`rule ${r.id}: names a moment "${moment}" that isn't one of ${moments.join(", ")}`);
     }

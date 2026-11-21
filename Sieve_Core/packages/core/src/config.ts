@@ -47,10 +47,22 @@ export interface Bucket {
   sources: string[];
 }
 
+/** A rule's check before a tool call (parts/rulecheck.ts): patterns are named from rules.json. */
+export interface RuleCheck {
+  what?: string;
+  tools: string[];
+  pattern: string;
+  /** A match this pattern also matches is allowed (a fake value, say). */
+  allow?: string;
+  /** Files this check doesn't apply to. */
+  except_paths?: string;
+  action: "stop" | "warn";
+}
+
 export interface Config {
   settings: { state_dir: string; record: { enabled: boolean }; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
   rules: {
-    rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean }[];
+    rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; checks?: RuleCheck[] }[];
     patterns: Record<string, Pattern>;
     lists: { "readback.read_only": ReadOnlyList } & Record<string, unknown>;
   };

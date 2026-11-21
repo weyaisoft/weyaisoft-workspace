@@ -47,7 +47,7 @@
             Luna low (`.sieve/config/systems.json`, `settings.json`). Live run: 0.8 s; a dead cliproxy announced all
             three switches and the patterns took over.
       - [ ] Check that T3 shows the owner Sieve's announcements (system messages).
-- [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
+- [x] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
       bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at
       SessionStart and UserPromptSubmit; 5. compaction repair; 6. the on-stop check; 7. before-tool rule checks.
@@ -79,7 +79,14 @@
             asks the owner nothing. Each is reported once. PowerShell commands are now held while a read-back waits
             (they weren't before). The reading pass is told not to add conditions or reasons nobody said, and not to
             guess what an unclear remark refers to: re-run twice on the exchange it had misread, both errors were gone.
-      - [ ] 7. Rule checks before tools: core rules checked by pattern; CLAUDE.md rules shown in the brief.
+      - [x] 7. Rule checks before tools (2026-11-21): a rule in `rules.json` may carry checks (the tools, the
+            pattern that breaks it, what is allowed anyway, stop or warn); `sieve check` validates them. A repo adds a
+            rule with a check without code. First user: no_secrets. A secret-looking value written into a file is
+            stopped (`.env` files and values marked as fake are allowed); one in a command is warned about, since full
+            commit hashes look the same. Neither ever repeats the value. CLAUDE.md rules aren't enforced: Claude Code
+            loads them, and the Rules bucket lists them.
+            Still open: a repo layer that lists its own rules replaces the core's list instead of adding to it
+            (`sieve check` names what is dropped); rules should merge by id so core rules always apply.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.
