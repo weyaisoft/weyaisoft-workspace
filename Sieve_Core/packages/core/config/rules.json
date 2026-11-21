@@ -253,6 +253,20 @@
         "def handle_the_second_version_of_the_example_step_v2(): pass"
       ]
     },
+    "skills.claude_code_refused": {
+      "what": "Claude Code's own refusal of a skill its skillOverrides switch turned off, as it writes it into the transcript: a local command's output (seen in the Docker test runs' transcripts, Claude Code 2.1.330, 2026-11-21). The skill's name is the first group.",
+      "regex": "Skill \"([^\"]+)\" is disabled via skillOverrides",
+      "flags": "",
+      "must_match": [
+        "<local-command-stdout>Skill \"haiku-poem\" is disabled via skillOverrides. Remove the override from your settings to run it.</local-command-stdout>",
+        "Skill \"pdf\" is disabled via skillOverrides."
+      ],
+      "must_not_match": [
+        "<local-command-stdout>Skill \"haiku-poem\" ran.</local-command-stdout>",
+        "skillOverrides: {\"haiku-poem\": \"off\"}",
+        "Skill haiku-poem is disabled"
+      ]
+    },
     "readback.not_owner": {
       "what": "A prompt Claude Code sends on its own, not the owner's words: a background task's notice or a message from another session (checked 2026-11-21: notices arrive as \"<task-notification>...\").",
       "regex": "^\\s*<(?:task-notification|cross-session-message)\\b",

@@ -66,7 +66,8 @@ describe("a turn whose on-stop work finished", () => {
 describe("the core's hooks", () => {
   it("finish an unfinished turn at SessionEnd, with Claude Code's longest allowed time for it", () => {
     const config = loadConfig(mkdtempSync(join(tmpdir(), "sieve-finish-core-")), env);
-    expect(config.hooks.parts.SessionEnd).toEqual(["finish_turn"]);
+    // First, so the parts after it see the finished turn.
+    expect(config.hooks.parts.SessionEnd[0]).toBe("finish_turn");
     const planned = plannedHooks(config);
     expect(planned.SessionEnd).toEqual([expect.objectContaining({ timeout: 60 })]);
     expect(planned.SessionEnd[0].async).toBeUndefined();
