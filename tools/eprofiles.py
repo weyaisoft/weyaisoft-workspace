@@ -116,9 +116,12 @@ def questions_index():
 
 
 def comparisons():
-    if not COMPARISONS.exists():
-        return []
-    return [json.loads(line) for line in COMPARISONS.read_text("utf-8").splitlines() if line.strip()]
+    """Every comparisons/*.jsonl file (parallel curators each write their own file)."""
+    out = []
+    for path in sorted(COMPARISONS.parent.glob("*.jsonl")):
+        out += [json.loads(line) for line in path.read_text("utf-8").splitlines()
+                if line.strip()]
+    return out
 
 
 def question_text(item, qindex):
@@ -245,8 +248,10 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=6000):
     engineers = []
     for eid in engineer_ids:
         prof = json_file(known(eid) / "profile.json")
+        # Gaps are listed in full by `profile <id>`; the pack carries only their count so the
+        # header does not crowd out the records the caller asked for.
         engineers.append({"id": eid, "status": prof.get("status"), "as_of": prof.get("as_of"),
-                          "research_gaps": prof.get("research_gaps", [])})
+                          "research_gap_count": len(prof.get("research_gaps", []))})
     pack = {"task": task, "as_of": as_of, "engineers": engineers, "comparisons": [],
             "matches": []}
     used = len(json.dumps(pack, ensure_ascii=False))

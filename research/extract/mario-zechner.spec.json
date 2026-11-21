@@ -541,7 +541,6 @@
       "supersedes": null,
       "outcome": null,
       "questions": [
-        "q-review-who",
         "q-orchestration",
         "q-harness-core-scope"
       ]

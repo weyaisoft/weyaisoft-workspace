@@ -307,206 +307,321 @@
     {
       "id": "mitchell-hashimoto-dec-0001",
       "problem": "How to distribute Vagrant, a Ruby tool, at its initial release (2010 per the 2013 post).",
-      "constraints": ["Vagrant written in Ruby", "Author already comfortable making RubyGems"],
+      "constraints": [
+        "Vagrant written in Ruby",
+        "Author already comfortable making RubyGems"
+      ],
       "alternatives": [],
       "choice": "Ship Vagrant as a RubyGem.",
       "rationale": "Natural mechanism for a Ruby tool he knew how to package; he believes it helped early adoption in an open Ruby community.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0018"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0018"
+      ],
       "event_at": null,
       "published_at": "2013-03-21",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": "Replaced by installers in Vagrant 1.1 (mitchell-hashimoto-dec-0002). He states he does not regret the original choice.",
-      "questions": ["q-distribution-channel"]
+      "questions": [
+        "q-distribution-channel"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0002",
       "problem": "RubyGems installation was the top complaint and users' own dependency versions caused hard-to-test bugs.",
-      "constraints": ["Most users met were not Ruby developers (no hard numbers)", "Many external dependencies (Ruby, OpenSSL, zlib...)", "Windows users"],
-      "alternatives": ["Keep RubyGems as the install path"],
+      "constraints": [
+        "Most users met were not Ruby developers (no hard numbers)",
+        "Many external dependencies (Ruby, OpenSSL, zlib...)",
+        "Windows users"
+      ],
+      "alternatives": [
+        "Keep RubyGems as the install path"
+      ],
       "choice": "Vagrant 1.1+ ships only as packaged installers that bundle all dependencies, including Ruby.",
       "rationale": "Lower barrier for non-Rubyists; he can test and promise a known dependency set; he can swap dependencies (libarchive, cURL, a C SSH library) without users noticing.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0017"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0017"
+      ],
       "event_at": "2013-03-21",
       "published_at": "2013-03-21",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": "mitchell-hashimoto-dec-0001",
       "outcome": "Not measured in collected sources.",
-      "questions": ["q-distribution-channel"]
+      "questions": [
+        "q-distribution-channel"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0003",
       "problem": "Build Ghostty's first GTK4 application layer from Zig.",
-      "constraints": ["Ghostty on nightly Zig that could break dependencies at any time", "zig-gobject new and unstable", "App had no tabs or splits", "Little recent native GUI experience"],
-      "alternatives": ["Use zig-gobject bindings (discarded)"],
+      "constraints": [
+        "Ghostty on nightly Zig that could break dependencies at any time",
+        "zig-gobject new and unstable",
+        "App had no tabs or splits",
+        "Little recent native GUI experience"
+      ],
+      "alternatives": [
+        "Use zig-gobject bindings (discarded)"
+      ],
       "choice": "Call libgtk C APIs directly, without the GObject type system for Ghostty's own objects.",
       "rationale": "Avoid an unstable dependency under a fast-moving compiler; a practical way to start on a simple app.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0004"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0004"
+      ],
       "event_at": null,
       "published_at": "2025-07-16",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": "He reports mixed GObject/non-GObject lifetimes later caused leaks and crashes (mitchell-hashimoto-ev-0002), while still calling the choice right for its time.",
-      "questions": ["q-dependency-maturity"]
+      "questions": [
+        "q-dependency-maturity"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0004",
       "problem": "Replace a working, shipping GTK apprt whose mixed lifetimes caused leaks and blocked GTK-native features.",
-      "constraints": ["Existing gtk apprt business logic stable and shipping", "Need to keep maintaining it during the change", "GTK subsystem maintainer team"],
-      "alternatives": ["Continue incremental migration inside the existing gtk apprt", "One mega-PR replacing everything at once", "Ground-up rewrite of core logic"],
+      "constraints": [
+        "Existing gtk apprt business logic stable and shipping",
+        "Need to keep maintaining it during the change",
+        "GTK subsystem maintainer team"
+      ],
+      "alternatives": [
+        "Continue incremental migration inside the existing gtk apprt",
+        "One mega-PR replacing everything at once",
+        "Ground-up rewrite of core logic"
+      ],
       "choice": "Build gtk-ng as a separate apprt on the full GObject type system (zig-gobject, Blueprint), side by side with gtk, landing small PRs and porting existing logic (refactor, not rewrite) until parity, then make it the default.",
       "rationale": "Reference-counted OOP fits GUI ownership hand-offs; zig-gobject proved stable; aligning lifetimes removes a bug class; a parallel apprt allows small reviewable risky changes without conflicts with the shipping code.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0003", "mitchell-hashimoto-ev-0004", "mitchell-hashimoto-ev-0005", "mitchell-hashimoto-ev-0002"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0003",
+        "mitchell-hashimoto-ev-0004",
+        "mitchell-hashimoto-ev-0005",
+        "mitchell-hashimoto-ev-0002"
+      ],
       "event_at": "2025-07-16",
       "published_at": "2025-07-16",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "mitchell-hashimoto-dec-0003",
       "outcome": "Per his 2025-08-14 post, the rewrite became the default on main for the 1.2 release; Valgrind found one leak and one undefined access in Zig code and dozens of issues at GObject/C API boundaries. Self-reported.",
-      "questions": ["q-rewrite-strategy", "q-dependency-maturity"]
+      "questions": [
+        "q-rewrite-strategy",
+        "q-dependency-maturity"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0005",
       "problem": "AI-assisted pull requests from drivers who cannot review their output consume maintainer coaching effort.",
-      "constraints": ["Maintainers coach inexperienced contributors", "He uses AI himself"],
+      "constraints": [
+        "Maintainers coach inexperienced contributors",
+        "He uses AI himself"
+      ],
       "alternatives": [],
       "choice": "Require contributors to disclose AI tooling used.",
       "rationale": "Lets maintainers judge how much attention to give a PR; coaching an AI is wasted effort.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0012"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0012"
+      ],
       "event_at": "2025-08-19",
       "published_at": "2025-08-19",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": "Followed up and tightened on 2026-01-22 (mitchell-hashimoto-dec-0006).",
-      "questions": ["q-contribution-gating", "q-agent-attribution"]
+      "questions": [
+        "q-contribution-gating",
+        "q-agent-attribution"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0006",
       "problem": "Agentic tools removed the effort barrier, multiplying low-quality issues and PRs.",
-      "constraints": ["Disclosure policy already in place", "Ghostty itself built with AI assistance"],
-      "alternatives": ["Require the model name in disclosures (declined)", "Disclosure only (previous policy)"],
+      "constraints": [
+        "Disclosure policy already in place",
+        "Ghostty itself built with AI assistance"
+      ],
+      "alternatives": [
+        "Require the model name in disclosures (declined)",
+        "Disclosure only (previous policy)"
+      ],
       "choice": "AI-generated contributions only for accepted issues and maintainers; drive-by AI PRs closed; bad AI contributors banned. Disclose the tool, not the model.",
       "rationale": "Restore the backpressure effort once provided; knowing AI was used matters more than which model.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0013", "mitchell-hashimoto-ev-0014"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0013",
+        "mitchell-hashimoto-ev-0014"
+      ],
       "event_at": "2026-01-22",
       "published_at": "2026-01-22",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "mitchell-hashimoto-dec-0005",
       "outcome": "Effect on contribution quality not measured in collected sources. He states a future plan to require full transcripts mapped to the diff.",
-      "questions": ["q-contribution-gating", "q-agent-attribution"]
+      "questions": [
+        "q-contribution-gating",
+        "q-agent-attribution"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0007",
       "problem": "Submission effort no longer signals a trustworthy contributor.",
-      "constraints": ["Must work on any forge; GitHub integration first", "Policy differs per project"],
-      "alternatives": ["Rely on the barrier to entry (previous norm)"],
+      "constraints": [
+        "Must work on any forge; GitHub integration first",
+        "Policy differs per project"
+      ],
+      "alternatives": [
+        "Rely on the barrier to entry (previous norm)"
+      ],
       "choice": "Build vouch: an explicit trust list in a flat file where trusted people vouch for (or denounce) others before they can interact with configured parts of a project; used experimentally by Ghostty.",
       "rationale": "Open source still runs on trust; make it explicit since AI makes plausible low-quality contributions trivial. Generalises the Pi project's existing system.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0015", "mitchell-hashimoto-ev-0016"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0015",
+        "mitchell-hashimoto-ev-0016"
+      ],
       "event_at": "2026-02-04",
       "published_at": "2026-02-04",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": "Labelled experimental in the README at 2026-07-12. No outcome data collected.",
-      "questions": ["q-contribution-gating"]
+      "questions": [
+        "q-contribution-gating"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0008",
       "problem": "GitHub outages (issues, PRs, Actions) blocked Ghostty work almost daily.",
-      "constraints": ["Many project dependencies on GitHub infrastructure", "Maintainers and community most affected on Ghostty"],
-      "alternatives": ["Stay on GitHub pending improvements (he would return only on real results)", "Commercial vs FOSS hosts (undecided at the time)"],
+      "constraints": [
+        "Many project dependencies on GitHub infrastructure",
+        "Maintainers and community most affected on Ghostty"
+      ],
+      "alternatives": [
+        "Stay on GitHub pending improvements (he would return only on real results)",
+        "Commercial vs FOSS hosts (undecided at the time)"
+      ],
       "choice": "Move Ghostty off GitHub incrementally, keeping a read-only mirror at the current URL; leave his personal projects on GitHub for now.",
       "rationale": "Daily outages make it no longer a place for serious work; the problem is the infrastructure around Git, not Git.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0001"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0001"
+      ],
       "event_at": "2026-04-28",
       "published_at": "2026-04-28",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": "Unknown. Collected commits by mitchellh are present in ghostty-org/ghostty on GitHub up to 2026-10-27; whether that is the mirror or the primary repo is not established.",
-      "questions": ["q-platform-exit"]
+      "questions": [
+        "q-platform-exit"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0009",
       "problem": "A memory leak from reusing oversized pages during scrollback pruning (37 GB after 10 days reported).",
-      "constraints": ["Hot path; reuse optimisation speeds scrollback-heavy workloads", "Design assumes standard pages are the common case"],
-      "alternatives": ["Reuse the non-standard page and keep its large size", "Adaptive strategy tracking how often non-standard pages occur"],
+      "constraints": [
+        "Hot path; reuse optimisation speeds scrollback-heavy workloads",
+        "Design assumes standard pages are the common case"
+      ],
+      "alternatives": [
+        "Reuse the non-standard page and keep its large size",
+        "Adaptive strategy tracking how often non-standard pages occur"
+      ],
       "choice": "Never reuse non-standard pages: destroy them (munmap) and take a fresh standard page from the pool; add VM tags and a regression test.",
       "rationale": "Simple, fixes the bug and matches current assumptions; more complex strategies need data first.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0020"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0020"
+      ],
       "event_at": "2026-01-10",
       "published_at": "2026-01-10",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": "He reports the tagged memory being freed after the fix; no broader measurement collected.",
-      "questions": ["q-alternative-evaluation"]
+      "questions": [
+        "q-fix-scope"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0010",
       "problem": "How agents should build and test the macOS app (initial AGENTS.md).",
       "constraints": [],
-      "alternatives": ["xcodebuild"],
+      "alternatives": [
+        "xcodebuild"
+      ],
       "choice": "Tell agents not to use xcodebuild; use zig build for the macOS app and shared Zig code.",
       "rationale": null,
       "basis": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0022"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0022"
+      ],
       "event_at": "2025-09-03",
       "published_at": "2025-09-03",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": "Reversed by him on 2026-02-26 (mitchell-hashimoto-dec-0011).",
-      "questions": ["q-instruction-upkeep"]
+      "questions": [
+        "q-instruction-upkeep"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0011",
       "problem": "How agents should build and test the macOS app.",
       "constraints": [],
-      "alternatives": ["zig build (previous rule)"],
+      "alternatives": [
+        "zig build (previous rule)"
+      ],
       "choice": "Tell agents to use xcodebuild for the macOS app and its unit tests, zig build only for the underlying library.",
       "rationale": null,
       "basis": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0023"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0023"
+      ],
       "event_at": "2026-02-26",
       "published_at": "2026-02-26",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": "mitchell-hashimoto-dec-0010",
       "outcome": "Replaced eight days later by a wrapper script (mitchell-hashimoto-dec-0012).",
-      "questions": ["q-instruction-upkeep"]
+      "questions": [
+        "q-instruction-upkeep"
+      ]
     },
     {
       "id": "mitchell-hashimoto-dec-0012",
       "problem": "Agents repeatedly hit build problems on macOS; Nix shell overrides break xcodebuild.",
-      "constraints": ["Nix development environment", "UI tests need special permissions"],
-      "alternatives": ["Call xcodebuild directly (previous rule)"],
+      "constraints": [
+        "Nix development environment",
+        "UI tests need special permissions"
+      ],
+      "alternatives": [
+        "Call xcodebuild directly (previous rule)"
+      ],
       "choice": "Add build.nu, which runs xcodebuild in a clean environment and skips UI tests, and point AGENTS.md at it along with targeted-test and skip-app-bundle hints.",
       "rationale": "Address common agentic issues he runs into; script also useful to humans using Nix.",
       "basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0024"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0024"
+      ],
       "event_at": "2026-03-06",
       "published_at": "2026-03-06",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "mitchell-hashimoto-dec-0011",
       "outcome": "Not measured.",
-      "questions": ["q-instruction-upkeep"]
+      "questions": [
+        "q-instruction-upkeep"
+      ]
     }
   ],
   "methods": [
@@ -516,12 +631,22 @@
       "description": "When an agent errs, add a line to AGENTS.md or a programmed tool (build script, filtered tests, screenshots) so it never recurs, and give agents fast checks that tell them when they are wrong. Keep AGENTS.md small to avoid polluting context. Observed in his Ghostty commits: initial AGENTS.md (2025-09-03), reversals of the macOS build rule, and build.nu added 'to address common agentic issues' (2026-03-06).",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0006", "mitchell-hashimoto-ev-0021", "mitchell-hashimoto-ev-0024"],
-      "conditions": ["Single maintainer-led repo with contributors also using agents", "Agent rule effects self-reported"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0006",
+        "mitchell-hashimoto-ev-0021",
+        "mitchell-hashimoto-ev-0024"
+      ],
+      "conditions": [
+        "Single maintainer-led repo with contributors also using agents",
+        "Agent rule effects self-reported"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-instruction-upkeep", "q-proof"]
+      "questions": [
+        "q-instruction-upkeep",
+        "q-proof"
+      ]
     },
     {
       "id": "mitchell-hashimoto-meth-0002",
@@ -529,12 +654,21 @@
       "description": "Sketch the design himself; first agent session is plan-only with a read-only higher-cost reviewer model; work in small chunks; hand agents scaffolds to fill; when the agent stalls, back out what he does not understand and research himself; run 'anti-slop' cleanup sessions; end by asking an agent what is missing; never merge AI-written code without a thorough manual review. Repo commands formalise parts of this (/review-branch).",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0010", "mitchell-hashimoto-ev-0011", "mitchell-hashimoto-ev-0026"],
-      "conditions": ["Expert in the domain driving the agent", "One shipped macOS feature documented (16 sessions, $15.98, ~8 hours, self-estimated)"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0010",
+        "mitchell-hashimoto-ev-0011",
+        "mitchell-hashimoto-ev-0026"
+      ],
+      "conditions": [
+        "Expert in the domain driving the agent",
+        "One shipped macOS feature documented (16 sessions, $15.98, ~8 hours, self-estimated)"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-review-who"]
+      "questions": [
+        "q-review-who"
+      ]
     },
     {
       "id": "mitchell-hashimoto-meth-0003",
@@ -542,12 +676,22 @@
       "description": "Triage and diagnosis agents produce reports or plans but may not respond to issues or produce code (gh-issue command prompts no code). He picks the tasks agents will solve well and runs one at a time in the background with notifications off; he does not run multiple agents and does not want to (as of 2026-02-05).",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0007", "mitchell-hashimoto-ev-0009", "mitchell-hashimoto-ev-0025"],
-      "conditions": ["Personal workflow of a maintainer with limited daily computer time", "Stated as current on 2026-02-05"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0007",
+        "mitchell-hashimoto-ev-0009",
+        "mitchell-hashimoto-ev-0025"
+      ],
+      "conditions": [
+        "Personal workflow of a maintainer with limited daily computer time",
+        "Stated as current on 2026-02-05"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-autonomy-limits", "q-orchestration"]
+      "questions": [
+        "q-autonomy-limits",
+        "q-orchestration"
+      ]
     },
     {
       "id": "mitchell-hashimoto-meth-0004",
@@ -555,12 +699,21 @@
       "description": "Leak-detecting allocators in debug and test builds; Valgrind on the unit suite in CI and on every GTK PR (full GUI); Instruments for the macOS app; Tripwire failure points to execute errdefer cleanup paths in tests; a regression test that reproduces each found leak; VM tags to verify memory is freed.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0002", "mitchell-hashimoto-ev-0019", "mitchell-hashimoto-ev-0020"],
-      "conditions": ["Zig core with C API boundaries and GTK/GObject lifetimes", "Checks run in debug/test builds only, not release"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0002",
+        "mitchell-hashimoto-ev-0019",
+        "mitchell-hashimoto-ev-0020"
+      ],
+      "conditions": [
+        "Zig core with C API boundaries and GTK/GObject lifetimes",
+        "Checks run in debug/test builds only, not release"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-proof"]
+      "questions": [
+        "q-proof"
+      ]
     },
     {
       "id": "mitchell-hashimoto-meth-0005",
@@ -568,12 +721,18 @@
       "description": "Push through inefficiency and adequacy phases: do each task manually, then make the agent reach the same quality without seeing the solution, until he knows what agents do well and when not to use them; only then delegate.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["mitchell-hashimoto-ev-0008"],
-      "conditions": ["Applied to coding agents; he says this is how he approaches new tools generally"],
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0008"
+      ],
+      "conditions": [
+        "Applied to coding agents; he says this is how he approaches new tools generally"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-tool-adoption"]
+      "questions": [
+        "q-tool-adoption"
+      ]
     }
   ],
   "evolution": [
@@ -583,11 +742,18 @@
       "event_at": "2013-03-21",
       "published_at": "2013-03-21",
       "collected_at": "2026-11-21",
-      "before_ids": ["mitchell-hashimoto-dec-0001"],
-      "after_ids": ["mitchell-hashimoto-dec-0002"],
+      "before_ids": [
+        "mitchell-hashimoto-dec-0001"
+      ],
+      "after_ids": [
+        "mitchell-hashimoto-dec-0002"
+      ],
       "reason": "Non-Rubyist users found RubyGems a barrier; uncontrolled dependency versions caused bugs; installers let him control and upgrade dependencies.",
       "reason_basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0017", "mitchell-hashimoto-ev-0018"]
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0017",
+        "mitchell-hashimoto-ev-0018"
+      ]
     },
     {
       "id": "mitchell-hashimoto-evo-0002",
@@ -595,11 +761,18 @@
       "event_at": "2025-07-16",
       "published_at": "2025-07-16",
       "collected_at": "2026-11-21",
-      "before_ids": ["mitchell-hashimoto-dec-0003"],
-      "after_ids": ["mitchell-hashimoto-dec-0004"],
+      "before_ids": [
+        "mitchell-hashimoto-dec-0003"
+      ],
+      "after_ids": [
+        "mitchell-hashimoto-dec-0004"
+      ],
       "reason": "Zig stabilised, zig-gobject proved stable, the app grew complex, mixed lifetimes caused leaks and crashes, and macOS work convinced him reference-counted OOP suits GUIs. He keeps that the original choice was right for its time.",
       "reason_basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0004", "mitchell-hashimoto-ev-0002"]
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0004",
+        "mitchell-hashimoto-ev-0002"
+      ]
     },
     {
       "id": "mitchell-hashimoto-evo-0003",
@@ -607,11 +780,18 @@
       "event_at": "2026-01-22",
       "published_at": "2026-01-22",
       "collected_at": "2026-11-21",
-      "before_ids": ["mitchell-hashimoto-dec-0005"],
-      "after_ids": ["mitchell-hashimoto-dec-0006"],
+      "before_ids": [
+        "mitchell-hashimoto-dec-0005"
+      ],
+      "after_ids": [
+        "mitchell-hashimoto-dec-0006"
+      ],
       "reason": "Agentic programming removed effort-based backpressure; he estimates bad contributions rose 10x or more.",
       "reason_basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0012", "mitchell-hashimoto-ev-0013"]
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0012",
+        "mitchell-hashimoto-ev-0013"
+      ]
     },
     {
       "id": "mitchell-hashimoto-evo-0004",
@@ -619,11 +799,17 @@
       "event_at": "2026-02-04",
       "published_at": "2026-02-04",
       "collected_at": "2026-11-21",
-      "before_ids": ["mitchell-hashimoto-dec-0006"],
-      "after_ids": ["mitchell-hashimoto-dec-0007"],
+      "before_ids": [
+        "mitchell-hashimoto-dec-0006"
+      ],
+      "after_ids": [
+        "mitchell-hashimoto-dec-0007"
+      ],
       "reason": "The barrier to submitting a change no longer establishes trust now that AI makes plausible low-quality contributions trivial.",
       "reason_basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0015"]
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0015"
+      ]
     },
     {
       "id": "mitchell-hashimoto-evo-0005",
@@ -631,11 +817,18 @@
       "event_at": "2026-02-26",
       "published_at": "2026-02-26",
       "collected_at": "2026-11-21",
-      "before_ids": ["mitchell-hashimoto-dec-0010"],
-      "after_ids": ["mitchell-hashimoto-dec-0011"],
+      "before_ids": [
+        "mitchell-hashimoto-dec-0010"
+      ],
+      "after_ids": [
+        "mitchell-hashimoto-dec-0011"
+      ],
       "reason": null,
       "reason_basis": "unknown",
-      "evidence_ids": ["mitchell-hashimoto-ev-0022", "mitchell-hashimoto-ev-0023"]
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0022",
+        "mitchell-hashimoto-ev-0023"
+      ]
     },
     {
       "id": "mitchell-hashimoto-evo-0006",
@@ -643,11 +836,17 @@
       "event_at": "2026-03-06",
       "published_at": "2026-03-06",
       "collected_at": "2026-11-21",
-      "before_ids": ["mitchell-hashimoto-dec-0011"],
-      "after_ids": ["mitchell-hashimoto-dec-0012"],
+      "before_ids": [
+        "mitchell-hashimoto-dec-0011"
+      ],
+      "after_ids": [
+        "mitchell-hashimoto-dec-0012"
+      ],
       "reason": "Common agentic issues he ran into; Nix shell compiler/linker overrides break xcodebuild by default.",
       "reason_basis": "explicit",
-      "evidence_ids": ["mitchell-hashimoto-ev-0024"]
+      "evidence_ids": [
+        "mitchell-hashimoto-ev-0024"
+      ]
     }
   ]
 }

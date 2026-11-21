@@ -1,0 +1,189 @@
+{
+ "date": "2026-11-21",
+ "curator": "claude-opus-5-5 taxonomy curation session (unreviewed by a human)",
+ "before": {
+  "buckets": 32,
+  "questions": 80,
+  "proposal_files": 14
+ },
+ "after": {
+  "buckets": 28,
+  "questions": 77,
+  "proposal_files": 0
+ },
+ "merged": [
+  {
+   "from": "q-breaking-protocol-change",
+   "into": "q-breaking-change",
+   "why": "Same decision: how to introduce a change that breaks callers who rely on current behaviour, either as a breaking release or forced switch or by keeping the old behaviour and adding new names, flags or opt-ins. Wire protocol versus library API is context, not a different decision. Both were proposals (antirez.json, simon-willison.json); q-breaking-change kept as the broader id, reworded to cover protocols and moved to the compatibility-migration bucket. antirez-dec-0001/0002 retagged."
+  },
+  {
+   "from": "q-build-or-reuse",
+   "into": "q-build-vs-ecosystem",
+   "why": "Same build-versus-adopt-existing decision; 'platform' versus 'project' is framing. q-build-vs-ecosystem (jarred-sumner.json, older commit) kept and reworded to cover both. Its only record, primeagen-dec-0004 (Neovim with a Lua config), was not retagged: choosing an editor is not a choice to build or reuse a component, so it stays under q-tool-adoption only."
+  },
+  {
+   "from": "q-project-language-fit",
+   "into": "q-implementation-language",
+   "why": "Both ask which implementation language a project should use and by what criteria; project size or a learner's goal is context to record in a comparison, not a separate decision. q-implementation-language (jarred-sumner.json, older commit) kept, reworded to name the criteria. primeagen-dec-0005 retagged."
+  },
+  {
+   "from": "q-dev-workstation (customisation clause)",
+   "into": "q-personal-config-scope",
+   "why": "Partial duplicate: q-dev-workstation asked both which OS/machines to use and how much to customise them; the second half is exactly q-personal-config-scope. q-dev-workstation narrowed to the OS/machine choice and kept. theo-dec-0011 now tagged with both; theo-meth-0012 (prefer defaults to configuration) moved from q-dev-workstation to q-personal-config-scope."
+  }
+ ],
+ "kept_distinct": [
+  {
+   "a": "q-breaking-change",
+   "b": "q-strictness-rollout",
+   "why": "Strictness rollout decides how a new check that fails existing user code is introduced (default, strict family, opt-in flag, syntax); breaking change decides how changed API or protocol behaviour reaches callers."
+  },
+  {
+   "a": "q-breaking-change",
+   "b": "q-feature-withdrawal",
+   "why": "Withdrawal decides the removal path for a feature (deprecation stages, codemod, external package), not whether to break versus add alongside."
+  },
+  {
+   "a": "q-breaking-change",
+   "b": "q-regression-response",
+   "why": "Regression response decides revert, rework or keep after a merged change hurts users; breaking change decides how an intended break is shipped."
+  },
+  {
+   "a": "q-breaking-change",
+   "b": "q-version-signalling",
+   "why": "Version signalling decides how version numbers communicate breaks, not whether or how to break."
+  },
+  {
+   "a": "q-template-defaults",
+   "b": "q-preset-defaults",
+   "why": "A starter template is generated once into a new project; a preset is a maintained dependency whose rules are on or opt-in. Different artifact and different trade-off (setup cost versus downstream breakage)."
+  },
+  {
+   "a": "q-preset-defaults",
+   "b": "q-strictness-rollout",
+   "why": "Preset defaults choose what a shared configuration enables; strictness rollout is specifically about introducing checks that break existing code. Some anders-hejlsberg records answer both."
+  },
+  {
+   "a": "q-alternative-evaluation",
+   "b": "q-tool-adoption",
+   "why": "Alternative evaluation is how rejected options in a design decision are measured and recorded; tool adoption is how a developer trials a new tool before adopting it."
+  },
+  {
+   "a": "q-autonomy-limits",
+   "b": "q-ai-assist-scope",
+   "why": "Autonomy limits decide what an agent may do unattended and where it stops; AI assist scope decides which kinds of coding work the assistant does versus the human writing by hand."
+  },
+  {
+   "a": "q-agent-code-isolation",
+   "b": "q-agent-host",
+   "why": "Isolation decides where agent-executed code runs relative to the agent and its secrets; agent host decides which machine (laptop, self-hosted, cloud) runs the agent work."
+  },
+  {
+   "a": "q-build-vs-ecosystem",
+   "b": "q-dependency-projection",
+   "why": "Projection decides whether to reimplement an already-used large dependency scoped to own needs; a narrower strategy than building versus adopting a capability."
+  },
+  {
+   "a": "q-build-vs-ecosystem",
+   "b": "q-dependency-maturity",
+   "why": "Maturity decides whether a young or unstable dependency is worth adopting over calling the underlying API directly; the criterion is stability, not first-party ownership."
+  },
+  {
+   "a": "q-implementation-language",
+   "b": "q-agent-friendly-stack",
+   "why": "Agent-friendly stack decides languages and dependencies across a stack by how well agents write them; not a single project's language choice."
+  },
+  {
+   "a": "q-dev-workstation",
+   "b": "q-personal-config-scope",
+   "why": "After narrowing, one decides the OS/machines, the other how much to customise tools."
+  },
+  {
+   "a": "q-agent-attribution",
+   "b": "q-contribution-gating",
+   "why": "Attribution decides how agent work is labelled and human credit kept; gating decides who may contribute at all."
+  },
+  {
+   "a": "q-agent-attribution",
+   "b": "q-ai-code-provenance",
+   "why": "Provenance decides how AI-generated code is checked for copying before licensing; attribution is labelling."
+  },
+  {
+   "a": "q-instruction-upkeep",
+   "b": "q-agent-task-brief",
+   "why": "Upkeep keeps standing instructions effective as models change; task brief decides what an agent is given before one long task."
+  },
+  {
+   "a": "q-build-toolchain",
+   "b": "q-frontend-build-step",
+   "why": "Whether an app needs a JS build step at all versus which toolchain a package uses."
+  },
+  {
+   "a": "q-build-toolchain",
+   "b": "q-module-format",
+   "why": "Module format decides what a package ships (CJS, ESM, both), independent of the tool that builds it."
+  },
+  {
+   "a": "q-upstream-failures",
+   "b": "q-caller-bug-workaround",
+   "why": "Client reacting to a failing upstream versus a platform working around its callers' misuse."
+  },
+  {
+   "a": "q-lock-in-assessment",
+   "b": "q-platform-exit",
+   "why": "Assessing lock-in before adopting versus deciding when and how to leave a platform already in use."
+  }
+ ],
+ "buckets_changed": [
+  {
+   "bucket": "verification",
+   "change": "absorbed proposed bucket 'testing' (q-test-isolation-default); renamed 'Verification and testing'."
+  },
+  {
+   "bucket": "performance-under-load",
+   "change": "absorbed proposed bucket 'low-level-performance' (q-hardware-target); renamed 'Performance' and description widened to hardware-specific fast paths."
+  },
+  {
+   "bucket": "oss-governance",
+   "change": "absorbed proposed bucket 'contribution-policy' (q-contribution-gating); renamed 'Open-source governance'."
+  },
+  {
+   "bucket": "dev-environment",
+   "change": "absorbed proposed bucket 'developer-workflow' (q-editor-navigation, q-personal-config-scope); renamed 'Developer and agent environment'."
+  },
+  {
+   "bucket": "compatibility-migration",
+   "change": "received q-breaking-change (merged with q-breaking-protocol-change) from library-api-design."
+  },
+  {
+   "bucket": "all proposed buckets",
+   "change": "promoted to curated in taxonomy/buckets.json; 'proposed' flags dropped; taxonomy/proposals/*.json deleted."
+  }
+ ],
+ "records_retagged": {
+  "antirez-dec-0001": "q-breaking-protocol-change -> q-breaking-change",
+  "antirez-dec-0002": "q-breaking-protocol-change -> q-breaking-change",
+  "primeagen-dec-0004": "dropped q-build-or-reuse (kept q-tool-adoption)",
+  "primeagen-dec-0005": "q-project-language-fit -> q-implementation-language",
+  "theo-dec-0011": "added q-personal-config-scope",
+  "theo-meth-0012": "q-dev-workstation -> q-personal-config-scope"
+ },
+ "comparisons_changed": [],
+ "questions_added_after_curation": [
+  {
+   "id": "q-fix-scope",
+   "bucket": "decision-practice",
+   "reason": "mitchell-hashimoto-dec-0009 (simple leak fix; adaptive strategy deferred until data) lost its only tag when curators removed the over-broad q-alternative-evaluation; no existing question matched."
+  }
+ ],
+ "curator_retags": {
+  "primeagen-dec-0008": "-q-harness-core-scope +q-ai-assist-scope",
+  "dhh-meth-0004": "-q-tool-adoption",
+  "primeagen-dec-0001": "-q-alternative-evaluation",
+  "tanner-linsley-dec-0006": "-q-alternative-evaluation",
+  "evan-you-dec-0002": "-q-alternative-evaluation",
+  "mitchell-hashimoto-dec-0009": "-q-alternative-evaluation +q-fix-scope",
+  "mario-zechner-dec-0008": "-q-review-who"
+ }
+}

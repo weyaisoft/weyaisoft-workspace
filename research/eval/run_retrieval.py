@@ -10,7 +10,8 @@ import eprofiles as ep  # noqa: E402
 
 
 def main():
-    spec = json.loads((ROOT / "research" / "eval" / "retrieval-v0.json").read_text("utf-8"))
+    name = sys.argv[1] if len(sys.argv) > 1 else "retrieval-v0"
+    spec = json.loads((ROOT / "research" / "eval" / f"{name}.json").read_text("utf-8"))
     rows, hits3, recall = [], 0, []
     for item in spec["queries"]:
         pack = ep.context(item["q"], item["engineers"], limit=8, max_chars=20000)

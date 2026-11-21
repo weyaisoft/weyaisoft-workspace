@@ -649,8 +649,7 @@
       "lifecycle": "current",
       "supersedes": null,
       "questions": [
-        "q-review-who",
-        "q-tool-adoption"
+        "q-review-who"
       ]
     }
   ],

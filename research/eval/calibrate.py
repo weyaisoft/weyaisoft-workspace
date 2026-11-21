@@ -36,8 +36,15 @@ def main():
     ids = [e["id"] for e in ep.index()]
     saved = ep.MIN_SCORE, ep.MIN_TERMS
     ep.MIN_SCORE, ep.MIN_TERMS = 0.0, 1
-    off = json.loads((ROOT / "research/eval/offdomain-v0.json").read_text("utf-8"))["queries"]
-    inn = json.loads((ROOT / "research/eval/retrieval-v0.json").read_text("utf-8"))["queries"]
+    off, inn = [], []
+    for name in ("offdomain-v0", "offdomain-v1"):  # v1 written blind by another agent
+        f = ROOT / "research/eval" / f"{name}.json"
+        if f.exists():
+            off += json.loads(f.read_text("utf-8"))["queries"]
+    for name in ("retrieval-v0", "retrieval-v1"):
+        f = ROOT / "research/eval" / f"{name}.json"
+        if f.exists():
+            inn += json.loads(f.read_text("utf-8"))["queries"]
     relevant = []
     for item in inn:
         rel = [(h["score"], n) for h, n in hits_with_terms(item["q"], ids)

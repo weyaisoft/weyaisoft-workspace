@@ -4,7 +4,7 @@
   "name": "Theo Browne (T3)",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small sample (26 evidence records, 2022 and 2026). His personal tstack skills (2026-10-24 to 2026-11-11, sole committer) encode an autonomous PR workflow: self-observed proof over mocked tests, bounded review loops with severity triage and active scope defence, cross-provider review (council) that reports rather than substitutes models, models named by family not pinned IDs, and explicit labelling of agent-written PRs and comments. In T3 Code PRs he opened and merged, fixes are bounded containment on the existing architecture and defaults track upstream catalogues. He states T3 Code exposes cross-harness features via one MCP server. In create-t3-app (2022) he held a narrow scope rule but reversed on Prettier within three months.",
+  "summary": "Sample of 73 evidence records (2022 to 2026): GitHub PRs, issues and his tstack skills, his site, and 7 auto-captioned YouTube videos (2024-08 to 2026-10). His personal tstack skills encode an autonomous PR workflow: self-observed proof over mocked tests, bounded review loops with active scope defence, cross-provider review (different training finds different issues), models named by family, and labelling of agent-written work; he pairs unattended merges with safety nets (6-hourly nightlies) and reports 27 of 32 full-send uses merging unseen. He builds agent instructions from observed failures (history audits, bad/good examples, trigger-phrase skill descriptions) and aims them at communication. T3 Code stays an interface over harnesses, with cross-harness features in one MCP server; by 2026-10 he says harnesses differ by about 3-5% and frameworks and languages are implementation details. Dated reversals: Linux to a mostly stock Mac for the sake of defaults (stated 2024), then back to self-hosted Linux boxes for agent work in 2026 (Codex CPU load on macOS, APFS small-file I/O, long jobs); Convex dismissed (~2021) then adopted for T3 Chat (2025); skills kept private (2026-08) then published as tstack (2026-10); Prettier excluded then included in create-t3-app (2022). Video claims are self-reported and some involve sponsors or his own products.",
   "principles": [
     {
       "statement": "Proof is evidence observed in the session; green mocked tests do not prove UX",
@@ -75,17 +75,96 @@
       "contradicted_by": [
         "theo-dec-0006"
       ]
+    },
+    {
+      "statement": "Build agent instructions from observed failures and repeated prompts; write them yourself, aimed at communication",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0007",
+        "theo-meth-0008",
+        "theo-dec-0015"
+      ]
+    },
+    {
+      "statement": "Pair agent verification with safety nets (frequent nightlies, undoable changes) before letting agents merge unattended",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0009",
+        "theo-dec-0009"
+      ]
+    },
+    {
+      "statement": "Match ceremony to the task: sub-agents only for breadth or adversarial review, with file ownership stated",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0016"
+      ]
+    },
+    {
+      "statement": "Harness choice is an implementation detail; avoid loyalty to one harness or model family",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0018",
+        "theo-meth-0006"
+      ]
+    },
+    {
+      "statement": "Run long agent work on self-hosted Linux machines, not the laptop or hosted cloud agents",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0012"
+      ],
+      "contradicted_by": [
+        "theo-dec-0011"
+      ]
+    },
+    {
+      "statement": "Prefer defaults over configuration in tools and setup",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0012",
+        "theo-dec-0011"
+      ]
+    },
+    {
+      "statement": "Judge lock-in by exit cost; keep the application database private to the application",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0010",
+        "theo-meth-0011",
+        "theo-dec-0014"
+      ]
+    },
+    {
+      "statement": "Do not build your own framework while upstream moves fast; use the best existing one",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0013"
+      ]
     }
   ],
   "research_gaps": [
     "38% (113/300) of sampled t3code PR bodies by t3dotgg carry a Claude Code 'Generated with' marker: wording may be agent-drafted. Per-PR human-vs-agent authorship is unknown.",
-    "No video/stream evidence: YouTube transcripts and Twitch VODs are not lawfully retrievable at scale (see sources.json).",
     "X posts not collected (no anonymous access; paid API).",
     "Only 400 of 1446 t3code PRs collected; comments/reviews on t3code PRs not yet collected.",
     "No held-out prediction evaluation run yet against these records.",
     "tstack's council writes per-round reviewer scores into PR descriptions (from 2026-10-25). Collecting t3code PRs with a 'Council review' table could give outcome data on the council method itself. Not yet collected.",
     "tstack's 19 external PRs and 6 issues, and Theo's responses to them, are not yet collected.",
-    "Inferred, not yet tested: Theo names models by family and resolves at run time (theo-meth-0006); Poteto pins slugs with migrations (poteto-dec-0003). A comparison candidate, not a finding."
+    "Inferred, not yet tested: Theo names models by family and resolves at run time (theo-meth-0006); Poteto pins slugs with migrations (poteto-dec-0003). A comparison candidate, not a finding.",
+    "YouTube evidence covers 7 of about 1,200 uploads, chosen for decisions and reversals; captions are auto-generated (transcription errors) and speakers are not separated. Twitch VODs remain unavailable.",
+    "Video claims (27/32 full-send merges, Linux vs APFS benchmark timings, Convex cache rate and costs) are self-reported on stream; no published data or replication collected.",
+    "Several videos carry sponsor segments (Railway, Convex, WorkOS, Vercel) and Convex sponsors his channel; he states the Convex video was not Convex-sponsored. Treat platform endorsements with that conflict in mind.",
+    "Whether his projects moved off Next.js after he said frameworks 'have fallen' (2026-10) is not established; nor is when exactly the Mac-to-Linux move began (the 2026-07 video says he started exploring Linux earlier that year).",
+    "His global AGENTS.md is deliberately unpublished; only the parts he read out on video are evidence.",
+    "Comparison candidate, not a finding: on q-instruction-upkeep Theo adds instructions from observed failures and rewrites by hand (theo-meth-0007, theo-meth-0008), while Poteto deletes instructions the model already follows, gated by A/B runs (poteto-meth-0001). No comparison record exists yet (comparisons/ is curator-owned)."
   ],
   "evidence_ids": [
     "theo-ev-0001",
@@ -113,6 +192,53 @@
     "theo-ev-0023",
     "theo-ev-0024",
     "theo-ev-0025",
-    "theo-ev-0026"
+    "theo-ev-0026",
+    "theo-ev-0027",
+    "theo-ev-0028",
+    "theo-ev-0029",
+    "theo-ev-0030",
+    "theo-ev-0031",
+    "theo-ev-0032",
+    "theo-ev-0033",
+    "theo-ev-0034",
+    "theo-ev-0035",
+    "theo-ev-0036",
+    "theo-ev-0037",
+    "theo-ev-0038",
+    "theo-ev-0039",
+    "theo-ev-0040",
+    "theo-ev-0041",
+    "theo-ev-0042",
+    "theo-ev-0043",
+    "theo-ev-0044",
+    "theo-ev-0045",
+    "theo-ev-0046",
+    "theo-ev-0047",
+    "theo-ev-0048",
+    "theo-ev-0049",
+    "theo-ev-0050",
+    "theo-ev-0051",
+    "theo-ev-0052",
+    "theo-ev-0053",
+    "theo-ev-0054",
+    "theo-ev-0055",
+    "theo-ev-0056",
+    "theo-ev-0057",
+    "theo-ev-0058",
+    "theo-ev-0059",
+    "theo-ev-0060",
+    "theo-ev-0061",
+    "theo-ev-0062",
+    "theo-ev-0063",
+    "theo-ev-0064",
+    "theo-ev-0065",
+    "theo-ev-0066",
+    "theo-ev-0067",
+    "theo-ev-0068",
+    "theo-ev-0069",
+    "theo-ev-0070",
+    "theo-ev-0071",
+    "theo-ev-0072",
+    "theo-ev-0073"
   ]
 }

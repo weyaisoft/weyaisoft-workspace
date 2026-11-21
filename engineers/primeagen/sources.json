@@ -8,10 +8,10 @@
       "url": "https://github.com/ThePrimeagen",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub user ThePrimeagen (id 4458174). Profile README (ThePrimeagen/ThePrimeagen) links twitch.tv/ThePrimeagen and youtube.com/ThePrimeTimeagen; social_accounts list twitter, twitch, youtube.com/ThePrimeagen and youtube.com/ThePrimeTimeagen (checked 2026-11-21). Used as the identity anchor for the YouTube channels.",
       "identity_check": {
         "login": "ThePrimeagen",
         "id": 4458174,
@@ -32,10 +32,10 @@
       "url": "https://github.com/ThePrimeagen/harpoon",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo (created 2020-11-04, initial commits by ThePrimeagen). Collected README at master 1bc17e3 and harpoon2 87b1a35 via github-files. Many outside contributors; README line authorship not established."
     },
     {
       "id": "primeagen-source-03",
@@ -43,10 +43,10 @@
       "url": "https://www.youtube.com/@ThePrimeagen",
       "kind": "media",
       "proposed_collector": "media_metadata",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Channel id UC8ENHE5xdFSwx71u3fDH5Xw (@ThePrimeagen, uploader 'ThePrimeagen'), resolved with yt-dlp from https://youtube.com/ThePrimeagen, which is listed in the GitHub account's social_accounts (users/ThePrimeagen/social_accounts, checked 2026-11-21). Uploads playlist UU8ENHE5xdFSwx71u3fDH5Xw (109 videos). Public auto-generated captions collected with youtube-transcript-api per owner approval 2026-11-21; no audio/video download. Speakers are not separated in captions."
     },
     {
       "id": "primeagen-source-04",
@@ -54,10 +54,10 @@
       "url": "https://www.youtube.com/@ThePrimeTimeagen",
       "kind": "media",
       "proposed_collector": "media_metadata",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Channel id UCUyeluBRhGPCW4rPe_UvBZQ (@ThePrimeTimeagen, 'The PrimeTime'), resolved from https://youtube.com/ThePrimeTimeagen, linked from the GitHub profile README (ThePrimeagen/ThePrimeagen) and social_accounts, checked 2026-11-21. Mostly reaction content quoting other authors; not collected this pass."
     },
     {
       "id": "primeagen-source-05",
@@ -65,10 +65,10 @@
       "url": "https://www.twitch.tv/ThePrimeagen",
       "kind": "media",
       "proposed_collector": "media_metadata",
-      "status": "candidate",
+      "status": "unavailable",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Linked from his GitHub profile README and social_accounts (identity ok). Not collected: Helix API needs a registered client id/secret (not configured); VODs expire and have no transcripts."
     },
     {
       "id": "primeagen-source-06",
@@ -87,10 +87,10 @@
       "url": "https://github.com/ThePrimeagen/99",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 4746 stars, pushed 2026-06-12; Neovim AI agent done right"
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo (created 2025-11-22). Collected README.md commit history since 2026-02-01 via github-commits and README at c174224. Commits attributed per author_login; several are by outside contributors."
     },
     {
       "id": "primeagen-source-08",
@@ -131,10 +131,10 @@
       "url": "https://github.com/ThePrimeagen/skills",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 237 stars, pushed 2026-02-27; "
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Own non-fork repo, description 'just some skills that describe how i like to program'. Collected skills/prime-*/SKILL.md at fa570dd. Some early commits have no linked GitHub login."
     },
     {
       "id": "primeagen-source-12",

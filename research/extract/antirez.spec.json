@@ -293,7 +293,7 @@
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": "Reversed before release (antirez-dec-0002).",
-      "questions": ["q-breaking-protocol-change"]
+      "questions": ["q-breaking-change"]
     },
     {
       "id": "antirez-dec-0002",
@@ -315,7 +315,7 @@
       "lifecycle": "current",
       "supersedes": "antirez-dec-0001",
       "outcome": null,
-      "questions": ["q-breaking-protocol-change"]
+      "questions": ["q-breaking-change"]
     },
     {
       "id": "antirez-dec-0003",
