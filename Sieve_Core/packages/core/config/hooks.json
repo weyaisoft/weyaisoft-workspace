@@ -5,14 +5,19 @@
   "events": {
     "Stop": {
       "async": true
+    },
+    "SessionEnd": {
+      "timeout_seconds": 60
     }
   },
   "claude_code": {
-    "what": "Limits Claude Code imposes on command hooks, from its hooks reference. Sieve works within them; they are not Sieve's own.",
-    "source": "https://code.claude.com/docs/en/hooks.md (checked 2026-11-21): 'Hook handler fields' (timeout) and 'JSON output' (output size)",
+    "what": "Limits Claude Code imposes on command hooks, from its hooks reference. Sieve works within them; they are not Sieve's own. SessionEnd hooks share a 1.5-second budget, which a hook's own timeout raises up to 60 seconds; events.SessionEnd asks for those 60, because finish_turn may run the Stop parts there, and the reading pass calls a model. A one-shot `claude -p` run never starts a background Stop hook (measured 2026-11-21, Claude Code 2.1.330), so that is where its on-stop work happens.",
+    "source": "https://code.claude.com/docs/en/hooks.md (checked 2026-11-21): 'Hook handler fields' (timeout), 'JSON output' (output size), 'SessionEnd' (its budget) and 'Run hooks in the background' (-p kills async hooks at teardown)",
     "timeout_seconds": {
       "default": 600,
-      "UserPromptSubmit": 30
+      "UserPromptSubmit": 30,
+      "SessionEnd": 1.5,
+      "SessionEnd_max": 60
     },
     "async_timeout": null,
     "output_chars": 10000
@@ -84,6 +89,9 @@
     ],
     "PostCompact": [
       "repair"
+    ],
+    "SessionEnd": [
+      "finish_turn"
     ]
   },
   "background": {

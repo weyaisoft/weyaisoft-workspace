@@ -48,6 +48,8 @@ export interface HookContext {
   root: string;
   /** Skills: what the judge is offered (allowed skills Claude may run), and what it named. */
   skills?: { offer: Offered[]; suggested: string[] };
+  /** Runs another event's parts with this event's input, within this hook's time. */
+  again?: (event: string) => Promise<HookOutput>;
 }
 
 interface Part {
@@ -65,9 +67,26 @@ interface Part {
   onPreCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
   /** At PostCompact, with the summary. */
   onPostCompact?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => void;
+  /** At SessionEnd. Claude Code discards what SessionEnd hooks say (hooks.md, "SessionEnd"), so it returns nothing. */
+  onEnd?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
+}
+
+/** When the session's last turn started and when its on-stop work last finished (handle() keeps it). */
+interface Turn {
+  prompt?: string;
+  stopped?: string;
 }
 
 const PARTS: Record<string, Part> = {
+  // A turn whose on-stop work never finished gets it at SessionEnd. Measured 2026-11-21 (scratch probe/, Claude Code
+  // 2.1.330): in a one-shot `claude -p` run Claude Code never starts a background Stop hook, while SessionEnd fires
+  // (reason "other"). Found in the Docker test runs, where headless sessions never had a reading pass or turn record.
+  finish_turn: {
+    onEnd: async (_c, folder, _input, ctx) => {
+      const turn = load<Turn>(join(folder, "turn.json"), {});
+      if (turn.prompt && !(turn.stopped && turn.stopped >= turn.prompt)) await ctx.again?.("Stop");
+    },
+  },
   readback: {
     onPrompt: async (c, folder, input, ctx) => {
       const path = String(input.transcript_path ?? "");
@@ -221,7 +240,12 @@ function announce(root: string, folder: string, event: string, calls: RoleResult
  * One event. `background` is the second, async hook of an event (hooks.json "background"): it runs that event's
  * background parts, which Claude Code doesn't time out and the session doesn't wait for.
  */
-export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env, post?: Post, options: { background?: boolean } = {}): Promise<HookOutput> {
+export async function handle(
+  input: HookInput,
+  env: NodeJS.ProcessEnv = process.env,
+  post?: Post,
+  options: { background?: boolean; deadlineMs?: number } = {},
+): Promise<HookOutput> {
   const event = String(input.hook_event_name ?? "");
   // SIEVE_PROJECT names the project when the session starts elsewhere (a T3 worktree starts one folder above it).
   const project = env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
@@ -239,7 +263,9 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const reports: string[] = [];
   const home = env.HOME || env.USERPROFILE || homedir();
   const background = options.background === true;
-  const ctx: HookContext = { deadlineMs: background ? backgroundDeadline(config) : deadline(config, event), home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
+  const deadlineMs = options.deadlineMs ?? (background ? backgroundDeadline(config) : deadline(config, event));
+  const ctx: HookContext = { deadlineMs, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
+  ctx.again = (other) => handle({ ...input, hook_event_name: other }, env, post, { deadlineMs });
   const names = (background ? config.hooks.background?.[event] : config.hooks.parts[event]) ?? [];
   for (const name of names) {
     const part = PARTS[name];
@@ -271,6 +297,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
         if (text) reports.push(text);
       } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
         part.onAfterTool(config, folder, input, event === "PostToolUse", ctx);
+      } else if (event === "SessionEnd" && part.onEnd) {
+        await part.onEnd(config, folder, input, ctx);
       }
     } catch (error) {
       problems.push(`${name}: ${(error as Error).message}`);
@@ -280,6 +308,15 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
       } catch {
         // nowhere to log: the system message below still says it
       }
+    }
+  }
+  // The turn's marks, for finish_turn: a prompt that got through opens a turn; the end of the Stop parts closes it.
+  if (!background && (event === "UserPromptSubmit" || event === "Stop")) {
+    try {
+      const turn = load<Turn>(join(folder, "turn.json"), {});
+      save(join(folder, "turn.json"), { ...turn, [event === "Stop" ? "stopped" : "prompt"]: new Date().toISOString() });
+    } catch {
+      // without the mark, SessionEnd only misses a catch-up; the event itself is unaffected
     }
   }
   const said = ctx.calls.length ? announce(root, folder, event, ctx.calls) : [];
