@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 156,
+  "revision": 158,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1771,11 +1771,11 @@
     },
     {
       "id": "TST-0006",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Platform settings: seeing, changing and being refused a limit",
       "description": "The owner, on the running CAS, finds the platform's limits on Settings and the Map, changes one, is refused past a range and below what an app keeps, and has the agent change one, covering the mockup's three screens.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0161"
       ],
@@ -1783,14 +1783,18 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Checks REQ-0010 revision 1 on the running CAS."
+          "reviewed_revision": 3,
+          "review_note": "REQ-0010 accepted; TST-0006 still checks its revision"
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "User check for REQ-0010, draft with it."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted with REQ-0010 when the owner approved PR 976 on 21 Nov"
         }
       ],
       "evidence": [],
