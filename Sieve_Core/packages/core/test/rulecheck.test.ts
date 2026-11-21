@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkConfig } from "../src/check.js";
+import { loadConfig } from "../src/config.js";
 import { handle } from "../src/hook.js";
 
 const KEY = ["sk", "live", "9fQ2xLm4Rt8Vb1Nc7Kd3Wp6Z"].join("-");
@@ -136,5 +137,27 @@ describe("rule checks are configured in rules.json", () => {
     expect(decision(out)).toBe("deny");
     expect(reason(out)).toContain("No force-push.");
     expect(await tool("Bash", { command: "git push origin main" })).toEqual({});
+    // Core rules apply by default (owner, 2026-11-21): a repo's own rule list adds to them, never drops them.
+    expect(decision(await tool("Write", { file_path: "src/k.ts", content: `const k = "${KEY}";` }))).toBe("deny");
+    expect(decision(await tool("Bash", { command: "sed -i 's/a/b/' x.ts" }))).toBe("deny");
+  });
+
+  it("a repo switches a core rule off only by saying so, by its id, and sieve check says it is off", async () => {
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [{ id: "edit_with_tools", enabled: false }] }));
+    expect(await tool("Bash", { command: "sed -i 's/a/b/' x.ts" })).toEqual({});
+    expect(decision(await tool("Write", { file_path: "src/k.ts", content: `const k = "${KEY}";` }))).toBe("deny");
+    const { problems, warnings } = checkConfig(project, env);
+    expect(problems).toEqual([]);
+    expect(warnings.join("\n")).toContain("rule edit_with_tools is switched off (repo)");
+  });
+
+  it("a repo changes a core rule's fields by its id, keeping the rest", async () => {
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    writeFileSync(join(project, ".sieve", "config", "rules.json"), JSON.stringify({ rules: [{ id: "no_secrets", source: "repo note" }] }));
+    const rules = loadConfig(project, env).rules.rules;
+    expect(rules.map((r) => r.id)).toEqual(["readback", "no_secrets", "edit_with_tools"]);
+    expect(rules[1]).toMatchObject({ id: "no_secrets", source: "repo note" });
+    expect(rules[1]!.checks).toHaveLength(2);
   });
 });

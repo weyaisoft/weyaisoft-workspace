@@ -52,7 +52,7 @@ function breaks(config: Config, check: RuleCheck, tool: string, input: Record<st
 /** Every check this call breaks. */
 export function findings(config: Config, tool: string, input: Record<string, unknown>): Finding[] {
   const out: Finding[] = [];
-  for (const rule of config.rules.rules ?? []) {
+  for (const rule of (config.rules.rules ?? []).filter((r) => r.enabled !== false)) {
     for (const check of rule.checks ?? []) {
       if (breaks(config, check, tool, input)) out.push({ rule: rule.id, what: rule.what, check });
     }
