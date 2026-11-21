@@ -165,14 +165,14 @@
         "token=Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3BxcnN0"
       ],
       "must_not_match": [
-        "C:\\Users\\owner\\.claude\\settings.json",
-        "/home/owner/.local/share/phone-display/quiz/secrets/proxy.key",
+        "C:\\Users\\someone\\.claude\\settings.json",
+        "/home/someone/.local/share/some-app/quiz/secrets/proxy.key",
         "env.ANTHROPIC_CUSTOM_HEADERS#X-Api-Key",
         "GITHUB_TOKEN",
         "claude-sonnet-5-5",
         "abliterated-model-large-flash",
         "http://127.0.0.1:8317/v1/models",
-        "100.64.0.26",
+        "100.64.12.34",
         "AMD Ryzen 9 7950X 16-Core Processor",
         "NVIDIA GeForce RTX 4090",
         "Sieve reads it in memory and never prints it",
