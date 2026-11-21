@@ -233,23 +233,37 @@
       - Claude Code limits: plugin skills aren't affected by skillOverrides (skills.md, same section), so only Sieve's
         hooks stop them; a whole plugin is switched with /plugin. skillOverrides "off" also hides the skill from
         Claude, so Sieve never sees a call to it.
-      - Unverified: a live session here blocking a typed /name and a Skill call; skillOverrides read from the project's
-        `.claude/settings.json` (the docs name "user, project, and local settings" without the path); whether the
-        suggestions change what the agent does.
+      - Tested live (owner approved the plan, 2026-11-21): 60 headless Claude Code 2.1.330 sessions, each in a fresh
+        Docker container on the Ubuntu PC with Sieve packed from main (scripts in the session's scratch `docker/`).
+        A switched-off skill was stopped 12 of 12 times: by Claude Code's skillOverrides (read from the project's
+        `.claude/settings.json`) when installed as written, and by Sieve's own hooks with skillOverrides removed (the
+        plugin-skill case), both for the agent calling it and the owner typing /name; the 6 controls ran it.
+        Suggestions on vs off: the skill was used 40 of 40 either way (two prompts, 10 runs each); the suggestion
+        reached the agent in all 20 "on" runs. With two clearly described skills, Opus already picks the right one,
+        so whether suggestions help is still unshown; it needs a case the agent misses on its own.
+      - Judge with and without skills offered, 10 runs each of the 51 cases (scratch `repeat-judge-skills.mjs`): with
+        skills 50, 50, 49, 50 ×7; without 51, 50 ×9. Wrong answers 11 vs 9 of 510 (Fisher exact p = 0.82): no
+        difference beyond noise; the earlier 48 was noise. Steady miss on both sides: "only 2?" after a reply listing
+        three questions is read as a question (wrong 19 of 20 runs); left as it is, not tuned to one case.
+      - Found by those runs and fixed, test first, each in its own PR: the changed-files report counted sub-agents'
+        and scratch files (#396); `npx sieve` did nothing on Linux, because npm starts it through a link (#397); the
+        no-secrets rule took long setting names such as `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` for keys (#398);
+        `claude -p` never starts a background Stop hook (measured with a probe), so on-stop work now happens at
+        SessionEnd when Stop didn't finish it (#399, checked live: reading pass 3.0 s at session end); refusals by
+        Claude Code's own switch are now counted as stops (#400, checked live). Also fixed: whose task a commitment is
+        was taken from who said it (#401, checked live with the batch model on six wordings).
       - Not done: account-synced skills (here `anthropic-skills:*`, under `~/.claude/skills/synced`, and the synced
         `design` and `cowork-plugin-management` plugins) and Claude Code's built-in skills aren't in the bucket, since
         their layout isn't documented: they are still stopped by name when the owner lists them as off, but can't be
         suggested or listed in "only" mode; nested .claude/skills below the project aren't read (Claude Code loads them
         lazily); the user-layer default isn't written for every repo at once (each repo's `sieve install` applies it);
         numbers are per repo only; the Rules page doesn't show a check's `paths` and `requires_skill` yet.
-- [ ] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core and sieve-app 0.1.0
-      (npm answered 202 Accepted; it showed a placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as
-      too close to `sirv-cli`, so the CLI is `sieve-core-cli` (the command is still `sieve`); the core's README in its
-      0.1.0 still names `sieve-cli` (fixed here, out with the next version). Ready (#389): sieve-core, sieve-app and the CLI at
-      0.1.0 (UNLICENSED until the owner chooses a licence), the names free on npm; the packed files installed into a
-      fresh project ran `sieve install`, `check` and `test`, and the installed hook stopped a shell edit. Waiting for
-      the owner's npm token (asked through the secure prompt; it timed out unanswered). Then: publish core, app, cli
-      in that order, reading the token from the prompt's file inside the command only.
+- [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
+      sieve-core-cli 0.1.0, UNLICENSED until the owner chooses a licence (npm answered 202 Accepted; it showed a
+      placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
+      `sieve-core-cli` (the command is still `sieve`). A fresh project installed from the registry ran `sieve install`,
+      `check` and `test`. Not yet published: 0.1.0's README still names `sieve-cli`, and on Linux and macOS its `npx
+      sieve` does nothing (fixed in #397); both go out with the next version, which needs the owner's go-ahead.
 
 ## Open questions for the owner (one at a time)
 
