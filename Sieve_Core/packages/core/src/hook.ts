@@ -13,6 +13,7 @@ import { pathToFileURL } from "node:url";
 import { loadConfig, type Config } from "./config.js";
 import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
+import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
 import * as rulecheck from "./parts/rulecheck.js";
@@ -47,9 +48,9 @@ export interface HookContext {
 interface Part {
   onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
   /** Before a tool call: the reason to stop it, or null; or a warning that lets it through. */
-  onTool?: (c: Config, folder: string, input: HookInput) => string | null | { warn: string };
+  onTool?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null | { warn: string };
   /** After a tool call; ok is false for PostToolUseFailure. */
-  onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean) => void;
+  onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => void;
   /** At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the agent. */
   onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<string | void>;
   /** At SessionStart: text for the agent. */
@@ -85,6 +86,15 @@ const PARTS: Record<string, Part> = {
   },
   record: {
     onAfterTool: (c, folder, input, ok) => record.onAfterTool(c, folder, input, ok, new Date().toISOString()),
+  },
+  // Change memory: the project's tree before and after each call that can change files, the exact change, the
+  // approved item it is for, and the items a commit's changes carry. Last before a tool, so a stopped call takes none.
+  changes: {
+    onTool: (c, folder, input, ctx) => {
+      changes.beforeTool(c, ctx.project, ctx.root, folder, input, new Date().toISOString());
+      return null;
+    },
+    onAfterTool: (c, folder, input, ok, ctx) => changes.afterTool(c, ctx.project, ctx.root, folder, input, ok, new Date().toISOString()),
   },
   // The Rules bucket, rebuilt before the owner's message is read whenever a rule file has changed.
   // The reading pass: what was said since the last pass, filed into the buckets by the batch model.
@@ -180,7 +190,7 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
     try {
       if (!part) throw new Error(`hooks.json names a part "${name}" that Sieve doesn't have`);
       if (event === "PreToolUse" && part.onTool) {
-        const reason = part.onTool(config, folder, input);
+        const reason = part.onTool(config, folder, input, ctx);
         if (reason && typeof reason === "object") {
           reports.push(reason.warn);
         } else if (reason) {
@@ -201,7 +211,7 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
         const text = await part.onStop(config, folder, input, ctx);
         if (text) reports.push(text);
       } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
-        part.onAfterTool(config, folder, input, event === "PostToolUse");
+        part.onAfterTool(config, folder, input, event === "PostToolUse", ctx);
       }
     } catch (error) {
       problems.push(`${name}: ${(error as Error).message}`);

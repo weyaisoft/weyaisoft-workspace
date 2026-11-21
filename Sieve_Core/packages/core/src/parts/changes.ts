@@ -1,0 +1,405 @@
+/**
+ * Change memory and decision-to-code links (docs/design/core-config.md, "Change memory (DIFFMEM) as part of the core"
+ * and "Making decision-to-code robust"; owner approved, 2026-11-21).
+ *
+ * 1. The exact change of each call. Before a call that can change files (the file tools, and shell commands that
+ *    aren't read-only: readback.changesFiles), the project's working tree is snapshotted, and again after it, so a
+ *    shell command's real effect is kept, not just the command. Snapshots use git with Sieve's own index and object
+ *    folder in the state folder (the repository's objects are only read, as alternates), so the repository's index
+ *    and objects are never touched. Only the project's folder is snapshotted, also when it sits inside a bigger
+ *    repository. A call that changed something gets one line in the session's changes.jsonl: the call, the trees
+ *    before and after, the files, and the whole diff, with anything that looks like a secret redacted.
+ * 2. Each change tied to the approved item it is for, as it happens: after a confirmed read-back, the one item it
+ *    approves, or when it approves several, the item(s) the call's description names ("for 2", "item 2", "#2"), else
+ *    the item the agent's words before the call name last, else "unnamed".
+ * 3. Commits carry the links: when the agent runs git commit, each new commit is recorded in the state folder's
+ *    links.jsonl with the items its changes were for. Recorded only: the command isn't rewritten, no git hook is
+ *    installed.
+ */
+import { execFileSync } from "node:child_process";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { pattern, type Config } from "../config.js";
+import { load, save } from "../state.js";
+import { lastAgentText } from "../transcript.js";
+import { changesFiles, type ReadbackState } from "./readback.js";
+import { brief, plainText, redact } from "./record.js";
+
+export interface FileChange {
+  path: string;
+  /** git's letter: A added, M modified, D deleted, R renamed, C copied, T type changed. */
+  status: string;
+  /** The old path of a rename or copy. */
+  from?: string;
+}
+
+export interface ItemRef {
+  number: number;
+  text: string;
+}
+
+/** Which approved item(s) a change was for. */
+export interface ChangeFor {
+  /** When the read-back was confirmed: it identifies the read-back in the session's readback.json. */
+  readback_at: string;
+  /** "only item", "description" (the call named it), "reply" (the agent's words before it), "unnamed", "unnumbered". */
+  how: string;
+  items: ItemRef[];
+  note?: string;
+}
+
+export interface Change {
+  at: string;
+  session: string;
+  id: string;
+  tool: string;
+  ok: boolean;
+  agent?: { id: string; type: unknown };
+  action?: string;
+  input: string;
+  before: string;
+  after: string;
+  files: FileChange[];
+  diff: string;
+  for?: ChangeFor;
+  /** A line that only notes something (the project isn't in a git repository). */
+  note?: string;
+}
+
+export interface CommitLink {
+  at: string;
+  session: string;
+  commit: string;
+  subject: string;
+  /** The commit's files, relative to the project. */
+  files: string[];
+  items: (ItemRef & { readback_at: string })[];
+  /** The recorded changes (by tool call id) the commit carries. */
+  changes: string[];
+  /** Of those, how many had no approved item. */
+  without_item?: number;
+}
+
+interface Repo {
+  /** The project's path inside the repository ("" at its top, else ending in "/"). */
+  prefix: string;
+  /** The repository's object folder, read as alternates. */
+  objects: string;
+  /** Sieve's state folder, relative to the project, when it is inside the project and git doesn't ignore it. */
+  exclude: string | null;
+}
+
+interface Pending {
+  before: string;
+  at: string;
+  /** HEAD before a git commit command (null when the repository has no commit yet). */
+  head?: string | null;
+}
+
+const PENDING = "changes-pending";
+
+function run(cwd: string, args: string[], env?: NodeJS.ProcessEnv): string {
+  // No output limit (owner's rule: no cap without proof): a diff is kept whole.
+  return execFileSync("git", args, { cwd, env, encoding: "utf8", windowsHide: true, maxBuffer: Infinity, stdio: ["ignore", "pipe", "pipe"] });
+}
+
+/** git's environment for snapshots: Sieve's own index and objects; the repository's objects are read, never written. */
+function snapshotEnv(root: string, repo: Repo, index: string): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const key of ["GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"]) delete env[key];
+  return { ...env, GIT_INDEX_FILE: index, GIT_OBJECT_DIRECTORY: join(root, "snapshots", "objects"), GIT_ALTERNATE_OBJECT_DIRECTORIES: repo.objects };
+}
+
+function findRepo(project: string, root: string): Repo | null {
+  let out: string;
+  try {
+    out = run(project, ["rev-parse", "--show-toplevel", "--show-prefix", "--git-path", "objects"]);
+  } catch {
+    return null;
+  }
+  const [, prefix = "", objects = ""] = out.split(/\r?\n/);
+  let exclude: string | null = null;
+  const inside = relative(resolve(project), resolve(root));
+  if (inside && !inside.startsWith("..") && !isAbsolute(inside)) {
+    const path = inside.replace(/\\/g, "/");
+    try {
+      run(project, ["check-ignore", "-q", "--", `${path}/`]);
+    } catch {
+      exclude = path; // not ignored (exit 1): leave it out by pathspec, or Sieve's own files would show as changes
+    }
+  }
+  return { prefix, objects: resolve(project, objects), exclude };
+}
+
+/**
+ * The project's repository, found once per session (kept in the session folder). Outside a repository, one note goes
+ * into changes.jsonl and nothing else happens; it is looked for again next time, in case one was made.
+ */
+function repoFor(project: string, root: string, folder: string, now: string): Repo | null {
+  const file = join(folder, "changes-repo.json");
+  const known = load<{ project?: string; repo?: Repo | null; noted?: boolean }>(file, {});
+  if (known.project === project && known.repo) return known.repo;
+  const repo = findRepo(project, root);
+  if (repo) {
+    save(file, { project, repo });
+    return repo;
+  }
+  if (!(known.project === project && known.noted)) {
+    append(join(folder, "changes.jsonl"), {
+      at: now,
+      note: `The project (${project}) is not in a git repository (or git can't be run), so Sieve keeps no exact changes for it.`,
+    });
+    save(file, { project, repo: null, noted: true });
+  }
+  return null;
+}
+
+/**
+ * The project's working tree as a git tree id. The index is Sieve's own, kept between calls so unchanged files aren't
+ * read again; each call works on its own copy, so calls running at once don't wait on one lock.
+ */
+function snapshot(project: string, root: string, repo: Repo, tag: string): string {
+  const store = join(root, "snapshots");
+  mkdirSync(join(store, "objects"), { recursive: true });
+  const shared = join(store, "index");
+  const own = join(store, `index.${process.pid}.${tag}`);
+  try {
+    if (existsSync(shared)) copyFileSync(shared, own);
+  } catch {
+    // no copy: this snapshot starts from an empty index, which only makes it slower
+  }
+  try {
+    const env = snapshotEnv(root, repo, own);
+    const exclude = repo.exclude ? [`:(exclude)${repo.exclude}`] : [];
+    run(project, ["-c", "core.safecrlf=false", "add", "-A", "--", ".", ...exclude], env);
+    const tree = run(project, ["write-tree", ...(repo.prefix ? [`--prefix=${repo.prefix}`] : [])], env).trim();
+    try {
+      renameSync(own, shared);
+    } catch {
+      // another call is reading the shared index: it stays as it was
+    }
+    return tree;
+  } finally {
+    rmSync(own, { force: true });
+  }
+}
+
+function files(project: string, root: string, repo: Repo, before: string, after: string): FileChange[] {
+  const env = snapshotEnv(root, repo, join(root, "snapshots", "index"));
+  const words = run(project, ["diff-tree", "-r", "-z", "-M", "--name-status", before, after], env).split("\0");
+  const out: FileChange[] = [];
+  for (let i = 0; i < words.length; ) {
+    const status = words[i++] ?? "";
+    if (!status) continue;
+    const letter = status[0] as string;
+    if (letter === "R" || letter === "C") {
+      const from = words[i++] ?? "";
+      out.push({ path: words[i++] ?? "", status: letter, from });
+    } else {
+      out.push({ path: words[i++] ?? "", status: letter });
+    }
+  }
+  return out;
+}
+
+function diff(project: string, root: string, repo: Repo, before: string, after: string): string {
+  const env = snapshotEnv(root, repo, join(root, "snapshots", "index"));
+  return run(project, ["-c", "core.quotepath=false", "diff-tree", "-r", "-p", "-M", "--no-color", "--no-ext-diff", "--no-textconv", before, after], env);
+}
+
+function head(project: string): string | null {
+  try {
+    return run(project, ["rev-parse", "-q", "--verify", "HEAD"]).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function append(path: string, line: object): void {
+  mkdirSync(join(path, ".."), { recursive: true });
+  appendFileSync(path, `${JSON.stringify(line)}\n`);
+}
+
+const safe = (id: string) => id.replace(/[^A-Za-z0-9_-]/g, "_");
+
+/** PreToolUse: the tree before a call that can change files. Never stops the call. */
+export function beforeTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, now: string): void {
+  if (!config.settings.changes?.enabled) return;
+  const tool = String(input.tool_name ?? "");
+  const args = (input.tool_input ?? {}) as Record<string, unknown>;
+  const id = String(input.tool_use_id ?? "");
+  if (!id || !changesFiles(tool, args, config.rules.lists["readback.read_only"])) return;
+  const repo = repoFor(project, root, folder, now);
+  if (!repo) return;
+  const pending: Pending = { before: snapshot(project, root, repo, safe(id)), at: now };
+  if ((tool === "Bash" || tool === "PowerShell") && pattern(config, "changes.git_commit").test(String(args.command ?? ""))) {
+    pending.head = head(project);
+  }
+  save(join(folder, PENDING, `${safe(id)}.json`), pending);
+}
+
+/** PostToolUse and PostToolUseFailure: the change the call made, tied to its item, and the commits it made. */
+export function afterTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, ok: boolean, now: string): void {
+  if (!config.settings.changes?.enabled) return;
+  const id = String(input.tool_use_id ?? "");
+  const file = join(folder, PENDING, `${safe(id)}.json`);
+  const pending = id ? load<Pending | null>(file, null) : null;
+  if (!pending) return;
+  try {
+    const repo = repoFor(project, root, folder, now);
+    if (!repo) return;
+    const after = snapshot(project, root, repo, safe(id));
+    const tool = String(input.tool_name ?? "");
+    const args = (input.tool_input ?? {}) as Record<string, unknown>;
+    if (after !== pending.before) {
+      const line: Record<string, unknown> = { at: now, id, tool, ok };
+      if (typeof input.agent_id === "string" && input.agent_id) line.agent = { id: input.agent_id, type: input.agent_type ?? null };
+      if (typeof args.description === "string" && args.description) line.action = plainText(redact(config, args.description));
+      line.input = plainText(redact(config, brief(tool, args)));
+      line.before = pending.before;
+      line.after = after;
+      line.files = files(project, root, repo, pending.before, after);
+      line.diff = plainText(redact(config, diff(project, root, repo, pending.before, after)));
+      const tied = itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
+      if (tied) line.for = tied;
+      append(join(folder, "changes.jsonl"), line);
+    }
+    if (pending.head !== undefined) linkCommits(config, project, root, folder, pending.head, now);
+  } finally {
+    rmSync(file, { force: true });
+  }
+}
+
+// ------------------------------------------------------------------------------------------ approved items
+
+/** The items a read-back approves: its numbered lines, less those it marks still open, with number and text. */
+export function approvedList(config: Config, readback: string): ItemRef[] {
+  const item = pattern(config, "readback.item");
+  const open = pattern(config, "readback.item_open");
+  return readback
+    .split("\n")
+    .filter((line) => item.test(line) && !open.test(line))
+    .map((line) => ({
+      number: Number(/\d+/.exec(line)?.[0]),
+      text: line
+        .replace(/^[ \t>*_]*\d+[.)]\s+/, "")
+        .replace(/\*\*|__/g, "")
+        .trim(),
+    }));
+}
+
+/** The item numbers a text names, by each mention in order (changes.item_ref). */
+function mentions(config: Config, text: string): number[][] {
+  const ref = pattern(config, "changes.item_ref");
+  const all = new RegExp(ref.source, ref.flags.includes("g") ? ref.flags : `${ref.flags}g`);
+  return [...text.matchAll(all)].map((m) => (m[0].match(/\d+/g) ?? []).map(Number));
+}
+
+function itemFor(config: Config, folder: string, description: string, transcript: string): ChangeFor | undefined {
+  if (!config.settings.readback.enabled) return undefined;
+  const state = load<ReadbackState>(join(folder, "readback.json"), { pending: null, confirmed: [] });
+  const last = state.confirmed.at(-1);
+  if (!last) return undefined;
+  const approved = approvedList(config, last.readback);
+  const at = last.at;
+  if (approved.length === 1) return { readback_at: at, how: "only item", items: approved };
+  if (!approved.length) return { readback_at: at, how: "unnumbered", items: [] };
+  // The call's description names its item(s); else the agent's words before the call, where the item it names last is
+  // the one it is working on ("Item 1 is done. Now for 2").
+  let how = "description";
+  let named = [...new Set(mentions(config, description).flat())];
+  if (!named.length && transcript) {
+    how = "reply";
+    named = [...new Set(mentions(config, lastAgentText(transcript)).at(-1) ?? [])];
+  }
+  const items = approved.filter((i) => named.includes(i.number));
+  const stray = named.filter((n) => !approved.some((i) => i.number === n));
+  const note = stray.length
+    ? `names ${stray.length === 1 ? "item" : "items"} ${stray.join(", ")}, which the read-back doesn't approve`
+    : undefined;
+  return { readback_at: at, how: items.length ? how : "unnamed", items, ...(note ? { note } : {}) };
+}
+
+// ------------------------------------------------------------------------------------------------ commits
+
+function linkCommits(config: Config, project: string, root: string, folder: string, before: string | null, now: string): void {
+  const after = head(project);
+  if (!after || after === before) return;
+  const shas = run(project, ["rev-list", "--reverse", before ? `${before}..${after}` : after]).split(/\r?\n/).filter(Boolean);
+  const session = folder.split(/[\\/]/).pop() ?? "";
+  const done = new Set(readLinks(root).filter((l) => l.session === session).flatMap((l) => l.changes));
+  const mine = sessionChanges(folder, session).filter((c) => !c.note && c.id);
+  for (const commit of shas) {
+    const committed = run(project, ["diff-tree", "--root", "-r", "--no-commit-id", "--name-only", "-z", "--relative", commit]).split("\0").filter(Boolean);
+    const set = new Set(committed);
+    const picked = mine.filter((c) => !done.has(c.id) && (c.files ?? []).some((f) => set.has(f.path) || (f.from !== undefined && set.has(f.from))));
+    for (const c of picked) done.add(c.id);
+    const items: CommitLink["items"] = [];
+    for (const c of picked) {
+      for (const i of c.for?.items ?? []) {
+        const at = c.for?.readback_at ?? "";
+        if (!items.some((x) => x.readback_at === at && x.number === i.number)) items.push({ readback_at: at, number: i.number, text: i.text });
+      }
+    }
+    const without = picked.filter((c) => !c.for?.items.length).length;
+    const subject = plainText(redact(config, run(project, ["show", "-s", "--format=%s", commit]).trim()));
+    const link: CommitLink = { at: now, session, commit, subject, files: committed, items, changes: picked.map((c) => c.id) };
+    if (without) link.without_item = without;
+    append(join(root, "links.jsonl"), link);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ reading
+
+function jsonLines<T>(path: string): T[] {
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return [];
+  }
+  const out: T[] = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      out.push(JSON.parse(line) as T);
+    } catch {
+      // a line cut short by a crash is skipped
+    }
+  }
+  return out;
+}
+
+function sessionChanges(folder: string, session: string): Change[] {
+  return jsonLines<Change>(join(folder, "changes.jsonl")).map((c) => ({ ...c, session }));
+}
+
+/** Every recorded change in every session under the state folder, oldest first. */
+export function readChanges(root: string): Change[] {
+  let sessions: string[] = [];
+  try {
+    sessions = readdirSync(root, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+  } catch {
+    return [];
+  }
+  const all = sessions.flatMap((s) => sessionChanges(join(root, s), s));
+  return all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+}
+
+/** Every commit linked to its changes' items, oldest first. */
+export function readLinks(root: string): CommitLink[] {
+  return jsonLines<CommitLink>(join(root, "links.jsonl"));
+}
+
+/** The changes and commits for an approved item, by its number ("2", "#2") or words of its text. */
+export function findChanges(root: string, query: string): { changes: Change[]; links: CommitLink[] } {
+  const q = query.trim();
+  const number = /^#?\d+$/.test(q) ? Number(q.replace("#", "")) : null;
+  const matches = (i: ItemRef) => (number !== null ? i.number === number : i.text.toLowerCase().includes(q.toLowerCase()));
+  return {
+    changes: readChanges(root).filter((c) => c.for?.items.some(matches)),
+    links: readLinks(root).filter((l) => l.items.some(matches)),
+  };
+}

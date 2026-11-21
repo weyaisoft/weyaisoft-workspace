@@ -17,13 +17,13 @@ export function plainText(text: string): string {
 }
 
 /** Anything that looks like a secret becomes <redacted>; without the pattern, nothing is written at all. */
-function redact(config: Config, text: string): string {
+export function redact(config: Config, text: string): string {
   const secret = pattern(config, "systems.secret_value");
   return text.replace(new RegExp(secret.source, secret.flags.includes("g") ? secret.flags : `${secret.flags}g`), "<redacted>");
 }
 
 /** What the call was asked, in brief: the file for file tools, the command for Bash, the main field otherwise. */
-function brief(tool: string, input: Record<string, unknown>): string {
+export function brief(tool: string, input: Record<string, unknown>): string {
   if (FILE_TOOLS.has(tool)) return String(input.file_path ?? input.notebook_path ?? "");
   if (tool === "Bash" || tool === "PowerShell") return String(input.command ?? "");
   for (const key of ["pattern", "query", "url", "prompt", "description"]) if (typeof input[key] === "string") return input[key] as string;

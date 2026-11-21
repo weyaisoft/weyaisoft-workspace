@@ -4,6 +4,9 @@
   "record": {
     "enabled": true
   },
+  "changes": {
+    "enabled": true
+  },
   "readback": {
     "enabled": true,
     "impact": true,

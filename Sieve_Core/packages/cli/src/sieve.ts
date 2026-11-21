@@ -14,12 +14,17 @@ import {
   defaultProbe,
   detect,
   explainConfig,
+  findChanges,
   installHooks,
   loadConfig,
   openQuestions,
+  readChanges,
+  readLinks,
   refreshRules,
   runExamples,
   skip,
+  type Change,
+  type CommitLink,
   type Config,
   type Probe,
 } from "sieve-core";
@@ -35,6 +40,8 @@ const USAGE = [
   "  sieve setup answer <path> <value>      record the owner's answer (JSON, or text)",
   "  sieve setup skip <path>                record that the owner skipped it",
   "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
+  "  sieve changes   list the recorded changes, oldest first, with the approved item each was for, and the linked commits",
+  "  sieve changes --item <number or words>   the code changes (with diffs) and commits for one approved item",
   "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
 ].join("\n");
 
@@ -143,6 +150,53 @@ async function setup(project: string, env: NodeJS.ProcessEnv, words: string[], r
   return questions(project, env, print);
 }
 
+/** One line for a change: when, the tool, what it was asked, the files, and the approved item(s) it was for. */
+function changeLine(change: Change): string {
+  const files = change.files.map((f) => `${f.from ? `${f.from} -> ` : ""}${f.path} (${f.status})`).join(", ");
+  const who = change.agent ? ` [sub-agent ${change.agent.id}]` : "";
+  const what = change.action ? `${change.action}: ` : "";
+  let item = "no approved item";
+  if (change.for) {
+    const at = `read-back ${change.for.readback_at}`;
+    item = change.for.items.length
+      ? `${change.for.items.map((i) => `item ${i.number}: ${i.text}`).join("; ")} (${at})`
+      : `${change.for.how === "unnumbered" ? "an unnumbered read-back" : "approved items, none named"} (${at})`;
+    if (change.for.note) item += ` [${change.for.note}]`;
+  }
+  return `${change.at}  ${change.tool}${change.ok ? "" : " (failed)"}${who}  ${what}${files}  -> ${item}`;
+}
+
+function linkLine(link: CommitLink): string {
+  const items = link.items.map((i) => `item ${i.number}: ${i.text}`).join("; ") || "no approved item";
+  return `commit ${link.commit} ${link.subject}\n    files: ${link.files.join(", ")}\n    -> ${items}`;
+}
+
+/** The recorded changes with their items, or with --item those for one approved item, with diffs and commits. */
+function changes(project: string, env: NodeJS.ProcessEnv, config: Config, item: string | undefined, print: Print): number {
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  if (item !== undefined) {
+    const found = findChanges(root, item);
+    if (!found.changes.length && !found.links.length) {
+      print(`No recorded change was for an approved item matching "${item}".`);
+      return 0;
+    }
+    for (const change of found.changes) {
+      print(changeLine(change));
+      print(change.diff);
+    }
+    for (const link of found.links) print(linkLine(link));
+    print(`sieve changes: ${found.changes.length} ${found.changes.length === 1 ? "change" : "changes"} and ${found.links.length} ${found.links.length === 1 ? "commit" : "commits"} for "${item}".`);
+    return 0;
+  }
+  const all = readChanges(root);
+  for (const change of all) print(change.note ? `${change.at}  ${change.note}` : changeLine(change));
+  const links = readLinks(root);
+  for (const link of links) print(linkLine(link));
+  const count = all.filter((c) => !c.note).length;
+  print(`sieve changes: ${count} ${count === 1 ? "change" : "changes"}, ${links.length} ${links.length === 1 ? "commit" : "commits"} linked. Diffs for one item: sieve changes --item <number or words>.`);
+  return 0;
+}
+
 /** The Rules bucket, refreshed from the rule files, listed by file. */
 function rules(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): number {
   const home = env.HOME || env.USERPROFILE || homedir();
@@ -165,7 +219,9 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   const at = args.indexOf("--project");
   const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || process.cwd();
   const remotes = args.flatMap((a, i) => (args[i - 1] === "--remote" ? [a] : []));
-  const words = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--project" && args[i - 1] !== "--remote");
+  const itemAt = args.indexOf("--item");
+  const item = itemAt >= 0 ? (args[itemAt + 1] ?? "") : undefined;
+  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--item"].includes(args[i - 1] ?? ""));
   const [command, prefix = ""] = words;
   if (command === "setup") {
     return setup(project, env, words.slice(1), remotes, print, probe).catch((error: Error) => {
@@ -173,7 +229,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "changes"].includes(command ?? "")) {
     print(USAGE);
     return 2;
   }
@@ -187,6 +243,13 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   }
   if (command === "explain") return explain(config, prefix, print);
   if (command === "rules") return rules(project, env, config, print);
+  if (command === "changes") {
+    if (item === "") {
+      print(USAGE);
+      return 2;
+    }
+    return changes(project, env, config, item, print);
+  }
   return command === "test" ? test(config, print) : install(project, config, print);
 }
 

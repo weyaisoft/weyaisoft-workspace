@@ -58,13 +58,16 @@
     ],
     "PreToolUse": [
       "readback",
-      "rulecheck"
+      "rulecheck",
+      "changes"
     ],
     "PostToolUse": [
-      "record"
+      "record",
+      "changes"
     ],
     "PostToolUseFailure": [
-      "record"
+      "record",
+      "changes"
     ],
     "Stop": [
       "reading",

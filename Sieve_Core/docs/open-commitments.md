@@ -106,8 +106,38 @@
       sub-agent: its calls fire the same hooks, land in the session's record marked with its id, and were stopped by
       the rule checks. The Rules bucket picked up CLAUDE.md changes. Not yet seen live: an on-stop report arriving at
       the agent's next turn (Claude Code's docs say it does).
-- [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
-- [ ] Decision-to-code linked when the change is made.
+- [x] Change memory (owner approved, 2026-11-21; `docs/design/core-config.md`, "Change memory (DIFFMEM) as part of
+      the core"): the part `changes`, switched on in the core's `hooks.json` (last before a tool, so a call another
+      part stops takes no snapshot; after every tool, and after a failed one). Before and after each call that can
+      change files (the file tools, and shell commands that aren't read-only, the read-back's own test), the project's
+      working tree is snapshotted with git, using Sieve's own index and object folder (`.sieve/state/snapshots/`;
+      the repository's objects are only read), so the repository's index and objects are untouched and a shell
+      command's real effect is kept. Only the project's folder is snapshotted, also inside the monorepo; Sieve's state
+      folder is left out even where git doesn't ignore it. A call that changed something gets a line in the session's
+      `changes.jsonl`: the call (and sub-agent), the trees before and after, the files, and the whole diff, secrets
+      redacted. Outside a git repository it does nothing but leave one note. Setting `changes.enabled`.
+      Measured on windows-host, 2026-11-21 (built hook, a new process per event, 10 runs each; scratch
+      `hook-measure.mjs`): the hook alone 59-81 ms; with the snapshot before a tool 134-253 ms (median 140-144) in
+      Sieve_Core (its worktree and the shared checkout); after a tool with the snapshot and the diff of one changed file
+      225-394 ms (median 252). The first snapshot, with an empty index, 225-301 ms. The whole monorepo as the project
+      (5,867 files): first 2.3 s, then 189-412 ms (median 367).
+      Not yet: SemAtlas (code ids for each change); calls running at the same time each see the other's changes in
+      their diff (each still gets its own before and after); a call the owner refuses at the permission prompt leaves
+      its before-snapshot file behind (harmless, never read); big untracked files git doesn't ignore are copied into
+      Sieve's object folder, which is never cleaned up yet.
+- [x] Decision-to-code linked when the change is made (owner approved, 2026-11-21; "Making decision-to-code
+      robust", steps 1-3): after a confirmed read-back each change records the read-back's time and the item(s) it was
+      for, with number and text: the only approved item; when several, the item(s) the call's description names
+      ("for 2", "items 1 and 2", "#2"; pattern `changes.item_ref`, "for 2 minutes" is not an item), else the last item
+      the agent's words before the call name (Edit and Write have no description), else "unnamed"; an item the
+      read-back doesn't approve is noted. When the agent runs `git commit` (pattern `changes.git_commit`), each new
+      commit goes into `.sieve/state/links.jsonl` with its files, the recorded changes it carries (each counted once,
+      in the first commit that has its files) and their items. The command isn't rewritten and no git hook is
+      installed. `sieve changes` lists the changes with their items and the linked commits; `sieve changes --item
+      <number or words>` shows the diffs and commits for one item.
+      Not yet: step 3's item ids in the commit message itself (the owner's brief said record only); steps 4-5
+      (SemAtlas carrying them forward, meaning search as a labelled fallback); `--item 2` matches item 2 of every
+      read-back (each line says which read-back); commits made by a script that doesn't say `git commit` aren't linked.
 - [ ] The app (React) to display and configure Sieve, once the core works.
 - [ ] Package and publish on npm (owner has an account).
 

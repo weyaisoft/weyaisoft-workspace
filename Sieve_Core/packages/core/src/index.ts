@@ -7,3 +7,4 @@ export { DEFAULT_HOOK_COMMAND, installHooks, plannedHooks, SIEVE_MARK, type Inst
 export { availableModels, checkSystems, effortsFor, readKey, textModels, type Role, type Systems } from "./systems.js";
 export { answer, defaultProbe, detect, openQuestions, skip, type Probe, type Question } from "./setup.js";
 export { parseRules, refreshRules, ruleFiles, type Rule } from "./rules.js";
+export { findChanges, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
