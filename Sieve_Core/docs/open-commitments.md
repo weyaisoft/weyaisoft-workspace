@@ -60,8 +60,11 @@
 
 - When more than one approved item is open, may the agent be required to say which item each change is for?
 - ~~Do core rules apply by default in a repo whose CLAUDE.md doesn't state them?~~ Yes (owner, 2026-11-21).
-- In `sieve setup`: which subscriptions are behind the cliproxy, and on which plans. (Effort levels now come from the
-  cliproxy. Roles chosen by the owner, 2026-11-21: judge Sonnet 5.5 low; default and batch Sonnet 5.5 medium;
+- ~~In `sieve setup`: which subscriptions are behind the cliproxy.~~ Not asked (owner, 2026-11-21): the cliproxy's
+  management interface says which models are on a subscription or API and which are available; plans and tiers
+  don't matter. There is one cliproxy, on Windows; the Ubuntu PC reaches it through an SSH tunnel (18317 to 8317,
+  the Windows task "CLIProxyAPI Ubuntu Tunnel"). (Effort levels come from the cliproxy too. Roles chosen by the
+  owner, 2026-11-21: judge Sonnet 5.5 low; default and batch Sonnet 5.5 medium;
   summarise Sonnet 5.5 low; each falling back to Opus 5.5 then GPT-6.1 Sol, except the judge, which falls back to
   Opus 5.5 then GPT-6 Luna; and a `review` role for code reviews, GPT-6.2 Sol high, falling back to Opus 5.5 high then
   Sonnet 5.5 high.)

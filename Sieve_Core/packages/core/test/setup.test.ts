@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { answer, detect, openQuestions, skip, type Probe } from "../src/setup.js";
 import { loadConfig } from "../src/config.js";
+import { checkConfig } from "../src/check.js";
 
 const KEY = "cpa-test-0000000000000000000000000000";
 let project: string;
@@ -113,19 +114,19 @@ describe("sieve setup finds what it can", () => {
   it("keeps the owner's answers when it runs again", async () => {
     await detect(project, env, probe());
     await answer(project, env, "roles.judge.model", "claude-haiku-5-5");
-    await skip(project, env, "subscriptions");
+    await skip(project, env, "machines.devbox.purpose");
     await detect(project, env, probe());
     expect(saved().roles.judge.model).toBe("claude-haiku-5-5");
-    expect(saved().skipped).toContain("subscriptions");
+    expect(saved().skipped).toContain("machines.devbox.purpose");
   });
 });
 
 describe("sieve setup asks the rest, one question at a time, each skippable", () => {
-  it("asks which machines to describe, which subscriptions are behind the cliproxy, and each role's model", async () => {
+  it("asks which machines to describe and each role's model, and never about plans or tiers (owner, 2026-11-21)", async () => {
     await detect(project, env, probe());
     const paths = openQuestions(loadConfig(project, env)).map((q) => q.path);
     expect(paths).toContain("remotes");
-    expect(paths).toContain("subscriptions");
+    expect(paths).not.toContain("subscriptions");
     for (const role of ["default", "judge", "batch", "summarise"]) expect(paths).toContain(`roles.${role}.model`);
   });
 
@@ -161,9 +162,9 @@ describe("sieve setup asks the rest, one question at a time, each skippable", ()
 
   it("takes a JSON answer as JSON and anything else as text", async () => {
     await detect(project, env, probe());
-    await answer(project, env, "subscriptions", '{"claude":{"provider":"anthropic","plan":"Max"}}');
+    await answer(project, env, "machines.devbox.gpus", '[{"name":"Card","vram_gb":8}]');
     await answer(project, env, "machines.devbox.purpose", "development");
-    expect(saved().subscriptions.claude.plan).toBe("Max");
+    expect(saved().machines.devbox.gpus).toEqual([{ name: "Card", vram_gb: 8 }]);
     expect(saved().machines.devbox.purpose).toBe("development");
   });
 
@@ -229,5 +230,96 @@ describe("sieve setup asks the cliproxy itself what each model can do", () => {
     expect(judge.suggestion).not.toBe("claude-sonnet-5-5");
     const refused = answer(project, env, "roles.judge.model", "claude-sonnet-5-5");
     expect(refused.problems.join("\n")).toContain("the cliproxy can't run it");
+  });
+});
+
+describe("sieve setup reads the cliproxy's management interface (owner, 2026-11-21)", () => {
+  // Subscription or API per model, and whether it's available; never a plan, tier or account.
+  const MGMT = "not-a-real-management-key";
+  const management: Record<string, unknown> = {
+    "/v8/management/credentials": {
+      files: [
+        { name: "claude-a-me@example.com.json", label: "me@example.com", provider: "claude", status: "active", unavailable: false, disabled: false },
+        { name: "claude-b.json", label: "other@example.com", provider: "claude", status: "error", unavailable: true, disabled: false },
+        { name: "codex-a.json", provider: "codex", status: "active", unavailable: false, disabled: false },
+      ],
+    },
+    "/v8/management/credentials/models?name=claude-a-me%40example.com.json": { models: [{ id: "claude-haiku-5-5" }, { id: "claude-sonnet-5-5" }] },
+    "/v8/management/credentials/models?name=claude-b.json": { models: [{ id: "claude-opus-5-5" }] },
+    "/v8/management/credentials/models?name=codex-a.json": { models: [{ id: "gpt-6-luna" }] },
+    "/v8/management/config/api-keys": { "openai-compatibility": [{ name: "abliteration", models: [{ name: "abliterated-model" }] }] },
+  };
+  const withManagement = (): Probe =>
+    probe({
+      async get(url, headers) {
+        if (url.startsWith("http://127.0.0.1:8317/v8/management")) {
+          if (headers.authorization !== `Bearer ${MGMT}`) return { status: 401, body: { error: "bad key" } };
+          const body = management[url.slice("http://127.0.0.1:8317".length)];
+          return body ? { status: 200, body } : { status: 404, body: null };
+        }
+        if (url !== "http://127.0.0.1:8317/v1/models" || headers["X-Api-Key"] !== KEY) return url === "http://127.0.0.1:8317/v1/models" ? { status: 401, body: null } : null;
+        const ids = [["claude-haiku-5-5", "anthropic"], ["claude-sonnet-5-5", "anthropic"], ["claude-opus-5-5", "anthropic"], ["gpt-6-luna", "openai"], ["abliterated-model", "abliteration"]];
+        return { status: 200, body: { data: ids.map(([id, owned_by]) => ({ id, owned_by })) } };
+      },
+    });
+  function managementKey(): void {
+    writeFileSync(join(home, "local-access.json"), JSON.stringify({ "management-key": MGMT }));
+    mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+    writeFileSync(
+      repoFile(),
+      JSON.stringify({
+        keys: { mgmt: { machine: "devbox", file: "~/local-access.json", field: "management-key", read_with: "json" } },
+        proxies: { devbox: { machine: "devbox", url: "http://127.0.0.1:8317", key: null, management_key: "mgmt" } },
+      }),
+    );
+  }
+
+  it("records each model as subscription or API, and how many of its sign-ins are available", async () => {
+    managementKey();
+    await detect(project, env, withManagement());
+    const p = saved().providers;
+    expect(p.anthropic.models["claude-haiku-5-5"]).toMatchObject({ billing: "subscription", sign_ins: { available: 1, total: 1 } });
+    expect(p.openai.models["gpt-6-luna"]).toMatchObject({ billing: "subscription" });
+    expect(p.abliteration.models["abliterated-model"]).toMatchObject({ billing: "api", api_group: "abliteration" });
+    expect(p.anthropic.models["claude-haiku-5-5"].unavailable).toBeUndefined();
+  });
+
+  it("marks a model unavailable when every sign-in that serves it is unavailable", async () => {
+    managementKey();
+    await detect(project, env, withManagement());
+    expect(saved().providers.anthropic.models["claude-opus-5-5"].unavailable).toBe("every sign-in that serves it is unavailable (0 of 1)");
+    expect(openQuestions(loadConfig(project, env)).find((q) => q.path === "roles.batch.model")!.options).not.toContain("claude-opus-5-5");
+  });
+
+  it("stores no account, sign-in name or plan, and keeps the management key where it is", async () => {
+    managementKey();
+    await detect(project, env, withManagement());
+    const text = readFileSync(repoFile(), "utf8");
+    for (const word of ["example.com", "claude-a", "codex-a.json", MGMT, "plan", "tier"]) expect(text).not.toContain(word);
+    expect(saved().proxies.devbox.management_key).toBe("mgmt");
+  });
+
+  it("asks where the management key is kept when it doesn't know, and says what it would learn", async () => {
+    await detect(project, env, probe());
+    const q = openQuestions(loadConfig(project, env)).find((q) => q.path === "proxies.devbox.management_key")!;
+    expect(q.question).toContain("management key");
+    expect(q.why).toContain("subscription or API");
+  });
+
+  it("has sieve check warn when a job's model is paid per use", async () => {
+    managementKey();
+    await detect(project, env, withManagement());
+    await answer(project, env, "roles.batch.model", "abliterated-model");
+    expect(checkConfig(project, env).warnings.join("\n")).toContain('roles.batch: "abliterated-model" is paid per use (API), not a subscription');
+  });
+
+  it("records a cliproxy reached through a tunnel to another machine's, and asks it no management key", async () => {
+    await detect(project, env, probe());
+    const result = answer(project, env, "proxies.linux-host", '{"machine":"linux-host","url":"http://127.0.0.1:18317","key":null,"tunnel_to":"devbox"}');
+    expect(result.problems).toEqual([]);
+    const p = loadConfig(project, env).systems.proxies["linux-host"]!;
+    expect(p.tunnel_to).toBe("devbox");
+    expect(openQuestions(loadConfig(project, env)).map((q) => q.path)).not.toContain("proxies.linux-host.management_key");
+    expect(answer(project, env, "proxies.linux-host.tunnel_to", "nowhere").problems.join("\n")).toContain('names a machine "nowhere"');
   });
 });

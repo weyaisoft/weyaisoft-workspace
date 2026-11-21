@@ -1,6 +1,7 @@
 /**
- * systems.json (owner, 2026-11-21): the machines Sieve runs on and how they reach each other, the subscriptions,
- * providers, models and effort levels the cliproxy offers, where keys are kept (never their values) and how Sieve
+ * systems.json (owner, 2026-11-21): the machines Sieve runs on and how they reach each other, the providers, models
+ * and effort levels the cliproxy offers (each on a subscription or API, available or not; never a plan or tier, which
+ * the cliproxy handles), where keys are kept (never their values) and how Sieve
  * reads them, and which model does each of Sieve's jobs ("roles"), with fallbacks. Nothing here may hold a secret;
  * `sieve check` fails on anything that looks like one. A fallback is never silent: whatever runs a role announces
  * every switch (the model client, built with the judge).
@@ -39,6 +40,10 @@ export interface Proxy {
   url: string;
   /** The keys entry Sieve reads to use it, or null when no key has been found on its machine yet. */
   key: string | null;
+  /** The keys entry for its management interface, which says which models are on a subscription or API. */
+  management_key?: string | null;
+  /** The machine whose cliproxy this one reaches through a tunnel; it has no cliproxy of its own. */
+  tunnel_to?: string;
 }
 
 export interface KeyEntry {
@@ -53,8 +58,14 @@ export interface ModelEntry {
   efforts?: string[];
   /** "cliproxy" when the cliproxy stated the effort levels itself. */
   efforts_from?: string;
-  /** Why the cliproxy can't run it, when a call failed at setup. */
+  /** Why the cliproxy can't run it: every sign-in for it is unavailable, or a call failed at setup. */
   unavailable?: string;
+  /** Served through a sign-in (subscription) or an API-key group (paid per use), from the management interface. */
+  billing?: "subscription" | "api";
+  /** The API-key group that serves it, for an API model. */
+  api_group?: string;
+  /** How many of the sign-ins that serve it are available. */
+  sign_ins?: { available: number; total: number };
 }
 
 export interface Choice {
@@ -74,7 +85,6 @@ export interface Systems {
   machines: Record<string, Machine>;
   connections: Record<string, Connection>;
   proxies: Record<string, Proxy>;
-  subscriptions: Record<string, unknown>;
   providers: Record<string, { models: Record<string, ModelEntry> }>;
   keys: Record<string, KeyEntry>;
   read_with: Record<string, string>;
@@ -192,6 +202,12 @@ export function checkSystems(config: Config, raw: Record<string, unknown>): { pr
       problems.push(`systems.proxies.${name}.url: must be a local address (model calls go only through the cliproxy on the machine itself)`);
     }
     if (proxy?.key && !(proxy.key in (systems.keys ?? {}))) problems.push(`systems.proxies.${name}.key: names a key "${proxy.key}" that isn't in systems.keys`);
+    if (proxy?.management_key && !(proxy.management_key in (systems.keys ?? {}))) {
+      problems.push(`systems.proxies.${name}.management_key: names a key "${proxy.management_key}" that isn't in systems.keys`);
+    }
+    if (proxy?.tunnel_to && !(proxy.tunnel_to in (systems.machines ?? {}))) {
+      problems.push(`systems.proxies.${name}.tunnel_to: names a machine "${proxy.tunnel_to}" that isn't in systems.machines`);
+    }
   }
   for (const [name, family] of Object.entries(systems.known_efforts ?? {})) {
     try {
@@ -208,6 +224,12 @@ export function checkSystems(config: Config, raw: Record<string, unknown>): { pr
     if (typeof role.timeout_seconds !== "number" || role.timeout_seconds <= 0) problems.push(`${path}: needs timeout_seconds above 0`);
     checkChoice(systems, role, path, problems);
     (role.fallbacks ?? []).forEach((f, i) => checkChoice(systems, f, `${path}.fallbacks[${i}]`, problems));
+    // The owner's model calls run on their subscriptions (2026-11-21); a paid-per-use model is allowed but flagged.
+    for (const model of [role.model, ...(role.fallbacks ?? []).map((f) => f.model)]) {
+      if (model && modelEntry(systems, model)?.billing === "api") {
+        warnings.push(`roles.${name}: "${model}" is paid per use (API), not a subscription`);
+      }
+    }
     if (!role.model && !isSkipped(systems, `roles.${name}`)) {
       warnings.push(`roles.${name}: no model chosen yet; \`sieve setup\` asks the owner (or skip it there)`);
     }
