@@ -7,11 +7,11 @@
  * starts the local app (packages/app) that displays and configures Sieve for the project.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import {
   answer,
+  startedDirectly,
   checkConfig,
   defaultProbe,
   detect,
@@ -440,7 +440,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   return command === "test" ? test(config, print) : install(project, env, config, print);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (startedDirectly(import.meta.url, process.argv[1])) {
   void Promise.resolve(run(process.argv.slice(2), process.env, (line) => console.log(line))).then((code) => {
     process.exitCode = code;
   });

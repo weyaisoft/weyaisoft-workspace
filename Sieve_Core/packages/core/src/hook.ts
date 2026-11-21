@@ -10,8 +10,8 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { enableCompileCache } from "node:module";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { loadConfig, pattern, type Config } from "./config.js";
+import { startedDirectly } from "./entry.js";
 import { judge, type Offered } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
@@ -358,4 +358,4 @@ async function main(): Promise<void> {
   else if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) void main();
+if (startedDirectly(import.meta.url, process.argv[1])) void main();
