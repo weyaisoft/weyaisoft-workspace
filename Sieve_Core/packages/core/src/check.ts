@@ -112,6 +112,10 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   } catch (error) {
     problems.push(`hooks.json: ${(error as Error).message}`);
   }
+  // SemAtlas's second switch (docs/design/core-config.md): search by meaning isn't built, so it can't be turned on.
+  if (config.settings.atlas?.search_by_meaning) {
+    problems.push(`settings.atlas.search_by_meaning (${config.origin["settings.atlas.search_by_meaning"] ?? "core"}): search by meaning isn't built yet, so it can't be switched on`);
+  }
   const sources = Object.keys(config.buckets.sources ?? {});
   for (const [key, bucket] of Object.entries(config.buckets.buckets ?? {})) {
     const where = `bucket ${key} (${label(config, `buckets.buckets.${key}`)})`;

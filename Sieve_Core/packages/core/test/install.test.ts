@@ -40,6 +40,23 @@ describe("installing Sieve's hooks", () => {
     expect(entry.command).toContain(SIEVE_MARK);
   });
 
+  it("adds a second, async hook for an event's background parts, the same command with --background", () => {
+    install();
+    const start = read().hooks.SessionStart as { hooks: { command: string; async?: boolean }[] }[];
+    const entries = start.flatMap((g) => g.hooks);
+    expect(entries).toContainEqual({ type: "command", command: DEFAULT_HOOK_COMMAND });
+    expect(entries).toContainEqual({ type: "command", command: DEFAULT_HOOK_COMMAND.replace(` ${SIEVE_MARK}`, ` --background ${SIEVE_MARK}`), async: true });
+    repoFile("hooks.json", { command: "node ./my/hook.js", parts: { SessionStart: [] } });
+    install();
+    expect(sieveCommands("SessionStart")).toEqual([`node ./my/hook.js --background ${SIEVE_MARK}`]);
+    expect(install().changed).toBe(false);
+  });
+
+  it("refuses background parts Sieve doesn't have", () => {
+    repoFile("hooks.json", { background: { SessionStart: ["nosuchpart"] } });
+    expect(() => install()).toThrow(/nosuchpart/);
+  });
+
   it("keeps the project's other settings and other hooks", () => {
     mkdirSync(join(project, ".claude"));
     const other = { matcher: "Bash", hooks: [{ type: "command", command: "echo mine" }] };

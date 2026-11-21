@@ -7,12 +7,14 @@
  * on, and it is recorded in the state folder's models.jsonl.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { enableCompileCache } from "node:module";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { loadConfig, type Config } from "./config.js";
 import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
+import * as atlas from "./parts/atlas.js";
 import * as changes from "./parts/changes.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
@@ -47,8 +49,8 @@ export interface HookContext {
 
 interface Part {
   onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
-  /** Before a tool call: the reason to stop it, or null; or a warning that lets it through. */
-  onTool?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null | { warn: string };
+  /** Before a tool call: the reason to stop it, or null; or a warning that lets it through; or context for the agent. */
+  onTool?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | null | { warn: string } | { context: string };
   /** After a tool call; ok is false for PostToolUseFailure. */
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean, ctx: HookContext) => void;
   /** At Stop; it may call models, whose announcements the hook passes on. Text it returns goes to the owner and the agent. */
@@ -94,7 +96,16 @@ const PARTS: Record<string, Part> = {
       changes.beforeTool(c, ctx.project, ctx.root, folder, input, new Date().toISOString());
       return null;
     },
-    onAfterTool: (c, folder, input, ok, ctx) => changes.afterTool(c, ctx.project, ctx.root, folder, input, ok, new Date().toISOString()),
+    onAfterTool: (c, folder, input, ok, ctx) => changes.afterTool(c, ctx.project, ctx.root, folder, input, ok, new Date().toISOString(), ctx.deadlineMs),
+  },
+  // SemAtlas: the map's first build at HEAD (in the background at SessionStart), and before an edit the approved items
+  // tied to the code it touches. Its steps after each change and commit ride on the change memory, which has the trees.
+  atlas: {
+    onStart: (c, _folder, _input, ctx) => atlas.onStart(c, ctx.project, ctx.root, new Date().toISOString()),
+    onTool: (c, _folder, input, ctx) => {
+      const text = atlas.beforeTool(c, ctx.project, ctx.root, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>);
+      return text ? { context: text } : null;
+    },
   },
   // The Rules bucket, rebuilt before the owner's message is read whenever a rule file has changed.
   // The reading pass: what was said since the last pass, filed into the buckets by the batch model.
@@ -167,7 +178,11 @@ function announce(root: string, folder: string, event: string, calls: RoleResult
   return said;
 }
 
-export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env, post?: Post): Promise<HookOutput> {
+/**
+ * One event. `background` is the second, async hook of an event (hooks.json "background"): it runs that event's
+ * background parts, which Claude Code doesn't time out and the session doesn't wait for.
+ */
+export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.env, post?: Post, options: { background?: boolean } = {}): Promise<HookOutput> {
   const event = String(input.hook_event_name ?? "");
   // SIEVE_PROJECT names the project when the session starts elsewhere (a T3 worktree starts one folder above it).
   const project = env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
@@ -184,15 +199,18 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const problems: string[] = [];
   const reports: string[] = [];
   const home = env.HOME || env.USERPROFILE || homedir();
-  const ctx: HookContext = { deadlineMs: deadline(config, event), home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
-  for (const name of config.hooks.parts[event] ?? []) {
+  const background = options.background === true;
+  const ctx: HookContext = { deadlineMs: background ? backgroundDeadline(config) : deadline(config, event), home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
+  const names = (background ? config.hooks.background?.[event] : config.hooks.parts[event]) ?? [];
+  for (const name of names) {
     const part = PARTS[name];
     try {
       if (!part) throw new Error(`hooks.json names a part "${name}" that Sieve doesn't have`);
       if (event === "PreToolUse" && part.onTool) {
         const reason = part.onTool(config, folder, input, ctx);
         if (reason && typeof reason === "object") {
-          reports.push(reason.warn);
+          if ("context" in reason) texts.push(reason.context);
+          else reports.push(reason.warn);
         } else if (reason) {
           return { hookSpecificOutput: { hookEventName: event, permissionDecision: "deny", permissionDecisionReason: reason } };
         }
@@ -254,6 +272,12 @@ function deadline(config: Config, event: string): number {
   return seconds ? seconds * 1000 - MARGIN_MS : Infinity;
 }
 
+/** A background hook: no limit unless a layer sets one (Claude Code doesn't time out async hooks; hooks.json, claude_code). */
+function backgroundDeadline(config: Config): number {
+  const seconds = config.hooks.timeout_seconds;
+  return seconds ? seconds * 1000 - MARGIN_MS : Infinity;
+}
+
 /**
  * Text past Claude Code's limit for one field (hooks.json, claude_code.output_chars) would reach the agent as a
  * preview only. Instead the whole text is saved in the session's folder and the agent is told to read it; what fits
@@ -274,6 +298,13 @@ function whole(config: Config, folder: string, event: string, name: string, text
 }
 
 async function main(): Promise<void> {
+  // Node keeps compiled code between runs (in the system's temp folder): loading the TypeScript compiler, which
+  // SemAtlas reads code with, took 79-81 ms without it and 30-31 ms with it (windows-host, 2026-11-21, scratch ts-load.mjs).
+  try {
+    enableCompileCache?.();
+  } catch {
+    // no cache: only slower
+  }
   let input: HookInput = {};
   try {
     input = JSON.parse(readFileSync(0, "utf8") || "{}") as HookInput;
@@ -281,7 +312,7 @@ async function main(): Promise<void> {
     process.stdout.write(JSON.stringify({ systemMessage: `Sieve got input it couldn't read: ${(error as Error).message}` }));
     return;
   }
-  const out = await handle(input);
+  const out = await handle(input, process.env, undefined, { background: process.argv.includes("--background") });
   if (typeof out.plain === "string") process.stdout.write(out.plain);
   else if (Object.keys(out).length) process.stdout.write(JSON.stringify(out));
 }

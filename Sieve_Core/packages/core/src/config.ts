@@ -60,7 +60,15 @@ export interface RuleCheck {
 }
 
 export interface Config {
-  settings: { state_dir: string; record: { enabled: boolean }; /** Change memory: the exact change of each call (parts/changes.ts). */ changes?: { enabled: boolean }; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
+  settings: {
+    state_dir: string;
+    record: { enabled: boolean };
+    /** Change memory: the exact change of each call (parts/changes.ts). */
+    changes?: { enabled: boolean };
+    /** SemAtlas: lasting code ids (atlas/, parts/atlas.ts). Search by meaning is not built; it must stay false. */
+    atlas?: { enabled: boolean; search_by_meaning?: boolean };
+    readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
+  };
   rules: {
     /** Merged across layers by id; a layer switches one off with enabled: false. */
     rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; enabled?: boolean; checks?: RuleCheck[] }[];
@@ -70,6 +78,8 @@ export interface Config {
   hooks: {
     moments: Record<string, { events: string[] }>;
     parts: Record<string, string[]>;
+    /** Parts that run in a second, async hook for the event (the session never waits for them). */
+    background?: Record<string, string[]>;
     command: string | null;
     /** A time limit a layer sets; Sieve sets none of its own. */
     timeout_seconds?: number;

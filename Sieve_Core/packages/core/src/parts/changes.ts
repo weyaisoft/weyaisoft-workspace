@@ -16,10 +16,11 @@
  *    links.jsonl with the items its changes were for. Recorded only: the command isn't rewritten, no git hook is
  *    installed.
  */
-import { execFileSync } from "node:child_process";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { join } from "node:path";
+import { afterCommit, atlasOn, recordChange, type ChangeUnit } from "../atlas/map.js";
 import { pattern, type Config } from "../config.js";
+import { findRepo, run, snapshotEnv, type Repo } from "../repo.js";
 import { load, save } from "../state.js";
 import { lastAgentText } from "../transcript.js";
 import { changesFiles, type ReadbackState } from "./readback.js";
@@ -62,6 +63,10 @@ export interface Change {
   files: FileChange[];
   diff: string;
   for?: ChangeFor;
+  /** SemAtlas's ids of the units (and files) the change touched, at that moment (atlas/map.ts). */
+  units?: ChangeUnit[];
+  /** Why the ids are missing or partial (a file mid-edit, a map rebuilt, a busy map). */
+  units_note?: string;
   /** A line that only notes something (the project isn't in a git repository). */
   note?: string;
 }
@@ -80,15 +85,6 @@ export interface CommitLink {
   without_item?: number;
 }
 
-interface Repo {
-  /** The project's path inside the repository ("" at its top, else ending in "/"). */
-  prefix: string;
-  /** The repository's object folder, read as alternates. */
-  objects: string;
-  /** Sieve's state folder, relative to the project, when it is inside the project and git doesn't ignore it. */
-  exclude: string | null;
-}
-
 interface Pending {
   before: string;
   at: string;
@@ -97,39 +93,6 @@ interface Pending {
 }
 
 const PENDING = "changes-pending";
-
-function run(cwd: string, args: string[], env?: NodeJS.ProcessEnv): string {
-  // No output limit (owner's rule: no cap without proof): a diff is kept whole.
-  return execFileSync("git", args, { cwd, env, encoding: "utf8", windowsHide: true, maxBuffer: Infinity, stdio: ["ignore", "pipe", "pipe"] });
-}
-
-/** git's environment for snapshots: Sieve's own index and objects; the repository's objects are read, never written. */
-function snapshotEnv(root: string, repo: Repo, index: string): NodeJS.ProcessEnv {
-  const env = { ...process.env };
-  for (const key of ["GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"]) delete env[key];
-  return { ...env, GIT_INDEX_FILE: index, GIT_OBJECT_DIRECTORY: join(root, "snapshots", "objects"), GIT_ALTERNATE_OBJECT_DIRECTORIES: repo.objects };
-}
-
-function findRepo(project: string, root: string): Repo | null {
-  let out: string;
-  try {
-    out = run(project, ["rev-parse", "--show-toplevel", "--show-prefix", "--git-path", "objects"]);
-  } catch {
-    return null;
-  }
-  const [, prefix = "", objects = ""] = out.split(/\r?\n/);
-  let exclude: string | null = null;
-  const inside = relative(resolve(project), resolve(root));
-  if (inside && !inside.startsWith("..") && !isAbsolute(inside)) {
-    const path = inside.replace(/\\/g, "/");
-    try {
-      run(project, ["check-ignore", "-q", "--", `${path}/`]);
-    } catch {
-      exclude = path; // not ignored (exit 1): leave it out by pathspec, or Sieve's own files would show as changes
-    }
-  }
-  return { prefix, objects: resolve(project, objects), exclude };
-}
 
 /**
  * The project's repository, found once per session (kept in the session folder). Outside a repository, one note goes
@@ -158,7 +121,7 @@ function repoFor(project: string, root: string, folder: string, now: string): Re
  * The project's working tree as a git tree id. The index is Sieve's own, kept between calls so unchanged files aren't
  * read again; each call works on its own copy, so calls running at once don't wait on one lock.
  */
-function snapshot(project: string, root: string, repo: Repo, tag: string): string {
+export function snapshot(project: string, root: string, repo: Repo, tag: string): string {
   const store = join(root, "snapshots");
   mkdirSync(join(store, "objects"), { recursive: true });
   const shared = join(store, "index");
@@ -238,9 +201,23 @@ export function beforeTool(config: Config, project: string, root: string, folder
   save(join(folder, PENDING, `${safe(id)}.json`), pending);
 }
 
-/** PostToolUse and PostToolUseFailure: the change the call made, tied to its item, and the commits it made. */
-export function afterTool(config: Config, project: string, root: string, folder: string, input: Record<string, unknown>, ok: boolean, now: string): void {
+/**
+ * PostToolUse and PostToolUseFailure: the change the call made, tied to its item, and the commits it made. With
+ * SemAtlas on (settings atlas.enabled), the change also gets the ids of the units it changed and the map moves forward
+ * (atlas/map.ts); `deadlineMs` is how long it may wait for the map's lock (the hook's own time limit).
+ */
+export function afterTool(
+  config: Config,
+  project: string,
+  root: string,
+  folder: string,
+  input: Record<string, unknown>,
+  ok: boolean,
+  now: string,
+  deadlineMs = Infinity,
+): void {
   if (!config.settings.changes?.enabled) return;
+  const started = Date.now();
   const id = String(input.tool_use_id ?? "");
   const file = join(folder, PENDING, `${safe(id)}.json`);
   const pending = id ? load<Pending | null>(file, null) : null;
@@ -259,12 +236,29 @@ export function afterTool(config: Config, project: string, root: string, folder:
       line.before = pending.before;
       line.after = after;
       line.files = files(project, root, repo, pending.before, after);
-      line.diff = plainText(redact(config, diff(project, root, repo, pending.before, after)));
+      const patch = diff(project, root, repo, pending.before, after);
+      line.diff = plainText(redact(config, patch));
       const tied = itemFor(config, folder, typeof args.description === "string" ? args.description : "", String(input.transcript_path ?? ""));
       if (tied) line.for = tied;
+      if (atlasOn(config)) {
+        const session = folder.split(/[\\/]/).pop() ?? "";
+        const link = tied?.items.length ? { session, change: id, tool, at: now, readback_at: tied.readback_at, how: tied.how, items: tied.items } : undefined;
+        try {
+          const got = recordChange(config, project, root, repo, { before: pending.before, after, patch }, started + deadlineMs, now, link);
+          if (got.units) line.units = got.units;
+          if (got.note) line.units_note = got.note;
+        } catch (error) {
+          // The change itself is still kept; only its code ids are missing, and it says why.
+          line.units_note = `SemAtlas couldn't take this change's code ids: ${(error as Error).message}`;
+        }
+      }
       append(join(folder, "changes.jsonl"), line);
     }
-    if (pending.head !== undefined) linkCommits(config, project, root, folder, pending.head, now);
+    if (pending.head !== undefined) {
+      linkCommits(config, project, root, folder, pending.head, now);
+      // The map moves forward to the commit (a failure here leaves it for the next change, which catches it up).
+      if (atlasOn(config)) afterCommit(config, project, root, repo, after, started + deadlineMs, now);
+    }
   } finally {
     rmSync(file, { force: true });
   }
