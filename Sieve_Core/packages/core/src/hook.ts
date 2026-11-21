@@ -11,7 +11,7 @@ import { enableCompileCache } from "node:module";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { loadConfig, type Config } from "./config.js";
+import { loadConfig, pattern, type Config } from "./config.js";
 import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as atlas from "./parts/atlas.js";
@@ -24,7 +24,7 @@ import * as brief from "./brief.js";
 import * as repair from "./repair.js";
 import { readingPass } from "./reading.js";
 import { refreshRules } from "./rules.js";
-import { lastReply } from "./transcript.js";
+import { lastReply, lastReplyMatching } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 
 export type HookInput = { hook_event_name?: string; session_id?: string; transcript_path?: string; cwd?: string } & Record<
@@ -66,8 +66,15 @@ interface Part {
 const PARTS: Record<string, Part> = {
   readback: {
     onPrompt: async (c, folder, input, ctx) => {
-      const before = lastReply(String(input.transcript_path ?? ""));
+      const path = String(input.transcript_path ?? "");
+      let before = lastReply(path);
       const prompt = String(input.prompt ?? "");
+      // A read-back still waits and the agent's last reply only points back to it (answering a question of the
+      // owner's, asking nothing new): the owner's answer is to that read-back (owner, 2026-11-21).
+      if (readback.isPending(folder) && !pattern(c, "readback.mark").test(before) && !pattern(c, "readback.asks").test(readback.prose(before))) {
+        const waiting = lastReplyMatching(path, pattern(c, "readback.mark"));
+        if (waiting) before = `${waiting}\n\n${before}`;
+      }
       let decision;
       if (c.settings.readback.enabled && c.settings.readback.judge) {
         const judged = await judge(c, before, prompt, readback.isPending(folder), { deadlineMs: ctx.deadlineMs, home: ctx.home, host: ctx.host, post: ctx.post });

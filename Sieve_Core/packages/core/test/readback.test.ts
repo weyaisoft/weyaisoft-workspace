@@ -83,6 +83,37 @@ describe("the read-back", () => {
     expect(await say("yes")).not.toContain("each change is for");
   });
 
+  // Owner, 2026-11-21: a read-back, then the owner's own question, then the agent's answer pointing back to it ("say yes
+  // and I'll ..."); the owner's "yes" was taken as a new answer and the read-back was asked for again.
+  function conversation(...turns: [string, string][]): void {
+    const lines = turns.map(([who, text]) =>
+      who === "owner"
+        ? { type: "user", message: { role: "user", content: text } }
+        : { type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } },
+    );
+    writeFileSync(transcript, lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+  }
+  const READBACK = "Read-back:\n1. Create the .env file: yes.\n   Approving this will: add .env.\nIs that right?";
+
+  it("takes a yes as confirming the read-back still waiting when the agent's last reply only points back to it", async () => {
+    agentSaid(QUESTIONS);
+    await say("yes go ahead");
+    conversation(["owner", "start"], ["agent", READBACK], ["owner", "when did you ask?"], ["agent", "I asked an hour ago. The read-back above still waits: say yes and I'll create the file."]);
+    expect(await say("why not?")).toContain("still waits");
+    expect(await say("yes")).toContain("confirmed your read-back");
+    expect((await tool(EDIT)).permissionDecision).toBeUndefined();
+    const state = JSON.parse(readFileSync(join(project, ".sieve", "state", "A", "readback.json"), "utf8"));
+    expect(state.confirmed.at(-1).readback).toContain("1. Create the .env file: yes.");
+  });
+
+  it("doesn't, when the agent's last reply asks the owner something new", async () => {
+    agentSaid(QUESTIONS);
+    await say("yes go ahead");
+    conversation(["owner", "start"], ["agent", READBACK], ["owner", "and the token?"], ["agent", "Should I also add a GITHUB_TOKEN line?"]);
+    expect(await say("yes")).not.toContain("confirmed your read-back");
+    expect((await tool(EDIT)).permissionDecision).toBe("deny");
+  });
+
   it("keeps the owner's words and the confirmed read-back whole, however long", async () => {
     agentSaid(QUESTIONS);
     const answer = `yes go ahead ${"and also this ".repeat(60)}END`;

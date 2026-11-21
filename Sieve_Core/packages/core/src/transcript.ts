@@ -39,6 +39,32 @@ export function lastAgentText(path: string): string {
   return "";
 }
 
+/** The agent's latest reply (all its text between two owner messages) that the pattern matches, or "". */
+export function lastReplyMatching(path: string, pattern: RegExp): string {
+  let found = "";
+  let texts: string[] = [];
+  const close = () => {
+    const reply = texts.join("\n");
+    if (reply && pattern.test(reply)) found = reply;
+    texts = [];
+  };
+  for (const line of tail(path)) {
+    if (!line.trim()) continue;
+    let entry: Entry;
+    try {
+      entry = JSON.parse(line) as Entry;
+    } catch {
+      continue;
+    }
+    if (ownerSpoke(entry)) close();
+    else if (entry.type === "assistant" && Array.isArray(entry.message?.content)) {
+      for (const part of entry.message.content) if (part?.type === "text" && part.text) texts.push(part.text);
+    }
+  }
+  close();
+  return found;
+}
+
 /** The agent's last reply to the owner: the text of the assistant entries after the owner's last message. */
 export function lastReply(path: string): string {
   let texts: string[] = [];
