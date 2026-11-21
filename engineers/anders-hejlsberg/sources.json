@@ -11,7 +11,20 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "identity_check": {
+        "login": "ahejlsberg",
+        "id": 4226954,
+        "name": "Anders Hejlsberg",
+        "company": "Microsoft",
+        "blog": "",
+        "bio": "Microsoft Technical Fellow and lead architect of TypeScript. Original designer of C#, Delphi, and Turbo Pascal.",
+        "twitter_username": null,
+        "created_at": "2013-04-22T17:13:08Z",
+        "public_repos": 4,
+        "followers": 17041,
+        "checked_at": "2026-11-21"
+      }
     },
     {
       "id": "anders-hejlsberg-source-02",
@@ -67,6 +80,50 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anders-hejlsberg-source-07",
+      "title": "ahejlsberg/tsconf2021-demos",
+      "url": "https://github.com/ahejlsberg/tsconf2021-demos",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 67 stars, pushed 2021-09-10; Demos from my TSConf 2021 keynote"
+    },
+    {
+      "id": "anders-hejlsberg-source-08",
+      "title": "ahejlsberg/PLE-demos",
+      "url": "https://github.com/ahejlsberg/PLE-demos",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 53 stars, pushed 2021-04-27; Demos from my Programming Language Experts talk, Apr 2021"
+    },
+    {
+      "id": "anders-hejlsberg-source-09",
+      "title": "ahejlsberg/tsconf2020-demos",
+      "url": "https://github.com/ahejlsberg/tsconf2020-demos",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 153 stars, pushed 2020-10-09; Demos from my TSConf 2020 keynote"
+    },
+    {
+      "id": "anders-hejlsberg-source-10",
+      "title": "ahejlsberg/typescript-build2016-demos",
+      "url": "https://github.com/ahejlsberg/typescript-build2016-demos",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 99 stars, pushed 2020-04-30; Collection of TypeScript demo projects form //build 2016"
     }
   ]
 }

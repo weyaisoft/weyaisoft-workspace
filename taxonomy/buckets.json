@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-21",
+  "note": "Engineering buckets and the decision questions inside them. Grown from existing records, not designed up front; add or split when records do not fit. A record answers a question only if its choice would be a valid answer to that exact question.",
+  "buckets": [
+    {"id": "agent-code-review", "name": "Agent code review", "description": "How changes written by coding agents get reviewed before landing.",
+     "questions": [
+       {"id": "q-review-who", "question": "Who or what reviews agent-written changes, and how diverse are the reviewers?", "keywords": ["reviewer", "council", "panel", "judge", "verifier", "second opinion"]},
+       {"id": "q-review-loop", "question": "How long does a review loop run, and how is scope defended against reviewer requests?", "keywords": ["rounds", "budget", "nits", "scope creep", "findings", "severity"]}]},
+    {"id": "agent-autonomy", "name": "Agent autonomy", "description": "How far an agent proceeds without the human.",
+     "questions": [
+       {"id": "q-ask-or-decide", "question": "When should an agent ask the human, and when should it decide or find out itself?", "keywords": ["ask", "question", "human", "block", "decide", "prototype"]},
+       {"id": "q-autonomy-limits", "question": "What may an agent do end-to-end unattended (merge, push, test methods), and where must it stop?", "keywords": ["merge", "unattended", "autonomous", "permission", "end-to-end", "ship"]}]},
+    {"id": "verification", "name": "Verification and proof", "description": "What counts as evidence that a change works.",
+     "questions": [
+       {"id": "q-proof", "question": "What counts as proof that a change works?", "keywords": ["proof", "prove", "test", "reproduce", "mocked", "verify", "evidence"]}]},
+    {"id": "model-selection", "name": "Model selection and routing", "description": "Which models and effort levels agents use, and how defaults are maintained.",
+     "questions": [
+       {"id": "q-model-defaults", "question": "Which models and reasoning effort should each agent role use by default?", "keywords": ["model", "effort", "routing", "xhigh", "max", "default"]},
+       {"id": "q-model-pinning", "question": "Should model defaults be pinned IDs or resolved from upstream at run time?", "keywords": ["pin", "latest", "catalog", "slug", "hardcode", "version"]}]},
+    {"id": "multi-agent-orchestration", "name": "Multi-agent orchestration", "description": "Coordinating many agents on one goal.",
+     "questions": [
+       {"id": "q-orchestration", "question": "How should many parallel agents be coordinated on one large goal?", "keywords": ["orchestrate", "coordinator", "parallel", "fan-out", "workers", "subagents"]}]},
+    {"id": "agent-instructions", "name": "Agent instructions and packaging", "description": "Writing, maintaining and distributing skills, prompts and agent-facing tools.",
+     "questions": [
+       {"id": "q-instruction-upkeep", "question": "How should agent instructions (skills, prompts) be kept effective as models change?", "keywords": ["instructions", "prompt", "skill text", "shorter", "cut", "A/B"]},
+       {"id": "q-capability-distribution", "question": "How should agent workflows or features be packaged and exposed across harnesses?", "keywords": ["skills", "plugin", "MCP", "harness", "install", "publish"]}]},
+    {"id": "agent-attribution", "name": "Agent attribution", "description": "Marking what agents wrote and preserving human credit.",
+     "questions": [
+       {"id": "q-agent-attribution", "question": "How should agent-written commits, PRs and comments be labelled, and human credit kept?", "keywords": ["attribution", "credit", "co-author", "on behalf", "model name", "harness"]}]},
+    {"id": "performance-under-load", "name": "Performance under load", "description": "Unbounded work, memory and CPU in long-lived systems.",
+     "questions": [
+       {"id": "q-unbounded-work", "question": "How should unbounded work (replay, hydration, history scans) be fixed: containment or redesign?", "keywords": ["OOM", "replay", "reconnect", "crash", "memory", "cpu", "backlog", "history"]}]},
+    {"id": "external-api-resilience", "name": "External API resilience", "description": "Behaviour when upstream services throttle or fail.",
+     "questions": [
+       {"id": "q-upstream-failures", "question": "How should a client behave when an upstream API throttles or fails?", "keywords": ["rate limit", "throttle", "backoff", "retry", "429", "quota"]}]},
+    {"id": "scaffolding-scope", "name": "Scaffolding and defaults scope", "description": "What starters and templates include by default.",
+     "questions": [
+       {"id": "q-template-defaults", "question": "What should a starter template include by default?", "keywords": ["starter", "template", "scaffold", "include", "default", "boilerplate"]}]},
+    {"id": "build-tooling", "name": "Build tooling", "description": "Build pipelines, bundlers and release artifacts.",
+     "questions": [
+       {"id": "q-build-toolchain", "question": "Which build toolchain should a package use, given type and speed needs?", "keywords": ["build", "bundler", "esbuild", "tsup", "rollup", "types", "d.ts"]},
+       {"id": "q-artifact-size", "question": "How should release artifact size be traded against build speed?", "keywords": ["binary", "size", "LTO", "release profile", "compile time"]}]},
+    {"id": "decision-practice", "name": "Decision practice", "description": "How alternatives are evaluated and recorded.",
+     "questions": [
+       {"id": "q-alternative-evaluation", "question": "How are rejected alternatives evaluated and recorded?", "keywords": ["alternative", "rejected", "measured", "benchmark", "compared", "tradeoff"]}]}
+  ]
+}

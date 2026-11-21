@@ -4,7 +4,7 @@
 
 E-Profiles studies attributable work and published reasoning from engineers. It maintains historical, versioned profiles, decisions, methods, outcomes and changes of opinion. Coding agents can query evidence instead of role-playing a famous engineer.
 
-> Status (2026-11-21): **bootstrap, not a completed research system**. All initial source links are discovery candidates, NOT verified evidence. No engineering methods are marked proven.
+> Status (2026-11-21): **bootstrap, not a completed research system**. Theo and Poteto each have a small, quote-verified evidence sample (status `researching`). The other 13 engineers are unresearched, and their source links are unverified candidates. No method is marked `validated`. The first prediction experiment was invalid by design; see [research/EXPERIMENTS.md](research/EXPERIMENTS.md).
 
 ## Start here
 
@@ -27,11 +27,18 @@ python tools/eprofiles.py sources theo
 python tools/eprofiles.py profile poteto
 python tools/eprofiles.py search "architecture" --limit 5
 python tools/eprofiles.py context "TypeScript desktop coding agent" --engineer theo --engineer poteto
+python tools/eprofiles.py trace theo-dec-0006
+python tools/eprofiles.py timeline poteto
+python tools/eprofiles.py buckets                 # bucket x question x engineer coverage matrix
+python tools/eprofiles.py compare q-model-pinning # side-by-side positions + comparison
+python tools/eprofiles.py decide "set up review of agent PRs" --constraint "only two model providers"
 python tools/eprofiles.py validate
 python -m unittest discover -s tests -v
 ```
 
-The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a running MCP server or deployed API. The query search is keyword-based until the agent team evaluates a better retrieval implementation. Empty or unresearched findings yield empty results, NEVER simulated evidence.
+Experimental extras: `tools/collect.py` (bounded GitHub/feed/page collector, see [research/README.md](research/README.md)) `tools/advisor.py` (decision suggestions plus a local decision/outcome log) and `tools/eprofiles_mcp.py` (stdio MCP server, registered in `.mcp.json`).
+
+The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a deployed API. The query search is keyword-based until the agent team evaluates a better retrieval implementation. Empty or unresearched findings yield empty results, NEVER simulated evidence.
 
 ## Knowledge layout
 
@@ -41,6 +48,8 @@ The commands return **JSON on stdout**. This is a **local bootstrap reader**, no
 - `engineers/<id>/decisions.jsonl` — decisions, alternatives, rationale and outcomes
 - `engineers/<id>/methods.jsonl` — methods plus **separate observation and effectiveness status**
 - `engineers/<id>/evolution.jsonl` — historical changes and links between versions
+- `taxonomy/buckets.json` — engineering buckets and the decision questions inside them; every decision and method is tagged with the questions it answers
+- `comparisons/comparisons.jsonl` — cross-engineer comparisons per question: where engineers align, the exact variable where they differ, and a test that could settle it. Always `basis: inferred`; hypotheses, not verdicts
 - `schemas/` — proposed JSON schemas for structured knowledge
 - `research/` — collector and experiment work proposed for agents to implement
 

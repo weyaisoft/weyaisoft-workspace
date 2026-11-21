@@ -8,10 +8,10 @@
       "url": "https://github.com/poteto",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/poteto (id 1390709): name 'lauren', bio 'Software Engineer @xai-org & @react compiler core team', twitter 'poteto'. Recent work is in cursor/plugins (see poteto-source-07)."
     },
     {
       "id": "poteto-source-02",
@@ -19,10 +19,10 @@
       "url": "https://www.no.lol/",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Site meta: 'Lauren Tan's personal blog', links github.com/poteto. robots.txt allows all. RSS https://www.no.lol/rss.xml: 33 posts, 2014-09 to 2020-05 (Ember/Elixir/TypeScript/management era; nothing on React Compiler or agents)."
     },
     {
       "id": "poteto-source-03",
@@ -30,10 +30,10 @@
       "url": "https://speakerdeck.com/poteto",
       "kind": "conference",
       "proposed_collector": "programme_or_media",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Speaker Deck page title 'Lauren Tan (@poteto)'. 20 decks 2014-2019 (Ember, Elixir, TypeScript). robots.txt allows profile pages; disallows *.atom except listed feeds. Slides only; recordings and transcripts are separate leads."
     },
     {
       "id": "poteto-source-04",
@@ -41,10 +41,10 @@
       "url": "https://gist.github.com/poteto",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API: 230 public gists. Gist content is individual and attributable; licence usually unstated, so store references and short quotes only."
     },
     {
       "id": "poteto-source-05",
@@ -52,21 +52,54 @@
       "url": "https://x.com/poteto",
       "kind": "social",
       "proposed_collector": "platform_api",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub profile names X handle 'poteto'. x.com serves a JS shell to unauthenticated clients; X API read access requires a paid tier. Not collected."
     },
     {
       "id": "poteto-source-06",
-      "title": "React repository (verify individual contributions)",
-      "url": "https://github.com/facebook/react",
+      "title": "React repository (react/react, formerly facebook/react)",
+      "url": "https://github.com/react/react",
       "kind": "github_repository",
       "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "facebook/react now redirects to react/react (repo id 10270250); search with repo:facebook/react returns 422, use react/react. Search 2026-11-21: 567 PRs by poteto (475 merged), 273 PRs reviewed by poteto. Compiler work is team work: attribute per PR/review."
+    },
+    {
+      "id": "poteto-source-07",
+      "title": "cursor/plugins (pstack, orchestrate)",
+      "url": "https://github.com/cursor/plugins",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Created 2026-01-23, no licence on repo root at check (pstack listing reportedly MIT; verify per plugin). 186 PRs by poteto from 2026-05-04 (#63 orchestrate, #73 pstack). Highest-signal current source for her agent-workflow decisions."
+    },
+    {
+      "id": "poteto-source-08",
+      "title": "Own agent-tooling repos (noodle, brainmaxxing, how, verification-skill-example)",
+      "url": "https://github.com/poteto?tab=repositories",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Non-fork repos owned by poteto, pushed 2026-02 to 2026-07; individually attributable. Predecessors of the cursor/plugins work; useful for evolution."
+    },
+    {
+      "id": "poteto-source-09",
+      "title": "Bluesky (identity unconfirmed)",
+      "url": "https://bsky.app/profile/poteto.bsky.social",
+      "kind": "social",
+      "proposed_collector": "atproto",
       "status": "candidate",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Handle poteto.bsky.social is not domain-verified and no first-party link to it was found. Do not attribute until linked from a verified source."
     }
   ]
 }

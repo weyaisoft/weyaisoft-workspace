@@ -94,6 +94,11 @@
         "string",
         "null"
       ]
+    },
+    "questions": {
+      "description": "Decision question ids from taxonomy/buckets.json that this record answers.",
+      "type": "array",
+      "items": {"type": "string"}
     }
   }
 }

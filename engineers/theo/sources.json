@@ -8,10 +8,10 @@
       "url": "https://github.com/t3dotgg",
       "kind": "github_profile",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub API users/t3dotgg (id 6751787): name 'Theo Browne', blog t3.gg, company 'CEO @ Ping.gg', twitter 'theo'. Public REST/GraphQL; authenticated quota 5000/h, search 30/min."
     },
     {
       "id": "theo-source-02",
@@ -19,10 +19,10 @@
       "url": "https://github.com/pingdotgg/t3code",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 1153130349, owner pingdotgg, MIT, created 2026-02-08. t3dotgg is #2 contributor by commits (juliusmarminge #1). Search 2026-11-21: 1446 PRs authored, 2513 issues/PRs commented by t3dotgg. Team repo: attribute per PR/comment, not per repo."
     },
     {
       "id": "theo-source-03",
@@ -30,10 +30,10 @@
       "url": "https://github.com/t3-oss/create-t3-app",
       "kind": "github_repository",
       "proposed_collector": "github",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 495836457, owner t3-oss, MIT. Search 2026-11-21: 13 PRs authored and 67 threads commented by t3dotgg. Mostly community-maintained; Theo's own comments are the attributable unit."
     },
     {
       "id": "theo-source-04",
@@ -41,10 +41,10 @@
       "url": "https://www.youtube.com/@t3dotgg",
       "kind": "media",
       "proposed_collector": "media_metadata",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Channel id UCbRP3c757lWg9M-U7TyEkXA, feed author 'Theo - t3.gg'. Retrievable: public RSS (latest 15 videos, metadata only) and Data API v3 with an API key. NOT retrievable lawfully at scale: transcripts (captions.download needs channel-owner OAuth; scraping timedtext breaks ToS). Metadata only until a permissioned transcript path exists."
     },
     {
       "id": "theo-source-05",
@@ -52,10 +52,10 @@
       "url": "https://www.twitch.tv/t3dotgg",
       "kind": "media",
       "proposed_collector": "media_metadata",
-      "status": "candidate",
+      "status": "unavailable",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Page loads but content is a JS app. Helix API needs a registered client id/secret (not configured); VODs expire and have no transcripts. Identity not yet confirmed from a first-party link."
     },
     {
       "id": "theo-source-06",
@@ -63,10 +63,10 @@
       "url": "https://t3.gg",
       "kind": "writing",
       "proposed_collector": "feed_or_crawl",
-      "status": "candidate",
-      "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Linked from GitHub profile blog field (first-party). No RSS, sitemap or robots.txt (404 = no restrictions). Blog index at https://t3.gg/blog lists 11 posts; collect per page with the 'page' adapter."
     },
     {
       "id": "theo-source-07",
@@ -74,10 +74,32 @@
       "url": "https://x.com/t3dotgg",
       "kind": "social",
       "proposed_collector": "platform_api",
-      "status": "candidate",
+      "status": "blocked",
       "verified_at": null,
-      "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "GitHub profile names X handle 'theo' (not 't3dotgg'; seed URL likely wrong). x.com serves a JS shell to unauthenticated clients; X API read access requires a paid tier and app credentials. Not collected; do not scrape."
+    },
+    {
+      "id": "theo-source-08",
+      "title": "Bluesky",
+      "url": "https://bsky.app/profile/t3.gg",
+      "kind": "social",
+      "proposed_collector": "atproto",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "did:plc:cy4af3hlkdaht7wltvdmc35k; handle t3.gg (domain-verified, matches first-party site); Bluesky-verified. Public AppView API, no auth. 311 posts at check."
+    },
+    {
+      "id": "theo-source-09",
+      "title": "tstack (personal agent skills)",
+      "url": "https://github.com/t3dotgg/tstack",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "verified",
+      "verified_at": "2026-11-21",
+      "rights_reviewed_at": "2026-11-21",
+      "notes": "Repo id 1431830406, owned by t3dotgg (personal, not org), MIT, created 2026-10-24. All 6 commits by t3dotgg at check; 19 PRs and 6 issues from others. Announced by Theo on X 2026-10-26 (per search results; X not collected). Missed in the first pass: found by owner prompt, not by discovery."
     }
   ]
 }

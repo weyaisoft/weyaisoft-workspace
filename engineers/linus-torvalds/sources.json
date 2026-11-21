@@ -11,7 +11,20 @@
       "status": "candidate",
       "verified_at": null,
       "rights_reviewed_at": null,
-      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting.",
+      "identity_check": {
+        "login": "torvalds",
+        "id": 1024025,
+        "name": "Linus Torvalds",
+        "company": "Linux Foundation",
+        "blog": "",
+        "bio": null,
+        "twitter_username": null,
+        "created_at": "2011-09-03T15:26:22Z",
+        "public_repos": 12,
+        "followers": 332709,
+        "checked_at": "2026-11-21"
+      }
     },
     {
       "id": "linus-torvalds-source-02",
@@ -67,6 +80,94 @@
       "verified_at": null,
       "rights_reviewed_at": null,
       "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "linus-torvalds-source-07",
+      "title": "torvalds/AudioNoise",
+      "url": "https://github.com/torvalds/AudioNoise",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 4531 stars, pushed 2026-05-08; Random digital audio effects"
+    },
+    {
+      "id": "linus-torvalds-source-08",
+      "title": "torvalds/GuitarPedal",
+      "url": "https://github.com/torvalds/GuitarPedal",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 2511 stars, pushed 2026-11-06; Linus learns analog circuits"
+    },
+    {
+      "id": "linus-torvalds-source-09",
+      "title": "torvalds/uemacs",
+      "url": "https://github.com/torvalds/uemacs",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 2200 stars, pushed 2026-08-06; Random version of microemacs with my private modificatons"
+    },
+    {
+      "id": "linus-torvalds-source-10",
+      "title": "torvalds/HunspellColorize",
+      "url": "https://github.com/torvalds/HunspellColorize",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 401 stars, pushed 2026-01-19; Wrapper around 'less' to colorize spelling mistakes using Hunspell"
+    },
+    {
+      "id": "linus-torvalds-source-11",
+      "title": "torvalds/ScrollWheel",
+      "url": "https://github.com/torvalds/ScrollWheel",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 386 stars, pushed 2026-06-02; Minimalist RP2350 magnetic sensor scroll wheel toy project"
+    },
+    {
+      "id": "linus-torvalds-source-12",
+      "title": "torvalds/1590A",
+      "url": "https://github.com/torvalds/1590A",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo (archived), 583 stars, pushed 2025-09-19; Random odd guitar pedal design in kicad"
+    },
+    {
+      "id": "linus-torvalds-source-13",
+      "title": "torvalds/test-tlb",
+      "url": "https://github.com/torvalds/test-tlb",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 1088 stars, pushed 2024-08-19; Stupid memory latency and TLB tester"
+    },
+    {
+      "id": "linus-torvalds-source-14",
+      "title": "torvalds/pesconvert",
+      "url": "https://github.com/torvalds/pesconvert",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Discovered 2026-11-21 by tools/discover.py: own non-fork repo, 593 stars, pushed 2022-12-22; Brother PES file converter"
     }
   ]
 }

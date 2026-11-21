@@ -2,12 +2,117 @@
   "schema_version": 1,
   "engineer_id": "theo",
   "name": "Theo Browne (T3)",
-  "status": "unresearched",
-  "as_of": null,
-  "summary": null,
-  "principles": [],
-  "research_gaps": [
-    "Primary-source attribution and decision research not yet performed."
+  "status": "researching",
+  "as_of": "2026-11-21",
+  "summary": "Small sample (26 evidence records, 2022 and 2026). His personal tstack skills (2026-10-24 to 2026-11-11, sole committer) encode an autonomous PR workflow: self-observed proof over mocked tests, bounded review loops with severity triage and active scope defence, cross-provider review (council) that reports rather than substitutes models, models named by family not pinned IDs, and explicit labelling of agent-written PRs and comments. In T3 Code PRs he opened and merged, fixes are bounded containment on the existing architecture and defaults track upstream catalogues. He states T3 Code exposes cross-harness features via one MCP server. In create-t3-app (2022) he held a narrow scope rule but reversed on Prettier within three months.",
+  "principles": [
+    {
+      "statement": "Proof is evidence observed in the session; green mocked tests do not prove UX",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0005",
+        "theo-dec-0009"
+      ]
+    },
+    {
+      "statement": "Bound review loops and defend scope; prefer fixes that delete or narrow code",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0004"
+      ]
+    },
+    {
+      "statement": "Cross-provider review; report rather than substitute a missing reviewer",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0008"
+      ]
+    },
+    {
+      "statement": "Follow upstream model catalogues; name models by family, not pinned IDs",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0006",
+        "theo-dec-0004"
+      ]
+    },
+    {
+      "statement": "Label agent-written PRs and comments with model and harness",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0010"
+      ]
+    },
+    {
+      "statement": "Per-event work should scale with what changed, not history size",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-meth-0001"
+      ]
+    },
+    {
+      "statement": "Keep shared functionality in one place and expose it via MCP to many harnesses",
+      "basis": "explicit",
+      "lifecycle": "current",
+      "record_ids": [
+        "theo-dec-0001"
+      ]
+    },
+    {
+      "statement": "Starter templates wire only hard-to-set-up parts",
+      "basis": "explicit",
+      "lifecycle": "historical",
+      "record_ids": [
+        "theo-dec-0005",
+        "theo-meth-0003"
+      ],
+      "contradicted_by": [
+        "theo-dec-0006"
+      ]
+    }
   ],
-  "evidence_ids": []
+  "research_gaps": [
+    "38% (113/300) of sampled t3code PR bodies by t3dotgg carry a Claude Code 'Generated with' marker: wording may be agent-drafted. Per-PR human-vs-agent authorship is unknown.",
+    "No video/stream evidence: YouTube transcripts and Twitch VODs are not lawfully retrievable at scale (see sources.json).",
+    "X posts not collected (no anonymous access; paid API).",
+    "Only 400 of 1446 t3code PRs collected; comments/reviews on t3code PRs not yet collected.",
+    "No held-out prediction evaluation run yet against these records.",
+    "tstack's council writes per-round reviewer scores into PR descriptions (from 2026-10-25). Collecting t3code PRs with a 'Council review' table could give outcome data on the council method itself. Not yet collected.",
+    "tstack's 19 external PRs and 6 issues, and Theo's responses to them, are not yet collected.",
+    "Inferred, not yet tested: Theo names models by family and resolves at run time (theo-meth-0006); Poteto pins slugs with migrations (poteto-dec-0003). A comparison candidate, not a finding."
+  ],
+  "evidence_ids": [
+    "theo-ev-0001",
+    "theo-ev-0002",
+    "theo-ev-0003",
+    "theo-ev-0004",
+    "theo-ev-0005",
+    "theo-ev-0006",
+    "theo-ev-0007",
+    "theo-ev-0008",
+    "theo-ev-0009",
+    "theo-ev-0010",
+    "theo-ev-0011",
+    "theo-ev-0012",
+    "theo-ev-0013",
+    "theo-ev-0014",
+    "theo-ev-0015",
+    "theo-ev-0016",
+    "theo-ev-0017",
+    "theo-ev-0018",
+    "theo-ev-0019",
+    "theo-ev-0020",
+    "theo-ev-0021",
+    "theo-ev-0022",
+    "theo-ev-0023",
+    "theo-ev-0024",
+    "theo-ev-0025",
+    "theo-ev-0026"
+  ]
 }

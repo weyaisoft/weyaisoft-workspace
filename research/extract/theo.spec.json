@@ -1,0 +1,855 @@
+{
+  "engineer_id": "theo",
+  "extracted_at": "2026-11-21",
+  "extractor": "claude-opus-5-5 research session (unreviewed by a human)",
+  "evidence": [
+    {
+      "id": "theo-ev-0001",
+      "url": "https://t3.gg/blog/post/what-is-a-harness",
+      "basis": "explicit",
+      "attribution": "Theo Browne, first-party site t3.gg (linked from GitHub account t3dotgg)",
+      "locator": "section on why T3 Code is exposed as an MCP server",
+      "event_at": null,
+      "published_at": "2026-10-22",
+      "summary": "States that T3 Code keeps its cross-harness features (e.g. multi-harness subagents) in T3 Code and exposes them to agents through an MCP server, instead of rebuilding them as plugins for each harness (Claude Code, Codex, Antigravity, Pi, Cursor...). Frames tools as local code and MCP as code that lives elsewhere.",
+      "quote": "Or we could keep all the code in T3 Code itself, and expose a simple MCP server for the LLMs to use instead",
+      "limitations": [
+        "Page has no machine-readable byline; attribution rests on the first-party domain.",
+        "Publication date read from page text, not metadata.",
+        "When the MCP choice was made in code is not established here."
+      ]
+    },
+    {
+      "id": "theo-ev-0002",
+      "url": "https://github.com/pingdotgg/t3code/pull/5673",
+      "basis": "explicit",
+      "attribution": "PR opened and merged by t3dotgg (pingdotgg/t3code #5673)",
+      "locator": "PR body, Problem / Solution / Not in this PR",
+      "summary": "Failed PR-status lookups get per-branch exponential backoff instead of a flat 20s retry; branches with no remote-tracking ref skip the provider call. Rationale: a throttled poll asked 6x faster than a healthy one and 66% of sampled worktrees were never pushed. Batching the sidebar into one gh pr list per repo was deferred because it changes lookup semantics. Unknown cases fail open: 'hiding a PR badge is worse than spending the lookup'.",
+      "quote": "Failed lookups now back off per branch (20s, 40s, 80s, ... capped at 15 min)",
+      "limitations": [
+        "66% figure is a single-machine sample stated in the PR; no post-merge measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0003",
+      "url": "https://github.com/pingdotgg/t3code/pull/3825",
+      "basis": "explicit",
+      "attribution": "PR opened by t3dotgg; closed without merge",
+      "locator": "PR body, opening paragraphs",
+      "event_at": "2026-07-09T11:09:47Z",
+      "summary": "Proposed broad CPU fixes from a web performance audit: reconnect replay limited to one thread's events, shell reconnects capped at 500 events with snapshot fallback, incremental sidebar summaries, 10 prewarm streams to 1. Explicitly out of scope: bundle size ('desktop-first, big upfront payloads are fine') and streaming-path work. Closed unmerged; reason not stated in the body.",
+      "quote": "These fixes make that work proportional to what actually changed.",
+      "limitations": [
+        "Closed without merge; why it was closed is not in the collected payload (comments not yet collected)."
+      ]
+    },
+    {
+      "id": "theo-ev-0004",
+      "url": "https://github.com/pingdotgg/t3code/pull/5147",
+      "basis": "explicit",
+      "attribution": "PR opened and merged by t3dotgg; reuses a gap cap introduced by RusiruSadathana in #4177; field traces in #996 reported by other users",
+      "locator": "PR body",
+      "summary": "Bounds thread catch-up replay with the existing 1000-event gap cap and falls back to a fresh snapshot; the snapshot HTTP route stops hydrating every payload. Cites field traces of cursors 271k-591k events behind causing OOM crash loops. Framed as short-term containment on the current orchestration layer, not a redesign.",
+      "quote": "This is the short-term containment for the OOM class in #996 / #1686 / #4597 / #2761 on the current orchestration layer",
+      "limitations": [
+        "Measurements are other users' field reports, not a controlled before/after."
+      ]
+    },
+    {
+      "id": "theo-ev-0005",
+      "url": "https://github.com/pingdotgg/t3code/pull/4240",
+      "basis": "explicit",
+      "attribution": "PR opened and merged by t3dotgg; folds in #3950 and #3958 by other contributors",
+      "locator": "PR body sections 1-3",
+      "summary": "Defaults: Claude Opus/Fable default to 1M context while Sonnet stays at 200k, matching Claude Code's own defaults; the Codex default model follows the live model catalog with a preference order and otherwise inherits Codex's flagged default; new worktrees start from origin's default branch. The 200k default is described as a leftover guard that outlived its rationale.",
+      "quote": "the 200k default was a leftover guard from the subscription-gated 1M era (#1556) that outlived its rationale when subscription detection was removed (#1899).",
+      "limitations": [
+        "Sections 1 and 3 come from other contributors' PRs (#3950, #3958); Theo's role is integrating and adjusting them. #1556 and #1899 were authored by juliusmarminge."
+      ]
+    },
+    {
+      "id": "theo-ev-0006",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/25#issuecomment-1162854273",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg on an issue he opened (create-t3-app #25)",
+      "locator": "issue comment",
+      "summary": "Declines adding Prettier to create-t3-app: same stance as declining Jotai/Zustand; users can npm install it.",
+      "quote": "You can just NPM install if you want prettier. No need for us to include.",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0007",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/99#issuecomment-1173667764",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg replying to a Redux request (create-t3-app #99)",
+      "locator": "issue comment",
+      "summary": "States create-t3-app's scope: integrate T3 Stack packages that have annoying setup (tRPC, Prisma), in reply to a request to add Redux.",
+      "quote": "the idea is, very specifically, to integrate the T3 Stack packages with annoying setup stories (tRPC, Prisma etc)",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0008",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/1061#issuecomment-1376636317",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg (create-t3-app #1061)",
+      "locator": "issue comment",
+      "summary": "Declines SvelteKit support: ct3a is built around Next; suggests forking, noting Nuxt and SolidStart equivalents exist.",
+      "quote": "ct3a is very built into next at the moment.",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0009",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/116#issuecomment-1174802442",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg (create-t3-app #116)",
+      "locator": "issue comment",
+      "summary": "Declines running create-t3-app inside existing projects: near impossible, and would be a different tool.",
+      "quote": "IMO this would be a different tool (and should probably be built by the maintainers of the specific deps)",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0010",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/480#issuecomment-1252749342",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg (create-t3-app #480, opened by gabrielelpidio)",
+      "locator": "issue comment",
+      "summary": "Supports adding prettier-plugin-tailwindcss: necessary for the proper Tailwind experience and worth it for awareness.",
+      "quote": "imo this plugin is necessary for the _proper_ tailwind experience",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0011",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/516",
+      "basis": "explicit",
+      "attribution": "Issue opened by t3dotgg (create-t3-app #516); closed as completed by #517",
+      "locator": "issue body",
+      "summary": "Asks to add Prettier and Tailwind's Prettier plugin to the templates by default and says he will poll his stream chat; follow-up comments post poll screenshots (not machine-read).",
+      "quote": "I'm ready to die on this hill we should add this but I'll poll chat in a second",
+      "limitations": [
+        "Poll result is only in images; not verified."
+      ]
+    },
+    {
+      "id": "theo-ev-0012",
+      "url": "https://github.com/t3-oss/create-t3-app/pull/517",
+      "basis": "observed",
+      "attribution": "PR by gabrielelpidio, merged 2022-09-29; NOT authored by Theo",
+      "locator": "PR body",
+      "summary": "Implements #516: adds prettier and prettier-plugin-tailwindcss to CLI output.",
+      "quote": "Add prettier and prettier-plugin-tailwindcss",
+      "limitations": [
+        "Implementation by another contributor; shows the outcome of Theo's request, not his code."
+      ]
+    },
+    {
+      "id": "theo-ev-0013",
+      "url": "https://github.com/t3-oss/create-t3-app/pull/582",
+      "basis": "explicit",
+      "attribution": "PR by juliusmarminge, merged 2022-10-07; NOT authored by Theo",
+      "locator": "PR body, Changelog",
+      "summary": "Moves Prettier out of the base app into the Tailwind installer, citing the project's 'you can npm install it' principle.",
+      "quote": "No real need to install prettier in the base application - goes against the `you can npm install it` so moved it to the tailwind installer",
+      "limitations": [
+        "Theo's involvement in this PR is unknown (reviews not collected)."
+      ]
+    },
+    {
+      "id": "theo-ev-0014",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/README.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "README",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "Publishes the agent skills he uses daily for Claude Code and Codex. Some use T3 Code features when available and fall back to native tools. Personal settings such as council members belong in CLAUDE.md/AGENTS.md so the skills can be updated without losing them.",
+      "quote": "The agent skills I use every day, cleaned up so anyone can use them.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0015",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/council/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/council/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "council: three delegates, one strong model from each of three providers at high effort; names models by family ('latest flagship'), not pinned IDs; report rather than substitute an unavailable member; read-only review; score out of 10 per round, recorded in the PR description; loop until all are satisfied; fight scope creep.",
+      "quote": "If you cannot reach three providers, or a named member is unavailable, report it instead of substituting.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0016",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/sol-loop/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/sol-loop/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "sol-loop: one GPT Sol reviewer in a loop; default budget 3 rounds, 5 only for security/permissions/auth/data loss/concurrency; stop on nits only; blocker/should/nit severity; agree with the smallest fix, preferring delete or narrow; 'Budget end is not approval'; do not hardcode the model ID.",
+      "quote": "Make the most minimal possible changes to appease the Sol reviewers.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0017",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/full-send/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/full-send/SKILL.md, Proof and Merge gate",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "full-send: autonomous path to a merged PR only on an explicit request. Proof must be self-observed in the session (reproduce, fix, re-run; CI checks; one failing-first test). Merge gate: proof covers the diff, green checks, bot findings fixed or dismissed with reasons, branch up to date. Never --admin. Questions go through the harness question tool.",
+      "quote": "Green mocked tests do not prove that the user experience works.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0018",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/babysit-pr/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/babysit-pr/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "babysit-pr: one watcher per PR (T3 Code watch_pull_request or the bundled pr-wait script), never a hand-written polling loop, because all watchers on an account share one GitHub rate limit; fall back to REST when GraphQL is exhausted; verify bot findings; keep PR size to the goal and decline cheap-looking extras as follow-ups.",
+      "quote": "Prefer the fix that deletes or narrows code.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0019",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/file-pr/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/file-pr/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "file-pr: titles say why the change matters; descriptions lead with the problem from the user's prompt, not an implementation inventory; end every description with the public model name and harness that made the change; open real (non-draft) PRs so review bots run.",
+      "quote": "End the description with the public model name and harness that made the changes",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it.",
+        "Relevant to E-Profiles attribution: PRs filed with this skill declare the model and harness that wrote them."
+      ]
+    },
+    {
+      "id": "theo-ev-0020",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/modernize/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/modernize/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "modernize: judge whether an old PR still belongs before rebasing; dispositions MODERNIZE / REWORK / CLOSE; no conflicts is not proof of currency; force-with-lease only; separate observed facts from judgment.",
+      "quote": "Be willing to recommend `CLOSE`.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0021",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/takeover/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/takeover/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "takeover: finish someone else's PR or agent thread, importing their commits and preserving human authorship and co-author credit; treat the handoff as context, not proof; re-verify independently.",
+      "quote": "Model attribution is not a substitute for contributor credit.",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0022",
+      "url": "https://github.com/t3dotgg/tstack/blob/11e37a74d0a6868c121cd0910ab2b3bd9873b92a/skills/leaving-pr-comments/SKILL.md",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "skills/leaving-pr-comments/SKILL.md",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "summary": "Every agent-authored GitHub comment posted on the user's behalf starts with a note callout naming the model and the user; lead with the conclusion; distinguish verified facts from judgment.",
+      "quote": "Prefix every agent-authored comment left on the user's behalf with this GitHub",
+      "limitations": [
+        "Snapshot at commit 11e37a7 (2026-11-11); earlier wording differs where commits changed it."
+      ]
+    },
+    {
+      "id": "theo-ev-0023",
+      "url": "https://github.com/t3dotgg/tstack/commit/30c48051900a474c6e7b0d0324adcf1750573d83",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 30c4805",
+      "event_at": "2026-10-24T23:34:05Z",
+      "published_at": "2026-10-24T23:34:05Z",
+      "summary": "Same day as publishing: full-send and full-stop gain a testing permission that overrides project ask-first rules (computer use, browser, devices, dev servers) for tests the proof needs, but not production, data deletion or harness approval prompts.",
+      "quote": "A \"full send\" request is the permission.",
+      "limitations": []
+    },
+    {
+      "id": "theo-ev-0024",
+      "url": "https://github.com/t3dotgg/tstack/commit/7de017b3fc9d50c03cf3ecb98fb71e0ca65a78bd",
+      "basis": "observed",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 7de017b",
+      "event_at": "2026-10-25T02:25:50Z",
+      "published_at": "2026-10-25T02:25:50Z",
+      "summary": "council starts asking each delegate for a score out of 10 per round and writing a scores table into the PR description.",
+      "quote": "For a code review, ask each delegate for a score out of 10.",
+      "limitations": [
+        "Commit states what, not why."
+      ]
+    },
+    {
+      "id": "theo-ev-0025",
+      "url": "https://github.com/t3dotgg/tstack/commit/1085050f3baed1ac724caa4a8166145fb2ac88af",
+      "basis": "observed",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 1085050",
+      "event_at": "2026-10-28T02:38:02Z",
+      "published_at": "2026-10-28T02:38:02Z",
+      "summary": "council: fix outstanding PR comments and known issues and run checks before calling the council, instead of deferring known fixes to the review.",
+      "quote": "Before an audit, address outstanding PR comments, fix known issues, and run",
+      "limitations": [
+        "Commit states what, not why."
+      ]
+    },
+    {
+      "id": "theo-ev-0026",
+      "url": "https://github.com/t3dotgg/tstack/commit/11e37a74d0a6868c121cd0910ab2b3bd9873b92a",
+      "basis": "explicit",
+      "attribution": "t3dotgg, sole committer of personal repo t3dotgg/tstack (MIT)",
+      "locator": "commit 11e37a7",
+      "event_at": "2026-11-11T11:33:02Z",
+      "published_at": "2026-11-11T11:33:02Z",
+      "summary": "council: act on each delegate's result as it arrives instead of waiting idle; do not edit files a delegate is still reviewing; a user-marked non-blocking delegate is not waited for and its late score is not recorded.",
+      "quote": "Check findings when each result comes in.",
+      "limitations": [
+        "Commit carries a 'Co-Authored-By: Claude Fable 5.2' trailer: wording partly agent-written."
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "theo-dec-0001",
+      "problem": "Give agents running in different harnesses (Claude Code, Codex, etc.) access to T3 Code features such as multi-harness subagents.",
+      "constraints": [
+        "T3 Code wraps several third-party harnesses rather than owning one"
+      ],
+      "alternatives": [
+        "Rebuild the features as a plugin for each harness (Claude Code, Codex, Antigravity, Pi, Cursor...)"
+      ],
+      "choice": "Keep the code in T3 Code and expose it to agents through one MCP server.",
+      "rationale": "Keeps all the code in one place instead of one plugin per harness (quoted framing in theo-ev-0001).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0001"
+      ],
+      "event_at": null,
+      "published_at": "2026-10-22",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0002",
+      "problem": "PR-status polling amplified GitHub API rate limiting shared with the user's own agents.",
+      "constraints": [
+        "GitHub API quota shared with agents running gh",
+        "Badge must not disappear wrongly"
+      ],
+      "alternatives": [
+        "Flat 20s retry on failure (previous behaviour)",
+        "Detect pushed branches via upstream config (rejected: git push without -u writes no upstream)",
+        "Batch the sidebar into one gh pr list per repo (deferred to a separate PR)"
+      ],
+      "choice": "Per-branch exponential backoff on failed lookups; skip lookups for branches with no remote-tracking ref; fail open when unsure.",
+      "rationale": "Throttled polls ran 6x faster than healthy ones and backoff never engaged; 66% of sampled worktrees could never match a PR.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0002"
+      ],
+      "event_at": "2026-08-08",
+      "published_at": "2026-08-08",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2026-08-08. No post-merge measurement in collected sources.",
+      "questions": [
+        "q-upstream-failures"
+      ]
+    },
+    {
+      "id": "theo-dec-0003",
+      "problem": "Reconnecting to large T3 Code databases caused OOM crash loops (unbounded global event replay and full snapshot hydration).",
+      "constraints": [
+        "Current orchestration layer stays in place",
+        "No client change"
+      ],
+      "alternatives": [
+        "Broader CPU/perf rework (#3825, closed unmerged)",
+        "Unbounded replay (previous behaviour)"
+      ],
+      "choice": "Bound thread catch-up replay with the existing 1000-event gap cap and fall back to a fresh snapshot; serve the snapshot route from the command read model.",
+      "rationale": "Explicitly 'short-term containment' for the OOM class on the current layer.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0004",
+        "theo-ev-0003"
+      ],
+      "event_at": "2026-07-31",
+      "published_at": "2026-07-31",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2026-07-31. Effect on crash rate not measured in collected sources.",
+      "questions": [
+        "q-unbounded-work"
+      ]
+    },
+    {
+      "id": "theo-dec-0004",
+      "problem": "Stale hard-coded model and context defaults in T3 Code.",
+      "constraints": [
+        "Must track fast-moving upstream model catalogs"
+      ],
+      "alternatives": [
+        "Keep pinned slugs (gpt-5.4) and a blanket 200k context default"
+      ],
+      "choice": "Defaults follow upstream: Codex's live catalog with a preference order, Claude Code's own context defaults per model; worktrees start from origin's default branch.",
+      "rationale": "The 200k guard outlived its rationale; pinning a stale slug kept mobile on gpt-5.4.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0005"
+      ],
+      "event_at": "2026-07-22",
+      "published_at": "2026-07-21",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Merged 2026-07-22.",
+      "questions": [
+        "q-model-pinning"
+      ]
+    },
+    {
+      "id": "theo-dec-0005",
+      "problem": "Which tools create-t3-app should include by default.",
+      "constraints": [
+        "Next.js-based starter (2022-2023)"
+      ],
+      "alternatives": [
+        "Include popular extras on request: Prettier, Redux, Jotai/Zustand",
+        "Support other frameworks (SvelteKit)",
+        "Add parts to existing projects"
+      ],
+      "choice": "Include only T3 Stack packages with annoying setup (tRPC, Prisma); leave installable extras to users; stay Next-only; decline in-place mode as a different tool.",
+      "rationale": "Users can npm install extras themselves; the template's value is wiring the hard parts.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0006",
+        "theo-ev-0007",
+        "theo-ev-0008",
+        "theo-ev-0009"
+      ],
+      "event_at": "2022-06-22",
+      "published_at": "2022-06-22",
+      "collected_at": "2026-11-21",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Prettier exception reversed three months later; see theo-evo-0001.",
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "theo-dec-0006",
+      "problem": "Whether create-t3-app templates should ship Prettier with the Tailwind class-sorting plugin.",
+      "constraints": [
+        "Conflicts with the 'you can npm install it' scope rule in theo-dec-0005"
+      ],
+      "alternatives": [
+        "Leave Prettier out (his June 2022 stance)"
+      ],
+      "choice": "Ship Prettier and prettier-plugin-tailwindcss by default.",
+      "rationale": "The plugin is 'necessary for the _proper_ tailwind experience' and raises awareness; put to a stream-chat poll.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0010",
+        "theo-ev-0011",
+        "theo-ev-0012"
+      ],
+      "event_at": "2022-09-28",
+      "published_at": "2022-09-28",
+      "collected_at": "2026-11-21",
+      "lifecycle": "superseded",
+      "supersedes": "theo-dec-0005",
+      "outcome": "Implemented by another contributor (#517, 2022-09-29); narrowed by a maintainer 8 days later to Tailwind installs only (#582).",
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "theo-dec-0007",
+      "problem": "Share his day-to-day agent workflows across harnesses.",
+      "constraints": [
+        "Must work in Claude Code and Codex",
+        "T3 Code features not always present"
+      ],
+      "alternatives": [],
+      "choice": "Publish plain SKILL.md skills (MIT) that use T3 Code tools when available and fall back to native tools; users keep personal settings in CLAUDE.md/AGENTS.md.",
+      "rationale": "'cleaned up so anyone can use them'; settings outside the skills so updates don't overwrite them.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0014"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "About 4.3k stars and 339 forks by 2026-11-21 (adoption, not effectiveness).",
+      "questions": [
+        "q-capability-distribution"
+      ]
+    },
+    {
+      "id": "theo-dec-0008",
+      "problem": "Get independent review of agent-written changes.",
+      "constraints": [
+        "Needs subagents on other providers' models (T3 Code delegate_task or equivalent)"
+      ],
+      "alternatives": [
+        "Substitute a model when a provider is unreachable (explicitly rejected)",
+        "Single-reviewer loop (kept as sol-loop for the default full-send path)"
+      ],
+      "choice": "council: one flagship model from each of three providers, read-only, scored per round in the PR description, looping until all are satisfied, with scope held by the lead agent.",
+      "rationale": null,
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0015",
+        "theo-ev-0024",
+        "theo-ev-0025",
+        "theo-ev-0026"
+      ],
+      "event_at": "2026-11-11",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-review-who",
+        "q-review-loop",
+        "q-model-defaults"
+      ]
+    },
+    {
+      "id": "theo-dec-0009",
+      "problem": "Let an agent take a change to a merged PR while nobody watches.",
+      "constraints": [
+        "Only on an explicit 'full send' request",
+        "No production changes, data deletion or bypassing branch protection"
+      ],
+      "alternatives": [
+        "full-stop: same workflow but stop at ready-to-merge"
+      ],
+      "choice": "full-send with self-observed proof, sol-loop review, babysitting and a merge gate; the request also grants test methods that project rules would otherwise gate behind asking.",
+      "rationale": "The user is not watching, so questions go unseen and ending a turn stops the work.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0017",
+        "theo-ev-0023"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-autonomy-limits",
+        "q-proof",
+        "q-ask-or-decide"
+      ]
+    },
+    {
+      "id": "theo-dec-0010",
+      "problem": "Make agent-written work visible as such on GitHub.",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "PR descriptions end with the model and harness that made the change; agent comments carry a callout naming the model and the user it acts for; human credit is preserved on takeovers.",
+      "rationale": null,
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0019",
+        "theo-ev-0022",
+        "theo-ev-0021"
+      ],
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-agent-attribution"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "id": "theo-meth-0001",
+      "name": "Make per-event work proportional to what changed, not to history size",
+      "description": "Replace history-sized scans and re-serialisation with incremental updates, per-thread reads and caps with snapshot fallback.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "theo-ev-0003",
+        "theo-ev-0004"
+      ],
+      "conditions": [
+        "Event-sourced app state with long-lived histories",
+        "Applied as containment on an existing architecture"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-unbounded-work"
+      ]
+    },
+    {
+      "id": "theo-meth-0002",
+      "name": "Fail open on uncertain checks; back off only on observed failure",
+      "description": "When a cheap pre-check cannot decide (no remotes, probe failed), keep the old behaviour and spend the call; slow down per key on failures instead of globally.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0002"
+      ],
+      "conditions": [
+        "User-visible status where a false negative is worse than an extra API call"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-upstream-failures"
+      ]
+    },
+    {
+      "id": "theo-meth-0003",
+      "name": "Starter templates wire only the hard-to-set-up parts",
+      "description": "Default-include only dependencies whose integration is painful; anything a user can just npm install stays out.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0006",
+        "theo-ev-0007",
+        "theo-ev-0013"
+      ],
+      "conditions": [
+        "create-t3-app, 2022-2023"
+      ],
+      "validation": null,
+      "lifecycle": "historical",
+      "supersedes": null,
+      "questions": [
+        "q-template-defaults"
+      ]
+    },
+    {
+      "id": "theo-meth-0004",
+      "name": "Bounded review loops with severity triage and active scope defence",
+      "description": "Fixed round budget (3, up to 5 for security/data/concurrency); blocker/should/nit; nits and out-of-scope items declined in a line and listed as follow-ups; prefer fixes that delete or narrow code; budget end is not approval.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0016",
+        "theo-ev-0018",
+        "theo-ev-0015"
+      ],
+      "conditions": [
+        "Agent-written PRs reviewed by other models"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-review-loop"
+      ]
+    },
+    {
+      "id": "theo-meth-0005",
+      "name": "Proof means evidence observed in the session, not mocked tests",
+      "description": "Reproduce, fix, re-run the same reproduction; run CI's checks; add one failing-first test; run the app for UI/runtime behaviour.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0017",
+        "theo-ev-0021"
+      ],
+      "conditions": [
+        "Autonomous agent PRs"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-proof"
+      ]
+    },
+    {
+      "id": "theo-meth-0006",
+      "name": "Name models by family and resolve the latest at run time",
+      "description": "Skills say 'latest Sol' or 'latest flagship from each provider' and forbid hardcoding IDs; the user's settings can name members.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "theo-ev-0015",
+        "theo-ev-0016",
+        "theo-ev-0005"
+      ],
+      "conditions": [
+        "Fast-moving model catalogues"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-model-pinning"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "theo-evo-0001",
+      "change": "From declining Prettier in create-t3-app ('No need for us to include', 2022-06-22) to opening an issue to ship Prettier plus the Tailwind plugin by default (2022-09-28).",
+      "event_at": "2022-09-28",
+      "published_at": "2022-09-28",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0005"
+      ],
+      "after_ids": [
+        "theo-dec-0006"
+      ],
+      "reason": "The Tailwind class-sorting plugin, which he called necessary for the proper Tailwind experience (theo-ev-0010).",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0006",
+        "theo-ev-0010",
+        "theo-ev-0011"
+      ]
+    },
+    {
+      "id": "theo-evo-0002",
+      "change": "Prettier moved out of the base app into the Tailwind installer by maintainer juliusmarminge (#582), restoring the 'you can npm install it' rule for non-Tailwind apps. A project change, not attributed to Theo.",
+      "event_at": "2022-10-07",
+      "published_at": "2022-10-06",
+      "collected_at": "2026-11-21",
+      "before_ids": [
+        "theo-dec-0006"
+      ],
+      "after_ids": [],
+      "reason": "Stated by juliusmarminge: base install contradicted the 'you can npm install it' rule.",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0013"
+      ]
+    },
+    {
+      "id": "theo-evo-0003",
+      "change": "A broad CPU/perf PR (#3825, 2026-07-09) closed unmerged; three weeks later a narrower bounded-replay containment fix (#5147) merged.",
+      "event_at": "2026-07-31",
+      "published_at": "2026-07-31",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0003"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0003",
+        "theo-ev-0004"
+      ]
+    },
+    {
+      "id": "theo-evo-0004",
+      "change": "council gained per-round scores out of 10 recorded in the PR description (one day after publishing).",
+      "event_at": "2026-10-25",
+      "published_at": "2026-10-25",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0008"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0024"
+      ]
+    },
+    {
+      "id": "theo-evo-0005",
+      "change": "council now requires fixing known issues and outstanding comments before review rather than deferring them to the review.",
+      "event_at": "2026-10-28",
+      "published_at": "2026-10-28",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0008"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0025"
+      ]
+    },
+    {
+      "id": "theo-evo-0006",
+      "change": "council switched from waiting for all delegates to acting on each result as it arrives; non-blocking delegates are not waited for.",
+      "event_at": "2026-11-11",
+      "published_at": "2026-11-11",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0008"
+      ],
+      "reason": "Commit message: 'Check findings when each result comes in.'",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0026"
+      ]
+    },
+    {
+      "id": "theo-evo-0007",
+      "change": "Hours after publishing, full-send and full-stop gained a testing permission overriding project ask-first rules for proof-needed tests.",
+      "event_at": "2026-10-24",
+      "published_at": "2026-10-24",
+      "collected_at": "2026-11-21",
+      "before_ids": [],
+      "after_ids": [
+        "theo-dec-0009"
+      ],
+      "reason": null,
+      "reason_basis": "unknown",
+      "evidence_ids": [
+        "theo-ev-0023"
+      ]
+    }
+  ]
+}

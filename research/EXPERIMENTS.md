@@ -1,0 +1,119 @@
+# Experiment log
+
+Small, reversible experiments. Each entry: question, setup, measurement, verdict, next step.
+
+## E1 — Bounded GitHub/feed/page collector (2026-11-21)
+
+**Question.** Can a stdlib-only collector pull attributable items incrementally, idempotently and cheaply enough to scale later?
+
+**Setup.** `tools/collect.py` with four adapters (`github-items`, `github-actions`, `feed`, `page`), request budget, retry/backoff, robots.txt checks for web hosts, per-query cursors, dedup by `(upstream_id, sha256)`, revision numbering, raw payloads outside Git.
+
+**Measured.**
+
+| Run | Items | Requests | Wall time |
+|---|---|---|---|
+| poteto PRs in cursor/plugins | 186 | 2 | 3.4 s |
+| poteto PRs in react/react | 567 | 6 | 11.7 s |
+| theo PRs in pingdotgg/t3code (first 300 of 1446) | 300 | 3 | 4.3 s |
+| immediate re-run (cursor/plugins) | 0 new, 1 unchanged | 1 | 0.6 s |
+| no.lol RSS | 33 | 2 (incl. robots.txt) | 0.7 s |
+
+Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not committed).
+
+**Found and fixed.** Cursors were keyed per source, so a narrow ad-hoc query moved the main incremental cursor forward and would have skipped items. Now keyed per distinct query; `--since` overrides never write a cursor. Windows console encoding crashed on non-ASCII output; stdout is now UTF-8.
+
+**Found, not fixed.**
+- **Agent-written PR text.** 113 of 300 (38%) sampled t3code PR bodies by t3dotgg carry a Claude Code "Generated with" marker; 96 of 186 (52%) of poteto's cursor/plugins bodies carry a Cursor agent marker. Account authorship ≠ personal wording. `build_records.py` now adds a limitation to any evidence whose payload has a marker. Unmarked bodies may also be agent-written.
+- Search API caps a query at 1,000 results; the ascending `updated` cursor handles it across runs but one run cannot exceed it.
+- Envelope log growth: about 0.9 KB per item. At full roster scale (tens of thousands of items) it should move out of Git or be compacted. Decide when it passes about 20 MB.
+
+**Discovery miss (found by the owner, 2026-11-21).** `t3dotgg/tstack` (Theo's personal agent skills, 2026-10-24, about 4.3k stars) was not in the seed catalogue. My first pass only expanded catalogue repos for Theo. I listed Poteto's own non-fork repos but did not do the same for Theo. Fix: discovery for every engineer must list the account's own non-fork repos sorted by push date and add any active ones as sources. `github-commits` and `github-files` adapters were added to collect it (6 commits, 15 files at a pinned SHA, 21 requests).
+
+**Verdict.** Works at this scale. Not yet scheduled or autonomous. Next: a `plan` file per engineer listing the queries to refresh, plus a scheduler (cron/CI) once extraction quality justifies more volume.
+
+## E2 — Agent access: budgeted context, trace, MCP adapter (2026-11-21)
+
+**Question.** Can agents get a small, citable pack quickly, and does an MCP surface add value over the CLI?
+
+**Setup.** `context` now returns compact records with evidence URLs under a character budget, with `--as-of` (only records whose evidence was published by that date). Added `trace` (record → evidence → collection envelopes and revisions → related records) and `timeline`. `tools/eprofiles_mcp.py` is a stdio MCP server, about 170 lines, that calls the same functions. `.mcp.json` registers it for Claude Code in this repo.
+
+**Measured** (5 tasks, Theo + Poteto, Windows, Python 3.14):
+
+| | Value |
+|---|---|
+| MCP initialize + tools/list | 36 ms; tool schemas 2,630 chars |
+| MCP `eprofiles_context` median | 5.4 ms |
+| CLI `context` median (new process each call) | 58 ms |
+| Pack size, default budget 6,000 chars | ~1,400 tokens |
+| Top-1 hit relevant (4 in-domain tasks) | 4/4 by inspection |
+| Off-domain task ("Kubernetes operator in Go") | 0 matches (correct) |
+| `trace` of one decision | 11 KB |
+
+**Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
+
+## E6 — Removing unevidenced limits; /wwtd; roster discovery (2026-11-21)
+
+**Owner rule:** no caps or limits without evidence that they are needed.
+
+**Removed:** item and request defaults in the collector and discovery (now optional flags; the server's own rate-limit headers govern), the 120 s ceiling on rate-limit waits (we now wait for GitHub's reset time), title, error and HTML truncation, the cap of 6 repos per engineer and the 365-day activity window (all own non-fork repos, archived ones marked, with full pagination), the result limits in the CLI and MCP (records, search, context, `max_questions`), the 2-comparison / 40% sub-budget in context packs, top-3 records and top-4 evidence per option, the length caps on logged decisions, and summary truncation. In the advisor, the invented numeric score weights, the 60-day volatility window with its "≥2 changes" warning, and the 1.0 "clear choice" margin are replaced by the `docs/EVIDENCE.md` tiers and factual change dates.
+
+**Kept, with evidence:**
+- GitHub search 10-page loop: page 11 returns HTTP 422 "Only the first 1000 search results are available" (checked live 2026-11-21).
+- Question relevance filter (0.5 × best): E4 measured unrelated comparisons being attached without it.
+- Context `max_chars` budget (default 6000, `0` = none): `docs/AGENT-INTERFACE.md` requires strict context budgets. The default matches the E2 measurement (packs of about 1.4k tokens).
+- Excluding forks from discovery: attribution rule (a fork is not the engineer's own work).
+- Bounded retries on 5xx and network errors (4 attempts with backoff): unbounded retries against a server that is down would hang the run. Rate-limit responses now wait for the server's reset instead.
+
+**Effect on /wwtd:** with tiers instead of invented weights, every current fork is `no-clear-choice`. All options are explicit statements and none has tested effectiveness. The earlier "clear choice" on model pinning came from the weights, not the evidence.
+
+**Discovery for the 13 unresearched engineers** (`tools/discover.py --all-unresearched`, live GitHub API and first-party sites): 1,835 candidate sources were added using about 75 requests in total. All 13 GitHub accounts resolve to the roster names. Four sites advertise feeds (antfu.me, simonwillison.net, steipete.me, mitchellh.com). The GitHub profiles carry an `identity_check` block. Nothing is marked as evidence. Thin own-repo footprints: Anders Hejlsberg (4 repos; work lives in org repos), DHH (8; work in rails/basecamp orgs), Linus Torvalds (9; the GitHub repo is a mirror and discussion happens on mailing lists). These need org-repo and mailing-list adapters.
+
+## E5 — Decision tools for agents (2026-11-21)
+
+**Question.** Can an agent get from 'I face decision X under constraints Y' to a grounded, testable decision through the engine, and report back?
+
+**Built.** `tools/advisor.py` with `decide`, `record_decision` (decision, then outcome by `decision_id`) and `request_gap`, exposed in the CLI and as MCP tools with read-only/local-write annotations. Suggestions are rule-based (see `docs/AGENT-INTERFACE.md`).
+
+**Measured.**
+- `decide` output for a two-question decision: about 13 KB (~3.3k tokens). Off-domain decisions return `unmatched` with no suggestion.
+- A word-overlap constraint matcher produced noise ("only", "models", "prs") on the first realistic decision. **Removed.** Fit to constraints is left to the calling agent.
+- A test exposed a **temporal leak**: `--as-of 2026-10-01` still returned Theo's 'name models by family' method, because one of its evidence items predated the cut-off while its wording came from later tstack evidence. `knowable()` is now strict: all cited evidence must be published by `as_of`.
+- **Usability check (1 run, claude-sonnet-5-5 as consumer).** Scenario: set up review of agent PRs with only Anthropic and OpenAI available and same-day merges. The agent spotted that Theo's council needs three providers and Poteto's panel needs a Gemini seat. It chose a two-family panel with a capped loop and severity triage, cited 5 record ids, proposed a scaled-down cmp-0001 test, and produced a `record-decision` payload that validated without changes. One misreading: it said Poteto's panel runs at max effort, but her current defaults cap at xhigh. Attribution-wise it described the sources as 'low-confidence, self-reported' and claimed no endorsement.
+
+**Verdict.** Useful enough to keep. Next: try the MCP route from a live Claude Code / T3 Code session in another repo. Measure whether `decide` changes decisions versus no tool on a set of real decisions, using logged outcomes. Make volatility and current-default details harder to misread (e.g. put the latest effective state first in each option).
+
+## E4 — Engineering buckets and cross-engineer comparisons (2026-11-21)
+
+**Question.** Does sorting decisions and methods into buckets of decision questions (1) make alignment and difference between engineers visible, and (2) improve retrieval?
+
+**Setup.** `taxonomy/buckets.json`: 12 buckets and 18 questions, grown from the 27 existing decisions and methods. Every decision and method is tagged with `questions`. `comparisons/comparisons.jsonl` has 5 comparisons (`basis: inferred`), one per question where both engineers have records. New commands `buckets` and `compare`, plus MCP tools. Search text now includes the bucket and question wording and keywords. Context packs lead with up to 2 relevant comparisons.
+
+**Coverage (Theo + Poteto).** 5 questions compared: review-who and model-defaults are `partially-aligned`/`context-dependent`, model-pinning `differs`, ask-or-decide and capability-distribution `partially-aligned`. 13 questions have only one engineer. Those are research targets, e.g. Theo on orchestration, Poteto on proof, autonomy limits and attribution.
+
+**Retrieval** (`research/eval/retrieval-v0.json`, 10 hand-labelled queries, `run_retrieval.py`):
+
+| | relevant record in top 3 | mean recall within top 8 |
+|---|---|---|
+| Before buckets | 8/10 | 0.67 |
+| After buckets | 9/10 | 0.97 |
+
+Comparisons attached to packs: plausible for 8/10 queries. One is spurious ("API throttling" got the capability-distribution comparison because a lexically matching MCP record ranked first) and one is borderline.
+
+**Threats.** The same author (me) wrote the question keywords, the record tags and the query labels, so the gain is likely overstated. The labels need re-doing blind by someone who has not seen the taxonomy. Raw word-overlap scoring still favours long records: "autonomous agent reviews and merges its own PR" still ranks Poteto's orchestration records first.
+
+**Verdict.** Keep. The taxonomy is cheap, validated (unknown question ids, comparisons citing untagged records and single-engineer comparisons all fail `validate`), and it already turned up one tagging inconsistency. Next: blind query labels; normalise scores by record length; test the comparison hypotheses, starting with cmp-0001 (reviewer setups on planted defects), which also covers cmp-0004.
+
+## E3 — Held-out prediction, MCQ v0 (2026-11-21) — INVALID DESIGN
+
+Details: `research/eval/heldout-mcq-v0.json`.
+
+**Setup.** 6 decisions dated after the model's knowledge cutoff (June 2026), 4 options each. The baseline got no context. The context arm got `context --as-of <day before>` packs.
+
+**Result.** Baseline 6/6, context 5/6. **No conclusion.** Threats:
+1. The correct options were more specific than the distractors. The baseline's own reasons cite that specificity.
+2. All six packs sat in one prompt, so a later question's pack exposed an earlier question's answer. The context arm noticed and used it.
+3. n=6 with one run per arm.
+
+**One useful signal.** The context arm missed Q2 by anchoring on the latest snapshot ("panels at high"). For an engineer who changes defaults within days (5 model-default changes in 2 months), a profile can pin the agent to a state that is already stale. Context packs should show how fast an engineer changes, not only the latest state.
+
+**Next design (v1).** Open-ended prediction ("what will they do, and why"), graded blind by a different model family against a rubric from the held-out record. One question per prompt. Length-matched options if MCQ is kept. At least 20 items across both engineers, 3 runs per arm. Also an engineering-task arm: does the pack change the quality of a real decision, judged against later outcomes, not only whether it predicts the engineer?

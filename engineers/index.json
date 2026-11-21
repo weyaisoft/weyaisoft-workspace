@@ -11,7 +11,7 @@
         "ai-agents",
         "engineering-workflows"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "researching_sample"
     },
     {
       "id": "theo",
@@ -23,7 +23,7 @@
         "developer-tools",
         "ai-applications"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "researching_sample"
     },
     {
       "id": "primeagen",
@@ -34,7 +34,7 @@
         "performance",
         "developer-tools"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "jarred-sumner",
@@ -45,7 +45,7 @@
         "performance",
         "developer-tools"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "tanner-linsley",
@@ -57,7 +57,7 @@
         "full-stack",
         "api-design"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "anthony-fu",
@@ -69,7 +69,7 @@
         "vue",
         "developer-experience"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "evan-you",
@@ -81,7 +81,7 @@
         "framework-design",
         "bundlers"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "mario-zechner",
@@ -92,7 +92,7 @@
         "tooling",
         "minimalism"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "simon-willison",
@@ -104,7 +104,7 @@
         "databases",
         "developer-tools"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "peter-steinberger",
@@ -115,7 +115,7 @@
         "automation",
         "developer-tools"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "mitchell-hashimoto",
@@ -127,7 +127,7 @@
         "systems",
         "developer-tools"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "linus-torvalds",
@@ -139,7 +139,7 @@
         "performance",
         "code-review"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "antirez",
@@ -151,7 +151,7 @@
         "algorithms",
         "performance"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "dhh",
@@ -162,7 +162,7 @@
         "web-architecture",
         "developer-productivity"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     },
     {
       "id": "anders-hejlsberg",
@@ -174,7 +174,7 @@
         "type-systems",
         "language-design"
       ],
-      "stage": "seeded_unresearched"
+      "stage": "sources_discovered"
     }
   ]
 }

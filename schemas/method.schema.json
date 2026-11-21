@@ -23,6 +23,11 @@
     "description": {
       "type": "string"
     },
+    "questions": {
+      "description": "Decision question ids from taxonomy/buckets.json that this method answers.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
     "basis": {
       "enum": [
         "explicit",
