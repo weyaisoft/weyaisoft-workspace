@@ -21,7 +21,8 @@
         "readback.owner_answers",
         "readback.item",
         "readback.item_open",
-        "readback.names_item"
+        "readback.names_item",
+        "readback.not_owner"
       ],
       "lists": [
         "readback.read_only"
@@ -177,6 +178,21 @@
         "NVIDIA GeForce RTX 4090",
         "Sieve reads it in memory and never prints it",
         "risk-assessment-for-the-quarterly-plan"
+      ]
+    },
+    "readback.not_owner": {
+      "what": "A prompt Claude Code sends on its own, not the owner's words: a background task's notice or a message from another session (checked 2026-11-21: notices arrive as \"<task-notification>...\").",
+      "regex": "^\\s*<(?:task-notification|cross-session-message)\\b",
+      "flags": "i",
+      "must_match": [
+        "<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>",
+        "  <cross-session-message from=\"worker\">done</cross-session-message>"
+      ],
+      "must_not_match": [
+        "yes",
+        "yes to all 3",
+        "what does <task-notification> mean?",
+        "<b>yes</b> go ahead"
       ]
     },
     "readback.item": {

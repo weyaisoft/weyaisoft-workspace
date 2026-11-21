@@ -69,6 +69,9 @@ const PARTS: Record<string, Part> = {
       const path = String(input.transcript_path ?? "");
       let before = lastReply(path);
       const prompt = String(input.prompt ?? "");
+      // A background task's notice or another session's message is not the owner speaking: it asks for no read-back,
+      // confirms none, and leaves the hold as it is (owner, 2026-11-21).
+      if (pattern(c, "readback.not_owner").test(prompt)) return "";
       // A read-back still waits and the agent's last reply only points back to it (answering a question of the
       // owner's, asking nothing new): the owner's answer is to that read-back (owner, 2026-11-21).
       if (readback.isPending(folder) && !pattern(c, "readback.mark").test(before) && !pattern(c, "readback.asks").test(readback.prose(before))) {
