@@ -15,6 +15,7 @@ import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
+import * as brief from "./brief.js";
 import { readingPass } from "./reading.js";
 import { refreshRules } from "./rules.js";
 import { lastReply } from "./transcript.js";
@@ -47,6 +48,8 @@ interface Part {
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean) => void;
   /** At Stop; it may call models, whose announcements the hook passes on. */
   onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
+  /** At SessionStart: text for the agent. */
+  onStart?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string;
 }
 
 const PARTS: Record<string, Part> = {
@@ -81,6 +84,11 @@ const PARTS: Record<string, Part> = {
       });
       if (result.call) ctx.calls.push(result.call);
     },
+  },
+  // The brief: what is still live in the buckets, whole at the start, then only what is new.
+  brief: {
+    onStart: (_c, folder, _input, ctx) => brief.onStart(ctx.root, folder, new Date().toISOString()),
+    onPrompt: (_c, folder, _input, ctx) => brief.onPrompt(ctx.root, folder, new Date().toISOString()),
   },
   rules: {
     onPrompt: (_c, _folder, _input, ctx) => {
@@ -148,6 +156,9 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
         }
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
         const text = await part.onPrompt(config, folder, input, ctx);
+        if (text) texts.push(text);
+      } else if (event === "SessionStart" && part.onStart) {
+        const text = part.onStart(config, folder, input, ctx);
         if (text) texts.push(text);
       } else if (event === "Stop" && part.onStop) {
         await part.onStop(config, folder, input, ctx);

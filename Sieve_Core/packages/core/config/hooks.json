@@ -39,8 +39,12 @@
     }
   },
   "parts": {
+    "SessionStart": [
+      "brief"
+    ],
     "UserPromptSubmit": [
       "rules",
+      "brief",
       "readback"
     ],
     "PreToolUse": [
