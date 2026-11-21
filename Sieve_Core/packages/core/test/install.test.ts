@@ -30,7 +30,10 @@ describe("installing Sieve's hooks", () => {
     const result = install();
     expect(result.changed).toBe(true);
     const hooks = read().hooks;
-    expect(Object.keys(hooks).sort()).toEqual(["PostToolUse", "PostToolUseFailure", "PreToolUse", "Stop", "UserPromptSubmit"]);
+    const core = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8")) as { parts: Record<string, string[]> };
+    const withParts = Object.entries(core.parts).filter(([, parts]) => parts.length).map(([event]) => event);
+    expect(Object.keys(hooks).sort()).toEqual(withParts.sort());
+    expect(withParts).toEqual(expect.arrayContaining(["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"]));
     expect(hooks.Stop[0].hooks[0]).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 300, async: true });
     const entry = hooks.UserPromptSubmit[0].hooks[0];
     expect(entry).toEqual({ type: "command", command: DEFAULT_HOOK_COMMAND, timeout: 10 });

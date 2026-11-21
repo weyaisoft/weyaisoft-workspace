@@ -65,6 +65,10 @@
             Every item quotes the exact words it came from; one whose words aren't there is dropped. A failed pass is
             announced and the same text read next time. Live trial on this session: 16 items in 23 s, none dropped.
             Still to do: when a rule applies and which moment checks it (Rules bucket) is not yet filled.
+      - [x] 4. The brief (2026-11-21): at SessionStart the agent gets what is still live in the buckets (where things
+            stand, goals, open questions, current decisions with reasons, outstanding work, what went wrong), newest
+            first within 6,000 characters; before each owner message only what is new since the last brief. Settled
+            items are left out; rules aren't repeated (Claude Code loads the files).
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.
