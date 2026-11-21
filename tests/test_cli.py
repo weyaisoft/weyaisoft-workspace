@@ -74,6 +74,17 @@ class BootstrapTest(unittest.TestCase):
         self.assertTrue(result["ok"], result["data"]["problems"])
         self.assertEqual(result["data"]["engineers_checked"], 15)
 
+    def test_verification_status_reaches_agents(self):
+        statuses = run("validate")["data"]["verification"]
+        self.assertGreater(sum(statuses.values()), 0)
+        self.assertIn("verdict", run("trace", "theo-dec-0006")["data"]["verification"])
+        self.assertIsNone(run("trace", "theo-ev-0006")["data"]["verification"])
+        data = run("context", "choose default models for a review panel", "--engineer",
+                   "poteto", "--max-chars", "0")["data"]
+        for m in data["matches"]:
+            if m["type"] != "evidence":
+                self.assertIn("verdict", m["verification"], m["id"])
+
     def test_no_validated_method_without_artifacts(self):
         for eid in ("theo", "poteto"):
             for m in run("methods", eid)["data"]:

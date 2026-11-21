@@ -4,7 +4,7 @@
   "name": "Linus Torvalds",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small sample (17 evidence records, 2017-2026) from his own commit messages in torvalds/linux and READMEs/commits in his own hobby repos; mailing-list posts are not included (lore.kernel.org blocked). Recurring pattern: he reverts or relaxes his own changes when they regress existing users or real workloads (pty fix reverted for pbuilder, 2017; fully fair page lock relaxed, 2020; ERMS removal undone after a 100Gbps TCP regression and module-load heuristic reverted then redesigned, 2023), and he weighs how realistic the regressing benchmark is. He mitigates user-space misbehaviour (udev, glibc) in the kernel while saying the real fix belongs in user space. In 2026 he removed x86 unchecked user accessors after converting callers so new users cannot appear. He uses LLM tools where his own knowledge is thin (a Python visualizer, January 2026; obscure assoc_array code with 'Assisted-by: LLM' trailers, October 2026) and in hobby firmware work.",
+  "summary": "Small sample (17 evidence records, 2017-2026) from his own commit messages in torvalds/linux and READMEs/commits in his own hobby repos; mailing-list posts are not included (lore.kernel.org blocked). Recurring pattern: he reverts or relaxes his own changes when they regress existing users or real workloads (pty fix reverted for pbuilder, 2017; fully fair page lock relaxed, 2020; ERMS removal undone after a 100Gbps TCP regression and module-load heuristic reverted then redesigned, 2023), and he weighs how realistic the regressing benchmark is. He mitigates user-space misbehaviour (udev, glibc) in the kernel while saying the real fix belongs in user space. In 2026 he removed x86 unchecked user accessors once no x86-buildable callers remained, so new users cannot appear. He used LLM tools where his own knowledge is thin (a Python visualizer, README January 2026; obscure assoc_array code, merged November 2026, with an 'Assisted-by: LLM' trailer on the collected October commit); a hobby firmware commit names an 'Opus' branch.",
   "principles": [
     {
       "statement": "Do not break user space, even when fixing other bugs: revert a fix that regresses existing users",
@@ -36,8 +36,8 @@
       ]
     },
     {
-      "statement": "Name the real fix in the caller, but contain its damage on the kernel side with existing mechanisms",
-      "basis": "explicit",
+      "statement": "Name the real fix in the caller, but contain its damage on the kernel side with existing mechanisms (synthesis of two cases)",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "linus-torvalds-meth-0002",
@@ -56,7 +56,7 @@
       ]
     },
     {
-      "statement": "Remove an obsolete or misused internal API after converting callers, so new users cannot appear",
+      "statement": "Remove an obsolete or misused internal API once no callers remain, so new users cannot appear (one documented x86 case)",
       "basis": "explicit",
       "lifecycle": "current",
       "record_ids": [
@@ -66,8 +66,8 @@
       ]
     },
     {
-      "statement": "Use LLM tools where own knowledge is thin, label kernel commits 'Assisted-by: LLM', keep external testing",
-      "basis": "explicit",
+      "statement": "Uses LLM tools where his own knowledge is thin (two documented cases); the collected assisted kernel commit carries 'Assisted-by: LLM' and another maintainer's testing",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "linus-torvalds-dec-0013",

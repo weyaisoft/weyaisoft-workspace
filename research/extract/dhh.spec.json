@@ -257,7 +257,7 @@
       "summary": "The original ONCE model (self-hostable web apps for a one-time fee) did not work beyond recouping Campfire's investment, so Campfire, Writebook and Fizzy were released as open source, which he says worked. ONCE becomes a free application server running many apps on one machine, replacing the original dedicated box or VM per app.",
       "quote": "The original ONCE model wanted a dedicated box or VM per app, which was just cumbersome and costly to maintain.",
       "limitations": [
-        "He calls all three releases 'permissive', but his O'Saasy post (dhh-ev-0023) says Fizzy uses O'Saasy, which reserves SaaS rights. Licences were not checked in the repositories.",
+        "Calls all three releases open source 'with a permissive license'; his O'Saasy post (dhh-ev-0023) says Fizzy uses O'Saasy, which reserves SaaS rights to the copyright holder. Licences were not checked in the repositories.",
         "No sales or adoption figures given."
       ]
     },
@@ -272,6 +272,169 @@
       "quote": "thus encouraging more code to be open source while allowing the original creators to see a return on their investment.",
       "limitations": [
         "Whether a licence with a SaaS restriction counts as open source is contested elsewhere; not assessed here."
+      ]
+    },
+    {
+      "id": "dhh-ev-0024",
+      "url": "https://github.com/rails/rails/pull/51799",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #51799), merged 2024-05-26",
+      "locator": "PR body",
+      "event_at": "2024-05-26",
+      "summary": "Changes the Rails 8 asset pipeline default from Sprockets to Propshaft.",
+      "quote": "Sprockets has served us well, but it's time to hand over the torch to",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0025",
+      "url": "https://github.com/rails/rails/pull/52887",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #52887), merged 2024-09-14",
+      "locator": "PR body",
+      "event_at": "2024-09-14",
+      "summary": "Removes the -a option and all generated Sprockets code so no new apps start with Sprockets; Sprockets remains an option for existing applications.",
+      "quote": "Sprockets will remain an option for existing applications, though.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0026",
+      "url": "https://github.com/rails/rails/pull/52790",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #52790), merged 2024-09-04",
+      "locator": "PR body",
+      "event_at": "2024-09-04",
+      "summary": "Adds Solid Cache as the default production caching backend in Rails 8 and announces Solid Queue will follow, both behind one --skip-solid flag.",
+      "quote": "Solid Cache will be the new default caching backend for production deployments out of the box in Rails 8.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0027",
+      "url": "https://github.com/rails/rails/pull/52804",
+      "basis": "explicit",
+      "attribution": "PR opened by dhh (rails/rails #52804), merged 2024-09-05",
+      "locator": "PR body",
+      "event_at": "2024-09-05",
+      "summary": "Configures Solid Queue alongside Solid Cache by default.",
+      "quote": "Configure Solid Queue alongside Solid Cache by default.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0028",
+      "url": "https://github.com/rails/rails/issues/52929",
+      "basis": "explicit",
+      "attribution": "Issue opened by dhh (rails/rails #52929), 2024-09-14",
+      "locator": "issue body",
+      "event_at": "2024-09-14",
+      "summary": "With Solid Queue becoming the Rails 8 default, proposes keeping only the single-process adapters plus resque, sidekiq and Solid Queue, and extracting the other Active Job adapters into separate gems; includes a tracking table with only one linked PR.",
+      "quote": "Everything else should be extracted into separate adapter gems",
+      "limitations": [
+        "Proposal and tracking issue; the extraction PRs were not collected, so how far it shipped is not established here."
+      ]
+    },
+    {
+      "id": "dhh-ev-0029",
+      "url": "https://github.com/rails/rails/issues/50456#issuecomment-1872162916",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50456, 2023-12-29",
+      "locator": "issue comment",
+      "event_at": "2023-12-29",
+      "summary": "Says he published rubocop-rails-omakase as the base, and asks for someone to open a PR that configures new apps with this style, creates the default rubocop.yml and the bin/rubocop binstub, assigned to him.",
+      "quote": "If anyone would like to work on a PR that configures new apps by default with this style set",
+      "limitations": [
+        "Request for a PR; the generator PR that landed was not collected."
+      ]
+    },
+    {
+      "id": "dhh-ev-0030",
+      "url": "https://github.com/rails/rails/issues/50456#issuecomment-1872167431",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50456, 2023-12-29",
+      "locator": "issue comment",
+      "event_at": "2023-12-29",
+      "summary": "Suggests also considering enforcement in a git pre-commit hook.",
+      "quote": "Should also consider adding enforcement to a git pre-commit hook.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0031",
+      "url": "https://github.com/rails/rails/issues/50456#issuecomment-1872344039",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50456, 2023-12-29",
+      "locator": "issue comment",
+      "event_at": "2023-12-29",
+      "summary": "Would prefer the Rails framework itself to follow the style but not at the cost of making git blame or development harder; generators should be brought in line with the default style.",
+      "quote": "But not willing to make development work with blame or whatever harder in service of that goal.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0032",
+      "url": "https://github.com/rails/rails/issues/50450#issuecomment-1880067763",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50450, 2024-01-07",
+      "locator": "issue comment",
+      "event_at": "2024-01-07",
+      "summary": "Does not want to regress on thread safety; 5 threads is too many for most people if they care about latency more than throughput, which he thinks most should; throughput is easier to handle with multiple processes; suggests starting with 2 and documenting the factors.",
+      "quote": "Yeah, I don't want to regress on thread safety.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0033",
+      "url": "https://github.com/rails/rails/issues/50450#issuecomment-1880414450",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50450, 2024-01-08",
+      "locator": "issue comment",
+      "event_at": "2024-01-08",
+      "summary": "Says a synthetic claim of no latency cost from added threads does not match 37signals' HEY and Basecamp benchmarks, where more threads gave bigger tail-latency spikes and only a marginal throughput gain from 1 to 2.",
+      "quote": "The more threads we added, the bigger the tail latency spikes.",
+      "limitations": [
+        "Reported from memory of 37signals' tests; workload-specific to HEY and Basecamp."
+      ]
+    },
+    {
+      "id": "dhh-ev-0034",
+      "url": "https://github.com/rails/rails/issues/50450#issuecomment-1870427815",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50450, 2023-12-27",
+      "locator": "issue comment",
+      "event_at": "2023-12-27",
+      "summary": "Asks the community to run all available public benchmarks at 1:1, 1:2 and 1:3 worker:thread ratios and compare latency and throughput; says 1:1 was best on both in 37signals' HEY and Basecamp testing.",
+      "quote": "Let's run all the public benchmarks that are available at different ratios.",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0035",
+      "url": "https://github.com/rails/rails/issues/50450#issuecomment-1880421982",
+      "basis": "explicit",
+      "attribution": "Comment by dhh on rails/rails #50450, 2024-01-08",
+      "locator": "issue comment",
+      "event_at": "2024-01-08",
+      "summary": "Posts raw HEY load-test output (32 vCPU; 16 workers x 2 threads vs 32 x 1) with latency percentiles at 50 and 100 rps; says higher thread counts were worse on every metric.",
+      "quote": "Here's the raw data from our testing with HEY.",
+      "limitations": [
+        "Benchmark output from one app (HEY) under 37signals' setup; not a general result."
+      ]
+    },
+    {
+      "id": "dhh-ev-0036",
+      "url": "https://world.hey.com/dhh/clankers-with-claws-9f86fa71",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World (author feed)",
+      "locator": "post body, Fizzy sign-up paragraph",
+      "event_at": null,
+      "summary": "When the agent needed an email address to sign up for Fizzy, it asked him; he told it to sign up for a new HEY account, and the agent did so itself.",
+      "quote": "was immediately stumped by needing an email address. It asked me what to do, and I replied:",
+      "limitations": []
+    },
+    {
+      "id": "dhh-ev-0037",
+      "url": "https://world.hey.com/dhh/modern-web-apps-without-javascript-bundling-or-transpiling-a20f2755",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, HEY World",
+      "locator": "post body, import maps section",
+      "summary": "Explicit file references pair poorly with digest-stamped, long-cached file names; import maps let code use logical names mapped to digested files. Import maps were shipping in Chrome and Edge, with a workable shim for all ESM browsers; importmap-rails builds the map and includes the shim.",
+      "quote": "The answer to this problem is called import maps",
+      "limitations": [
+        "Browser-support status as of 2021-08."
       ]
     }
   ],
@@ -321,18 +484,19 @@
         "No JavaScript setup (--skip-javascript)"
       ],
       "choice": "Default to importmap-rails with Turbo and Stimulus: no transpiling, no bundling, no node, Yarn or package.json; Webpack only when the app knows it needs it.",
-      "rationale": "Transpiling and bundling are no longer worth their complexity for most new apps: ES6 runs natively, HTTP/2 removes the many-files penalty and per-module caching beats a single bundle, import maps fix digest-stamped references. Rails 7 would default to this unless new evidence refuted the analysis.",
+      "rationale": "He says transpiling and bundling are no longer worth their complexity for most new apps: ES6 runs natively; with HTTP/2 you 'no longer pay a large penalty' for many small files and bundling loses much of its benefit; import maps (native in Chrome and Edge, shim elsewhere) fix digest-stamped references. Rails 7 would default to this unless new evidence refuted the analysis (dhh-ev-0005, dhh-ev-0037).",
       "basis": "explicit",
       "evidence_ids": [
         "dhh-ev-0005",
-        "dhh-ev-0006"
+        "dhh-ev-0006",
+        "dhh-ev-0037"
       ],
       "event_at": "2021-08-26",
       "published_at": "2021-08-11",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "dhh-dec-0001",
-      "outcome": "PR #42999 merged 2021-08-26. No measurement of the claimed caching or developer-experience gains in collected sources.",
+      "outcome": "PR #42999 opened 2021-08-11 (blog post 2021-08-12) and merged 2021-08-26. No measurement of the claimed caching or developer-experience gains in collected sources.",
       "questions": [
         "q-template-defaults",
         "q-frontend-build-step"
@@ -352,7 +516,9 @@
       "rationale": "Propshaft fits the #nobuild approach and works with the bundling alternatives; incompatibilities to be found by testing and covered by good error messages.",
       "basis": "explicit",
       "evidence_ids": [
-        "dhh-ev-0007"
+        "dhh-ev-0007",
+        "dhh-ev-0024",
+        "dhh-ev-0025"
       ],
       "event_at": "2024-05-26",
       "published_at": "2023-12-26",
@@ -378,20 +544,23 @@
         "Commercially restrained backends such as Sidekiq",
         "PostgreSQL-only Action Cable adapter"
       ],
-      "choice": "Database-backed defaults for Rails 8: Solid Queue, Solid Cache and Solid Cable, set up by rails new and skippable with --skip-solid; most other Active Job adapters ejected to separate gems (#52929).",
+      "choice": "Database-backed defaults for Rails 8 through his PRs: Solid Cache (#52790, merged 2024-09-04), Solid Queue (#52804, 2024-09-05) and Solid Cable (#52889, 2024-09-12), set up by rails new and skippable with --skip-solid. Separately, on 2024-09-14 he opened #52929 proposing to eject most other Active Job adapters into separate gems; its implementation was not collected.",
       "rationale": "Run all frameworks in production with only a database as a dependency, on any supported database, with no configuration (dhh-ev-0008, dhh-ev-0009, dhh-ev-0010).",
       "basis": "explicit",
       "evidence_ids": [
         "dhh-ev-0008",
         "dhh-ev-0009",
-        "dhh-ev-0010"
+        "dhh-ev-0010",
+        "dhh-ev-0026",
+        "dhh-ev-0027",
+        "dhh-ev-0028"
       ],
       "event_at": "2024-09-12",
       "published_at": "2023-12-26",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "His PRs #52790, #52804 and #52889 merged September 2024. No production comparison against Redis collected.",
+      "outcome": "Defaults merged 2024-09-04, -05 and -12 (dhh-ev-0026, dhh-ev-0027, dhh-ev-0010). No production comparison against Redis collected.",
       "questions": [
         "q-template-defaults",
         "q-build-vs-ecosystem"
@@ -410,20 +579,23 @@
         "The stock RuboCop configuration",
         "A gofmt-style single enforced style"
       ],
-      "choice": "Ship RuboCop by default with a very light, overridable rubocop-rails-omakase preset (plus a bin/rubocop binstub), so teams can build their own house style; suggests a pre-commit hook.",
+      "choice": "Ship RuboCop by default with a very light, overridable preset so teams can build their own house style. He published rubocop-rails-omakase as its base and asked for a PR to configure new apps with it, create rubocop.yml and a bin/rubocop binstub (requested; the landed PR was not collected), and suggested considering a pre-commit hook.",
       "rationale": "Gives new apps a starting point and an established linter while letting each team keep its own dialect; one uniform style is 'meant for Go'; Standard was too far from his preferences for the default.",
       "basis": "explicit",
       "evidence_ids": [
         "dhh-ev-0011",
         "dhh-ev-0012",
-        "dhh-ev-0013"
+        "dhh-ev-0013",
+        "dhh-ev-0029",
+        "dhh-ev-0030",
+        "dhh-ev-0031"
       ],
       "event_at": "2023-12-29",
       "published_at": "2023-12-27",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "rubocop-rails-omakase published (per his comment). The generator change itself was not collected.",
+      "outcome": "rubocop-rails-omakase published (dhh-ev-0029). The generator change itself was not collected.",
       "questions": [
         "q-formatter-choice",
         "q-preset-defaults"
@@ -442,12 +614,15 @@
         "3 threads"
       ],
       "choice": "Lower the default to 2 threads per worker, document the trade-offs, and leave throughput to multiple processes.",
-      "rationale": "Latency matters more than throughput for most apps and throughput is easier to add with processes; HEY/Basecamp tests showed tail latency worsening as threads rose, and byroot's testing supported lowering it.",
+      "rationale": "Latency matters more than throughput for most apps, throughput is easier to add with processes, and thread safety must not regress (dhh-ev-0032); in 37signals' HEY/Basecamp benchmarks tail latency worsened as threads rose (dhh-ev-0033); he asked for public benchmarks at 1:1, 1:2 and 1:3 (dhh-ev-0034) and cites byroot's testing for lowering it (dhh-ev-0016).",
       "basis": "explicit",
       "evidence_ids": [
         "dhh-ev-0014",
         "dhh-ev-0015",
-        "dhh-ev-0016"
+        "dhh-ev-0016",
+        "dhh-ev-0032",
+        "dhh-ev-0033",
+        "dhh-ev-0034"
       ],
       "event_at": "2024-01-08",
       "published_at": "2023-12-26",
@@ -469,11 +644,12 @@
       "alternatives": [
         "Run it on his own machine with access to his data and logins"
       ],
-      "choice": "Run it on a Proxmox virtual machine isolated from his personal data and logins; give it its own email account.",
+      "choice": "Run it on a Proxmox virtual machine he set up, isolated from his personal data and logins. When it needed an email address, he told it to sign up for HEY and the agent created its own account.",
       "rationale": "He cites repeated warnings that giving such an agent access to everything on your own machine is risky.",
       "basis": "explicit",
       "evidence_ids": [
-        "dhh-ev-0018"
+        "dhh-ev-0018",
+        "dhh-ev-0036"
       ],
       "event_at": null,
       "published_at": "2026-02-05",
@@ -487,20 +663,21 @@
     },
     {
       "id": "dhh-dec-0008",
-      "problem": "Make Basecamp usable by AI agents after native AI features did not reach shipping quality.",
+      "problem": "Make Basecamp usable by AI agents after 37signals' native AI features did not reach shipping quality.",
       "constraints": [
         "Few customers ever used the API directly",
         "Agents run in many harnesses and mainstream assistants"
       ],
       "alternatives": [
-        "Ship native AI features (tried for 18 months, not shipped)",
-        "Rely on agents operating the human web UI (his February experiment)"
+        "Ship native AI features (37signals experimented for 18 months and did not ship)",
+        "Rely on agents operating the human web UI (his own February experiment, dhh-ev-0019)"
       ],
-      "choice": "Revamped API plus a new CLI plus a skill that teaches agents to use them, harness-independent; Fizzy and HEY to follow.",
-      "rationale": "Agents are the killer app for AI and will be built into mainstream assistants, so adoption will come through them rather than direct API use.",
+      "choice": "He publicly announced and endorsed 37signals' launch ('we') of Basecamp agent access: a revamped API, a new CLI and a skill that teaches agents to use them, harness-independent; Fizzy and HEY to follow. His personal share of the design is not established.",
+      "rationale": "His stated view: agents are the killer app for AI and will be built into mainstream assistants, so adoption will come through them rather than direct API use, which few customers ever did.",
       "basis": "explicit",
       "evidence_ids": [
-        "dhh-ev-0020"
+        "dhh-ev-0020",
+        "dhh-ev-0019"
       ],
       "event_at": "2026-03-25",
       "published_at": "2026-03-25",
@@ -547,7 +724,7 @@
         "Sell self-hostable apps for a one-time fee, one box or VM per app (original ONCE, abandoned)",
         "Plain MIT licence (SaaS rights not reserved)"
       ],
-      "choice": "Release the apps as free source code and run them all on one free ONCE application server; for Fizzy, the O'Saasy licence: MIT-like with SaaS rights reserved to the copyright holder.",
+      "choice": "As he reports 37signals' decisions ('we'): Campfire, Writebook and Fizzy were made freely available as source (before 2026-03-16; he describes the releases as open source under a permissive licence, but Fizzy uses O'Saasy, which reserves commercial SaaS rights), and on 2026-03-16 he announced ONCE as one free application server running many apps on one machine. Separately, on 2025-12-16 he introduced the O'Saasy licence: MIT-like, with the right to run the software as a service reserved to the copyright holder.",
       "rationale": "The market did not want to pay once for self-hosted apps; open release brought self-hosting, contributions and learning; O'Saasy publishes production code while letting creators see a return.",
       "basis": "explicit",
       "evidence_ids": [
@@ -559,7 +736,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "He reports that open release 'worked' (people self-host and contribute); no figures. The two posts disagree on whether Fizzy's licence is 'permissive'.",
+      "outcome": "He reports that open release 'worked' (people self-host and contribute); no figures. The release dates of the individual apps were not collected.",
       "questions": [
         "q-oss-commercialization"
       ]
@@ -569,15 +746,16 @@
     {
       "id": "dhh-meth-0001",
       "name": "Progress by subtraction in framework defaults",
-      "description": "When the platform catches up, remove a dependency or toolchain from the default stack (jQuery 2016, Webpack 2021, Sprockets 2023-24, Redis 2023-24) while keeping it reachable as an opt-in flag or for existing apps, and say the removal is not a verdict on the removed tool.",
-      "basis": "explicit",
+      "description": "E-Profiles synthesis across his cases, not a rule he states: when the platform catches up, remove a dependency or toolchain from the generator defaults or from what a full Rails setup requires (jQuery proposal 2016, Webpack 2021 and Sprockets 2024 as prior generator defaults; Rails 8's database-backed Solid stack removing Redis as an extra service needed for the cited features, 2024). An opt-in or compatibility path is documented for Webpack (--webpack) and Sprockets (existing apps only); the 'not a verdict' disclaimer is stated for jQuery.",
+      "basis": "inferred",
       "effectiveness": "observed",
       "evidence_ids": [
         "dhh-ev-0001",
         "dhh-ev-0005",
         "dhh-ev-0006",
         "dhh-ev-0007",
-        "dhh-ev-0010"
+        "dhh-ev-0010",
+        "dhh-ev-0025"
       ],
       "conditions": [
         "Framework controls the generator defaults of new applications",
@@ -593,16 +771,19 @@
     {
       "id": "dhh-meth-0002",
       "name": "Set runtime defaults from real-app load tests measured by tail latency",
-      "description": "Start from production results on 37signals apps (HEY, Basecamp), require per-request latency histograms rather than throughput averages, publish raw data, and ask the community to rerun public benchmarks before settling the default.",
+      "description": "Start from 37signals' load-test results on HEY and Basecamp, require per-request latency histograms rather than throughput averages, post raw benchmark output (HEY), and ask the community to rerun public benchmarks at several worker:thread ratios before settling the default.",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
         "dhh-ev-0014",
         "dhh-ev-0015",
-        "dhh-ev-0016"
+        "dhh-ev-0016",
+        "dhh-ev-0034",
+        "dhh-ev-0035"
       ],
       "conditions": [
         "Apps with fast queries and slow work in background jobs",
+        "37signals' results are workload-specific (HEY, Basecamp)",
         "Ruby GVL; results may differ on resource-starved hosts"
       ],
       "validation": null,
@@ -614,16 +795,17 @@
     },
     {
       "id": "dhh-meth-0003",
-      "name": "Extract framework defaults from in-house production apps",
-      "description": "Build infrastructure for a 37signals product first (e.g. the Active Record cable adapter for ONCE #1, rubocop-rails-omakase from his own style) and then extract it into Rails as the default, rather than adopting a community or commercial package.",
-      "basis": "explicit",
-      "effectiveness": "observed",
+      "name": "Extract a framework default from an in-house production app",
+      "description": "Single case: he proposed extracting the small Active Record cable adapter that 37signals ('we') built for ONCE #1 into Rails as the multi-process Action Cable default, instead of requiring Redis or PostgreSQL. His later PR #52889 added Solid Cable crediting npezza93 for the work; whether Solid Cable is that extracted adapter is not stated in collected text.",
+      "basis": "inferred",
+      "effectiveness": "theoretical",
       "evidence_ids": [
         "dhh-ev-0009",
-        "dhh-ev-0012"
+        "dhh-ev-0010"
       ],
       "conditions": [
-        "The company runs large production Rails apps that exercise the feature"
+        "The company runs production Rails apps that exercise the feature",
+        "One documented case; a general method is not stated by him"
       ],
       "validation": null,
       "lifecycle": "current",
@@ -690,12 +872,14 @@
       "reason_basis": "explicit",
       "evidence_ids": [
         "dhh-ev-0003",
-        "dhh-ev-0007"
+        "dhh-ev-0007",
+        "dhh-ev-0024",
+        "dhh-ev-0025"
       ]
     },
     {
       "id": "dhh-evo-0003",
-      "change": "From not shipping RuboCop with Rails (self-reported; earlier statement not collected) to adding a very light RuboCop preset by default (2023-12-27).",
+      "change": "From not shipping RuboCop with Rails (self-reported; earlier statement not collected) to proposing a very light RuboCop preset by default (2023-12-27). The generator change that adopted it was not collected.",
       "event_at": "2023-12-27",
       "published_at": "2023-12-27",
       "collected_at": "2026-11-21",
@@ -727,7 +911,7 @@
     },
     {
       "id": "dhh-evo-0005",
-      "change": "From betting that agent accommodations (MCPs, CLIs, APIs) are a temporary crutch, as agents can use human interfaces (2026-02-05), to launching Basecamp agent access built on a revamped API, a new CLI and a skill (2026-03-25). Not a full reversal: the February post also said accommodations keep a place 'for a bit longer'.",
+      "change": "From betting that agent accommodations (MCPs, CLIs, APIs) are a temporary crutch, as agents can use human interfaces (2026-02-05), to publicly announcing 37signals' launch of Basecamp agent access built on a revamped API, a new CLI and a skill (2026-03-25). Not a full reversal: the February post also said accommodations keep a place 'for a bit longer'.",
       "event_at": "2026-03-25",
       "published_at": "2026-03-25",
       "collected_at": "2026-11-21",
@@ -744,7 +928,7 @@
     },
     {
       "id": "dhh-evo-0006",
-      "change": "From selling self-hostable apps for a one-time fee on one box or VM per app (original ONCE) to releasing the apps as free source and running them on one free ONCE application server (2026-03-16), with Fizzy under the O'Saasy licence (2025-12-16).",
+      "change": "As he reports it, 37signals moved from selling self-hostable apps for a one-time fee on one box or VM per app (original ONCE) to releasing Campfire, Writebook and Fizzy as free source (release dates not collected; Fizzy under the O'Saasy licence he introduced 2025-12-16), and on 2026-03-16 he announced ONCE as one free application server for all the apps.",
       "event_at": "2026-03-16",
       "published_at": "2026-03-16",
       "collected_at": "2026-11-21",

@@ -4,7 +4,7 @@
   "name": "Jarred Sumner",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small sample (20 evidence records from 2021, 2023, 2024 and 2026): his own oven-sh/bun issues, comments and PR, his bylined bun.com blog posts, and his personal site, which says he created Bun. Early bun install design (2021) was performance-first and measured: binary lockfile and manifest cache, BoringSSL over s2n-tls after rejecting Cronet, a real node_modules over an application-level virtual filesystem. In 2024 he reversed the binary lockfile for a JSONC text lockfile, judging that team developer experience outweighed the speed benefit, and called bunfig's TOML probably a mistake. He argues for ecosystem compatibility (native CommonJS) and for building capabilities into Bun (Bun Shell) instead of relying on polyfills. In May 2026 he ported Bun from Zig to Rust with agent workflows to stop recurring memory-lifetime bugs: a mechanical, all-at-once port gated by the unchanged test suite, with adversarial review by separate reviewer agents. His outcome claims (19 regressions fixed, size and benchmark gains) are self-reported.",
+  "summary": "Small sample (22 evidence records from 2021, 2023, 2024 and 2026): his own oven-sh/bun issues, comments and PR, his bylined bun.com blog posts, and his personal site, which says he created Bun. Early bun install design (2021) was performance-first and measured: binary lockfile and manifest cache, BoringSSL over s2n-tls after rejecting Cronet, and a stated objection to application-level virtual filesystems for packages. In 2024 he reversed the binary lockfile for a JSONC text lockfile, judging that team developer experience outweighed the speed benefit, and called bunfig's TOML probably a mistake. His bylined posts argue for ecosystem compatibility (native CommonJS support, which Bun's runtime has) and for building capabilities into Bun (the Bun Shell) instead of relying on polyfills. In May 2026 he ported Bun from Zig to Rust with agent workflows to stop recurring memory-lifetime bugs: a mechanical, all-at-once port gated by the unchanged test suite, with adversarial review by separate reviewer agents. His outcome claims (19 regressions fixed, size and benchmark gains) are self-reported.",
   "principles": [
     {
       "statement": "Prefer enforcement by the compiler over style guides and review for memory-lifetime bugs",
@@ -19,7 +19,7 @@
       "record_ids": ["jarred-sumner-dec-0008", "jarred-sumner-meth-0002"]
     },
     {
-      "statement": "Split authoring and reviewing between agents; reviewers see only the diff and look for why it is wrong",
+      "statement": "Split authoring and reviewing between agents; adversarial reviewers look for why the code is wrong",
       "basis": "explicit",
       "lifecycle": "current",
       "record_ids": ["jarred-sumner-meth-0001"]
@@ -31,8 +31,8 @@
       "record_ids": ["jarred-sumner-meth-0003"]
     },
     {
-      "statement": "Prototype and measure alternatives before choosing; do not accept performance regressions",
-      "basis": "explicit",
+      "statement": "Prototype and measure alternatives before choosing (inferred across cases); 'We don't accept performance regressions' (stated)",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": ["jarred-sumner-meth-0004", "jarred-sumner-dec-0004", "jarred-sumner-dec-0002"]
     },
@@ -43,8 +43,8 @@
       "record_ids": ["jarred-sumner-dec-0007", "jarred-sumner-evo-0001", "jarred-sumner-evo-0004"]
     },
     {
-      "statement": "Stay compatible with what the ecosystem already uses (CommonJS, a real node_modules) and build missing capabilities in",
-      "basis": "explicit",
+      "statement": "Stay compatible with what the ecosystem already uses (CommonJS, the standard filesystem rather than a virtual one) and build missing capabilities in",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": ["jarred-sumner-dec-0003", "jarred-sumner-dec-0005", "jarred-sumner-dec-0006"]
     }
@@ -79,6 +79,8 @@
     "jarred-sumner-ev-0017",
     "jarred-sumner-ev-0018",
     "jarred-sumner-ev-0019",
-    "jarred-sumner-ev-0020"
+    "jarred-sumner-ev-0020",
+    "jarred-sumner-ev-0021",
+    "jarred-sumner-ev-0022"
   ]
 }

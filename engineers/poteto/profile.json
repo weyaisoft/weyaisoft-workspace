@@ -4,7 +4,7 @@
   "name": "Lauren Tan (Poteto)",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small first sample (12 evidence records, 2025-2026). In cursor/plugins (pstack) she iterates agent-workflow defaults quickly, often within days, and publishes A/B or blind-comparison numbers for prompt cuts and model-effort choices (self-reported, no artifacts). Orchestration moved from a scripted CLI to an agentic coordinator, then was removed. In React Compiler PRs she measures and records rejected alternatives (tsup vs babel+rollup; LTO profile vs opt-level 's').",
+  "summary": "Small first sample (16 evidence records, 2025-2026). In cursor/plugins (pstack) she iterates agent-workflow defaults quickly, often within days, and publishes A/B or blind-comparison numbers for prompt cuts and model-effort choices (self-reported, no artifacts). Orchestration moved from a scripted CLI to an agentic coordinator, then was removed. In React Compiler PRs she reports baselines and trade-offs with numbers (esbuild vs tsup timings, with babel+rollup discussed untimed; LTO profile vs a measured and rejected opt-level 's').",
   "principles": [
     {
       "statement": "Cut instructions the current model already follows, gated by A/B runs",
@@ -23,15 +23,15 @@
       ]
     },
     {
-      "statement": "Review/judge with a different model family than the author",
-      "basis": "explicit",
+      "statement": "pstack rules put verifiers and arena judges in a different model family or vendor from the parent (product-specific, not every reviewer)",
+      "basis": "observed",
       "lifecycle": "current",
       "record_ids": [
         "poteto-meth-0003"
       ]
     },
     {
-      "statement": "Measure the rejected alternative and record it",
+      "statement": "Report baselines and trade-offs with numbers in PR bodies (sampled PRs)",
       "basis": "observed",
       "lifecycle": "current",
       "record_ids": [
@@ -59,6 +59,10 @@
     "poteto-ev-0009",
     "poteto-ev-0010",
     "poteto-ev-0011",
-    "poteto-ev-0012"
+    "poteto-ev-0012",
+    "poteto-ev-0013",
+    "poteto-ev-0014",
+    "poteto-ev-0015",
+    "poteto-ev-0016"
   ]
 }

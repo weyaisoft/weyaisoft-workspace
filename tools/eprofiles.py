@@ -124,6 +124,42 @@ def comparisons():
     return out
 
 
+VERIFY_ROUNDS = ROOT / "research" / "verify" / "rounds.json"
+_VERIFICATION = {}
+
+
+def verification():
+    """{record_id: status} from research/verify/rounds.json, latest event wins. A status is the
+    cross-family verifier's verdict ("supported", "minor-issue", "overstated", ...) with its issue,
+    or "fixed-awaiting-recheck" when a fix came after the last verdict. Records never checked are
+    absent (callers report them as "unverified")."""
+    if _VERIFICATION or not VERIFY_ROUNDS.exists():
+        return _VERIFICATION
+    for rnd in json_file(VERIFY_ROUNDS)["rounds"]:
+        data = json_file(VERIFY_ROUNDS.parent / rnd["file"])
+        for r in data["results"]:
+            if rnd["kind"] == "results":
+                status = {"verdict": r["verdict"], "verifier": data.get("verifier"),
+                          "round": rnd["file"], "date": rnd.get("date")}
+                if r["verdict"] != "supported" and r.get("issue"):
+                    status["issue"] = r["issue"]
+            elif r.get("action") == "removed":
+                status = {"verdict": "removed", "round": rnd["file"]}
+            elif r.get("action") == "kept":
+                # The fixer disputed the verdict with source text; the dispute is the latest word.
+                status = {"verdict": "disputed-by-fixer", "round": rnd["file"],
+                          "issue": r.get("change")}
+            else:
+                status = {"verdict": "fixed-awaiting-recheck", "round": rnd["file"],
+                          "change": r.get("change")}
+            _VERIFICATION[r["record_id"]] = status
+    return _VERIFICATION
+
+
+def verification_of(record_id):
+    return verification().get(record_id, {"verdict": "unverified"})
+
+
 def question_text(item, qindex):
     """Bucket and question wording for a record, appended to its searchable text."""
     parts = []
@@ -288,6 +324,9 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=6000):
         if kind != "evidence" and rec.get("evidence_ids"):
             item["evidence"] = evidence_urls(h["engineer_id"], rec["evidence_ids"])
             item.pop("evidence_ids", None)
+        if kind != "evidence":
+            v = verification_of(rec.get("id"))
+            item["verification"] = {k: v[k] for k in ("verdict", "issue", "change") if k in v}
         size = len(json.dumps(item, ensure_ascii=False))
         if not unlimited and used + size > max_chars:
             truncated += 1
@@ -340,7 +379,8 @@ def trace(record_id):
                    r.get("evidence_ids", []) or r.get("supersedes") == record_id or
                    (rec.get("supersedes") == r.get("id")))]
     return {"engineer_id": eid, "record_type": kind, "record": rec, "evidence": evidence,
-            "related_ids": related}
+            "related_ids": related,
+            "verification": None if kind == "evidence" else verification_of(record_id)}
 
 
 def buckets(engineer_ids):
@@ -494,8 +534,24 @@ def validate(engineer_ids):
         elif any(all_records.values()):
             problems.append(eid + ": has records but profile status is 'unresearched'")
     problems += validate_comparisons(qindex)
+    summary = {}
+    if VERIFY_ROUNDS.exists():
+        for rnd in json_file(VERIFY_ROUNDS)["rounds"]:
+            if not (VERIFY_ROUNDS.parent / rnd["file"]).exists():
+                problems.append("verification: missing round file " + rnd["file"])
+        if not problems:
+            live = {r["id"] for e in index() for k in ("decisions", "methods", "evolution")
+                    for r in records(e["id"], k)}
+            for rid, v in verification().items():
+                if rid not in live and v["verdict"] != "removed":
+                    problems.append("verification: unknown record " + rid)
+            for eid in engineer_ids:
+                for k in ("decisions", "methods", "evolution"):
+                    for r in records(eid, k):
+                        verdict = verification_of(r["id"])["verdict"]
+                        summary[verdict] = summary.get(verdict, 0) + 1
     return {"engineers_checked": len(engineer_ids), "records_checked": validated,
-            "problems": problems}
+            "verification": summary, "problems": problems}
 
 
 def validate_comparisons(qindex):

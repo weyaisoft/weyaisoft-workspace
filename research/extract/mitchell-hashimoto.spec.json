@@ -139,7 +139,7 @@
       "basis": "explicit",
       "attribution": "PR opened and merged by mitchellh (ghostty-org/ghostty #8289); body says none of it was AI generated",
       "locator": "PR body",
-      "summary": "Requires contributors to disclose AI tooling. Rationale: inexperienced drivers of AI who cannot review their output send slop; disclosure tells maintainers how much coaching effort a PR deserves. States he is a fan of AI and uses it with heavy supervision.",
+      "summary": "Requires contributors to disclose AI assistance. Rationale: inexperienced drivers of AI who cannot review their output send slop; disclosure tells maintainers how much coaching effort a PR deserves. States he is a fan of AI and uses it with heavy supervision.",
       "quote": "The disclosure is to help maintainers assess how much attention to give a PR.",
       "limitations": []
     },
@@ -301,6 +301,52 @@
       "limitations": [
         "How often it is used and how its findings are acted on is not established."
       ]
+    },
+    {
+      "id": "mitchell-hashimoto-ev-0027",
+      "url": "https://mitchellh.com/writing/ghostty-gtk-rewrite",
+      "basis": "explicit",
+      "attribution": "Mitchell Hashimoto, first-party site mitchellh.com",
+      "locator": "section 'Conclusion'",
+      "summary": "Credits the entire GTK subsystem maintenance team with helping complete the rewrite, and reports that the rewritten GTK application is the default when building from source on main, to ship in the 1.2 release.",
+      "quote": "The new, rewritten Ghostty GTK application is now the default when you build Ghostty from source on main",
+      "limitations": [
+        "Self-report dated 2025-08-14; the exact commit that switched the default is not collected."
+      ]
+    },
+    {
+      "id": "mitchell-hashimoto-ev-0028",
+      "url": "https://mitchellh.com/writing/ghostty-gtk-rewrite",
+      "basis": "explicit",
+      "attribution": "Mitchell Hashimoto, first-party site mitchellh.com",
+      "locator": "section 'Valgrind with GTK and Zig'",
+      "summary": "Apart from one leak and one undefined access in Zig code, every other memory issue Valgrind found during the rewrite, dozens in all, was in GObject lifetimes or at C API boundaries.",
+      "quote": "Every other issue we found (and there were dozens) was directly within the complex lifetimes of the GObject system or on C API boundaries.",
+      "limitations": [
+        "His count; no Valgrind logs collected."
+      ]
+    },
+    {
+      "id": "mitchell-hashimoto-ev-0029",
+      "url": "https://mitchellh.com/writing/ghostty-gtk-rewrite",
+      "basis": "explicit",
+      "attribution": "Mitchell Hashimoto, first-party site mitchellh.com",
+      "locator": "section 'Valgrind with GTK and Zig'",
+      "summary": "Zig's leak-detecting debug allocator and other safety checks are enabled only in debug and test builds in the Ghostty project; release builds lack these protections.",
+      "quote": "Zig has a leak-detecting debug allocator and various safety checks that are only on during debug and test builds in the Ghostty project.",
+      "limitations": []
+    },
+    {
+      "id": "mitchell-hashimoto-ev-0030",
+      "url": "https://mitchellh.com/writing/ghostty-memory-leak-fix",
+      "basis": "explicit",
+      "attribution": "Mitchell Hashimoto, first-party site mitchellh.com, describing Ghostty project practice ('we')",
+      "locator": "section 'Preventing Leaks in Ghostty'",
+      "summary": "Ghostty project practices as he reports them: leak-detecting Zig allocators in debug builds and unit tests; CI runs Valgrind on the full unit test suite on every commit; the macOS GUI is regularly run under Instruments; every GTK-related PR is run under Valgrind (full GUI). They missed this leak because tests did not reproduce its conditions.",
+      "quote": "The CI runs valgrind on our full unit test suite on every commit to find more than just leaks, such as undefined memory usage.",
+      "limitations": [
+        "Team practice reported by him, not attributed to him individually."
+      ]
     }
   ],
   "decisions": [
@@ -318,12 +364,12 @@
       "evidence_ids": [
         "mitchell-hashimoto-ev-0018"
       ],
-      "event_at": null,
+      "event_at": "2010",
       "published_at": "2013-03-21",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "Replaced by installers in Vagrant 1.1 (mitchell-hashimoto-dec-0002). He states he does not regret the original choice.",
+      "outcome": "Replaced by installers in Vagrant 1.1 (mitchell-hashimoto-dec-0002). He states he does not regret the original choice. event_at is the initial release year stated in the 2013 retrospective; published_at is the retrospective's date.",
       "questions": [
         "q-distribution-channel"
       ]
@@ -345,12 +391,12 @@
       "evidence_ids": [
         "mitchell-hashimoto-ev-0017"
       ],
-      "event_at": "2013-03-21",
+      "event_at": null,
       "published_at": "2013-03-21",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": "mitchell-hashimoto-dec-0001",
-      "outcome": "Not measured in collected sources.",
+      "outcome": "In effect by 2013-03-21, when the retrospective post describes it as current policy; the Vagrant 1.1 release date is not in the collected sources. Effect not measured in collected sources.",
       "questions": [
         "q-distribution-channel"
       ]
@@ -403,14 +449,16 @@
         "mitchell-hashimoto-ev-0003",
         "mitchell-hashimoto-ev-0004",
         "mitchell-hashimoto-ev-0005",
-        "mitchell-hashimoto-ev-0002"
+        "mitchell-hashimoto-ev-0002",
+        "mitchell-hashimoto-ev-0027",
+        "mitchell-hashimoto-ev-0028"
       ],
       "event_at": "2025-07-16",
       "published_at": "2025-07-16",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "mitchell-hashimoto-dec-0003",
-      "outcome": "Per his 2025-08-14 post, the rewrite became the default on main for the 1.2 release; Valgrind found one leak and one undefined access in Zig code and dozens of issues at GObject/C API boundaries. Self-reported.",
+      "outcome": "Per his 2025-08-14 post, the rewrite, which he says the entire GTK subsystem maintenance team helped complete, was the default when building from source on main, to ship in 1.2 (mitchell-hashimoto-ev-0027); Valgrind found one leak and one undefined access in Zig code and dozens of other issues in GObject lifetimes or at C API boundaries (mitchell-hashimoto-ev-0028). Self-reported.",
       "questions": [
         "q-rewrite-strategy",
         "q-dependency-maturity"
@@ -424,18 +472,19 @@
         "He uses AI himself"
       ],
       "alternatives": [],
-      "choice": "Require contributors to disclose AI tooling used.",
+      "choice": "Require contributors to disclose AI assistance.",
       "rationale": "Lets maintainers judge how much attention to give a PR; coaching an AI is wasted effort.",
       "basis": "explicit",
       "evidence_ids": [
-        "mitchell-hashimoto-ev-0012"
+        "mitchell-hashimoto-ev-0012",
+        "mitchell-hashimoto-ev-0013"
       ],
       "event_at": "2025-08-19",
       "published_at": "2025-08-19",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "Followed up and tightened on 2026-01-22 (mitchell-hashimoto-dec-0006).",
+      "outcome": "Tightened on 2026-01-22 by PR #10412, 'Follow up to #8289' (mitchell-hashimoto-ev-0013, mitchell-hashimoto-dec-0006); disclosing the tool rather than the model is clarified there in his comment (mitchell-hashimoto-ev-0014).",
       "questions": [
         "q-contribution-gating",
         "q-agent-attribution"
@@ -541,12 +590,12 @@
       "evidence_ids": [
         "mitchell-hashimoto-ev-0020"
       ],
-      "event_at": "2026-01-10",
+      "event_at": null,
       "published_at": "2026-01-10",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "He reports the tagged memory being freed after the fix; no broader measurement collected.",
+      "outcome": "The 2026-01-10 post says the fix 'has been found and merged'; the merge date is not collected, so the implementation date is unknown (no later than 2026-01-10). He reports the tagged memory being freed after the fix; no broader measurement collected.",
       "questions": [
         "q-fix-scope"
       ]
@@ -628,7 +677,7 @@
     {
       "id": "mitchell-hashimoto-meth-0001",
       "name": "Harness engineering: turn each agent mistake into an instruction or tool",
-      "description": "When an agent errs, add a line to AGENTS.md or a programmed tool (build script, filtered tests, screenshots) so it never recurs, and give agents fast checks that tell them when they are wrong. Keep AGENTS.md small to avoid polluting context. Observed in his Ghostty commits: initial AGENTS.md (2025-09-03), reversals of the macOS build rule, and build.nu added 'to address common agentic issues' (2026-03-06).",
+      "description": "When an agent errs, add a line to AGENTS.md or a programmed tool (build script, filtered tests, screenshots) to prevent recurrence, and give agents fast checks that tell them when they are wrong. Keep AGENTS.md small to avoid polluting context. Observed in his Ghostty commits: initial AGENTS.md (2025-09-03), reversals of the macOS build rule, and build.nu added 'to address common agentic issues' (2026-03-06).",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
@@ -673,7 +722,7 @@
     {
       "id": "mitchell-hashimoto-meth-0003",
       "name": "Bounded agent autonomy: report-only triage, one background agent, human-controlled interruptions",
-      "description": "Triage and diagnosis agents produce reports or plans but may not respond to issues or produce code (gh-issue command prompts no code). He picks the tasks agents will solve well and runs one at a time in the background with notifications off; he does not run multiple agents and does not want to (as of 2026-02-05).",
+      "description": "Three separately documented practices. (1) Earlier, end-of-day: he spun up several triage agents in parallel via gh that were not allowed to respond to issues and only wrote reports for the next day (adoption post, Step 3). (2) The repo's gh-issue diagnosis command explicitly prompts the AI not to write code; it explains the problem and suggests a plan (PR #8526). (3) Later, daytime: he manually filtered the triage results for tasks an agent will almost certainly solve well and ran them in the background one at a time, with agent notifications off; as of 2026-02-05 he does not run multiple agents and does not currently want to (Steps 4 and 6).",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
@@ -696,17 +745,21 @@
     {
       "id": "mitchell-hashimoto-meth-0004",
       "name": "Layered memory-safety checking with fault injection and reproduction tests",
-      "description": "Leak-detecting allocators in debug and test builds; Valgrind on the unit suite in CI and on every GTK PR (full GUI); Instruments for the macOS app; Tripwire failure points to execute errdefer cleanup paths in tests; a regression test that reproduces each found leak; VM tags to verify memory is freed.",
-      "basis": "explicit",
+      "description": "E-Profiles' synthesis of separately reported pieces. Ghostty project practice as he reports it ('we'): leak-detecting Zig allocators and safety checks in debug builds and unit tests only; CI runs Valgrind on the full unit test suite on every commit; the macOS GUI is regularly run under Instruments; every GTK-related PR is run under Valgrind (full GUI). His individual contributions: he wrote Tripwire, test-only failure points that exercise errdefer cleanup, and paired each errdefer bug it found with a test; for the 2026 scrollback leak he used macOS VM tags to verify the fix, and the merged fix includes a reproducing regression test. Combining these into one layered workflow is inferred.",
+      "basis": "inferred",
       "effectiveness": "observed",
       "evidence_ids": [
+        "mitchell-hashimoto-ev-0030",
+        "mitchell-hashimoto-ev-0029",
         "mitchell-hashimoto-ev-0002",
         "mitchell-hashimoto-ev-0019",
         "mitchell-hashimoto-ev-0020"
       ],
       "conditions": [
         "Zig core with C API boundaries and GTK/GObject lifetimes",
-        "Checks run in debug/test builds only, not release"
+        "Leak-detecting allocators and Zig safety checks: debug and test builds only, not release",
+        "Tripwire failure points: compiled away outside tests",
+        "Valgrind runs: CI unit suite on every commit and GTK PRs (full GUI); Instruments: macOS GUI"
       ],
       "validation": null,
       "lifecycle": "current",
@@ -738,8 +791,8 @@
   "evolution": [
     {
       "id": "mitchell-hashimoto-evo-0001",
-      "change": "Vagrant distribution moved from RubyGem (initial release, 2010) to packaged installers only (Vagrant 1.1, 2013).",
-      "event_at": "2013-03-21",
+      "change": "Vagrant distribution moved from RubyGem (initial release, 2010) to packaged installers only (Vagrant 1.1); the installer-only policy was in effect by 2013-03-21, the date of the retrospective post (the 1.1 release date is not collected).",
+      "event_at": null,
       "published_at": "2013-03-21",
       "collected_at": "2026-11-21",
       "before_ids": [
@@ -757,7 +810,7 @@
     },
     {
       "id": "mitchell-hashimoto-evo-0002",
-      "change": "Ghostty GTK layer moved from direct C APIs avoiding GObject (zig-gobject discarded) to a full GObject/zig-gobject/Blueprint apprt (gtk-ng).",
+      "change": "Ghostty GTK layer moved from direct C APIs avoiding GObject (zig-gobject discarded) to a full GObject/zig-gobject/Blueprint apprt (gtk-ng): he started it with a parallel gtk-ng scaffold in his PR of 2025-07-16; by 2025-08-14 his post reports the rewrite complete, with the GTK subsystem maintenance team's help, and the default on main.",
       "event_at": "2025-07-16",
       "published_at": "2025-07-16",
       "collected_at": "2026-11-21",
@@ -771,7 +824,8 @@
       "reason_basis": "explicit",
       "evidence_ids": [
         "mitchell-hashimoto-ev-0004",
-        "mitchell-hashimoto-ev-0002"
+        "mitchell-hashimoto-ev-0002",
+        "mitchell-hashimoto-ev-0027"
       ]
     },
     {
@@ -795,7 +849,7 @@
     },
     {
       "id": "mitchell-hashimoto-evo-0004",
-      "change": "Contribution gating extended from an AI policy to an explicit trust model (vouch), extracted from Ghostty into his own repo 13 days after the policy change.",
+      "change": "After the January AI policy (2026-01-22), he added an explicit trust model (vouch), extracted from Ghostty ('ghostty extraction') into his own repo 13 days later. Reading vouch as an intended extension of the AI policy is E-Profiles' inference from the sequence; the trust rationale itself is explicit.",
       "event_at": "2026-02-04",
       "published_at": "2026-02-04",
       "collected_at": "2026-11-21",
@@ -808,6 +862,7 @@
       "reason": "The barrier to submitting a change no longer establishes trust now that AI makes plausible low-quality contributions trivial.",
       "reason_basis": "explicit",
       "evidence_ids": [
+        "mitchell-hashimoto-ev-0013",
         "mitchell-hashimoto-ev-0015"
       ]
     },

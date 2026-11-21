@@ -24,7 +24,7 @@
       "attribution": "ThePrimeagen, own YouTube channel; solo talk",
       "locator": "09:26-10:30",
       "event_at": null,
-      "summary": "His own first plugin attempt, af-pluth-pluth (two alternate files), was scrapped because past two items the order shifts and he has to read it with his eyes, like cmd-tab with three apps; a jump-list plugin was also dropped.",
+      "summary": "His own earlier plugin attempt, two alternate files (rendered 'af plus' in the captions), was scrapped because past two items the order shifts and he has to read it with his eyes, like cmd-tab with three apps; a jump-list plugin was also dropped.",
       "quote": "i mean i thought why not two alternative files right",
       "limitations": [
         "Auto-generated captions.",
@@ -254,11 +254,12 @@
       "attribution": "ThePrimeagen, own YouTube channel; solo video",
       "locator": "05:31-06:38 and 07:45-09:25",
       "event_at": null,
-      "summary": "AI works with Odin but still produces poor code he refactors completely. Says trying to adopt AI programming over the past 6-12 months drained his joy: he can move fast when he does not care, but must slow down when he does, and has not seen others' speed-up; he is returning to hand coding.",
+      "summary": "AI works with Odin but still produces poor code he refactors completely. Says trying to adopt AI programming over the past 6-12 months drained some of his joy: he can move fast when he does not care, but must slow down greatly when he does, and has not seen others' speed-up; he wants to go back to coding for the joy of coding.",
       "quote": "if I actually like care about the thing, I find that I have to greatly slow down",
       "limitations": [
         "Auto-generated captions.",
-        "Self-report; no measurement of speed."
+        "Self-report; no measurement of speed.",
+        "His explicit 'by hand' remark concerns possibly co-developing the game in Jai as well; it does not show the Odin rewrite is hand-coded throughout."
       ]
     },
     {
@@ -335,7 +336,7 @@
         "Alternate file",
         ":bnext/:bprev",
         "Vim marks (global or local)",
-        "af-pluth-pluth (two alternate files)",
+        "His own earlier plugin with two alternate files (called 'af plus' in the captions)",
         "Jump-list navigation plugin"
       ],
       "choice": "Write Harpoon: per-project file marks that remember line and column, with an editable UI to reorder or delete entries, bound to single keys.",
@@ -353,7 +354,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "The concept stays in use (he still navigates with Harpoon in 2025, ev-0017); the original branch is deprecated in favour of Harpoon 2 (dec-0002).",
+      "outcome": "The original branch is marked deprecated in favour of Harpoon 2 (README, ev-0004; dec-0002); he still navigates with Harpoon in mid-2025 (ev-0017). The creation date is not stated in collected sources.",
       "questions": [
         "q-editor-navigation"
       ]
@@ -367,7 +368,7 @@
       "alternatives": [
         "Harpoon 1 (marks plus terminals)"
       ],
-      "choice": "Harpoon 2 on a separate branch: unlimited lists with items and custom actions; master marked deprecated.",
+      "choice": "Project-level transition in his own repository (ThePrimeagen/harpoon), as documented in the READMEs: Harpoon 2 on a separate harpoon2 branch (unlimited lists with items and custom actions), master marked deprecated. No collected source attributes the transition decision or its design to him personally; his only dated act in the sources is merging a contributor's configuration bug fix (PR #668, 2025-10-31), which shows he maintains Harpoon 2, not that he decided the transition.",
       "rationale": "Not stated in the collected READMEs.",
       "basis": "observed",
       "evidence_ids": [
@@ -420,20 +421,21 @@
         "Vim with Vim 9 script",
         "Vimscript config kept portable"
       ],
-      "choice": "Neovim, with the whole config in Lua, 'no looking back'.",
+      "choice": "Neovim (switched back by 2022-05-27), and on 2022-07-04 'decided to go full lua' for his config, with no looking back.",
       "rationale": "Neovim has tree-sitter, a built-in LSP client and Lua (a general, well-documented embedded language); Vim 9 script invents a bespoke language, a not-invented-here choice, and looks like one person's decision.",
       "basis": "explicit",
       "evidence_ids": [
         "primeagen-ev-0007",
         "primeagen-ev-0008",
-        "primeagen-ev-0009"
+        "primeagen-ev-0009",
+        "primeagen-ev-0017"
       ],
       "event_at": null,
       "published_at": "2022-07-04",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "primeagen-dec-0003",
-      "outcome": "He still uses Neovim with LSP, Harpoon and Telescope in 2025 (ev-0017).",
+      "outcome": "He still uses Neovim, navigating with LSP, Harpoon and Telescope, in mid-2025 (ev-0017).",
       "questions": [
         "q-tool-adoption"
       ]
@@ -508,14 +510,18 @@
       "rationale": "Generated logic is often flawed, wrong or inefficient (quicksort with allocations, unit and divide-by-zero bugs); boilerplate from explicit types is its strength.",
       "basis": "explicit",
       "evidence_ids": [
-        "primeagen-ev-0011"
+        "primeagen-ev-0011",
+        "primeagen-ev-0017",
+        "primeagen-ev-0020",
+        "primeagen-ev-0021",
+        "primeagen-ev-0022"
       ],
       "event_at": null,
       "published_at": "2023-02-24",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "By mid-2025 he used no AI in Neovim (ev-0017); in 2026 he builds 99 (dec-0008).",
+      "outcome": "By mid-2025 he used no AI in Neovim (ev-0017); from 2026-02 his 99 Neovim plugin explores AI in the editor (ev-0020 to ev-0023, dec-0008).",
       "questions": [
         "q-ai-assist-scope",
         "q-tool-adoption"
@@ -533,21 +539,22 @@
         "Replacing specific pieces of code (fill_in_function, the original direction)",
         "A 'vibe' op"
       ],
-      "choice": "Remove fill_in_function and steer 99 toward 'search' and 'work' that augment the programmer, keeping hand coding central.",
+      "choice": "In his 99 plugin: removed fill_in_function (2026-02-08); README direction toward 'search' and 'work' that augment the programmer (2026-02-23), with hand coding still very important (README, 2026-02-18); said he dislikes the vibe op and is moving on (2026-02-25).",
       "rationale": "With use he found search and work the better use; he believes hand coding is still very important; he dislikes the vibe op. No reason given for removing fill_in_function itself.",
       "basis": "explicit",
       "evidence_ids": [
         "primeagen-ev-0020",
         "primeagen-ev-0021",
         "primeagen-ev-0022",
-        "primeagen-ev-0023"
+        "primeagen-ev-0023",
+        "primeagen-ev-0019"
       ],
       "event_at": "2026-02-23",
       "published_at": "2026-02-23",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "primeagen-dec-0007",
-      "outcome": "unknown; in June 2026 he says AI slows him down on work he cares about (ev-0019).",
+      "outcome": "unknown. In a 2026-06-04 video he says that when he cares about the work, AI makes him slow down greatly (ev-0019).",
       "questions": [
         "q-ai-assist-scope"
       ]
@@ -627,8 +634,8 @@
     {
       "id": "primeagen-meth-0003",
       "name": "Small scripts for repeated friction; no config that only saves keystrokes",
-      "description": "When a workflow step is repeated and painful (cheat.sh lookups, navigating sessions or files), write a small, easy-to-read script or tool bound to one key; otherwise stay on tool defaults, since every added line of configuration is a liability that breaks when tools change.",
-      "basis": "explicit",
+      "description": "E-Profiles composite of his statements and examples. Explicit advice (2025): stay on tool defaults, never search with your eyes, build tools that improve the experience rather than save a keystroke, and treat every added line of configuration as a liability. Observed examples: a small cheat.sh script bound to a tmux key (2021), and navigation tools such as Harpoon. The combined rule (script only repeated friction, bind it to one key) is not stated by him as one method.",
+      "basis": "inferred",
       "effectiveness": "observed",
       "evidence_ids": [
         "primeagen-ev-0006",
@@ -675,7 +682,7 @@
   "evolution": [
     {
       "id": "primeagen-evo-0001",
-      "change": "From Vim with a Vimscript config kept portable to Neovim with a full Lua config (Neovim stated by 2022-05-27; full Lua stated 2022-07-04).",
+      "change": "From Vim with a Vimscript config kept portable to Neovim with a full Lua config: Neovim reported by 2022-05-27; the decision to go full Lua reported 2022-07-04. When the Lua migration was completed is unknown.",
       "event_at": "2022-07-04",
       "published_at": "2022-07-04",
       "collected_at": "2026-11-21",
@@ -695,7 +702,7 @@
     },
     {
       "id": "primeagen-evo-0002",
-      "change": "Harpoon 1 (per-project file marks) deprecated in favour of Harpoon 2 (unlimited lists with custom actions).",
+      "change": "Project-level change in his own repository: Harpoon 1 (per-project file marks, master branch) marked deprecated in favour of Harpoon 2 (unlimited lists with custom actions) on the harpoon2 branch. His personal role in the transition is not established; separately, he merged a contributor's configuration bug fix on harpoon2 (PR #668, 2025-10-31), which shows later maintenance.",
       "event_at": null,
       "published_at": null,
       "collected_at": "2026-11-21",
@@ -714,7 +721,7 @@
     },
     {
       "id": "primeagen-evo-0003",
-      "change": "AI in his editor: Copilot for boilerplate only (2023-02) -> no AI in Neovim (2025-07) -> building the 99 Neovim agent, dropping code replacement (fill_in_function) for search/work (2026-02) -> saying AI slows him on work he cares about and returning to hand coding for a game (2026-06).",
+      "change": "AI in his editor: Copilot for limited completions of functions he starts, boilerplate and type mapping (2023-02) -> no AI in Neovim (2025-07) -> building the 99 Neovim agent, dropping code replacement (fill_in_function, 2026-02-08) for search/work (README, 2026-02-23). Dated observation 2026-06-04: AI makes him slow down greatly on work he cares about, and he wants to go back to coding for the joy of coding; hand coding is a stated intention, not shown for the Odin rewrite.",
       "event_at": "2026-02-23",
       "published_at": "2026-02-23",
       "collected_at": "2026-11-21",
@@ -724,7 +731,7 @@
       "after_ids": [
         "primeagen-dec-0008"
       ],
-      "reason": "Explicit for 99's direction (search and work proved the better use; hand coding still matters). No reason given for the 2025 absence of AI or for removing fill_in_function.",
+      "reason": "Explicit for 99's direction: from experience he found search and work the better use (not measured); hand coding still matters. No reason given for the 2025 absence of AI or for removing fill_in_function.",
       "reason_basis": "explicit",
       "evidence_ids": [
         "primeagen-ev-0011",
@@ -736,7 +743,7 @@
     },
     {
       "id": "primeagen-evo-0004",
-      "change": "Game moved from Lua/LÖVE to an Odin/Raylib rewrite (2026-06).",
+      "change": "Game moved from Lua/LÖVE to an Odin/Raylib rewrite, under way by the 2026-06-04 video (after 20-30 hours of work); start date unknown.",
       "event_at": "2026-06-04",
       "published_at": "2026-06-04",
       "collected_at": "2026-11-21",
@@ -752,7 +759,7 @@
     },
     {
       "id": "primeagen-evo-0005",
-      "change": "Window-manager key Alt -> Super after about eight years; also from mocking Arch Linux to using Arch with Hyprland, and trying window gaps he had said he would not want (2025-07).",
+      "change": "As reported by the 2025-07-03 video, each change already made or under way: window-manager key Alt -> Super after about eight years; from mocking Arch Linux to using Arch with Hyprland; trying window gaps he had said he would not want. No shared switch date is given.",
       "event_at": "2025-07-03",
       "published_at": "2025-07-03",
       "collected_at": "2026-11-21",

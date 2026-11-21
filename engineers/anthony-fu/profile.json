@@ -4,7 +4,7 @@
   "name": "Anthony Fu",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "First sample (16 evidence records, 2021-2025) from his blog antfu.me, his own repo antfu/eslint-config, his PRs in the org repo vitest-dev/vitest and one upstream issue. He publishes his reasons for tooling and release choices and revises them in writing: dual CJS/ESM (2021) became ESM-only (2025); zero-major versioning became Epoch SemVer (2025). He formats code with ESLint rather than Prettier, and when upstream declined a Prettier-first integration he switched to an ESLint-first formatter bridge within two days (2023-12). In his preset he keeps framework support opt-in with optional peer deps. A 2022 Vitest proposal to make test isolation opt-in was not merged after a teammate argued for safe defaults.",
+  "summary": "First sample (21 evidence records, 2021-2025) from his blog antfu.me, his own repo antfu/eslint-config, his PRs in the org repo vitest-dev/vitest and one upstream issue. He publishes his reasons for tooling and release choices and revises them in writing: dual CJS/ESM (2021) became ESM-only (2025); he proposed replacing zero-major versioning with Epoch SemVer and plans to adopt it (2025). He formats code with ESLint rather than Prettier, and when upstream declined a Prettier-first integration he switched to an ESLint-first formatter bridge within two days (2023-12). In his preset he keeps framework support opt-in with optional peer deps. A 2022 Vitest proposal to make test isolation opt-in was not merged after a teammate argued for safe defaults.",
   "principles": [
     {
       "statement": "Revise published advice when the ecosystem changes, and say so explicitly",
@@ -86,6 +86,11 @@
     "anthony-fu-ev-0013",
     "anthony-fu-ev-0014",
     "anthony-fu-ev-0015",
-    "anthony-fu-ev-0016"
+    "anthony-fu-ev-0016",
+    "anthony-fu-ev-0017",
+    "anthony-fu-ev-0018",
+    "anthony-fu-ev-0019",
+    "anthony-fu-ev-0020",
+    "anthony-fu-ev-0021"
   ]
 }

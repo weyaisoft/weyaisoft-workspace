@@ -26,6 +26,19 @@ examples `research/extract/theo.spec.json` and `research/extract/poteto.spec.jso
 - Windows shell quoting breaks multi-line heredocs. Write JSON and scripts with the file-writing
   tool, then run them. Run Python with `-X utf8`.
 
+## Fidelity rules (from cross-family verification, results-7: 34 of 42 records had issues)
+- A record claims only what its cited quotes and their surrounding source text state. Every
+  alternative, rationale, number, date and outcome needs a passage you can point to; if the passage
+  is outside the quote, add another evidence record quoting it.
+- Tentative language stays tentative: "leaning towards", "proposal", "plan" is not a decision made.
+- Team, company or "we" decisions reported by the engineer are recorded as such, not as the
+  engineer's personal choice. Agent-credited PR text is the agent's; the engineer's act is opening,
+  merging or endorsing it. Credit contributors' implementations to them.
+- A rule generalised across several cases is a synthesis: `basis: inferred`, even when each case is
+  explicit. An unstated motive is unknown or inferred.
+- `event_at` is when it happened; a retrospective post's date is `published_at`. `superseded` needs
+  a cited later source.
+
 ## Steps
 1. `python tools/eprofiles.py sources <id>`: candidate sources (seed links plus `tools/discover.py`
    output: own repos with stars and push dates, site, feeds). The GitHub profile entry has an

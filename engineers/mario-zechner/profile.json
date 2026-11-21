@@ -4,7 +4,7 @@
   "name": "Mario Zechner",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small sample (27 evidence records, 2025-08 to 2026-09): seven posts on his own site plus his issues, comments and commits in pi-mono (now earendil-works/pi) and his pi-subagent repo. He built the pi coding agent as a deliberately minimal harness: a system prompt and four tools under 1000 tokens, no MCP, plan mode, to-dos, background bash or sub-agent tool, and no permission checks (he calls them security theatre). Working state goes in files and tmux; capabilities come as CLI tools with READMEs read on demand. He built his own LLM API and TUI rather than adopt the Vercel AI SDK or existing TUI libraries, and argues canonical LLM session state belongs on the client. Later he accepted MCP and sub-agents as extensions outside the core. He tests claims with repeated-run evaluations he describes as unscientific. On contributions he moved from a PR approval gate (2026-01) to auto-closing all new contributors' issues and PRs (2026-04), citing AI-generated low-quality submissions. In 2026-03 he argued for human-paced agent use with architecture written by hand. In 2026-04 pi moved to Earendil with an MIT core.",
+  "summary": "Small sample (29 evidence records, 2025-08 to 2026-09): seven posts on his own site plus his issues, comments and commits in pi-mono (now earendil-works/pi) and his pi-subagent repo. He built the pi coding agent as a deliberately minimal harness: a system prompt and four tools under 1000 tokens, no MCP, plan mode, to-dos, background bash or sub-agent tool, and no permission checks (he calls them security theatre). Working state goes in files and tmux; capabilities come as CLI tools with READMEs read on demand. He built his own LLM API and TUI rather than adopt the Vercel AI SDK or existing TUI libraries, and argues canonical LLM session state belongs on the client. Later he accepted MCP and sub-agents as extensions outside the core. He tests claims with repeated-run evaluations he describes as unscientific. On contributions he moved from a PR approval gate (2026-01) to auto-closing all new contributors' issues and PRs (2026-04), citing AI-generated low-quality submissions. In 2026-03 he argued for human-paced agent use with architecture written by hand. In 2026-04 pi moved to Earendil with an MIT core; Fair Source and proprietary tiers were then only planned.",
   "principles": [
     {
       "statement": "Keep the harness core minimal; put plans, to-dos and context in files and the shell, and everything else in extensions",
@@ -34,7 +34,7 @@
       ]
     },
     {
-      "statement": "Harness permission rails are security theatre; isolate with containers and keep credentials outside the agent's environment",
+      "statement": "Harness permission rails are security theatre; isolate with containers (for 'mom' he proposed keeping credentials outside the container)",
       "basis": "explicit",
       "lifecycle": "current",
       "record_ids": [
@@ -68,8 +68,8 @@
       ]
     },
     {
-      "statement": "Test contrarian claims with repeated runs, but label the evidence's limits",
-      "basis": "explicit",
+      "statement": "Test contrarian claims with repeated runs, but label the evidence's limits (synthesis of two evaluations)",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "mario-zechner-meth-0003"
@@ -114,6 +114,8 @@
     "mario-zechner-ev-0024",
     "mario-zechner-ev-0025",
     "mario-zechner-ev-0026",
-    "mario-zechner-ev-0027"
+    "mario-zechner-ev-0027",
+    "mario-zechner-ev-0028",
+    "mario-zechner-ev-0029"
   ]
 }

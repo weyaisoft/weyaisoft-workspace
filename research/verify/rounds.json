@@ -1,0 +1,50 @@
+{
+ "description": "Verification and fix rounds in the order they happened. tools/eprofiles.py derives each record's verification status from the latest event: a verifier verdict, or a fix that still awaits re-verification.",
+ "rounds": [
+  {
+   "kind": "results",
+   "file": "results-7.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "results",
+   "file": "results-all-1.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "results",
+   "file": "results-all-2.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "results",
+   "file": "results-all-3.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-all-2.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-all-1.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "results",
+   "file": "results-recheck-2.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-recheck-2.json",
+   "date": "2026-11-21"
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-all-3.json",
+   "date": "2026-11-21"
+  }
+ ]
+}

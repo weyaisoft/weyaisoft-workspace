@@ -1,0 +1,1049 @@
+{
+  "verifier": "gpt-6.2-sol",
+  "package": "data/verify/recheck-2.jsonl",
+  "results": [
+    {
+      "record_id": "primeagen-dec-0001",
+      "engineer_id": "primeagen",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The 2021 talk describes his alternatives, per-project marks, saved positions, and the worktree demo. The legacy README supplies the deprecation, and the 2025 video shows continued Harpoon use.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "primeagen-dec-0002",
+      "engineer_id": "primeagen",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The READMEs establish the project transition, but the 2025-10-31 merge at 87b1a35 was PR #668, a contributor’s configuration bug fix that touched only init.lua. It establishes his role as a maintainer of Harpoon 2, not his role in deciding the transition.",
+      "suggested_fix": "Describe the transition as a project observation and cite the merge separately as maintenance, or cite an attributable decision or endorsement of the transition."
+    },
+    {
+      "record_id": "primeagen-dec-0004",
+      "engineer_id": "primeagen",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The July video says he had already “decided to go full lua.” The date establishes when he reported the decision, while the switch and configuration changes have no known exact dates.",
+      "suggested_fix": "Change “on 2022-07-04 decided” to “reported by 2022-07-04 that he had decided” and keep event_at null."
+    },
+    {
+      "record_id": "primeagen-dec-0007",
+      "engineer_id": "primeagen",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The February review demonstrates limited completions, boilerplate and type mapping, shows the logic pitfalls, and advises juniors against use. The later video reports no editor AI before the 99 commits show a different approach.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "primeagen-dec-0008",
+      "engineer_id": "primeagen",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The 99 commits substantiate the removal, the written direction toward search/work, and his dislike of the vibe operation. The June video reports perceived slowdown on work he cares about.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "primeagen-meth-0003",
+      "engineer_id": "primeagen",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "His 2025 advice is “never search with your eyes if possible,” with fuzzy finding as the fallback. The examples and inferred composite are otherwise grounded.",
+      "suggested_fix": "Preserve the “if possible” condition in the description."
+    },
+    {
+      "record_id": "primeagen-evo-0001",
+      "engineer_id": "primeagen",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The July video dates his public report of the Lua decision. “I’ve decided” gives no exact date for the decision or migration.",
+      "suggested_fix": "Set event_at to null for the change and keep 2022-07-04 as publication, or explicitly define the dated event as his announcement."
+    },
+    {
+      "record_id": "primeagen-evo-0002",
+      "engineer_id": "primeagen",
+      "record_type": "evolution",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The READMEs support the branch transition at project level. His 2025-10-31 merge is a contributor’s configuration bug fix, not evidence of his role in replacing the legacy branch.",
+      "suggested_fix": "Describe the change at project level and keep PR #668 separate as evidence of later Harpoon 2 maintenance."
+    },
+    {
+      "record_id": "primeagen-evo-0003",
+      "engineer_id": "primeagen",
+      "record_type": "evolution",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The Copilot review permits completing functions he starts, as well as boilerplate and type mapping. The 99 README says he found search/work the better use based on experience, without proving effectiveness.",
+      "suggested_fix": "Replace “boilerplate only” with limited completions, boilerplate and type mapping. Replace “proved the better use” with “he found the better use.”"
+    },
+    {
+      "record_id": "primeagen-evo-0004",
+      "engineer_id": "primeagen",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The video reports the Odin/Raylib rewrite already under way after roughly 20–30 hours. June 4 dates the dev log, while the rewrite start is unknown.",
+      "suggested_fix": "Set event_at to null and keep published_at at 2026-06-04, or make the dated event the public progress report."
+    },
+    {
+      "record_id": "primeagen-evo-0005",
+      "engineer_id": "primeagen",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The video describes distinct changes already made or being tried when it appeared. It gives no common event date.",
+      "suggested_fix": "Set event_at to null for the changes and retain the date as publication of the report."
+    },
+    {
+      "record_id": "anthony-fu-dec-0001",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Fu’s 2021 post advocates dual publishing and walks through conditional exports, asynchronous dynamic import, tsup and unbuild. His 2025 post explicitly revises that preference.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anthony-fu-dec-0002",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Fu strongly recommends ESM-only for new packages but says it is a good time to “consider ESM-only” for evergreen Node targets. His package-size claim is “essentially doubles.”",
+      "suggested_fix": "Distinguish the strong new-package recommendation from conditional guidance for existing targets and qualify the size estimate."
+    },
+    {
+      "record_id": "anthony-fu-dec-0004",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "problem",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR and issue support using a fork and allowing scoped formatting of Markdown code blocks. “Keep one ESLint pipeline” summarizes the implementation but is not an independently stated motive in the cited text.",
+      "suggested_fix": "Remove that phrase or label it inferred. Keep the explicit flat-config and virtual-file rationale."
+    },
+    {
+      "record_id": "anthony-fu-dec-0005",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Fu calls the first integration limited, says he will consider alternatives, and introduces the ESLint-first replacement in #349. The merged diff confirms the formatters option and dprint support.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anthony-fu-dec-0007",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Fu’s review requests optional peer dependencies and inline rules, and his later comment directly claims the manual opt-in and installation prompt. The PR metadata establishes that the contributor’s PR merged on November 22.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anthony-fu-dec-0008",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The Vitest PR shows a team proposal published by Fu and closed unmerged. Its advice is to advocate side-effect-free tests “when it’s possible,” and the closure establishes this PR’s disposition rather than a broader adoption outcome.",
+      "suggested_fix": "Retain the team attribution, restore the qualifier on mocking and say the proposal was not merged in #969."
+    },
+    {
+      "record_id": "anthony-fu-dec-0009",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Fu describes using zero-major versions for stable packages to deliver smaller breaks, then rejects zero-major as his preferred approach and proposes Epoch SemVer in the same post.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anthony-fu-dec-0010",
+      "engineer_id": "anthony-fu",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The post explicitly says the multiplier changed from 100 to 1000 after feedback. January 7 dates the original publication, with the date of the revised multiplier unstated.",
+      "suggested_fix": "Keep January 7 for the original proposal and describe 1000 as the later, undated revision."
+    },
+    {
+      "record_id": "anthony-fu-meth-0002",
+      "engineer_id": "anthony-fu",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "problem",
+        "dates": "unknown"
+      },
+      "issue": "Fu says he had “already started migrating many of my projects” and names node-modules-inspector. The workflow was in use even though the benefits were unmeasured and the tooling exploratory.",
+      "suggested_fix": "Set effectiveness to observed for catalog use and leave validation null."
+    },
+    {
+      "record_id": "anthony-fu-meth-0003",
+      "engineer_id": "anthony-fu",
+      "record_type": "methods",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "problem",
+        "dates": "unknown"
+      },
+      "issue": "Fu describes his zero-major practice as a way of introducing small breaks progressively. Epoch SemVer is a proposed implementation of the same principle.",
+      "suggested_fix": "Use observed for the reported progressive-release practice and describe the proposed Epoch variant as theoretical."
+    },
+    {
+      "record_id": "anthony-fu-evo-0001",
+      "engineer_id": "anthony-fu",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The 2021 and 2025 posts establish the change in publishing advice, the tooling and dual-format issues, and the planned gradual transition. The record states a recommendation rather than a completed per-package migration.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "anthony-fu-evo-0004",
+      "engineer_id": "anthony-fu",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "Fu’s post links his zero-major practice to limited communication and a wasted version component, then explicitly proposes Epoch SemVer and names packages he intends to move.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0001",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The June guide supports the MCP choices and practices. Peekaboo 2.0 supersedes its earlier delivery emphasis, but keeps its server, so the later source does not supersede the MCP implementation guidance as a whole.",
+      "suggested_fix": "Scope the superseded lifecycle to MCP-first delivery, or keep the guide as separate historical guidance."
+    },
+    {
+      "record_id": "peter-steinberger-dec-0002",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The release post says Peekaboo already had a Swift CLI core and that 2.0 exposed the full functionality via CLI while retaining MCP. The later posts independently substantiate his preferences, exceptions and examples.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0004",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The October post specifies gpt-5-codex at mid and the December post specifies gpt-5.2-codex at high. The capability and usability comparisons are presented as his experience, and his xhigh judgment is directly stated.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0006",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "His August, October and December posts support shared-main practice, narrow ownership, one dev server, and rare exceptions. The May and August 2026 commits support the separate change in documented rules.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0007",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The commits show helper removal and broad worktree permission, preserving user-managed checkouts. The cited diff does not itself establish the OpenClaw PR scope stated in the problem.",
+      "suggested_fix": "Cite the pinned rules that cover OpenClaw PR work or omit the OpenClaw aside."
+    },
+    {
+      "record_id": "peter-steinberger-dec-0009",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The sources support conversational planning and discuss subagents elsewhere, but he does not offer subagents as an alternative to this planning method. The October post supplies the GPT-5-Pro review and the December post supplies the docs/build phrasing.",
+      "suggested_fix": "Drop subagents from the alternatives and keep the October and December details tied to their respective posts."
+    },
+    {
+      "record_id": "peter-steinberger-dec-0010",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The April 2016 retrospective dates the start of Android SDK work to 2014. It does not date the full set of C++, Djinni, FlatBuffers and platform-service decisions to that year.",
+      "suggested_fix": "Leave event_at unknown for the composite decision. Retain 2014 as the Android project start and keep 2016-04-13 as the UTC publication date."
+    },
+    {
+      "record_id": "peter-steinberger-dec-0011",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The retrospective explicitly reports a company trial of native GCD on Apple and an embedded libdispatch on Android, explains the rationale and lists the debugging and portability problems before replacement.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0012",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The retrospective reports the team’s interim function-based API and eventual boost::thread choice. It separately describes calling the platform for thread creation where Java-native threads help.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0013",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The two dated commits show the precise fallback thresholds and gates, then explicitly remove that escalation when PR CI becomes the default broad proof.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-dec-0015",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "He names his language defaults, explains why he picked Go and records his dependency checks. “Languages he had not used for CLIs before” does not name any alternative he compared against Go.",
+      "suggested_fix": "Drop that generic alternative. Keep the directly supported Xcode project versus Swift build tooling choice."
+    },
+    {
+      "record_id": "peter-steinberger-meth-0001",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "He writes “I can create api keys that allow my model to query any endpoint via curl.” This supports agent use of keys that Steinberger creates, not agent authority to create keys.",
+      "suggested_fix": "Say Steinberger can create API keys and the model uses those keys to query endpoints via curl."
+    },
+    {
+      "record_id": "peter-steinberger-meth-0002",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "The August post reports testing larger changes and finding issues with same-context tests. The October post advises same-context tests after features and fixes, with a caveat for pure UI tweaks.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-evo-0001",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The posts support the separately dated transition and the Playwright and Chrome DevTools distinctions. The July post gives the context and ease-of-calling case and credits Ronacher’s composability argument.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-evo-0002",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The October post says “I’ve completely moved to codex cli as daily driver,” so October 14 dates his report. Neither it nor the other cited sources pin the switch itself to that day.",
+      "suggested_fix": "Leave event_at null for the switch and retain October 14 as its publication or confirmation date."
+    },
+    {
+      "record_id": "peter-steinberger-evo-0003",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The July skill limits its routing rule to Claude Code sessions and tells other harnesses to skip it. Adding that rule does not show a transition away from the December Codex default.",
+      "suggested_fix": "Frame July 5 as adoption of an additional Claude Code routing rule, with the earlier Codex preference as context."
+    },
+    {
+      "record_id": "peter-steinberger-evo-0004",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The October article retrospectively describes June spec-driven development and gives his current workflow. It establishes the new practice by October 14 without dating when he started it.",
+      "suggested_fix": "Keep October 14 as the publication date and leave the actual switch date unknown."
+    },
+    {
+      "record_id": "peter-steinberger-evo-0005",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The May and August diffs show the restriction, helper removal and eventual permission. His December caveat supplies the solo-work context, and the proposed context explanation is clearly labeled inferred.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-evo-0006",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The retrospective explicitly reports the team’s libdispatch, function-based API and boost::thread sequence and identifies the tooling and portability problems. Platform-level thread creation is addressed separately.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-evo-0008",
+      "engineer_id": "peter-steinberger",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "problem",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "The December post documents his personal reconsideration of skills, while the README documents a project routing rule. Repository ownership and commit volume do not establish who chose or adopted that policy.",
+      "suggested_fix": "Describe the README as a separate project observation, or cite his attributable adoption of the routing policy before presenting it as personal evolution."
+    },
+    {
+      "record_id": "antirez-dec-0003",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The July post asks for extensive context and “all the code base if possible,” except when context size would impair performance. The record’s unconditional “give full context” loses that caveat.",
+      "suggested_fix": "Say to give extensive, human-selected context and the whole codebase where useful and practical."
+    },
+    {
+      "record_id": "antirez-dec-0005",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The January post says the examples happened “in the past week,” so January 11 is the publication and latest confirmation date for the practice. The separate February experiment is correctly described.",
+      "suggested_fix": "Keep 2026-01-11 as the publication date and set the start of the practice to unknown or bounded by that date."
+    },
+    {
+      "record_id": "antirez-dec-0006",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The July post directly distinguishes his own Redis review practice from his broader advice and his hypothetical preferred use of time. The sorted-set model-review comparison is explicitly a prediction.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "antirez-dec-0007",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "His article describes an already-designed tool and reports prior field use. May 19 dates the post, while the implementation date is unstated.",
+      "suggested_fix": "Keep 2026-05-19 as published_at and leave the prototype’s implementation date unknown."
+    },
+    {
+      "record_id": "antirez-dec-0008",
+      "engineer_id": "antirez",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR body above Cursor Bugbot and his own replies support the pure-C proposal, fast-path trade-off and handoff. The metadata confirms the later merge, and the record leaves the final implementation open.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "antirez-meth-0002",
+      "engineer_id": "antirez",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "The experiment writeup gives the spec and logging rules, separate documentation and implementation sessions, and hands-off prompting with active supervision. It reports the test passes and distinguishes the TAP steering.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "antirez-evo-0001",
+      "engineer_id": "antirez",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The original post gives the RESP3-only plan and its undated edit credits Gravell. The December RC1 announcement establishes the opt-in behavior and its release date.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "antirez-evo-0002",
+      "engineer_id": "antirez",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "January 11 dates the post announcing the shift and describing examples from the previous week, rather than the day he first adopted agent delegation. The two stated positions and the explicitly labeled inference are grounded.",
+      "suggested_fix": "Keep January 11 as publication or confirmation and leave event_at unknown for the actual change."
+    },
+    {
+      "record_id": "antirez-evo-0003",
+      "engineer_id": "antirez",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The July 2025 advice stresses understanding the code, while July 2026 separates control of ideas from code reading and explicitly preserves his Redis review practice. The cited post supplies his reasons and model-review expectation.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-dec-0002",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The PR and article support the importmap/Hotwire default and opt-outs. The 2021 article says Microsoft had announced IE11’s end of life, rather than that it had already reached end of life.",
+      "suggested_fix": "Change the constraint to “IE11 end of life had been announced.” Anchor the Webpacker flag to the initial PR."
+    },
+    {
+      "record_id": "dhh-dec-0003",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The issue advocates Propshaft and predicts that some gems and plugins depend on Sprockets-only features. It requests testing and better error messages where incompatibilities remain.",
+      "suggested_fix": "Describe the dependency risk as anticipated and error messages as a fallback for unresolved incompatibilities."
+    },
+    {
+      "record_id": "dhh-dec-0004",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "His issues and PRs support the database-only goal and the three Solid defaults. The Solid Cable diff confirms the shared skip flag, and #52929 is correctly described as a separate proposal.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-dec-0005",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "problem"
+      },
+      "issue": "The issue and comments support the light, overridable RuboCop proposal and his December 29 preset publication. They discuss Standard and uniform enforcement without identifying stock RuboCop configuration as a considered alternative.",
+      "suggested_fix": "Drop the stock configuration alternative and use December 27 for the default proposal, keeping December 29 for publishing the preset."
+    },
+    {
+      "record_id": "dhh-dec-0006",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "He explicitly proposes two threads and asks for documentation of tuning factors. The thread reports one thread as 37signals’ practice and suggests multiple processes as an easier way to add throughput, without documenting an adopted tuning guide or a required throughput policy.",
+      "suggested_fix": "Describe the guide as requested, one thread as a reported comparison, and multiple processes as rationale rather than a requirement."
+    },
+    {
+      "record_id": "dhh-dec-0007",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "unknown"
+      },
+      "issue": "Hansson reports setting up the isolated Proxmox VM and directing the agent to sign up for HEY, which it did. The source dates the report and explains the isolation concern.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-dec-0008",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The March post supports his announcement and rationale for the 37signals launch. The February test was on Fizzy and does not show reliance on the human web UI was a considered Basecamp alternative.",
+      "suggested_fix": "Keep the Fizzy experiment as background rather than in the list of Basecamp alternatives."
+    },
+    {
+      "record_id": "dhh-dec-0010",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The March post calls the releases open source under a permissive licence. The December post says Fizzy’s O’Saasy licence reserves commercial SaaS rights, so describing all three releases that way adopts a contested classification as fact.",
+      "suggested_fix": "Describe the apps as freely available source, attribute the permissive-licence description to Hansson, and state Fizzy’s commercial SaaS restriction."
+    },
+    {
+      "record_id": "dhh-meth-0001",
+      "engineer_id": "dhh",
+      "record_type": "methods",
+      "verdict": "overstated",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "Webpack and Sprockets were prior generator defaults. The Solid Cable PR describes removing the need for an additional service to use all Rails features, rather than removing Redis from the prior default stack.",
+      "suggested_fix": "Say that Rails 8’s database-backed Solid stack removed Redis as an extra operational dependency for the cited use cases."
+    },
+    {
+      "record_id": "dhh-meth-0002",
+      "engineer_id": "dhh",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "The thread records his histogram requirement and request for public comparisons, his publication of raw HEY results, and his decision citing byroot’s tests and 37signals’ workload-specific evidence.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-meth-0003",
+      "engineer_id": "dhh",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "ok",
+        "dates": "unknown"
+      },
+      "issue": "The issue proposes extracting the ONCE #1 adapter and the later PR adds Solid Cable, crediting npezza93. The record keeps the identity of those implementations open and makes no claim of demonstrated general effectiveness.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-evo-0002",
+      "engineer_id": "dhh",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The sources establish the earlier preference for Sprockets and the later Propshaft default. The cited Propshaft issue names no-build Hotwire as the reason but does not itself date Hotwire’s adoption to 2021.",
+      "suggested_fix": "Add the 2021 importmapped Hotwire PR to the evidence IDs or omit the adoption year from the reason."
+    },
+    {
+      "record_id": "dhh-evo-0003",
+      "engineer_id": "dhh",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The issue says he had “finally relented” on RuboCop with light enforcement and gives the starting-point rationale. The record treats the issue as a proposal and leaves the generator change outside the evidence.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-evo-0005",
+      "engineer_id": "dhh",
+      "record_type": "evolution",
+      "verdict": "minor-issue",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "problem",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "February’s prediction that accommodations would be useful “for a bit longer” is compatible with the March announcement. The sources establish a sequence of statements and actions, with no change in prediction recorded.",
+      "suggested_fix": "Present March as a short-term application of the February view and retain any explanation linking the two as inference."
+    },
+    {
+      "record_id": "dhh-evo-0006",
+      "engineer_id": "dhh",
+      "record_type": "evolution",
+      "verdict": "supported",
+      "checks": {
+        "attribution": "ok",
+        "fidelity": "ok",
+        "basis": "ok",
+        "effectiveness": "n/a",
+        "dates": "ok"
+      },
+      "issue": "The two posts support 37signals’ shift from one-off paid apps to free access to source and a shared server. The reasons distinguish the sales experience from the cost and complexity of per-app boxes.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {
+      "supported": 30,
+      "overstated": 7,
+      "minor-issue": 30
+    },
+    "by_engineer": {
+      "primeagen": {
+        "supported": 3,
+        "overstated": 3,
+        "minor-issue": 5
+      },
+      "anthony-fu": {
+        "supported": 6,
+        "minor-issue": 6
+      },
+      "peter-steinberger": {
+        "minor-issue": 8,
+        "supported": 10,
+        "overstated": 2
+      },
+      "antirez": {
+        "minor-issue": 4,
+        "supported": 5
+      },
+      "dhh": {
+        "minor-issue": 7,
+        "supported": 6,
+        "overstated": 2
+      }
+    },
+    "patterns": [
+      "Retrospective sources often establish a publication or confirmation date while leaving the date of the underlying change unknown.",
+      "An engineer’s PR merge, repository ownership, or account of team work supports that specific role. Personal authorship of a project transition or policy needs separate evidence.",
+      "Several records dropped source qualifiers or cast related actions as replacements. Preserve conditional recommendations, limits on scope, and the distinction between an added policy and a change in prior practice.",
+      "Reported use supports observed effectiveness status. Proposals and claims of benefit need separate evidence."
+    ]
+  }
+}

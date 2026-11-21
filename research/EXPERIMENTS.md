@@ -51,6 +51,75 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E8 — Cross-family verification of extracted records (2026-11-21)
+
+**Setup.** No human review (owner decision). A verifier from a different model family (Codex
+gpt-6.2-sol, high effort) checked a seeded stratified sample (`research/verify/build_sample.py
+--seed 7`: 2 decisions + 1 method per engineer, 14 engineers, 42 records) against the raw
+collected source text: attribution, fidelity, basis, effectiveness, dates. Brief:
+`research/verify/VERIFY-BRIEF.md`; result: `research/verify/results-7.json`.
+
+**Result.** 8 supported, 20 minor-issue, 8 overstated, 2 misattributed, 4 insufficient-excerpt,
+0 unsupported. Material errors (overstated + misattributed): 10/42 (24%); any issue: 34/42.
+No record was invented; the failures are fidelity, not fabrication. Patterns: claims extend past
+the quoted passage (alternatives, numbers, later outcomes); tentative proposals recorded as
+decisions; team or agent-credited work recorded as the engineer's own; cross-case syntheses marked
+`explicit`; retrospective dates used as event dates. All 4 insufficient-excerpt verdicts came from
+the 1500-character window, so packages now carry the full source text.
+
+**Decision.** The sample rate is too high to trust unverified records, so every decision, method
+and evolution record is verified (271 more, 3 batches by engineer), fixed by a Claude fixer under
+`research/verify/FIX-BRIEF.md`, then the fixed records are re-verified by the cross-family
+verifier. The extraction brief gained "Fidelity rules" so new engineers start cleaner.
+
+**Full pass (all 313 decision, method and evolution records; sample + `results-all-{1,2,3}.json`).**
+
+| Package | Records | Supported | Minor | Overstated | Misattributed | Insufficient | Unsupported |
+|---|---|---|---|---|---|---|---|
+| sample-7 | 42 | 8 | 20 | 8 | 2 | 4 | 0 |
+| all-1 | 87 | 28 | 42 | 13 | 3 | 1 | 0 |
+| all-2 | 87 | 29 | 44 | 8 | 6 | 0 | 0 |
+| all-3 | 97 | 46 | 38 | 12 | 1 | 0 | 0 |
+| **Total** | **313** | **111 (35%)** | **144 (46%)** | **41 (13%)** | **12 (4%)** | **5** | **0** |
+
+Material errors across the corpus: 53/313 (17%), lower than the sample's 24%. By record type:
+methods 19/68 (28%, mostly cross-case syntheses marked explicit), decisions 24/160 (15%),
+evolution 10/85 (12%). Full source text removed most insufficient-excerpt verdicts (4/42 with a
+1500-character window vs 1/271 with the full text).
+Zero unsupported records across 313: the verbatim-quote check in `build_records.py` prevents
+fabrication; it cannot prevent over-reading. Fix and re-verification results follow.
+
+## E7 — IDF + stemming, calibrated thresholds, blind evaluation (2026-11-21)
+
+**Why.** With 15 engineers, raw word overlap matched off-domain queries on single generic words
+("plan", "write").
+
+**Change.** IDF-weighted scoring with light suffix stemming. Thresholds come from data
+(`research/eval/calibrate.py` → `calibration.json`), not guesses: `min_terms` = the fewest distinct
+query words any labelled relevant record matched (2); a score threshold only if off-domain and
+in-domain scores separate.
+
+**Blind labels.** Another agent wrote 30 in-domain queries with relevance labels
+(`retrieval-v1.json`) and 10 off-domain queries (`offdomain-v1.json`) without seeing the taxonomy.
+
+| Set | hit@3 | mean recall@8 |
+|---|---|---|
+| Own labels v0 (10) | 9/10 | 0.97 |
+| Blind labels v1 (30) | 26/30 | 0.58 |
+
+Off-domain: 11/18 queries still return records (e.g. "fix the rate on my mortgage", "write a cover
+letter"). Scores do not separate (off-domain ceiling 9.43 > in-domain floor 4.09), so no score
+threshold is applied.
+
+**Bug found by the blind set.** The first blind run scored 0/30: once the research-gap cap was
+removed (E6), the context header listed every gap and filled the whole budget. The header now
+carries `research_gap_count`; the gaps stay available via `profile`.
+
+**Verdict.** Keep IDF + calibration. The gap between own and blind labels (0.97 vs 0.58 recall)
+confirms E4's threat: own labels overstated quality. Lexical retrieval cannot reject off-domain
+queries or find paraphrases. Next: a semantic retrieval experiment (embeddings vs lexical on the
+blind set, off-domain rejection rate as a second metric), run on the Ubuntu PC.
+
 ## E6 — Removing unevidenced limits; /wwtd; roster discovery (2026-11-21)
 
 **Owner rule:** no caps or limits without evidence that they are needed.

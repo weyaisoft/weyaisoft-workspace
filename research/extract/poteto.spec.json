@@ -84,8 +84,56 @@
       "basis": "explicit",
       "attribution": "PR opened and merged by poteto (cursor/plugins #1043), 2026-10-27",
       "locator": "PR body, Why and What changed",
-      "summary": "pstack's Orchestrate playbook becomes agentic: the coordinator spawns workers with Task, keeps state in a tracker file, never writes code, uses a verifier from a different model family per PR, pilots one unit before fan-out; the orch CLI and store scripts are deleted. The guide stops calling it 'deliberately heavy machinery'. Change mirrors her internal source skill.",
+      "summary": "PR body (agent-marked): brings pstack's Orchestrate playbook up to date with its source skill. The coordinator spawns workers with Task, keeps program state in the Project tracker (notes.md) and the Project store, watches PRs with PR and CI event subscriptions when the harness has them, never writes code, uses a verifier from a different model family for each PR and pilots one unit before fan-out; the orch CLI and store scripts are deleted. The guide stops calling it 'deliberately heavy machinery'.",
       "quote": "The coordinator now runs the program with its own agent tools instead of a bookkeeping CLI and store.",
+      "limitations": [
+        "The body says 'its source skill' and keeps 'everything internal' out of the public repo; whose source skill it is and who made the original change is not stated."
+      ]
+    },
+    {
+      "id": "poteto-ev-0013",
+      "url": "https://github.com/cursor/plugins/pull/1043",
+      "basis": "explicit",
+      "attribution": "PR opened and merged by poteto (cursor/plugins #1043), 2026-10-27",
+      "locator": "PR body, What changed, Topology bullet",
+      "summary": "The rewritten Orchestrate playbook's Topology section requires a verifier from a different model family for each PR.",
+      "quote": "a verifier from a different model family for each PR, and one pilot unit before fan-out",
+      "limitations": [
+        "Scope is the Orchestrate playbook only (removed 2026-11-16 by #1249)."
+      ]
+    },
+    {
+      "id": "poteto-ev-0014",
+      "url": "https://github.com/cursor/plugins/pull/511",
+      "basis": "explicit",
+      "attribution": "PR opened by poteto (cursor/plugins #511), merged 2026-10-06",
+      "locator": "PR body, What changed",
+      "summary": "States arena's unchanged cross-judge rule: the judge comes from a model family different from the parent's (Grok parent gets an Opus judge, Opus parent a Grok judge).",
+      "quote": "Arena picks a model from the pool whose family is different from the parent's family.",
+      "limitations": [
+        "Scope is arena's cross-judge; the same PR's default panels are two families, not a rule that each reviewer differs from an author."
+      ]
+    },
+    {
+      "id": "poteto-ev-0015",
+      "url": "https://github.com/cursor/plugins/pull/1236",
+      "basis": "explicit",
+      "attribution": "PR opened and merged by poteto (cursor/plugins #1236), 2026-11-15",
+      "locator": "PR body, section 6, Arena's cross-judge",
+      "summary": "Arena's cross-judge is never from the parent's vendor; Fable and other Claude models count as one vendor for this rule, while for panel diversity Fable counts as its own family, so a Fable+Opus panel is treated as diverse.",
+      "quote": "The judge is never from the parent's vendor, and Fable and the other Claude models are one vendor.",
+      "limitations": [
+        "The default panel from this PR has two Anthropic seats (Fable 5.2, Opus 5.5) and one Gemini seat: panels are not vendor-disjoint from a Claude author."
+      ]
+    },
+    {
+      "id": "poteto-ev-0016",
+      "url": "https://github.com/cursor/plugins/pull/637",
+      "basis": "explicit",
+      "attribution": "PR opened by poteto (cursor/plugins #637), merged 2026-10-16",
+      "locator": "PR body, Why",
+      "summary": "Adds a generated copy of the pstack skills for Claude Code plus an adapter that maps Cursor names, so Claude Code users can install pstack from the cursor/plugins repo.",
+      "quote": "This PR adds a generated copy of the skills for Claude Code and an adapter that maps those names.",
       "limitations": []
     },
     {
@@ -130,10 +178,11 @@
       "basis": "explicit",
       "attribution": "PR opened and merged by poteto (react/react #32550), 2025-03-07; 22 review comments by others not yet collected",
       "locator": "PR body",
-      "summary": "Migrates React Compiler packages from direct esbuild to tsup so type declarations can be generated (needed to consume the merged eslint plugin from source). Rejected alternative: babel+rollup type stripping, which would need a hand-maintained d.ts. Reports build time 15.8s before vs 13.4s after; dts off by default.",
+      "summary": "Migrates React Compiler packages from direct esbuild to tsup so type declarations can be generated: babel-plugin-react-compiler is missing type declarations, which blocks consuming the merged eslint-plugin-react-compiler from source in #32416. Alternative discussed without timings: babel with rollup to strip types, needing a hand-maintained d.ts for eslint-plugin-react-hooks ('the slightly worse alternative'). Timed: esbuild 15.8s vs tsup 13.4s total, tsup with --dts 31.1s; dts off by default, passed on npm publish.",
       "quote": "For now I would like to see if this PR helps us make progress rather than go for the slightly worse alternative.",
       "limitations": [
-        "Single-run timings on her machine."
+        "Single-run timings on her machine.",
+        "The PR says she still needed to test whether it unblocks #32416."
       ]
     },
     {
@@ -142,10 +191,11 @@
       "basis": "explicit",
       "attribution": "PR opened and merged by poteto (react/react #36726), 2026-06-09",
       "locator": "PR body",
-      "summary": "Rust compiler napi binary release profile: fat LTO, one codegen unit, strip; 11.2MB to 7.2MB on arm64 macOS with no runtime cost. opt-level 's' measured and rejected: 2MB smaller but ~50% slower compile throughput (3.9s to 5.85s median over 598 fixtures).",
+      "summary": "Rust compiler napi binary release profile: fat LTO, one codegen unit, strip; 11.2MB to 7.2MB on arm64 macOS, which the PR says comes with no runtime cost; release builds get slower. opt-level 's' measured and rejected: a further 2MB smaller, but the median time to compile 598 fixtures through the release CLI went from 3.9s to 5.85s (50% longer), which the PR calls ~50% compile throughput.",
       "quote": "`opt-level = \"s\"` was measured and rejected: it cuts a further 2MB but costs ~50% compile throughput",
       "limitations": [
-        "Measured on one platform (arm64 macOS)."
+        "Measured on one platform (arm64 macOS).",
+        "'No runtime cost' for the chosen profile is the PR's claim; the body gives no separate runtime measurement for it."
       ]
     }
   ],
@@ -167,9 +217,9 @@
       "event_at": "2026-05-04",
       "published_at": "2026-05-04",
       "collected_at": "2026-11-21",
-      "lifecycle": "superseded",
+      "lifecycle": "historical",
       "supersedes": null,
-      "outcome": "PR closed unmerged. The pstack Orchestrate playbook later dropped its CLI (poteto-dec-0002); whether that playbook descends from this plugin is not established.",
+      "outcome": "Unmerged proposal: PR closed without merge (reason not collected). The pstack Orchestrate playbook later dropped its own CLI (poteto-dec-0002); no link between the two implementations is documented, so no supersession is recorded.",
       "questions": [
         "q-orchestration"
       ]
@@ -183,18 +233,19 @@
       "alternatives": [
         "Keep the orch scripts ('deliberately heavy machinery')"
       ],
-      "choice": "Coordinator uses its own agent tools (Task, tracker file, PR/CI subscriptions), never writes code, verifies each PR with a different model family, pilots one unit before fan-out; delete the scripts.",
-      "rationale": "Bring the public playbook up to date with her internal source skill.",
+      "choice": "Rewrite merged under her account (PR #1043, agent-marked body): the coordinator spawns workers with Task, keeps state in the Project tracker (notes.md) and the Project store, watches PRs with PR/CI event subscriptions when the harness has them, never writes code, uses a verifier from a different model family for each PR and pilots one unit before fan-out; the orch CLI and store scripts are deleted.",
+      "rationale": "PR body: bring the playbook up to date with its source skill, keeping everything internal out of the public repo.",
       "basis": "explicit",
       "evidence_ids": [
-        "poteto-ev-0007"
+        "poteto-ev-0007",
+        "poteto-ev-0009"
       ],
       "event_at": "2026-10-27",
       "published_at": "2026-10-27",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "Playbook removed 20 days later (poteto-dec-0004).",
+      "outcome": "Playbook removed 2026-11-16 by #1249, which routes program-scale work to figure-it-out (poteto-ev-0009, poteto-dec-0004).",
       "questions": [
         "q-orchestration"
       ]
@@ -203,8 +254,7 @@
       "id": "poteto-dec-0003",
       "problem": "Choose default models and effort for pstack roles.",
       "constraints": [
-        "Panels need model-family diversity",
-        "Cost/latency of max effort"
+        "Panels need model-family diversity (#1236)"
       ],
       "alternatives": [
         "Opus max + Sol + Grok panels (#414, 2026-09-23)",
@@ -212,7 +262,7 @@
         "Fable 5.2 max for hardest tasks, Opus for code, Fable/Opus/Gemini panels (#1236, 2026-11-15)"
       ],
       "choice": "Opus 5.5 xhigh-fast first for code, prose and judgment; nothing above xhigh; Fable 5.2 only on request or after two failed Opus runs; panels keep Fable/Opus/Gemini with the Gemini seat at xhigh.",
-      "rationale": "#1249: routing 'could send the hardest work to Fable 5.2 at max'. #1284: blind comparison found more real problems at xhigh for ~50% more time.",
+      "rationale": "#1249 lists among its reasons that routing 'could send the hardest work to Fable 5.2 at max'; why that was undesirable (cost, latency or quality) is not stated. #1284, for the Gemini panel seat only: a blind comparison found xhigh caught more real unplanted problems than high, taking about 50% longer per run.",
       "basis": "explicit",
       "evidence_ids": [
         "poteto-ev-0004",
@@ -226,7 +276,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Five default changes in two months; see poteto-evo-0002..0004.",
+      "outcome": "Five documented default updates between 2026-09-23 and 2026-11-19 (#414, #511, #1236, #1249, #1284); see poteto-evo-0002..0004. The Gemini seat's move from Carbon high (#1236) to Neon high is not in the collected sources.",
       "questions": [
         "q-model-defaults",
         "q-model-pinning",
@@ -258,14 +308,14 @@
     },
     {
       "id": "poteto-dec-0005",
-      "problem": "React Compiler packages lacked type declarations needed to consume the eslint plugin from source.",
+      "problem": "babel-plugin-react-compiler was missing type declarations, which blocked #32416 from consuming the merged eslint-plugin-react-compiler from source.",
       "constraints": [
-        "React's build runs rollup-plugin-typescript (tsc)",
+        "React's build runs rollup + rollup-plugin-typescript (tsc), so the merged plugin must typecheck",
         "Keep esbuild-level build speed"
       ],
       "alternatives": [
-        "Babel + rollup type stripping with a hand-maintained d.ts (called 'slightly worse')",
-        "Keep direct esbuild"
+        "Babel with rollup to strip types, needing a hand-maintained d.ts for eslint-plugin-react-hooks ('the slightly worse alternative'; not timed)",
+        "Keep direct esbuild (timed as the baseline)"
       ],
       "choice": "Migrate compiler packages to tsup; d.ts generation only on publish or with --dts.",
       "rationale": "Generates declarations at comparable speed; avoids maintaining d.ts by hand.",
@@ -278,7 +328,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
-      "outcome": "Merged; reported build 15.8s to 13.4s (single run).",
+      "outcome": "Merged; reported build 15.8s (esbuild) to 13.4s (tsup), 31.1s with --dts (single runs). The PR says she still needed to test whether it unblocks #32416.",
       "questions": [
         "q-build-toolchain"
       ]
@@ -287,14 +337,13 @@
       "id": "poteto-dec-0006",
       "problem": "Shipped Rust compiler napi binary was 11.2MB on stock cargo defaults.",
       "constraints": [
-        "No runtime cost",
-        "Keep compile throughput"
+        "Keep the compiler's throughput (the PR claims the chosen profile has no runtime cost)"
       ],
       "alternatives": [
-        "opt-level 's' (measured: -2MB more, ~50% slower compile throughput; rejected)"
+        "opt-level 's' (measured: a further 2MB smaller, but median time compiling 598 fixtures through the release CLI rose from 3.9s to 5.85s, which the PR calls ~50% compile throughput; rejected)"
       ],
       "choice": "Release profile with fat LTO, codegen-units 1, strip.",
-      "rationale": "7.2MB with no runtime cost; size option rejected on measured throughput.",
+      "rationale": "11.2MB to 7.2MB on arm64 macOS, which the PR states has no runtime cost (no separate runtime measurement given); the size option was rejected on its measured fixture-compile time.",
       "basis": "explicit",
       "evidence_ids": [
         "poteto-ev-0012"
@@ -304,7 +353,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Merged 2026-06-09.",
+      "outcome": "Merged 2026-06-09. Release builds get slower; debug builds are unaffected (per the PR).",
       "questions": [
         "q-artifact-size"
       ]
@@ -313,21 +362,22 @@
       "id": "poteto-dec-0007",
       "problem": "Share her working style and task routing with other developers' agents.",
       "constraints": [
-        "Some skills depend on cursor-team-kit skills"
+        "Some skills reference cursor-team-kit skills (deslop, control-cli, control-ui); installing cursor-team-kit alongside is optional, only for those capabilities"
       ],
       "alternatives": [],
       "choice": "Publish pstack as a plugin in Cursor's public plugin marketplace repo: one routing skill (poteto-mode) choosing playbooks, plus workflow and first-principles skills and a subagent.",
       "rationale": null,
       "basis": "explicit",
       "evidence_ids": [
-        "poteto-ev-0002"
+        "poteto-ev-0002",
+        "poteto-ev-0016"
       ],
       "event_at": "2026-05-23",
       "published_at": "2026-05-23",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Later PRs add an install path for Claude Code from a generated tree (#637, not yet collected as evidence).",
+      "outcome": "#637 (merged 2026-10-16) adds a Claude Code install path from a generated copy of the skills plus a name-mapping adapter (poteto-ev-0016).",
       "questions": [
         "q-capability-distribution"
       ]
@@ -337,7 +387,7 @@
     {
       "id": "poteto-meth-0001",
       "name": "Delete prompt instructions the current model already follows, gated by A/B runs",
-      "description": "Re-test each skill instruction with and without its text on tasks that exercise it; cut it if results hold. Re-run when the default model changes.",
+      "description": "Observed in September 2026 PRs (#414, #419): skill instructions were cut after A/B runs with and without each text on tasks that exercise it, keeping a cut only if results held (results reported in the PRs, not independently replicated). Repeating this on every default-model change is not stated as a rule; that would be an inference.",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
@@ -377,13 +427,15 @@
     },
     {
       "id": "poteto-meth-0003",
-      "name": "Cross-family review and judging",
-      "description": "Verifiers, judges and review panels use a different model family or vendor than the author agent.",
-      "basis": "explicit",
+      "name": "Cross-family verifier and judge rules in pstack",
+      "description": "Product-specific rules in pstack PRs she opened (bodies partly agent-marked): the Orchestrate playbook used a verifier from a different model family for each PR (#1043, removed with the playbook in #1249); arena's cross-judge comes from a family different from the parent's (#511), later never from the parent's vendor (#1236); default review panels mix model families. Not a rule that every reviewer differs from the author: the November panels include two Anthropic seats.",
+      "basis": "observed",
       "effectiveness": "unknown",
       "evidence_ids": [
+        "poteto-ev-0013",
+        "poteto-ev-0014",
+        "poteto-ev-0015",
         "poteto-ev-0006",
-        "poteto-ev-0007",
         "poteto-ev-0008"
       ],
       "conditions": [
@@ -398,8 +450,8 @@
     },
     {
       "id": "poteto-meth-0004",
-      "name": "Measure the rejected alternative and record it in the PR",
-      "description": "Benchmark at least one alternative and state why it lost, with numbers, in the PR body.",
+      "name": "Report baselines and trade-offs with numbers in the PR body",
+      "description": "Observed in three sampled PRs: #36726 measured and rejected opt-level 's' with numbers; #32550 timed the esbuild baseline against tsup, while the babel+rollup alternative it rejected was discussed without timings; #1284 reported a blind comparison of two effort levels. A pattern across a small sample, not a stated rule.",
       "basis": "observed",
       "effectiveness": "unknown",
       "evidence_ids": [
@@ -421,7 +473,7 @@
   "evolution": [
     {
       "id": "poteto-evo-0001",
-      "change": "pstack Orchestrate went from scripted 'deliberately heavy machinery' to an agentic coordinator with no scripts (2026-10-27), then was removed and folded into figure-it-out (2026-11-16).",
+      "change": "pstack Orchestrate went from scripted 'deliberately heavy machinery' to an agentic coordinator with no scripts (#1043, opened and merged under her account, 2026-10-27), then was removed with program-scale work routed to figure-it-out (#1249, 2026-11-16).",
       "event_at": "2026-11-16",
       "published_at": "2026-11-16",
       "collected_at": "2026-11-21",
@@ -431,7 +483,7 @@
       "after_ids": [
         "poteto-dec-0004"
       ],
-      "reason": "First step explicit (sync with internal source skill); reason for removal not stated.",
+      "reason": "The first step's reason is stated only in #1043's agent-marked PR body (bring the playbook up to date with its source skill), not in a personal statement; the reason for removal is not stated.",
       "reason_basis": "unknown",
       "evidence_ids": [
         "poteto-ev-0007",

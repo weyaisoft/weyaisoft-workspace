@@ -4,49 +4,66 @@
   "name": "Simon Willison",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small first sample (21 evidence records, 2019-2026) from his own repos (sqlite-utils, llm, datasette-lite) and own site. He deliberates in public issue threads in his own repos, listing options, failed attempts and reversals, then links the thread from a release post. In sqlite-utils (2019) he shipped a breaking 2.0 to give upsert its SQLite meaning rather than keep a wrong name, while stating a general preference for long unbroken 1.x lines. In llm (2024) he researched several providers' APIs before designing a general 'attachments' concept, and within two days switched the Python API from positional to a required keyword argument to reduce breakage. Datasette Lite moved from a 2022 web-worker + innerHTML design he later called a hack to a 2026 service-worker design that began as an agent-generated research spike and shipped once he understood it. In 2026 he also published an 'external sandbox' pattern for agent code execution (with Prime Radiant), and his datasette-lite PRs put agent-written detail in collapsed blocks named after the model.",
+  "summary": "Small first sample (27 evidence records, 2019-2026) from his own repos (sqlite-utils, llm, datasette-lite) and own site. He deliberates in public issue threads in his own repos, listing options, failed attempts and reversals; one release post links back to its thread. In sqlite-utils (2019) he shipped a breaking 2.0 to give upsert its SQLite meaning rather than keep a wrong name, while stating a general preference for long unbroken 1.x lines. In llm (2024) he researched several providers' APIs before designing a general 'attachments' concept, and within two days changed his mind on the Python API, from positional arguments to attachments supplied by keyword, to reduce breakage. Datasette Lite moved from a 2022 web-worker + innerHTML design he later called a hack to a 2026 service-worker design that began as an agent-generated research spike and, he says, shipped once he felt familiar with how it works (PR merged 2026-11-13, announced 2026-11-17). In 2026 he also published an 'external sandbox' pattern for agent code execution (a project with Prime Radiant), and his November 2026 datasette-lite PRs put agent-written detail in collapsed blocks named after the model or end with a Co-Authored-By trailer.",
   "principles": [
     {
       "statement": "Fix a wrong API meaning with a breaking major release rather than keep it under a misleading name; avoid inventing new terms",
       "basis": "explicit",
       "lifecycle": "historical",
-      "record_ids": ["simon-willison-dec-0002", "simon-willison-evo-0001"]
+      "record_ids": [
+        "simon-willison-dec-0002",
+        "simon-willison-evo-0001"
+      ]
     },
     {
-      "statement": "Prefer explicit keyword arguments for new API capabilities so callers are less likely to break",
-      "basis": "explicit",
+      "statement": "Prefer explicit keyword arguments for new API capabilities so callers are less likely to break (one llm case)",
+      "basis": "inferred",
       "lifecycle": "current",
-      "record_ids": ["simon-willison-dec-0005", "simon-willison-evo-0002"]
+      "record_ids": [
+        "simon-willison-dec-0005",
+        "simon-willison-evo-0002"
+      ]
     },
     {
       "statement": "Record design deliberation, alternatives and reversals in public issue threads",
       "basis": "observed",
       "lifecycle": "current",
-      "record_ids": ["simon-willison-meth-0001"]
+      "record_ids": [
+        "simon-willison-meth-0001"
+      ]
     },
     {
       "statement": "Gather concrete upstream API examples before designing a cross-provider abstraction",
       "basis": "explicit",
       "lifecycle": "historical",
-      "record_ids": ["simon-willison-meth-0002", "simon-willison-dec-0003"]
+      "record_ids": [
+        "simon-willison-meth-0002",
+        "simon-willison-dec-0003"
+      ]
     },
     {
-      "statement": "Ship an agent-generated prototype only after reviewing it and understanding how it works",
-      "basis": "explicit",
+      "statement": "Ship an agent-generated prototype once he understands how it works (stated for Datasette Lite; not a stated general rule)",
+      "basis": "inferred",
       "lifecycle": "current",
-      "record_ids": ["simon-willison-meth-0003"]
+      "record_ids": [
+        "simon-willison-meth-0003"
+      ]
     },
     {
       "statement": "Run agent-executed code in a separate sandbox, with network allow-listing and no shared secrets",
       "basis": "explicit",
       "lifecycle": "current",
-      "record_ids": ["simon-willison-dec-0008"]
+      "record_ids": [
+        "simon-willison-dec-0008"
+      ]
     },
     {
       "statement": "Show bugs and fixes with runnable, version-pinned URL demos",
       "basis": "explicit",
       "lifecycle": "current",
-      "record_ids": ["simon-willison-meth-0004"]
+      "record_ids": [
+        "simon-willison-meth-0004"
+      ]
     }
   ],
   "research_gaps": [
@@ -79,6 +96,12 @@
     "simon-willison-ev-0018",
     "simon-willison-ev-0019",
     "simon-willison-ev-0020",
-    "simon-willison-ev-0021"
+    "simon-willison-ev-0021",
+    "simon-willison-ev-0022",
+    "simon-willison-ev-0023",
+    "simon-willison-ev-0024",
+    "simon-willison-ev-0025",
+    "simon-willison-ev-0026",
+    "simon-willison-ev-0027"
   ]
 }

@@ -4,7 +4,7 @@
   "name": "Theo Browne (T3)",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Sample of 73 evidence records (2022 to 2026): GitHub PRs, issues and his tstack skills, his site, and 7 auto-captioned YouTube videos (2024-08 to 2026-10). His personal tstack skills encode an autonomous PR workflow: self-observed proof over mocked tests, bounded review loops with active scope defence, cross-provider review (different training finds different issues), models named by family, and labelling of agent-written work; he pairs unattended merges with safety nets (6-hourly nightlies) and reports 27 of 32 full-send uses merging unseen. He builds agent instructions from observed failures (history audits, bad/good examples, trigger-phrase skill descriptions) and aims them at communication. T3 Code stays an interface over harnesses, with cross-harness features in one MCP server; by 2026-10 he says harnesses differ by about 3-5% and frameworks and languages are implementation details. Dated reversals: Linux to a mostly stock Mac for the sake of defaults (stated 2024), then back to self-hosted Linux boxes for agent work in 2026 (Codex CPU load on macOS, APFS small-file I/O, long jobs); Convex dismissed (~2021) then adopted for T3 Chat (2025); skills kept private (2026-08) then published as tstack (2026-10); Prettier excluded then included in create-t3-app (2022). Video claims are self-reported and some involve sponsors or his own products.",
+  "summary": "Sample of 77 evidence records (2022 to 2026): GitHub PRs, issues and his tstack skills, his site, and 7 auto-captioned YouTube videos (2024-08 to 2026-10). His personal tstack skills encode an autonomous PR workflow: self-observed proof over mocked tests, bounded review loops with active scope defence, cross-provider review (different training finds different issues), models named by family, and labelling of agent-written work; he pairs unattended merges with safety nets (6-hourly nightlies) and reports 27 of 32 full-send uses merging unseen. He builds agent instructions from observed failures (history audits, bad/good examples, trigger-phrase skill descriptions) and aims them at communication. T3 Code stays an interface over harnesses, with cross-harness features in one MCP server; by 2026-10 he estimates the gap between Claude Code and Codex for Codex models at about 3-5% and frameworks and languages are implementation details. Dated reversals: Linux to a mostly stock Mac for the sake of defaults (stated 2024), then back to self-hosted Linux boxes for agent work in 2026 (Codex CPU load on macOS, APFS small-file I/O, long jobs); Convex dismissed (~2021) then adopted for T3 Chat (2025); skills kept private (2026-08) then published as tstack (2026-10), while his global AGENTS.md stays unpublished; Prettier excluded then included in create-t3-app (2022). Video claims are self-reported and some involve sponsors or his own products. Several T3 Code PRs he opened are agent-credited; records credit him with opening them, not with their text.",
   "principles": [
     {
       "statement": "Proof is evidence observed in the session; green mocked tests do not prove UX",
@@ -16,8 +16,8 @@
       ]
     },
     {
-      "statement": "Bound review loops and defend scope; prefer fixes that delete or narrow code",
-      "basis": "explicit",
+      "statement": "Bound review loops and defend scope; prefer fixes that delete or narrow code (rules from separate skills)",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "theo-meth-0004"
@@ -33,7 +33,7 @@
     },
     {
       "statement": "Follow upstream model catalogues; name models by family, not pinned IDs",
-      "basis": "explicit",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "theo-meth-0006",
@@ -49,8 +49,8 @@
       ]
     },
     {
-      "statement": "Per-event work should scale with what changed, not history size",
-      "basis": "explicit",
+      "statement": "Per-event work should scale with what changed, not history size (proposed in an unmerged PR; a narrower replay cap was merged)",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "theo-meth-0001"
@@ -66,7 +66,7 @@
     },
     {
       "statement": "Starter templates wire only hard-to-set-up parts",
-      "basis": "explicit",
+      "basis": "inferred",
       "lifecycle": "historical",
       "record_ids": [
         "theo-dec-0005",
@@ -83,6 +83,7 @@
       "record_ids": [
         "theo-meth-0007",
         "theo-meth-0008",
+        "theo-dec-0019",
         "theo-dec-0015"
       ]
     },
@@ -239,6 +240,10 @@
     "theo-ev-0070",
     "theo-ev-0071",
     "theo-ev-0072",
-    "theo-ev-0073"
+    "theo-ev-0073",
+    "theo-ev-0074",
+    "theo-ev-0075",
+    "theo-ev-0076",
+    "theo-ev-0077"
   ]
 }

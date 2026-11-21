@@ -245,6 +245,30 @@
       "limitations": [
         "Undated page; used only for identity and role, not for decisions."
       ]
+    },
+    {
+      "id": "jarred-sumner-ev-0021",
+      "url": "https://bun.com/blog/bun-in-rust",
+      "basis": "explicit",
+      "attribution": "Bun blog post by Jarred Sumner",
+      "locator": "section 'Another false start'",
+      "summary": "When Claude began adding long explanatory comments to document workarounds, he added a rule for the adversarial reviewers to reject them; he reports these behaviours stopped after one prompt edit.",
+      "quote": "If you need a paragraph-long comment to justify why the workaround is OK, the code is wrong",
+      "limitations": [
+        "Effect ('these things stopped happening') is his own report."
+      ]
+    },
+    {
+      "id": "jarred-sumner-ev-0022",
+      "url": "https://bun.com/blog/bun-in-rust",
+      "basis": "explicit",
+      "attribution": "Bun blog post by Jarred Sumner",
+      "locator": "section 'Why Rust?'",
+      "summary": "Use-after-free, double-free and forgot-to-free-in-an-error-path bugs are compiler errors in safe Rust, with RAII-like automatic cleanup via Drop; the guarantee is stated for safe Rust only.",
+      "quote": "In safe Rust, these are compiler errors and RAII-like automatic cleanup with",
+      "limitations": [
+        "The same post reports about 4% of the Rust code inside unsafe blocks (jarred-sumner-ev-0018); unsafe and FFI code is outside the guarantee."
+      ]
     }
   ],
   "decisions": [
@@ -269,9 +293,9 @@
       "id": "jarred-sumner-dec-0002",
       "problem": "Make bun install much faster than npm clients, including for bundlers resolving node_modules.",
       "constraints": ["Common case (lockfile present, no changes) is bound by syscall overhead", "JSON parsing was the biggest cost on the flamegraph (stated in 2024)"],
-      "alternatives": ["JSON lockfile and JSON manifest cache", "Disk cache as many small files (rejected: syscall overhead)", "LMDB cache (reliability and remote-filesystem worries)", "SQLite cache (slow writes)"],
-      "choice": "Binary formats for both the lockfile (bun.lockb, default from 2021-12-05) and the registry manifest cache, with a command that prints a yarn.lock for humans.",
-      "rationale": "Reading a cached manifest in the binary format took 1ms vs 20ms to parse JSON in Node; a lockfile holding the node_modules tree would cut syscalls for import resolution.",
+      "alternatives": ["JSON lockfile and JSON manifest cache", "Disk cache as many small files ('probably wouldn't': syscall overhead; 2021 design notes)", "LMDB-backed cache (could be fast, but reliability and remote-filesystem worries; an option he would test, not a recorded rejection)", "SQLite cache ('a safe bet, but writes aren't very fast'; an idea to try, no measured result)"],
+      "choice": "Implemented: a binary registry-manifest cache and a binary lockfile (bun.lockb, written by default per his 2021-12-05 comment), which can be run to print a Yarn v1 yarn.lock for humans.",
+      "rationale": "Measured for the implemented cache: reading Next.js's registry response in the binary format took 1ms vs 20ms to parse the JSON in Node. Proposed, not shown as achieved: a lockfile holding the whole node_modules tree would 'dramatically reduce' syscalls for import resolution.",
       "basis": "explicit",
       "evidence_ids": ["jarred-sumner-ev-0001", "jarred-sumner-ev-0004", "jarred-sumner-ev-0005", "jarred-sumner-ev-0006"],
       "event_at": "2021-12-05",
@@ -279,16 +303,16 @@
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "Replaced as default by the text bun.lock (jarred-sumner-dec-0007).",
+      "outcome": "Superseded in design by the text bun.lock (jarred-sumner-dec-0007): shipped opt-in in v1.1.39 with the default planned for v1.2 (jarred-sumner-ev-0008); the actual default switch is not in collected sources.",
       "questions": ["q-persisted-format"]
     },
     {
       "id": "jarred-sumner-dec-0003",
-      "problem": "How packages should be laid out for the runtime and other tools after install.",
-      "constraints": ["Tools read node_modules through the ordinary filesystem", "FUSE not practical on macOS"],
-      "alternatives": ["Application-level virtual filesystem as in Yarn Berry (rejected)", "FUSE-based filesystem (better in principle, not workable on macOS)"],
-      "choice": "Keep a real node_modules on the standard filesystem; make it fast with clonefile on macOS and copy_file_range/io_uring on Linux.",
-      "rationale": "A virtual filesystem forces everything to be rewritten against a non-standard API, and he cites about 4x slower React load under Yarn Berry.",
+      "problem": "Whether installed packages should be exposed through an application-level virtual filesystem (as Yarn Berry does).",
+      "constraints": ["Tools use the standard filesystem API", "A FUSE filesystem 'can't really be done well on macOS'"],
+      "alternatives": ["Application-level virtual filesystem as in Yarn Berry (rejected)", "FUSE-based filesystem (a better approach in principle, but not done well on macOS)"],
+      "choice": "Stated position only: application-level virtual filesystems are not a good idea; packages should stay usable through the standard filesystem. The layout bun install adopted and its copy mechanisms are not in this source.",
+      "rationale": "A virtual filesystem forces everything to be rewritten against it instead of the standard API, and Yarn Berry adds runtime overhead; he cites about 4x slower React loading under Yarn Berry (figure in an image).",
       "basis": "explicit",
       "evidence_ids": ["jarred-sumner-ev-0002"],
       "event_at": "2021-11-09",
@@ -303,9 +327,9 @@
       "id": "jarred-sumner-dec-0004",
       "problem": "HTTPS client for bun install was slow.",
       "constraints": ["Startup time and thread count matter for a CLI"],
-      "alternatives": ["Chromium Cronet (tried for about a day; rejected: 5 threads, about 20ms startup)", "Keep s2n-tls", "OpenSSL"],
-      "choice": "Replace s2n-tls with BoringSSL (the version used by Cloudflare Quiche) and use io_uring/kqueue for I/O.",
-      "rationale": "Cronet was fast but heavy; the Quiche BoringSSL version eases future HTTP/3.",
+      "alternatives": ["Chromium Cronet (tried for about a day; rejected: 5 threads, about 20ms startup)", "Keep s2n-tls", "OpenSSL (named with BoringSSL as a possible replacement in his 2021-11-19 comment; no trial documented)"],
+      "choice": "Replace s2n-tls with BoringSSL, the version used by Cloudflare Quiche (done on macOS at the time; Linux x64 'before shipping').",
+      "rationale": "Cronet was fast but heavy (5 threads, about 20ms to start); the Quiche BoringSSL version will simplify adding HTTP/3 later.",
       "basis": "explicit",
       "evidence_ids": ["jarred-sumner-ev-0003", "jarred-sumner-ev-0004"],
       "event_at": "2021-11-29",
@@ -313,7 +337,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
-      "outcome": null,
+      "outcome": "His 2021-11-19 comment also planned io_uring on Linux and kqueue on macOS for I/O; that is a separate plan, not shown as part of this TLS switch.",
       "questions": ["q-native-dependency-choice"]
     },
     {
@@ -321,8 +345,8 @@
       "problem": "Whether a new 'next-gen' runtime should invest in CommonJS or treat ESM as the only future.",
       "constraints": ["Most popular npm packages are CommonJS; many are unmaintained but critical"],
       "alternatives": ["ESM-first with CommonJS transpiled to 'synchronous ESM' (Bun's earlier approach)"],
-      "choice": "Implement CommonJS natively in the runtime with ESM interop (including __esModule).",
-      "rationale": "CommonJS starts faster (about 2.4x for Babel in Bun), allows incremental loading, and the ecosystem will never be fully ESM.",
+      "choice": "His stated recommendation: a runtime should support CommonJS fully rather than only ESM. Project context: Bun's runtime implements CommonJS natively with ESM interop since v0.6.5; the post does not say who made or implemented that change.",
+      "rationale": "Arguments in his post for supporting CommonJS (not stated as the implementation's decisive reasons): CommonJS starts faster (about 2.4x for Babel in Bun, his measurement), allows incremental loading, and many critical packages will stay CommonJS.",
       "basis": "explicit",
       "evidence_ids": ["jarred-sumner-ev-0009"],
       "event_at": null,
@@ -336,10 +360,10 @@
     {
       "id": "jarred-sumner-dec-0006",
       "problem": "Running shell commands from JavaScript is awkward and not cross-platform.",
-      "constraints": ["macOS, Linux and Windows shells differ", "Spawning a shell costs about 7ms"],
+      "constraints": ["macOS, Linux and Windows shells differ", "Spawning bash or sh took about 7ms in his hyperfine run on a Linux x64 Hetzner Arch Linux machine"],
       "alternatives": ["Rely on system shells", "Community polyfills (rimraf, cross-env, which)", "Embed an existing shell (rejected: complex, licence)"],
-      "choice": "Build the Bun Shell: an embedded cross-platform shell language and interpreter with built-in commands and escaped interpolation.",
-      "rationale": "Polyfills made sense in 2009-2016, but server JavaScript is mature now and the requirements are understood.",
+      "choice": "Bun introduced the Bun Shell, announced and argued for in his bylined post: an embedded cross-platform shell language and interpreter with built-in commands and escaped interpolation. Who implemented it is not established here.",
+      "rationale": "His post: polyfills made sense in 2009-2016, but server JavaScript is mature now and the requirements are understood.",
       "basis": "explicit",
       "evidence_ids": ["jarred-sumner-ev-0010"],
       "event_at": "2024-01-20",
@@ -389,10 +413,10 @@
     {
       "id": "jarred-sumner-meth-0001",
       "name": "Adversarial review in separate context windows",
-      "description": "For each unit of agent work: one implementer, two or more reviewers who see only the diff and are told to find why it is wrong, then one fixer. Implementers never review; reviewers never implement. Reviewer rules are tightened when a bad pattern appears (e.g. reject paragraph-long comments justifying workarounds).",
+      "description": "In the Bun Rust port: one implementer, two or more adversarial reviewers per implementer whose only job is to find bugs and reasons the code does not work, then a fixer applies the feedback. Implementers do not review; reviewers do not implement. In the documented bug example the reviewer's context is only the diff and it is told to assume the code is wrong. When agents added paragraph-long comments justifying workarounds, he added a reviewer rule to reject them.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["jarred-sumner-ev-0015", "jarred-sumner-ev-0016", "jarred-sumner-ev-0018"],
+      "evidence_ids": ["jarred-sumner-ev-0015", "jarred-sumner-ev-0016", "jarred-sumner-ev-0018", "jarred-sumner-ev-0021"],
       "conditions": ["Large mechanical port with a reference implementation to compare against", "Agents as both authors and reviewers"],
       "validation": null,
       "lifecycle": "current",
@@ -428,8 +452,8 @@
     {
       "id": "jarred-sumner-meth-0004",
       "name": "Prototype and measure the alternative before choosing",
-      "description": "Choices are argued with measurements of the candidate: a day-long Cronet prototype with startup and thread costs, JSON vs binary manifest parse times, a flamegraph pointing at JSON parsing, React load under Yarn Berry, shell spawn times, hyperfine install benchmarks; and a stated rule of not accepting performance regressions.",
-      "basis": "explicit",
+      "description": "E-Profiles' synthesis across projects, not a procedure he states as one method. Directly evidenced pieces: a day-long Cronet prototype with startup and thread costs, JSON vs binary manifest parse times, a flamegraph pointing at JSON parsing, React load under Yarn Berry, shell spawn times, hyperfine install benchmarks; and his stated rule 'We don't accept performance regressions.'",
+      "basis": "inferred",
       "effectiveness": "observed",
       "evidence_ids": ["jarred-sumner-ev-0003", "jarred-sumner-ev-0004", "jarred-sumner-ev-0006", "jarred-sumner-ev-0008", "jarred-sumner-ev-0010"],
       "conditions": ["Performance-first tooling", "Measurements are the author's own; artifacts mostly images or post text"],
@@ -460,9 +484,9 @@
       "collected_at": "2026-11-21",
       "before_ids": ["jarred-sumner-dec-0001"],
       "after_ids": ["jarred-sumner-dec-0008"],
-      "reason": "Memory-lifetime bugs from mixing GC and manual memory kept recurring; Rust makes them compiler errors; agent-driven porting made a rewrite feasible without a year-long freeze.",
+      "reason": "Memory-lifetime bugs from mixing GC and manual memory kept recurring; in safe Rust the cited use-after-free and double-free classes are compiler errors and cleanup is automatic (Drop), while unsafe blocks (about 4% of the port) and FFI boundaries stay outside that guarantee; agent-driven porting made a rewrite feasible without a year-long freeze.",
       "reason_basis": "explicit",
-      "evidence_ids": ["jarred-sumner-ev-0011", "jarred-sumner-ev-0012", "jarred-sumner-ev-0013", "jarred-sumner-ev-0019"]
+      "evidence_ids": ["jarred-sumner-ev-0011", "jarred-sumner-ev-0012", "jarred-sumner-ev-0013", "jarred-sumner-ev-0019", "jarred-sumner-ev-0022", "jarred-sumner-ev-0018"]
     },
     {
       "id": "jarred-sumner-evo-0003",

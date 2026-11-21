@@ -1,0 +1,508 @@
+{
+ "fixer": "claude-opus-5-5",
+ "results": [
+  {
+   "record_id": "poteto-dec-0001",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "Lifecycle changed from superseded to historical and outcome now records it as an unmerged proposal with no documented link to the later pstack playbook.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-dec-0005",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "Problem names babel-plugin-react-compiler's missing declarations blocking #32416, the alternatives separate the timed esbuild baseline from the untimed babel+rollup option, and the outcome and evidence note that unblocking #32416 was not yet tested.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-dec-0006",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "The opt-level 's' cost is now stated as fixture-compile median 3.9s to 5.85s (which the PR calls ~50% throughput), 'no runtime cost' is marked as the PR's unmeasured claim, and slower release builds are noted.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-dec-0007",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "Constraint now says cursor-team-kit is an optional install for the skills that reference it, and the Claude Code install path is cited from newly added evidence for PR #637.",
+   "added_evidence": [
+    "poteto-ev-0016"
+   ]
+  },
+  {
+   "record_id": "poteto-meth-0001",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "Description is narrowed to the September 2026 A/B-gated cuts as reported in #414/#419, and the re-run-on-every-model-change rule is dropped as unstated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-meth-0003",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "Narrowed to product-specific pstack rules (Orchestrate per-PR cross-family verifier, arena cross-judge family/vendor rule) with basis observed, cites the actual playbook/PR passages, and notes that panels include same-vendor seats; the profile principle was updated to match.",
+   "added_evidence": [
+    "poteto-ev-0013",
+    "poteto-ev-0014",
+    "poteto-ev-0015"
+   ]
+  },
+  {
+   "record_id": "poteto-evo-0001",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "The first-step reason is attributed to #1043's agent-marked PR body rather than to Tan personally, her act is recorded as opening and merging the PRs, and the removal reason stays unknown.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-dec-0003",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "The latency finding is limited to the Gemini seat, the unstated Fable-cap motive (and the cost/latency constraint) is removed, the outcome lists five documented updates by PR, and the undocumented Carbon-to-Neon move is noted.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-dec-0002",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "The rewrite is attributed to the agent-marked PR merged under her account, the record keeps the Project store and the conditional PR/CI subscriptions, and supersession now cites the removal PR #1249 (poteto-ev-0009).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "poteto-meth-0004",
+   "engineer_id": "poteto",
+   "action": "fixed",
+   "change": "Renamed and narrowed to an observed pattern of reporting baselines and trade-offs in three sampled PRs, separating the timed esbuild baseline from the untimed babel+rollup alternative; the profile principle and summary were updated to match.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0002",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "event_at set to null (the Vagrant 1.1 release date is not collected), published_at stays 2013-03-21, and the outcome states the installer-only policy was in effect by then.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0005",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "The choice now reads 'disclose AI assistance', and the outcome cites the January follow-up PR #10412 and his comment directly as the later tightening and the tool-not-model clarification.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0009",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "event_at set to null (merge date not collected; implementation no later than the 2026-01-10 post), with published_at kept at 2026-01-10.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-meth-0003",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "Description now separates the earlier parallel report-only end-of-day triage, the gh-issue command's no-code prompt, and the later single daytime background worker; the profile summary was updated to match.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-meth-0004",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "Suite-wide checks are attributed to Ghostty as he reports them, his own Tripwire, VM-tag and regression-test work is separated out, basis is now inferred for the layered combination, and per-check conditions are listed; the profile principle and summary were updated.",
+   "added_evidence": [
+    "mitchell-hashimoto-ev-0029",
+    "mitchell-hashimoto-ev-0030"
+   ]
+  },
+  {
+   "record_id": "mitchell-hashimoto-evo-0001",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "event_at set to null, and the change text says the installer-only policy was in effect by the 2013-03-21 post because the 1.1 release date is not collected.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-evo-0002",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "Change now separates his 2025-07-16 parallel gtk-ng start from the by-2025-08-14 completion and default on main, which he credits partly to the GTK team, and cites the new paragraph.",
+   "added_evidence": [
+    "mitchell-hashimoto-ev-0027"
+   ]
+  },
+  {
+   "record_id": "mitchell-hashimoto-evo-0004",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "Cites the January policy PR directly and marks the link between it and vouch as E-Profiles' inference from the sequence, keeping the trust rationale explicit.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0001",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "event_at set to 2010 (initial release year stated in the post), keeping 2013-03-21 as the retrospective's published_at.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mitchell-hashimoto-dec-0004",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "Added the post's paragraphs for the default-on-main switch and the 'dozens' Valgrind count, and the outcome now credits the GTK subsystem team for helping complete the rewrite.",
+   "added_evidence": [
+    "mitchell-hashimoto-ev-0027",
+    "mitchell-hashimoto-ev-0028"
+   ]
+  },
+  {
+   "record_id": "mitchell-hashimoto-meth-0001",
+   "engineer_id": "mitchell-hashimoto",
+   "action": "fixed",
+   "change": "'So it never recurs' changed to 'to prevent recurrence' (also in the profile principle), keeping effectiveness observed.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-dec-0004",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Choice is limited to the documented s2n-tls-to-BoringSSL (Quiche version) switch with the Cronet comparison, OpenSSL is marked as named but never trialled, and the io_uring/kqueue plan moves to the outcome as a separate plan.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-dec-0005",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Reframed as his stated recommendation, with Bun's native CommonJS since v0.6.5 as project context whose implementer is not established and the benchmark and ecosystem points labelled as his arguments rather than decisive reasons; the profile was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-dec-0006",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Rationale and announcement are attributed to his post and the implementation to Bun (implementer not established), and the 7ms figure is qualified to his hyperfine run on a Linux x64 Hetzner Arch host.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-meth-0004",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Basis set to inferred for the cross-project method, keeping the individual measurements and the quoted no-regressions rule as direct evidence; the profile principle was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-evo-0002",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Reason now limits the compiler-error guarantee and Drop cleanup to safe Rust and notes that unsafe blocks (~4%) and FFI fall outside it, with the passage cited.",
+   "added_evidence": [
+    "jarred-sumner-ev-0022"
+   ]
+  },
+  {
+   "record_id": "jarred-sumner-dec-0002",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "The measured binary cache and the bun.lockb default are separated from the proposed syscall benefit, LMDB and SQLite are recorded as options to test from the 2021 notes (no recorded rejection or write result), and the outcome says the text default was only planned for v1.2 in collected sources.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-dec-0003",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Limited to his stated objections to application-level virtual filesystems (and FUSE on macOS), with the uncited real node_modules layout and clonefile/copy_file_range mechanisms removed; the profile summary and principle were updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "jarred-sumner-meth-0001",
+   "engineer_id": "jarred-sumner",
+   "action": "fixed",
+   "change": "Diff-only reviewer context is scoped to the documented example, and the paragraph-long-comment reviewer rule is kept because the post states it, now cited by a new evidence record; the profile principle no longer generalises diff-only review.",
+   "added_evidence": [
+    "jarred-sumner-ev-0021"
+   ]
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0001",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "The choice now limits the error to fresh literals assigned or passed to a non-empty target type and says a target index signature permits only the excess properties it matches.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0003",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "C#/Scala variance annotations are moved from alternatives to background in the rationale, keeping strict checking of methods as the alternative the PR discusses.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0004",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "The choice now separates the 2024-04-23 proposal, the 2024-04-25 method revision (now event_at) and the 2024-07-18 rollout clarification, and the lib.dom.d.ts constraint cites review comment discussion_r1681787437.",
+   "added_evidence": [
+    "anders-hejlsberg-ev-0021"
+   ]
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0006",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Now says the first rule would reject a VS Code expression that a reviewer found and he confirmed (no build failure shown), and the outcome cites merged PR #4192 directly.",
+   "added_evidence": [
+    "anders-hejlsberg-ev-0022"
+   ]
+  },
+  {
+   "record_id": "anders-hejlsberg-meth-0002",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Basis is now inferred for the cross-case rule, and the description separates the shipped strictFunctionTypes method/constructor exclusion from the unmerged readonly proposal's target-method exception; the profile principle was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-meth-0003",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Basis is now inferred for the combined method, top400 and the general prefer-local-over-CI rule are removed, and the top800 request is cited separately as a request whose result was not collected; the profile was updated.",
+   "added_evidence": [
+    "anders-hejlsberg-ev-0023"
+   ]
+  },
+  {
+   "record_id": "anders-hejlsberg-evo-0001",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "The new order is summarised in the #200 body's terms, and the kind-first detail is attributed to the 2024-12-31 revision with his comment (ev-0012) now cited.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-evo-0002",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "The stated 12-31 rationale is separated from the file-index switch, which states no reason; its link to install-location dependence is marked inferred, citing his review-thread replies.",
+   "added_evidence": [
+    "anders-hejlsberg-ev-0018",
+    "anders-hejlsberg-ev-0019"
+   ]
+  },
+  {
+   "record_id": "anders-hejlsberg-evo-0004",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Reason now says a reviewer identified VS Code usage that he confirmed before narrowing the rule, with no executed test or build failure documented.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-evo-0005",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Recorded as two separate items (the 2016 struck-out pragma sentence, edit date unknown, and the 2024 rejection of per-module control for a different check) and not as a single change of position; event_at set to null.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "anders-hejlsberg-dec-0005",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "The ID fallback, the ruled-out SourceFile index and the lib.d.ts install-location remark now cite his collected review comments, and the file-path alternative notes he first thought path sorting fine.",
+   "added_evidence": [
+    "anders-hejlsberg-ev-0018",
+    "anders-hejlsberg-ev-0019",
+    "anders-hejlsberg-ev-0020"
+   ]
+  },
+  {
+   "record_id": "anders-hejlsberg-meth-0001",
+   "engineer_id": "anders-hejlsberg",
+   "action": "fixed",
+   "change": "Restated as an inferred pattern of global flags placed by breakage, separating strictFunctionTypes' immediate --strict inclusion from --enforceReadonly's possible later promotion and scoping cross-mode compatibility to null-aware declarations and the readonly proposal; the profile principle and summary were updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0001",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The rationale now uses the commit's technical explanation (wrong ptmx vfsmount, replaced by the pts vfsmount) instead of 'obvious fix', and the revert evidence ev-0002 is cited directly.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0004",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The 32KB networking-copy point is attributed to Dumazet's argument and made conditional on order-3 page allocations being possible.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0005",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The choice now describes the new exclusive_deny_write_access() check on the file the caller passed to finit_module(), and the revert commit ev-0006 is cited directly.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0008",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The missed wakeup is now called a potential bug that he says probably never happened, and the later relaxation commit ev-0009 is cited directly.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0010",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The glibc fix is qualified as a hoped-for patch 'floating around', the existing-binaries constraint is marked as E-Profiles' inference, and the benchmark is attributed to Guzik.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0012",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The choice is now the dated removal once no x86-buildable callers remained, the all-architectures alternative is dropped (arm64 'no hurry' kept as a constraint), and the record no longer claims he made the caller conversions; the ev-0012 summary was hedged to match.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0013",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The 2026-11-16 merge (now event_at) is separated from the undated LLM investigation, and the trailer, randomized test and Howells review are scoped to the one collected commit (author date 2026-10-11 from commit metadata); the ev-0014 summary no longer claims series-wide trailers.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-meth-0001",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Basis set to inferred for the combined workflow, keeping the quoted user-space rule and the individual revert, benchmark and compromise choices as direct evidence.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-meth-0003",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Scoped to the single dated x86 removal with its stated aim, dropping the same-day conversion series, the general convert-first policy and the no-external-users conditions; the profile principle was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-meth-0004",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Marked as an inferred pattern; trailer, test and review are scoped to the collected commit and the 'Opus' branch name is qualified as suggestive only; the profile principle and summary were updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-evo-0006",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Now says the removal followed the disappearance of the remaining x86-buildable callers and that the conversion commits are not collected.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-evo-0007",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Rewritten as a dated sequence of documented examples without 'only', with the pedal branch qualified and the date of his first kernel LLM use left unknown (event_at null).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0009",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Throughput recovery is now described as the intended trade-off with his 'hopefully' wording, the tester credit is kept, and author and committer dates are cited from the page's embedded commit metadata.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-dec-0014",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "The action (search-and-copy first, then Antigravity) stays explicit, limited Python familiarity is labelled as context with the motive inferred, and event_at is null with the README's 2026-01-09 date as published_at.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "linus-torvalds-meth-0002",
+   "engineer_id": "linus-torvalds",
+   "action": "fixed",
+   "change": "Basis set to inferred for the cross-case narrowest-mitigation rule, keeping each case's user-space-fix statement, mitigation, caveat and revert explicit and effectiveness observed; the profile principle was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-dec-0001",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "The 'anything else is an extension' catch-all is removed from the 2025-11-30 choice and the extension rule is cited separately from the 2026-01-18 CONTRIBUTING.md; the uncollected 2026-11 README status claim is dropped.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-dec-0002",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "The 2025-11-02 CLI recommendation and the 2025-11-30 pi no-MCP policy are dated separately, and 'a wash' is presented as his interpretation of the August runs (equal success, MCP faster and cheaper) on three tasks.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-dec-0003",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "Pi's implemented YOLO default and container suggestion are separated from the December proposal to keep mom's credentials outside its container, with the access mechanism left unresolved and the implementation unknown; the profile principle was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-dec-0008",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "Launch features are dated to 2026-08-04, including the launch rule that children are terminated when the parent quits, and suspension is attributed to the 2026-09-30 README snapshot with the change date unknown (also noted on ev-0027).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-dec-0010",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "Fair Source and proprietary tiers are labelled as unbuilt plans as of 2026-04-08, and the repository migration is cited from the collected earendil-works/pi evidence URLs.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-meth-0003",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "Basis set to inferred for the umbrella method, with the MCP-vs-CLI repeated runs and the Terminal-Bench five-trial run described as two separate explicit procedures; the profile principle was updated.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-meth-0004",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "The delegation conditions are now his alternative examples (scoped, self-evaluating, not mission critical, rubber-ducking) instead of jointly required ones, keeping the review-capacity cap, hand-written architecture and human final gate.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-evo-0004",
+   "engineer_id": "mario-zechner",
+   "action": "removed",
+   "change": "Removed as a Zechner evolution record because the change is Armin Ronacher's commit; its content (weekend rule softened 2026-06-13, reason 'confusing') is kept as project context in mario-zechner-dec-0007's outcome citing ev-0025, and no other file referenced it.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-evo-0005",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "Self-spawned review is now described as his example of a valid use, not an exclusive one, the later change is scoped to the separate extension's documented 'delegated implementation' support, and the uncollected claim about the core today is dropped.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "mario-zechner-dec-0009",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "Kept as a recommendation as of the post, and both stronger constraints (agents do not learn from errors; recall falls with codebase size) are kept because the same post states them, now cited by new evidence records; delegation conditions are given as alternatives.",
+   "added_evidence": [
+    "mario-zechner-ev-0028",
+    "mario-zechner-ev-0029"
+   ]
+  },
+  {
+   "record_id": "mario-zechner-dec-0007",
+   "engineer_id": "mario-zechner",
+   "action": "fixed",
+   "change": "The 2026-04-14 base gate and the 2026-04-24 weekend rule are dated separately as the documented policy at those revisions, the April 8 post is described as a provisional response, the June change is attached as Ronacher's commit (ev-0025), and the uncollected November status claim is dropped.",
+   "added_evidence": []
+  }
+ ]
+}

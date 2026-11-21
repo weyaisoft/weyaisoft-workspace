@@ -1,0 +1,9 @@
+{"fixer": "claude-opus-5-5 (orchestrator)", "results": [
+ {"record_id": "primeagen-dec-0002", "engineer_id": "primeagen", "action": "fixed", "change": "Transition described at project level; PR #668 merge cited only as later maintenance.", "added_evidence": []},
+ {"record_id": "primeagen-evo-0002", "engineer_id": "primeagen", "action": "fixed", "change": "Change described at project level; his role in the transition not established.", "added_evidence": []},
+ {"record_id": "primeagen-evo-0003", "engineer_id": "primeagen", "action": "fixed", "change": "Copilot scope restored (limited completions, boilerplate, type mapping); 'proved' replaced with 'he found'.", "added_evidence": []},
+ {"record_id": "peter-steinberger-meth-0001", "engineer_id": "peter-steinberger", "action": "fixed", "change": "He creates the API keys; the model uses them.", "added_evidence": []},
+ {"record_id": "peter-steinberger-evo-0003", "engineer_id": "peter-steinberger", "action": "fixed", "change": "Framed as an additional Claude Code routing rule, not a transition away from Codex.", "added_evidence": []},
+ {"record_id": "dhh-dec-0010", "engineer_id": "dhh", "action": "fixed", "change": "Apps described as freely available source; permissive-licence wording attributed to him; Fizzy's O'Saasy SaaS restriction stated.", "added_evidence": []},
+ {"record_id": "dhh-meth-0001", "engineer_id": "dhh", "action": "fixed", "change": "Redis described as an extra service removed for the cited features, not a prior default.", "added_evidence": []}
+]}

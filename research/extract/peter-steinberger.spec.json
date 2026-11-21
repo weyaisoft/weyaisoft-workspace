@@ -168,7 +168,7 @@
       "locator": "section 'The Model Shift'",
       "event_at": "2025-12-28",
       "published_at": "2025-12-28",
-      "summary": "Language/ecosystem and dependencies are the important decisions. Defaults: TypeScript for web, Go for CLIs, Swift for macOS or UI. Go was adopted because agents write it well and its simple type system makes linting fast. Uses SwiftPM build infra instead of xcodeproj files.",
+      "summary": "Language/ecosystem and dependencies are the important decisions. Defaults: TypeScript for web, Go for CLIs, Swift for macOS or UI. Go was adopted because agents write it well and its simple type system makes linting fast. Does not use xcodeproj files; says Swift's build infra is good enough for most things.",
       "quote": "My go-to languages are TypeScript for web stuff, Go for CLIs and Swift if it needs to use macOS stuff or has UI.",
       "limitations": []
     },
@@ -403,127 +403,293 @@
         "Current file at the pinned SHA; when skills became the routing layer is not dated here.",
         "Agent-drafted wording possible."
       ]
+    },
+    {
+      "id": "peter-steinberger-ev-0031",
+      "url": "https://steipete.me/posts/2016/a-pragmatic-approach-to-cross-platform/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me; PSPDFKit 'we'",
+      "locator": "section 'Humble Beginning'",
+      "summary": "PSPDFKit began work on its Android SDK in 2014; the codebase was then Objective-C and C tied to Apple's Core Graphics renderer, so the team had to start fresh for Android.",
+      "quote": "In 2014 when we started working on our Android SDK",
+      "limitations": [
+        "Company account ('we'); his personal role not separated."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0032",
+      "url": "https://steipete.me/posts/2016/a-pragmatic-approach-to-cross-platform/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me; PSPDFKit 'we'",
+      "locator": "bindings section",
+      "summary": "To give each platform an idiomatic API without exposing C++, the team used Dropbox's Djinni IDL to generate C++, Java and Objective-C++ bridging code.",
+      "quote": "Luckily, around that time Dropbox announced Djinni",
+      "limitations": [
+        "Company account ('we')."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0033",
+      "url": "https://steipete.me/posts/2016/a-pragmatic-approach-to-cross-platform/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me; PSPDFKit 'we'",
+      "locator": "JNI section",
+      "summary": "Uses Google's FlatBuffers to marshal C++ data structures to Java in one chunk to limit the JNI surface area; reports it works well and is fast.",
+      "quote": "We started using Google’s FlatBuffers to automatically marshal data structures in C++",
+      "limitations": [
+        "Company account ('we'); speed is asserted, not measured."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0034",
+      "url": "https://steipete.me/posts/2016/a-pragmatic-approach-to-cross-platform/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me; PSPDFKit 'we'",
+      "locator": "section 'Platform Services'",
+      "summary": "Some features (low-memory notifications, alerts, thread creation, networking) are better handled by the platform, so the C++ core calls up into platform services; Java prefers threads it created, which Dropbox also handles by calling up to Java.",
+      "quote": "There are some features where the platform is much better than the C++ layer.",
+      "limitations": [
+        "Company account ('we')."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0035",
+      "url": "https://steipete.me/posts/2016/a-pragmatic-approach-to-cross-platform/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me; PSPDFKit 'we'",
+      "locator": "section 'What's Next'",
+      "summary": "Reports the C++ core, built over two years, compiles on iOS, OS X, Android, Windows and the web, and let them ship the Document Editor on iOS and Android at the same time.",
+      "quote": "This foundation allowed to to ship our latest feature",
+      "limitations": [
+        "Self-reported outcome; quote preserves the source's typo ('to to')."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0036",
+      "url": "https://steipete.me/posts/just-talk-to-it/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me",
+      "locator": "testing advice paragraph",
+      "summary": "Advises asking the model to write tests after each feature or fix in the same context, which he says leads to better tests and likely uncovers a bug; for pure UI tweaks tests likely make less sense.",
+      "quote": "Ask the model to write tests after each feature/fix is done.",
+      "limitations": [
+        "Advice; no count of bugs found."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0037",
+      "url": "https://steipete.me/posts/just-talk-to-it/",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, first-party site steipete.me",
+      "locator": "MCP/CLI section",
+      "summary": "Uses chrome-devtools-mcp, which replaced Playwright, to close the loop on web debugging, but rarely; he designed his website so the model can create API keys and query any endpoint via curl, which he finds faster and more token-efficient.",
+      "quote": "I designed my website so that I can create api keys that allow my model to query any endpoint via curl",
+      "limitations": [
+        "One project's setup; efficiency is his impression."
+      ]
     }
   ],
   "decisions": [
     {
       "id": "peter-steinberger-dec-0001",
       "problem": "Give coding agents (in Cursor, Claude Code) extra capabilities such as screenshots, a terminal outside the loop, AppleScript and a second agent.",
-      "constraints": ["Agents in IDE harnesses discover tools through the protocol the harness supports"],
+      "constraints": [
+        "Agents in IDE harnesses discover tools through the protocol the harness supports"
+      ],
       "alternatives": [],
-      "choice": "Build and publish them as MCP servers (Peekaboo, Terminator, Claude Code MCP, Conduit, Automator), with few powerful tools each, lenient parameter handling and a shared release checklist.",
-      "rationale": "Small tool count because agents struggle past ~40 tools; leniency because strict schemas force retry loops (peter-steinberger-ev-0002).",
+      "choice": "Built several agent tools as MCP servers (Peekaboo, Terminator, Claude Code MCP, Conduit, Automator) and, on 2025-06-01, published a best-practice guide (lenient parameter parsing, file logging, a prepare-release script, beta npm tags) that he says those tools were built following. For Peekaboo (2025-06-07) he states a small tool count and lenient calling.",
+      "rationale": "From the Peekaboo post: a small tool count because agents struggle past ~40 tools; leniency because strict errors force retry loops (peter-steinberger-ev-0002). How consistently each repo applies the guide is not verified.",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0001", "peter-steinberger-ev-0002"],
-      "event_at": "2025-06-01",
+      "evidence_ids": [
+        "peter-steinberger-ev-0001",
+        "peter-steinberger-ev-0002",
+        "peter-steinberger-ev-0003"
+      ],
+      "event_at": null,
       "published_at": "2025-06-01",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": null,
-      "questions": ["q-capability-distribution"]
+      "outcome": "Followed on 2025-07-03 by CLI-first Peekaboo 2.0, which kept its MCP server (peter-steinberger-dec-0002, peter-steinberger-ev-0003).",
+      "questions": [
+        "q-capability-distribution"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0002",
       "problem": "Same: expose tools to coding agents without paying context for them in every session.",
-      "constraints": ["MCP tool definitions occupy context in every session", "Agents already know common CLIs"],
-      "alternatives": ["MCP servers (his own earlier choice)", "GitHub's MCP vs gh CLI"],
-      "choice": "Ship agent tools as CLIs first (Peekaboo 2.0 CLI, later bslog, inngest, oracle, summarize) and reference them by name in the agent file; keep MCP only where it closes a loop a CLI does not (chrome-devtools-mcp for web debugging).",
-      "rationale": "Agents call CLIs better than MCPs, CLIs load on demand, the help output teaches the agent on first call, they compose and humans can run them; MCPs are a constant context tax (peter-steinberger-ev-0003, peter-steinberger-ev-0009).",
+      "constraints": [
+        "MCP tool definitions occupy context in every session",
+        "Agents already know common CLIs"
+      ],
+      "alternatives": [
+        "MCP servers (his own earlier choice)",
+        "GitHub's MCP vs gh CLI"
+      ],
+      "choice": "Ship agent tools CLI-first: Peekaboo 2.0 released as a CLI with its MCP server kept (2025-07-03). Later, separately dated: by 2025-08-25 he had removed his last MCP (Playwright); by 2025-10-14 he says almost all MCPs should be CLIs, names open-sourced CLIs (bslog, inngest) and keeps chrome-devtools-mcp for web debugging; by 2025-12-28 'it starts as CLI' (e.g. summarize).",
+      "rationale": "Agents call CLIs better than MCPs, CLIs load on demand and humans can run them; the composability argument he credits to Armin Ronacher's 'Code Is All You Need' (peter-steinberger-ev-0003). Later: help output teaches the agent on first call and MCPs carry a constant context cost (peter-steinberger-ev-0009).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0003", "peter-steinberger-ev-0004", "peter-steinberger-ev-0009", "peter-steinberger-ev-0017"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0003",
+        "peter-steinberger-ev-0004",
+        "peter-steinberger-ev-0009",
+        "peter-steinberger-ev-0017"
+      ],
       "event_at": "2025-07-03",
       "published_at": "2025-07-03",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "peter-steinberger-dec-0001",
       "outcome": null,
-      "questions": ["q-capability-distribution"]
+      "questions": [
+        "q-capability-distribution"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0003",
       "problem": "Pick the main coding agent and models for daily solo development (August 2025).",
-      "constraints": ["Steers agents interactively in the foreground", "Upcoming Claude rate limits (2025-08-28)"],
-      "alternatives": ["Codex CLI (no search then)", "Cursor with GPT-5 (slow, hidden thinking)", "Gemini (messy edit tools)", "Background agents"],
+      "constraints": [
+        "Steers agents interactively in the foreground",
+        "Upcoming Claude rate limits (2025-08-28)"
+      ],
+      "alternatives": [
+        "Codex CLI (no search then)",
+        "Cursor with GPT-5 (slow, hidden thinking)",
+        "Gemini (messy edit tools)",
+        "Background agents"
+      ],
       "choice": "Claude Code in Ghostty as main agent; GPT-5 (Cursor) to review plans.",
       "rationale": "Stated: other CLIs/models did not come close; criticisms of each alternative listed (peter-steinberger-ev-0005).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0005"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0005"
+      ],
       "event_at": "2025-08-25",
       "published_at": "2025-08-25",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": null,
-      "questions": ["q-tool-adoption", "q-model-defaults"]
+      "questions": [
+        "q-tool-adoption",
+        "q-model-defaults"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0004",
-      "problem": "Same: main coding agent and default model/effort (October to December 2025).",
-      "constraints": ["Solo developer, several parallel agents", "Subscription pricing vs API pricing"],
-      "alternatives": ["Claude Code (his earlier choice)", "amp, Factory, Cursor, opencode, crush", "Open models (GLM 4.6, Kimi)", "Higher reasoning (xhigh)"],
-      "choice": "Codex CLI as daily driver; gpt-5-codex on mid (Oct 2025), then gpt-5.2-codex on high for everything (Dec 2025), not xhigh.",
+      "problem": "Same: main coding agent and default model/effort in his late-2025 solo workflow.",
+      "constraints": [
+        "Solo developer, several parallel agents",
+        "Subscription pricing vs API pricing"
+      ],
+      "alternatives": [
+        "Claude Code (his earlier choice)",
+        "amp, Factory, Cursor, opencode, crush",
+        "Open models (GLM 4.6, Kimi)",
+        "Higher reasoning (xhigh)"
+      ],
+      "choice": "Codex CLI as daily driver: on 2025-10-14 he builds 'pretty much everything' with gpt-5-codex on mid settings; on 2025-12-28 his go-to is gpt-5.2-codex on high ('pretty much everything runs on high'), not xhigh.",
       "rationale": "Larger usable context, more efficient tokens, queuing, speed, calmer language, reads more code before acting; xhigh is slower with little benefit; benchmarks distrusted, try both for weeks (peter-steinberger-ev-0007, peter-steinberger-ev-0015).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0007", "peter-steinberger-ev-0015"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0007",
+        "peter-steinberger-ev-0015"
+      ],
       "event_at": "2025-10-14",
       "published_at": "2025-10-14",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "peter-steinberger-dec-0003",
       "outcome": null,
-      "questions": ["q-tool-adoption", "q-model-defaults"]
+      "questions": [
+        "q-tool-adoption",
+        "q-model-defaults"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0005",
       "problem": "Divide work between Claude Code and Codex when a Claude Code session is the orchestrator.",
-      "constraints": ["Claude tokens metered; Codex flat-rate"],
-      "alternatives": ["Do all work in Claude", "Do all work in Codex"],
+      "constraints": [
+        "Claude tokens metered; Codex flat-rate"
+      ],
+      "alternatives": [
+        "Do all work in Claude",
+        "Do all work in Codex"
+      ],
       "choice": "Route implementation, refactors, fixes, tests and CI fixes to Codex CLI (high reasoning); Claude keeps design, API naming, tiny edits, secrets, releases and GitHub writes, and always reviews Codex output.",
       "rationale": "Cost (metered vs flat-rate) and stated model strengths: GPT-5.5+ writes code better and faster, Claude better at judgment and review (peter-steinberger-ev-0026).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0026"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0026"
+      ],
       "event_at": "2026-07-05",
       "published_at": "2026-07-05",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": null,
-      "questions": ["q-model-defaults", "q-review-who"]
+      "questions": [
+        "q-model-defaults",
+        "q-review-who"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0006",
       "problem": "Where parallel agents work: shared checkout or isolated worktrees/branches.",
-      "constraints": ["Solo developer", "One dev server to click through several changes", "Limited OAuth callback domains"],
-      "alternatives": ["Worktree or branch per agent/change", "PR per change"],
-      "choice": "Run agents in the same folder on main, each committing only its own files; size tasks to limit overlap; worktrees only in exceptional cases. Codified 2026-05-13 as 'no git worktree unless asked'.",
+      "constraints": [
+        "Solo developer",
+        "One dev server to click through several changes",
+        "Limited OAuth callback domains"
+      ],
+      "alternatives": [
+        "Worktree or branch per agent/change",
+        "PR per change"
+      ],
+      "choice": "Run agents in the same folder on main, each committing only its own files; size tasks to limit overlap; worktrees only in rare exceptions (first documented 2025-08-25, also 2025-10-14 and 2025-12-28). Separately, on 2026-05-13 his agent rules added 'no git worktree from CLI sessions unless asked'.",
       "rationale": "Fastest for him; worktrees slow him down, need several dev servers and cause merge conflicts; explicitly scoped to working alone (peter-steinberger-ev-0008, peter-steinberger-ev-0016).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0005", "peter-steinberger-ev-0008", "peter-steinberger-ev-0016", "peter-steinberger-ev-0023"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0005",
+        "peter-steinberger-ev-0008",
+        "peter-steinberger-ev-0016",
+        "peter-steinberger-ev-0023",
+        "peter-steinberger-ev-0025"
+      ],
       "event_at": "2025-08-25",
       "published_at": "2025-08-25",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": null,
-      "questions": ["q-parallel-agent-workspace"]
+      "outcome": "Replaced in his agent rules on 2026-08-30 by permission to create task-owned worktrees whenever useful (peter-steinberger-ev-0025, peter-steinberger-dec-0007); the scoped-commit helper had been removed on 2026-08-06.",
+      "questions": [
+        "q-parallel-agent-workspace"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0007",
       "problem": "Same, as of late 2026 (agent rules also covering OpenClaw PR work).",
-      "constraints": ["User-managed checkouts must be preserved"],
-      "alternatives": ["Shared checkout with scoped-commit helper (his earlier rule)"],
-      "choice": "Agents create task-owned worktrees or isolated checkouts whenever useful, without asking; the scoped-commit helper is removed.",
-      "rationale": "Not stated in the commits beyond 'agent work uses isolated worktrees' (peter-steinberger-ev-0024).",
+      "constraints": [
+        "User-managed checkouts must be preserved"
+      ],
+      "alternatives": [
+        "Shared checkout with scoped-commit helper (his earlier rule)"
+      ],
+      "choice": "Agent rules allow task-owned worktrees or isolated checkouts whenever useful, without asking (2026-08-30), after the scoped-commit helper was removed on 2026-08-06 because agent work used isolated worktrees.",
+      "rationale": "Not stated beyond the 2026-08-06 commit's 'now that agent work uses isolated worktrees' (peter-steinberger-ev-0024).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0024", "peter-steinberger-ev-0025"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0024",
+        "peter-steinberger-ev-0025"
+      ],
       "event_at": "2026-08-30",
       "published_at": "2026-08-30",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "peter-steinberger-dec-0006",
       "outcome": null,
-      "questions": ["q-parallel-agent-workspace"]
+      "questions": [
+        "q-parallel-agent-workspace"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0008",
@@ -533,161 +699,254 @@
       "choice": "Spec-driven: write a big spec, then let the model build it for hours.",
       "rationale": "Not stated; known only from his later retrospective (peter-steinberger-ev-0010).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0010"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0010"
+      ],
       "event_at": "2025-06",
       "published_at": "2025-10-14",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
       "outcome": null,
-      "questions": ["q-agent-task-brief"]
+      "questions": [
+        "q-agent-task-brief"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0009",
       "problem": "Same, from October 2025: how to plan work with an agent.",
-      "constraints": ["Iterative building; full picture rarely known up front"],
-      "alternatives": ["Big up-front spec (his June 2025 practice)", "Harness plan mode", "Subagents"],
-      "choice": "Converse with the model (it reads code, researches, proposes options), write a spec to docs only for tricky features (reviewed by GPT-5-Pro), then say 'build'; no plan mode; agents plan only when explicitly asked (2026-08-07 rule).",
-      "rationale": "Codex/GPT-5 adhere to prompts well enough that plan mode is a hack for older models; up-front specs are 'the old way' (peter-steinberger-ev-0010, peter-steinberger-ev-0014).",
+      "constraints": [
+        "Iterative building; full picture rarely known up front"
+      ],
+      "alternatives": [
+        "Big up-front spec (his June 2025 practice)",
+        "Harness plan mode",
+        "Subagents"
+      ],
+      "choice": "From 2025-10-14 (repeated 2025-12-28): converse with the model (it reads code, researches, proposes options), write a spec to docs only for tricky features (reviewed by GPT-5-Pro), then say 'build'; no harness plan mode. Separately, his agent rules from 2026-08-07: create or enter a plan only when the user explicitly asks.",
+      "rationale": "He calls big up-front specs 'the old way' and plan mode a hack for older models that did not adhere to prompts (peter-steinberger-ev-0010, peter-steinberger-ev-0014). The 2026-08-07 rule gives no rationale.",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0010", "peter-steinberger-ev-0014", "peter-steinberger-ev-0027"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0010",
+        "peter-steinberger-ev-0014",
+        "peter-steinberger-ev-0027"
+      ],
       "event_at": "2025-10-14",
       "published_at": "2025-10-14",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "peter-steinberger-dec-0008",
       "outcome": null,
-      "questions": ["q-agent-task-brief", "q-harness-core-scope"]
+      "questions": [
+        "q-agent-task-brief",
+        "q-harness-core-scope"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0010",
-      "problem": "Ship a native-feeling PDF SDK on iOS, Android, Web and Windows without maintaining separate codebases (PSPDFKit, from 2014).",
-      "constraints": ["Small bootstrapped company", "SDK must feel native on each platform", "Rendering and parsing performance critical"],
-      "alternatives": ["Cross-platform UI frameworks (Titanium, Xamarin.Forms, Cordova, React Native)", "Apportable cross-compilation", "Lua", "Swift", "RoboVM / j2objc", "JavaScript"],
-      "choice": "Shared C++ core (rendering, parsing, business logic) with native UI per platform; Djinni for bindings, FlatBuffers for bulk data over JNI; platform services interface for alerts, threads, Unicode.",
+      "problem": "Ship a native-feeling PDF SDK on iOS, Android, Web and Windows without maintaining separate codebases (PSPDFKit, Android work started 2014).",
+      "constraints": [
+        "Small bootstrapped company",
+        "SDK must feel native on each platform",
+        "Rendering and parsing performance critical"
+      ],
+      "alternatives": [
+        "Cross-platform UI frameworks (Titanium, Xamarin.Forms, Cordova, React Native)",
+        "Apportable cross-compilation",
+        "Lua",
+        "Swift",
+        "RoboVM / j2objc",
+        "JavaScript"
+      ],
+      "choice": "PSPDFKit team decision as he reports it ('we'): a shared C++ core (rendering, parsing, business logic) with native UI per platform; Djinni for bindings, FlatBuffers for bulk data over JNI, and platform services for features the platform handles better. His personal role is not stated.",
       "rationale": "C++ is first-class almost everywhere and fast; UI frameworks compromise native feel; other options mean lock-in, immaturity or speed costs (peter-steinberger-ev-0019).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0019"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0019",
+        "peter-steinberger-ev-0031",
+        "peter-steinberger-ev-0032",
+        "peter-steinberger-ev-0033",
+        "peter-steinberger-ev-0034",
+        "peter-steinberger-ev-0035"
+      ],
       "event_at": "2014",
       "published_at": "2016-04-13",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
-      "outcome": "Post reports the core compiles on iOS, macOS, Android, Windows and web and let one feature ship on iOS and Android together; no independent measure.",
-      "questions": ["q-implementation-language"]
+      "outcome": "He reports the core compiles on iOS, OS X, Android, Windows and the web and let the team ship the Document Editor on iOS and Android at the same time (peter-steinberger-ev-0035); no independent measure.",
+      "questions": [
+        "q-implementation-language"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0011",
       "problem": "Threading in the shared C++ core.",
-      "constraints": ["Must work on Apple, Android and Windows"],
+      "constraints": [
+        "Must work on Apple, Android and Windows"
+      ],
       "alternatives": [],
-      "choice": "Embed libdispatch (native GCD on Apple, own copy on Android).",
+      "choice": "PSPDFKit team decision as he reports it ('we tried to add libdispatch'): embed libdispatch (native GCD on Apple, own copy on Android). His personal role is not stated.",
       "rationale": "Open source, Apache 2.0, extensive tests, native on Apple (peter-steinberger-ev-0020).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0020"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0020"
+      ],
       "event_at": null,
       "published_at": "2016-04-13",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "Forced Clang on Android, broke Android debugging tools and hurt Windows portability (as reported).",
-      "questions": ["q-native-dependency-choice"]
+      "outcome": "Forced Clang on Android, caused major headaches with Android debugging and instrumentation tools and hurt Windows portability (as reported); replaced via the function-based API by boost::thread (peter-steinberger-dec-0012).",
+      "questions": [
+        "q-native-dependency-choice"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0012",
       "problem": "Same: threading in the shared C++ core.",
-      "constraints": ["Java prefers threads it created"],
-      "alternatives": ["libdispatch (earlier choice)", "libdispatch function-based API (interim)"],
-      "choice": "boost::thread, with thread creation also routed up to the platform via services where Java needs it.",
+      "constraints": [],
+      "alternatives": [
+        "libdispatch (earlier choice)",
+        "libdispatch function-based API (interim)"
+      ],
+      "choice": "PSPDFKit team decision as he reports it ('we ... ultimately replaced this with boost::thread'), after an interim switch to libdispatch's function-based methods. His personal role is not stated. Separately, the post describes PlatformServices, through which the core calls up to the platform for features such as thread creation, because Java prefers threads created in Java.",
       "rationale": "libdispatch's portability and Android tooling problems (peter-steinberger-ev-0020).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0020"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0020",
+        "peter-steinberger-ev-0034"
+      ],
       "event_at": null,
       "published_at": "2016-04-13",
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": "peter-steinberger-dec-0011",
       "outcome": null,
-      "questions": ["q-native-dependency-choice"]
+      "questions": [
+        "q-native-dependency-choice"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0013",
       "problem": "Where agents run broad proof (tests) when a remote test box stalls.",
-      "constraints": ["Remote Testbox can queue or stall"],
+      "constraints": [
+        "Remote Testbox can queue or stall"
+      ],
       "alternatives": [],
-      "choice": "Escalate automatically: Testbox, then Crabbox on AWS, then Hetzner, without asking.",
+      "choice": "Agent rule: when Testbox stalls (no admission or runner within ~15 min, preempted or timed out), fall back for trusted source without asking to Crabbox on AWS, or to Hetzner if AWS does not provision within ~10 min; source-trust, credential, production, budget and publication gates still apply, and leases are stopped after use.",
       "rationale": "Not stated.",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0028"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0028",
+        "peter-steinberger-ev-0029"
+      ],
       "event_at": "2026-10-02",
       "published_at": "2026-10-02",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": null,
-      "questions": ["q-proof"]
+      "outcome": "Dropped on 2026-10-12, when PR CI became the default broad proof with no Testbox to AWS to Hetzner escalation (peter-steinberger-dec-0014, peter-steinberger-ev-0029).",
+      "questions": [
+        "q-proof"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0014",
       "problem": "Same: what counts as default proof for an agent's change.",
       "constraints": [],
-      "alternatives": ["Testbox to AWS to Hetzner escalation (10 days earlier)"],
+      "alternatives": [
+        "Testbox to AWS to Hetzner escalation (10 days earlier)"
+      ],
       "choice": "PR CI is the default broad proof; prove narrowly and locally first; use a remote box only for what local runs and CI cannot cover and only if granted immediately, else run locally.",
       "rationale": "Not stated beyond the commit message.",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0029"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0029"
+      ],
       "event_at": "2026-10-12",
       "published_at": "2026-10-12",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "peter-steinberger-dec-0013",
       "outcome": null,
-      "questions": ["q-proof"]
+      "questions": [
+        "q-proof"
+      ]
     },
     {
       "id": "peter-steinberger-dec-0015",
       "problem": "Choose languages and dependencies when agents write nearly all the code.",
-      "constraints": ["Agents write and verify the code", "Many small projects in parallel"],
-      "alternatives": ["Languages he had not used for CLIs before (Go was new to him)", "Xcode projects vs SwiftPM"],
-      "choice": "TypeScript for web, Go for CLIs, Swift for macOS/UI (SwiftPM, no xcodeproj); vet dependencies for maintenance, peer dependencies and popularity.",
+      "constraints": [
+        "Agents write and verify the code",
+        "Many small projects in parallel"
+      ],
+      "alternatives": [
+        "Languages he had not used for CLIs before (Go was new to him)",
+        "Xcode projects (xcodeproj) vs Swift's build infrastructure"
+      ],
+      "choice": "TypeScript for web, Go for CLIs, Swift for macOS/UI (Swift's build infrastructure, without xcodeproj files); vet dependencies for maintenance, peer dependencies and popularity.",
       "rationale": "Agents write Go well and its simple type system makes linting fast; popular dependencies mean agents have world knowledge of them (peter-steinberger-ev-0012, peter-steinberger-ev-0013).",
       "basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0012", "peter-steinberger-ev-0013"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0012",
+        "peter-steinberger-ev-0013"
+      ],
       "event_at": "2025-12-28",
       "published_at": "2025-12-28",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
       "outcome": null,
-      "questions": ["q-agent-friendly-stack"]
+      "questions": [
+        "q-agent-friendly-stack"
+      ]
     }
   ],
   "methods": [
     {
       "id": "peter-steinberger-meth-0001",
       "name": "Close the loop with CLIs",
-      "description": "Build features CLI-first so agents can call them and verify output themselves; prefer services with CLIs and give agents API keys or curl access to endpoints instead of MCP tools.",
+      "description": "Build features CLI-first so agents can call them and verify output themselves, and prefer services with CLIs, mentioned in the agent file. Project example: on his website he can create API keys, and the model uses those keys to query any endpoint via curl. Exception he keeps: chrome-devtools-mcp for some web debugging.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["peter-steinberger-ev-0017", "peter-steinberger-ev-0009", "peter-steinberger-ev-0004"],
-      "conditions": ["Text-in/text-out tools", "Agents with shell access"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0017",
+        "peter-steinberger-ev-0009",
+        "peter-steinberger-ev-0004",
+        "peter-steinberger-ev-0037"
+      ],
+      "conditions": [
+        "Text-in/text-out tools",
+        "Agents with shell access"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-proof", "q-capability-distribution"]
+      "questions": [
+        "q-proof",
+        "q-capability-distribution"
+      ]
     },
     {
       "id": "peter-steinberger-meth-0002",
       "name": "Tests written in the same context right after the change",
-      "description": "After each feature or fix, ask the same agent session to write tests; he reports this usually uncovers bugs. Skipped for pure UI tweaks.",
+      "description": "His practice (2025-08-25): bigger changes always get tests, written by the model in the same context as the change; he reports this almost always finds issues. His advice (2025-10-14): ask for tests after each feature or fix in the same context; for pure UI tweaks tests 'likely make less sense'.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["peter-steinberger-ev-0006"],
-      "conditions": ["Context still holds the implementation"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0006",
+        "peter-steinberger-ev-0036"
+      ],
+      "conditions": [
+        "Context still holds the implementation"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-proof"]
+      "questions": [
+        "q-proof"
+      ]
     },
     {
       "id": "peter-steinberger-meth-0003",
@@ -695,12 +954,18 @@
       "description": "One AGENTS.md (symlinked as claude.md) that the agent extends with a concise note whenever something goes wrong; entries are deleted when newer models know the topic; plain wording rather than all-caps threats.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["peter-steinberger-ev-0011"],
-      "conditions": ["Mostly one harness (Codex); weaker for others"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0011"
+      ],
+      "conditions": [
+        "Mostly one harness (Codex); weaker for others"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-instruction-upkeep"]
+      "questions": [
+        "q-instruction-upkeep"
+      ]
     },
     {
       "id": "peter-steinberger-meth-0004",
@@ -708,12 +973,20 @@
       "description": "Reusable workflows live as skills with short generic descriptions, terse bodies and helper scripts, validated and symlinked into Codex and Claude Code; the shared AGENTS.MD keeps hard rules.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["peter-steinberger-ev-0030", "peter-steinberger-ev-0018"],
-      "conditions": ["Harnesses that load skills"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0030",
+        "peter-steinberger-ev-0018"
+      ],
+      "conditions": [
+        "Harnesses that load skills"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-instruction-upkeep", "q-capability-distribution"]
+      "questions": [
+        "q-instruction-upkeep",
+        "q-capability-distribution"
+      ]
     },
     {
       "id": "peter-steinberger-meth-0005",
@@ -721,86 +994,139 @@
       "description": "For new or underrepresented technology, convert official docs to Markdown, add worked migration patterns, correct outdated APIs, and give that playbook to the agent before the task.",
       "basis": "explicit",
       "effectiveness": "observed",
-      "evidence_ids": ["peter-steinberger-ev-0021"],
-      "conditions": ["Technology newer than or rare in model training data"],
+      "evidence_ids": [
+        "peter-steinberger-ev-0021"
+      ],
+      "conditions": [
+        "Technology newer than or rare in model training data"
+      ],
       "validation": null,
       "lifecycle": "current",
       "supersedes": null,
-      "questions": ["q-agent-task-brief"]
+      "questions": [
+        "q-agent-task-brief"
+      ]
     }
   ],
   "evolution": [
     {
       "id": "peter-steinberger-evo-0001",
-      "change": "From building agent tools as MCP servers (guide 2025-06-01) to CLI-first (Peekaboo 2.0, 2025-07-03), removing his last MCP (2025-08-25) and saying almost all MCPs should be CLIs (2025-10-14), with chrome-devtools-mcp kept as an exception.",
+      "change": "From building agent tools as MCP servers (guide 2025-06-01) to CLI-first, in separately dated steps: Peekaboo 2.0 as a CLI with MCP kept (2025-07-03); removing his last MCP, Playwright, from his workflow (2025-08-25); saying almost all MCPs should be CLIs while using chrome-devtools-mcp for web debugging (2025-10-14).",
       "event_at": "2025-07-03",
       "published_at": "2025-07-03",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0001"],
-      "after_ids": ["peter-steinberger-dec-0002"],
+      "before_ids": [
+        "peter-steinberger-dec-0001"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0002"
+      ],
       "reason": "Context cost of MCPs, agents being better at CLIs, composability; Claude starting Playwright unasked.",
       "reason_basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0001", "peter-steinberger-ev-0003", "peter-steinberger-ev-0004", "peter-steinberger-ev-0009"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0001",
+        "peter-steinberger-ev-0003",
+        "peter-steinberger-ev-0004",
+        "peter-steinberger-ev-0009"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0002",
-      "change": "From Cursor (mid-2025 rules, archived 2025-12-31) to Claude Code as main agent (2025-08-25: others 'don't come close') to Codex CLI as daily driver (2025-10-14).",
+      "change": "From Cursor (rules he says he used in mid-2025; README note dated by its commit 2025-12-31) to Claude Code as main agent (2025-08-25: others 'don't come close') to Codex CLI as daily driver (2025-10-14).",
       "event_at": "2025-10-14",
       "published_at": "2025-10-14",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0003"],
-      "after_ids": ["peter-steinberger-dec-0004"],
+      "before_ids": [
+        "peter-steinberger-dec-0003"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0004"
+      ],
       "reason": "Claude Code's language and false success claims, smaller usable context, token use, speed; Codex reads more code first. He ties the shift to gpt-5-codex.",
       "reason_basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0005", "peter-steinberger-ev-0007", "peter-steinberger-ev-0022"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0005",
+        "peter-steinberger-ev-0007",
+        "peter-steinberger-ev-0022"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0003",
-      "change": "From Codex as sole daily driver (Dec 2025) to a role split (2026-07-05): Claude Code sessions orchestrate, design and review while Codex implements.",
+      "change": "Addition, not a replacement: Codex as his go-to model (2025-12-28), then on 2026-07-05 an additional routing rule scoped to Claude Code sessions (when a Claude Code session orchestrates, implementation goes to Codex and Claude keeps design and review; other harnesses skip the rule). The earlier Codex preference is context; whether his overall daily workflow changed is unknown.",
       "event_at": "2026-07-05",
       "published_at": "2026-07-05",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0004"],
-      "after_ids": ["peter-steinberger-dec-0005"],
-      "reason": "Claude tokens metered and expensive, Codex flat-rate; stated model strengths.",
+      "before_ids": [
+        "peter-steinberger-dec-0004"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0005"
+      ],
+      "reason": "Stated for the routing rule: Claude tokens metered and expensive, Codex flat-rate; GPT-5.5+ writes code better and faster, Claude better at judgment (peter-steinberger-ev-0026).",
       "reason_basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0015", "peter-steinberger-ev-0026"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0015",
+        "peter-steinberger-ev-0026"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0004",
-      "change": "From spec-driven development (June 2025) to conversation-first planning without plan mode (2025-10-14, 2025-12-28), then a hard rule that agents plan only when asked (2026-08-07).",
+      "change": "From spec-driven development (June 2025, retrospective) to conversation-first planning, with specs kept for tricky features and no plan mode (2025-10-14, 2025-12-28). Separately, a 2026-08-07 agent rule: plan only when asked.",
       "event_at": "2025-10-14",
       "published_at": "2025-10-14",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0008"],
-      "after_ids": ["peter-steinberger-dec-0009"],
-      "reason": "Newer models (GPT-5/codex) adhere to prompts, so specs and plan mode are workarounds for older models.",
+      "before_ids": [
+        "peter-steinberger-dec-0008"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0009"
+      ],
+      "reason": "He calls big up-front specs 'the old way'; his model-adherence explanation is about harness plan mode, which he calls a hack for older models. The 2026-08-07 rule has no stated rationale.",
       "reason_basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0010", "peter-steinberger-ev-0014", "peter-steinberger-ev-0027"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0010",
+        "peter-steinberger-ev-0014",
+        "peter-steinberger-ev-0027"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0005",
-      "change": "From shared checkout on main with no worktrees (posts 2025-08 to 2025-12; rule 'no git worktree unless asked' 2026-05-13) to agents creating task-owned worktrees whenever useful (2026-08-30), with the scoped-commit helper removed (2026-08-06).",
+      "change": "From shared main with rare worktree exceptions (posts 2025-08 to 2025-12; rule 'no git worktree unless asked' 2026-05-13) to agents creating task-owned worktrees whenever useful (permission added 2026-08-30). Before that, the scoped-commit helper was removed on 2026-08-06.",
       "event_at": "2026-08-30",
       "published_at": "2026-08-30",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0006"],
-      "after_ids": ["peter-steinberger-dec-0007"],
+      "before_ids": [
+        "peter-steinberger-dec-0006"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0007"
+      ],
       "reason": "Not stated. Inference only: in 2025-12 he scoped the shared-main workflow to working alone, and the 2026 rules cover OpenClaw PR and team work; a change of context, not a stated change of view.",
       "reason_basis": "inferred",
-      "evidence_ids": ["peter-steinberger-ev-0016", "peter-steinberger-ev-0023", "peter-steinberger-ev-0024", "peter-steinberger-ev-0025"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0016",
+        "peter-steinberger-ev-0023",
+        "peter-steinberger-ev-0024",
+        "peter-steinberger-ev-0025"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0006",
-      "change": "PSPDFKit C++ core: libdispatch replaced, via the function-based API, by boost::thread (between 2014 and 2016-04-13).",
+      "change": "PSPDFKit's C++ core, as he reports the team's change ('we'): libdispatch replaced, via its function-based API, by boost::thread (between 2014 and 2016-04-13).",
       "event_at": null,
       "published_at": "2016-04-13",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0011"],
-      "after_ids": ["peter-steinberger-dec-0012"],
-      "reason": "Android debugging/instrumentation problems, forced Clang, Windows portability, Java's dislike of native threads.",
+      "before_ids": [
+        "peter-steinberger-dec-0011"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0012"
+      ],
+      "reason": "Reported context: libdispatch forced Clang on Android, caused major headaches with Android debugging and instrumentation tools, and hurt Windows portability. Java's preference for Java-created threads is discussed separately (PlatformServices), not given as a reason.",
       "reason_basis": "explicit",
-      "evidence_ids": ["peter-steinberger-ev-0020"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0020"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0007",
@@ -808,23 +1134,35 @@
       "event_at": "2026-10-12",
       "published_at": "2026-10-12",
       "collected_at": "2026-11-21",
-      "before_ids": ["peter-steinberger-dec-0013"],
-      "after_ids": ["peter-steinberger-dec-0014"],
+      "before_ids": [
+        "peter-steinberger-dec-0013"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0014"
+      ],
       "reason": "Not stated beyond the commit message.",
       "reason_basis": "unknown",
-      "evidence_ids": ["peter-steinberger-ev-0028", "peter-steinberger-ev-0029"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0028",
+        "peter-steinberger-ev-0029"
+      ]
     },
     {
       "id": "peter-steinberger-evo-0008",
-      "change": "From dismissing agent skills 'for quite some time' to looking into them while building oracle (reported 2025-12-28) to skills being the main routing layer of agent-scripts (README at 35c46c6, collected 2026-11-21).",
-      "event_at": "2025-12-28",
+      "change": "From dismissing agent skills 'for quite some time' to looking into them while building oracle (retrospective post published 2025-12-28) to skills as the main routing layer of agent-scripts (attested in the README at pinned revision 35c46c6; date introduced unknown).",
+      "event_at": null,
       "published_at": "2025-12-28",
       "collected_at": "2026-11-21",
       "before_ids": [],
-      "after_ids": ["peter-steinberger-meth-0004"],
+      "after_ids": [
+        "peter-steinberger-meth-0004"
+      ],
       "reason": "Not stated.",
       "reason_basis": "unknown",
-      "evidence_ids": ["peter-steinberger-ev-0018", "peter-steinberger-ev-0030"]
+      "evidence_ids": [
+        "peter-steinberger-ev-0018",
+        "peter-steinberger-ev-0030"
+      ]
     }
   ]
 }

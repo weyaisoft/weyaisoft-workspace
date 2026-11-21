@@ -4,11 +4,11 @@
   "name": "ThePrimeagen",
   "status": "researching",
   "as_of": "2026-11-21",
-  "summary": "Small sample (24 evidence records, 2021-2026), mostly from auto-generated captions of solo videos on his own YouTube channel, plus his repos harpoon, 99 and skills. He built Harpoon (per-project file marks) after rejecting fuzzy finding, buffers, Vim marks and his own two-alternate-file plugin; Harpoon 1 is now deprecated for Harpoon 2. In 2022 he moved from Vim with a portable Vimscript config to Neovim with full Lua, calling Vim 9 script a not-invented-here mistake and arguing for contributing to off-the-shelf tools. His workflow rules (2025): stay on defaults, never search with your eyes, don't switch because something is newer, configuration is a liability. On AI: Copilot for boilerplate only (2023), no AI in Neovim (2025), then his 99 Neovim agent dropped code replacement for search/work (2026-02), and in 2026-06 he said AI slows him on work he cares about. He compared left-pad versions with a long server benchmark instead of micro benchmarks. His agent planning skill requires a failing end-to-end test first.",
+  "summary": "Small sample (24 evidence records, 2021-2026), mostly from auto-generated captions of solo videos on his own YouTube channel, plus his repos harpoon, 99 and skills. He built Harpoon (per-project file marks) after rejecting fuzzy finding, buffers, Vim marks and his own two-alternate-file plugin; the Harpoon project has since deprecated Harpoon 1 for Harpoon 2. In 2022 he moved from Vim with a portable Vimscript config to Neovim with full Lua, calling Vim 9 script a not-invented-here mistake and arguing for contributing to off-the-shelf tools. His workflow rules (2025): stay on defaults, never search with your eyes, don't switch because something is newer, configuration is a liability. On AI: Copilot for boilerplate only (2023), no AI in Neovim (2025), then his 99 Neovim agent dropped code replacement for search/work (2026-02), and in 2026-06 he said AI makes him slow down on work he cares about and that he wants to code for the joy of it. He compared left-pad versions with a long server benchmark instead of micro benchmarks. His agent planning skill requires a failing end-to-end test first.",
   "principles": [
     {
       "statement": "Optimise navigation: one key to the few files or places in focus, fuzzy find otherwise, never search with your eyes",
-      "basis": "explicit",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "primeagen-dec-0001",
@@ -18,7 +18,7 @@
     },
     {
       "statement": "Stay on defaults; add only small scripts that remove repeated friction, since configuration is a liability",
-      "basis": "explicit",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "primeagen-meth-0003",
@@ -37,7 +37,7 @@
     },
     {
       "statement": "AI assistance for boilerplate, search and supporting work; keep logic and code he cares about hand-written",
-      "basis": "explicit",
+      "basis": "inferred",
       "lifecycle": "current",
       "record_ids": [
         "primeagen-dec-0007",

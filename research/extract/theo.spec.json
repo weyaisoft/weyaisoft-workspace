@@ -23,19 +23,20 @@
       "id": "theo-ev-0002",
       "url": "https://github.com/pingdotgg/t3code/pull/5673",
       "basis": "explicit",
-      "attribution": "PR opened and merged by t3dotgg (pingdotgg/t3code #5673)",
+      "attribution": "PR opened by t3dotgg (pingdotgg/t3code #5673), merged 2026-08-08; body ends 'Made by Claude Opus 5 (1M context) in Claude Code, on T3 Code.'",
       "locator": "PR body, Problem / Solution / Not in this PR",
       "summary": "Failed PR-status lookups get per-branch exponential backoff instead of a flat 20s retry; branches with no remote-tracking ref skip the provider call. Rationale: a throttled poll asked 6x faster than a healthy one and 66% of sampled worktrees were never pushed. Batching the sidebar into one gh pr list per repo was deferred because it changes lookup semantics. Unknown cases fail open: 'hiding a PR badge is worse than spending the lookup'.",
       "quote": "Failed lookups now back off per branch (20s, 40s, 80s, ... capped at 15 min)",
       "limitations": [
-        "66% figure is a single-machine sample stated in the PR; no post-merge measurement in this source."
+        "66% figure is a single-machine sample stated in the PR; no post-merge measurement in this source.",
+        "Agent-credited PR text ('Made by Claude Opus 5 (1M context) in Claude Code'); the account holder's attributable act is opening the PR, which was merged 2026-08-08 (merger not in the collected payload)."
       ]
     },
     {
       "id": "theo-ev-0003",
       "url": "https://github.com/pingdotgg/t3code/pull/3825",
       "basis": "explicit",
-      "attribution": "PR opened by t3dotgg; closed without merge",
+      "attribution": "PR opened by t3dotgg 2026-07-09; closed without merge 2026-07-15",
       "locator": "PR body, opening paragraphs",
       "event_at": "2026-07-09T11:09:47Z",
       "summary": "Proposed broad CPU fixes from a web performance audit: reconnect replay limited to one thread's events, shell reconnects capped at 500 events with snapshot fallback, incremental sidebar summaries, 10 prewarm streams to 1. Explicitly out of scope: bundle size ('desktop-first, big upfront payloads are fine') and streaming-path work. Closed unmerged; reason not stated in the body.",
@@ -48,19 +49,20 @@
       "id": "theo-ev-0004",
       "url": "https://github.com/pingdotgg/t3code/pull/5147",
       "basis": "explicit",
-      "attribution": "PR opened and merged by t3dotgg; reuses a gap cap introduced by RusiruSadathana in #4177; field traces in #996 reported by other users",
+      "attribution": "PR opened by t3dotgg, merged 2026-07-31; body says 'Built by Claude Fable 5 in Claude Code'; reuses a gap cap introduced by RusiruSadathana in #4177; field traces in #996 reported by other users",
       "locator": "PR body",
       "summary": "Bounds thread catch-up replay with the existing 1000-event gap cap and falls back to a fresh snapshot; the snapshot HTTP route stops hydrating every payload. Cites field traces of cursors 271k-591k events behind causing OOM crash loops. Framed as short-term containment on the current orchestration layer, not a redesign.",
       "quote": "This is the short-term containment for the OOM class in #996 / #1686 / #4597 / #2761 on the current orchestration layer",
       "limitations": [
-        "Measurements are other users' field reports, not a controlled before/after."
+        "Measurements are other users' field reports, not a controlled before/after.",
+        "Agent-credited PR text ('Built by Claude Fable 5 in Claude Code'); the account holder's attributable act is opening the PR, which was merged 2026-07-31 (merger not in the collected payload)."
       ]
     },
     {
       "id": "theo-ev-0005",
       "url": "https://github.com/pingdotgg/t3code/pull/4240",
       "basis": "explicit",
-      "attribution": "PR opened and merged by t3dotgg; folds in #3950 and #3958 by other contributors",
+      "attribution": "PR opened by t3dotgg, merged 2026-07-22; agent-drafted body ('Generated with Claude Code'); folds in #3950 and #3958 by other contributors",
       "locator": "PR body sections 1-3",
       "summary": "Defaults: Claude Opus/Fable default to 1M context while Sonnet stays at 200k, matching Claude Code's own defaults; the Codex default model follows the live model catalog with a preference order and otherwise inherits Codex's flagged default; new worktrees start from origin's default branch. The 200k default is described as a leftover guard that outlived its rationale.",
       "quote": "the 200k default was a leftover guard from the subscription-gated 1M era (#1556) that outlived its rationale when subscription detection was removed (#1899).",
@@ -1009,6 +1011,63 @@
       "limitations": [
         "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
       ]
+    },
+    {
+      "id": "theo-ev-0074",
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "segment on the small-file benchmark",
+      "event_at": null,
+      "published_at": "2026-07-03",
+      "summary": "Prompted by someone else's small-file benchmark post, he runs a git clean test on a project built to replicate the issue: about 2 seconds on a Framework Desktop running Linux versus 35 seconds on his M5 Max MacBook Pro; an install test is also faster on the Linux box.",
+      "quote": "So, we go from 2 seconds on a Framework desktop to 35 seconds on a top-of-the-line maxed-out MacBook Pro.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0075",
+      "url": "https://www.youtube.com/watch?v=gZ4Tdwz1L7k",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "segment on Convex costs and lock-in",
+      "event_at": null,
+      "published_at": "2025-07-19",
+      "summary": "Reports Convex saving about $800/month on the Vercel bill (with another $500 expected) and about $800/month on the PlanetScale bill, totalling '$1,500 plus', while Convex costs about $600/month.",
+      "quote": "So we're saving $1,500 plus dollars and it costs us 600.",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly.",
+        "Self-reported; no independent measurement in this source."
+      ]
+    },
+    {
+      "id": "theo-ev-0076",
+      "url": "https://github.com/t3-oss/create-t3-app/issues/516#issuecomment-1261580439",
+      "basis": "explicit",
+      "attribution": "Issue comment by t3dotgg on his issue create-t3-app #516",
+      "locator": "issue comment 1261580439",
+      "event_at": "2022-09-28T23:52:19Z",
+      "summary": "Five minutes after opening the issue he posts a screenshot of the poll result and calls it a resounding yes.",
+      "quote": "Looking like a resounding YES",
+      "limitations": [
+        "The poll itself is only an image; its numbers and audience are not in the text."
+      ]
+    },
+    {
+      "id": "theo-ev-0077",
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI",
+      "basis": "explicit",
+      "attribution": "Theo Browne speaking on his own YouTube channel (channel id UCbRP3c757lWg9M-U7TyEkXA, 'Theo - t3.gg'); speaker not separated in captions, passage is his first-person monologue",
+      "locator": "segment on the T3 Code repository AGENTS.md ('what makes T3 Code special')",
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "summary": "Explains that the T3 Code repository's agent file lists product principles (open at the core, performance without compromise, ...) so the model knows what it should never compromise on; changes that hurt them should not be made.",
+      "quote": "give the model an idea of what it should never compromise on",
+      "limitations": [
+        "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
+      ]
     }
   ],
   "decisions": [
@@ -1047,12 +1106,13 @@
       ],
       "alternatives": [
         "Flat 20s retry on failure (previous behaviour)",
-        "Detect pushed branches via upstream config (rejected: git push without -u writes no upstream)",
-        "Batch the sidebar into one gh pr list per repo (deferred to a separate PR)"
+        "Detect pushed branches via upstream config (rejected in the PR: git push without -u writes no upstream)",
+        "Batch the sidebar into one gh pr list per repo (deferred to a separate PR)",
+        "Stop worktree dev servers from polling GitHub at all (deferred to a separate PR)"
       ],
-      "choice": "Per-branch exponential backoff on failed lookups; skip lookups for branches with no remote-tracking ref; fail open when unsure.",
-      "rationale": "Throttled polls ran 6x faster than healthy ones and backoff never engaged; 66% of sampled worktrees could never match a PR.",
-      "basis": "explicit",
+      "choice": "Opened and saw merged (observed) an agent-credited PR that adds per-branch exponential backoff on failed lookups, skips lookups for branches with no remote-tracking ref and fails open when unsure.",
+      "rationale": "Per the agent-credited PR text: throttled polls ran 6x faster than healthy ones and backoff never engaged; 66% of worktrees in a single-machine sample could never match a PR.",
+      "basis": "observed",
       "evidence_ids": [
         "theo-ev-0002"
       ],
@@ -1061,7 +1121,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Merged 2026-08-08. No post-merge measurement in collected sources.",
+      "outcome": "Merged 2026-08-08 (merger not in payload). No post-merge measurement in collected sources.",
       "questions": [
         "q-upstream-failures"
       ]
@@ -1074,12 +1134,11 @@
         "No client change"
       ],
       "alternatives": [
-        "Broader CPU/perf rework (#3825, closed unmerged)",
         "Unbounded replay (previous behaviour)"
       ],
-      "choice": "Bound thread catch-up replay with the existing 1000-event gap cap and fall back to a fresh snapshot; serve the snapshot route from the command read model.",
-      "rationale": "Explicitly 'short-term containment' for the OOM class on the current layer.",
-      "basis": "explicit",
+      "choice": "Opened and saw merged (observed) an agent-credited PR ('Built by Claude Fable 5 in Claude Code') that bounds thread catch-up replay with the existing 1000-event gap cap, falls back to a fresh snapshot, and serves the snapshot route from the command read model.",
+      "rationale": "The agent-credited PR text frames it as 'short-term containment' for the OOM class on the current orchestration layer.",
+      "basis": "observed",
       "evidence_ids": [
         "theo-ev-0004",
         "theo-ev-0003"
@@ -1089,7 +1148,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Merged 2026-07-31. Effect on crash rate not measured in collected sources.",
+      "outcome": "Merged 2026-07-31 (merger not in payload). Earlier work: his broader CPU/perf PR #3825 (opened 2026-07-09, closed unmerged 2026-07-15, no stated reason). Effect on crash rate not measured in collected sources.",
       "questions": [
         "q-unbounded-work"
       ]
@@ -1103,9 +1162,9 @@
       "alternatives": [
         "Keep pinned slugs (gpt-5.4) and a blanket 200k context default"
       ],
-      "choice": "Defaults follow upstream: Codex's live catalog with a preference order, Claude Code's own context defaults per model; worktrees start from origin's default branch.",
-      "rationale": "The 200k guard outlived its rationale; pinning a stale slug kept mobile on gpt-5.4.",
-      "basis": "explicit",
+      "choice": "Opened and saw merged (observed) an agent-drafted PR ('Generated with Claude Code') that integrates other contributors' #3950 (Claude context defaults) and #3958 (worktrees from origin's default branch) with adjustments, and makes the Codex default follow the live catalog with a preference order, falling back to Codex's own flagged default when no live preference matches.",
+      "rationale": "Per the PR text: the 200k guard outlived its rationale (explanation credited to #3950); pinning a stale slug kept mobile on gpt-5.4.",
+      "basis": "observed",
       "evidence_ids": [
         "theo-ev-0005"
       ],
@@ -1114,7 +1173,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Merged 2026-07-22.",
+      "outcome": "Merged 2026-07-22 (merger not in payload).",
       "questions": [
         "q-model-pinning"
       ]
@@ -1130,9 +1189,9 @@
         "Support other frameworks (SvelteKit)",
         "Add parts to existing projects"
       ],
-      "choice": "Include only T3 Stack packages with annoying setup (tRPC, Prisma); leave installable extras to users; stay Next-only; decline in-place mode as a different tool.",
-      "rationale": "Users can npm install extras themselves; the template's value is wiring the hard parts.",
-      "basis": "explicit",
+      "choice": "Separate dated replies: declined bundling Prettier ('You can just NPM install', 2022-06-22); answered a Redux request that the idea is to integrate T3 Stack packages with annoying setup stories (2022-07-04); called an in-place 'add missing parts' mode a different tool (2022-07-05); declined SvelteKit because ct3a was 'very built into next at the moment' (2023-01-10).",
+      "rationale": "Inferred common thread: users can install extras themselves and the template's value is wiring the hard parts. The Next.js remark describes the state at that time, not a stated permanent policy.",
+      "basis": "inferred",
       "evidence_ids": [
         "theo-ev-0006",
         "theo-ev-0007",
@@ -1144,7 +1203,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "historical",
       "supersedes": null,
-      "outcome": "Prettier exception reversed three months later; see theo-evo-0001.",
+      "outcome": "The Prettier stance changed three months later for the Tailwind plugin; see theo-evo-0001.",
       "questions": [
         "q-template-defaults"
       ]
@@ -1158,20 +1217,22 @@
       "alternatives": [
         "Leave Prettier out (his June 2022 stance)"
       ],
-      "choice": "Ship Prettier and prettier-plugin-tailwindcss by default.",
-      "rationale": "The plugin is 'necessary for the _proper_ tailwind experience' and raises awareness; put to a stream-chat poll.",
+      "choice": "Opened issue #516 asking to ship Prettier and prettier-plugin-tailwindcss by default, saying he would poll chat, then posted the poll result as 'a resounding YES'; the change was implemented by gabrielelpidio in #517.",
+      "rationale": "The plugin is 'necessary for the _proper_ tailwind experience' and raises awareness.",
       "basis": "explicit",
       "evidence_ids": [
         "theo-ev-0010",
         "theo-ev-0011",
-        "theo-ev-0012"
+        "theo-ev-0076",
+        "theo-ev-0012",
+        "theo-ev-0013"
       ],
       "event_at": "2022-09-28",
       "published_at": "2022-09-28",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": "theo-dec-0005",
-      "outcome": "Implemented by another contributor (#517, 2022-09-29); narrowed by a maintainer 8 days later to Tailwind installs only (#582).",
+      "outcome": "Implemented by gabrielelpidio (#517, merged 2022-09-29); narrowed by juliusmarminge 8 days later to Tailwind installs only (#582, merged 2022-10-07), which partly supersedes it.",
       "questions": [
         "q-template-defaults"
       ]
@@ -1196,7 +1257,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "About 4.3k stars and 339 forks by 2026-11-21 (adoption, not effectiveness).",
+      "outcome": "Repository popularity was not captured with dated metadata in the collected sources; no effectiveness evidence.",
       "questions": [
         "q-capability-distribution"
       ]
@@ -1211,7 +1272,7 @@
         "Substitute a model when a provider is unreachable (explicitly rejected)",
         "Single-reviewer loop (kept as sol-loop for the default full-send path)"
       ],
-      "choice": "council: one flagship model from each of three providers, read-only, scored per round in the PR description, looping until all are satisfied, with scope held by the lead agent.",
+      "choice": "council: one strong model from each of three providers, read-only, looping until all are satisfied, with scope held by the lead agent. Revisions: for code reviews, each delegate scores out of 10 per round, with results in the PR description when the work ends in a PR (2026-10-25); known issues fixed before review (2026-10-28); results acted on as they arrive (2026-11-11).",
       "rationale": null,
       "basis": "explicit",
       "evidence_ids": [
@@ -1221,12 +1282,12 @@
         "theo-ev-0026",
         "theo-ev-0061"
       ],
-      "event_at": "2026-11-11",
+      "event_at": "2026-10-24",
       "published_at": "2026-10-24",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": null,
+      "outcome": "Initial skill 2026-10-24; cited snapshot is the 2026-11-11 revision (commit 11e37a7).",
       "questions": [
         "q-review-who",
         "q-review-loop",
@@ -1238,12 +1299,13 @@
       "problem": "Let an agent take a change to a merged PR while nobody watches.",
       "constraints": [
         "Only on an explicit 'full send' request",
-        "No production changes, data deletion or bypassing branch protection"
+        "Production changes and data deletion still need separate user authorization",
+        "Never bypass branch protection (--admin or other bypasses)"
       ],
       "alternatives": [
         "full-stop: same workflow but stop at ready-to-merge"
       ],
-      "choice": "full-send with self-observed proof, sol-loop review, babysitting and a merge gate; the request also grants test methods that project rules would otherwise gate behind asking.",
+      "choice": "full-send with self-observed proof, sol-loop review, babysitting and a merge gate; the request also grants the test methods this task needs that project rules would otherwise gate behind asking, but not production changes, data deletion or harness approval prompts.",
       "rationale": "The user is not watching, so questions go unseen and ending a turn stops the work.",
       "basis": "explicit",
       "evidence_ids": [
@@ -1268,7 +1330,7 @@
       "problem": "Make agent-written work visible as such on GitHub.",
       "constraints": [],
       "alternatives": [],
-      "choice": "PR descriptions end with the model and harness that made the change; agent comments carry a callout naming the model and the user it acts for; human credit is preserved on takeovers.",
+      "choice": "PR descriptions end with the model and harness that made the change (harness only if the model identity is unavailable); agent comments carry a callout naming the model (or harness) and the user it acts for, except in PR descriptions, commit messages and text the user explicitly asks to post verbatim without attribution; human contributor credit is preserved on takeovers.",
       "rationale": null,
       "basis": "explicit",
       "evidence_ids": [
@@ -1296,7 +1358,7 @@
       ],
       "alternatives": [
         "Heavily customised Linux (high school; 2015 internship)",
-        "Linux dual-booted on a MacBook Air (2013)",
+        "Linux (Fedora, he thinks) installed on a 2013 MacBook Air alongside macOS",
         "Windows (kept for OBS stream capture and gaming)"
       ],
       "choice": "macOS used mostly stock, with minimal customisation (window snapping, a few key bindings).",
@@ -1305,14 +1367,16 @@
       "evidence_ids": [
         "theo-ev-0027",
         "theo-ev-0028",
-        "theo-ev-0029"
+        "theo-ev-0029",
+        "theo-ev-0030",
+        "theo-ev-0036"
       ],
       "event_at": null,
       "published_at": "2024-08-27",
       "collected_at": "2026-11-21",
       "lifecycle": "superseded",
       "supersedes": null,
-      "outcome": "For dev and agent work superseded in 2026 by self-hosted Linux boxes; a MacBook stays as his command machine (theo-evo-0008).",
+      "outcome": "Partly superseded for where development and agent work runs: by 2026-07-03 he describes self-hosted Linux boxes, with a MacBook kept as the command machine (theo-ev-0030, theo-ev-0036, theo-dec-0012).",
       "questions": [
         "q-dev-workstation",
         "q-personal-config-scope"
@@ -1324,7 +1388,7 @@
       "constraints": [
         "Uses subsidised personal Claude Code and Codex subscriptions",
         "Work must continue with the laptop closed or on poor mobile internet",
-        "Needs remote access with pasted screenshots"
+        "He pastes screenshots to agents, which plain SSH did not support"
       ],
       "alternatives": [
         "Keep running agents on his MacBook and Mac minis",
@@ -1333,11 +1397,12 @@
         "Cloud VMs (used for a while; ban risk for personal Claude subscriptions)"
       ],
       "choice": "Self-hosted Linux boxes on Tailscale (SSH with tmux; T3 Code served remotely), a MacBook as the 'brains' with a fleet skill, Mac minis for computer-use tasks, network KVMs for full remote and agent control.",
-      "rationale": "Codex on macOS hammered CPU; Linux small-file I/O was many times faster for worktrees and pnpm installs in his benchmark; long jobs no longer tie up the laptop; agents make Linux setup cheap.",
+      "rationale": "Codex on macOS hammered CPU; in his test a git clean took about 2 seconds on a Framework Desktop running Linux versus 35 seconds on his M5 Max MacBook Pro (tested hosts only); long jobs no longer tie up the laptop; agents make Linux setup cheap.",
       "basis": "explicit",
       "evidence_ids": [
         "theo-ev-0030",
         "theo-ev-0031",
+        "theo-ev-0074",
         "theo-ev-0032",
         "theo-ev-0033",
         "theo-ev-0034",
@@ -1405,14 +1470,15 @@
         "theo-ev-0045",
         "theo-ev-0043",
         "theo-ev-0040",
-        "theo-ev-0042"
+        "theo-ev-0042",
+        "theo-ev-0075"
       ],
       "event_at": null,
       "published_at": "2025-07-19",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Self-reported (2025-07): about 98% of queries hit Convex's cache; Convex costs about $600/month while cutting about $1,600/month from other bills; he uses Convex for everything he builds in TypeScript. Convex sponsors his channel (disclosed).",
+      "outcome": "Self-reported (2025-07): about 98% of queries hit Convex's cache; gross savings of about $800/month on Vercel and about $800/month on PlanetScale ('$1,500 plus' in his total) against a Convex bill of about $600/month; he uses Convex for everything he builds in TypeScript. Convex sponsors his channel (disclosed).",
       "questions": [
         "q-app-data-layer",
         "q-rewrite-strategy",
@@ -1421,28 +1487,26 @@
     },
     {
       "id": "theo-dec-0015",
-      "problem": "How to write and share his global agent instructions (AGENTS.md/CLAUDE.md) and skills.",
+      "problem": "Whether to share his agent skills.",
       "constraints": [
         "The same global file shapes all his agents in every project"
       ],
       "alternatives": [
-        "Keep the two-year-old rule list unchanged",
-        "Publish the files for others to copy"
+        "Publish the skills for others to copy"
       ],
-      "choice": "Rewrite the global file as a first-person introduction plus preferences in his own tone; keep it and his skills in a private fleet repo; tell others to write their own.",
-      "rationale": "Models tone-match; overeager models wrote too much code; the value is the reasoning, not the exact text.",
+      "choice": "Keep his skills in a private fleet repo and tell others to write their own rather than install all of someone else's skills (2026-08-11).",
+      "rationale": "The value is the reasoning, not the exact text.",
       "basis": "explicit",
       "evidence_ids": [
-        "theo-ev-0049",
         "theo-ev-0050",
         "theo-ev-0058"
       ],
       "event_at": null,
       "published_at": "2026-08-11",
       "collected_at": "2026-11-21",
-      "lifecycle": "current",
+      "lifecycle": "historical",
       "supersedes": null,
-      "outcome": "Skills part reversed when he published tstack (2026-10-24, theo-evo-0011); the global AGENTS.md is not published in collected sources.",
+      "outcome": "Skills part reversed when he published tstack (2026-10-24, theo-evo-0011). The global-file practice is a separate record (theo-dec-0019).",
       "questions": [
         "q-instruction-upkeep",
         "q-capability-distribution"
@@ -1479,7 +1543,7 @@
         "disable-model-invocation with manual slash or dollar commands"
       ],
       "choice": "Model-invoked skills whose descriptions are trigger phrases; combine several by phrase or voice.",
-      "rationale": "Descriptions are always in context, so they should say when to trigger; manual invocation blocks combining skills and duplicates the prompt.",
+      "rationale": "Descriptions are always in context, so they should say when to trigger (2026-08-11). Later explanation (2026-10-26): manual invocation blocks combining skills, and in Claude Code a manually invoked skill gets the prompt as an argument, putting it in context twice.",
       "basis": "explicit",
       "evidence_ids": [
         "theo-ev-0053",
@@ -1506,7 +1570,7 @@
         "Rebuild cross-harness features as tools inside each harness"
       ],
       "choice": "Stay an interface over existing harnesses and add cross-harness features through the T3 Code MCP; treat harness choice as an implementation detail.",
-      "rationale": "Harness differences are now about 3-5%; models are trained on their own harness; the MCP layer lets one harness control another.",
+      "rationale": "His rough estimate: the gap between Claude Code and Codex when using Codex models is 'like three to five percent maybe'; models are trained on their own harness; the MCP layer lets one harness control another. No measured comparison is given.",
       "basis": "explicit",
       "evidence_ids": [
         "theo-ev-0068",
@@ -1524,14 +1588,41 @@
       "questions": [
         "q-capability-distribution"
       ]
+    },
+    {
+      "id": "theo-dec-0019",
+      "problem": "How to write his global agent instructions (AGENTS.md/CLAUDE.md).",
+      "constraints": [
+        "The same global file shapes all his agents in every project"
+      ],
+      "alternatives": [
+        "Keep the two-year-old rule list unchanged",
+        "Publish the file for others to copy"
+      ],
+      "choice": "Rewrite the global file as a first-person introduction plus preferences in his own tone, and deliberately not publish it.",
+      "rationale": "Models tone-match; overeager models wrote too much code; the main reason is to make the model better at communicating with him.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0049",
+        "theo-ev-0058"
+      ],
+      "event_at": null,
+      "published_at": "2026-08-11",
+      "collected_at": "2026-11-21",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Not published in collected sources as of 2026-11-21.",
+      "questions": [
+        "q-instruction-upkeep"
+      ]
     }
   ],
   "methods": [
     {
       "id": "theo-meth-0001",
       "name": "Make per-event work proportional to what changed, not to history size",
-      "description": "Replace history-sized scans and re-serialisation with incremental updates, per-thread reads and caps with snapshot fallback.",
-      "basis": "explicit",
+      "description": "Proposed in his unmerged PR #3825 (closed 2026-07-15): replace history-sized scans and re-serialisation with incremental updates and per-thread reads. The narrower part, a replay cap with snapshot fallback, was accepted in the agent-credited #5147 he opened (theo-dec-0003). Effectiveness 'observed' applies only to that merged cap.",
+      "basis": "inferred",
       "effectiveness": "observed",
       "evidence_ids": [
         "theo-ev-0003",
@@ -1551,8 +1642,8 @@
     {
       "id": "theo-meth-0002",
       "name": "Fail open on uncertain checks; back off only on observed failure",
-      "description": "When a cheap pre-check cannot decide (no remotes, probe failed), keep the old behaviour and spend the call; slow down per key on failures instead of globally.",
-      "basis": "explicit",
+      "description": "Documented in the agent-credited PR #5673 ('Made by Claude Opus 5 ... in Claude Code'), which he opened and which was merged: when a cheap pre-check cannot decide (no remotes, probe failed), keep the old behaviour and spend the call; slow down per key on failures instead of globally. His attributable act is accepting this PR; the wording and rationale are the PR's.",
+      "basis": "observed",
       "effectiveness": "unknown",
       "evidence_ids": [
         "theo-ev-0002"
@@ -1570,12 +1661,13 @@
     {
       "id": "theo-meth-0003",
       "name": "Starter templates wire only the hard-to-set-up parts",
-      "description": "Default-include only dependencies whose integration is painful; anything a user can just npm install stays out.",
-      "basis": "explicit",
+      "description": "Inferred from his 2022 replies: default-include dependencies whose integration is painful (tRPC, Prisma) and leave optional extras users can npm install out of the base starter, in the cases discussed (Prettier, Redux, in-place mode). Exception: he argued for Prettier with the Tailwind plugin by default (theo-dec-0006). The later Tailwind-only restriction was implemented by juliusmarminge (#582), not by him.",
+      "basis": "inferred",
       "effectiveness": "unknown",
       "evidence_ids": [
         "theo-ev-0006",
         "theo-ev-0007",
+        "theo-ev-0010",
         "theo-ev-0013"
       ],
       "conditions": [
@@ -1591,8 +1683,8 @@
     {
       "id": "theo-meth-0004",
       "name": "Bounded review loops with severity triage and active scope defence",
-      "description": "Fixed round budget (3, up to 5 for security/data/concurrency); blocker/should/nit; nits and out-of-scope items declined in a line and listed as follow-ups; prefer fixes that delete or narrow code; budget end is not approval.",
-      "basis": "explicit",
+      "description": "Rules from separate skills, combined here as an inferred method: sol-loop sets a round budget (3 by default, up to 5 for security, permissions, auth, data loss or concurrency while a blocker or should stays open) and severity labels; babysit-pr declines low-value requests with a written reason, lists them as follow-ups and prefers fixes that delete or narrow code; council loops until all delegates are satisfied with no round cap and tells the lead to fight scope creep.",
+      "basis": "inferred",
       "effectiveness": "unknown",
       "evidence_ids": [
         "theo-ev-0016",
@@ -1612,7 +1704,7 @@
     {
       "id": "theo-meth-0005",
       "name": "Proof means evidence observed in the session, not mocked tests",
-      "description": "Reproduce, fix, re-run the same reproduction; run CI's checks; add one failing-first test; run the app for UI/runtime behaviour.",
+      "description": "Reproduce, fix, re-run the same reproduction; run CI's checks; add one focused failing-first test when the behavior has no test and the repo has a test setup; run the app for UI/runtime behaviour.",
       "basis": "explicit",
       "effectiveness": "unknown",
       "evidence_ids": [
@@ -1676,13 +1768,14 @@
     },
     {
       "id": "theo-meth-0008",
-      "name": "Write AGENTS.md for the agent, aimed at communication",
-      "description": "AGENTS.md is for agents, unlike a README: glossary, non-negotiables, checklists from the repo's most common defects, a simplicity note, all framed as overridable defaults and written in the author's own tone; the goal is output he can read.",
+      "name": "Write agent instruction files for the agent, aimed at communication",
+      "description": "Two layers. His global file: a first-person introduction plus preferences in his own tone, mainly so the model communicates better with him. The T3 Code repository AGENTS.md: written for agents unlike a README, with a glossary, checklists from common defects, a simplicity note, and product principles that tell the model what it should never compromise on.",
       "basis": "explicit",
       "effectiveness": "unknown",
       "evidence_ids": [
         "theo-ev-0056",
         "theo-ev-0055",
+        "theo-ev-0077",
         "theo-ev-0058",
         "theo-ev-0049"
       ],
@@ -1741,7 +1834,7 @@
     {
       "id": "theo-meth-0011",
       "name": "Keep the application database private to the application",
-      "description": "The application database serves only the app; analytics get a firehose copy elsewhere; a TypeScript backend platform such as Convex only when every consumer is TypeScript.",
+      "description": "The application database serves only the app; analytics data is sent elsewhere (e.g. a firehose to an analytics tool). He recommends Convex for the application database in the TypeScript application stack he discusses.",
       "basis": "explicit",
       "effectiveness": "unknown",
       "evidence_ids": [
@@ -1749,7 +1842,8 @@
         "theo-ev-0047"
       ],
       "conditions": [
-        "TypeScript app and backend"
+        "TypeScript application and backend (for the Convex recommendation)",
+        "Analytics consumers kept outside the application database"
       ],
       "validation": null,
       "lifecycle": "current",
@@ -1761,7 +1855,7 @@
     {
       "id": "theo-meth-0012",
       "name": "Prefer defaults to configuration",
-      "description": "Use tools mostly stock, keep formatting unconfigured (no Prettier config), change one tool at a time; not making a decision saves attention for delivering.",
+      "description": "Use tools mostly stock and keep formatting unconfigured (no personal Prettier config); as a personal preference he tries to minimise how much he changes at once; not making a decision saves attention for delivering.",
       "basis": "explicit",
       "effectiveness": "unknown",
       "evidence_ids": [
@@ -1819,7 +1913,7 @@
     },
     {
       "id": "theo-evo-0003",
-      "change": "A broad CPU/perf PR (#3825, 2026-07-09) closed unmerged; three weeks later a narrower bounded-replay containment fix (#5147) merged.",
+      "change": "His broad CPU/perf PR #3825 (opened 2026-07-09, closed unmerged 2026-07-15); a narrower agent-credited bounded-replay containment PR he opened (#5147) merged 2026-07-31, about three weeks after #3825 opened and 16 days after it closed.",
       "event_at": "2026-07-31",
       "published_at": "2026-07-31",
       "collected_at": "2026-11-21",
@@ -1852,7 +1946,7 @@
     },
     {
       "id": "theo-evo-0005",
-      "change": "council now requires fixing known issues and outstanding comments before review rather than deferring them to the review.",
+      "change": "council now requires addressing outstanding PR comments, fixing known issues and running relevant checks before an audit rather than deferring them to the review, except for code being replaced when the user wants to discard the implementation and explore new ideas.",
       "event_at": "2026-10-28",
       "published_at": "2026-10-28",
       "collected_at": "2026-11-21",
@@ -1868,7 +1962,7 @@
     },
     {
       "id": "theo-evo-0006",
-      "change": "council switched from waiting for all delegates to acting on each result as it arrives; non-blocking delegates are not waited for.",
+      "change": "council gained a rule to check findings as each result comes in, and not to wait for a delegate the user marked non-blocking (commit co-authored by Claude Fable 5.2).",
       "event_at": "2026-11-11",
       "published_at": "2026-11-11",
       "collected_at": "2026-11-21",
@@ -1876,8 +1970,8 @@
       "after_ids": [
         "theo-dec-0008"
       ],
-      "reason": "Commit message: 'Check findings when each result comes in.'",
-      "reason_basis": "explicit",
+      "reason": null,
+      "reason_basis": "unknown",
       "evidence_ids": [
         "theo-ev-0026"
       ]
@@ -1900,8 +1994,8 @@
     },
     {
       "id": "theo-evo-0008",
-      "change": "From backing off Linux for a mostly stock Mac because customising Linux cost him productivity (2024-08-27) to moving his dev and agent work onto self-hosted Linux boxes (2026-07-03), keeping a MacBook as the command machine.",
-      "event_at": "2026-07-03",
+      "change": "From backing off Linux for a mostly stock Mac because customising Linux cost him productivity (account published 2024-08-27) to running his dev and agent work on self-hosted Linux boxes (account published 2026-07-03), keeping a MacBook as the command machine. The exact switch date is not stated.",
+      "event_at": null,
       "published_at": "2026-07-03",
       "collected_at": "2026-11-21",
       "before_ids": [
@@ -1959,7 +2053,7 @@
     },
     {
       "id": "theo-evo-0011",
-      "change": "From keeping skills in a private fleet repo and telling viewers not to install others' skills, with his global AGENTS.md deliberately unpublished (2026-08-11), to publishing his daily skills as t3dotgg/tstack 'so anyone can use them' (2026-10-24). Partial: AGENTS.md is still unpublished in collected sources and he still says not to copy.",
+      "change": "From keeping skills in a private fleet repo and advising viewers not to blindly install someone else's whole set of skills (2026-08-11) to publishing his daily skills as t3dotgg/tstack 'so anyone can use them' as editable starting points (2026-10-24). Partial: his global AGENTS.md remains unpublished in collected sources.",
       "event_at": "2026-10-24",
       "published_at": "2026-10-24",
       "collected_at": "2026-11-21",
@@ -1969,8 +2063,8 @@
       "after_ids": [
         "theo-dec-0007"
       ],
-      "reason": "Viewer demand for a repo of his skills.",
-      "reason_basis": "explicit",
+      "reason": "Possibly viewer demand: he acknowledged that many viewers wanted the skills in a repo before announcing it (inferred; not stated as the decisive cause).",
+      "reason_basis": "inferred",
       "evidence_ids": [
         "theo-ev-0050",
         "theo-ev-0067",
@@ -1996,7 +2090,7 @@
     },
     {
       "id": "theo-evo-0013",
-      "change": "From arguing harness differences (including a video recommending Claude Code over Codex for Codex subscriptions) to stating harnesses barely matter, about a 3-5% gap (2026-10-30).",
+      "change": "From his earlier video (retrospective account) recommending Claude Code over Codex for Codex subscriptions to estimating the gap for Codex models between the two harnesses at 'like three to five percent maybe' and saying harnesses barely matter (2026-10-30).",
       "event_at": "2026-10-30",
       "published_at": "2026-10-30",
       "collected_at": "2026-11-21",
@@ -2004,7 +2098,7 @@
       "after_ids": [
         "theo-dec-0018"
       ],
-      "reason": "The gap washed out; models are trained on their own harnesses.",
+      "reason": "His estimate that the gap washed out; his broader explanation is that models are trained on their own harnesses.",
       "reason_basis": "explicit",
       "evidence_ids": [
         "theo-ev-0070"

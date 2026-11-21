@@ -301,10 +301,35 @@
       "basis": "observed",
       "attribution": "badlogic, sole committer of personal repo badlogic/pi-subagent",
       "locator": "commit 88c2014 (first commit)",
-      "summary": "First commit of the subagent extension, nine months after 'No sub-agents' in pi's core.",
+      "summary": "First commit of the subagent extension (2026-08-04), nine months after 'No sub-agents' in pi's core. Its README gives each child its own tmux and JSONL session, lets the parent inspect, wait, steer or attach, disables nested subagents, and says children are terminated when their spawning Pi session quits or is replaced but survive /reload.",
       "quote": "feat(agent): add observable Pi subagents",
       "limitations": [
-        "Commit states what, not why."
+        "Commit states what, not why.",
+        "Suspension of children with retained state appears only in the later README snapshot (4fc1fe5, 2026-09-30; mario-zechner-ev-0026); when that changed is not established."
+      ]
+    },
+    {
+      "id": "mario-zechner-ev-0028",
+      "url": "https://mariozechner.at/posts/2026-03-25-thoughts-on-slowing-the-fuck-down/",
+      "basis": "explicit",
+      "attribution": "Mario Zechner, first-party site mariozechner.at",
+      "locator": "section 'Compounding booboos with zero learning, no bottlenecks, and delayed pain'",
+      "summary": "Unlike a human, who eventually learns not to repeat an error, an agent has no such learning ability out of the box and keeps making the same errors.",
+      "quote": "An agent has no such learning ability. At least not out of the box.",
+      "limitations": [
+        "His view; he calls the industry observations in the post anecdotal."
+      ]
+    },
+    {
+      "id": "mario-zechner-ev-0029",
+      "url": "https://mariozechner.at/posts/2026-03-25-thoughts-on-slowing-the-fuck-down/",
+      "basis": "explicit",
+      "attribution": "Mario Zechner, first-party site mariozechner.at",
+      "locator": "section 'Agentic search has low recall'",
+      "summary": "Whatever search tools an agent has (ripgrep via bash, an index, LSP, a vector database), recall falls as the codebase grows, so the agent misses existing code, duplicates things and introduces inconsistencies.",
+      "quote": "The bigger the codebase, the lower the recall.",
+      "limitations": [
+        "Stated without measurement."
       ]
     }
   ],
@@ -323,7 +348,7 @@
         "Sub-agent tool (rejected: black box; spawn pi via bash when needed)",
         "Long native-style system prompts (rejected: under 1000 tokens with four tools)"
       ],
-      "choice": "Minimal core: short system prompt plus AGENTS.md, four tools (read, write, edit, bash), no to-dos, plan mode, background bash or sub-agents; state goes in files and the shell; anything else is an extension.",
+      "choice": "Minimal core: short system prompt plus AGENTS.md, four tools (read, write, edit, bash), no to-dos, plan mode, background bash or sub-agents; state goes in files and the shell.",
       "rationale": "Frontier models already understand coding agents; extra features add hidden context, state and lost observability.",
       "basis": "explicit",
       "evidence_ids": [
@@ -338,7 +363,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Declined a plan-mode request on 2025-12-03 (#97). Core still skips sub-agents and plan mode per the coding-agent README read 2026-11-21 (not collected as evidence); sub-agents later came as a separate extension (mario-zechner-dec-0008).",
+      "outcome": "Declined a plan-mode request on 2025-12-03 (#97, mario-zechner-ev-0017). CONTRIBUTING.md added 2026-01-18 says features outside the minimal core belong in extensions (mario-zechner-ev-0022). Sub-agents later came as a separate extension (mario-zechner-dec-0008). The core's status in late 2026 is not established from collected evidence.",
       "questions": [
         "q-harness-core-scope"
       ]
@@ -355,8 +380,8 @@
         "Anthropic skill auto-discovery (found unreliable)",
         "A built-in command converting MCP servers to scripts (#110, declined: mcporter already does it)"
       ],
-      "choice": "Small CLI tools with a README the agent reads on demand, put on PATH for any harness; pi will not support MCP in core.",
-      "rationale": "Progressive disclosure saves context; CLIs are composable and easy to extend; his own MCP-vs-CLI test found the protocol itself a wash, so tool design is what matters.",
+      "choice": "Recommended in his 2025-11-02 post: small CLI tools with a README the agent reads on demand, put on PATH for any harness. Stated as pi policy in the 2025-11-30 post: pi will not support MCP.",
+      "rationale": "Progressive disclosure saves context; CLIs are composable and easy to extend. In his August 2025 MCP-vs-CLI runs both interfaces had 100% success (MCP 23% faster, 2.5% cheaper), which he interprets as the protocol being 'a wash' for those three tasks, so tool design matters more.",
       "basis": "explicit",
       "evidence_ids": [
         "mario-zechner-ev-0003",
@@ -385,7 +410,7 @@
         "Cut network access (makes the agent useless)",
         "Domain allow-lists (can be worked around)"
       ],
-      "choice": "No permission checks by default ('YOLO'); users who want isolation run pi in a container. Where an agent runs in a container that must not see credentials ('mom'), keep credentials and third-party access outside the container rather than inside it.",
+      "choice": "Implemented pi default (2025-11-30 post): no permission checks ('YOLO'); users who want isolation run pi in a container. Separate proposal (December 2025 comment on #67, for 'mom', which runs in a container): keep credentials outside the container; how third-party access would then work was left unresolved there, and what was implemented is unknown.",
       "rationale": "The read-data/execute/network trifecta cannot be solved inside the harness, so rails give false safety.",
       "basis": "explicit",
       "evidence_ids": [
@@ -497,20 +522,21 @@
         "Time-boxed OSS weekend closures (replaced)",
         "PR-only gate (January version)"
       ],
-      "choice": "Permanent gate: every issue and PR from a new contributor is auto-closed; maintainers review closures daily and reopen good ones; 'lgtmi'/'lgtm' grant issue/PR rights; low-quality issues get no reply; spammers are blocked; weekend issues not reviewed.",
-      "rationale": "Not stated in the commit; his 2026-04-08 post says closures continue until a better bottleneck for agent-generated slop exists.",
+      "choice": "Documented policy in his CONTRIBUTING.md revisions: from 2026-04-14 (d62d221) every issue and PR from a new contributor is auto-closed, maintainers review closures daily and reopen good ones, 'lgtmi'/'lgtm' grant issue/PR rights, low-quality issues get no reply, spammers are blocked; from 2026-04-24 (b38e546) issues filed Friday through Sunday are not reviewed.",
+      "rationale": "Not stated in the commits. His 2026-04-08 post, before the gate, describes OSS-weekend closures as continuing until a different bottleneck for agent-generated slop is found, i.e. as a provisional response.",
       "basis": "explicit",
       "evidence_ids": [
         "mario-zechner-ev-0023",
         "mario-zechner-ev-0024",
-        "mario-zechner-ev-0016"
+        "mario-zechner-ev-0016",
+        "mario-zechner-ev-0025"
       ],
       "event_at": "2026-04-14",
       "published_at": "2026-04-14",
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": "mario-zechner-dec-0006",
-      "outcome": "Weekend rule softened by another maintainer (mitsuhiko) in June 2026; gate itself still in CONTRIBUTING.md on 2026-11-21.",
+      "outcome": "Project context, not his act: on 2026-06-13 another maintainer, Armin Ronacher (mitsuhiko), softened the weekend rule to 'not guaranteed to be reviewed' because the weekend policy was confusing (commit f315d81, mario-zechner-ev-0025). The gate's status after that is not established from collected evidence.",
       "questions": [
         "q-contribution-gating"
       ]
@@ -526,7 +552,7 @@
         "Built-in black-box sub-agent tool (rejected in 2025)",
         "Ad hoc 'pi --print' self-spawn via bash for code review (his 2025 practice)"
       ],
-      "choice": "A separate extension: each subagent is a Pi process in its own tmux session and JSONL session, which the parent can inspect, wait on, steer or attach to; nested subagents disabled; children persist across reloads and are suspended with the parent.",
+      "choice": "A separate extension (first commit 2026-08-04): each subagent is a Pi process in its own tmux session and JSONL session, which the parent can inspect, wait on, steer or attach to; nested subagents disabled; at launch children survive /reload but are terminated when the spawning session quits or is replaced. The 2026-09-30 README snapshot instead documents children suspended with their transcript when the parent quits; when that changed is not established.",
       "rationale": null,
       "basis": "observed",
       "evidence_ids": [
@@ -549,18 +575,20 @@
       "id": "mario-zechner-dec-0009",
       "problem": "How far to let coding agents produce production code.",
       "constraints": [
-        "Agents do not learn from their errors",
-        "Agentic search recall drops as codebases grow"
+        "Agents have no learning ability 'out of the box' and repeat the same errors (his view, mario-zechner-ev-0028)",
+        "Agentic search recall drops as codebases grow (his view, mario-zechner-ev-0029)"
       ],
       "alternatives": [
         "Orchestrated agent armies with the human out of the loop (rejected)"
       ],
-      "choice": "Delegate scoped, self-checkable, non-critical tasks; keep the human as final quality gate; cap generated code at review capacity; write architecture and APIs by hand.",
+      "choice": "Recommendation as of the 2026-03-25 post ('for now, I think'): delegate tasks that are scoped, can close their own evaluation loop, or are not mission critical (or use the agent as a rubber duck), with the human as final quality gate; cap generated code at review capacity; write architecture and APIs by hand.",
       "rationale": "Without a human bottleneck small errors compound into unmaintainable complexity that neither humans nor agents can repair.",
       "basis": "explicit",
       "evidence_ids": [
         "mario-zechner-ev-0013",
-        "mario-zechner-ev-0014"
+        "mario-zechner-ev-0014",
+        "mario-zechner-ev-0028",
+        "mario-zechner-ev-0029"
       ],
       "event_at": "2026-03-25",
       "published_at": "2026-03-25",
@@ -585,7 +613,7 @@
         "Found a VC-funded startup around pi",
         "Keep pi a solo side project"
       ],
-      "choice": "Join Earendil, which owns pi; MIT core forever, Fair Source value-add with delayed open-source publication, proprietary enterprise features; trademark as protection; no CLA or DCO.",
+      "choice": "Join Earendil, which owns pi; MIT core forever; trademark as protection; no CLA or DCO. Planned as of 2026-04-08, not yet built: Fair Source value-add features with delayed open-source publication, and proprietary enterprise features and cloud.",
       "rationale": "RoboVM's core was closed after acquisition; trademark protects the name while MIT keeps forking possible.",
       "basis": "explicit",
       "evidence_ids": [
@@ -596,7 +624,7 @@
       "collected_at": "2026-11-21",
       "lifecycle": "current",
       "supersedes": null,
-      "outcome": "Repo now earendil-works/pi (GitHub API, 2026-11-21).",
+      "outcome": "Collected pi issue and commit evidence resolves under github.com/earendil-works/pi as of 2026-11-21 (collector envelopes, e.g. mario-zechner-ev-0017, mario-zechner-ev-0023). Whether the planned Fair Source and proprietary tiers were built is not established.",
       "questions": [
         "q-oss-commercialization"
       ]
@@ -649,8 +677,8 @@
     {
       "id": "mario-zechner-meth-0003",
       "name": "Repeated-run agent evaluations to test tool and harness claims",
-      "description": "Run each task/tool combination many times in fresh agent instances, record cost and time, use an LLM judge for first-pass triage, then read raw outputs; or run a public benchmark with multiple trials and publish the runner.",
-      "basis": "explicit",
+      "description": "Umbrella method synthesised by E-Profiles from two separately documented evaluations. (1) MCP vs CLI (2025-08): each task/tool combination run 10 times in fresh Claude Code instances, cost and time recorded, Claude as first-pass judge, then manual reading of raw outputs. (2) pi on Terminal-Bench 2.0 (2025-11): a full run with five trials per task, results submitted, runner published.",
+      "basis": "inferred",
       "effectiveness": "observed",
       "evidence_ids": [
         "mario-zechner-ev-0009",
@@ -670,7 +698,7 @@
     {
       "id": "mario-zechner-meth-0004",
       "name": "Human-paced agent use with hand-written architecture",
-      "description": "Limit daily generated code to review capacity; write architecture and APIs by hand; delegate only scoped, self-evaluable, non-critical tasks with the human as final gate.",
+      "description": "Limit daily generated code to review capacity; write architecture and APIs by hand; keep the human as final quality gate. Good tasks to delegate share properties he lists as alternatives, any of which may apply: scoped so the agent need not understand the full system, able to close their own evaluation loop, not mission critical, or rubber-ducking ideas.",
       "basis": "explicit",
       "effectiveness": "theoretical",
       "evidence_ids": [
@@ -747,24 +775,8 @@
       ]
     },
     {
-      "id": "mario-zechner-evo-0004",
-      "change": "Weekend rule softened from 'not reviewed' to 'not guaranteed to be reviewed' by mitsuhiko (Armin Ronacher). A project change, not attributed to Mario.",
-      "event_at": "2026-06-13",
-      "published_at": "2026-06-13",
-      "collected_at": "2026-11-21",
-      "before_ids": [
-        "mario-zechner-dec-0007"
-      ],
-      "after_ids": [],
-      "reason": "Commit message: weekend policy was confusing.",
-      "reason_basis": "explicit",
-      "evidence_ids": [
-        "mario-zechner-ev-0025"
-      ]
-    },
-    {
       "id": "mario-zechner-evo-0005",
-      "change": "From 'No sub-agents' in pi (2025-11-30; parallel implementation sub-agents an anti-pattern, review via self-spawn only) to his own extension for observable, persistent subagents that also covers 'delegated implementation' (2026-08-04). Core still has no sub-agent tool.",
+      "change": "From 'No sub-agents' in pi (2025-11-30: no sub-agent tool; parallel feature-implementing sub-agents called an anti-pattern; code review by self-spawning pi via bash given as his example of a valid use) to his own separate extension (2026-08-04) whose README describes observable, persistent subagents 'for independent reviews, investigations, and delegated implementation'. Whether pi's core later gained a sub-agent tool is not established from collected evidence.",
       "event_at": "2026-08-04",
       "published_at": "2026-08-04",
       "collected_at": "2026-11-21",
