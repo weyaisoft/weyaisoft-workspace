@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-Profiles method",
+  "type": "object",
+  "required": [
+    "id",
+    "engineer_id",
+    "name",
+    "basis",
+    "effectiveness",
+    "evidence_ids"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "engineer_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "basis": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred",
+        "disputed",
+        "unknown"
+      ]
+    },
+    "effectiveness": {
+      "enum": [
+        "theoretical",
+        "observed",
+        "validated",
+        "failed",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "baseline": {},
+        "result": {},
+        "environment": {
+          "type": "string"
+        },
+        "replication": {
+          "type": "string"
+        },
+        "artifact_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "enum": [
+        "current",
+        "historical",
+        "superseded",
+        "disputed"
+      ]
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

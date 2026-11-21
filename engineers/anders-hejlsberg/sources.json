@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "anders-hejlsberg",
+  "sources": [
+    {
+      "id": "anders-hejlsberg-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/ahejlsberg",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anders-hejlsberg-source-02",
+      "title": "TypeScript",
+      "url": "https://github.com/microsoft/TypeScript",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anders-hejlsberg-source-03",
+      "title": "TypeScript design goals",
+      "url": "https://github.com/microsoft/TypeScript-wiki/blob/main/TypeScript-Design-Goals.md",
+      "kind": "docs",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anders-hejlsberg-source-04",
+      "title": "Microsoft TypeScript writing",
+      "url": "https://devblogs.microsoft.com/typescript/author/andersh/",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anders-hejlsberg-source-05",
+      "title": "TypeScript 7 interview",
+      "url": "https://commandline.microsoft.com/typescript-7-0-anders-hejlsberg-peterman-pod/",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anders-hejlsberg-source-06",
+      "title": "Microsoft technical interview",
+      "url": "https://learn.microsoft.com/en-us/shows/seth-juarez/anders-hejlsberg-on-typescript-2",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "peter-steinberger",
+  "sources": [
+    {
+      "id": "peter-steinberger-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/steipete",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "peter-steinberger-source-02",
+      "title": "OpenClaw",
+      "url": "https://github.com/openclaw/openclaw",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "peter-steinberger-source-03",
+      "title": "MCPorter",
+      "url": "https://github.com/openclaw/mcporter",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "peter-steinberger-source-04",
+      "title": "Blog",
+      "url": "https://steipete.me",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "peter-steinberger-source-05",
+      "title": "Speaking archive",
+      "url": "https://github.com/steipete/speaking",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "peter-steinberger-source-06",
+      "title": "X posts",
+      "url": "https://x.com/steipete",
+      "kind": "social",
+      "proposed_collector": "platform_api",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

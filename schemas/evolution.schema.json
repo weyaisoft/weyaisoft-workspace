@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-Profiles evolution event",
+  "type": "object",
+  "required": [
+    "id",
+    "engineer_id",
+    "change",
+    "event_at",
+    "evidence_ids"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "engineer_id": {
+      "type": "string"
+    },
+    "change": {
+      "type": "string"
+    },
+    "event_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "published_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "collected_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "before_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "after_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason_basis": {
+      "enum": [
+        "explicit",
+        "observed",
+        "inferred",
+        "disputed",
+        "unknown"
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "linus-torvalds",
+  "sources": [
+    {
+      "id": "linus-torvalds-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/torvalds",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "linus-torvalds-source-02",
+      "title": "Linux GitHub mirror",
+      "url": "https://github.com/torvalds/linux",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "linus-torvalds-source-03",
+      "title": "Authoritative kernel Git",
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "linus-torvalds-source-04",
+      "title": "Linux kernel mailing list",
+      "url": "https://lore.kernel.org/linux-kernel/",
+      "kind": "mailing_list",
+      "proposed_collector": "public_archive",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "linus-torvalds-source-05",
+      "title": "Kernel development documentation",
+      "url": "https://www.kernel.org/doc/",
+      "kind": "docs",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "linus-torvalds-source-06",
+      "title": "Git anniversary interview",
+      "url": "https://github.blog/open-source/git/git-turns-20-a-qa-with-linus-torvalds/",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

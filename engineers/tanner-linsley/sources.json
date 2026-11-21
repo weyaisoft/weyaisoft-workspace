@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "tanner-linsley",
+  "sources": [
+    {
+      "id": "tanner-linsley-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/tannerlinsley",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "tanner-linsley-source-02",
+      "title": "TanStack organisation",
+      "url": "https://github.com/TanStack",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "tanner-linsley-source-03",
+      "title": "TanStack documentation",
+      "url": "https://tanstack.com",
+      "kind": "docs",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "tanner-linsley-source-04",
+      "title": "Writing",
+      "url": "https://tannerlinsley.com",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "tanner-linsley-source-05",
+      "title": "Appearances",
+      "url": "https://tannerlinsley.com/appearances",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "tanner-linsley-source-06",
+      "title": "X posts",
+      "url": "https://x.com/tannerlinsley",
+      "kind": "social",
+      "proposed_collector": "platform_api",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

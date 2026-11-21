@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "dhh",
+  "sources": [
+    {
+      "id": "dhh-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/dhh",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "dhh-source-02",
+      "title": "Rails",
+      "url": "https://github.com/rails/rails",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "dhh-source-03",
+      "title": "Hotwire",
+      "url": "https://github.com/hotwired",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "dhh-source-04",
+      "title": "Kamal",
+      "url": "https://github.com/basecamp/kamal",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "dhh-source-05",
+      "title": "Published writing",
+      "url": "https://world.hey.com/dhh",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "dhh-source-06",
+      "title": "37signals podcast",
+      "url": "https://37signals.com/podcast/",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "engineer_id": "theo",
+  "sources": [
+    {
+      "id": "theo-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/t3dotgg",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "theo-source-02",
+      "title": "T3 Code",
+      "url": "https://github.com/pingdotgg/t3code",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "theo-source-03",
+      "title": "Create T3 App",
+      "url": "https://github.com/t3-oss/create-t3-app",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "theo-source-04",
+      "title": "YouTube",
+      "url": "https://www.youtube.com/@t3dotgg",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "theo-source-05",
+      "title": "Twitch",
+      "url": "https://www.twitch.tv/t3dotgg",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "theo-source-06",
+      "title": "Website",
+      "url": "https://t3.gg",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "theo-source-07",
+      "title": "X posts",
+      "url": "https://x.com/t3dotgg",
+      "kind": "social",
+      "proposed_collector": "platform_api",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "simon-willison",
+  "sources": [
+    {
+      "id": "simon-willison-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/simonw",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "simon-willison-source-02",
+      "title": "LLM CLI",
+      "url": "https://github.com/simonw/llm",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "simon-willison-source-03",
+      "title": "Datasette",
+      "url": "https://github.com/simonw/datasette",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "simon-willison-source-04",
+      "title": "Blog",
+      "url": "https://simonwillison.net",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "simon-willison-source-05",
+      "title": "Today I Learned",
+      "url": "https://til.simonwillison.net",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "simon-willison-source-06",
+      "title": "Using LLMs articles",
+      "url": "https://simonwillison.net/series/using-llms/",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

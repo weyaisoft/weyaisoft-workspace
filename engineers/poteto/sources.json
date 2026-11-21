@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "poteto",
+  "sources": [
+    {
+      "id": "poteto-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/poteto",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "poteto-source-02",
+      "title": "Personal writing",
+      "url": "https://www.no.lol/",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "poteto-source-03",
+      "title": "Conference slides",
+      "url": "https://speakerdeck.com/poteto",
+      "kind": "conference",
+      "proposed_collector": "programme_or_media",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "poteto-source-04",
+      "title": "Gists",
+      "url": "https://gist.github.com/poteto",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "poteto-source-05",
+      "title": "X posts",
+      "url": "https://x.com/poteto",
+      "kind": "social",
+      "proposed_collector": "platform_api",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "poteto-source-06",
+      "title": "React repository (verify individual contributions)",
+      "url": "https://github.com/facebook/react",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

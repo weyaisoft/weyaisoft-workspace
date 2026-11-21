@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "engineer_id": "mitchell-hashimoto",
+  "sources": [
+    {
+      "id": "mitchell-hashimoto-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/mitchellh",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "mitchell-hashimoto-source-02",
+      "title": "Ghostty website/current project",
+      "url": "https://ghostty.org",
+      "kind": "docs",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "mitchell-hashimoto-source-03",
+      "title": "Ghostty historical GitHub repo",
+      "url": "https://github.com/ghostty-org/ghostty",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "mitchell-hashimoto-source-04",
+      "title": "Technical writing",
+      "url": "https://mitchellh.com/writing",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "mitchell-hashimoto-source-05",
+      "title": "Zig interview",
+      "url": "https://zig.show/episodes/32/",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "mitchell-hashimoto-source-06",
+      "title": "X posts",
+      "url": "https://x.com/mitchellh",
+      "kind": "social",
+      "proposed_collector": "platform_api",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

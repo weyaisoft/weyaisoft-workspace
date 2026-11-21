@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "engineer_id": "evan-you",
+  "sources": [
+    {
+      "id": "evan-you-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/yyx990803",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "evan-you-source-02",
+      "title": "Vue core",
+      "url": "https://github.com/vuejs/core",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "evan-you-source-03",
+      "title": "Vite",
+      "url": "https://github.com/vitejs/vite",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "evan-you-source-04",
+      "title": "Rolldown",
+      "url": "https://github.com/rolldown/rolldown",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "evan-you-source-05",
+      "title": "Website",
+      "url": "https://evanyou.me",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "evan-you-source-06",
+      "title": "Conference appearances",
+      "url": "https://gitnation.com/person/evan_you",
+      "kind": "conference",
+      "proposed_collector": "programme_or_media",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "evan-you-source-07",
+      "title": "X posts",
+      "url": "https://x.com/youyuxi",
+      "kind": "social",
+      "proposed_collector": "platform_api",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

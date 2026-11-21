@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "seeded_on": "2026-11-21",
+  "engineers": [
+    {
+      "id": "poteto",
+      "name": "Lauren Tan (Poteto)",
+      "github_handle": "poteto",
+      "domains": [
+        "react",
+        "ai-agents",
+        "engineering-workflows"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "theo",
+      "name": "Theo Browne (T3)",
+      "github_handle": "t3dotgg",
+      "domains": [
+        "typescript",
+        "full-stack",
+        "developer-tools",
+        "ai-applications"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "primeagen",
+      "name": "ThePrimeagen",
+      "github_handle": "ThePrimeagen",
+      "domains": [
+        "systems",
+        "performance",
+        "developer-tools"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "jarred-sumner",
+      "name": "Jarred Sumner",
+      "github_handle": "Jarred-Sumner",
+      "domains": [
+        "javascript-runtime",
+        "performance",
+        "developer-tools"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "tanner-linsley",
+      "name": "Tanner Linsley",
+      "github_handle": "tannerlinsley",
+      "domains": [
+        "tanstack",
+        "react",
+        "full-stack",
+        "api-design"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "anthony-fu",
+      "name": "Anthony Fu",
+      "github_handle": "antfu",
+      "domains": [
+        "frontend-tooling",
+        "testing",
+        "vue",
+        "developer-experience"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "evan-you",
+      "name": "Evan You",
+      "github_handle": "yyx990803",
+      "domains": [
+        "vue",
+        "vite",
+        "framework-design",
+        "bundlers"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "mario-zechner",
+      "name": "Mario Zechner",
+      "github_handle": "badlogic",
+      "domains": [
+        "coding-agents",
+        "tooling",
+        "minimalism"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "simon-willison",
+      "name": "Simon Willison",
+      "github_handle": "simonw",
+      "domains": [
+        "llms",
+        "evaluation",
+        "databases",
+        "developer-tools"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "peter-steinberger",
+      "name": "Peter Steinberger",
+      "github_handle": "steipete",
+      "domains": [
+        "ai-agents",
+        "automation",
+        "developer-tools"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "mitchell-hashimoto",
+      "name": "Mitchell Hashimoto",
+      "github_handle": "mitchellh",
+      "domains": [
+        "infrastructure",
+        "terminal",
+        "systems",
+        "developer-tools"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "linus-torvalds",
+      "name": "Linus Torvalds",
+      "github_handle": "torvalds",
+      "domains": [
+        "kernel",
+        "systems",
+        "performance",
+        "code-review"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "antirez",
+      "name": "Salvatore Sanfilippo (antirez)",
+      "github_handle": "antirez",
+      "domains": [
+        "databases",
+        "systems",
+        "algorithms",
+        "performance"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "dhh",
+      "name": "David Heinemeier Hansson (DHH)",
+      "github_handle": "dhh",
+      "domains": [
+        "rails",
+        "web-architecture",
+        "developer-productivity"
+      ],
+      "stage": "seeded_unresearched"
+    },
+    {
+      "id": "anders-hejlsberg",
+      "name": "Anders Hejlsberg",
+      "github_handle": "ahejlsberg",
+      "domains": [
+        "typescript",
+        "compilers",
+        "type-systems",
+        "language-design"
+      ],
+      "stage": "seeded_unresearched"
+    }
+  ]
+}

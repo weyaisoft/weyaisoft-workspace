@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "engineer_id": "anthony-fu",
+  "sources": [
+    {
+      "id": "anthony-fu-source-01",
+      "title": "GitHub account",
+      "url": "https://github.com/antfu",
+      "kind": "github_profile",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anthony-fu-source-02",
+      "title": "Vitest",
+      "url": "https://github.com/vitest-dev/vitest",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anthony-fu-source-03",
+      "title": "ESLint config",
+      "url": "https://github.com/antfu/eslint-config",
+      "kind": "github_repository",
+      "proposed_collector": "github",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anthony-fu-source-04",
+      "title": "Blog",
+      "url": "https://antfu.me/posts",
+      "kind": "writing",
+      "proposed_collector": "feed_or_crawl",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anthony-fu-source-05",
+      "title": "Talks",
+      "url": "https://antfu.me/talks",
+      "kind": "conference",
+      "proposed_collector": "programme_or_media",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anthony-fu-source-06",
+      "title": "Podcasts",
+      "url": "https://antfu.me/podcasts",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    },
+    {
+      "id": "anthony-fu-source-07",
+      "title": "Streams",
+      "url": "https://antfu.me/streams",
+      "kind": "media",
+      "proposed_collector": "media_metadata",
+      "status": "candidate",
+      "verified_at": null,
+      "rights_reviewed_at": null,
+      "notes": "Seed lead only; verify authenticity, attribution, access rights and coverage before harvesting."
+    }
+  ]
+}

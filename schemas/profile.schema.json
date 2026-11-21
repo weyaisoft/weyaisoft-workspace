@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E-Profiles summary profile",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engineer_id",
+    "status",
+    "principles",
+    "evidence_ids"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer"
+    },
+    "engineer_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "unresearched",
+        "researching",
+        "provisional",
+        "evidence_reviewed"
+      ]
+    },
+    "as_of": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "principles": {
+      "type": "array"
+    },
+    "research_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
