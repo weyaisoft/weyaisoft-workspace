@@ -114,6 +114,21 @@ describe("the read-back", () => {
     expect((await tool(EDIT)).permissionDecision).toBe("deny");
   });
 
+  // Owner, 2026-11-21: a sub-agent's finishing notice reached the hook as a prompt and was read as the owner's answer.
+  // Claude Code sends such notices as "<task-notification>..." (checked in this session's transcript: origin.kind
+  // "task-notification"); they are never the owner's words.
+  const NOTICE = "<task-notification>\n<task-id>a1</task-id>\n<status>completed</status>\n<result>Done: yes, all changes made.</result>\n</task-notification>";
+
+  it("ignores a background-task notice: no read-back asked, none confirmed, nothing held or released", async () => {
+    agentSaid(QUESTIONS);
+    expect(await say(NOTICE)).toBe("");
+    expect((await tool(EDIT)).permissionDecision).toBeUndefined();
+    await say("yes go ahead");
+    agentSaid("Read-back:\n1. Redis: yes.\n2. still open\n3. still open\nConfirm?");
+    expect(await say(NOTICE)).toBe("");
+    expect((await tool(EDIT)).permissionDecision).toBe("deny");
+  });
+
   it("keeps the owner's words and the confirmed read-back whole, however long", async () => {
     agentSaid(QUESTIONS);
     const answer = `yes go ahead ${"and also this ".repeat(60)}END`;
