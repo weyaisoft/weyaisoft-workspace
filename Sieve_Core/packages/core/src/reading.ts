@@ -28,6 +28,9 @@ const PREFIX: Record<string, string> = {
   current_state: "s",
 };
 
+/** Whose task a commitment is (found live, 2026-11-21: taking it from who said it filed the owner's choices as the agent's). */
+const WHO = ["owner", "agent", "other"];
+
 export interface Segment {
   key: string;
   role: "owner" | "agent";
@@ -40,6 +43,8 @@ export interface BucketItem {
   status: string;
   reason?: string;
   quote?: string;
+  /** Whose task it is, apart from who said it (source.role): "owner", "agent" or "other". Commitments only. */
+  who?: string;
   source: { session: string; role: string; at: string };
   history: { at: string; status: string; session: string; quote?: string }[];
 }
@@ -180,7 +185,7 @@ export async function readingPass(
   let updated = 0;
   let dropped = 0;
   for (const raw of answer.items ?? []) {
-    const it = raw as { bucket?: string; text?: string; status?: string; reason?: string; source?: string; quote?: string };
+    const it = raw as { bucket?: string; text?: string; status?: string; reason?: string; who?: string; source?: string; quote?: string };
     const def = it.bucket && READ_BUCKETS.includes(it.bucket) ? config.buckets.buckets[it.bucket] : undefined;
     const segment = bySegment.get(String(it.source ?? ""));
     const status = it.status ?? "";
@@ -196,6 +201,7 @@ export async function readingPass(
       status,
       ...(it.reason ? { reason: String(it.reason) } : {}),
       quote: it.quote!,
+      ...(it.bucket === "commitments_tasks" && WHO.includes(String(it.who)) ? { who: String(it.who) } : {}),
       source: { session, role: segment!.role, at: now },
       history: [{ at: now, status, session, quote: it.quote! }],
     });

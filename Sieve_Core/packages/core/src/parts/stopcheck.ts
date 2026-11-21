@@ -119,7 +119,8 @@ export function onStop(config: Config, project: string, root: string, folder: st
 
   if (!waitsForOwner(config, reply)) {
     const promised = loadBucket(root, "commitments_tasks").filter(
-      (i) => i.status === "outstanding" && i.source.role === "agent" && i.source.session === session && i.source.at > seen.lastAt,
+      // Whose task it is (who), not who said it; items filed before who existed fall back to who said it.
+      (i) => i.status === "outstanding" && (i.who ?? i.source.role) === "agent" && i.source.session === session && i.source.at > seen.lastAt,
     );
     if (promised.length) {
       said.push(`Sieve: the agent stopped with work it said it would do still outstanding:\n${list(promised.map((i) => `${i.text} [${i.id}]`))}`);

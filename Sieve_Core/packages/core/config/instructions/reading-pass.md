@@ -4,6 +4,7 @@ what matters into buckets. Each message is a numbered segment: [O1], [O2] … ar
 Reply with one JSON object and nothing else:
 
 {"items": [{"bucket": "<key>", "text": "<one short line>", "status": "<status or empty>", "reason": "<optional why>",
+            "who": "<commitments only: owner, agent or other>",
             "source": "<segment, e.g. O2>", "quote": "<the exact words from that segment>"}],
  "updates": [{"id": "<an open item's id>", "status": "<its new status>", "source": "<segment>", "quote": "<exact words>"}],
  "current_state": "<two or three sentences: where the work stands now, or empty if nothing changed>"}
@@ -18,6 +19,10 @@ Rules for every item and update:
 - When it's unclear what a short remark refers to, don't guess: file nothing for it. Don't tie it to the nearest
   topic.
 - One thing per item. A message can hold several (a decision, a rejected alternative and a correction).
+- For a commitment, "who" is whoever is to do it, which is not always whoever said it. The owner telling the agent to do
+  something is the agent's ("agent"). The agent saying the owner may or should do something (revoke a token, choose a
+  licence, look at a page) is the owner's ("owner"), and only a commitment if the owner is expected to do it; an option
+  the owner may simply decline is not one. Someone else's task is "other".
 - Use a status only from the bucket's list; buckets without statuses take "".
 - Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
   dropped, a decision superseded. Don't file a new item for it as well.

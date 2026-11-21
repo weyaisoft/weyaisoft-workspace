@@ -28,7 +28,7 @@ function action(line: object): void {
   appendFileSync(join(session(), "actions.jsonl"), `${JSON.stringify(line)}\n`);
 }
 
-function commitment(id: string, text: string, at: string, role = "agent", status = "outstanding"): void {
+function commitment(id: string, text: string, at: string, role = "agent", status = "outstanding", who?: string): void {
   mkdirSync(join(state(), "buckets"), { recursive: true });
   const file = join(state(), "buckets", "commitments_tasks.json");
   let items: object[] = [];
@@ -37,7 +37,7 @@ function commitment(id: string, text: string, at: string, role = "agent", status
   } catch {
     items = [];
   }
-  items.push({ id, text, status, quote: "q", source: { session: "T", role, at }, history: [] });
+  items.push({ id, text, status, quote: "q", ...(who ? { who } : {}), source: { session: "T", role, at }, history: [] });
   writeFileSync(file, JSON.stringify({ items }));
 }
 
@@ -164,6 +164,17 @@ describe("work promised this turn and not done", () => {
     expect(out.systemMessage).toContain("Sieve: the agent stopped with work it said it would do still outstanding:");
     expect(out.systemMessage).toContain("- Run the tests on Ubuntu [c-1]");
     for (const not of ["Old promise", "send the logs", "Already done"]) expect(out.systemMessage).not.toContain(not);
+  });
+
+  // Found live (2026-11-21): the owner's optional step, said by the agent, was reported as the agent's unfinished work.
+  it("is the agent's to do, whoever said it", async () => {
+    await stop();
+    const soon = new Date(Date.now() + 1000).toISOString();
+    commitment("c-1", "Revoke the npm token", soon, "agent", "outstanding", "owner");
+    commitment("c-2", "Send the logs to the agent", soon, "owner", "outstanding", "agent");
+    const out = await stop();
+    expect(out.systemMessage).toContain("Send the logs to the agent [c-2]");
+    expect(out.systemMessage).not.toContain("Revoke the npm token");
   });
 
   it("is not reported when the agent's last reply waits for the owner", async () => {
