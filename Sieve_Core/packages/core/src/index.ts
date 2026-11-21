@@ -11,3 +11,6 @@ export { layersOf } from "./examples.js";
 export { sessionFolder, stateRoot } from "./state.js";
 export { loadBucket, type BucketItem } from "./reading.js";
 export { findChanges, readChanges, readLinks, type Change, type ChangeFor, type CommitLink, type FileChange, type ItemRef } from "./parts/changes.js";
+export { loadMap, locate, type AtlasMap, type ChangeUnit, type Entry as AtlasEntry, type Where } from "./atlas/map.js";
+export { languageOf, unitsOf, type Unit } from "./atlas/units.js";
+export { mapFor, projectPath, unitsHere, where, type WhereLine } from "./parts/atlas.js";

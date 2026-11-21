@@ -137,7 +137,7 @@
       Sieve_Core (its worktree and the shared checkout); after a tool with the snapshot and the diff of one changed file
       225-394 ms (median 252). The first snapshot, with an empty index, 225-301 ms. The whole monorepo as the project
       (5,867 files): first 2.3 s, then 189-412 ms (median 367).
-      Not yet: SemAtlas (code ids for each change); calls running at the same time each see the other's changes in
+      Not yet: calls running at the same time each see the other's changes in
       their diff (each still gets its own before and after); a call the owner refuses at the permission prompt leaves
       its before-snapshot file behind (harmless, never read); big untracked files git doesn't ignore are copied into
       Sieve's object folder, which is never cleaned up yet.
@@ -151,9 +151,59 @@
       in the first commit that has its files) and their items. The command isn't rewritten and no git hook is
       installed. `sieve changes` lists the changes with their items and the linked commits; `sieve changes --item
       <number or words>` shows the diffs and commits for one item.
-      Not yet: step 3's item ids in the commit message itself (the owner's brief said record only); steps 4-5
-      (SemAtlas carrying them forward, meaning search as a labelled fallback); `--item 2` matches item 2 of every
-      read-back (each line says which read-back); commits made by a script that doesn't say `git commit` aren't linked.
+      Not yet: step 3's item ids in the commit message itself (the owner's brief said record only); step 5 (meaning
+      search as a labelled fallback; step 4 is SemAtlas, below); `--item 2` matches item 2 of every read-back (each
+      line says which read-back); commits made by a script that doesn't say `git commit` aren't linked.
+- [x] SemAtlas in the core, in TypeScript (owner approved, 2026-11-21; `docs/design/core-config.md`, "SemAtlas as an
+      extension" and "Making decision-to-code robust", step 4). No Python. Switched by `settings.json`
+      `atlas.enabled` (on in the core) and the part `atlas` in `hooks.json`.
+      - Lasting code ids (`src/atlas/`): every unit and every file gets an id. Units: TypeScript and JavaScript through
+        the TypeScript compiler's parser (now a runtime dependency of the core): functions, classes, methods,
+        getters/setters, function constants, multi-line constants, interfaces, types, enums, namespaces; Python by a
+        small parser of Sieve's own (module functions, classes and their methods); any other language has a file-level
+        id only, said plainly by `sieve units`. The identity rule is the reference's contract rewritten
+        (`experiment/sematlas44/sa_identity.py`: in place, repair by body or by name and most of the body, copy and
+        split ambiguous, the owner's D1 and D2, same-named units, its thresholds unchanged), with methods followed
+        under their class's new name. The map is `.sieve/state/atlas/map.json`; `sieve where <id | name>` says where a
+        unit is now, or AMBIGUOUS (the units it may be, and why) or LOST (its last place, and why); never a pick.
+      - Per change: each line in `changes.jsonl` gets `units`: the ids of the innermost units its changed lines are in
+        (the file's id for a line outside any unit, as C10's three module-level edits needed, and for a file added,
+        deleted or renamed), with `gone` for a unit the change removed. The map moves forward one step per recorded
+        change, reading only the changed files (the reference's M4 showed one jump loses an edit followed by a move;
+        tested both ways), and after each `git commit`; edits made outside any call are folded into the next step. A
+        file that doesn't parse (mid-edit) waits: its ids stay at their last good place until it parses.
+      - Before an Edit, MultiEdit, Write or NotebookEdit: the approved items tied to the units being edited (their
+        parents, the file, and an ambiguous id one of them may be) come in as `additionalContext`, each with the
+        read-back, the change that made the link and how its item was named. Quiet when there are none.
+        Links are kept in `.sieve/state/atlas/links.json` as changes are recorded.
+      - First session: the map is built at HEAD in a second, async SessionStart hook (`hooks.json` `background`;
+        `sieve install` writes it with `--background`), once. `sieve where` and `sieve units` build it when missing
+        and first fold in the working tree.
+      - Search by meaning: **not built.** `atlas.search_by_meaning` stays false; `sieve check` refuses it when on.
+      - Tests (55 new, 421 in all): units of each language; the rule on its own (the one-jump EM loss, RP2, D2, splits,
+        twins, methods under a renamed class); through the hooks in a real git repository with the project one folder
+        down: rename, move to another file, file renamed by a shell command, class rename with its methods, edit then
+        move in two calls, edit and move in one, copy beside the original, a move leaving two copies (ambiguous),
+        split (ambiguous), delete (lost), rename and rewrite in one call (lost, not guessed), same-named Python
+        functions, D1, a file mid-edit, the owner's own edits folded in, per-change ids, the commit step, the context
+        before an edit (and its quiet cases), the switch off, a map that can't be read, the CLI.
+      - Measured on windows-host, 2026-11-21 (built hook, a new process per event, 10 runs each after a warm-up; scratch
+        `atlas-measure.mjs`, `atlas-first-map.mjs`): first map of Sieve_Core at HEAD 114-224 ms inside the hook
+        (406 units, 112 files, a 151 KB map), the background hook's whole process 362 ms. The whole monorepo as the
+        project: 813-1,073 ms (14,491 units, 5,896 files, a 6.9 MB map). After a tool that changed a file: 275-475 ms
+        (median 315) with SemAtlas, 187-381 ms (median 209) without, so about 106 ms more per change. Before a tool:
+        no difference when no item is linked (median 141 against 142); with a link present, 124-149 ms (median 134).
+        Loading the TypeScript compiler: 79-81 ms per process, 30-31 ms with Node's compile cache, now switched on in
+        the hook (`scratch ts-load.mjs`).
+      - Not shown yet: a live Claude Code session here receiving the before-edit context and running the background
+        build (the installed background command was run by hand and built the map; Claude Code's docs say PreToolUse
+        takes additionalContext); the cost per change with the monorepo as the project (its 6.9 MB map is read and
+        written whole each step).
+      - Not done: decisions and tasks from the reading pass's buckets aren't tied to code ids (only the read-back's
+        approved items are); changes recorded before SemAtlas carry no ids; tests aren't told apart from the code
+        they test (C10's Q14); a unit renamed and rewritten in one call is LOST, and so is a unit under two body lines
+        renamed and moved in one call (the rule's own limits); Python syntax errors aren't detected (a broken Python
+        file is read as best it can); functions inside functions aren't units; other languages have file ids only.
 - [ ] Package and publish on npm (owner has an account).
 
 ## Open questions for the owner (one at a time)

@@ -6,6 +6,7 @@
  * validates every file in every layer; `sieve explain` shows the final values and where each came from. `sieve app`
  * starts the local app (packages/app) that displays and configures Sieve for the project.
  */
+import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
@@ -17,13 +18,19 @@ import {
   explainConfig,
   findChanges,
   installHooks,
+  languageOf,
   loadConfig,
+  mapFor,
   openQuestions,
+  projectPath,
   readChanges,
   readLinks,
   refreshRules,
   runExamples,
   skip,
+  unitsHere,
+  where,
+  type AtlasMap,
   type Change,
   type CommitLink,
   type Config,
@@ -44,7 +51,9 @@ const USAGE = [
   "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
   "  sieve app [--port N]   start the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given; 0 picks a free one)",
   "  sieve changes   list the recorded changes, oldest first, with the approved item each was for, and the linked commits",
-  "  sieve changes --item <number or words>   the code changes (with diffs) and commits for one approved item",
+  "  sieve changes --item <number or words>   the code changes (with diffs, and the code ids they touched) and commits for one approved item",
+  "  sieve where <code id | name>   where a unit of code is now (SemAtlas), or that it is ambiguous or lost, and why",
+  "  sieve units <file>             the file's units (functions, classes, methods...) with their code ids",
   "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
 ].join("\n");
 
@@ -166,7 +175,73 @@ function changeLine(change: Change): string {
       : `${change.for.how === "unnumbered" ? "an unnumbered read-back" : "approved items, none named"} (${at})`;
     if (change.for.note) item += ` [${change.for.note}]`;
   }
-  return `${change.at}  ${change.tool}${change.ok ? "" : " (failed)"}${who}  ${what}${files}  -> ${item}`;
+  const units = change.units?.length
+    ? `\n    code: ${change.units.map((u) => `${u.kind === "file" ? `file ${u.name}` : `${u.name} in ${u.path}`} [${u.id}]${u.gone ? (u.ambiguous ? " (ambiguous since)" : " (gone since)") : ""}`).join(", ")}`
+    : "";
+  const note = change.units_note ? `\n    code ids: ${change.units_note}` : "";
+  return `${change.at}  ${change.tool}${change.ok ? "" : " (failed)"}${who}  ${what}${files}  -> ${item}${units}${note}`;
+}
+
+const placeText = (p: { path: string; name: string; kind: string; span: [number, number] }) =>
+  p.kind === "file" ? `the file ${p.path}` : `${p.kind} ${p.name} in ${p.path}, lines ${p.span[0]}-${p.span[1]}`;
+
+/** The map for where and units, built now when there is none yet (said). */
+function atlasMap(project: string, env: NodeJS.ProcessEnv, config: Config, print: Print): AtlasMap | null {
+  const root = env.SIEVE_STATE || resolve(project, config.settings.state_dir);
+  const got = mapFor(project, root, new Date().toISOString());
+  if (got.problem) print(`sieve: ${got.problem}.`);
+  if (got.built) print(`(SemAtlas had no map yet, so it built one at HEAD: ${got.built.units} units in ${got.built.files} files, ${got.built.ms} ms.)`);
+  if (got.map && !config.settings.atlas?.enabled) print("(SemAtlas is switched off here (settings atlas.enabled), so this map doesn't follow new changes.)");
+  return got.map;
+}
+
+/** `sieve where`: each id matching, where it is now or that it is ambiguous or lost, with the reason. */
+function whereCommand(project: string, env: NodeJS.ProcessEnv, config: Config, query: string, print: Print): number {
+  const map = atlasMap(project, env, config, print);
+  if (!map) return 1;
+  const found = where(map, query);
+  if (!found.length) {
+    print(`No code id or unit named "${query}" in SemAtlas's map.`);
+    return 1;
+  }
+  for (const { where: w, entry } of found) {
+    if (w.status === "unit") {
+      print(`${w.id}: ${placeText(w.place)}${w.why ? ` (${w.why})` : ""}`);
+      for (const m of w.history ?? []) print(`    was ${m.from.name} in ${m.from.path} until ${m.at}: ${m.why}`);
+    } else if (w.status === "ambiguous") {
+      print(`${w.id}: AMBIGUOUS. It was ${placeText(w.place)}; ${w.why}. It may be any of:`);
+      for (const c of w.candidates) print(`    ${c.id}: ${placeText(c)}`);
+    } else if (w.status === "lost") {
+      print(`${w.id}: LOST. Last seen as ${placeText(w.place)}; ${w.why}.`);
+    } else {
+      print(`${w.id}: ${w.why}.`);
+    }
+    if (entry.from) print(`    (given its id as one of the units ${entry.from} may be)`);
+  }
+  return 0;
+}
+
+/** `sieve units <file>`: the file's units now, with their ids. */
+function unitsCommand(project: string, env: NodeJS.ProcessEnv, config: Config, file: string, print: Print): number {
+  const path = projectPath(project, resolve(process.cwd(), file)) ?? projectPath(project, file);
+  if (!path) {
+    print(`sieve units: ${file} is not in the project (${project}).`);
+    return 1;
+  }
+  const full = resolve(project, path);
+  if (!existsSync(full)) {
+    print(`sieve units: ${path} doesn't exist.`);
+    return 1;
+  }
+  const map = atlasMap(project, env, config, print);
+  if (!map) return 1;
+  if (!languageOf(path)) print(`${path}: SemAtlas reads TypeScript, JavaScript and Python into units; this file has only a file-level id.`);
+  const { units, matched } = unitsHere(map, path, readFileSync(full, "utf8"));
+  if (matched === "name") print(`(${path} has changed since SemAtlas's map last saw it: its units are matched to ids by name, and a new one has none yet.)`);
+  for (const u of units) print(`  ${u.ids.length ? u.ids.join(", ") : "(no id yet)"}  ${u.kind} ${u.name}  lines ${u.span[0]}-${u.span[1]}`);
+  const own = Object.entries(map.ids).find(([, e]) => e.kind === "file" && e.status === "unit" && e.path === path)?.[0];
+  print(`sieve units: ${units.length} ${units.length === 1 ? "unit" : "units"} in ${path}${own ? `; the file's own id is ${own}` : ""}.`);
+  return 0;
 }
 
 function linkLine(link: CommitLink): string {
@@ -257,7 +332,7 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
       return 1;
     });
   }
-  if (!["test", "install", "check", "explain", "rules", "changes"].includes(command ?? "")) {
+  if (!["test", "install", "check", "explain", "rules", "changes", "where", "units"].includes(command ?? "")) {
     print(USAGE);
     return 2;
   }
@@ -271,6 +346,14 @@ export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?
   }
   if (command === "explain") return explain(config, prefix, print);
   if (command === "rules") return rules(project, env, config, print);
+  if (command === "where" || command === "units") {
+    const arg = words.slice(1).join(" ");
+    if (!arg) {
+      print(USAGE);
+      return 2;
+    }
+    return command === "where" ? whereCommand(project, env, config, arg, print) : unitsCommand(project, env, config, arg, print);
+  }
   if (command === "changes") {
     if (item === "") {
       print(USAGE);

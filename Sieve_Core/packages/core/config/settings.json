@@ -7,6 +7,10 @@
   "changes": {
     "enabled": true
   },
+  "atlas": {
+    "enabled": true,
+    "search_by_meaning": false
+  },
   "readback": {
     "enabled": true,
     "impact": true,

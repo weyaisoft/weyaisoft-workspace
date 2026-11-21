@@ -112,7 +112,8 @@ describe("no file edits through shell commands", () => {
 describe("rule checks are configured in rules.json", () => {
   it("are switched on before tools by the core's hooks.json, after the read-back (and before the change snapshot)", () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
-    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck", "changes"]);
+    // SemAtlas's context (atlas) sits between them since 2026-11-21; it never stops a call.
+    expect(hooks.parts.PreToolUse).toEqual(["readback", "rulecheck", "atlas", "changes"]);
   });
 
   it("are checked by sieve check: patterns must exist and the action must be stop or warn", () => {

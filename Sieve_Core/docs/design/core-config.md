@@ -121,7 +121,15 @@ Search by meaning is a second switch, off by default, because its map costs mode
 link on every labelled link (C10 design work). But the last full trial (C10) was inconclusive, and its "where is it
 now" answers were weak, so the before-tool step above is untested.
 
-SemAtlas is Python too, which bears on the language decision below.
+**Built in TypeScript in the core (2026-11-21; `packages/core/src/atlas/`, `parts/atlas.ts`):** the identity rule
+rewritten from the contract, the map at HEAD in a background SessionStart hook, ids per recorded change, the map moved
+forward per change and per commit, the before-edit context, `sieve where` and `sieve units`. Proven by tests in real
+git repositories, not by a trial on real work: rename, move, file rename, class rename, edit-then-move (per change;
+one jump loses it, as M4 found), copy, two copies and split (ambiguous), delete and rename-with-rewrite (lost),
+same-named units, D1, a file mid-edit; and the before-edit context bringing in the approved item tied to a unit,
+also after the unit moved. Still untested: a live session receiving that context, and whether it helps (the C10
+question). Search by meaning is not built (`atlas.search_by_meaning` stays false). Measurements are in
+`docs/open-commitments.md`.
 
 ## Order of work, each step tested before the next
 

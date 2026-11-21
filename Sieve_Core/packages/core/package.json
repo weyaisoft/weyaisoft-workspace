@@ -9,5 +9,6 @@
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
   "bin": { "sieve-hook": "dist/hook.js" },
   "files": ["dist", "config"],
+  "dependencies": { "typescript": "5.6.3" },
   "engines": { "node": ">=22" }
 }
