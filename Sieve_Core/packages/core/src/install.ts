@@ -42,7 +42,10 @@ export function plannedHooks(config: Config): Record<string, HookEntry> {
     for (const part of parts) {
       if (!PART_NAMES.includes(part)) throw new Error(`hooks.json names a part "${part}" that Sieve doesn't have`);
     }
-    if (parts.length) planned[event] = { type: "command", command, timeout };
+    const options = config.hooks.events?.[event] ?? {};
+    if (parts.length) {
+      planned[event] = { type: "command", command, timeout: options.timeout_seconds ?? timeout, ...(options.async ? { async: true } : {}) };
+    }
   }
   return planned;
 }

@@ -15,6 +15,7 @@ import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
 import * as record from "./parts/record.js";
+import { readingPass } from "./reading.js";
 import { refreshRules } from "./rules.js";
 import { lastReply } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
@@ -44,6 +45,8 @@ interface Part {
   onTool?: (c: Config, folder: string, input: HookInput) => string | null;
   /** After a tool call; ok is false for PostToolUseFailure. */
   onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean) => void;
+  /** At Stop; it may call models, whose announcements the hook passes on. */
+  onStop?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => Promise<void>;
 }
 
 const PARTS: Record<string, Part> = {
@@ -66,6 +69,19 @@ const PARTS: Record<string, Part> = {
     onAfterTool: (c, folder, input, ok) => record.onAfterTool(c, folder, input, ok, new Date().toISOString()),
   },
   // The Rules bucket, rebuilt before the owner's message is read whenever a rule file has changed.
+  // The reading pass: what was said since the last pass, filed into the buckets by the batch model.
+  reading: {
+    onStop: async (c, folder, input, ctx) => {
+      const session = folder.split(/[\\/]/).pop() ?? "";
+      const result = await readingPass(c, ctx.root, folder, session, String(input.transcript_path ?? ""), new Date().toISOString(), {
+        deadlineMs: ctx.deadlineMs,
+        home: ctx.home,
+        host: ctx.host,
+        post: ctx.post,
+      });
+      if (result.call) ctx.calls.push(result.call);
+    },
+  },
   rules: {
     onPrompt: (_c, _folder, _input, ctx) => {
       refreshRules(ctx.project, ctx.home, ctx.root, new Date().toISOString());
@@ -119,7 +135,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
   const problems: string[] = [];
   // Leave a second and a half of the hook's limit for everything after the model calls.
   const home = env.HOME || env.USERPROFILE || homedir();
-  const ctx: HookContext = { deadlineMs: config.hooks.timeout_seconds * 1000 - 1500, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
+  const limit = config.hooks.events?.[event]?.timeout_seconds ?? config.hooks.timeout_seconds;
+  const ctx: HookContext = { deadlineMs: limit * 1000 - 1500, home, host: env.SIEVE_HOSTNAME || hostname(), post, calls: [], project, root };
   for (const name of config.hooks.parts[event] ?? []) {
     const part = PARTS[name];
     try {
@@ -132,6 +149,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
         const text = await part.onPrompt(config, folder, input, ctx);
         if (text) texts.push(text);
+      } else if (event === "Stop" && part.onStop) {
+        await part.onStop(config, folder, input, ctx);
       } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
         part.onAfterTool(config, folder, input, event === "PostToolUse");
       }
