@@ -43,7 +43,9 @@
       owner's subscriptions, the `judge` role with its fallbacks, the patterns as the last resort, every switch
       announced and recorded. Scored on 60 cases and 120 real past messages: Claude Sonnet 5.5 at low effort is best
       (59/60, 0.7 s). Effort levels now come from the cliproxy itself.
-      - [ ] Switch it on here once the owner chooses the judge's model and effort (`sieve setup`).
+      - [x] Switched on here (owner, 2026-11-21): Claude Sonnet 5.5 at low effort, fallbacks Opus 5.5 low then GPT-6
+            Luna low (`.sieve/config/systems.json`, `settings.json`). Live run: 0.8 s; a dead cliproxy announced all
+            three switches and the patterns took over.
       - [ ] Check that T3 shows the owner Sieve's announcements (system messages).
 - [ ] The ten buckets and four hook moments, built against `docs/design/buckets.md` (owner approved seven parts,
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
