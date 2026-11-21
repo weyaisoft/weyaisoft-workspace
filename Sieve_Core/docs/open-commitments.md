@@ -51,6 +51,9 @@
       2026-11-20, each test first with its own pull request, switched on here): 1. after-tool record; 2. the Rules
       bucket from CLAUDE.md and the files it loads; 3. the reading pass at Stop into the buckets; 4. the brief at
       SessionStart and UserPromptSubmit; 5. compaction repair; 6. the on-stop check; 7. before-tool rule checks.
+      - [x] 1. The after-tool record (2026-11-21): every tool call, what it was asked in brief, what it returned or how
+            it failed, tied to the call, in `.sieve/state/<session>/actions.jsonl`; file contents never kept, long
+            output keeps its start and end, anything that looks like a secret redacted first. Switched on here.
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.

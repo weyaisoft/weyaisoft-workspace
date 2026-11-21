@@ -14,6 +14,7 @@ import { loadConfig, type Config } from "./config.js";
 import { judge } from "./judge.js";
 import type { Post, RoleResult } from "./models.js";
 import * as readback from "./parts/readback.js";
+import * as record from "./parts/record.js";
 import { lastReply } from "./transcript.js";
 import { load, save, sessionFolder, stateRoot } from "./state.js";
 
@@ -37,6 +38,8 @@ export interface HookContext {
 interface Part {
   onPrompt?: (c: Config, folder: string, input: HookInput, ctx: HookContext) => string | Promise<string>;
   onTool?: (c: Config, folder: string, input: HookInput) => string | null;
+  /** After a tool call; ok is false for PostToolUseFailure. */
+  onAfterTool?: (c: Config, folder: string, input: HookInput, ok: boolean) => void;
 }
 
 const PARTS: Record<string, Part> = {
@@ -54,6 +57,9 @@ const PARTS: Record<string, Part> = {
     },
     onTool: (c, folder, input) =>
       readback.onTool(c, folder, String(input.tool_name ?? ""), (input.tool_input ?? {}) as Record<string, unknown>),
+  },
+  record: {
+    onAfterTool: (c, folder, input, ok) => record.onAfterTool(c, folder, input, ok, new Date().toISOString()),
   },
 };
 
@@ -115,6 +121,8 @@ export async function handle(input: HookInput, env: NodeJS.ProcessEnv = process.
       } else if (event === "UserPromptSubmit" && part.onPrompt) {
         const text = await part.onPrompt(config, folder, input, ctx);
         if (text) texts.push(text);
+      } else if ((event === "PostToolUse" || event === "PostToolUseFailure") && part.onAfterTool) {
+        part.onAfterTool(config, folder, input, event === "PostToolUse");
       }
     } catch (error) {
       problems.push(`${name}: ${(error as Error).message}`);

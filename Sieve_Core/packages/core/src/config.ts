@@ -48,7 +48,7 @@ export interface Bucket {
 }
 
 export interface Config {
-  settings: { state_dir: string; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
+  settings: { state_dir: string; record: { enabled: boolean }; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
   rules: {
     rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean }[];
     patterns: Record<string, Pattern>;
