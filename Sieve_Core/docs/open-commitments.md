@@ -85,8 +85,9 @@
             stopped (`.env` files and values marked as fake are allowed); one in a command is warned about, since full
             commit hashes look the same. Neither ever repeats the value. CLAUDE.md rules aren't enforced: Claude Code
             loads them, and the Rules bucket lists them.
-            Still open: a repo layer that lists its own rules replaces the core's list instead of adding to it
-            (`sieve check` names what is dropped); rules should merge by id so core rules always apply.
+            Rules merge across layers by id (2026-11-21): a layer adds rules or changes a core rule's fields, and
+            switches one off only with `"enabled": false`, which `sieve check` reports. Core rules can't be dropped
+            by a repo listing its own.
 - [x] No caps without proof (owner's rule, 2026-11-21). Removed every limit Sieve set on its own: the hook time
       limits (10 s; the judge's 8 s, which made it fail on the owner's messages; 60 and 300 s on other jobs), the
       answer lengths (the cliproxy answered all four models without one), the brief's 6,000 characters and per-section
@@ -99,7 +100,12 @@
 - [x] Files are edited with the Edit and Write tools, never through shell commands (owner, 2026-11-21): the tool
       halves backslashes on the way to the shell, which corrupted code. Core rule `edit_with_tools` stops such
       commands before they run.
-- [ ] Make sure everything Sieve is supposed to do works, live and on a sub-agent (owner, 2026-11-21).
+- [x] Make sure everything Sieve is supposed to do works, live and on a sub-agent (owner, 2026-11-21). Every part
+      ran end to end through the installed hook (brief, judge and hold, record, reading pass, on-stop check catching
+      an edit under a hold and a promise left undone, compaction repair bringing back 31 dropped items). On a
+      sub-agent: its calls fire the same hooks, land in the session's record marked with its id, and were stopped by
+      the rule checks. The Rules bucket picked up CLAUDE.md changes. Not yet seen live: an on-stop report arriving at
+      the agent's next turn (Claude Code's docs say it does).
 - [ ] Change memory (after-tool record) and SemAtlas as an extension (`docs/design/core-config.md`).
 - [ ] Decision-to-code linked when the change is made.
 - [ ] The app (React) to display and configure Sieve, once the core works.

@@ -136,6 +136,12 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   const warnings = config.removed.map((r) => `${r.path} (${r.layer}): removes ${r.items.join(", ")}`);
   // Core rules apply by default (owner, 2026-11-21): a rule that waits for a repo's own rules to state it is flagged.
   for (const rule of config.rules.rules ?? []) {
+    if (rule.enabled === false) {
+      warnings.push(`rule ${rule.id} is switched off (${config.origin[`rules.rules.${rule.id}.enabled`] ?? "core"})`);
+    }
+    if (typeof rule.what !== "string" || !rule.what) {
+      problems.push(`rule ${rule.id}: says nothing about what it is (a layer that switches a rule off or changes it must use an id that exists)`);
+    }
     if (rule.needs_user_rule) {
       warnings.push(`rule ${rule.id} (${label(config, "rules.rules")}): needs_user_rule is true, but core rules apply by default; it applies whatever the repo's own rules say`);
     }

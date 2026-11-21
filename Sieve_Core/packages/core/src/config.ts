@@ -62,7 +62,8 @@ export interface RuleCheck {
 export interface Config {
   settings: { state_dir: string; record: { enabled: boolean }; readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean } };
   rules: {
-    rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; checks?: RuleCheck[] }[];
+    /** Merged across layers by id; a layer switches one off with enabled: false. */
+    rules: { id: string; what: string; source: string; moments: string[]; needs_user_rule: boolean; enabled?: boolean; checks?: RuleCheck[] }[];
     patterns: Record<string, Pattern>;
     lists: { "readback.read_only": ReadOnlyList } & Record<string, unknown>;
   };
@@ -104,7 +105,26 @@ export interface Removal {
   items: string[];
 }
 
+/** Lists whose items are merged by their id instead of replaced: core rules apply by default (owner, 2026-11-21). */
+const BY_ID = new Set(["rules.rules"]);
+
+function mergeById(base: Json[], over: Json[], path: string, origin: Record<string, string>, layer: string, removed: Removal[]): Json[] {
+  const out = [...base];
+  for (const item of over) {
+    const id = isObject(item) ? item.id : undefined;
+    const at = typeof id === "string" ? out.findIndex((b) => isObject(b) && b.id === id) : -1;
+    if (at >= 0) out[at] = merge(out[at] as Json, item, `${path}.${id}`, origin, layer, removed);
+    else {
+      out.push(item);
+      mark(item, `${path}.${typeof id === "string" ? id : out.length - 1}`, origin, layer);
+    }
+  }
+  origin[path] = layer;
+  return out;
+}
+
 function merge(base: Json, over: Json, path: string, origin: Record<string, string>, layer: string, removed: Removal[]): Json {
+  if (BY_ID.has(path) && Array.isArray(base) && Array.isArray(over)) return mergeById(base, over, path, origin, layer, removed);
   if (!isObject(base) || !isObject(over)) {
     origin[path] = layer;
     if (Array.isArray(base) && Array.isArray(over)) {
