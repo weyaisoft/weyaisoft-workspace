@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "packageManager": "npm@10.9.2",
-  "workspaces": ["packages/core", "packages/cli"],
+  "workspaces": ["packages/core", "packages/app", "packages/cli"],
   "scripts": {
-    "build": "tsc -b packages/core packages/cli",
+    "build": "tsc -b packages/core packages/app packages/cli && npm run build:ui -w sieve-app",
     "test": "vitest run --bail 1",
-    "check": "tsc -b packages/core packages/cli && vitest run --bail 1"
+    "check": "npm run build && vitest run --bail 1"
   },
   "devDependencies": {
     "@types/node": "22.10.2",

@@ -3,7 +3,8 @@
  * The `sieve` command (docs/design/core-config.md, "Testing it"). `sieve test` runs every pattern's and list's
  * examples over the merged layers (core, the user's, the repository's) and fails if any example breaks.
  * `sieve install` writes Claude Code's hooks into the project's .claude/settings.json from hooks.json. `sieve check`
- * validates every file in every layer; `sieve explain` shows the final values and where each came from.
+ * validates every file in every layer; `sieve explain` shows the final values and where each came from. `sieve app`
+ * starts the local app (packages/app) that displays and configures Sieve for the project.
  */
 import { pathToFileURL } from "node:url";
 import { homedir } from "node:os";
@@ -28,6 +29,7 @@ import {
   type Config,
   type Probe,
 } from "sieve-core";
+import { startApp, type App } from "sieve-app";
 
 const USAGE = [
   "Usage: sieve <command> [--project <folder>]",
@@ -40,6 +42,7 @@ const USAGE = [
   "  sieve setup answer <path> <value>      record the owner's answer (JSON, or text)",
   "  sieve setup skip <path>                record that the owner skipped it",
   "  sieve rules     list the rules Sieve reads from CLAUDE.md and the files it loads",
+  "  sieve app [--port N]   start the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given; 0 picks a free one)",
   "  sieve changes   list the recorded changes, oldest first, with the approved item each was for, and the linked commits",
   "  sieve changes --item <number or words>   the code changes (with diffs) and commits for one approved item",
   "The project is --project, else SIEVE_PROJECT, else CLAUDE_PROJECT_DIR, else this folder.",
@@ -215,14 +218,39 @@ function rules(project: string, env: NodeJS.ProcessEnv, config: Config, print: P
   return 0;
 }
 
+/** The app's default port: any free one would do; a fixed one keeps the address the same between runs. */
+const APP_PORT = 7341;
+/** The apps this process started (the command keeps running while one is open). */
+export const openApps: App[] = [];
+
+async function app(project: string, env: NodeJS.ProcessEnv, portText: string | undefined, print: Print): Promise<number> {
+  const port = portText === undefined ? APP_PORT : Number(portText);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    print(`sieve app: --port must be a whole number from 0 to 65535, not "${portText}".`);
+    return 2;
+  }
+  try {
+    const started = await startApp({ project, env, port });
+    openApps.push(started);
+    print(`sieve app: Sieve for ${project} at ${started.url} (this machine only). Stop it with Ctrl+C.`);
+    return 0;
+  } catch (error) {
+    const e = error as NodeJS.ErrnoException;
+    print(e.code === "EADDRINUSE" ? `sieve app: port ${port} is in use; choose another with --port.` : `sieve app: ${e.message}`);
+    return 1;
+  }
+}
+
 export function run(args: string[], env: NodeJS.ProcessEnv, print: Print, probe?: Probe): number | Promise<number> {
   const at = args.indexOf("--project");
   const project = at >= 0 && args[at + 1] ? (args[at + 1] as string) : env.SIEVE_PROJECT || env.CLAUDE_PROJECT_DIR || process.cwd();
   const remotes = args.flatMap((a, i) => (args[i - 1] === "--remote" ? [a] : []));
+  const portAt = args.indexOf("--port");
   const itemAt = args.indexOf("--item");
   const item = itemAt >= 0 ? (args[itemAt + 1] ?? "") : undefined;
-  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--item"].includes(args[i - 1] ?? ""));
+  const words = args.filter((a, i) => !a.startsWith("--") && !["--project", "--remote", "--port", "--item"].includes(args[i - 1] ?? ""));
   const [command, prefix = ""] = words;
+  if (command === "app") return app(project, env, portAt >= 0 ? (args[portAt + 1] ?? "") : undefined, print);
   if (command === "setup") {
     return setup(project, env, words.slice(1), remotes, print, probe).catch((error: Error) => {
       print(`sieve setup: ${error.message}`);

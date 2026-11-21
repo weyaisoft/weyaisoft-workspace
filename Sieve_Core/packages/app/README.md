@@ -1,3 +1,11 @@
 # Sieve app
 
-Not started: the React app to display and configure Sieve comes once the core works (owner, 2026-11-20).
+A local web app that displays and configures Sieve for one project (owner approved, 2026-11-21).
+
+Start it with `node packages/cli/dist/sieve.js app [--port N] [--project <folder>]` after `npm run build`. It listens
+on 127.0.0.1 only (port 7341 unless given; 0 picks a free one).
+
+- `src/server/`: the server (plain `node:http`), the JSON API (`api.ts`, reads through the core's own functions) and
+  the write path (`write.ts`: the repo layer only, checked with `checkConfig` before saving).
+- `src/ui/`: the React UI, built by Vite into `dist/ui`, which the server serves.
+- `test/`: the API, the write path, the server and the views.

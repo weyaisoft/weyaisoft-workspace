@@ -1,0 +1,29 @@
+{
+  "name": "sieve-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A local web app that displays and configures Sieve for one project: started by `sieve app`.",
+  "type": "module",
+  "main": "dist/server/index.js",
+  "types": "dist/server/index.d.ts",
+  "exports": { ".": { "types": "./dist/server/index.d.ts", "default": "./dist/server/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build:ui": "tsc -p tsconfig.ui.json && vite build"
+  },
+  "dependencies": {
+    "sieve-core": "0.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.1.0",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "jsdom": "25.0.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vite": "5.4.21"
+  },
+  "engines": { "node": ">=22" }
+}
