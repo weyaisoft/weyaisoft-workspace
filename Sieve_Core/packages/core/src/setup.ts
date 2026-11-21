@@ -212,6 +212,53 @@ async function askModels(repo: Partial<Systems>, config: Config, post: Post, url
   }
 }
 
+/**
+ * What the cliproxy's management interface says (owner, 2026-11-21: "it uses subscriptions or API but what tier
+ * doesn't matter; it's either available or it isn't"): a model served by a sign-in is on a subscription, one served
+ * by an API-key group is paid per use, and a subscription model with no sign-in available is unavailable. Account
+ * names, sign-in files and plans are read in memory and never stored.
+ */
+async function readManagement(repo: Partial<Systems>, probe: Probe, url: string, key: string): Promise<void> {
+  const headers = { authorization: `Bearer ${key}` };
+  const base = `${url}/v8/management`;
+  const entries = new Map(Object.values(repo.providers ?? {}).flatMap((p) => Object.entries(p.models)));
+  const credentials = await probe.get(`${base}/credentials`, headers);
+  const files = ((credentials?.body as { files?: unknown[] } | null)?.files ?? []) as { name?: string; disabled?: boolean; unavailable?: boolean }[];
+  const counts = new Map<string, { available: number; total: number }>();
+  for (const file of files) {
+    if (!file?.name) continue;
+    const served = await probe.get(`${base}/credentials/models?name=${encodeURIComponent(file.name)}`, headers);
+    const ok = !file.disabled && !file.unavailable;
+    for (const model of ((served?.body as { models?: { id?: string }[] } | null)?.models ?? [])) {
+      if (!model?.id) continue;
+      const c = counts.get(model.id) ?? { available: 0, total: 0 };
+      c.total++;
+      if (ok) c.available++;
+      counts.set(model.id, c);
+    }
+  }
+  for (const [id, c] of counts) {
+    const entry = entries.get(id);
+    if (!entry) continue;
+    entry.billing = "subscription";
+    entry.sign_ins = c;
+    delete entry.api_group;
+    if (c.available) delete entry.unavailable;
+    else entry.unavailable = `every sign-in that serves it is unavailable (0 of ${c.total})`;
+  }
+  const groups = (await probe.get(`${base}/config/api-keys`, headers))?.body as Record<string, { name?: string; models?: { name?: string; alias?: string }[] }[]> | null;
+  for (const list of Object.values(groups ?? {})) {
+    for (const group of Array.isArray(list) ? list : []) {
+      for (const model of group?.models ?? []) {
+        const entry = entries.get(model?.alias || model?.name || "");
+        if (!entry || entry.billing === "subscription") continue;
+        entry.billing = "api";
+        if (group.name) entry.api_group = group.name;
+      }
+    }
+  }
+}
+
 export interface DetectResult {
   file: string;
   notes: string[];
@@ -247,7 +294,7 @@ export async function detect(project: string, env: NodeJS.ProcessEnv, probe: Pro
     addConnections(repo, alias, found.ssh);
     for (const port of found.proxyPorts) {
       const name = found.proxyPorts.length > 1 && port !== found.proxyPorts[0] ? `${alias}-${port}` : alias;
-      repo.proxies[name] = { machine: alias, url: `http://127.0.0.1:${port}`, key: repo.proxies[name]?.key ?? null };
+      repo.proxies[name] = { ...repo.proxies[name], machine: alias, url: `http://127.0.0.1:${port}`, key: repo.proxies[name]?.key ?? null };
     }
   }
   if (options.remotes) repo.remotes = options.remotes;
@@ -293,7 +340,7 @@ export async function detect(project: string, env: NodeJS.ProcessEnv, probe: Pro
       answered = true;
       const data = (response.body as { data?: { id?: string; owned_by?: string }[] } | null)?.data;
       if (response.status === 200 && Array.isArray(data)) {
-        repo.proxies[name] = { machine: here, url, key: key?.name ?? null };
+        repo.proxies[name] = { ...repo.proxies[name], machine: here, url, key: key?.name ?? null };
         if (key) repo.keys[key.name]!.used_for = `the cliproxy at ${url}`;
         if (!listed) {
           const before = repo.providers ?? {};
@@ -306,6 +353,10 @@ export async function detect(project: string, env: NodeJS.ProcessEnv, probe: Pro
           }
           repo.providers = providers;
           listed = true;
+          const managementKey = repo.proxies[name]!.management_key;
+          const managementValue = managementKey ? readKey(lookup, managementKey, probe.home) : null;
+          if (managementValue) await readManagement(repo, probe, url, managementValue);
+          else if (managementKey) notes.push(`${url}: the cliproxy's management key (${managementKey}) could not be read`);
           if (probe.post) await askModels(repo, config, probe.post, url, value && key ? key.header(value) : {});
         }
         break;
@@ -345,17 +396,16 @@ export function openQuestions(config: Config): Question[] {
   for (const [name, machine] of Object.entries(s.machines ?? {})) {
     if (!machine?.purpose) ask({ path: `machines.${name}.purpose`, question: `What is ${name} used for?`, suggestion: null, why: null, options: [] });
   }
-  const providers = Object.keys(s.providers ?? {});
-  if (!Object.keys(s.subscriptions ?? {}).length) {
-    ask({
-      path: "subscriptions",
-      question: `Which subscriptions are behind the cliproxy, and on which plans? It offers models from: ${providers.join(", ") || "none listed yet"}.`,
-      suggestion: null,
-      why: null,
-      options: providers,
-    });
-  }
   for (const [name, proxy] of Object.entries(s.proxies ?? {})) {
+    if (!proxy.tunnel_to && !proxy.management_key) {
+      ask({
+        path: `proxies.${name}.management_key`,
+        question: `Where is the management key for the cliproxy on ${proxy.machine} (${proxy.url}) kept? A keys entry: a file and the field in it; the key itself is never stored.`,
+        suggestion: null,
+        why: "with it, Sieve reads from the cliproxy which models come through a subscription or API, and which are available",
+        options: Object.keys(s.keys ?? {}),
+      });
+    }
     if (!proxy.key) {
       ask({
         path: `proxies.${name}.key`,

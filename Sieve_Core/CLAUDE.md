@@ -78,7 +78,7 @@ new design, tested here, and its record says where it came from. Faults it found
 ## Hard rules
 
 - No secrets in code, commits or logs. Never print `.env` values, tokens or `~/.codex/config.toml` whole.
-- Model calls only through the cliproxy on the machine itself (127.0.0.1:8317 on Windows, 127.0.0.1:18317 on Ubuntu;
+- Model calls only through the cliproxy on the machine itself (127.0.0.1:8317 on Windows; on Ubuntu, 127.0.0.1:18317 is a tunnel to the same one;
   `systems.json` says where each one's key is kept); never a provider API key. Never print a key: read it in memory.
 - Every child process starts hidden (`windowsHide: true` in Node).
 - No force-push, no history rewrite.

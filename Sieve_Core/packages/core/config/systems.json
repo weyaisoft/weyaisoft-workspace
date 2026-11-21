@@ -1,11 +1,10 @@
 {
   "schema_version": 1,
-  "what": "The machines Sieve runs on and how they reach each other, the subscriptions, providers, models and effort levels the cliproxy offers, where keys are kept (never their values) and how Sieve reads them, and which model does each of Sieve's jobs, with fallbacks. `sieve setup` fills it in a repository's layer: it finds what it can, then asks the rest (each question can be skipped). A fallback is never silent: Sieve announces every switch.",
+  "what": "The machines Sieve runs on and how they reach each other, the providers, models and effort levels the cliproxy offers (each on a subscription or API, available or not; never a plan or tier), where keys are kept (never their values) and how Sieve reads them, and which model does each of Sieve's jobs, with fallbacks. `sieve setup` fills it in a repository's layer: it finds what it can, then asks the rest (each question can be skipped). A fallback is never silent: Sieve announces every switch.",
   "remotes": [],
   "machines": {},
   "connections": {},
   "proxies": {},
-  "subscriptions": {},
   "providers": {},
   "keys": {},
   "read_with": {

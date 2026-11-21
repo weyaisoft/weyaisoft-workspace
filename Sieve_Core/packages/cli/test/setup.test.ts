@@ -62,7 +62,7 @@ describe("sieve setup", () => {
   });
 
   it("says when nothing is left to ask", async () => {
-    for (const path of ["remotes", "subscriptions", "roles", "machines"]) await sieve(undefined, "setup", "skip", path);
+    for (const path of ["remotes", "roles", "machines", "proxies"]) await sieve(undefined, "setup", "skip", path);
     expect((await sieve(undefined, "setup", "questions")).out).toContain("nothing left to ask");
   });
 });

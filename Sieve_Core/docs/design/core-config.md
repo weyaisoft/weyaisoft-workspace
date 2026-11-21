@@ -161,8 +161,12 @@ A sixth file in the layers, filled in a repository's layer by `sieve setup`:
 
 - **Machines and connections:** OS, CPU, cores, memory and GPUs of this machine and the others named (reached over
   SSH), and each SSH route between them with its network (Tailscale, LAN, internet).
-- **The cliproxy and what it offers:** each machine's local cliproxy, the providers and models it lists, and each
-  model's effort levels (from its own entry, else a known family in `known_efforts`, confirmed at setup).
+- **The cliproxy and what it offers:** each machine's local cliproxy (or the machine whose cliproxy it reaches
+  through a tunnel), the providers and models it lists, each model's effort levels as the cliproxy states them, and,
+  from its management interface, whether each model comes through a sign-in (**subscription**) or an API-key group
+  (**API**) and whether it is available (owner, 2026-11-21: "it uses subscriptions or API but what tier doesn't
+  matter; it's either available or it isn't"). No plan, tier or account is stored. `sieve check` warns when a job
+  uses an API model.
 - **Keys:** where each is kept (machine, file, the variable or field) and how Sieve reads it (`read_with`: `dotenv`,
   `json`, `json-header`), never the value. Sieve reads a key in memory only for the request that needs it.
   `sieve check` fails on any value that looks like a secret, naming where it is, never what it is.
