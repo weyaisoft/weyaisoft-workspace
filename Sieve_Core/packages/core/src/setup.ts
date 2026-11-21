@@ -27,14 +27,15 @@ export function defaultProbe(home: string): Probe {
     home,
     post: realPost,
     platform: process.platform,
-    run(command, args, timeoutMs = 30000) {
-      const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true, timeout: timeoutMs, stdio: ["ignore", "pipe", "pipe"] });
+    // No time limit of Sieve's own (owner, 2026-11-21); a caller may pass one.
+    run(command, args, timeoutMs) {
+      const result = spawnSync(command, args, { encoding: "utf8", windowsHide: true, ...(timeoutMs ? { timeout: timeoutMs } : {}), stdio: ["ignore", "pipe", "pipe"] });
       if (result.error) return null;
       return result.status === 0 || /hostname=/.test(result.stdout ?? "") ? (result.stdout ?? "") : null;
     },
-    async get(url, headers, timeoutMs = 8000) {
+    async get(url, headers, timeoutMs) {
       try {
-        const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+        const response = await fetch(url, { headers, ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}) });
         return { status: response.status, body: await response.json().catch(() => null) };
       } catch {
         return null;
@@ -58,7 +59,7 @@ const SH = [
   'echo "user=$(whoami)"',
   'echo "shell=$(basename "${SHELL:-sh}")"',
   "[ -f ~/.ssh/config ] && grep -iE '^[[:space:]]*(Host|HostName|User)[[:space:]]' ~/.ssh/config | sed 's/^/ssh=/'",
-  "for p in 18317 8317; do c=$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/v1/models); [ \"$c\" != 000 ] && echo \"proxy=$p:$c\"; done",
+  "for p in 18317 8317; do c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$p/v1/models); [ \"$c\" != 000 ] && echo \"proxy=$p:$c\"; done",
   "true",
 ].join("; ");
 
@@ -76,7 +77,7 @@ const PS = [
   '"user=$env:USERNAME"',
   '"shell=powershell"',
   "$f=\"$HOME\\.ssh\\config\"; if (Test-Path $f) { Get-Content $f | Where-Object { $_ -match '^\\s*(Host|HostName|User)\\s' } | ForEach-Object { \"ssh=$_\" } }",
-  'foreach ($p in 18317,8317) { try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 "http://127.0.0.1:$p/v1/models"; "proxy=${p}:$($r.StatusCode)" } catch { if ($_.Exception.Response) { "proxy=${p}:$([int]$_.Exception.Response.StatusCode)" } } }',
+  'foreach ($p in 18317,8317) { try { $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$p/v1/models"; "proxy=${p}:$($r.StatusCode)" } catch { if ($_.Exception.Response) { "proxy=${p}:$([int]$_.Exception.Response.StatusCode)" } } }',
 ].join("\n");
 
 const encoded = (script: string) => Buffer.from(script, "utf16le").toString("base64");
@@ -188,7 +189,8 @@ async function askModels(repo: Partial<Systems>, config: Config, post: Post, url
   const chat = `${url}/v1/chat/completions`;
   for (const [id, entry] of entries) {
     if (NOT_TEXT.test(id)) continue;
-    const response = await post(chat, headers, { model: id, max_tokens: 1, messages: [{ role: "user", content: "." }], reasoning_effort: "sieve-probe" }, 8000);
+    // max_tokens 1: this only asks the cliproxy to name the model's valid efforts, so the answer itself isn't wanted.
+    const response = await post(chat, headers, { model: id, max_tokens: 1, messages: [{ role: "user", content: "." }], reasoning_effort: "sieve-probe" }, Infinity);
     const body = response?.body as { error?: { message?: string } } | null;
     const levels = /valid levels:\s*([a-z]+(?:\s*,\s*[a-z]+)*)/i.exec(body?.error?.message ?? "");
     if (response?.status === 400 && levels) {
@@ -203,7 +205,8 @@ async function askModels(repo: Partial<Systems>, config: Config, post: Post, url
   }
   for (const [id, entry] of entries) {
     if (!wanted.has(id)) continue;
-    const response = await post(chat, headers, { model: id, max_tokens: 1, messages: [{ role: "user", content: "Reply with one word." }] }, 30000);
+    // max_tokens 1: this only asks whether the model answers at all, so one token is the whole need.
+    const response = await post(chat, headers, { model: id, max_tokens: 1, messages: [{ role: "user", content: "Reply with one word." }] }, Infinity);
     if (response?.status === 200) delete entry.unavailable;
     else {
       const message = (response?.body as { error?: { message?: string } } | null)?.error?.message;
