@@ -1,0 +1,123 @@
+// The on-stop check (part 6; owner, 2026-11-20): after each turn, Sieve reports (never blocks: an old fault sent a
+// correct answer back by blocking at Stop) changes made while a read-back was waiting, and work the agent said it would
+// do this turn that is still outstanding when its last reply asks the owner nothing.
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { handle } from "../src/hook.js";
+
+let project: string;
+let transcript: string;
+let env: NodeJS.ProcessEnv;
+const state = () => join(project, ".sieve", "state");
+const session = () => join(state(), "T");
+
+function agentSaid(text: string): void {
+  writeFileSync(transcript, `${JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } })}\n`);
+}
+
+function settings(): void {
+  // The reading pass is left out here: these tests are about the check alone.
+  mkdirSync(join(project, ".sieve", "config"), { recursive: true });
+  writeFileSync(join(project, ".sieve", "config", "hooks.json"), JSON.stringify({ parts: { Stop: ["stopcheck"] } }));
+}
+
+function action(line: object): void {
+  mkdirSync(session(), { recursive: true });
+  appendFileSync(join(session(), "actions.jsonl"), `${JSON.stringify(line)}\n`);
+}
+
+function commitment(id: string, text: string, at: string, role = "agent", status = "outstanding"): void {
+  mkdirSync(join(state(), "buckets"), { recursive: true });
+  const file = join(state(), "buckets", "commitments_tasks.json");
+  let items: object[] = [];
+  try {
+    items = JSON.parse(readFileSync(file, "utf8")).items;
+  } catch {
+    items = [];
+  }
+  items.push({ id, text, status, quote: "q", source: { session: "T", role, at }, history: [] });
+  writeFileSync(file, JSON.stringify({ items }));
+}
+
+const stop = () => handle({ hook_event_name: "Stop", session_id: "T", cwd: project, transcript_path: transcript }, env);
+
+beforeEach(() => {
+  project = mkdtempSync(join(tmpdir(), "sieve-stopcheck-"));
+  transcript = join(project, "t.jsonl");
+  env = { SIEVE_HOME: join(project, "sieve-home"), HOME: join(project, "home") };
+  settings();
+  agentSaid("Done.");
+});
+afterEach(() => rmSync(project, { recursive: true, force: true }));
+
+describe("changes made while a read-back waited", () => {
+  it("are reported to the owner and filed as a problem", async () => {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "yes go ahead", at: "2026-11-21T10:00:00Z" }, confirmed: [] }));
+    action({ at: "2026-11-21T09:59:00Z", tool: "Edit", ok: true, input: "before.ts" });
+    action({ at: "2026-11-21T10:01:00Z", tool: "Bash", ok: true, input: "git status" });
+    action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: "src/cache.ts" });
+    action({ at: "2026-11-21T10:03:00Z", tool: "PowerShell", ok: true, input: "Set-Content x.txt 1" });
+    action({ at: "2026-11-21T10:04:00Z", tool: "Write", ok: false, input: "failed.ts", error: "denied" });
+    const out = await stop();
+    expect(out.systemMessage).toContain("Sieve: changes were made while a read-back was waiting for the owner's yes");
+    expect(out.systemMessage).toContain("Edit src/cache.ts");
+    expect(out.systemMessage).toContain("PowerShell Set-Content x.txt 1");
+    expect(out.systemMessage).not.toContain("before.ts");
+    expect(out.systemMessage).not.toContain("git status");
+    expect(out.systemMessage).not.toContain("failed.ts");
+    const problems = JSON.parse(readFileSync(join(state(), "buckets", "problems_corrections.json"), "utf8")).items;
+    expect(problems[0]).toMatchObject({ source: { role: "sieve" } });
+    expect(problems[0].text).toContain("changed files while a read-back was waiting");
+  });
+
+  it("are reported once, not again at the next stop", async () => {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "yes", at: "2026-11-21T10:00:00Z" }, confirmed: [] }));
+    action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: "src/cache.ts" });
+    expect((await stop()).systemMessage).toBeDefined();
+    expect((await stop()).systemMessage).toBeUndefined();
+  });
+
+  it("are not reported when no read-back is waiting", async () => {
+    action({ at: "2026-11-21T10:02:00Z", tool: "Edit", ok: true, input: "src/cache.ts" });
+    expect(await stop()).toEqual({});
+  });
+});
+
+describe("work promised this turn and not done", () => {
+  it("is reported when the agent stops without asking the owner anything", async () => {
+    commitment("c-old", "Old promise", "2000-01-01T00:00:00Z");
+    await stop(); // marks where this check last looked
+    commitment("c-1", "Run the tests on Ubuntu", new Date(Date.now() + 1000).toISOString());
+    commitment("c-2", "The owner will send the logs", new Date(Date.now() + 1000).toISOString(), "owner");
+    commitment("c-3", "Already done", new Date(Date.now() + 1000).toISOString(), "agent", "completed");
+    const out = await stop();
+    expect(out.systemMessage).toContain("Sieve: the agent stopped with work it said it would do still outstanding:");
+    expect(out.systemMessage).toContain("- Run the tests on Ubuntu [c-1]");
+    for (const not of ["Old promise", "send the logs", "Already done"]) expect(out.systemMessage).not.toContain(not);
+  });
+
+  it("is not reported when the agent's last reply waits for the owner", async () => {
+    await stop();
+    commitment("c-1", "Run the tests on Ubuntu", new Date(Date.now() + 1000).toISOString());
+    agentSaid("I'll run the tests on Ubuntu next, waiting for your go-ahead.");
+    expect(await stop()).toEqual({});
+  });
+});
+
+describe("the hold while a read-back waits", () => {
+  it("holds PowerShell commands too", async () => {
+    mkdirSync(session(), { recursive: true });
+    writeFileSync(join(session(), "readback.json"), JSON.stringify({ pending: { owner: "yes", at: "t" }, confirmed: [] }));
+    const out = await handle({ hook_event_name: "PreToolUse", session_id: "T", cwd: project, tool_name: "PowerShell", tool_input: { command: "Get-ChildItem" } }, env);
+    expect((out.hookSpecificOutput as { permissionDecision?: string }).permissionDecision).toBe("deny");
+  });
+
+  it("is switched on at Stop after the reading pass by the core's hooks.json", () => {
+    const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
+    expect(hooks.parts.Stop).toEqual(["reading", "stopcheck"]);
+  });
+});

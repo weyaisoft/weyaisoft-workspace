@@ -120,6 +120,8 @@ export function onTool(config: Config, folder: string, tool: string, input: Reco
 export function changesFiles(tool: string, input: Record<string, unknown>, list: ReadOnlyList): boolean {
   if (EDIT_TOOLS.has(tool)) return true;
   if (tool === "Bash") return !readOnly(String(input.command ?? ""), list);
+  // PowerShell commands aren't read for what they do, so every one is held (a gap until 2026-11-21).
+  if (tool === "PowerShell") return true;
   return false;
 }
 

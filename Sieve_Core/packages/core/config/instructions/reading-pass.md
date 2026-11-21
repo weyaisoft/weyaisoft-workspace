@@ -13,6 +13,10 @@ Rules for every item and update:
   quote isn't in that segment is thrown away, so never paraphrase it.
 - "text" says the item in plain words, one line, so it reads on its own later.
 - File only what the segments say. Nothing from before them, nothing guessed.
+- Don't add conditions, exceptions or reasons the words don't state. If the owner says "yes" to something, file what
+  was proposed, and no "unless" or "because" that neither side said.
+- When it's unclear what a short remark refers to, don't guess: file nothing for it. Don't tie it to the nearest
+  topic.
 - One thing per item. A message can hold several (a decision, a rejected alternative and a correction).
 - Use a status only from the bucket's list; buckets without statuses take "".
 - Use "updates" when the segments settle an open item listed below: a question answered, a commitment completed or
