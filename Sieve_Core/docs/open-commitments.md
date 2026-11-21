@@ -204,7 +204,10 @@
         they test (C10's Q14); a unit renamed and rewritten in one call is LOST, and so is a unit under two body lines
         renamed and moved in one call (the rule's own limits); Python syntax errors aren't detected (a broken Python
         file is read as best it can); functions inside functions aren't units; other languages have file ids only.
-- [ ] Package and publish on npm (owner approved, 2026-11-21). Ready (#389): sieve-core, sieve-app and sieve-cli at
+- [ ] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core and sieve-app 0.1.0
+      (npm answered 202 Accepted; it showed a placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as
+      too close to `sirv-cli`, so the CLI is `sieve-core-cli` (the command is still `sieve`); the core's README in its
+      0.1.0 still names `sieve-cli` (fixed here, out with the next version). Ready (#389): sieve-core, sieve-app and the CLI at
       0.1.0 (UNLICENSED until the owner chooses a licence), the names free on npm; the packed files installed into a
       fresh project ran `sieve install`, `check` and `test`, and the installed hook stopped a shell edit. Waiting for
       the owner's npm token (asked through the secure prompt; it timed out unanswered). Then: publish core, app, cli

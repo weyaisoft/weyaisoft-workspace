@@ -1,5 +1,5 @@
 {
-  "name": "sieve-cli",
+  "name": "sieve-core-cli",
   "version": "0.1.0",
   "license": "UNLICENSED",
   "description": "The sieve command: test, check and explain Sieve's configuration, and start its app.",

@@ -1,10 +1,10 @@
 # sieve-core
 
 Sieve keeps the right things in a Claude Code agent's context and enforces the owner's rules, through Claude Code
-hooks. Install it with the `sieve` command from `sieve-cli`:
+hooks. Install it with the `sieve` command from `sieve-core-cli`:
 
 ```
-npm install --save-dev sieve-cli
+npm install --save-dev sieve-core-cli
 npx sieve install      # writes Sieve's hooks into .claude/settings.json
 npx sieve check        # validates Sieve's configuration
 npx sieve app          # a local page that shows and configures Sieve
