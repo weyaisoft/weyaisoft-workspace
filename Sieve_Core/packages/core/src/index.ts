@@ -6,3 +6,4 @@ export { handle, type HookInput, type HookOutput } from "./hook.js";
 export { DEFAULT_HOOK_COMMAND, installHooks, plannedHooks, SIEVE_MARK, type InstallResult } from "./install.js";
 export { availableModels, checkSystems, effortsFor, readKey, textModels, type Role, type Systems } from "./systems.js";
 export { answer, defaultProbe, detect, openQuestions, skip, type Probe, type Question } from "./setup.js";
+export { parseRules, refreshRules, ruleFiles, type Rule } from "./rules.js";
