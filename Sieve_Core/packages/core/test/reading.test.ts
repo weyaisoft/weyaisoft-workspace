@@ -11,7 +11,7 @@ import type { Post } from "../src/models.js";
 let project: string;
 let transcript: string;
 let env: NodeJS.ProcessEnv;
-let calls: { model: string; user: string }[];
+let calls: { model: string; user: string; system: string }[];
 
 function said(...entries: [string, string][]): void {
   const lines = entries.map(([who, text]) =>
@@ -41,7 +41,7 @@ const proxy =
   (...answers: (string | number)[]): Post =>
   async (_url, _headers, body) => {
     const b = body as { model: string; messages: { content: string }[] };
-    calls.push({ model: b.model, user: b.messages[1]!.content });
+    calls.push({ model: b.model, user: b.messages[1]!.content, system: b.messages[0]!.content });
     const answer = answers.shift();
     if (answer === undefined || typeof answer === "number") return { status: answer ?? 500, body: null };
     return { status: 200, body: { choices: [{ message: { content: answer } }] } };
@@ -81,6 +81,27 @@ describe("the reading pass", () => {
     expect(bucket("current_state")[0]).toMatchObject({ text: "Redis chosen for the cache; the module is next." });
     expect(calls[0]!.user).toContain("[O1] ok use redis for the cache");
     expect(calls[0]!.user).toContain("[A1] I'll add the cache module");
+  });
+
+  // Found live (2026-11-21): the agent's suggestion that the owner may revoke a token was filed as the agent's work,
+  // because whose task it is was taken from who said it.
+  it("keeps whose task a commitment is apart from who said it", async () => {
+    said(["agent", "Published. You can revoke the npm token whenever you like. I'll update the README next."]);
+    const answer = {
+      items: [
+        { bucket: "commitments_tasks", text: "Revoke the npm token (owner's choice)", status: "outstanding", who: "owner", source: "A1", quote: "You can revoke the npm token" },
+        { bucket: "commitments_tasks", text: "Update the README", status: "outstanding", who: "agent", source: "A1", quote: "I'll update the README next" },
+        { bucket: "commitments_tasks", text: "Something", status: "outstanding", who: "nobody", source: "A1", quote: "Published." },
+      ],
+      updates: [],
+      current_state: "",
+    };
+    await stop(proxy(JSON.stringify(answer)));
+    const items = bucket("commitments_tasks");
+    expect(items[0]).toMatchObject({ who: "owner", source: { role: "agent" } });
+    expect(items[1]).toMatchObject({ who: "agent", source: { role: "agent" } });
+    expect(items[2].who).toBeUndefined(); // only the owner, the agent or someone else
+    expect(calls[0]!.system).toMatch(/"who" is whoever is to do it/);
   });
 
   it("reads only what is new since the last pass, and calls no model when nothing is", async () => {
