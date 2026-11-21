@@ -1,6 +1,6 @@
 {
   "name": "sieve-app",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "UNLICENSED",
   "description": "A local web app that displays and configures Sieve for one project: started by `sieve app`.",
   "type": "module",
@@ -12,7 +12,7 @@
     "build:ui": "tsc -p tsconfig.ui.json && vite build"
   },
   "dependencies": {
-    "sieve-core": "0.1.0"
+    "sieve-core": "0.1.1"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.0",
