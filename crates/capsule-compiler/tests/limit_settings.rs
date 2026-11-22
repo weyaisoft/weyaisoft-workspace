@@ -44,10 +44,6 @@ fn change(put: Vec<Value>) -> (String, Value) {
         "put":put.into_iter().map(|c| json!({"capsule":c,"replaces_revision":null})).collect::<Vec<_>>(),
         "delete":[],"text":{}}))
 }
-fn package(name: &str, capsules: Vec<Value>) -> (String, Value) {
-    (format!("{name}.json"), json!({"schema":"capsuleer/package@1","name":"tx","version":"1.0.1","publisher":"capsuleer",
-        "requires":{"schema_versions":{},"renderers":[]},"capsules":capsules}))
-}
 fn docs() -> Vec<(String, Value)> {
     world(&["text-note", "text.en-GB"])
 }
@@ -78,13 +74,14 @@ fn platform_settings_holds_limits_and_any_other_group_is_refused_them() {
 
 #[test]
 fn a_second_platform_settings_is_refused() {
-    let one = package("platform", vec![platform(json!({"logic.step_budget": 5000}))]);
+    // platform.settings is a capsule document of its own at the world's top level, as packages/agent's capsules are.
     let mut world = docs();
-    world.push(one.clone());
+    world.push(("platform.settings.json".into(), platform(json!({"logic.step_budget": 5000}))));
     // Passes: one platform.settings.
-    assert!(check(&world, &[]).accepted(), "{:?}", reasons(&check(&world, &[])));
+    let report = check(&world, &[]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
     // Refused: a second declaration of it. Capsule ids are one per world, so it is refused as declared twice.
-    let report = check(&world, &[package("platform-again", vec![platform(json!({"logic.step_budget": 4000}))])]);
+    let report = check(&world, &[("platform.settings-again.json".into(), platform(json!({"logic.step_budget": 4000})))]);
     let refusal = refused_at(&report, "R_DUPLICATE", "platform.settings", "");
     assert!(refusal.message.contains("platform.settings is declared twice"), "{}", refusal.message);
 }

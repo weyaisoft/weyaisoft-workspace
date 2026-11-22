@@ -14,9 +14,13 @@ pub(super) const BOUNDS: [&str; 3] = ["max_bytes", "max_items", "max_entries"];
 /// The one capsule that holds the world's value of each limit (ARC-0007 point 1).
 pub(super) const PLATFORM: &str = "platform.settings";
 
+/// A setting's catalogue definition. A world made by hand for a unit test may hold no setting table at all.
+fn definition<'a>(w: &'a World, setting: &str) -> Option<&'a Value> {
+    w.tables.get("setting").and_then(|t| t.get(setting)).map(|e| &e.value)
+}
 /// Whether a setting is a platform limit: its catalogue definition has `limit`.
 pub(super) fn is_limit(w: &World, setting: &str) -> bool {
-    w.get("setting", setting).is_some_and(|d| d["limit"].is_object())
+    definition(w, setting).is_some_and(|d| d["limit"].is_object())
 }
 
 /// The world's value of a limit setting: the newest stored system value for every capsule, else its default.
@@ -34,7 +38,7 @@ pub(super) fn world(w: &World, setting: &str) -> Option<f64> {
     }
     newest
         .and_then(|v| integer(&v["value"]))
-        .or_else(|| w.get("setting", setting).and_then(|d| integer(&d["default"])))
+        .or_else(|| definition(w, setting).and_then(|d| integer(&d["default"])))
 }
 
 /// A size bound as a number: a whole number, or a named limit's world value. None when it names no whole-number limit.
@@ -98,6 +102,9 @@ pub(super) fn resolved(w: &World, v: &Value) -> Value {
 /// ports every capsule takes from them, and the image's, carry numbers.
 pub(super) fn resolve_catalogue(w: &mut World) {
     for kind in ["op", "event", "effect"] {
+        if !w.tables.contains_key(kind) {
+            continue;
+        }
         let changed: Vec<(String, Value)> = w
             .table(kind)
             .iter()
@@ -138,7 +145,7 @@ pub(super) fn check(w: &World, vt: &Value, declared: bool, cap: &str, path: &str
     for field in BOUNDS {
         let b = &vt[field];
         if let Some(id) = b.get("limit").map(|id| s(id)) {
-            let whole = w.get("setting", id).is_some_and(|d| d["value_type"]["kind"] == "int");
+            let whole = definition(w, id).is_some_and(|d| d["value_type"]["kind"] == "int");
             if !is_limit(w, id) || !whole {
                 refuse(
                     errors,
