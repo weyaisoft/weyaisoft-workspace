@@ -183,6 +183,24 @@ describe("the read-back", () => {
       expect(await start()).not.toContain("Read-back:");
     });
 
+    // Found live, 2026-11-22: after a long brief the instruction fell past Claude Code's 10,000 characters and was only
+    // in the saved file. It comes first, so it is always in what Claude Code passes on.
+    it("comes before the brief, so a brief past Claude Code's limit can't push it out", async () => {
+      mkdirSync(join(project, ".sieve", "state", "buckets"), { recursive: true });
+      const items = Array.from({ length: 200 }, (_, i) => ({
+        id: `d-${i}`,
+        text: `Decision number ${i} ${"x".repeat(80)}`,
+        status: "current",
+        source: { session: "S", role: "owner", at: "2026-11-22T00:00:00Z" },
+        history: [],
+      }));
+      writeFileSync(join(project, ".sieve", "state", "buckets", "decisions.json"), JSON.stringify({ items }));
+      const told = await start();
+      expect(told).toContain("saved whole");
+      expect(told.indexOf("in one round")).toBeGreaterThanOrEqual(0);
+      expect(told.indexOf("in one round")).toBeLessThan(told.indexOf("Sieve's brief"));
+    });
+
     it("takes the owner's plain yes to it as the confirmation: one round, nothing held", async () => {
       agentSaid("I can add the cache.\n\nRead-back:\n1. Add a Redis cache.\n   Approving this will: change app/cache.py; replaces nothing on record.\nSay yes and I'll build it.");
       const told = await say("yes");
