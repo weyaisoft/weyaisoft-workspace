@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -10,13 +11,35 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "tools" / "eprofiles.py"
 MCP = ROOT / "tools" / "eprofiles_mcp.py"
 sys.path.insert(0, str(ROOT / "tools"))
+# Deterministic, offline tests: lexical retrieval unless a test opts into dense (DenseTest).
+os.environ["EPROFILES_RETRIEVAL"] = "lexical"
 import collect  # noqa: E402
 
 
-def run(*args):
+def run(*args, env=None):
     proc = subprocess.run([sys.executable, str(CLI), *args], capture_output=True, text=True,
-                          encoding="utf-8", cwd=ROOT, check=True)
+                          encoding="utf-8", cwd=ROOT, check=True, env=env)
     return json.loads(proc.stdout)
+
+
+class DenseTest(unittest.TestCase):
+    """Live check of the calibrated embedding service (E9); skipped when it is unreachable."""
+
+    def setUp(self):
+        self.env = {k: v for k, v in os.environ.items() if k != "EPROFILES_RETRIEVAL"}
+        probe = run("search", "should parallel coding agents share one checkout", "--limit", "3",
+                    env=self.env)
+        if not probe["meta"]["retrieval"].startswith("dense:"):
+            self.skipTest(probe["meta"].get("retrieval_note") or "dense unavailable")
+
+    def test_off_domain_rejected_and_in_domain_found(self):
+        off = run("context", "How long should I roast a whole chicken at 200 degrees?",
+                  "--engineer", "theo", "--engineer", "poteto", env=self.env)["data"]
+        self.assertEqual(off["matches"], [])
+        self.assertTrue(off["retrieval"]["retrieval"].startswith("dense:"))
+        hits = run("search", "choose default models and reasoning effort for review panels",
+                   "--engineer", "poteto", "--limit", "5", env=self.env)["data"]
+        self.assertTrue(any(h["record"]["id"].startswith("poteto-dec") for h in hits))
 
 
 class BootstrapTest(unittest.TestCase):

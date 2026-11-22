@@ -51,6 +51,44 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E9 — Dense vs lexical retrieval; dense backend shipped (2026-11-22)
+
+**Setup.** `research/eval/run_semantic.py` on the Ubuntu PC (16 CPU cores; the RX 9070 XT was not
+used). Same corpus text as lexical (record JSON + question wording, 731 records then). Models
+checked current on Hugging Face: Qwen3-Embedding-0.6B (Apache-2.0), microsoft/harrier-oss-v1-0.6b,
+BAAI/bge-m3 (MIT; revision 5617a9f6), google/embeddinggemma-2 (failed to load: missing image
+dependencies). Off-domain thresholds chosen on the v0 sets only, applied unchanged to blind v1.
+Results: `research/eval/semantic-results-v1.json` (produced by the first version of the script;
+the committed script also has hybrid sensitivity rows that were not run).
+
+| Arm (blind v1) | hit@3 | recall@8 | off-domain rejected (thresholded) | in-domain wrongly rejected | query ms (CPU) |
+|---|---|---|---|---|---|
+| lexical (IDF) | 26/30 | 0.589 | 3/10 | 0/30 | 60 |
+| Qwen3-Embedding-0.6B | 26/30 | 0.666 | 10/10 | 0/30 | 279 |
+| harrier-oss-v1-0.6b | 26/30 | 0.604 | 10/10 | 0/30 | 277 |
+| **bge-m3** | **29/30** | **0.674** | **10/10** | **0/30** | 1093 (p95 2566) |
+| hybrid RRF + dense gate | 27/30 | 0.674 | 10/10 | 0/30 | - |
+
+bge-m3 threshold: 0.5276 = midpoint between the highest v0 off-domain top-1 (0.485) and the lowest
+v0 in-domain top-1 (0.570). The margin is narrow; more off-domain queries may break it.
+
+**Shipped.** `tools/embed_server.py` runs bge-m3 (pinned revision) as a user systemd service on the
+Ubuntu PC, bound to its Tailscale address with a bearer token; it caches document embeddings per
+corpus hash (first build 12.6 min on CPU, then ~0.5 s per query from Windows). `tools/eprofiles.py`
+`ranked()` uses it when reachable and the revision matches the calibration, drops hits below the
+threshold, and otherwise falls back to lexical, reporting the backend in `meta.retrieval` /
+`pack.retrieval`. `EPROFILES_RETRIEVAL=lexical` forces lexical (unit tests do).
+
+**Integrated check (through `context`, as agents call it):** retrieval-v1 29/30 hit@3, recall@8
+0.67; retrieval-v0 10/10, 0.78; off-domain 0/18 queries return records (lexical: 11/18).
+
+**Threats.** 30 blind in-domain and 18 off-domain queries; one corpus. Any record edit changes the
+corpus hash, so the first query after an edit re-embeds everything (minutes); incremental
+embedding would fix that if it becomes a problem. The Windows tool depends on the Ubuntu PC for
+the better path; the fallback keeps it working, with the measured lexical quality.
+
+**Verdict.** Keep dense (bge-m3) as the default with lexical fallback.
+
 ## E8 — Cross-family verification of extracted records (2026-11-21)
 
 **Setup.** No human review (owner decision). A verifier from a different model family (Codex

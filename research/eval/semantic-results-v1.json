@@ -1,0 +1,5632 @@
+{
+ "experiment": "semantic vs lexical retrieval (E7 next step)",
+ "computed_on": "2026-11-22",
+ "corpus_docs": 731,
+ "sets": {
+  "retrieval-v0": 10,
+  "retrieval-v1": 30,
+  "offdomain-v0": 8,
+  "offdomain-v1": 10
+ },
+ "threshold_rule": "chosen on retrieval-v0 + offdomain-v0 top-1 scores only: midpoint if separable, else lowest v0 in-domain top-1 (no v0 in-domain query rejected); applied unchanged to v1",
+ "arms": {
+  "lexical": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.589,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "mario-zechner-dec-0002",
+        "peter-steinberger-dec-0001",
+        "tanner-linsley-dec-0012"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": false,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-meth-0001",
+        "mitchell-hashimoto-ev-0013",
+        "mitchell-hashimoto-dec-0005"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "dhh-ev-0005"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "evan-you-dec-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-ev-0014",
+        "anthony-fu-dec-0010",
+        "anthony-fu-dec-0009"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0004",
+        "anders-hejlsberg-dec-0002"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-dec-0001",
+        "antirez-dec-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-dec-0003",
+        "linus-torvalds-ev-0004"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "mitchell-hashimoto-dec-0004",
+        "jarred-sumner-evo-0002"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-dec-0003"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-dec-0004",
+        "mitchell-hashimoto-meth-0003",
+        "theo-ev-0046"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "poteto-dec-0003"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0004"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "dhh-dec-0007"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0006",
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "antirez-dec-0006",
+        "theo-ev-0015",
+        "anthony-fu-ev-0003"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "jarred-sumner-ev-0018",
+        "theo-dec-0008",
+        "poteto-meth-0003"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": false,
+       "recall@8": 0.2,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "antirez-ev-0012",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "primeagen-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "poteto-dec-0003",
+        "peter-steinberger-dec-0003",
+        "dhh-ev-0015"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-dec-0006",
+        "antirez-evo-0003",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "anders-hejlsberg-dec-0004"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "mitchell-hashimoto-dec-0004",
+        "dhh-dec-0001",
+        "tanner-linsley-dec-0012"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "antirez-ev-0012"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "anders-hejlsberg-ev-0015",
+        "evan-you-meth-0001",
+        "linus-torvalds-dec-0009"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "evan-you-dec-0004",
+        "evan-you-ev-0005",
+        "evan-you-dec-0002"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-meth-0002",
+        "theo-ev-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "dhh-dec-0004",
+        "peter-steinberger-dec-0010",
+        "theo-ev-0046"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "primeagen-ev-0011"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 7,
+     "rejected": 3,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 8,
+       "top1": [
+        "antirez-meth-0001"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 1,
+       "top1": [
+        "primeagen-ev-0003"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 14,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 31,
+       "top1": [
+        "mitchell-hashimoto-dec-0004"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 46,
+       "top1": [
+        "antirez-dec-0007"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 6,
+       "top1": [
+        "anders-hejlsberg-ev-0005"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 15,
+       "top1": [
+        "mario-zechner-ev-0008"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 5.692,
+    "separable": false,
+    "v0_offdomain_max_top1": 8.925,
+    "v0_indomain_min_top1": 5.692
+   },
+   "v0_check": {
+    "in_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "hit@3": "9/10",
+     "hit@3_n": 9,
+     "mean_recall@8": 0.833
+    },
+    "off_domain": {
+     "queries": 8,
+     "returned_records": 3,
+     "rejected": 5
+    }
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.589,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "mario-zechner-dec-0002",
+        "peter-steinberger-dec-0001",
+        "tanner-linsley-dec-0012"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": false,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-meth-0001",
+        "mitchell-hashimoto-ev-0013",
+        "mitchell-hashimoto-dec-0005"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "dhh-ev-0005"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "evan-you-dec-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-ev-0014",
+        "anthony-fu-dec-0010",
+        "anthony-fu-dec-0009"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0004",
+        "anders-hejlsberg-dec-0002"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-dec-0001",
+        "antirez-dec-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-dec-0003",
+        "linus-torvalds-ev-0004"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "mitchell-hashimoto-dec-0004",
+        "jarred-sumner-evo-0002"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-dec-0003"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-dec-0004",
+        "mitchell-hashimoto-meth-0003",
+        "theo-ev-0046"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "poteto-dec-0003"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0004"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "dhh-dec-0007"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0006",
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "antirez-dec-0006",
+        "theo-ev-0015",
+        "anthony-fu-ev-0003"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "jarred-sumner-ev-0018",
+        "theo-dec-0008",
+        "poteto-meth-0003"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": false,
+       "recall@8": 0.2,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "antirez-ev-0012",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "primeagen-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "poteto-dec-0003",
+        "peter-steinberger-dec-0003",
+        "dhh-ev-0015"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-dec-0006",
+        "antirez-evo-0003",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "anders-hejlsberg-dec-0004"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "mitchell-hashimoto-dec-0004",
+        "dhh-dec-0001",
+        "tanner-linsley-dec-0012"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "antirez-ev-0012"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "anders-hejlsberg-ev-0015",
+        "evan-you-meth-0001",
+        "linus-torvalds-dec-0009"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "evan-you-dec-0004",
+        "evan-you-ev-0005",
+        "evan-you-dec-0002"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-meth-0002",
+        "theo-ev-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "dhh-dec-0004",
+        "peter-steinberger-dec-0010",
+        "theo-ev-0046"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "primeagen-ev-0011"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 7,
+     "rejected": 3,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 8,
+       "top1": [
+        "antirez-meth-0001"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 1,
+       "top1": [
+        "primeagen-ev-0003"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 8,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 13,
+       "top1": [
+        "mitchell-hashimoto-dec-0004"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 12,
+       "top1": [
+        "antirez-dec-0007"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 6,
+       "top1": [
+        "anders-hejlsberg-ev-0005"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 12,
+       "top1": [
+        "mario-zechner-ev-0008"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   },
+   "min_terms_v0": 2
+  },
+  "dense:Qwen/Qwen3-Embedding-0.6B": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.666,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0002",
+        "mario-zechner-dec-0002",
+        "peter-steinberger-ev-0017"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0009",
+        "mario-zechner-dec-0007",
+        "mario-zechner-dec-0006"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-ev-0001",
+        "anthony-fu-dec-0001",
+        "anthony-fu-ev-0017"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "linus-torvalds-meth-0003",
+        "simon-willison-dec-0002",
+        "tanner-linsley-meth-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010",
+        "anthony-fu-dec-0009"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-ev-0010"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0006",
+        "linus-torvalds-dec-0002"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0006",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0004"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "jarred-sumner-evo-0002",
+        "jarred-sumner-dec-0008",
+        "jarred-sumner-ev-0012"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-ev-0005",
+        "dhh-dec-0002",
+        "tanner-linsley-dec-0010"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "theo-ev-0045",
+        "theo-ev-0046",
+        "theo-ev-0044"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0006",
+        "dhh-meth-0002",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-ev-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0003"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "mario-zechner-ev-0004",
+        "simon-willison-dec-0008"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-dec-0008",
+        "mitchell-hashimoto-ev-0007"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "jarred-sumner-ev-0015",
+        "jarred-sumner-meth-0001"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": false,
+       "recall@8": 0.4,
+       "top3": [
+        "theo-ev-0049",
+        "peter-steinberger-ev-0011",
+        "peter-steinberger-ev-0022"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mitchell-hashimoto-ev-0011",
+        "peter-steinberger-evo-0004",
+        "peter-steinberger-dec-0008"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": false,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-ev-0005",
+        "antirez-ev-0007",
+        "antirez-ev-0016"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "jarred-sumner-ev-0017",
+        "antirez-ev-0016",
+        "antirez-dec-0006"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "antirez-dec-0002",
+        "antirez-dec-0001",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "theo-dec-0013",
+        "dhh-meth-0003",
+        "antirez-ev-0010"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-ev-0011"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "evan-you-meth-0001",
+        "poteto-meth-0004",
+        "theo-ev-0024"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "evan-you-meth-0003",
+        "evan-you-evo-0002",
+        "tanner-linsley-dec-0014"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0002",
+        "theo-ev-0018"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "primeagen-ev-0010",
+        "primeagen-dec-0005",
+        "peter-steinberger-ev-0012"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "primeagen-dec-0007",
+        "antirez-dec-0005",
+        "primeagen-dec-0008"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 731,
+       "top1": [
+        "jarred-sumner-ev-0018"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 731,
+       "top1": [
+        "jarred-sumner-evo-0004"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0002"
+       ]
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 731,
+       "top1": [
+        "tanner-linsley-ev-0018"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 731,
+       "top1": [
+        "peter-steinberger-ev-0011"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 731,
+       "top1": [
+        "poteto-evo-0004"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 731,
+       "top1": [
+        "evan-you-ev-0016"
+       ]
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0025"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 731,
+       "top1": [
+        "mitchell-hashimoto-dec-0009"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0025"
+       ]
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 0.4383,
+    "separable": true,
+    "v0_offdomain_max_top1": 0.3537,
+    "v0_indomain_min_top1": 0.523
+   },
+   "v0_check": {
+    "in_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "hit@3": "10/10",
+     "hit@3_n": 10,
+     "mean_recall@8": 0.883
+    },
+    "off_domain": {
+     "queries": 8,
+     "returned_records": 0,
+     "rejected": 8
+    }
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.666,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0002",
+        "mario-zechner-dec-0002",
+        "peter-steinberger-ev-0017"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0009",
+        "mario-zechner-dec-0007",
+        "mario-zechner-dec-0006"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-ev-0001",
+        "anthony-fu-dec-0001",
+        "anthony-fu-ev-0017"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "linus-torvalds-meth-0003",
+        "simon-willison-dec-0002",
+        "tanner-linsley-meth-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010",
+        "anthony-fu-dec-0009"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-ev-0010"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0006",
+        "linus-torvalds-dec-0002"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0006",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0004"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "jarred-sumner-evo-0002",
+        "jarred-sumner-dec-0008",
+        "jarred-sumner-ev-0012"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-ev-0005",
+        "dhh-dec-0002",
+        "tanner-linsley-dec-0010"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "theo-ev-0045",
+        "theo-ev-0046",
+        "theo-ev-0044"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0006",
+        "dhh-meth-0002",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-ev-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0003"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "mario-zechner-ev-0004",
+        "simon-willison-dec-0008"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-dec-0008",
+        "mitchell-hashimoto-ev-0007"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "jarred-sumner-ev-0015",
+        "jarred-sumner-meth-0001"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": false,
+       "recall@8": 0.4,
+       "top3": [
+        "theo-ev-0049",
+        "peter-steinberger-ev-0011",
+        "peter-steinberger-ev-0022"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mitchell-hashimoto-ev-0011",
+        "peter-steinberger-evo-0004",
+        "peter-steinberger-dec-0008"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": false,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-ev-0005",
+        "antirez-ev-0007",
+        "antirez-ev-0016"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "jarred-sumner-ev-0017",
+        "antirez-ev-0016",
+        "antirez-dec-0006"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "antirez-dec-0002",
+        "antirez-dec-0001",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "theo-dec-0013",
+        "dhh-meth-0003",
+        "antirez-ev-0010"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-ev-0011"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "evan-you-meth-0001",
+        "poteto-meth-0004",
+        "theo-ev-0024"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "evan-you-meth-0003",
+        "evan-you-evo-0002",
+        "tanner-linsley-dec-0014"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0002",
+        "theo-ev-0018"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "primeagen-ev-0010",
+        "primeagen-dec-0005",
+        "peter-steinberger-ev-0012"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "primeagen-dec-0007",
+        "antirez-dec-0005",
+        "primeagen-dec-0008"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 0,
+     "rejected": 10,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   }
+  },
+  "dense:microsoft/harrier-oss-v1-0.6b": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.604,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-ev-0005",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-dec-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0006",
+        "dhh-dec-0009",
+        "anthony-fu-meth-0001"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0003"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0009"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "mario-zechner-ev-0029",
+        "jarred-sumner-ev-0012"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-ev-0005",
+        "dhh-dec-0002",
+        "dhh-dec-0001"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-ev-0009",
+        "theo-meth-0011"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-ev-0003",
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "mario-zechner-ev-0004"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0005",
+        "mitchell-hashimoto-ev-0007"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "mitchell-hashimoto-meth-0002",
+        "jarred-sumner-meth-0001"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-ev-0022",
+        "theo-dec-0019",
+        "peter-steinberger-meth-0003"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "mario-zechner-meth-0002",
+        "peter-steinberger-dec-0008"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "antirez-dec-0004",
+        "antirez-ev-0005",
+        "antirez-ev-0007"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.2,
+       "top3": [
+        "jarred-sumner-ev-0017",
+        "peter-steinberger-ev-0006",
+        "antirez-ev-0016"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "dhh-meth-0003",
+        "theo-dec-0013",
+        "mitchell-hashimoto-dec-0003"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0009"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "primeagen-meth-0001",
+        "tanner-linsley-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-meth-0003",
+        "linus-torvalds-dec-0012",
+        "tanner-linsley-meth-0004"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-ev-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "primeagen-dec-0005",
+        "primeagen-ev-0010",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "mitchell-hashimoto-ev-0009"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 731,
+       "top1": [
+        "peter-steinberger-dec-0013"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 731,
+       "top1": [
+        "poteto-ev-0010"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0017"
+       ]
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0023"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0028"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0036"
+       ]
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0025"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 731,
+       "top1": [
+        "antirez-ev-0007"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 731,
+       "top1": [
+        "theo-ev-0018"
+       ]
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 0.4673,
+    "separable": true,
+    "v0_offdomain_max_top1": 0.4156,
+    "v0_indomain_min_top1": 0.5191
+   },
+   "v0_check": {
+    "in_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "hit@3": "10/10",
+     "hit@3_n": 10,
+     "mean_recall@8": 0.967
+    },
+    "off_domain": {
+     "queries": 8,
+     "returned_records": 0,
+     "rejected": 8
+    }
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.604,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-ev-0005",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-dec-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0006",
+        "dhh-dec-0009",
+        "anthony-fu-meth-0001"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0003"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0009"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "mario-zechner-ev-0029",
+        "jarred-sumner-ev-0012"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-ev-0005",
+        "dhh-dec-0002",
+        "dhh-dec-0001"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-ev-0009",
+        "theo-meth-0011"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-ev-0003",
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "mario-zechner-ev-0004"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0005",
+        "mitchell-hashimoto-ev-0007"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "mitchell-hashimoto-meth-0002",
+        "jarred-sumner-meth-0001"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-ev-0022",
+        "theo-dec-0019",
+        "peter-steinberger-meth-0003"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "mario-zechner-meth-0002",
+        "peter-steinberger-dec-0008"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "antirez-dec-0004",
+        "antirez-ev-0005",
+        "antirez-ev-0007"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.2,
+       "top3": [
+        "jarred-sumner-ev-0017",
+        "peter-steinberger-ev-0006",
+        "antirez-ev-0016"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "dhh-meth-0003",
+        "theo-dec-0013",
+        "mitchell-hashimoto-dec-0003"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0009"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "primeagen-meth-0001",
+        "tanner-linsley-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-meth-0003",
+        "linus-torvalds-dec-0012",
+        "tanner-linsley-meth-0004"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-ev-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "primeagen-dec-0005",
+        "primeagen-ev-0010",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "mitchell-hashimoto-ev-0009"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 0,
+     "rejected": 10,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   }
+  },
+  "dense:BAAI/bge-m3": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "29/30",
+     "hit@3_n": 29,
+     "mean_recall@8": 0.674,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mario-zechner-meth-0001",
+        "mario-zechner-dec-0002",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "mario-zechner-dec-0006",
+        "dhh-dec-0009",
+        "mitchell-hashimoto-dec-0005"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anders-hejlsberg-ev-0006"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "evan-you-dec-0009",
+        "dhh-ev-0004"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "simon-willison-dec-0001",
+        "tanner-linsley-dec-0003"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0004",
+        "anders-hejlsberg-dec-0003"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-meth-0001",
+        "tanner-linsley-meth-0004",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "mitchell-hashimoto-dec-0009"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "primeagen-meth-0002",
+        "simon-willison-dec-0008"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-ev-0005"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "poteto-dec-0002",
+        "dhh-dec-0004",
+        "simon-willison-evo-0003"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0006",
+        "dhh-ev-0032",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "dhh-dec-0005",
+        "theo-meth-0012",
+        "anthony-fu-dec-0003"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "simon-willison-dec-0008",
+        "mario-zechner-dec-0003",
+        "mario-zechner-ev-0004"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0006",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0007"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "mario-zechner-dec-0008",
+        "theo-dec-0016",
+        "jarred-sumner-meth-0003"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "mitchell-hashimoto-meth-0002",
+        "dhh-meth-0004"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "theo-dec-0019",
+        "peter-steinberger-meth-0003",
+        "theo-meth-0008"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0004",
+        "antirez-dec-0004",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.4,
+       "top3": [
+        "theo-dec-0009",
+        "peter-steinberger-ev-0036",
+        "mario-zechner-meth-0004"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0002",
+        "antirez-dec-0001",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "tanner-linsley-dec-0012",
+        "peter-steinberger-dec-0015",
+        "jarred-sumner-dec-0006"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-evo-0003"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "evan-you-meth-0001",
+        "tanner-linsley-meth-0003",
+        "primeagen-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-dec-0004",
+        "tanner-linsley-dec-0014",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-ev-0024"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "primeagen-dec-0005",
+        "primeagen-ev-0010",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "dhh-evo-0004"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 731,
+       "top1": [
+        "primeagen-dec-0007"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 731,
+       "top1": [
+        "theo-dec-0006"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 731,
+       "top1": [
+        "theo-ev-0016"
+       ]
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 731,
+       "top1": [
+        "dhh-evo-0003"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 731,
+       "top1": [
+        "peter-steinberger-ev-0011"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 731,
+       "top1": [
+        "poteto-ev-0010"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0007"
+       ]
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 731,
+       "top1": [
+        "primeagen-ev-0010"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 731,
+       "top1": [
+        "dhh-dec-0006"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 731,
+       "top1": [
+        "dhh-evo-0003"
+       ]
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 0.5276,
+    "separable": true,
+    "v0_offdomain_max_top1": 0.485,
+    "v0_indomain_min_top1": 0.5703
+   },
+   "v0_check": {
+    "in_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "hit@3": "10/10",
+     "hit@3_n": 10,
+     "mean_recall@8": 0.783
+    },
+    "off_domain": {
+     "queries": 8,
+     "returned_records": 0,
+     "rejected": 8
+    }
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "29/30",
+     "hit@3_n": 29,
+     "mean_recall@8": 0.674,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mario-zechner-meth-0001",
+        "mario-zechner-dec-0002",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "mario-zechner-dec-0006",
+        "dhh-dec-0009",
+        "mitchell-hashimoto-dec-0005"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anders-hejlsberg-ev-0006"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "evan-you-dec-0009",
+        "dhh-ev-0004"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "simon-willison-dec-0001",
+        "tanner-linsley-dec-0003"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0004",
+        "anders-hejlsberg-dec-0003"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-meth-0001",
+        "tanner-linsley-meth-0004",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "mitchell-hashimoto-dec-0009"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "primeagen-meth-0002",
+        "simon-willison-dec-0008"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-ev-0005"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "poteto-dec-0002",
+        "dhh-dec-0004",
+        "simon-willison-evo-0003"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-dec-0006",
+        "dhh-ev-0032",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "dhh-dec-0005",
+        "theo-meth-0012",
+        "anthony-fu-dec-0003"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "simon-willison-dec-0008",
+        "mario-zechner-dec-0003",
+        "mario-zechner-ev-0004"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0006",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0007"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "mario-zechner-dec-0008",
+        "theo-dec-0016",
+        "jarred-sumner-meth-0003"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "mitchell-hashimoto-meth-0002",
+        "dhh-meth-0004"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "theo-dec-0019",
+        "peter-steinberger-meth-0003",
+        "theo-meth-0008"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0004",
+        "antirez-dec-0004",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.4,
+       "top3": [
+        "theo-dec-0009",
+        "peter-steinberger-ev-0036",
+        "mario-zechner-meth-0004"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0002",
+        "antirez-dec-0001",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "tanner-linsley-dec-0012",
+        "peter-steinberger-dec-0015",
+        "jarred-sumner-dec-0006"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-evo-0003"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "evan-you-meth-0001",
+        "tanner-linsley-meth-0003",
+        "primeagen-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-dec-0004",
+        "tanner-linsley-dec-0014",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-ev-0024"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "primeagen-dec-0005",
+        "primeagen-ev-0010",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "dhh-evo-0004"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 0,
+     "rejected": 10,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   }
+  },
+  "hybrid-rrf": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "27/30",
+     "hit@3_n": 27,
+     "mean_recall@8": 0.674,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-dec-0002",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-meth-0001"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-meth-0001",
+        "mitchell-hashimoto-ev-0013",
+        "mario-zechner-dec-0006"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-ev-0014",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0004"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-dec-0001",
+        "linus-torvalds-meth-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-dec-0003",
+        "linus-torvalds-meth-0001"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "jarred-sumner-ev-0012",
+        "jarred-sumner-evo-0002"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-dec-0003"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-dec-0004",
+        "theo-ev-0045"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0032"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0004"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "dhh-dec-0007"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "peter-steinberger-dec-0006",
+        "theo-dec-0016"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0026",
+        "mario-zechner-ev-0005"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "poteto-meth-0003",
+        "antirez-dec-0006"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mitchell-hashimoto-meth-0001",
+        "theo-dec-0019",
+        "theo-meth-0008"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "antirez-dec-0004",
+        "poteto-dec-0003",
+        "peter-steinberger-dec-0005"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-dec-0006",
+        "antirez-ev-0016",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.33,
+       "top3": [
+        "dhh-meth-0003",
+        "mitchell-hashimoto-dec-0004",
+        "evan-you-dec-0005"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0008"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "linus-torvalds-dec-0009",
+        "poteto-ev-0005"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-dec-0002",
+        "evan-you-dec-0004",
+        "linus-torvalds-dec-0012"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-meth-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "peter-steinberger-dec-0010",
+        "jarred-sumner-ev-0011",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "antirez-dec-0005"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 731,
+       "top1": [
+        "primeagen-dec-0007"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 731,
+       "top1": [
+        "poteto-ev-0010"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0017"
+       ]
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 731,
+       "top1": [
+        "peter-steinberger-ev-0011"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0028"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 731,
+       "top1": [
+        "antirez-ev-0010"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 731,
+       "top1": [
+        "jarred-sumner-dec-0008"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 731,
+       "top1": [
+        "dhh-dec-0001"
+       ]
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 0.0323,
+    "separable": false,
+    "v0_offdomain_max_top1": 0.0323,
+    "v0_indomain_min_top1": 0.0323
+   },
+   "v0_check": {
+    "in_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "hit@3": "9/10",
+     "hit@3_n": 9,
+     "mean_recall@8": 0.533
+    },
+    "off_domain": {
+     "queries": 8,
+     "returned_records": 1,
+     "rejected": 7
+    }
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 23,
+     "rejected": 7,
+     "hit@3": "21/30",
+     "hit@3_n": 21,
+     "mean_recall@8": 0.201,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "mario-zechner-dec-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "anthony-fu-meth-0001"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "anthony-fu-dec-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "simon-willison-dec-0002"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "anthony-fu-dec-0009"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "anders-hejlsberg-meth-0001"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "linus-torvalds-dec-0002"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "linus-torvalds-dec-0004"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "jarred-sumner-dec-0008"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "dhh-dec-0002"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "theo-ev-0046"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-meth-0002"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "anthony-fu-dec-0003"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "mario-zechner-dec-0003"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "theo-dec-0008"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "peter-steinberger-dec-0009"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "antirez-dec-0001"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.33,
+       "top3": [
+        "tanner-linsley-dec-0010"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "evan-you-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-dec-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": []
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "primeagen-dec-0007"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 2,
+     "rejected": 8,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 1,
+       "top1": [
+        "poteto-ev-0010"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 1,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   },
+   "note": "RRF scores are rank-based, so a threshold on them carries little absolute meaning; see hybrid-rrf+dense-gate"
+  },
+  "hybrid-rrf+dense-gate": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "27/30",
+     "hit@3_n": 27,
+     "mean_recall@8": 0.674,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-dec-0002",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-meth-0001"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-meth-0001",
+        "mitchell-hashimoto-ev-0013",
+        "mario-zechner-dec-0006"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-ev-0014",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0004"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-dec-0001",
+        "linus-torvalds-meth-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-dec-0003",
+        "linus-torvalds-meth-0001"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "jarred-sumner-ev-0012",
+        "jarred-sumner-evo-0002"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-dec-0003"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-dec-0004",
+        "theo-ev-0045"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0032"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0004"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "dhh-dec-0007"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "peter-steinberger-dec-0006",
+        "theo-dec-0016"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0026",
+        "mario-zechner-ev-0005"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "poteto-meth-0003",
+        "antirez-dec-0006"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mitchell-hashimoto-meth-0001",
+        "theo-dec-0019",
+        "theo-meth-0008"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "antirez-dec-0004",
+        "poteto-dec-0003",
+        "peter-steinberger-dec-0005"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-dec-0006",
+        "antirez-ev-0016",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.33,
+       "top3": [
+        "dhh-meth-0003",
+        "mitchell-hashimoto-dec-0004",
+        "evan-you-dec-0005"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0008"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "linus-torvalds-dec-0009",
+        "poteto-ev-0005"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-dec-0002",
+        "evan-you-dec-0004",
+        "linus-torvalds-dec-0012"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-meth-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "peter-steinberger-dec-0010",
+        "jarred-sumner-ev-0011",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "antirez-dec-0005"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 731,
+       "top1": [
+        "primeagen-dec-0007"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 731,
+       "top1": [
+        "poteto-ev-0010"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0017"
+       ]
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 731,
+       "top1": [
+        "peter-steinberger-ev-0011"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0028"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 731,
+       "top1": [
+        "antirez-ev-0010"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 731,
+       "top1": [
+        "jarred-sumner-dec-0008"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 731,
+       "top1": [
+        "dhh-dec-0001"
+       ]
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 0.4673,
+    "source": "dense:microsoft/harrier-oss-v1-0.6b v0 threshold on cosine",
+    "separable": true
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "27/30",
+     "hit@3_n": 27,
+     "mean_recall@8": 0.674,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-dec-0002",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-meth-0001"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "anthony-fu-meth-0001",
+        "mitchell-hashimoto-ev-0013",
+        "mario-zechner-dec-0006"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-ev-0014",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0004"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-dec-0001",
+        "linus-torvalds-meth-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-dec-0003",
+        "linus-torvalds-meth-0001"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "jarred-sumner-ev-0012",
+        "jarred-sumner-evo-0002"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "dhh-dec-0002",
+        "dhh-dec-0001",
+        "dhh-dec-0003"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-dec-0004",
+        "theo-ev-0045"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0032"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005",
+        "anthony-fu-dec-0004"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "dhh-dec-0007"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "peter-steinberger-dec-0006",
+        "theo-dec-0016"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0026",
+        "mario-zechner-ev-0005"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "poteto-meth-0003",
+        "antirez-dec-0006"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "mitchell-hashimoto-meth-0001",
+        "theo-dec-0019",
+        "theo-meth-0008"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "peter-steinberger-dec-0008",
+        "mario-zechner-meth-0002"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "antirez-dec-0004",
+        "poteto-dec-0003",
+        "peter-steinberger-dec-0005"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "antirez-dec-0006",
+        "antirez-ev-0016",
+        "antirez-dec-0003"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.33,
+       "top3": [
+        "dhh-meth-0003",
+        "mitchell-hashimoto-dec-0004",
+        "evan-you-dec-0005"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0008"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "linus-torvalds-dec-0009",
+        "poteto-ev-0005"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-dec-0002",
+        "evan-you-dec-0004",
+        "linus-torvalds-dec-0012"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-meth-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "peter-steinberger-dec-0010",
+        "jarred-sumner-ev-0011",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "antirez-dec-0005"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 0,
+     "rejected": 10,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   }
+  },
+  "hybrid-weighted": {
+   "v1_no_threshold": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.604,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-ev-0005",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-dec-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0006",
+        "dhh-dec-0009",
+        "anthony-fu-meth-0001"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0003"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0009"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "mario-zechner-ev-0029",
+        "jarred-sumner-ev-0012"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-ev-0005",
+        "dhh-dec-0002",
+        "dhh-dec-0001"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-ev-0009",
+        "theo-meth-0011"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-ev-0003",
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "mario-zechner-ev-0004"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0005",
+        "mitchell-hashimoto-ev-0007"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "mitchell-hashimoto-meth-0002",
+        "jarred-sumner-meth-0001"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-ev-0022",
+        "theo-dec-0019",
+        "peter-steinberger-meth-0003"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "mario-zechner-meth-0002",
+        "peter-steinberger-dec-0008"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "antirez-dec-0004",
+        "antirez-ev-0005",
+        "antirez-ev-0007"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.2,
+       "top3": [
+        "jarred-sumner-ev-0017",
+        "peter-steinberger-ev-0006",
+        "antirez-ev-0016"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "dhh-meth-0003",
+        "theo-dec-0013",
+        "mitchell-hashimoto-dec-0003"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0009"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "primeagen-meth-0001",
+        "tanner-linsley-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-meth-0003",
+        "linus-torvalds-dec-0012",
+        "tanner-linsley-meth-0004"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-ev-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "primeagen-dec-0005",
+        "primeagen-ev-0010",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "mitchell-hashimoto-ev-0009"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 731,
+       "top1": [
+        "peter-steinberger-dec-0013"
+       ]
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 731,
+       "top1": [
+        "poteto-ev-0010"
+       ]
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0017"
+       ]
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0011"
+       ]
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0023"
+       ]
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0028"
+       ]
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 731,
+       "top1": [
+        "dhh-ev-0036"
+       ]
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 731,
+       "top1": [
+        "mario-zechner-ev-0025"
+       ]
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 731,
+       "top1": [
+        "antirez-ev-0007"
+       ]
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 731,
+       "top1": [
+        "theo-ev-0018"
+       ]
+      }
+     ]
+    }
+   },
+   "threshold": {
+    "t": 0.4673,
+    "separable": true,
+    "v0_offdomain_max_top1": 0.4156,
+    "v0_indomain_min_top1": 0.5191
+   },
+   "v0_check": {
+    "in_domain": {
+     "queries": 10,
+     "returned_records": 10,
+     "rejected": 0,
+     "hit@3": "10/10",
+     "hit@3_n": 10,
+     "mean_recall@8": 0.967
+    },
+    "off_domain": {
+     "queries": 8,
+     "returned_records": 0,
+     "rejected": 8
+    }
+   },
+   "v1_thresholded": {
+    "in_domain": {
+     "queries": 30,
+     "returned_records": 30,
+     "rejected": 0,
+     "hit@3": "26/30",
+     "hit@3_n": 26,
+     "mean_recall@8": 0.604,
+     "rows": [
+      {
+       "q": "Our agent integration exposes a few dozen tools through a protocol server and it burns a l",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "mario-zechner-ev-0005",
+        "peter-steinberger-dec-0002",
+        "mario-zechner-dec-0002"
+       ]
+      },
+      {
+       "q": "The open source repo I maintain is getting swamped by low-effort machine-generated pull re",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0006",
+        "dhh-dec-0009",
+        "anthony-fu-meth-0001"
+       ]
+      },
+      {
+       "q": "Publishing a new TypeScript package to npm: do I still need to emit both require-style and",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "anthony-fu-dec-0001",
+        "anthony-fu-dec-0002",
+        "anthony-fu-ev-0001"
+       ]
+      },
+      {
+       "q": "Teams complain our package manager's dependency pin file is an opaque blob: it conflicts o",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "jarred-sumner-dec-0007",
+        "jarred-sumner-ev-0006",
+        "jarred-sumner-dec-0002"
+       ]
+      },
+      {
+       "q": "A popular function in our library does something different from what its name implies. Sho",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "simon-willison-dec-0002",
+        "tanner-linsley-dec-0003",
+        "tanner-linsley-dec-0004"
+       ]
+      },
+      {
+       "q": "We keep accumulating small incompatible changes and hate scaring users with big version bu",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "anthony-fu-dec-0009",
+        "anthony-fu-meth-0003",
+        "anthony-fu-dec-0010"
+       ]
+      },
+      {
+       "q": "I want to add a stricter soundness check to our type checker but it will flag lots of exis",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anders-hejlsberg-meth-0001",
+        "anders-hejlsberg-dec-0002",
+        "anders-hejlsberg-dec-0003"
+       ]
+      },
+      {
+       "q": "We merged a fix that is technically correct, but it broke a downstream tool that depended ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "linus-torvalds-dec-0002",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0001"
+       ]
+      },
+      {
+       "q": "After simplifying a hot copy routine, someone reports their high-bandwidth network workloa",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "linus-torvalds-dec-0004",
+        "linus-torvalds-meth-0001",
+        "linus-torvalds-dec-0009"
+       ]
+      },
+      {
+       "q": "Our large systems codebase keeps suffering use-after-free and leak bugs. We are considerin",
+       "hit@3": true,
+       "recall@8": 0.25,
+       "top3": [
+        "jarred-sumner-dec-0008",
+        "mario-zechner-ev-0029",
+        "jarred-sumner-ev-0012"
+       ]
+      },
+      {
+       "q": "Setting up the front-end scripts for a new server-rendered web app. Do we really need a tr",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "dhh-ev-0005",
+        "dhh-dec-0002",
+        "dhh-dec-0001"
+       ]
+      },
+      {
+       "q": "Can we get rid of the separate in-memory store and run background workers, caching and web",
+       "hit@3": false,
+       "recall@8": 0.5,
+       "top3": [
+        "theo-ev-0046",
+        "dhh-ev-0009",
+        "theo-meth-0011"
+       ]
+      },
+      {
+       "q": "What should the default number of worker threads per process be for our web server? We car",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "dhh-meth-0002",
+        "dhh-dec-0006",
+        "dhh-ev-0014"
+       ]
+      },
+      {
+       "q": "Line-wrapping from our code formatter makes diffs noisy and it duplicates our lint rules. ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "anthony-fu-ev-0003",
+        "anthony-fu-dec-0003",
+        "dhh-dec-0005"
+       ]
+      },
+      {
+       "q": "Should the coding agent be allowed to execute commands without confirmation prompts? How d",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "mario-zechner-dec-0003",
+        "simon-willison-dec-0008",
+        "mario-zechner-ev-0004"
+       ]
+      },
+      {
+       "q": "Running several agents on the same repo at once: let them share one working copy on main, ",
+       "hit@3": true,
+       "recall@8": 0.8,
+       "top3": [
+        "peter-steinberger-dec-0007",
+        "theo-dec-0016",
+        "peter-steinberger-dec-0006"
+       ]
+      },
+      {
+       "q": "When is it worth delegating to child agents rather than having one agent do the task itsel",
+       "hit@3": false,
+       "recall@8": 0.25,
+       "top3": [
+        "mitchell-hashimoto-ev-0009",
+        "mario-zechner-ev-0005",
+        "mitchell-hashimoto-ev-0007"
+       ]
+      },
+      {
+       "q": "I want an independent check on code the agent wrote. Should the reviewers be separate sess",
+       "hit@3": true,
+       "recall@8": 0.75,
+       "top3": [
+        "theo-dec-0008",
+        "mitchell-hashimoto-meth-0002",
+        "jarred-sumner-meth-0001"
+       ]
+      },
+      {
+       "q": "The repo's instruction file for agents keeps growing. What belongs in it, when should a ru",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "peter-steinberger-ev-0022",
+        "theo-dec-0019",
+        "peter-steinberger-meth-0003"
+       ]
+      },
+      {
+       "q": "Before the agent starts a big feature, should I write a long design document, use the harn",
+       "hit@3": true,
+       "recall@8": 0.4,
+       "top3": [
+        "peter-steinberger-dec-0009",
+        "mario-zechner-meth-0002",
+        "peter-steinberger-dec-0008"
+       ]
+      },
+      {
+       "q": "Which LLM and reasoning level should be the default for coding work? Is cranking thinking ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "antirez-dec-0004",
+        "antirez-ev-0005",
+        "antirez-ev-0007"
+       ]
+      },
+      {
+       "q": "Does a person still need to go through generated code line by line before it is merged, or",
+       "hit@3": false,
+       "recall@8": 0.2,
+       "top3": [
+        "jarred-sumner-ev-0017",
+        "peter-steinberger-ev-0006",
+        "antirez-ev-0016"
+       ]
+      },
+      {
+       "q": "Our server is getting a new incompatible client protocol revision. How do we roll it out w",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "antirez-dec-0001",
+        "antirez-dec-0002",
+        "antirez-ev-0002"
+       ]
+      },
+      {
+       "q": "Is it worth replacing a bulky third-party dependency with a small piece of code we write o",
+       "hit@3": false,
+       "recall@8": 0.0,
+       "top3": [
+        "dhh-meth-0003",
+        "theo-dec-0013",
+        "mitchell-hashimoto-dec-0003"
+       ]
+      },
+      {
+       "q": "Our documentation site sends a heavy markdown and code-colouring bundle to every reader. S",
+       "hit@3": true,
+       "recall@8": 0.67,
+       "top3": [
+        "tanner-linsley-dec-0010",
+        "tanner-linsley-dec-0012",
+        "tanner-linsley-dec-0009"
+       ]
+      },
+      {
+       "q": "How should I benchmark a performance change and present the numbers in the pull request so",
+       "hit@3": true,
+       "recall@8": 0.6,
+       "top3": [
+        "evan-you-meth-0001",
+        "primeagen-meth-0001",
+        "tanner-linsley-meth-0001"
+       ]
+      },
+      {
+       "q": "We shipped an experimental syntax sugar in our framework's compiler, and real usage shows ",
+       "hit@3": true,
+       "recall@8": 0.5,
+       "top3": [
+        "evan-you-meth-0003",
+        "linus-torvalds-dec-0012",
+        "tanner-linsley-meth-0004"
+       ]
+      },
+      {
+       "q": "Our dashboard polls the GitHub API for pull request status and keeps getting rate limited.",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "theo-dec-0002",
+        "theo-ev-0018",
+        "theo-ev-0002"
+       ]
+      },
+      {
+       "q": "Starting a new backend service and a separate command-line utility. Which should be writte",
+       "hit@3": true,
+       "recall@8": 1.0,
+       "top3": [
+        "primeagen-dec-0005",
+        "primeagen-ev-0010",
+        "jarred-sumner-dec-0001"
+       ]
+      },
+      {
+       "q": "How much of the actual logic should I let the AI assistant write, versus writing the core ",
+       "hit@3": true,
+       "recall@8": 0.2,
+       "top3": [
+        "primeagen-dec-0007",
+        "primeagen-dec-0008",
+        "mitchell-hashimoto-ev-0009"
+       ]
+      }
+     ]
+    },
+    "off_domain": {
+     "queries": 10,
+     "returned_records": 0,
+     "rejected": 10,
+     "rows": [
+      {
+       "q": "How long should I roast a whole chicken at 200 degrees, and how do I know it is cooked thr",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "My tomato plants have yellow leaves at the bottom; what am I doing wrong with watering?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Plan a three-day walking itinerary for Lisbon with a budget for food",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What is the best way to get red wine out of a light carpet?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Help me write a polite note asking my neighbour to keep their dog quiet at night",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Which stretches help lower back pain after sitting all day?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "How do I bleed the radiators in my house before winter?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Suggest a weekly chore rota for a family with two teenagers",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "Should I fix the rate on my mortgage for two years or five years?",
+       "returned": 0,
+       "top1": []
+      },
+      {
+       "q": "What should I pack for a week of camping with small children in the rain?",
+       "returned": 0,
+       "top1": []
+      }
+     ]
+    }
+   },
+   "alpha": 1.0,
+   "alpha_grid_v0": {
+    "0.0": [
+     10,
+     0.967
+    ],
+    "0.1": [
+     10,
+     0.967
+    ],
+    "0.2": [
+     10,
+     0.967
+    ],
+    "0.3": [
+     10,
+     0.967
+    ],
+    "0.4": [
+     10,
+     0.967
+    ],
+    "0.5": [
+     10,
+     0.933
+    ],
+    "0.6": [
+     10,
+     0.933
+    ],
+    "0.7": [
+     10,
+     0.933
+    ],
+    "0.8": [
+     10,
+     0.967
+    ],
+    "0.9": [
+     10,
+     0.967
+    ],
+    "1.0": [
+     10,
+     0.967
+    ]
+   }
+  }
+ },
+ "models": {
+  "lexical": {
+   "query_ms_mean": 60.3,
+   "index_build_s_incl_all_eval_scoring": 3.46,
+   "weights_mb": 0
+  },
+  "Qwen/Qwen3-Embedding-0.6B": {
+   "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+   "license": "apache-2.0",
+   "gated": false,
+   "weights_mb": 1136,
+   "load_s": 2.2,
+   "index_build_s": 944.1,
+   "docs": 731,
+   "dim": 1024,
+   "query_ms_mean": 279.2,
+   "query_ms_p95": 452.0,
+   "rss_mb_after": 2911,
+   "query_prompt": {
+    "prompt_name": "query"
+   },
+   "doc_prompt": {},
+   "max_seq_length": 1024,
+   "threads": 16
+  },
+  "microsoft/harrier-oss-v1-0.6b": {
+   "revision": "f9b9dc8d367d443f2479d27aa5d8d2850c0774ee",
+   "license": "mit",
+   "gated": false,
+   "weights_mb": 1137,
+   "load_s": 16.92,
+   "index_build_s": 831.54,
+   "docs": 731,
+   "dim": 1024,
+   "query_ms_mean": 276.9,
+   "query_ms_p95": 464.0,
+   "rss_mb_after": 3364,
+   "query_prompt": {
+    "prompt_name": "web_search_query"
+   },
+   "doc_prompt": {},
+   "max_seq_length": 1024,
+   "threads": 16
+  },
+  "google/embeddinggemma-2": {
+   "error": "ValueError: Could not load any image processor class for google/embeddinggemma-2. The model configuration resolves to the following image processor classes: pil: Gemma4ImageProcessorPil, torchvision: Gemma4ImageProcessor. None of these classes could be imported. Missing optional dependencies: torchvision, Pillow. Please install the missing dependencies or select a backend that is available in your environment."
+  },
+  "BAAI/bge-m3": {
+   "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+   "license": "mit",
+   "gated": false,
+   "weights_mb": 2166,
+   "load_s": 118.07,
+   "index_build_s": 543.69,
+   "docs": 731,
+   "dim": 1024,
+   "query_ms_mean": 1092.5,
+   "query_ms_p95": 2566.0,
+   "rss_mb_after": 5665,
+   "query_prompt": {},
+   "doc_prompt": {},
+   "max_seq_length": 1024,
+   "threads": 16
+  }
+ },
+ "summary": {
+  "lexical": {
+   "v1_hit@3": "26/30",
+   "v1_recall@8": 0.589,
+   "v1_offdomain_returning": "7/10",
+   "thr_separable_on_v0": false,
+   "thr_v1_offdomain_rejected": "3/10",
+   "thr_v1_indomain_wrongly_rejected": "0/30",
+   "thr_v1_hit@3": "26/30",
+   "thr_v1_recall@8": 0.589
+  },
+  "dense:Qwen/Qwen3-Embedding-0.6B": {
+   "v1_hit@3": "26/30",
+   "v1_recall@8": 0.666,
+   "v1_offdomain_returning": "10/10",
+   "thr_separable_on_v0": true,
+   "thr_v1_offdomain_rejected": "10/10",
+   "thr_v1_indomain_wrongly_rejected": "0/30",
+   "thr_v1_hit@3": "26/30",
+   "thr_v1_recall@8": 0.666
+  },
+  "dense:microsoft/harrier-oss-v1-0.6b": {
+   "v1_hit@3": "26/30",
+   "v1_recall@8": 0.604,
+   "v1_offdomain_returning": "10/10",
+   "thr_separable_on_v0": true,
+   "thr_v1_offdomain_rejected": "10/10",
+   "thr_v1_indomain_wrongly_rejected": "0/30",
+   "thr_v1_hit@3": "26/30",
+   "thr_v1_recall@8": 0.604
+  },
+  "dense:BAAI/bge-m3": {
+   "v1_hit@3": "29/30",
+   "v1_recall@8": 0.674,
+   "v1_offdomain_returning": "10/10",
+   "thr_separable_on_v0": true,
+   "thr_v1_offdomain_rejected": "10/10",
+   "thr_v1_indomain_wrongly_rejected": "0/30",
+   "thr_v1_hit@3": "29/30",
+   "thr_v1_recall@8": 0.674
+  },
+  "hybrid-rrf": {
+   "v1_hit@3": "27/30",
+   "v1_recall@8": 0.674,
+   "v1_offdomain_returning": "10/10",
+   "thr_separable_on_v0": false,
+   "thr_v1_offdomain_rejected": "8/10",
+   "thr_v1_indomain_wrongly_rejected": "7/30",
+   "thr_v1_hit@3": "21/30",
+   "thr_v1_recall@8": 0.201
+  },
+  "hybrid-rrf+dense-gate": {
+   "v1_hit@3": "27/30",
+   "v1_recall@8": 0.674,
+   "v1_offdomain_returning": "10/10",
+   "thr_separable_on_v0": true,
+   "thr_v1_offdomain_rejected": "10/10",
+   "thr_v1_indomain_wrongly_rejected": "0/30",
+   "thr_v1_hit@3": "27/30",
+   "thr_v1_recall@8": 0.674
+  },
+  "hybrid-weighted": {
+   "v1_hit@3": "26/30",
+   "v1_recall@8": 0.604,
+   "v1_offdomain_returning": "10/10",
+   "thr_separable_on_v0": true,
+   "thr_v1_offdomain_rejected": "10/10",
+   "thr_v1_indomain_wrongly_rejected": "0/30",
+   "thr_v1_hit@3": "26/30",
+   "thr_v1_recall@8": 0.604
+  }
+ },
+ "lexical_context_as_shipped": {
+  "retrieval-v1": {
+   "queries": 30,
+   "returned_records": 30,
+   "hit@3": "26/30",
+   "mean_recall@8": 0.589
+  },
+  "offdomain-v1": {
+   "queries": 10,
+   "returned_records": 7
+  },
+  "retrieval-v0": {
+   "queries": 10,
+   "returned_records": 10,
+   "hit@3": "9/10",
+   "mean_recall@8": 0.967
+  },
+  "offdomain-v0": {
+   "queries": 8,
+   "returned_records": 4
+  },
+  "note": "run_retrieval.py path; tool calibration.json min_terms=2 was derived using v0+v1 labels"
+ },
+ "hybrid_dense_model": {
+  "model": "microsoft/harrier-oss-v1-0.6b",
+  "chosen_by": "v0 in-domain (hit@3, recall@8)",
+  "v0_scores": {
+   "Qwen/Qwen3-Embedding-0.6B": [
+    10,
+    0.883
+   ],
+   "microsoft/harrier-oss-v1-0.6b": [
+    10,
+    0.967
+   ],
+   "BAAI/bge-m3": [
+    10,
+    0.917
+   ]
+  }
+ }
+}

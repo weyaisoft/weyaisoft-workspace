@@ -2,6 +2,7 @@
 """Read-only E-Profiles bootstrap CLI and library. JSON stdout; Python stdlib only."""
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -222,7 +223,7 @@ def knowable(item, kind, date, ev_dates, as_of):
     return bool(refs) and all(d and d <= as_of for d in refs)
 
 
-def ranked(query, engineer_ids, kinds, limit=None, as_of=None):
+def lexical_ranked(query, engineer_ids, kinds, limit=None, as_of=None):
     """IDF-weighted lexical ranking: score = sum of the rarity weights of query words found in
     the record (and its bucket/question wording). Matches below the calibrated MIN_SCORE are
     dropped. as_of hides records not knowable then; undated records are kept and flagged."""
@@ -248,6 +249,117 @@ def ranked(query, engineer_ids, kinds, limit=None, as_of=None):
     results.sort(key=lambda x: (-x["score"], x["engineer_id"], x["record_type"],
                                 str(x["record"].get("id", ""))))
     return results if limit is None else results[:limit]
+
+
+DENSE_KINDS = ("decisions", "methods", "evolution", "evidence")
+LAST_BACKEND = {"retrieval": "lexical_bootstrap", "reason": "not queried yet"}
+
+
+def _dense_config():
+    """Dense retrieval (E9) is used when the embedding service answers; otherwise lexical.
+    EPROFILES_RETRIEVAL=lexical forces lexical (tests, offline work)."""
+    if os.environ.get("EPROFILES_RETRIEVAL", "").lower() == "lexical":
+        return None, "forced lexical (EPROFILES_RETRIEVAL=lexical)"
+    try:
+        cal = json.loads(CALIBRATION.read_text("utf-8")).get("dense") or {}
+    except (OSError, ValueError):
+        cal = {}
+    if not cal.get("model"):
+        return None, "no dense calibration in research/eval/calibration.json"
+    url = os.environ.get("EPROFILES_EMBED_URL") or cal.get("default_url")
+    token = os.environ.get("EPROFILES_EMBED_TOKEN")
+    if not token:
+        tf = Path(os.environ.get("EPROFILES_EMBED_TOKEN_FILE",
+                                 Path.home() / ".config" / "eprofiles" / "embed.token"))
+        token = tf.read_text("utf-8").strip() if tf.exists() else None
+    if not url:
+        return None, "no embedding service URL"
+    return {"url": url.rstrip("/"), "token": token, **cal}, None
+
+
+_DENSE_CORPUS = {}
+
+
+def _dense_corpus():
+    """Every record of every engineer, text identical to research/eval/run_semantic.py, so the
+    threshold measured there applies unchanged."""
+    if _DENSE_CORPUS:
+        return _DENSE_CORPUS["docs"], _DENSE_CORPUS["id"], _DENSE_CORPUS["meta"]
+    import hashlib
+    qindex = questions_index()
+    docs, meta = [], {}
+    for e in index():
+        for kind in DENSE_KINDS:
+            for rec in records(e["id"], kind):
+                docs.append({"id": rec["id"], "text": json.dumps(rec, ensure_ascii=False) + " " +
+                             question_text(rec, qindex)})
+                meta[rec["id"]] = (e["id"], kind, rec)
+    cid = hashlib.sha256("\n".join(d["id"] + "\t" + d["text"] for d in docs)
+                         .encode("utf-8")).hexdigest()
+    _DENSE_CORPUS.update(docs=docs, id=cid, meta=meta)
+    return docs, cid, meta
+
+
+def _dense_scores(cfg, query):
+    import urllib.error
+    import urllib.request
+    docs, cid, meta = _dense_corpus()
+
+    def post(body, timeout):
+        req = urllib.request.Request(cfg["url"] + "/search", data=json.dumps(body).encode("utf-8"),
+                                     headers={"Content-Type": "application/json", **(
+                                         {"Authorization": "Bearer " + cfg["token"]}
+                                         if cfg.get("token") else {})})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read())
+    try:
+        out = post({"corpus_id": cid, "query": query}, float(cfg.get("timeout_s", 30)))
+    except urllib.error.HTTPError as exc:
+        if exc.code != 409:
+            raise
+        # First query after the corpus changed: send the documents once (embedding them takes
+        # minutes on CPU; later queries reuse the cached index).
+        out = post({"corpus_id": cid, "query": query, "docs": docs},
+                   float(cfg.get("index_timeout_s", 1800)))
+    if out.get("revision") != cfg.get("revision"):
+        raise RuntimeError(f"embedding model revision {out.get('revision')} is not the "
+                           f"calibrated {cfg.get('revision')}")
+    return out["scores"], meta
+
+
+def ranked(query, engineer_ids, kinds, limit=None, as_of=None):
+    """Dense retrieval when the calibrated embedding service is reachable (E9), else lexical.
+    Dense hits below the calibrated threshold are dropped: that is what rejects off-domain
+    tasks. LAST_BACKEND records which backend answered and why, for response metadata."""
+    cfg, why = _dense_config()
+    if cfg and query.strip():
+        try:
+            scores, meta = _dense_scores(cfg, query)
+            wanted, thr, results = set(engineer_ids), float(cfg["threshold"]), []
+            ev_dates = {}
+            for rid, score in scores.items():
+                if score < thr or rid not in meta:
+                    continue
+                eid, kind, item = meta[rid]
+                if eid not in wanted or kind not in kinds:
+                    continue
+                date = record_date(item)
+                if as_of:
+                    if eid not in ev_dates:
+                        ev_dates[eid] = {r["id"]: (r.get("published_at") or "")[:10]
+                                         for r in records(eid, "evidence")}
+                    if not knowable(item, kind, date, ev_dates[eid], as_of):
+                        continue
+                results.append({"engineer_id": eid, "record_type": kind, "score": score,
+                                "undated": date is None, "record": item})
+            results.sort(key=lambda x: (-x["score"], x["engineer_id"], x["record_type"],
+                                        str(x["record"].get("id", ""))))
+            LAST_BACKEND.update(retrieval="dense:" + cfg["model"], reason=None)
+            return results if limit is None else results[:limit]
+        except Exception as exc:  # service down, timeout, revision mismatch: degrade, say so
+            why = f"dense unavailable ({type(exc).__name__}: {exc}); lexical fallback"
+    LAST_BACKEND.update(retrieval="lexical_bootstrap", reason=why)
+    return lexical_ranked(query, engineer_ids, kinds, limit, as_of)
 
 
 def evidence_urls(eid, ids):
@@ -335,7 +447,8 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=6000):
         used += size
     pack["budget"] = {"max_chars": max_chars, "used_chars": used, "omitted_matches": truncated,
                       "approx_tokens": used // 4}
-    pack["warning"] = ("Lexical bootstrap retrieval. Records are attributable observations, not "
+    pack["retrieval"] = dict(LAST_BACKEND)
+    pack["warning"] = ("Records are attributable observations, not "
                        "endorsements; comparisons are E-Profiles inferences and hypotheses, not verdicts; "
                        "'inferred' is not 'explicit'; effectiveness 'observed' is not "
                        "'validated'. Use trace <id> for full provenance. The caller decides.")
@@ -589,7 +702,8 @@ def validate_comparisons(qindex):
 
 def envelope(data, all_ids, ok=True):
     return {"ok": ok, "data": data, "meta": {
-        "source": "local_git_records", "retrieval": "lexical_bootstrap",
+        "source": "local_git_records", "retrieval": LAST_BACKEND["retrieval"],
+        "retrieval_note": LAST_BACKEND["reason"],
         "engineers_seeded": len(all_ids)}}
 
 

@@ -25,7 +25,7 @@ def hits_with_terms(query, ids):
     qindex = ep.questions_index()
     q = ep.tokens(query)
     out = []
-    for h in ep.ranked(query, ids, KINDS):
+    for h in ep.lexical_ranked(query, ids, KINDS):
         rec = h["record"]
         text = json.dumps(rec, ensure_ascii=False) + " " + ep.question_text(rec, qindex)
         out.append((h, len(q & ep.tokens(text))))
@@ -64,6 +64,10 @@ def main():
            "min_score": round((ceiling + floor) / 2, 3) if separable else None,
            "separable": separable, "offdomain_ceiling": ceiling, "indomain_floor": floor,
            "offdomain_best_scores_at_min_terms": off_best, "indomain_best_relevant": relevant}
+    try:  # keep the dense calibration (written from research/eval/semantic-results-v1.json)
+        out["dense"] = json.loads((ROOT / "research/eval/calibration.json").read_text("utf-8"))["dense"]
+    except (OSError, ValueError, KeyError):
+        pass
     (ROOT / "research/eval/calibration.json").write_text(json.dumps(out, indent=1) + "\n",
                                                          "utf-8")
     ep.MIN_SCORE, ep.MIN_TERMS = saved

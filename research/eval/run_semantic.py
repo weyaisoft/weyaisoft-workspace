@@ -24,10 +24,13 @@ otherwise t = s_in (rejects no v0 in-domain query) and that is reported as not s
 
 Usage (Ubuntu PC, CPU; first run downloads the models to ~/.cache/huggingface):
   uv venv .venv-sem --python 3.12
-  uv pip install --python .venv-sem/bin/python --index-url https://download.pytorch.org/whl/cpu torch
-  uv pip install --python .venv-sem/bin/python sentence-transformers transformers numpy psutil
-  .venv-sem/bin/python research/eval/run_semantic.py [--models all|<id,...>] [--out FILE]
-Writes research/eval/semantic-results-v1.json by default.
+  uv pip install --python .venv-sem/bin/python --index-url https://download.pytorch.org/whl/cpu torch torchvision
+  uv pip install --python .venv-sem/bin/python sentence-transformers transformers numpy psutil pillow
+  .venv-sem/bin/python research/eval/run_semantic.py [--models all|<id,...>] [--out FILE] [--cache-dir DIR]
+(torchvision + pillow are needed only because google/embeddinggemma-2 loads an image processor.)
+Writes research/eval/semantic-results-v1.json by default. Document embeddings are cached in
+~/.cache/eprofiles-semantic keyed by model revision and corpus text. "sensitivity" in the output
+repeats the hybrid arms with every dense model; it is reported, never used to pick anything.
 """
 import argparse
 import json
@@ -218,7 +221,7 @@ def model_info(model_id):
             "gated": info.gated, "weights_mb": round(weights / 2**20)}
 
 
-def run_dense(model_id, docs, sets, threads):
+def run_dense(model_id, docs, sets, threads, cache_dir):
     import numpy as np
     import psutil
     import torch
@@ -232,10 +235,23 @@ def run_dense(model_id, docs, sets, threads):
                                 model_kwargs={"dtype": torch.float32}, **cfg["kw"])
     model.max_seq_length = 1024  # longest record is ~2.5k chars (< 1024 tokens)
     load_s = time.perf_counter() - t0
-    t0 = time.perf_counter()
-    demb = model.encode([d["text"] for d in docs], batch_size=16, normalize_embeddings=True,
-                        convert_to_numpy=True, **cfg["doc"])
-    build_s = time.perf_counter() - t0
+    # Document embeddings are cached per model revision + exact corpus text, so reruns (new arms,
+    # extra models) do not re-embed. The reported build time is the one measured when embedding.
+    import hashlib
+    key = hashlib.sha256((model_id + meta["revision"] + json.dumps(cfg) + "\x00".join(
+        d["text"] for d in docs)).encode("utf-8")).hexdigest()[:20]
+    cache = Path(cache_dir) / f"{model_id.replace('/', '__')}-{key}.npz"
+    load_avg_before = os.getloadavg()
+    if cache.exists():
+        z = np.load(cache)
+        demb, build_s, from_cache = z["emb"], float(z["build_s"]), True
+    else:
+        t0 = time.perf_counter()
+        demb = model.encode([d["text"] for d in docs], batch_size=16, normalize_embeddings=True,
+                            convert_to_numpy=True, **cfg["doc"])
+        build_s, from_cache = time.perf_counter() - t0, False
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(cache, emb=demb, build_s=build_s)
     qtimes, qemb = [], {}
     for name, items in sets.items():
         qemb[name] = []
@@ -247,6 +263,9 @@ def run_dense(model_id, docs, sets, threads):
             qtimes.append(time.perf_counter() - t0)
             qemb[name].append(s.astype(float).tolist())
     meta.update({"load_s": round(load_s, 2), "index_build_s": round(build_s, 2),
+                 "index_from_cache": from_cache,
+                 "loadavg_1m_before_after": [round(load_avg_before[0], 1),
+                                             round(os.getloadavg()[0], 1)],
                  "docs": len(docs), "dim": int(demb.shape[1]),
                  "query_ms_mean": round(1000 * sum(qtimes) / len(qtimes), 1),
                  "query_ms_p95": round(1000 * sorted(qtimes)[int(0.95 * len(qtimes))], 1),
@@ -262,6 +281,7 @@ def main():
     ap.add_argument("--models", default="all")
     ap.add_argument("--threads", type=int, default=min(16, os.cpu_count() or 1))
     ap.add_argument("--out", default=str(EVAL / "semantic-results-v1.json"))
+    ap.add_argument("--cache-dir", default=str(Path.home() / ".cache" / "eprofiles-semantic"))
     args = ap.parse_args()
     model_ids = list(MODELS) if args.models == "all" else args.models.split(",")
     docs = corpus()
@@ -313,7 +333,7 @@ def main():
     for mid in model_ids:
         print("dense:", mid, file=sys.stderr, flush=True)
         try:
-            meta, scores = run_dense(mid, docs, sets, args.threads)
+            meta, scores = run_dense(mid, docs, sets, args.threads, args.cache_dir)
         except Exception as exc:  # report, do not hide
             result["models"][mid] = {"error": f"{type(exc).__name__}: {exc}"[:500]}
             print("  failed:", exc, file=sys.stderr)
@@ -333,10 +353,40 @@ def main():
             r = score_set(sets["retrieval-v0"], order, docs)
             v0q[mid] = (r["hit@3_n"], r["mean_recall@8"])
         best = max(v0q, key=lambda m: v0q[m])
-        result["hybrid_dense_model"] = {"model": best, "chosen_by": "v0 in-domain (hit@3, recall@8)",
-                                        "v0_scores": {m: list(v) for m, v in v0q.items()}}
-        ds = dense_scores[best]
+        result["hybrid_dense_model"] = {
+            "model": best, "chosen_by": "v0 in-domain (hit@3, recall@8); first model in MODELS order wins ties",
+            "v0_scores": {m: list(v) for m, v in v0q.items()},
+            "caveat": "v0 has 10 own-labelled queries and is near ceiling, so it barely discriminates "
+                      "between models; see 'sensitivity' for hybrids with every dense model"}
+        result["arms"].update(hybrid_arms(best, dense_scores[best], result, sets, docs, lex, lex_score))
+        result["sensitivity"] = {}
+        for mid in dense_scores:
+            arms = hybrid_arms(mid, dense_scores[mid], result, sets, docs, lex, lex_score)
+            result["sensitivity"][mid] = {k: summary(v) for k, v in arms.items()}
+            # weighted alpha grid on v1 (reported only; alpha for the arm is chosen on v0)
+            ds = dense_scores[mid]
+            grid = {}
+            for a in [round(x * 0.1, 1) for x in range(0, 11)]:
+                order = [ranked_ids([a * c + (1 - a) * lf for c, (_, _, lf)
+                                     in zip(ds["retrieval-v1"][qi], lex["retrieval-v1"][qi][0])],
+                                    docs, it["engineers"])
+                         for qi, it in enumerate(sets["retrieval-v1"])]
+                r = score_set(sets["retrieval-v1"], order, docs)
+                grid[str(a)] = [r["hit@3_n"], r["mean_recall@8"]]
+            result["sensitivity"][mid]["weighted_alpha_grid_v1"] = grid
 
+    result["summary"] = {k: summary(v) for k, v in result["arms"].items()}
+    Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", "utf-8")
+    print(json.dumps({"lexical_context_as_shipped": {k: v for k, v in result["lexical_context_as_shipped"].items()},
+                      "summary": result["summary"], "sensitivity": result.get("sensitivity"),
+                      "models": {k: {kk: vv for kk, vv in v.items() if kk not in ("query_prompt", "doc_prompt")}
+                                 for k, v in result["models"].items()}}, indent=1))
+
+
+def hybrid_arms(best, ds, result, sets, docs, lex, lex_score):
+    """RRF, RRF with the dense model's own v0 cosine gate, and score-weighted fusion."""
+    arms = {}
+    if True:
         def rrf(name, qi):
             item = sets[name][qi]
             eng = set(item["engineers"])
@@ -350,9 +400,10 @@ def main():
             return out
 
         arm, _ = evaluate_arm(sets, docs, rrf)
+        arm["dense_model"] = best
         arm["note"] = ("RRF scores are rank-based, so a threshold on them carries little "
                        "absolute meaning; see hybrid-rrf+dense-gate")
-        result["arms"]["hybrid-rrf"] = arm
+        arms["hybrid-rrf"] = arm
 
         # RRF ranking, rejection gate = best dense model's v0 threshold on its own cosine.
         t_dense = result["arms"]["dense:" + best]["threshold"]["t"]
@@ -364,8 +415,9 @@ def main():
                 orders.append(ranked_ids(s, docs, item["engineers"],
                                          lambda i, qi=qi: ds[name][qi][i] >= t_dense))
             gate["in_domain" if name.startswith("retrieval") else "off_domain"] = score_set(sets[name], orders, docs)
-        result["arms"]["hybrid-rrf+dense-gate"] = {
-            "v1_no_threshold": result["arms"]["hybrid-rrf"]["v1_no_threshold"],
+        arms["hybrid-rrf+dense-gate"] = {
+            "dense_model": best,
+            "v1_no_threshold": arms["hybrid-rrf"]["v1_no_threshold"],
             "threshold": {"t": t_dense, "source": f"dense:{best} v0 threshold on cosine",
                           "separable": result["arms"]["dense:" + best]["threshold"]["separable"]},
             "v1_thresholded": gate}
@@ -383,16 +435,12 @@ def main():
             grid[a] = (r["hit@3_n"], r["mean_recall@8"])
         a_best = max(grid, key=lambda a: (grid[a], a))
         arm, _ = evaluate_arm(sets, docs, weighted(a_best))
+        arm["dense_model"] = best
         arm["alpha"] = a_best
+        arm["alpha_rule"] = "best v0 (hit@3, recall@8); ties go to the larger alpha (more dense)"
         arm["alpha_grid_v0"] = {str(k): list(v) for k, v in grid.items()}
-        result["arms"]["hybrid-weighted"] = arm
-
-    result["summary"] = {k: summary(v) for k, v in result["arms"].items()}
-    Path(args.out).write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", "utf-8")
-    print(json.dumps({"lexical_context_as_shipped": {k: v for k, v in result["lexical_context_as_shipped"].items()},
-                      "summary": result["summary"],
-                      "models": {k: {kk: vv for kk, vv in v.items() if kk not in ("query_prompt", "doc_prompt")}
-                                 for k, v in result["models"].items()}}, indent=1))
+        arms["hybrid-weighted"] = arm
+    return arms
 
 
 if __name__ == "__main__":

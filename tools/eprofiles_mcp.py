@@ -219,7 +219,8 @@ def _tool_result(params):
         body = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
         return {"content": [{"type": "text", "text": json.dumps(body)}],
                 "structuredContent": body, "isError": True}, None
-    body = {"ok": True, "data": data, "meta": {"retrieval": "lexical_bootstrap",
+    body = {"ok": True, "data": data, "meta": {"retrieval": ep.LAST_BACKEND["retrieval"],
+                                               "retrieval_note": ep.LAST_BACKEND["reason"],
                                                "server_version": SERVER_VERSION}}
     return {"content": [{"type": "text", "text": json.dumps(body, ensure_ascii=False)}],
             "structuredContent": body, "isError": False}, None

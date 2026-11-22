@@ -227,5 +227,15 @@
    "best_relevant_score": 31.497,
    "terms": 9
   }
- ]
+ ],
+ "dense": {
+  "model": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "threshold": 0.5276,
+  "default_url": "http://100.64.0.26:8865",
+  "threshold_source": "research/eval/semantic-results-v1.json: midpoint between the highest off-domain top-1 (0.485) and lowest in-domain top-1 (0.5703) on the v0 sets only; applied unchanged to blind v1 (10/10 off-domain rejected, 0/30 in-domain rejected)",
+  "computed_on": "2026-11-22",
+  "timeout_s": 30,
+  "index_timeout_s": 1800
+ }
 }
