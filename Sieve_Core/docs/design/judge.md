@@ -20,6 +20,12 @@ does none of these (**other**). The read-back acts on that the same way it acts 
   changes files, commits, publishes, deletes or sends, or adds conditions, is still `answer`. Insisting on a waiting
   read-back ("just do it", "why are you asking again?") is `confirm`. These cases are in `readback-cases.json` under
   `judge`; they are scored against the model only, since the patterns aren't held to them.
+- **A go-ahead on confirmed work (2026-11-22):** the judge's input also says whether the owner confirmed a read-back
+  earlier in the session. When it did, and the agent's last reply says the work is already confirmed and only waits
+  for the word to start, the owner's go-ahead (plain or impatient, changing nothing) is `confirm`, and Sieve tells
+  the agent to do the work with no fresh read-back. A proposal still open is never this. The code takes that
+  `confirm` without a read-back in the last reply only from the judge and only after an earlier confirmed read-back.
+  Cases: `go_ahead_confirms` and `go_ahead_not_confirms` in `readback-cases.json`.
 
 ## How the model was chosen
 
