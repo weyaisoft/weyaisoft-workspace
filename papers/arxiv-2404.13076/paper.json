@@ -35,6 +35,6 @@
     "sha256:64728aea21fe83a0719df8742b0f52f51658b1a2a8ac147d1ddfeb81b97473fe",
     "sha256:8349b5842a478da8c9fd3b6b9afe032c3360e08c8f8d69695854f58e0a2349b3"
   ],
-  "built_at": "2026-11-22T12:01:41Z",
+  "built_at": "2026-11-22T12:51:59Z",
   "note": "Derived from collected envelopes by tools/papers.py build; do not hand-edit. source_status says nothing about whether the paper's claims hold."
 }

@@ -22,6 +22,39 @@
    "kind": "fixes",
    "file": "fixes-papers-ann.json",
    "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-recheck-1.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check of 32 fixed records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-recheck-1.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-recheck-2.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 re-check of 5 records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-recheck-2.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-papers-2026.json",
+   "date": "2026-11-22",
+   "note": "Opus 5.5 verifier; same model as extractor."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-papers-2026.json",
+   "date": "2026-11-22"
   }
  ]
 }

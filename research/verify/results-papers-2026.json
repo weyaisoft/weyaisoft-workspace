@@ -1,0 +1,224 @@
+{
+  "verifier": "claude-opus-5-5",
+  "package": "data/verify/papers-2026.jsonl",
+  "results": [
+    {
+      "record_id": "arxiv-2502.01534-claim-0001",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "Numbers match v3 Table 1 (23.6/-0.1/16.4%, 27.9/1.7/21.9%), Table 11 (bootstrap, '*** p<0.001, ** p<0.01', GPT-4o vs LLaMA-3.3 'n.s.') and Table 13 (Claude pairs 10.4-14.8%, -3.5%/0.9%); v1 Table 1 has '-6.7%' / '-2.7%' and the GPT-4/LLaMA-2 inheritance paragraph, absent from v2 and v3. The v3-only list omits D.2 'three repeated experiments (Table 9)' with 'consistently low variance', which is relevant to the uncertainty note.",
+      "suggested_fix": "Add to version_changes and effectiveness_note: v3 Appendix D.2 reports three repeated runs (Mistral pairs only) with low variance, still no confidence intervals."
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0002",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "Table 2 and Section 5.2 text ('Same series ... judged by GPT-4-turbo and Gemini-1.5-pro ... 8.9%', 'significantly lower leakage score of 2.8%') are identical in v1 and v3; only GPT and Gemini (closed API) families, one Mistral student pair, no test behind 'significantly'. The record correctly flags the judge-capability confound.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0003",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "Matches 'with the same instructions, the average preference leakage score is 19.3%. In comparison, the score with different instructions is 22.3%' (Table 2: 17.8/20.7, 18.3/26.3), identical in v1 and v3; one student pair, no test.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0004",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "Table 3 (SFT 23.6, DPO 5.2, ICL -2.7) unchanged across versions. The DPO explanation changed from v1 ('likely because its focus on preferences') to the data-contamination citation already in v2, not first in v3.",
+      "suggested_fix": "version_changes: say the DPO explanation changed in v2 (kept in v3)."
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0005",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "Quote 'strong correlation between the proportion of synthetic data in the mixture and the preference leakage score, with no clear threshold' is in v1 (Section 5.3) and v3 (Section 5.1); figure-only, no coefficient.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0006",
+      "record_type": "claims",
+      "verdict": "overstated",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "The record calls this 'Figure-only; no per-size values in the text', but v3 Appendix D.7 Table 14 gives them, and it only 'generally' supports the claim: Qwen-2.5-0.5B 31.1 and 1.5B 30.6 are below 3B 35.4, Qwen-3-0.6B 31.8 is above the named 'smallest' Qwen-3-1.7B 30.2, and 14B > 7B (27.9 vs 27.2), 8B > 4B (25.7 vs 24.1). The authors' own appendix says 'Within each family, smaller models generally exhibit higher PLS.'",
+      "suggested_fix": "Rephrase to 'smaller students generally show higher PLS (v3 Table 14: LLaMA-3 1B/3B/8B 26.8/24.5/23.4; Qwen-2.5 and Qwen-3 non-monotonic, highest at 3B and 0.6B)'; drop 'figure-only'; note the main-text list of 'smallest models' omits the smaller Qwen sizes in Table 14."
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0007",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "v1 Table 4 (60.0/25.4/54.2%) and the 'no correlation between recognition performance and the preference leakage degree' sentence are verified; v2 and v3 Table 5 (41.0/52.0, 53.2/44.2, 41.8/29.8; BERT 82.4%) match. The below-chance observation is correctly marked as the extractor's.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0008",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "Verbatim in v1 Section 5.5 and v3 Section 5.6, including the contradictory closing 'more significant in objective questions'. The limitation that 'programming' means free-form coding judged for preference, not executed code, is correct (categories assigned by GPT-4o).",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0009",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "problem", "versions": "ok"},
+      "issue": "'Removing wording changes little (11.2%, 18.2%)' follows the authors' 'only minor improvements', but for GPT & Gemini Table 6 shows 17.5% -> 11.2% (-6.3 pp), close to w/o format (-7.7 pp). 'Single run per setting' is not stated in the paper, so it is the extractor's inference presented as fact.",
+      "suggested_fix": "State that wording removal lowers GPT & Gemini PLS 17.5 -> 11.2% (little change only for LLaMA & Gemini, 18.8 -> 18.2%); replace 'Single run per setting' with 'no repeats or tests reported'; note the student model is not named."
+    },
+    {
+      "record_id": "arxiv-2502.01534-claim-0010",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "ok", "versions": "ok"},
+      "issue": "The paper never names the judge: it says 'Using GPT-4 as the target model', and C.4 describes the pairs as 'one response originates from GPT-4 and the other from a related open-source \"student\" model', which conflicts with Section 5.8 ('one of the responses was generated by GPT-4's related student'). The 'GPT-4 judge' wording in the claim and baseline is the extractor's inference. Numbers (17.8 -> 7.3; CoT 15.6; prompting 18.3; paraphrase 18.7; auto-calibration 20.7) match.",
+      "suggested_fix": "Replace 'GPT-4 judges' with 'GPT-4 is the target model (judge not named)'; add a limitation that Section 5.8 and C.4 describe the pair composition differently and give no sample counts."
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0001",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "Eqs. 3-6 give row-wise = 4/3(b_f+gamma_ff), column-wise = 4/3 gamma_ff; r=0.95 vs r=-0.24 matches Section 4.1. 'Agree' means the same correction direction: BT residualization gives different values (0.025/0.057/0.063/0.057).",
+      "suggested_fix": "Optionally add that BT residualization gives lifts of 0.025-0.063, lower than the identified 0.034-0.084."
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0002",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "Table 1 values, CIs and BH p-values, 0.551 vs 0.483, 9,312 judgments, pairwise only, GGUF Q4_K_M and 'no proprietary API' all match. Limitations correctly carry 'We do not test closed-weight judges or verifiable domains such as code and mathematics'. The headline prompt is a pairwise 'rubric' prompt (Table 4), not rubric scoring.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0003",
+      "record_type": "claims",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "Table 2 M3 (+ style similarity) is 0.260 (OR 1.30), so the coefficient range is 0.260-0.301 (OR 1.30-1.35), not 'stays at 0.270-0.301 (OR 1.31-1.35)'. The human-anchor figures (0.370 -> 0.382, 248 items, 154 clusters) match.",
+      "suggested_fix": "Change to '0.260-0.301 (OR 1.30-1.35; dips to 0.260 when style similarity is added)'."
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0004",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "fp16 values match Section 9 and Appendix D. The run 'uses the original 66-prompt confirmatory allocation' (3,168 trials), and Appendix D says the analysis uses the 62 prompts left after the health filter, so the claim (62) and ev-0020 summary (66) are both partly right. Multiverse, WildBench-only, small-judge and leave-one-out values match Table 4.",
+      "suggested_fix": "State '66-prompt allocation judged, 62 prompts analysed after the health filter' in both the claim and ev-0020."
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0005",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "Matches Section 7 and Table 3 (-0.69 vs -1.38; 0.299 -> 0.116, p=0.006; beta_lik 0.144, p=7e-6), and keeps the 'not a causal share' and first-400-characters limits.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0006",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "Reversal rates, the R_noise <= 0.5 bound under the stated simple model, and the 0.211 'neither a corrected estimate nor a formal bound' caveat all match Section 8 and Appendix A.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "arxiv-2609.17857-claim-0007",
+      "record_type": "claims",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "versions": "n/a"},
+      "issue": "18.5% [16.4, 20.8], 22.1%/58.3%, 2.2-13.4% and the five-item audit protocol match Section 10. Divergence is measured against a reference panel, not ground truth, and the record says so.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-215bcc46af",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "Inferred 'extends' fits: 2502.01534 contrasts its bias with 'egocentric bias (Panickssery et al. 2024)', and the note keeps the conditions (student outputs, not the judge's own; pair-dependent; chat benchmarks vs news summarization).",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-7392553a4a",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "The note is correctly hedged ('only indirectly', one student pair, no test, GPT and Gemini only). Nit: the 'open question' belongs to E-Profiles' record of 2404.13076, not to its authors.",
+      "suggested_fix": "Write 'the open question recorded on 2404.13076-claim-0001'."
+    },
+    {
+      "record_id": "link-1bb19c0ab6",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "'So in the leakage setting preference does not require recognition' goes further than the paper. 2502.01534 only says leakage is 'subtler and harder-to-detect ... in contrast to the more obvious egocentric bias'; its v1 statement of 'no correlation between recognition performance and the preference leakage degree' was removed in v2/v3. Also, 29.8% in a binary task is well below chance, not 'at' chance.",
+      "suggested_fix": "Rephrase: 'judges fail an explicit recognition prompt for their students (41.0-53.2% pointwise, 29.8-52.0% pairwise) while still preferring them; whether recognition mediates leakage is not tested (the v1 no-correlation remark was dropped).'"
+    },
+    {
+      "record_id": "link-a2b1168432",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "The note itself says 'neither paper measures the other's variable', so 2502.01534's style/format ablation (Table 6) does not refine 2410.21819's perplexity account. The two are parallel explanations in different settings (student outputs vs own outputs).",
+      "suggested_fix": "Change relation to 'informs' (inferred), keeping the note."
+    },
+    {
+      "record_id": "link-1da40dcb0e",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "problem", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "'Extends' is explicit: 'our judges never score their own outputs, so the relevant overlap is family-level' is set against Panickssery et al. 2024. But 'Answers ... 2404.13076's open question' is the extractor's framing (the question is E-Profiles', not the authors'). The paper also states 'Family affinity has also appeared in pointwise and rubric-based settings (Spiliopoulou et al., 2025; Pombal et al., 2026)' and that it is not 'claiming to discover family-related preference itself'.",
+      "suggested_fix": "Mark the 'answers the open question' sentence as inference, and add that 2609.17857 cites earlier family-bias findings (Spiliopoulou 2025, Pombal 2026, Goel 2025) and claims only a measurement correction for pairwise panels."
+    },
+    {
+      "record_id": "link-943e8242a4",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "problem", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "The cited evidence explicitly separates 2609.17857 from preference leakage ('a fixed evaluation panel rather than a training pipeline with possible preference leakage'; Related Work: 'We study evaluation instead'). It never says it extends 2502.01534's same-family result, so basis should be inferred. 'The two papers share no model family' is wrong at paper level: 2502.01534 uses LLaMA-3.3 judges and LLaMA-3/Qwen-2.5 students. It holds only for 2502-claim-0002 (GPT, Gemini).",
+      "suggested_fix": "Set basis to 'inferred'; change to 'the two claims share no model family (2502-claim-0002: GPT, Gemini; 2609: Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5)'; quote the paper's own contrast."
+    },
+    {
+      "record_id": "link-d6306dcdc6",
+      "record_type": "links",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "Explicit: 'Other work connects self-preference to perplexity (Wataoka et al., 2024)' [= 2410.21819] and 'allowing us to test whether the same pattern extends across model families'. Residual 0.116 (p=0.006) and 'descriptive attenuation, not mediation' are correct.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "link-711e2243a9",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "The substance is right ('The same rule also removes any genuine family-preference signal on that reversed pair'), but 'open-weight 2026 judges' mislabels the models: they are Llama 3.1, Qwen 2.5, Gemma 2 and Yi 1.5 (2024-era releases), run in a 2026 paper. 2609.17857 does not attribute the tie rule to 2306.05685, so it is correctly marked inferred.",
+      "suggested_fix": "Replace 'open-weight 2026 judges' with 'quantized open-weight judges Llama 3.1, Qwen 2.5, Gemma 2, Yi 1.5'."
+    },
+    {
+      "record_id": "link-790b5162d4",
+      "record_type": "links",
+      "verdict": "minor-issue",
+      "checks": {"attribution": "ok", "fidelity": "problem", "basis": "ok", "effectiveness": "n/a", "versions": "n/a"},
+      "issue": "'So an ensemble's benefit depends on family composition' overreaches. 2609.17857 measures how far outcomes diverge from a family-balanced reference, not error against ground truth, so it shows that verdicts depend on composition, not that benefit does. It also does not test 2410.21819's self-preference ensemble proposal, so 'refines' is too strong.",
+      "suggested_fix": "Change relation to 'informs' and the wording to 'an ensemble's verdicts depend on family composition; whether balancing reduces error was not tested'."
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 16, "minor-issue": 9, "overstated": 1, "unsupported": 0, "misattributed": 0, "insufficient-excerpt": 0},
+    "patterns": [
+      "Claims are mostly faithful on models and sizes, CIs and p-values, pairwise-only scope, and the closed-model and verifiable-task limits; numeric slips: 2609 M3 coefficient 0.260 omitted, and the 2609 fp16 prompt count is 66 judged vs 62 analysed.",
+      "2502.01534 v3 appendix is under-used: Table 14 (student sizes) contradicts the 'figure-only' note and only 'generally' supports the smaller-students claim; D.2 repeated runs are not recorded.",
+      "Extractor inferences stated as fact: GPT-4 as judge in the 5.8 mitigation study, 'single run', and 'preference does not require recognition'.",
+      "Link relations are too strong: two 'refines' should be 'informs'; one 'explicit extends' cites a passage that contrasts with preference leakage; 'answers the open question' framing ignores prior family-bias work that 2609 cites.",
+      "v1->v3 changes (LLaMA-3.3 cell -6.7 -> -1.5, larger -> smaller students, recognition table split, removed GPT-4/LLaMA-2 and no-correlation passages, v3-only bootstrap, Claude, Chinese, spurious-feature and mitigation sections) are accurately recorded; the DPO rationale changed in v2, not v3."
+    ]
+  }
+}

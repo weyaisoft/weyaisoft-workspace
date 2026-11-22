@@ -542,7 +542,7 @@
         "v3",
         "v4"
       ],
-      "version_changes": "v1-v3 name the parameter levelMult; v4 renames it mL and justifies 1/ln(M) via the skip-list analogy (p=1/M, single-element overlap between layers). v1 justified 1/log(M) as making the level dimensionless. Finding unchanged.",
+      "version_changes": "v1/v2 justify levelMult=1/log(M) as making the level dimensionless ('very large speedup'); v3 switches to the skip-list p=1/M justification ('massive speedup'); v1-v3 ran on an i5 2400; v4 renames levelMult to mL, reruns on an i7 5930K and adds simple-vs-heuristic curves to Fig. 3. Finding unchanged.",
       "evidence_ids": [
         "arxiv-1603.09320-ev-0011"
       ],
@@ -573,6 +573,7 @@
       "versions": [
         "v1",
         "v2",
+        "v3",
         "v4"
       ],
       "version_changes": "v1 called the SIFT advantage 'moderate' (10-NN); v4 says the improvement is 'less prominent at current settings compared to improvement from the heuristic' (1-NN). The d=1024 sentence is unchanged.",
@@ -655,9 +656,10 @@
       "versions": [
         "v1",
         "v2",
+        "v3",
         "v4"
       ],
-      "version_changes": "DEEP was added in v3/v4 (absent from v1/v2); v1 abstract named the rivals 'FLANN, FALCONN and Annoy', v4 abstract says 'previous opensource state-of-the-art vector-only approaches'.",
+      "version_changes": "v1/v2 compare against FLANN, Annoy, VP-tree and FALCONN with no NSW baseline (v1 and v2 state 120 GB RAM); v2 adds the single-thread, FLANN 1.8.4 and query-source conditions; v3 adds DEEP and the nmslib 1.1 sw-graph NSW baseline, so 'outperforms NSW' holds from v3. v1 abstract names 'FLANN, FALCONN and Annoy'; v4 abstract says 'previous opensource state-of-the-art vector-only approaches'.",
       "evidence_ids": [
         "arxiv-1603.09320-ev-0017",
         "arxiv-1603.09320-ev-0018",
@@ -727,9 +729,10 @@
       "versions": [
         "v1",
         "v2",
+        "v3",
         "v4"
       ],
-      "version_changes": "Wording only ('performs best' -> 'performing the best'); robustness example changed from clusters arranged in a line to points on a curve filling a cube.",
+      "version_changes": "Wording only ('performs best' -> 'performing the best' from v3); v4 replaces the clusters-in-a-line example with points on a curve filling a cube.",
       "evidence_ids": [
         "arxiv-1603.09320-ev-0021",
         "arxiv-1603.09320-ev-0022",

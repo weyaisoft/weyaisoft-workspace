@@ -1,0 +1,467 @@
+{
+ "verifier": "claude-opus-5-5",
+ "package": "data/verify/papers-recheck-1.jsonl",
+ "results": [
+  {
+   "record_id": "arxiv-1603.09320-claim-0001",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v4 4.2.1: 'can be strictly analyzed under the assumption that we build exact Delaunay graphs' with average Delaunay degree 'capped'; construction 'at least for relatively low dimensional datasets ... O(N∙log(N))'. v3 'can scale', v1/v2 two-phase argument; version_changes accurate. Derivation is a proof sketch ('One can show'), acceptable as formal-proof/theoretical.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0002",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v4 5.1: sw-graph from nmslib 1.1, d=4 on Core i5 2400 (10-NN), d=8 recall 0.95 scaling 'not worse than logarithmic and outperforms NSW at any dataset size'; Fig. 12 axes 10^2-10^8. 'more than two orders of magnitude' is in v1-v3 and absent from v4, as stated.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0003",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v1/v2: 'changes to a power-law at low size with a transition to logarithmic' and 'at best sub-linear scalability'; both absent from v3/v4. v4 5.4: 'scaling deviates from the pure logarithm, possibly due to relatively high dimensionality'; the 'Further analitical evidence' sentence is v4-only. Hedge kept.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0004",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "Claim and numbers match v4 4.1 ('a massive speedup on low dimensional data when increasing the mL from zero', 10M d=4, i7 5930K). But version_changes says v4 introduces the skip-list justification; v3 already says the levelMult choice 'corresponds to the skip list parameter p=1/M with an average single element overlap between the layers' (and already says 'massive speedup'). Only v1/v2 use the dimensionless-level argument.",
+   "suggested_fix": "version_changes: 'v1/v2 justify levelMult=1/log(M) as making the level dimensionless (\"very large speedup\"); v3 switches to the skip-list p=1/M justification (\"massive speedup\"); v4 renames levelMult to mL and reruns on an i7 5930K. Finding unchanged.'"
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0007",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "Results match v4 5.2 ('For SIFT, GloVE, DEEP and CoPhIR datasets Hierarchical NSW clearly outperforms the rivals by a large margin'; single thread, 4X Xeon E5-4650 v2, 128 GB). But versions omit v3, which contains the same sentence including DEEP and the d=4 'slightly faster at high recall compared to the Annoy' result, although version_changes itself says DEEP was 'added in v3/v4'. Also v1's rival list is FLANN, Annoy, VP-tree, FALCONN 1.2 (no NSW), so 'outperforms NSW' on ann-benchmarks holds only from v3 on.",
+   "suggested_fix": "versions: [v1,v2,v3,v4]; version_changes: add 'v1/v2 rivals FLANN, Annoy, VP-tree, FALCONN (no NSW baseline; v1 states 120 GB RAM); v3 adds DEEP and the nmslib 1.1 sw-graph NSW baseline.'"
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0008",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v3/v4 Table 3 and 5.4: HNSW M=16 efConstruction 40/500, 42 min/5.6 h, 64 GB vs Faiss 11-12 h, 23.5-30 GB; 'requires significantly more RAM' but 'much higher accuracy ... massive advance in search speed and much faster index construction'. Absent from v1/v2.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0009",
+   "record_type": "claims",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "problem"
+   },
+   "issue": "Matches v4 5.3 ('is a leader for any of the tested datasets', wiki-8 'almost by 3 orders of magnitude', distance computations 'to nullify the effect of implementation') and Discussion. Versions omit v3, which contains both sentences ('now is a leader for any of the tested datasets', 'performing the best on any of the datasets tested'); v3 still uses 'clusters arranged in a line', so the example change is v3->v4. 'mixed' is defensible only for the generalisation, as the note says (2310.19126: 'our results do not contradict the empirical evaluations').",
+   "suggested_fix": "versions: [v1,v2,v3,v4]; version_changes: 'Wording only (\"performs best\" -> \"performing the best\" from v3); v4 replaces the clusters-in-a-line example with points on a curve filling a cube.'"
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0011",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v1 abstract 'admitting simple insertion, deletion'; v1 and v2 'element removal has a complexity independent of N'; v3/v4 Discussion only 'add support for element updates and removal'. Argued, not measured; theoretical correct.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-1603.09320-claim-0012",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v4: 'Tests show that setting hubs as starting points substantially increases probability of successful routing' and 'performs worse on high dimensional data compared to Hierarchical NSW'; v1-v3 'compared to (the) unmodified NSW'. No data shown, so author-assertion/unknown is right.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0002",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Sec. 3 after Thm 3.4: 'similar neighbor selection strategies ... are also used in HNSW [28] and NSG [15]. However, we cannot prove query performance guarantees similar to the ones above, as those algorithms use α=1.' Correctly framed as a limit of the proof, not impossibility.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2310.19126-claim-0003",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Sec. 4.2/Fig. 5: authors' code at [29] (Hnswlib, github.com/nmslib/hnswlib), efConstruction=200, M=64, num_threads=1, random seeds per run, Recall@5 averaged over 10 runs, n in multiples of 10^5 up to 2*10^6; 'for most values of n, both NSG and HNSW algorithms cannot achieve good Recall@5 unless scanning at least 10% of the vertex set'. Outgoing challenges links (to HNSW claim-0001, claim-0009) are scoped to worst case; 'validating the quality of answers ... on new data sets' verified.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2404.13076-claim-0001",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Sec. 2.4: 'self-preference scores of each pair of evaluator models adds up to more than 1. All models show the greatest self-preference against the human summary. In the individual setting ... Llama doesn't give very different scores ... GPT-4 and GPT-3.5 show signs of self-preference.' 1,000 articles per dataset, temperature 0. The note's claims (Koo et al. contrary; 2410.21819: 'lacked a comparison with human evaluators') are verified. Outgoing links checked.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2404.13076-claim-0003",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Contributions: 'over 90% accuracy at self-recognition after fine-tuning on 500 examples'; Sec. 3.2 'strong linear correlation', transfer across datasets, Kendall's tau 0.41 (GPT-3.5 XSUM, no fine-tuning), positive in every configuration; Llama 8-bit, one epoch, Adam, 5.0e-5. Outgoing link to 2306.05685 ok.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2404.13076-claim-0004",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Sec. 3.3: 'average preference for the fine-tuned model's generations of 0.46 ... Only 22% ... greater than 0.51'; Sec. 3.4 eight fine-tuned models per dataset on the same trend; 'can only provide evidence towards the causal hypothesis without fully validating it'. Hedge kept.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2410.21819-claim-0002",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Sec. 5.1: '0.945 ≈ 1852/(108+1852)' and '0.425 ≈ 118/(160+118)', difference 0.520, 'GPT-4 exhibits the highest self-preference bias' among eight evaluators; non-compliant outputs 'excluded from the analysis'. 160/278 = 57.5%. v1 and v2 differ only in the arXiv line. Outgoing refines links to 2306.05685 (GPT-4 '10% higher win rate', 85%/87% agreement) verified.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2410.21819-claim-0004",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Sec. 5.2: 'All models except stablelm-tuned-alpha-7b demonstrated a clear tendency', 'stronger in vicuna-13b, vicuna-7b, koala-13b, and oasst-pythia-12b than in humans'; Fig. 3 caption also excludes dolly-v2-12b; GPT models excluded; Llama family 'changed their evaluations more than humans'. The text/caption discrepancy is reported faithfully.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2410.21819-claim-0005",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Fig. 4 caption: 'except for dolly-v2-12b and stablelm-tuned-alpha-7b, no significant difference'; Fig. 5: 'Across all models, the average perplexity is lower for responses generated by the evaluators themselves'; authors: 'the factor ... is not whether the response is their own but rather the perplexity'. Framed as the authors' inference; outgoing challenges link to 2404.13076-claim-0004 is scoped and unresolved.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0001",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Table 4 lists 13 datasets (4x100M BigANN, GloVe in four dims, NYTimes 290K, GIST, SIFT, MNIST 60K, DEEP1B 10M) while the contributions say '1 million to 100 million'; k=100 default; c6i.8xlarge for <100M and EPYC 9J14 1 TB for 100M; 'no consistent and discernable gap'; non-GloVe for Figs. 4-5; billion scale not run (>1.5TB). Headline wording change v1->v2 verified.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0002",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Appendix B/Fig. 9: uniform [0,1)^d, d=4,8,16,32, k=1, median latency; sw-graph could not be run; flatnav 'conceptually identical to sw-graph'; 'accelerates search only when d<32', 'significant advantage ... d=4 and d=8 also match the findings of the original HNSW paper'; decision rule present from v1 ('flat index') to v3 ('flat NSW index'). Outgoing refines link to HNSW claim-0003 ok.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0003",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Appendix E (v3 only; absent from v1/v2): flat graph 'built from scratch with no hierarchy at all via our flatnav library' gives results identical to Figs. 5; EPYC 9J14, 1 TB; 'does not seem to be useful for high-dimensional workloads for either construction or search'. The claim's 'not needed' drops the 'does not seem' hedge slightly, but scope is kept.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0004",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v1: 'hnswlib reaches 183 GBs ... flatnav peaks at 113 GBs ... up to 38%' on BigANN 100M, 32 cores; v2/v3: 38% BigANN, 39% Yandex DEEP, 18% SpaceV; 'differences in code may account for a significant part' is in v1, v2 and v3.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0005",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "v3: top 5% 'reject the null in all but five cases using the U-test (and all but six with the t-test)', top 1% 'all but one case for both tests'. v1 has the Yandex-DEEP exception sentence, v2 adds the top-1% test and keeps it, v3 drops it; version_changes accurate.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "arxiv-2412.01940-claim-0007",
+   "record_type": "claims",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "ok",
+    "versions": "ok"
+   },
+   "issue": "Table 7 (v3; Table 5 in v2; no insertion-order analysis in v1): angular 3.0-24.6%, L2 <0.1-8.7%, GloVe 0.2, NYTimes 0.3, GIST <0.1, Yandex-DEEP 0.3, SpaceV 0.5; K-occurrence 'not feasible ... O(n^2)'; 'we believe that the results in Table 7 still support the idea'. Belief correctly labelled.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-98737f8cac",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "2310.19126 Introduction quotes the HNSW authors' 'Further analytical evidence is required ...' and Sec. 3 says it 'cannot prove' guarantees for α=1 HNSW/NSG. 'informs', inferred, with the connection labelled as E-Profiles' reading; no influence implied.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-6fc67cec8c",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "2310.19126 states HNSW uses a 'similar neighbor selection' with α=1 and shows hnswlib needs L≈10% of n on its 2D instance; the note says it does not test heuristic vs simple selection. 'informs' with that disclaimer fits.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-48073f1bfe",
+   "record_type": "links",
+   "verdict": "minor-issue",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "Relation and scoping are fine, but the note says HNSW reports a speedup on d=1024 'and a smaller one on 5M SIFT'. v4 says the opposite: 'For real data such as SIFT vectors ... the performance improvement by increasing the mL is higher, but less prominent at current settings compared to improvement from the heuristic' (v1-v3: 'moderate'). The target claim-0005 itself states it correctly.",
+   "suggested_fix": "Replace 'and a smaller one on 5M SIFT' with 'and on 5M SIFT an improvement that v4 calls higher than on d=1024 but smaller than the gain from the neighbour-selection heuristic (v1-v3: \"moderate\")'."
+  },
+  {
+   "record_id": "link-766b54077e",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "Appendix E: from-scratch flatnav graph 'identical' to hnswlib on non-GloVe ANN Benchmarks (p50). Note labels it E-Profiles' reading and says flatnav's graph is not shown to equal HNSW's mL=0; 'challenges' with basis inferred is scoped.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-7e4f97af10",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "Explicit: 'Our results demonstrating a significant advantage with HNSW on synthetic datasets with dimensionality d=4 and d=8 also match the findings of the original HNSW paper'. Note lists the differing conditions (k=1 vs 10-NN, latency vs distance computations, no scaling with N, flatnav vs sw-graph) and that the mL ablation is not re-run.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-e6a0fadf97",
+   "record_type": "links",
+   "verdict": "overstated",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "problem",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "'challenges' is too strong for these endpoints. HNSW claim-0012 compares hub-start NSW with HNSW; 2412.01940 tests hnswlib's extracted base layer searched by flatnav, and ev-0017 only shows 'queries tend to concentrate in the highway structures early in search'. The note itself says the graph is 'not hub-start NSW' and 'Indirect conflict only', and claim-0012's effectiveness_note says 2412.01940 'does not test this comparison'.",
+   "suggested_fix": "Change relation to 'informs' (basis inferred) and keep the note's caveats; or drop the link."
+  },
+  {
+   "record_id": "link-2650b32380",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "antirez-ev-0024: 'implements true elements deletion ... (we can do it since our links are bidirectional)'; HNSW v1 abstract lists deletion, v1/v2 argue removal complexity, v3/v4 list removal as future work. 'extends' with basis inferred; the note does not claim he cites the removal argument and says no recall measurement exists.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-e0c2288d24",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "PR redis/redis#14408 body (checked live): '--vset-recall ... fasttext_i (dimension: 300)', 'Mixing 3 random element vectors, top 100 results, EF=500', 'Average recall: 98.95%', 'Min recall: 41.91%'. The method evaluates Redis's own HNSW; the note says it does not evaluate the paper.",
+   "suggested_fix": null
+  },
+  {
+   "record_id": "link-61cd470d65",
+   "record_type": "links",
+   "verdict": "supported",
+   "checks": {
+    "attribution": "ok",
+    "fidelity": "ok",
+    "basis": "ok",
+    "effectiveness": "n/a",
+    "versions": "n/a"
+   },
+   "issue": "poteto-ev-0013 ('a verifier from a different model family for each PR'), ev-0015 ('never from the parent's vendor'), ev-0008 (panels Fable 5.2, Opus 5.5, Gemini: two Anthropic seats); #1249 merged 2026-11-16 removes the Orchestrate playbook (checked live). 'informs', 'convergent only', no endorsement implied.",
+   "suggested_fix": null
+  }
+ ],
+ "summary": {
+  "by_verdict": {
+   "supported": 27,
+   "minor-issue": 4,
+   "overstated": 1
+  },
+  "patterns": [
+   "HNSW records omit v3 from versions where v3 contains the claim (claim-0007, claim-0009) or credit a v3 change to v4 (claim-0004); v3 text has spacing noise ('ou tperform s'), so exact-string checks miss it.",
+   "One link note reverses the source's direction (link-48073f1bfe: v4 says the SIFT mL gain is 'higher', the note says 'smaller').",
+   "One inferred link uses 'challenges' where its own note and the target claim's note say the paper does not test that comparison (link-e6a0fadf97); 'informs' fits.",
+   "All numbers, conditions, hedges and version changes in the LLM-judge and flatnav records checked out; engineer-side link facts verified against the Redis and pstack PRs."
+  ]
+ }
+}

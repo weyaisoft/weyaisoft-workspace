@@ -1,17 +1,20 @@
 # Fast prove-or-fail: papers, implementations and engineer matching
 
-**Status:** Pilot in progress. Tracking table below (updated with each commit); measurements in
-`research/EXPERIMENTS.md` E12+.
+**Status (2026-11-22):** pilot slice built and measured; **recommendation: stop scaling.** Two
+pre-registered outcome tests (E13, E14) found no measurable decision benefit from paper claims or
+engineer matching. Keep the slice as an on-demand capability; revisit only with a case where a
+decision demonstrably turns on a research result. Measurements in `research/EXPERIMENTS.md`
+E12-E14.
 
 ## Implementation tracking
 
 | Stage | State | What exists | Evidence / measurement |
 |---|---|---|---|
 | P1 acquisition | done | `tools/papers.py add` (arXiv OAI-PMH metadata, all versions, licence, withdrawal signal; version text from arxiv.org/html or PDF via pdftotext; OpenAlex work; Crossref record for corrections/retractions). Collector envelopes under `research/collection/papers/`, raw text gitignored. | 6 papers, 15 versions, 28 requests, 106 s with arXiv's 15 s Crawl-delay honoured; rerun adds nothing (idempotent). E12. |
-| P2 claims | verified once, fixed, re-check running | `research/extract/PAPER-BRIEF.md`; specs in `research/extract/papers/`; `build_records.py --paper` rejects non-verbatim quotes; `validate` checks the four axes, versions, `validated` ⇒ independent replication; `research/verify/PAPER-VERIFY-BRIEF.md`, `paper-rounds.json`; packs show each claim's verification status. | 44 claims, 28 links. Round 1 (Opus 5.5, same model as extractors): LLM-judge 14 supported / 5 minor / 1 overstated; ANN 13 / 16 / 3 overstated / 1 unsupported. The one `validated` claim was wrong (replication of a different comparison) and is now `observed`. 33 records fixed, 1 link removed; re-check: see E12. |
+| P2 claims | verified | `research/extract/PAPER-BRIEF.md`; specs in `research/extract/papers/`; `build_records.py --paper` rejects non-verbatim quotes; `validate` checks the four axes, versions, `validated` ⇒ independent replication; `research/verify/PAPER-VERIFY-BRIEF.md`, `paper-rounds.json`; packs show each claim's verification status. | 8 papers, 61 claims, 36 links. Pilot 6 papers: 3 verification rounds (Opus 5.5, same model as extractors) to 55 supported, 3 fixed-awaiting-recheck; the one `validated` claim was wrong and is now `observed`. 2026 papers: one round (16 supported, 10 fixed). E12, E14. |
 | P3 matching | evaluated (v0) | `eprofiles.py match` / MCP `eprofiles_match`: tiers direct / adjacent / no evidence per caller-given role, with rank. One engineer-paper implementation link (antirez, Redis vector sets HNSW). | `research/eval/match-v0.json`: expected direct 2/3, no false direct 6/6, negative controls excluded 12/13, off-domain empty 1/1; `adjacent` too broad on agent-workflow roles (8-12 of 15). E12. |
 | P4 agent access | first version | CLI `papers`, `paper-trace`, `match`; MCP `eprofiles_papers`, `eprofiles_match`; `insufficient-evidence` result. | +1,843 chars of MCP tool schema; 6k pack holds 3 claims. Latency and quality vs `context`: pending. |
-| P5 outcome | run: no benefit | `research/experiments/pap-0001/` (pre-registered rubric, blind grader, ground truth measured on the Ubuntu PC) | A0 none 8/8, A1 engineers 8/8, A2 papers 8/8, A3 both 7/8; context +5-22% tokens. Stop rule triggered for known-domain decisions; next test must use information the model lacks (E13). |
+| P5 outcome | run twice: no benefit; stop | `research/experiments/pap-0001/` (known-domain decision, measured ground truth) and `pap-0002/` (this repo's verification decision, using a Sept 2026 paper the model lacks) | pap-0001: A0 8/8, A1 8/8, A2 8/8, A3 7/8. pap-0002: A0 7/8, A1/A2/A3 8/8, paper arms repeated a pipeline status error (fixed). Context +5-23% tokens. Stop rule met both times (E13, E14). |
 
 ## Original proposal
 

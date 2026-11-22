@@ -122,9 +122,15 @@ def build(pid):
     cr = json.loads((ROOT / cr_env["payload_pointer"]).read_text("utf-8")) if cr_env else {}
     updates = (cr_env or {}).get("updates") or []
     status, basis = "preprint", ["arXiv preprint"]
+    src = (oa.get("primary_location") or {}).get("source") or {}
     if cr.get("type") in PEER_REVIEWED_TYPES:
         venue = (cr.get("container-title") or [None])[0]
         status, basis = "peer-reviewed", [f"Crossref type {cr['type']} in {venue}"]
+    elif src.get("type") in ("journal", "conference", "book series"):
+        # No Crossref DOI for the published version (e.g. ICLR via OpenReview). pap-0002 found
+        # agents repeating our 'preprint' label for an ICLR 2026 paper as fact.
+        status, basis = "peer-reviewed", [f"OpenAlex primary location: {src.get('type')} "
+                                          f"'{src.get('display_name')}' (no Crossref record)"]
     if meta.get("withdrawn_signal"):
         status, basis = "withdrawn", basis + ["arXiv comments mention withdrawal"]
     if any((u.get("type") or "").lower() in ("correction", "erratum", "corrigendum")

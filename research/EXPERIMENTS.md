@@ -51,6 +51,29 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E14 — pap-0002: research the model lacks (2026 paper) on this repo's own decision (2026-11-22)
+
+**Setup.** `research/experiments/pap-0002/` (pre-registered). Revised hypothesis after E13: paper
+intelligence helps when the model lacks the information. Case: this repo's decision whether to
+verify Opus-extracted records with same-family (Anthropic) verifiers while the other vendor is out
+of quota. New evidence collected through the pipeline: arXiv 2609.17857 "Who Judges Matters"
+(v1 2026-09-15, after the model's training data: same-family judge lift 3.4-8.4 pp in four
+open-weight families, pairwise, closed models and verifiable tasks untested) and 2502.01534
+"Preference Leakage" (ICLR 2026; v1->v3 reversed its student-size finding). 17 claims + 9 links
+extracted, verified (16 supported, 9 minor, 1 overstated) and fixed before the arms ran.
+
+**Result.** A0 none 7/8; A1 engineers 8/8; A2 papers 8/8; A3 both 8/8. All four made the same
+decision (verify now with two non-extractor Anthropic models, label provisional/same-family,
+cross-vendor re-check later, planted errors). A2/A3 cited the 2026 paper correctly with its limits
+but also repeated a pipeline error: our status said `preprint` for the ICLR 2026 paper (status
+came only from Crossref; fixed to use OpenAlex venue type). Tokens: 53.8k / 65.6k / 57.7k / 66.4k.
+
+**Verdict.** Stop rule met (needed +2 points and no new errors; got +1 with errors). Two outcome
+tests, no measurable decision benefit. Recommendation recorded in the pilot doc: keep the slice,
+do not scale collection, discovery or matching without a case where a decision turns on a
+research result. Side benefit: the 2026 paper is directly relevant to this repo's own
+verification policy (all arms converged on the same protocol, which E-Profiles can adopt).
+
 ## E13 — pap-0001: do paper claims or engineer evidence improve a real decision? (2026-11-22)
 
 **Setup.** `research/experiments/pap-0001/` (pre-registered before any arm ran). Task: decide
