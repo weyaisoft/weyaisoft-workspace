@@ -349,9 +349,7 @@
                 "distance"
               ]
             },
-            "max_items": {
-              "limit": "data.list_items"
-            }
+            "max_items": 1024
           }
         }
       ]

@@ -3793,9 +3793,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -3830,9 +3828,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -4671,9 +4667,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -4864,9 +4858,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     },
@@ -4928,9 +4920,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -5107,9 +5097,7 @@
      "type": {
       "kind": "int",
       "min": 0,
-      "max": {
-       "limit": "data.list_items"
-      },
+      "max": 1024,
       "unit": "count"
      }
     }
@@ -5239,9 +5227,7 @@
      "type": {
       "kind": "int",
       "min": 0,
-      "max": {
-       "limit": "data.list_items"
-      },
+      "max": 1024,
       "unit": "count"
      },
      "only_when": {
@@ -5715,16 +5701,12 @@
         "row": {
          "kind": "int",
          "min": 1,
-         "max": {
-          "limit": "data.list_items"
-         },
+         "max": 1048576,
          "unit": "count"
         },
         "reason": {
          "kind": "text",
-         "max_bytes": {
-          "limit": "data.text_bytes"
-         },
+         "max_bytes": 200,
          "format": "plain"
         }
        },
@@ -5733,9 +5715,7 @@
         "reason"
        ]
       },
-      "max_items": {
-       "limit": "data.list_items"
-      }
+      "max_items": 1000
      }
     },
     {
@@ -6531,9 +6511,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     },
@@ -6577,9 +6555,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -6620,9 +6596,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -6660,9 +6634,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     },
@@ -6703,9 +6675,7 @@
      "direction": "out",
      "type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 200,
       "format": "plain"
      }
     }
@@ -6858,9 +6828,7 @@
      "name": "key",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 256,
       "format": "plain"
      },
      "purpose": "The value of the table's key field in that row, as text; empty when the table names no key field."
@@ -7353,9 +7321,7 @@
         "distance"
        ]
       },
-      "max_items": {
-       "limit": "data.list_items"
-      }
+      "max_items": 1024
      },
      "purpose": "Each capsule it is connected to or names, never all pairs: that box, which side it ends on (left_of, above), inside, overlapping, and the edge gap in px. Defined in the schema README."
     }
@@ -7691,9 +7657,7 @@
      "name": "value",
      "value_type": {
       "kind": "text",
-      "max_bytes": {
-       "limit": "data.text_bytes"
-      },
+      "max_bytes": 1024,
       "format": "plain"
      },
      "purpose": "The value it sent."
