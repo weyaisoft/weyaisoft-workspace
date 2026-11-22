@@ -4513,7 +4513,10 @@ export namespace value_types {
   export interface IntType {
     kind: IntTypeKind;
     min: number;
-    max: number;
+    /**
+     * A whole number, or a platform limit named by its setting id, which takes that setting's world value (core 35, REQ-0010: a count of items names data.list_items, a file's size data.file_bytes).
+     */
+    max: IntTypeMax;
     unit?: Token;
     /**
      * Values outside min..max that carry a meaning, e.g. -1 = use the place's gap.
@@ -4522,6 +4525,18 @@ export namespace value_types {
   }
 
   export type IntTypeKind = "int";
+
+  /**
+   * A whole number, or a platform limit named by its setting id, which takes that setting's world value (core 35, REQ-0010: a count of items names data.list_items, a file's size data.file_bytes).
+   */
+  export type IntTypeMax = number | LimitRef;
+
+  /**
+   * A platform limit named by its setting id, such as data.list_items or logic.value_bytes. The setting must be a limit (its definition has limit) whose value is a whole number; capc refuses any other.
+   */
+  export interface LimitRef {
+    limit: string;
+  }
 
   export interface IntTypeSpecialItem {
     value: number;
@@ -4616,13 +4631,6 @@ export namespace value_types {
    * A size bound: a whole number, or a platform limit named by its setting id, which stands for that setting's value in the world (REQ-0010, ARC-0007 point 4).
    */
   export type Bound = number | LimitRef;
-
-  /**
-   * A platform limit named by its setting id, such as data.list_items or logic.value_bytes. The setting must be a limit (its definition has limit) whose value is a whole number; capc refuses any other.
-   */
-  export interface LimitRef {
-    limit: string;
-  }
 
   export type TextTypeFormat = "plain" | "token" | "uri" | "text_key";
 

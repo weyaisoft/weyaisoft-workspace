@@ -6359,8 +6359,9 @@ pub mod value_types {
         pub kind: IntTypeKind,
         #[serde(rename = "min")]
         pub min: crate::Integer,
+        /// A whole number, or a platform limit named by its setting id, which takes that setting's world value (core 35, REQ-0010: a count of items names data.list_items, a file's size data.file_bytes).
         #[serde(rename = "max")]
-        pub max: crate::Integer,
+        pub max: IntTypeMax,
         #[serde(rename = "unit", default, deserialize_with = "crate::present")]
         pub unit: Option<Token>,
         /// Values outside min..max that carry a meaning, e.g. -1 = use the place's gap.
@@ -6371,6 +6372,22 @@ pub mod value_types {
     json_const!(
         IntTypeKind = r#""int""#
     );
+
+    /// A whole number, or a platform limit named by its setting id, which takes that setting's world value (core 35, REQ-0010: a count of items names data.list_items, a file's size data.file_bytes).
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum IntTypeMax {
+        Integer(crate::Integer),
+        LimitRef(LimitRef),
+    }
+
+    /// A platform limit named by its setting id, such as data.list_items or logic.value_bytes. The setting must be a limit (its definition has limit) whose value is a whole number; capc refuses any other.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LimitRef {
+        #[serde(rename = "limit")]
+        pub limit: String,
+    }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -6500,14 +6517,6 @@ pub mod value_types {
     pub enum Bound {
         Integer(crate::Integer),
         LimitRef(LimitRef),
-    }
-
-    /// A platform limit named by its setting id, such as data.list_items or logic.value_bytes. The setting must be a limit (its definition has limit) whose value is a whole number; capc refuses any other.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct LimitRef {
-        #[serde(rename = "limit")]
-        pub limit: String,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
