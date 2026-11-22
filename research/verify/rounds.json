@@ -91,6 +91,34 @@
    "kind": "results",
    "file": "results-final-5.json",
    "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-1-sonnet.json",
+   "date": "2026-11-22",
+   "note": "X posts (x-embed). Codex quota exhausted until ~2026-11-25, so verified by Claude Sonnet 5.5: same family as the extractor; Codex re-check pending."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-x-posts-1.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-recheck-1.json",
+   "date": "2026-11-22",
+   "note": "X posts (x-embed). Codex quota exhausted until ~2026-11-25, so verified by Claude Sonnet 5.5: same family as the extractor; Codex re-check pending."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-x-posts-recheck-1.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-final.json",
+   "date": "2026-11-22",
+   "note": "Claude Sonnet 5.5 (same family as extractor); Codex re-check pending quota reset."
   }
  ]
 }

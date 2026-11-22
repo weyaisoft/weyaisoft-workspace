@@ -436,6 +436,81 @@
       "limitations": [
         "Browser-support status as of 2021-08."
       ]
+    },
+    {
+      "id": "dhh-ev-0038",
+      "url": "https://x.com/dhh/status/1032050325513940992",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, own X account @dhh",
+      "locator": "X post text",
+      "summary": "2018-08-21, quote-post of another account's post (not used): Basecamp ('we') moved away from master/slave years ago; he had not considered 'the black/whitelist issue' and writes 'Completely agree'.",
+      "quote": "We moved away from master/slave at Basecamp years ago, but I hadn't even considered the black/whitelist issue.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "dhh-ev-0039",
+      "url": "https://x.com/dhh/status/1032050325513940992",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, own X account @dhh",
+      "locator": "X post text",
+      "summary": "Same post: being careful and deliberate about naming is a large part of software development; these are easy fixes that can be made universally.",
+      "quote": "Such a large part of software development is being careful and deliberate about naming things.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "dhh-ev-0040",
+      "url": "https://x.com/dhh/status/2059203600035819866",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, own X account @dhh",
+      "locator": "X post text",
+      "summary": "2026-05-26: Lexxy is one of the big upgrades in Basecamp 5, bringing tables, Markdown and live syntax highlighting.",
+      "quote": "Lexxy is one of the big upgrades in Basecamp 5. Finally we have tables! We have markdown! We have live syntax highlighting!",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "dhh-ev-0041",
+      "url": "https://x.com/dhh/status/2059203600035819866",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, own X account @dhh",
+      "locator": "X post text",
+      "summary": "Same post: Trix served them well for many years; Lexxy is a massive upgrade.",
+      "quote": "Trix served us well for many years, but Lexxy's arrival is a massive upgrade.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "dhh-ev-0042",
+      "url": "https://x.com/dhh/status/2059203600035819866",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, own X account @dhh",
+      "locator": "X post text",
+      "summary": "Same post: credits Meta for the underlying Lexical toolkit.",
+      "quote": "Big props to @meta for making the underlying Lexical toolkit",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Who built Lexxy is not stated in his text; the post he quotes (context only) credits others."
+      ]
+    },
+    {
+      "id": "dhh-ev-0043",
+      "url": "https://x.com/dhh/status/1032050325513940992",
+      "basis": "explicit",
+      "attribution": "David Heinemeier Hansson, own X account @dhh",
+      "locator": "X post text",
+      "summary": "Same post: 'Completely agree' and these are 'such easy fixes we can make universally'. What he agrees with is stated in the quoted post of another account, not in his text.",
+      "quote": "These are such easy fixes we can make universally.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "The object of 'Completely agree' and of 'these' is in another account's quoted post, which is not used; his text names only 'the black/whitelist issue'."
+      ]
     }
   ],
   "decisions": [
@@ -739,6 +814,29 @@
       "outcome": "He reports that open release 'worked' (people self-host and contribute); no figures. The release dates of the individual apps were not collected.",
       "questions": [
         "q-oss-commercialization"
+      ]
+    },
+    {
+      "id": "dhh-dec-0011",
+      "problem": "Stance on replacing master/slave and blacklist/whitelist terminology (his 2018 post).",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "As he reports it, Basecamp ('we') moved away from master/slave years before 2018. On 2018-08-21 he wrote that he 'hadn't even considered the black/whitelist issue', 'Completely agree', and called these 'easy fixes we can make universally'. What he agrees with is in another account's post, not his text, so reading this as support for replacing blacklist/whitelist is E-Profiles' inference; no replacement terms are in his text.",
+      "rationale": "Naming deserves care and deliberation (dhh-ev-0039).",
+      "basis": "inferred",
+      "evidence_ids": [
+        "dhh-ev-0038",
+        "dhh-ev-0039",
+        "dhh-ev-0043"
+      ],
+      "event_at": null,
+      "published_at": "2018-08-21",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Basecamp's master/slave move dated only as 'years ago' before 2018; whether blacklist/whitelist were replaced at Basecamp or in Rails is not in collected sources.",
+      "questions": [
+        "q-terminology-replacement"
       ]
     }
   ],

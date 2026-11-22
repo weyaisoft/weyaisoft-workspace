@@ -332,6 +332,18 @@
       "limitations": [
         "Who closed the issue is not in the payload; the timing matches PR #94's 'Closes #8'."
       ]
+    },
+    {
+      "id": "simon-willison-ev-0028",
+      "url": "https://x.com/simonw/status/1192130232498569216",
+      "basis": "explicit",
+      "attribution": "Simon Willison, own X account @simonw",
+      "locator": "X post text",
+      "summary": "2019-11-06, 'Random thought on semantic versioning': the ideal library version is something like 1.173, showing 173 new features released without once breaking backwards compatibility.",
+      "quote": "the ideal library version is something like 1.173 because it indicates that they released 173 new features without once breaking backwards compatibility",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
     }
   ],
   "decisions": [
@@ -589,6 +601,29 @@
       "outcome": "Range 2026-11-01 to 2026-11-18 in datasette-lite only; other repos and commit trailers not checked. Whether the layout is his convention or tool output is not stated.",
       "questions": [
         "q-agent-attribution"
+      ]
+    },
+    {
+      "id": "simon-willison-dec-0010",
+      "problem": "How often a library should bump its major version (stated preference, not a dated decision).",
+      "constraints": [],
+      "alternatives": [],
+      "choice": "Stated preference, not a decision: in a 'Random thought on semantic versioning' (2019-11-06) the ideal library version is 'something like 1.173', showing 173 new features without once breaking backwards compatibility; his 2019-12-30 sqlite-utils 2.0 post restates it ('the highest quality libraries are the 1.x versions with the highest sub-version').",
+      "rationale": "A high minor number indicates many features released without a break (simon-willison-ev-0028; simon-willison-ev-0005).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "simon-willison-ev-0028",
+        "simon-willison-ev-0005"
+      ],
+      "event_at": "2019-11-06",
+      "published_at": "2019-11-06",
+      "collected_at": "2026-11-22",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "A preference, not a rule he applied without exception: the same 2019-12-30 post that restates it announces a breaking sqlite-utils 2.0; that decision and its reason are recorded separately as simon-willison-dec-0002.",
+      "questions": [
+        "q-version-signalling",
+        "q-breaking-change"
       ]
     }
   ],

@@ -1,0 +1,54 @@
+{
+ "fixer": "claude-opus-5-5 (orchestrator)",
+ "results": [
+  {
+   "record_id": "dhh-dec-0012",
+   "engineer_id": "dhh",
+   "action": "removed",
+   "change": "A 37signals product announcement (Lexxy replaces Trix in Basecamp 5) with no attributable personal decision; evidence items kept.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-evo-0007",
+   "engineer_id": "dhh",
+   "action": "removed",
+   "change": "Company editor change, not a change in his own approach.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "dhh-dec-0011",
+   "engineer_id": "dhh",
+   "action": "fixed",
+   "change": "basis inferred, invented alternative removed, framed as a stance.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-dec-0016",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Constraint removed; outcome says only Cursor's main-host role was superseded.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-meth-0010",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "lifecycle current (no cited later source).",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-meth-0012",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "'Codex CLI' to 'Codex', verbatim 'all exits are still in context', image-only reply ev-0065 dropped.",
+   "added_evidence": []
+  },
+  {
+   "record_id": "peter-steinberger-meth-0014",
+   "engineer_id": "peter-steinberger",
+   "action": "fixed",
+   "change": "Renamed neutrally; basis inferred; design-feedback framing labelled as E-Profiles'.",
+   "added_evidence": []
+  }
+ ]
+}

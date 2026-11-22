@@ -1,0 +1,24 @@
+{
+ "date": "2026-11-22",
+ "curator": "claude-opus-5-5 (unreviewed by a human)",
+ "added": [
+  {
+   "bucket": "library-api-design",
+   "question": "q-terminology-replacement",
+   "proposed_in": "dhh.json",
+   "why": "No existing question covers it; checked against near matches (q-formatter-choice, q-api-naming, q-app-data-layer, q-agent-friendly-stack)."
+  },
+  {
+   "bucket": "code-style-tooling",
+   "question": "q-agent-code-guardrails",
+   "proposed_in": "peter-steinberger.json",
+   "why": "No existing question covers it; checked against near matches (q-formatter-choice, q-api-naming, q-app-data-layer, q-agent-friendly-stack)."
+  },
+  {
+   "bucket": "dependency-choice",
+   "question": "q-client-server-api",
+   "proposed_in": "theo.json",
+   "why": "No existing question covers it; checked against near matches (q-formatter-choice, q-api-naming, q-app-data-layer, q-agent-friendly-stack)."
+  }
+ ]
+}

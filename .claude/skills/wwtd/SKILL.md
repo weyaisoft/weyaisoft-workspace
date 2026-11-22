@@ -1,6 +1,6 @@
 ---
 name: wwtd
-description: "What would they do" - decide a course of action from E-Profiles evidence. Pick the option most aligned across researched engineers and offer an alternative when there is no clear choice. Run only when the user invokes /wwtd ($wwtd in Codex).
+description: 'What would they do: decide a course of action from E-Profiles evidence. Pick the option most aligned across researched engineers and offer an alternative when there is no clear choice. Run only when the user invokes /wwtd ($wwtd in Codex).'
 argument-hint: "[decision to make, optional constraints]"
 disable-model-invocation: true
 ---

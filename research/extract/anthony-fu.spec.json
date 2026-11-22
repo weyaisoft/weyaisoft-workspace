@@ -261,6 +261,138 @@
       "limitations": [
         "Advocacy; no measured outcome."
       ]
+    },
+    {
+      "id": "anthony-fu-ev-0022",
+      "url": "https://x.com/antfu7/status/1279149211523538944",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "2020-07-03, thread on formatting: point 1, Prettier alone is good and works out of the box.",
+      "quote": "1. Prettier Only is cool - It's out-of-box.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0023",
+      "url": "https://x.com/antfu7/status/1279149211523538944",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Point 2: if you need ESLint anyway, it formats as well as Prettier and is more configurable.",
+      "quote": "2. If you need to use ESLint, it can do the formatting as good as Prettier - and more configurable",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0024",
+      "url": "https://x.com/antfu7/status/1279149212974776320",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Point 3: Prettier plus ESLint still needs a lot of configuration.",
+      "quote": "3. Prettier + ESLint still needs a lot of configs - It doesn't make your life easier.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0025",
+      "url": "https://x.com/antfu7/status/1279149212974776320",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Point 4: ESLint gives full control, Prettier does not; mixing them feels weird.",
+      "quote": "4. You can have full control in ESLint but not in Prettier, mixing them together feels weird.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0026",
+      "url": "https://x.com/antfu7/status/1279149212974776320",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Point 5: doubts that parsing twice can be faster, hedged ('maybe I am wrong').",
+      "quote": "5. I don't think parsing two times can be faster (maybe I am wrong)",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0027",
+      "url": "https://x.com/antfu7/status/1679184417930059777",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "2023-07-12: proposes a four-digit SemVer.",
+      "quote": "I'd propose a 4-digit semver:",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0028",
+      "url": "https://x.com/antfu7/status/1679184417930059777",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Same post: the format epoch.major.minor.patch.",
+      "quote": "epoch.major.minor.patch",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0029",
+      "url": "https://x.com/antfu7/status/1679184417930059777",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Same post: major marks technical breaking changes that may not affect many usages.",
+      "quote": "Major indicates there are technical breaking changes, but not necessarily affect many usages.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0030",
+      "url": "https://x.com/antfu7/status/1679184417930059777",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, own X account @antfu7",
+      "locator": "X post text",
+      "summary": "Same post: the new epoch digit marks an overhaul rewrite or massive update that usually needs migrations, 'Or for marketing.'",
+      "quote": "The new Epoch digit indicates an overhaul rewrite or massive update that usually requires migrations. Or for marketing.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0031",
+      "url": "https://antfu.me/posts/epoch-semver",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, first-party site antfu.me",
+      "locator": "post 'Epoch Semantic Versioning', section 'Epoch Semantic Versioning'",
+      "summary": "2025 post: in an ideal world SemVer would have four numbers, EPOCH.MAJOR.MINOR.PATCH.",
+      "quote": "In an ideal world, I would wish SemVer to have 4 numbers:",
+      "limitations": [
+        "Page is a live revision edited after first publication."
+      ]
+    },
+    {
+      "id": "anthony-fu-ev-0032",
+      "url": "https://antfu.me/posts/epoch-semver",
+      "basis": "explicit",
+      "attribution": "Anthony Fu, first-party site antfu.me",
+      "locator": "post 'Epoch Semantic Versioning', section 'Epoch Semantic Versioning'",
+      "summary": "Same section: it is too late for the whole ecosystem to adopt a new versioning scheme, so he extends SemVer instead.",
+      "quote": "But, of course, it’s too late for the entire ecosystem to adopt a new versioning scheme.",
+      "limitations": [
+        "Page is a live revision edited after first publication."
+      ]
     }
   ],
   "decisions": [
@@ -536,6 +668,63 @@
       "questions": [
         "q-version-signalling"
       ]
+    },
+    {
+      "id": "anthony-fu-dec-0011",
+      "problem": "Format code with Prettier, ESLint, or both (2020).",
+      "constraints": [
+        "ESLint needed for the project"
+      ],
+      "alternatives": [
+        "Prettier only (works out of the box)",
+        "Prettier plus ESLint"
+      ],
+      "choice": "When ESLint is needed, let ESLint do the formatting rather than combining it with Prettier (2020-07-03); he grants that Prettier alone works out of the box.",
+      "rationale": "ESLint formats as well as Prettier and is more configurable; Prettier plus ESLint still needs a lot of configuration; ESLint gives full control and mixing feels weird; he doubts parsing twice is faster, hedged (anthony-fu-ev-0023 to anthony-fu-ev-0026).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anthony-fu-ev-0022",
+        "anthony-fu-ev-0023",
+        "anthony-fu-ev-0024",
+        "anthony-fu-ev-0025",
+        "anthony-fu-ev-0026"
+      ],
+      "event_at": "2020-07-03",
+      "published_at": "2020-07-03",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Earliest collected statement of the stance in his 2022 post (anthony-fu-dec-0003), which gives overlapping reasons. The thread's preceding post is not collected separately and is not cited.",
+      "questions": [
+        "q-formatter-choice"
+      ]
+    },
+    {
+      "id": "anthony-fu-dec-0012",
+      "problem": "How version numbers should separate small technical breaks from big overhauls (2023).",
+      "constraints": [],
+      "alternatives": [
+        "Three-number SemVer (implied by 'a 4-digit semver')"
+      ],
+      "choice": "Proposed ('I'd propose', 2023-07-12) a four-number scheme epoch.major.minor.patch: major for technical breaking changes that may not affect many usages, a new epoch digit for overhaul rewrites or massive updates that usually need migrations, 'Or for marketing.'",
+      "rationale": "Separate technical breaks from overhauls (anthony-fu-ev-0029, anthony-fu-ev-0030).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "anthony-fu-ev-0027",
+        "anthony-fu-ev-0028",
+        "anthony-fu-ev-0029",
+        "anthony-fu-ev-0030",
+        "anthony-fu-ev-0032"
+      ],
+      "event_at": "2023-07-12",
+      "published_at": "2023-07-12",
+      "collected_at": "2026-11-22",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "In 2025 he still called four numbers the ideal but 'too late for the entire ecosystem' and proposed encoding the epoch in the first number instead (anthony-fu-dec-0010; anthony-fu-evo-0005).",
+      "questions": [
+        "q-version-signalling"
+      ]
     }
   ],
   "methods": [
@@ -679,6 +868,28 @@
       "reason": "Zero-major limited how well versions communicate changes and wasted part of the scheme.",
       "reason_basis": "explicit",
       "evidence_ids": [
+        "anthony-fu-ev-0014"
+      ]
+    },
+    {
+      "id": "anthony-fu-evo-0005",
+      "change": "From proposing a four-digit epoch.major.minor.patch scheme (X post, 2023-07-12) to Epoch Semantic Versioning, which keeps three numbers and puts EPOCH*1000 + MAJOR in the first (2025-01-07); the 2025 post still calls four numbers the ideal. The 2025 post does not cite the 2023 X post: linking the two as one change is E-Profiles' reading.",
+      "event_at": "2025-01-07",
+      "published_at": "2025-01-07",
+      "collected_at": "2026-11-22",
+      "before_ids": [
+        "anthony-fu-dec-0012"
+      ],
+      "after_ids": [
+        "anthony-fu-dec-0010"
+      ],
+      "reason": "E-Profiles' reading: the 2025 post says four numbers would be ideal but 'it's too late for the entire ecosystem to adopt a new versioning scheme' (anthony-fu-ev-0031; anthony-fu-ev-0032), so he extends SemVer instead; it gives this as the reason for extending SemVer, not as a revision of the 2023 proposal.",
+      "reason_basis": "inferred",
+      "evidence_ids": [
+        "anthony-fu-ev-0027",
+        "anthony-fu-ev-0028",
+        "anthony-fu-ev-0031",
+        "anthony-fu-ev-0032",
         "anthony-fu-ev-0014"
       ]
     }

@@ -3,8 +3,8 @@
   "engineer_id": "dhh",
   "name": "David Heinemeier Hansson (DHH)",
   "status": "researching",
-  "as_of": "2026-11-21",
-  "summary": "Small sample (37 evidence records): his rails/rails issues, PRs and comments 2016-2024 and his HEY World posts 2021 and 2025-12 to 2026-06. Rails defaults: he made Webpacker the Rails 6 JavaScript default (2018), then reversed it in 2021. ES6 everywhere, HTTP/2 and import maps made transpiling and bundling not worth their complexity for most new apps, so Rails 7 defaults to import maps with no node, and Webpack is opt-in. Propshaft replaced Sprockets for the same #nobuild reason (2023-24). Rails 8 makes database-backed Solid Queue, Cache and Cable the defaults, so a database is the only dependency, instead of Redis, database-specific or commercial backends. He relented on shipping RuboCop and proposed a very light, overridable preset, and rejected one uniform style ('meant for Go'). He moved Puma's default from 5 to 2 threads on tail-latency evidence from 37signals apps and others' benchmarks. AI: in-editor autocomplete left him cold; from 2026-01 he promotes autonomous agents under supervised review, though not vibe coding for professional work. He runs a personal agent in an isolated VM, opposes AI-contribution barriers in open source, and announces 37signals' moves: Basecamp access via API + CLI + skill, and ONCE turned from one-time-fee sales into free source and a shared app server, with Fizzy under the O'Saasy licence.",
+  "as_of": "2026-11-22",
+  "summary": "Small sample (42 evidence records): his rails/rails issues, PRs and comments 2016-2024 and his HEY World posts 2021 and 2025-12 to 2026-06. Rails defaults: he made Webpacker the Rails 6 JavaScript default (2018), then reversed it in 2021. ES6 everywhere, HTTP/2 and import maps made transpiling and bundling not worth their complexity for most new apps, so Rails 7 defaults to import maps with no node, and Webpack is opt-in. Propshaft replaced Sprockets for the same #nobuild reason (2023-24). Rails 8 makes database-backed Solid Queue, Cache and Cable the defaults, so a database is the only dependency, instead of Redis, database-specific or commercial backends. He relented on shipping RuboCop and proposed a very light, overridable preset, and rejected one uniform style ('meant for Go'). He moved Puma's default from 5 to 2 threads on tail-latency evidence from 37signals apps and others' benchmarks. AI: in-editor autocomplete left him cold; from 2026-01 he promotes autonomous agents under supervised review, though not vibe coding for professional work. He runs a personal agent in an isolated VM, opposes AI-contribution barriers in open source, and announces 37signals' moves: Basecamp access via API + CLI + skill, and ONCE turned from one-time-fee sales into free source and a shared app server, with Fizzy under the O'Saasy licence. X posts add two 37signals changes he reports as 'we': Basecamp dropped master/slave terminology years before 2018 (he 'completely' agreed with another account's post on 'the black/whitelist issue'), and Basecamp 5 replaced the Trix editor with Lexxy on Meta's Lexical (announced 2026-05).",
   "principles": [
     {
       "statement": "Move forward by taking things out of framework defaults once the platform makes them unnecessary, keeping the old path as an opt-in",
@@ -73,7 +73,8 @@
     "Outcomes are unmeasured in collected sources: no data on the no-build default, Solid defaults vs Redis, or the Puma change after merge. The Puma thread records the decision, not the merged commit.",
     "Two posts disagree on Fizzy's licence ('permissive' vs O'Saasy with SaaS rights reserved); repository licences not checked.",
     "37signals product decisions (Basecamp agent access, ONCE) are narrated by him as 'we'; his personal share is not established.",
-    "37signals podcast and YouTube not inspected; speaker segmentation needed."
+    "37signals podcast and YouTube not inspected; speaker segmentation needed.",
+    "X coverage is limited to posts linked from other collected sources (collected 2026-11-22 via X's public embed endpoint, no login); there is no timeline, so X-derived records are a non-random sample. t.co links in them are unresolved and some posts are truncated at ~280 characters. 4 of 6 collected posts were hardware, cars or general remarks and were skipped."
   ],
   "evidence_ids": [
     "dhh-ev-0001",
@@ -112,6 +113,12 @@
     "dhh-ev-0034",
     "dhh-ev-0035",
     "dhh-ev-0036",
-    "dhh-ev-0037"
+    "dhh-ev-0037",
+    "dhh-ev-0038",
+    "dhh-ev-0039",
+    "dhh-ev-0040",
+    "dhh-ev-0041",
+    "dhh-ev-0042",
+    "dhh-ev-0043"
   ]
 }

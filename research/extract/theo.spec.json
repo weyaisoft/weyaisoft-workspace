@@ -1068,6 +1068,33 @@
       "limitations": [
         "Auto-generated captions: wording may contain transcription errors; quote chosen from a stretch that reads correctly."
       ]
+    },
+    {
+      "id": "theo-ev-0078",
+      "url": "https://x.com/theo/status/1438434802839945220",
+      "basis": "explicit",
+      "attribution": "Theo Browne, own X account @theo",
+      "locator": "X post text",
+      "summary": "2021-09-16: still excited about tRPC; rebuilt the entire Round API using it.",
+      "quote": "Still not over the #tRPC hype. Rebuilt the entire Round API using it.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "What Round is, is not stated in the post."
+      ]
+    },
+    {
+      "id": "theo-ev-0079",
+      "url": "https://x.com/theo/status/1438434802839945220",
+      "basis": "explicit",
+      "attribution": "Theo Browne, own X account @theo",
+      "locator": "X post text",
+      "summary": "Same post: if you build a dynamic app with Next.js you 'should probably' use it (the linked target is unresolved; read as tRPC from the preceding line); 'It feels like @prisma for your APIs.'",
+      "quote": "If you are building a dynamic app with Next.js, you should probably be using https://t.co/rvOMgdxyrq. It feels like @prisma for your APIs.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known.",
+        "That the recommendation is tRPC is read from the #tRPC line, not from the link."
+      ]
     }
   ],
   "decisions": [
@@ -1609,6 +1636,30 @@
       "outcome": "Not published in collected sources as of 2026-11-21.",
       "questions": [
         "q-instruction-upkeep"
+      ]
+    },
+    {
+      "id": "theo-dec-0020",
+      "problem": "How the client of a dynamic Next.js app should call its own API.",
+      "constraints": [
+        "Dynamic app built with Next.js"
+      ],
+      "alternatives": [],
+      "choice": "Rebuilt the entire Round API with tRPC (2021-09-16) and recommended, tentatively ('should probably'), that dynamic Next.js apps use it (read as tRPC; link unresolved).",
+      "rationale": "'It feels like @prisma for your APIs' (theo-ev-0079); further reasons were in a thread that was not collected.",
+      "basis": "explicit",
+      "evidence_ids": [
+        "theo-ev-0078",
+        "theo-ev-0079"
+      ],
+      "event_at": "2021-09-16",
+      "published_at": "2021-09-16",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Earliest collected tRPC adoption, before create-t3-app wired tRPC in by default (theo-meth-0003). Later API-layer choices (e.g. Convex for T3 Chat, theo-dec-0014) are not linked to this in his statements.",
+      "questions": [
+        "q-client-server-api"
       ]
     }
   ],

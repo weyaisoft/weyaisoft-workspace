@@ -487,6 +487,447 @@
       "limitations": [
         "One project's setup; efficiency is his impression."
       ]
+    },
+    {
+      "id": "peter-steinberger-ev-0038",
+      "url": "https://x.com/steipete/status/1951058436030079159",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-07-31: ran one data-flow question about a complex VibeTunnel feature through Qwen3-Coder (960GB FP16 via Alibaba Cloud), Gemini and Claude Code; reports Qwen gave up, Gemini nailed it, Claude Code Sonnet was still working ('so slow').",
+      "quote": "Tried the top of the line open model Qwen3-Coder with a data flow question on a complex @VibeTunnel feature, Gemini and Claude Code.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0039",
+      "url": "https://x.com/steipete/status/1951288839814725862",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-08-01: compared Claude Code, Crush and OpenCode (the latter two with Qwen 3 Coder): Claude wins, OpenCode really good, Crush stuck in an edit loop.",
+      "quote": "claude wins, opencode is really good, crush is stuck in an edit loop.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0040",
+      "url": "https://x.com/steipete/status/1954691261279146029",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-08-10: his favourite setup 'rn': Cursor, a few tabs of Claude Code, one Gemini and a GPT-5 sidebar; Chrome on the other screen.",
+      "quote": "Cursor, a few tabs of claude code, one gemini and GPT-5 sidebar.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used.",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0041",
+      "url": "https://x.com/steipete/status/1954691261279146029",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Why Cursor rather than VS Code: tab completion is better and editing code directly is sometimes faster than prompting.",
+      "quote": "Why still Cursor and not VSCode? Tab completion is better, sometimes it's just faster to edit code directly than prompting everything.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0042",
+      "url": "https://x.com/steipete/status/1955781673670340796",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-08-14, 'still in love with this setup': GPT-5 in Cursor for code reviews, Gemini for fixing tests.",
+      "quote": "GPT-5 in Cursor is amazing for code reviews. Gemini's great for fixing tests.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0043",
+      "url": "https://x.com/steipete/status/1955781673670340796",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: an Opus/Sonnet combination for plan mode.",
+      "quote": "Opus/Sonnet combination for plan mode rules.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0044",
+      "url": "https://x.com/steipete/status/1955781673670340796",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: command-clicking files to open them in the editor saves time compared with a pure terminal.",
+      "quote": "Being able to command-click on files to immediately open them in the editor is a huge time saver vs pure Terminal.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0045",
+      "url": "https://x.com/steipete/status/1956340397900177686",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-08-15: tried a tool behind an unresolved link; liked its worktree management but not that it wraps Claude: inline diffs, the todo list, cancelling and plan mode are lost. 'Can't beat the terminal!'",
+      "quote": "not a fan of wrapping claude. You lose features: I don't see inline diffs, no todo list, can't cancel, no plan mode.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used.",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0046",
+      "url": "https://x.com/steipete/status/1958233967548850235",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-08-20: 'Prompts are code.' Opus builds, then he feeds the same rambling prompt to GPT-5 to verify, and it finds holes in the implementation.",
+      "quote": "Opus builds -> I feed same rambling to GPT-5 to verify and it finds the holes in the implementation.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0047",
+      "url": "https://x.com/steipete/status/1958233967548850235",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: increasingly convinced he should preserve his English prompts ('ramblings').",
+      "quote": "I'm more and more convinced that I need to preserve my english ramblings.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0048",
+      "url": "https://x.com/steipete/status/1958233967548850235",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: 'for now' stores some of the more complex prompts as reformatted feature specs in Markdown files.",
+      "quote": "For now I store some of the more compelx one as reformatted feature specs in md files",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0049",
+      "url": "https://x.com/steipete/status/1960114479028486429",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-08-25: went 'fully back' to Ghostty for his main setup, VS Code on the side to look up code, Cursor/GPT-5 for reviews (sometimes also the CLI).",
+      "quote": "Went fully back to Ghostty for my main setup, with VS Code on the side to look up code and Cursor/GPT-5 for reviews (sometimes also the cli).",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0050",
+      "url": "https://x.com/steipete/status/1960114479028486429",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Reason: VS Code's terminal is too unstable, with freezes when pasting large text; 'Nothing beats Ghostty.'",
+      "quote": "VS Code's terminal is too unstable, had plenty freezes when pasting in large amounts of text. Nothing beats Ghostty.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0051",
+      "url": "https://x.com/steipete/status/1963411717192651154",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-09-04: adding ast-grep 'has been a huge win' for his codebase; it keeps agents from boundary violations and writing crappy code.",
+      "quote": "Adding ast-grep has been a huge win for my codebase. Keeps agents from boundary violations and writing crappy code.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used.",
+        "Contains an unresolved t.co link; its target is not known.",
+        "Codebase not named."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0052",
+      "url": "https://x.com/steipete/status/1963411717192651154",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Example rule from the same post: flag .insertInto('profiles') outside lib/db/** (the stated purpose is cut off).",
+      "quote": "flag .insertInto('profiles') outside lib/db/**",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0053",
+      "url": "https://x.com/steipete/status/1973838406099874130",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-02: started adding a 'textual design system' to his agents file: high-level principles such as filters above tables, use of cards, error handling, when to use toasts, extended logging.",
+      "quote": "I started to add a “textual design system” to my agents file that explains high level principles how I e.g want filters above tables",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0054",
+      "url": "https://x.com/steipete/status/1973838406099874130",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: he says it further helps with small prompts.",
+      "quote": "That further helps with small prompts.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0055",
+      "url": "https://x.com/steipete/status/1977175451408990379",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-12: to explain CSS he draws the model a drawing, which he finds faster than words; one example where content was present but misaligned.",
+      "quote": "when i wanna explain css I just draw the model a drawing, faster than using words.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known.",
+        "Single example; the drawing and result are behind the link."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0056",
+      "url": "https://x.com/steipete/status/1977466373363437914",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-12: Codex is 'the quiet one' that works slow and steady and gets things done; Claude is better for infra, tests and tooling.",
+      "quote": "codex is more the quiet one that works slow & steady and gets shit done. Claude’s better for infra/tests/tooling tho.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0057",
+      "url": "https://x.com/steipete/status/1977466373363437914",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: Claude still creates too many Markdown files; the more he uses both, the more Claude irritates him.",
+      "quote": "Claude is still insufferable with creating millions of markdowns.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0058",
+      "url": "https://x.com/steipete/status/1977472427354632326",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-12: compiling 300k lines took 9.7 s, so he switched the TypeScript compiler to the Go rewrite: 0.83 s.",
+      "quote": "Got annoyed that compiling 300k lines takes 9.7 seconds so switched the TypeScript compiler to the new go rewrite and we back at 0.83 seconds.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used.",
+        "Self-reported timings; codebase, hardware and method not stated."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0059",
+      "url": "https://x.com/steipete/status/1977472427354632326",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: linting took 20 s with ESLint and about 4 s with Biome.",
+      "quote": "Linting took 20 sec with eslint and down to ~4 with biome.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used.",
+        "Self-reported timings; conditions not stated."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0060",
+      "url": "https://x.com/steipete/status/1977498385172050258",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-12: advises instructing agents (in the agents file) to make atomic commits and avoid the staging dance.",
+      "quote": "Instruct agents to do atomic commits, avoid the whole staging dance (put in agents file):",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0061",
+      "url": "https://x.com/steipete/status/1977498385172050258",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "The rule text: commit only the files you touched and list each path explicitly (git commit -m ... -- path1 path2 for tracked files); the rest of the rule is cut off.",
+      "quote": "Keep commits atomic: commit only the files you touched and list each path explicitly.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0062",
+      "url": "https://x.com/steipete/status/1977745596380279006",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-13: his tmux experiment: mentioning it gives Codex basically the same feature as Claude's background runner tool, so the agent loop no longer stalls on pnpm run dev.",
+      "quote": "Mention this and it gives codex basically the same feature as claude's background runner tool. No more agent loop stalling when running pnpm run dev!",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known.",
+        "The exact instruction is behind the unresolved link."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0063",
+      "url": "https://x.com/steipete/status/1977762275302789197",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-13: tmux plus chrome-devtools: 'Loop fully closed.'",
+      "quote": "tmux + chrome-devtools is next level. Loop fully closed.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0064",
+      "url": "https://x.com/steipete/status/1978099041884897517",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-14: instead of massaging Codex into one long-running task, queue messages; 'simple wins'.",
+      "quote": "you can try to massage codex to do a long-running task, or just queue messages. simple wins.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0065",
+      "url": "https://x.com/steipete/status/1978111714685063640",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-14: his own reply (per the payload's reply metadata) to his queue-messages post: back from the shower, 'All done.' Image only; what was done is not stated in the text.",
+      "quote": "Came back from the shower. All done.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0066",
+      "url": "https://x.com/steipete/status/1973834765737603103",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-10-02: several times Codex got 'scared': after 40 minutes of a huge refactor it reverted everything, saying it had underestimated the work.",
+      "quote": "It chugged along a huge refactor and then reverted everything 40 min in, and explaining that it under-estimated the work.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0067",
+      "url": "https://x.com/steipete/status/1973834765737603103",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same post: encouraging it makes it finish, much faster since the work is still in context.",
+      "quote": "Gotta encourage it like a kid, then it finishes (much much faster since all exits are still in context)",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0068",
+      "url": "https://x.com/steipete/status/1997380251081490717",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-12-06, quote-post of another account's post (not used): he mostly uses LLMs to write code and says you still 'feel' when something is harder than it should be, the model struggles or pushes back, cannot one-shot a request, or the abstraction is bad; it takes experience.",
+      "quote": "You “feel” if sth is harder than it should be, if the model is struggling or pushing back, if it can’t one-shot what you asked, if the abstraction is bad - it takes experience just like writing code by hand",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0069",
+      "url": "https://x.com/steipete/status/1997412175615246603",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-12-06: instead of a plan mode in Codex, say 'let's discuss' in the prompt.",
+      "quote": "just say \"let's discuss\" as part of your prompt.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Contains an unresolved t.co link; its target is not known."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0070",
+      "url": "https://x.com/steipete/status/2001228002953158928",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "2025-12-17: plan mode was a hack for models that did not follow instructions and started coding before a clear go; not needed with the GPT models or Opus 4.5.",
+      "quote": "plan mode was a hack for models that don't follow instructions correctly and started coding before a clear go. Not needed with the gpt models or Opus 4.5.",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Quote-post of another account's post (context only)."
+      ]
+    },
+    {
+      "id": "peter-steinberger-ev-0071",
+      "url": "https://x.com/steipete/status/1956340397900177686",
+      "basis": "explicit",
+      "attribution": "Peter Steinberger, own X account @steipete",
+      "locator": "X post text",
+      "summary": "Same 2025-08-15 post: he built worktree support into VibeTunnel (sentence cut off).",
+      "quote": "I built worktree support into @VibeTunnel and",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "Post text is truncated in the collected copy (~280 chars); only the visible text is used."
+      ]
     }
   ],
   "decisions": [
@@ -901,6 +1342,115 @@
       "questions": [
         "q-agent-friendly-stack"
       ]
+    },
+    {
+      "id": "peter-steinberger-dec-0016",
+      "problem": "Which editor, agents and models to combine for daily agent-driven development (August 2025).",
+      "constraints": [],
+      "alternatives": [
+        "VS Code instead of Cursor",
+        "A pure terminal setup"
+      ],
+      "choice": "Cursor as the host with a few Claude Code tabs, one Gemini and a GPT-5 sidebar (2025-08-10); on 2025-08-14 he lists GPT-5 in Cursor for code reviews, Gemini for fixing tests and an Opus/Sonnet combination for plan mode.",
+      "rationale": "Cursor over VS Code for better tab completion and because editing directly is sometimes faster than prompting (peter-steinberger-ev-0041); command-clicking files into the editor saves time versus a pure terminal (peter-steinberger-ev-0044). Model roles are given as impressions only ('amazing for code reviews', 'great for fixing tests').",
+      "basis": "explicit",
+      "evidence_ids": [
+        "peter-steinberger-ev-0040",
+        "peter-steinberger-ev-0041",
+        "peter-steinberger-ev-0042",
+        "peter-steinberger-ev-0043",
+        "peter-steinberger-ev-0044",
+        "peter-steinberger-ev-0049"
+      ],
+      "event_at": "2025-08-10",
+      "published_at": "2025-08-10",
+      "collected_at": "2026-11-22",
+      "lifecycle": "superseded",
+      "supersedes": null,
+      "outcome": "On 2025-08-25 (fifteen days after the 2025-08-10 setup post, eleven after the 2025-08-14 post) he went 'fully back to Ghostty' for his main setup, keeping Cursor/GPT-5 for reviews (peter-steinberger-ev-0049; peter-steinberger-evo-0009). Only Cursor's role as main host was superseded; GPT-5 in Cursor for code reviews is not reported as dropped.",
+      "questions": [
+        "q-model-defaults",
+        "q-review-who"
+      ]
+    },
+    {
+      "id": "peter-steinberger-dec-0017",
+      "problem": "Whether to run Claude Code through a tool that wraps it (here, one with worktree management) or directly in the terminal.",
+      "constraints": [
+        "Claude Code features he relies on: inline diffs, todo list, cancel, plan mode"
+      ],
+      "alternatives": [
+        "A wrapper tool around Claude Code (behind an unresolved link; liked for its worktree management)"
+      ],
+      "choice": "Stay with Claude Code in the terminal rather than a wrapper (2025-08-15); he says he built worktree support into VibeTunnel instead (sentence cut off).",
+      "rationale": "Wrapping loses inline diffs, the todo list, cancelling and plan mode (peter-steinberger-ev-0045).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "peter-steinberger-ev-0045",
+        "peter-steinberger-ev-0071"
+      ],
+      "event_at": "2025-08-15",
+      "published_at": "2025-08-15",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": null,
+      "questions": [
+        "q-tool-adoption"
+      ]
+    },
+    {
+      "id": "peter-steinberger-dec-0018",
+      "problem": "Speed up TypeScript compile and lint times in a large codebase.",
+      "constraints": [
+        "About 300k lines of TypeScript (codebase not named)"
+      ],
+      "alternatives": [
+        "The existing TypeScript compiler (9.7 s)",
+        "ESLint (20 s)"
+      ],
+      "choice": "Switched to the Go rewrite of the TypeScript compiler (2025-10-12); reports linting at about 4 s with Biome versus 20 s with ESLint.",
+      "rationale": "Compile time annoyed him (peter-steinberger-ev-0058).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "peter-steinberger-ev-0058",
+        "peter-steinberger-ev-0059"
+      ],
+      "event_at": "2025-10-12",
+      "published_at": "2025-10-12",
+      "collected_at": "2026-11-22",
+      "lifecycle": "current",
+      "supersedes": null,
+      "outcome": "Self-reported: compile 9.7 s to 0.83 s; lint 20 s to ~4 s. No artifacts or conditions; build timing cut off in the collected copy.",
+      "questions": [
+        "q-build-toolchain"
+      ]
+    },
+    {
+      "id": "peter-steinberger-dec-0019",
+      "problem": "Which of Codex and Claude to use for which work (October 2025).",
+      "constraints": [
+        "Uses both Codex and Claude"
+      ],
+      "alternatives": [
+        "Claude for everything"
+      ],
+      "choice": "Prefers Codex, 'the quiet one' that works slow and steady, while judging Claude better for infra, tests and tooling (2025-10-12).",
+      "rationale": "Claude creates 'millions of markdowns' and irritates him more the more he uses both (peter-steinberger-ev-0057); Codex 'gets shit done' (peter-steinberger-ev-0056).",
+      "basis": "explicit",
+      "evidence_ids": [
+        "peter-steinberger-ev-0056",
+        "peter-steinberger-ev-0057"
+      ],
+      "event_at": "2025-10-12",
+      "published_at": "2025-10-12",
+      "collected_at": "2026-11-22",
+      "lifecycle": "historical",
+      "supersedes": null,
+      "outcome": "Two days later he names Codex his daily driver (peter-steinberger-dec-0004). By 2026-07-05 his rules route tests and CI fixes to Codex in Claude-orchestrated sessions (peter-steinberger-evo-0011).",
+      "questions": [
+        "q-model-defaults"
+      ]
     }
   ],
   "methods": [
@@ -1005,6 +1555,193 @@
       "supersedes": null,
       "questions": [
         "q-agent-task-brief"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0006",
+      "name": "Re-feed the original prompt to a second model to verify",
+      "description": "Keep the original free-form prompt; after one model builds (Opus), give the same prompt to a model from another family (GPT-5) to verify the implementation, which he says finds its holes. 'For now' he stores some of the more complex prompts as reformatted feature specs in Markdown files.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "peter-steinberger-ev-0046",
+        "peter-steinberger-ev-0047",
+        "peter-steinberger-ev-0048"
+      ],
+      "conditions": [
+        "August 2025; Opus building, GPT-5 verifying",
+        "Some of the more complex prompts kept as feature specs"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-review-who",
+        "q-agent-task-brief"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0007",
+      "name": "Mechanical ast-grep rules to keep agents inside architecture boundaries",
+      "description": "Add ast-grep rules that flag boundary violations in agent-written code, e.g. .insertInto('profiles') outside lib/db/**; he calls it a huge win that keeps agents from boundary violations and writing crappy code.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "peter-steinberger-ev-0051",
+        "peter-steinberger-ev-0052"
+      ],
+      "conditions": [
+        "His codebase, September 2025 (not named)"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-code-guardrails"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0008",
+      "name": "Textual design system in the agents file",
+      "description": "Put high-level UI and behaviour principles in the agents file (filters above tables, when to use cards, error handling, toasts, extended logging) so prompts can stay small. Extends his agents-file practice (peter-steinberger-meth-0003).",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "peter-steinberger-ev-0053",
+        "peter-steinberger-ev-0054"
+      ],
+      "conditions": [
+        "UI work, from October 2025"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-task-brief",
+        "q-instruction-upkeep"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0009",
+      "name": "Run long-lived processes in tmux so the agent loop does not stall",
+      "description": "Tell Codex to use tmux for long-running commands such as pnpm run dev; he says this gives Codex basically the same feature as Claude's background runner tool and stops the loop stalling. With chrome-devtools added he calls the loop 'fully closed'. The exact instruction is behind an unresolved link. Extends his close-the-loop method (peter-steinberger-meth-0001).",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "peter-steinberger-ev-0062",
+        "peter-steinberger-ev-0063"
+      ],
+      "conditions": [
+        "Codex CLI without a built-in background runner, October 2025",
+        "Web projects with a dev server"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-harness-core-scope",
+        "q-proof"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0010",
+      "name": "Agents-file rule: atomic commits listing each path",
+      "description": "Instruct agents in the agents file to commit only the files they touched, listing each path explicitly (git commit -m \"<scoped message>\" -- path1 path2 for tracked files), avoiding the staging dance; the rest of the rule is cut off in the collected copy. The post does not say whether several agents share one checkout; relating it to the shared-checkout practice in peter-steinberger-dec-0006 and the later task-owned worktrees (peter-steinberger-evo-0005) is E-Profiles' reading.",
+      "basis": "explicit",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "peter-steinberger-ev-0060",
+        "peter-steinberger-ev-0061"
+      ],
+      "conditions": [
+        "Rule placed in the agents file, October 2025"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-parallel-agent-workspace"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0011",
+      "name": "Draw the layout for the model",
+      "description": "To explain a CSS layout problem, give the model a drawing instead of words; he finds it faster. One example (content present but misaligned).",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "peter-steinberger-ev-0055"
+      ],
+      "conditions": [
+        "CSS/layout fixes"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-task-brief"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0012",
+      "name": "Keep long Codex tasks going with encouragement and queued messages",
+      "description": "E-Profiles synthesis of separate posts the source does not link. (1) 2025-10-02: when Codex abandons a long task (it reverted a huge refactor after 40 minutes, saying it had underestimated the work), encourage it and it finishes, and it finishes much faster since 'all exits are still in context' (his words). (2) 2025-10-14: rather than massaging Codex into a long-running task, 'just queue messages'.",
+      "basis": "inferred",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "peter-steinberger-ev-0066",
+        "peter-steinberger-ev-0067",
+        "peter-steinberger-ev-0064"
+      ],
+      "conditions": [
+        "Codex, October 2025",
+        "Long refactors (post 1)"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-agent-task-brief"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0013",
+      "name": "Compare agents side by side on one real question",
+      "description": "E-Profiles reading of two separate ad hoc comparisons, not a method he states. 2025-07-31: he ran a data-flow question on a complex VibeTunnel feature through Qwen3-Coder, Gemini and Claude Code and posted the results (Qwen gave up, Gemini nailed it, Claude Code still working). 2025-08-01: he posted a comparison of Claude Code, Crush and OpenCode (the latter two with Qwen 3 Coder: Claude wins, OpenCode really good, Crush in an edit loop); the task is not stated.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "peter-steinberger-ev-0038",
+        "peter-steinberger-ev-0039"
+      ],
+      "conditions": [
+        "July-August 2025",
+        "One task per comparison (task stated only for the first); no repeated runs reported"
+      ],
+      "validation": null,
+      "lifecycle": "historical",
+      "supersedes": null,
+      "questions": [
+        "q-tool-adoption"
+      ]
+    },
+    {
+      "id": "peter-steinberger-meth-0014",
+      "name": "Notice friction when agents write code",
+      "description": "He mostly uses LLMs to write code and says you still 'feel' when something is harder than it should be: the model struggles or pushes back, cannot one-shot a request, or the abstraction is bad; reading that takes experience, as with hand-written code. The post opens 'is that so?' and is cut off in the collected copy; what it answers is another account's post and is not used. Treating that friction as design feedback is E-Profiles' framing.",
+      "basis": "inferred",
+      "effectiveness": "unknown",
+      "evidence_ids": [
+        "peter-steinberger-ev-0068"
+      ],
+      "conditions": [
+        "Agent-written code, December 2025"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-ai-assist-scope"
       ]
     }
   ],
@@ -1162,6 +1899,68 @@
       "evidence_ids": [
         "peter-steinberger-ev-0018",
         "peter-steinberger-ev-0030"
+      ]
+    },
+    {
+      "id": "peter-steinberger-evo-0009",
+      "change": "From a Cursor-hosted setup with Claude Code tabs, Gemini and a GPT-5 sidebar (2025-08-10, 2025-08-14) to 'fully back to Ghostty' as his main setup, VS Code on the side to look up code and Cursor/GPT-5 kept for reviews (2025-08-25). 'Back' implies an earlier Ghostty setup not in collected sources.",
+      "event_at": "2025-08-25",
+      "published_at": "2025-08-25",
+      "collected_at": "2026-11-22",
+      "before_ids": [
+        "peter-steinberger-dec-0016"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0003"
+      ],
+      "reason": "VS Code's terminal was too unstable, freezing when he pasted large text; 'Nothing beats Ghostty' (peter-steinberger-ev-0050).",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "peter-steinberger-ev-0040",
+        "peter-steinberger-ev-0042",
+        "peter-steinberger-ev-0049",
+        "peter-steinberger-ev-0050"
+      ]
+    },
+    {
+      "id": "peter-steinberger-evo-0010",
+      "change": "From using harness plan mode ('Opus/Sonnet combination for plan mode rules', 2025-08-14; losing plan mode listed as a cost of wrapping Claude, 2025-08-15) to 'just say let's discuss' instead of a Codex plan mode (2025-12-06) and 'plan mode was a hack ... Not needed with the gpt models or Opus 4.5' (2025-12-17). Adds the dated pro-plan-mode starting point to peter-steinberger-evo-0004, which records no plan mode from 2025-10-14.",
+      "event_at": "2025-12-17",
+      "published_at": "2025-12-17",
+      "collected_at": "2026-11-22",
+      "before_ids": [
+        "peter-steinberger-dec-0016",
+        "peter-steinberger-dec-0017"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0009"
+      ],
+      "reason": "Newer models follow instructions and do not start coding before a clear go (peter-steinberger-ev-0070).",
+      "reason_basis": "explicit",
+      "evidence_ids": [
+        "peter-steinberger-ev-0043",
+        "peter-steinberger-ev-0045",
+        "peter-steinberger-ev-0069",
+        "peter-steinberger-ev-0070"
+      ]
+    },
+    {
+      "id": "peter-steinberger-evo-0011",
+      "change": "From judging Claude better for infra, tests and tooling (2025-10-12) to agent rules that route tests and CI fixes to Codex, with Claude keeping design, naming, releases and review, when a Claude Code session orchestrates (2026-07-05).",
+      "event_at": "2026-07-05",
+      "published_at": "2026-07-05",
+      "collected_at": "2026-11-22",
+      "before_ids": [
+        "peter-steinberger-dec-0019"
+      ],
+      "after_ids": [
+        "peter-steinberger-dec-0005"
+      ],
+      "reason": "The 2026 rule cites cost (metered Claude, flat-rate Codex) and that GPT-5.5+ writes code better and faster (peter-steinberger-ev-0026); it does not refer back to the 2025 view, so reading it as a change of mind is an inference.",
+      "reason_basis": "inferred",
+      "evidence_ids": [
+        "peter-steinberger-ev-0056",
+        "peter-steinberger-ev-0026"
       ]
     }
   ]

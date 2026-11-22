@@ -1,0 +1,60 @@
+{
+  "verifier": "claude-sonnet-5-5",
+  "package": "data/verify/x-posts-final.jsonl",
+  "results": [
+    {
+      "record_id": "peter-steinberger-dec-0016",
+      "engineer_id": "peter-steinberger",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Setup (08-10), model roles and 'vs pure Terminal' (08-14) and the later 'Went fully back to Ghostty for my main setup ... Cursor/GPT-5 for reviews' (08-25) all match his own post text. The Cursor-over-VS-Code reason ('Tab completion is better, sometimes it's just faster to edit code directly') is visible before the cut-off, the day counts (15 and 11) are right, and the outcome correctly says only Cursor's host role was superseded. Minor tension: lifecycle 'superseded' is applied to the whole record while GPT-5-in-Cursor for reviews persists, but the outcome states this.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-meth-0010",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Source: 'Keep commits atomic: commit only the files you touched and list each path explicitly. For tracked files run `git commit -m \"<scoped message>\" -- path/to/file1 path/to/file2`.' The post is cut off at 'For brand-new', and the record says so and does not use the missing part. The shared-checkout link is labelled as E-Profiles' reading. effectiveness 'unknown' is appropriate.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-meth-0012",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "ok", "dates": "ok"},
+      "issue": "Both posts are his own text and are paraphrased faithfully ('Gotta encourage it like a kid, then it finishes (much much faster since all exits are still in context)'; 'you can try to massage codex to do a long-running task, or just queue messages. simple wins.'). The record states it combines two unlinked posts, so basis 'inferred' is right. effectiveness 'observed' is acceptable as it reports his own use only. Note that the two posts are different tactics, not one method, which the description already says.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "peter-steinberger-meth-0014",
+      "engineer_id": "peter-steinberger",
+      "record_type": "methods",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "His own text: 'I mostly use llm's to write code. You \"feel\" if sth is harder than it should be, if the model is struggling or pushing back, if it can't one-shot what you asked, if the abstraction is bad - it takes experience just like writing code by hand'. The record excludes the quoted post and flags the cut-off after 'this feedback instance'. 'Design feedback' is labelled as E-Profiles' framing, so 'inferred' is correct. This is an observation more than a method with steps, but nothing is overstated.",
+      "suggested_fix": null
+    },
+    {
+      "record_id": "dhh-dec-0011",
+      "engineer_id": "dhh",
+      "record_type": "decisions",
+      "verdict": "supported",
+      "checks": {"attribution": "ok", "fidelity": "ok", "basis": "ok", "effectiveness": "n/a", "dates": "ok"},
+      "issue": "Source: 'We moved away from master/slave at Basecamp years ago, but I hadn't even considered the black/whitelist issue. Completely agree. ... These are such easy fixes we can make universally.' The record treats Basecamp 'we' as the company's act, states that the object of 'Completely agree' is in another account's post, and labels the stance as an inference ('inferred'). The rationale is a general statement in the same post ('careful and deliberate about naming things'), not an explicit motive for the stance, and the record's inferred basis covers that. It is a weak 'decision' (a stance), but is faithfully hedged.",
+      "suggested_fix": null
+    }
+  ],
+  "summary": {
+    "by_verdict": {"supported": 5},
+    "by_engineer": {"peter-steinberger": {"supported": 4}, "dhh": {"supported": 1}},
+    "patterns": [
+      "Truncated posts and t.co links are handled correctly: no claim relies on the cut-off text.",
+      "Quoted-post content is excluded and the engineer's own words are kept separate.",
+      "Synthesis and framing are labelled as inferred; minor residual issues are only structural (whole-record 'superseded' lifecycle in dec-0016; stance-as-decision in dhh-dec-0011)."
+    ]
+  }
+}

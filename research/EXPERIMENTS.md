@@ -51,6 +51,31 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E11 — X posts without an account; same-family verification (2026-11-22)
+
+**Collection.** The owner has no X account, so timelines (official API or cookie scrapers) are out.
+`tools/collect.py x-embed` fetches single posts from X's public embed endpoint (owner decision,
+despite its robots.txt; docs/COLLECTORS.md). Input: the 135 X post links found in already-collected
+sources; 78 were by researched engineers (steipete 60, dhh 6, theo 3, poteto 3, antfu7 3,
+badlogicgames 2, simonw 1). 78/78 fetched in ~25 s, 0 unavailable, 0 misattributed. 10 long posts
+are cut at ~280 characters in this payload and are flagged. Theo's handle was wrong in the seeds
+(`t3dotgg`; his GitHub profile gives `theo`).
+
+**Extraction.** About a third of the posts carried an engineering choice; the rest were jokes,
+links or chit-chat. 25 new records (Steinberger 16, dhh 3, Anthony Fu 3, Theo 1, Poteto 1,
+Willison 1); 3 new questions merged into the taxonomy (taxonomy-merge-2026-11-22.json).
+
+**Verification.** Codex could not be used: both Codex accounts behind the local proxy were in
+quota cooldown (~62-65 h left at 08:06), and the Codex client hangs on the proxy's 429 instead of
+failing. That hang is also why the cmp-0001 Codex graders (E10) produced nothing in 5.5 h.
+Claude Sonnet 5.5 verified instead: same family as the extractor, a weaker check (E8: Sonnet and
+Codex agreed on 44/45 material errors but kappa ~0.17 on minor ones). Round 1: 14 supported,
+10 minor, 1 overstated. Fixes, then recheck: 4 supported, 4 minor, 1 overstated, 2 misattributed
+(dhh records that filed a 37signals product announcement as his decision). Those 2 were removed;
+the rest fixed; final check 5/5 supported. Result: 23 records, all supported or minor.
+Pattern: replied-to posts and company "we" leak into records; separate posts get merged into one
+method. A Codex re-check of the 23 records is pending the quota reset.
+
 ## E10 — Reviewer setups on planted defects, testing cmp-0001 (2026-11-22)
 
 **Design.** `research/experiments/cmp-0001/`: 10 synthetic PRs, 20 planted defects (set A written by

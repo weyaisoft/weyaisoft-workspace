@@ -3,8 +3,8 @@
   "engineer_id": "poteto",
   "name": "Lauren Tan (Poteto)",
   "status": "researching",
-  "as_of": "2026-11-21",
-  "summary": "Small first sample (16 evidence records, 2025-2026). In cursor/plugins (pstack) she iterates agent-workflow defaults quickly, often within days, and publishes A/B or blind-comparison numbers for prompt cuts and model-effort choices (self-reported, no artifacts). Orchestration moved from a scripted CLI to an agentic coordinator, then was removed. In React Compiler PRs she reports baselines and trade-offs with numbers (esbuild vs tsup timings, with babel+rollup discussed untimed; LTO profile vs a measured and rejected opt-level 's').",
+  "as_of": "2026-11-22",
+  "summary": "Small first sample (18 evidence records, 2025-2026). In cursor/plugins (pstack) she iterates agent-workflow defaults quickly, often within days, and publishes A/B or blind-comparison numbers for prompt cuts and model-effort choices (self-reported, no artifacts). Orchestration moved from a scripted CLI to an agentic coordinator, then was removed. In React Compiler PRs she reports baselines and trade-offs with numbers (esbuild vs tsup timings, with babel+rollup discussed untimed; LTO profile vs a measured and rejected opt-level 's'). An X post (2026-10-10) shows her running 16 Cursor Projects in parallel, triaged with a catch-up prompt asking for an exec summary of action items.",
   "principles": [
     {
       "statement": "Cut instructions the current model already follows, gated by A/B runs",
@@ -44,7 +44,7 @@
     "pstack PRs port a private internal skill tree; original decision dates and discussions are not public.",
     "React review comments (273 PRs reviewed) and the 2025-01 removal / 2026-05 revival of the Rust compiler port are not yet attributed.",
     "Employer affiliation conflicts across sources (GitHub bio @xai-org; PRs in cursor/plugins; third-party pages say Cursor then SpaceX). Not resolved; not needed for decision records.",
-    "Bluesky handle poteto.bsky.social not linked from a verified source; X not collected.",
+    "Bluesky handle poteto.bsky.social not linked from a verified source. X coverage is limited to posts linked from other collected sources (collected 2026-11-22 via X's public embed endpoint, no login); there is no timeline, so X-derived records are a non-random sample. t.co links in them are unresolved and some posts are truncated at ~280 characters. Two of three collected posts (2019 mentoring offer, 2020 remark on learning Elixir) carried no engineering decision and were skipped.",
     "No held-out prediction evaluation run yet."
   ],
   "evidence_ids": [
@@ -63,6 +63,8 @@
     "poteto-ev-0013",
     "poteto-ev-0014",
     "poteto-ev-0015",
-    "poteto-ev-0016"
+    "poteto-ev-0016",
+    "poteto-ev-0017",
+    "poteto-ev-0018"
   ]
 }

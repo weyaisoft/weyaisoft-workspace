@@ -61,6 +61,9 @@ def payload_text(env):
         obj = json.loads(raw)
         if "snippets" in obj:  # YouTube transcript
             return " ".join(s["text"] for s in obj["snippets"])
+        if obj.get("__typename") == "Tweet":  # X post (x-embed adapter): author's text only
+            note = (obj.get("note_tweet") or {}).get("text") or ""
+            return (obj.get("text") or "") + ("\n" + note if note else "")
         if "message" in obj and "files" in obj:  # commit: message plus patches
             return obj["message"] + "\n" + "\n".join(f.get("patch") or "" for f in obj["files"])
         return obj.get("body") or ""

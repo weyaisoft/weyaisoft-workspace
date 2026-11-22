@@ -197,6 +197,31 @@
         "Measured on one platform (arm64 macOS).",
         "'No runtime cost' for the chosen profile is the PR's claim; the body gives no separate runtime measurement for it."
       ]
+    },
+    {
+      "id": "poteto-ev-0017",
+      "url": "https://x.com/poteto/status/2109024196760305861",
+      "basis": "explicit",
+      "attribution": "Lauren Tan, own X account @poteto",
+      "locator": "X post text",
+      "summary": "2026-10-10: has 16 Cursor Projects running in parallel, so many that one prompt became her most used.",
+      "quote": "i have so many cursor Projects running in parallel (16 right now) that my most used prompt has become",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage)."
+      ]
+    },
+    {
+      "id": "poteto-ev-0018",
+      "url": "https://x.com/poteto/status/2109024196760305861",
+      "basis": "explicit",
+      "attribution": "Lauren Tan, own X account @poteto",
+      "locator": "X post text",
+      "summary": "The prompt: catch her up on everything since her last message and, for any action items, give enough context (an exec summary) for her to make a call.",
+      "quote": "/bro catch me up on everything since my last message, and if there are any action items for me give me enough context (exec summary) to make a call",
+      "limitations": [
+        "Informal X post; collected via X's public embed endpoint because it was linked from another source (no timeline coverage).",
+        "What '/bro' invokes (a command or skill) is not stated."
+      ]
     }
   ],
   "decisions": [
@@ -467,6 +492,26 @@
       "supersedes": null,
       "questions": [
         "q-alternative-evaluation"
+      ]
+    },
+    {
+      "id": "poteto-meth-0005",
+      "name": "Catch-up prompt across many parallel agent projects",
+      "description": "With many agent projects in parallel (16 Cursor Projects on 2026-10-10), ask each to catch her up on everything since her last message and, for any action items, give an executive summary with enough context to decide. Her most used prompt at the time.",
+      "basis": "explicit",
+      "effectiveness": "observed",
+      "evidence_ids": [
+        "poteto-ev-0017",
+        "poteto-ev-0018"
+      ],
+      "conditions": [
+        "16 parallel Cursor Projects, October 2026"
+      ],
+      "validation": null,
+      "lifecycle": "current",
+      "supersedes": null,
+      "questions": [
+        "q-orchestration"
       ]
     }
   ],
