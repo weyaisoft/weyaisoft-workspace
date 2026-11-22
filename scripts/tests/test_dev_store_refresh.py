@@ -276,6 +276,15 @@ class RefreshHost(support.FakeHost):
             if held is not None and json.dumps(held, sort_keys=True) != json.dumps(theme, sort_keys=True):
                 held_row["template"] = json.dumps(theme)
                 changed = True
+        # REQ-0010 step 4: each stored system value of a platform limit moves into platform.settings's own values.
+        catalogue = json.loads((self.package / "capsuleer-schemas/catalogue/settings.json").read_text(encoding="utf-8"))
+        limits = {s["id"] for s in catalogue["settings"] if isinstance(s.get("limit"), dict)}
+        moved = [row for row in self.settings if row["scope"] == "system" and row["setting"] in limits]
+        for row in moved:
+            self.settings.remove(row)
+            values = self.capsules[dev_store.PLATFORM_SETTINGS].setdefault("values", {})
+            values[row["setting"]] = json.loads(row["body"])["value"]
+            changed = True
         if changed:
             self.revision += 1
         return "adopted" if changed else "unchanged"
@@ -1242,6 +1251,21 @@ class CatalogueStepTests(unittest.TestCase):
         self.run_refresh()
         self.assertEqual((self.host.changes, self.host.events.count("adopt_shipped_core")), ([], 0))
         self.assertEqual(self.state(), before)
+
+    def test_a_store_at_the_shipped_core_still_moves_a_stored_system_limit_value(self):
+        # REQ-0010 step 4: a store that adopted core 35 before this build holds a "*" row for a limit, which nothing
+        # reads any more; the refresh runs the core adoption for it, which moves the value into platform.settings.
+        self.loaded()
+        body = dict(schema="capsuleer/setting-value@1", capsule="*", setting="logic.step_budget", scope="system",
+                    revision=3, value=5000, changed_ms=1793577600000, changed_by="test")
+        self.host.settings.append(dict(id=json.dumps(["*", "logic.step_budget", "system", None]), document=0, capsule="*",
+                                       setting="logic.step_budget", scope="system", person=None, locale=None,
+                                       revision=3, body=json.dumps(body)))
+        output = self.run_refresh()
+        self.assertEqual(self.host.events.count("adopt_shipped_core"), 1)
+        self.assertEqual(self.host.settings, [])
+        self.assertEqual(self.host.capsules[dev_store.PLATFORM_SETTINGS]["values"]["logic.step_budget"], 5000)
+        self.assertIn("CAS refresh moved the stored system limit values into platform.settings.", output)
 
     def test_core_and_catalogue_steps_share_one_republish(self):
         self.old_store()

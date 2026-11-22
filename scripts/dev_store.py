@@ -287,9 +287,11 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
     words = catalogue_words(rows, step)
     capsules = platform_capsules(rows, step)
     taken, replaced, restored = theme_repair(rows)
+    # REQ-0010 step 4: a stored system value of a platform limit moves into platform.settings only in a core adoption.
+    moves = limit_moves_due(rows)
     stepped = None
     deferred = False
-    if core or taken:
+    if core or taken or moves:
         # The core changes only with a release: the store adopts the core its module ships, checked against the whole
         # world, before any set that may use what the new core adds. Adoption also brings back each shipped theme the
         # world holds with other content, whatever its version (shipped_theme_repair), which no change set can; it takes
@@ -298,7 +300,8 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
             call(server, "mutation", "adopt_shipped_core", key=key)
         except StoreError as error:
             what = (f"adopt the shipped core version {core[1]} over the store's {core[0]}" if core
-                    else f"bring back the shipped themes ({restored})")
+                    else f"bring back the shipped themes ({restored})" if taken
+                    else "move the stored system limit values into platform.settings")
             if not (core and step):
                 raise Refused(f"CAS refresh couldn't {what}; store reason: {error.reason}") from None
             # A core can name settings a later setting catalogue adds (core 35's group policy names catalogue 15's
@@ -306,12 +309,14 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
             deferred = True
             print(f"CAS refresh couldn't {what} before the setting catalogue steps; it adopts it after them; "
                   f"store reason: {error.reason}")
-    if (core or taken) and not deferred:
+    if (core or taken or moves) and not deferred:
         if core:
             print(f"CAS refresh adopted the shipped core catalogue; version {core[0]} to {core[1]}"
                   f"{f'; {restored}' if replaced else ''}.")
-        else:
+        elif taken:
             print(f"CAS refresh brought back the shipped themes; {restored}.")
+        else:
+            print("CAS refresh moved the stored system limit values into platform.settings.")
         rows = owner_tables(server, key)
         revision, change, summary, notes = package_change(rows, package, seed)
         step = catalogue_step(rows, revision)
@@ -852,6 +857,19 @@ def platform_due(rows):
     """Whether a store whose owner tables are rows still has to take packages/platform/ in: its world holds no
     platform.settings."""
     return not any(row["id"] == PLATFORM_SETTINGS for row in rows["capsule"])
+
+
+def limit_moves_due(rows, root=ROOT):
+    """Whether a store whose owner tables are rows still holds a stored system value of a platform limit, which only the
+    core adoption moves into platform.settings (REQ-0010 step 4, ARC-0007 point 6). A store already at the shipped core
+    holds one too: the adoption runs for it as well, or the value would no longer be read."""
+    try:
+        shipped = json.loads((root / CATALOGUE / "settings.json").read_text(encoding="utf-8"))
+        limits = {s["id"] for s in shipped["settings"] if isinstance(s.get("limit"), dict)}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise Refused(f"CAS refresh couldn't read the shipped setting catalogue's limits ({error}); no store writes "
+                      "attempted") from None
+    return any(row["scope"] == "system" and row["setting"] in limits for row in rows["setting_value"])
 
 
 def agent_additions_due(rows, root=ROOT):
