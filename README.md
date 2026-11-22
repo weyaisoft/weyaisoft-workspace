@@ -81,3 +81,15 @@ Research agents ingest, attribute, reconstruct and validate. Engineering agents 
 ## Immediate first experiment
 
 Start with Theo and Poteto. Find a small set of attributable, high-signal decisions, hold out later decisions, measure extraction accuracy and whether profiles improve prediction and engineering task outcomes versus a no-profile baseline. **Fast prove or fail**; no giant scrape first.
+
+## Planned extension: research papers and implementer matching
+
+Requirements have been proposed (not implemented) for first-class research papers, testable claims, implementation artifacts, study evolution, contradictory evidence and matching the research to relevant engineer profiles:
+
+- [Research paper intelligence](docs/PAPER-INTELLIGENCE.md)
+- [Research-to-engineering matching](docs/RESEARCH-TO-ENGINEERING.md)
+- [Bounded prove-or-fail pilot](research/PAPER-IMPLEMENTATION-PILOT.md)
+- [Paper research skill](.agents/skills/eprofiles-paper-research/SKILL.md)
+- [Paper matching skill](.agents/skills/eprofiles-paper-match/SKILL.md)
+
+The proposed paper/MCP operations are **not live**; agents should integrate them with existing collectors, the evidence model, E-Profiles consultation tools, and the existing experimentation discipline rather than creating a parallel system.

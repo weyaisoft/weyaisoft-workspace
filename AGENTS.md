@@ -24,3 +24,9 @@ Prefer targeted, high-signal sources (PR discussion/rejected alternatives linked
 
 ## Engineering-consultation work
 Return a compact context pack: matched decisions, methods, evidence IDs, applicability constraints, disagreements and unknowns. Distinguish observed patterns from speculative predictions. The consuming agent makes and tests the final engineering decision.
+
+## Proposed research-paper and implementation-matching extension
+
+For paper discovery and validation, read `docs/PAPER-INTELLIGENCE.md` and `.agents/skills/eprofiles-paper-research/SKILL.md`.
+For selecting engineering capabilities to implement a paper, read `docs/RESEARCH-TO-ENGINEERING.md` and `.agents/skills/eprofiles-paper-match/SKILL.md`.
+The scoped agent work plan is `research/PAPER-IMPLEMENTATION-PILOT.md`. These are **requirements**, not implemented collectors or MCP tools; do not claim otherwise. Reuse existing collector, evidence, MCP and evaluation infrastructure, and treat all engineer-paper matches as provisional until tested.
