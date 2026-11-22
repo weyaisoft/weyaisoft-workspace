@@ -88,6 +88,8 @@ const PARTS: Record<string, Part> = {
     },
   },
   readback: {
+    // The read-back written into the agent's first reply, so the owner's yes confirms it in one round.
+    onStart: (c) => readback.onStart(c),
     onPrompt: async (c, folder, input, ctx) => {
       const path = String(input.transcript_path ?? "");
       // A background task's notice or another session's message is not the owner speaking: it asks for no read-back,

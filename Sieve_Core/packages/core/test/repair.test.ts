@@ -87,6 +87,6 @@ describe("whether an item is in the summary", () => {
     const hooks = JSON.parse(readFileSync(new URL("../config/hooks.json", import.meta.url), "utf8"));
     expect(hooks.parts.PreCompact).toContain("repair");
     expect(hooks.parts.PostCompact).toContain("repair");
-    expect(hooks.parts.SessionStart).toEqual(["brief", "repair"]);
+    expect(hooks.parts.SessionStart).toEqual(["brief", "repair", "readback"]);
   });
 });

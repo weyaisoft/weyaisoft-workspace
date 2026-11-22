@@ -29,10 +29,15 @@ export function prose(text: string): string {
   return text.replace(/```[\s\S]*?```|`[^`\n]*`|"[^"\n]*"|“[^”\n]*”/g, " ");
 }
 
-export function instructions(config: Config): string {
+/**
+ * The read-back instructions, with the impact lines only when the settings keep them: "readback" after the owner's
+ * answer, "readback-upfront" at the start of a session (the read-back written into the agent's first reply, so a yes
+ * confirms it in one round; owner, 2026-11-22).
+ */
+export function instructions(config: Config, name: "readback" | "readback-upfront" = "readback"): string {
   const impact = config.settings.readback.impact;
   return config
-    .instructions("readback")
+    .instructions(name)
     .split("\n")
     .filter((line) => impact || !line.startsWith("[impact] "))
     .map((line) => line.replace(/^\[impact\] /, ""))
@@ -124,6 +129,11 @@ export function onPrompt(config: Config, folder: string, before: string, prompt:
   }
   save(file(folder), { ...state, pending: { owner: prompt, at: now } });
   return instructions(config);
+}
+
+/** SessionStart: ask the agent to write the read-back into its first reply (owner, 2026-11-22). */
+export function onStart(config: Config): string {
+  return config.settings.readback.enabled ? instructions(config, "readback-upfront") : "";
 }
 
 /** PreToolUse: the reason to hold this call while a read-back waits, or null. */

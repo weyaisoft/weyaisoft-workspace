@@ -159,6 +159,45 @@ describe("the read-back", () => {
     expect((await tool(EDIT)).permissionDecision).toBe("deny");
   });
 
+  // Owner, 2026-11-22 ("why cant the readback be part of the initial response"): the agent writes a proposal as a
+  // finished read-back in its first reply, so the owner's yes confirms it in one round instead of two.
+  describe("the read-back in the first reply", () => {
+    const start = async () => {
+      const out = await handle({ hook_event_name: "SessionStart", session_id: "A", transcript_path: transcript, cwd: project, source: "startup" }, env);
+      return (out.hookSpecificOutput as { additionalContext?: string } | undefined)?.additionalContext ?? "";
+    };
+
+    it("is asked of the agent at the start of every session", async () => {
+      const told = await start();
+      expect(told).toContain("Read-back:");
+      expect(told).toMatch(/same reply/);
+      expect(told).toContain("Approving this will");
+    });
+
+    it("leaves out the impact line when the repo's settings switch it off, and isn't asked when the read-back is off", async () => {
+      repoSettings({ readback: { impact: false } });
+      const told = await start();
+      expect(told).toContain("Read-back:");
+      expect(told).not.toContain("Approving this will");
+      repoSettings({ readback: { enabled: false } });
+      expect(await start()).not.toContain("Read-back:");
+    });
+
+    it("takes the owner's plain yes to it as the confirmation: one round, nothing held", async () => {
+      agentSaid("I can add the cache.\n\nRead-back:\n1. Add a Redis cache.\n   Approving this will: change app/cache.py; replaces nothing on record.\nSay yes and I'll build it.");
+      const told = await say("yes");
+      expect(told).toContain("confirmed your read-back");
+      expect(told).not.toContain('Start your reply with a line "Read-back:"');
+      expect((await tool(EDIT)).permissionDecision).toBeUndefined();
+    });
+
+    it("still reads back a yes that changes it", async () => {
+      agentSaid("Read-back:\n1. Add a Redis cache.\n   Approving this will: change app/cache.py.\nSay yes and I'll build it.");
+      expect(await say("yes but use memcached instead")).toContain('Start your reply with a line "Read-back:"');
+      held(await tool(EDIT));
+    });
+  });
+
   // Found live, 2026-11-22: the owner confirmed a read-back, the agent then reported it settled and waited for "build
   // it", and the owner's go-ahead ("3 confirmations for you to build what i have asked") was read as a new approval,
   // so a fourth read-back was asked for. The judge may now confirm a go-ahead on work already confirmed in the session

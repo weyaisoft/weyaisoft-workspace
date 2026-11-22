@@ -54,7 +54,8 @@
   "parts": {
     "SessionStart": [
       "brief",
-      "repair"
+      "repair",
+      "readback"
     ],
     "UserPromptSubmit": [
       "rules",

@@ -61,8 +61,14 @@
             read-back was confirmed earlier in the session, and confirms a go-ahead on work the agent's reply says is
             already confirmed (never on a proposal still open); the code accepts that confirm only after an earlier
             confirmed read-back. Scored live, 5 runs each: 15 of 15 go-aheads, 30 of 30 that must not confirm, and
-            no firing case lost apart from the known "only 2?" miss. The wider question, a better method than asking
-            again and again, is next with the owner.
+            no firing case lost apart from the known "only 2?" miss.
+      - [x] The read-back in the first reply (owner approved, 2026-11-22: "why cant the readback be part of the initial
+            response"). Two rounds (propose, approve, read back, confirm) became one: at the start of every session
+            the readback part tells the agent to write any proposal or request for approval as a finished read-back in
+            that same reply, the doing included (`instructions/readback-upfront.md`, impact lines as the settings say;
+            nothing when the read-back is off). A plain yes to it confirms at once (the existing confirm on a reply
+            marked "Read-back:"); an answer that changes it is still read back. Tests in `readback.test.ts`. Not yet
+            measured: how often the agent writes its proposals this way in practice.
       - [x] A sub-agent's or background task's notice is not the owner speaking (2026-11-21, 2026-11-22). It asks for no
             read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
             transcript, so the owner's next answer is judged against the whole reply, including what came before the
