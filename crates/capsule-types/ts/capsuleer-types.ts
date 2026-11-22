@@ -184,7 +184,7 @@ export namespace test {
    */
   export interface Test {
     /**
-     * Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content.
+     * Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content. A file is at most data.file_bytes long (REQ-0010): a JSON-schema length can't name a setting, so the test runner refuses a longer file, naming the setting.
      */
     files?: Array<string>;
     /**

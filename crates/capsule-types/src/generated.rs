@@ -335,7 +335,7 @@ pub mod test {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Test {
-        /// Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content.
+        /// Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content. A file is at most data.file_bytes long (REQ-0010): a JSON-schema length can't name a setting, so the test runner refuses a longer file, naming the setting.
         #[serde(rename = "files", default, deserialize_with = "crate::present")]
         pub files: Option<Vec<String>>,
         /// Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.
