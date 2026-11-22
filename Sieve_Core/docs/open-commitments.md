@@ -5,10 +5,9 @@
 - [x] Repository started (2026-11-20); the reference repository frozen (`reference-2026-11-20`).
 - [x] Workspace: TypeScript, Node, three packages, tests running fail-fast.
 - [x] First piece: the approval read-back and the hold on changes, test first (38 tests), switched on in this
-      repository (2026-11-20). Not yet: a live session here confirming it; Sieve's own lookup of what a decision
-      replaces; the on-stop check; linking confirmed answers to decisions; a file lock for hooks running at once.
-      Known limit: whether a message is an answer is judged by patterns (with examples); a reading to back them up
-      is still to design.
+      repository (2026-11-20). Since done: live sessions here, the on-stop check, and the model judge (below). Not
+      yet: Sieve's own lookup of what a decision replaces; linking confirmed answers to decisions; a lock for hooks
+      running at once (only SemAtlas's map has one).
 - [x] Read-back no longer fires on the owner's own questions (owner, 2026-11-20; first live session here showed it:
       "whats in claude.md so far?" was read back as an approval, and every message after a read-back fired another).
       Cause: it looked only at the agent's last reply. Now a message that only asks (question word, every sentence a
@@ -31,14 +30,17 @@
       - [x] 5. The buckets' entries: `config/buckets.json` (what each holds, what the brief shows, moments, status
             values, sources), keyed so a layer can add one, and one reader's instructions file each
             (`instructions/bucket-<key>.md`, from `docs/design/buckets.md`). Which moments use which bucket is my
-            draft; the definitions themselves are still the owner's unapproved draft. No reader runs yet.
+            draft; the definitions themselves are still the owner's unapproved draft. The reading pass (part 3, below)
+            now reads each bucket's instructions.
       - [x] 6. `sieve check` (valid JSON; settings of the right type and none Sieve doesn't know; rules, patterns,
             hooks and buckets naming only what exists; a warning when a layer drops items from a list) and
             `sieve explain` (what each layer changed and removed, or every value under a path, with its layer).
 - [x] `systems.json` and `sieve setup` (owner, 2026-11-21; `docs/design/core-config.md`, "systems.json"): this PC
       and the Ubuntu PC (specs, GPUs, SSH routes), both cliproxies and their models, where keys are kept (never
-      values), and model roles with fallbacks. Filled in this repo's layer, `.sieve/config/systems.json`. Still to
-      settle with the owner: subscriptions, effort levels, and each role's model and effort (`sieve setup questions`).
+      values), and model roles with fallbacks. Filled in this repo's layer, `.sieve/config/systems.json`. Since
+      settled: each role's model and effort (approved by the owner), effort levels and subscriptions from the cliproxy;
+      `sieve setup questions` has nothing left. Only the `judge` and `batch` roles are called today: `default` and
+      `summarise` are set but nothing uses them (the brief and repair use no model).
 - [x] The model judge for the read-back (owner, 2026-11-21; `docs/design/judge.md`): through the cliproxy on the
       owner's subscriptions, the `judge` role with its fallbacks, the patterns as the last resort, every switch
       announced and recorded. Scored on 60 cases and 120 real past messages: Claude Sonnet 5.5 at low effort is best
@@ -48,6 +50,11 @@
             three switches and the patterns took over.
       - [x] ~~Check that T3 shows the owner Sieve's announcements (system messages).~~ Closed 2026-11-22: T3 was never
             meant to show them (owner). Sieve's output reaches the agent, and the agent's replies are what T3 shows.
+      - [x] Plain instructions need no read-back, and insisting confirms one (2026-11-22, #406). Found live: "start
+            it", after the agent offered to start the app, was read back (15 of 15 runs), and annoyed insistence on a
+            waiting read-back wasn't taken as a yes (10 of 15 missed). The judge now reads a plain instruction that
+            takes up the agent's offer and changes nothing as needing no read-back, and insistence as a yes. Scored
+            live: 55 of 55 on the new cases, 40 of 40 on wordings it hadn't seen (was 27 of 40).
       - [x] A sub-agent's or background task's notice is not the owner speaking (2026-11-21, 2026-11-22). It asks for no
             read-back and confirms none (`readback.not_owner`), and it no longer ends the agent's reply in the
             transcript, so the owner's next answer is judged against the whole reply, including what came before the
@@ -75,7 +82,7 @@
             CLAUDE.local.md from the root down, and @path imports), one rule per bullet, numbered item, paragraph or
             table row, with its file, line and section, in `.sieve/state/buckets/rules.json`; rebuilt before each owner
             message only when a file changed, each change kept in `rules-history.jsonl`. `sieve rules` lists them
-            (this repo: 105 rules in 4 files). When a rule applies and which moment checks it: filled by part 3.
+            (this repo: 105 rules in 4 files). When a rule applies and which moment checks it: not filled yet.
       - [x] 3. The reading pass at Stop (2026-11-21): in the background (async hook, no time limit), the batch model (Sonnet 5.5
             medium) reads what was said since the last pass into Goals, Questions, Decisions, Commitments, Knowledge,
             Problems and Current State (`.sieve/state/buckets/`), and settles open items (a question answered...).
@@ -93,8 +100,8 @@
       - [x] 6. The on-stop check (2026-11-21): after each turn, after the reading pass, Sieve reports (never blocks)
             file changes made while a read-back was waiting for the owner's yes (also filed under Problems &
             Corrections), and work the agent said it would do this turn that is still outstanding when its last reply
-            asks the owner nothing. Each is reported once. PowerShell commands are now held while a read-back waits
-            (they weren't before). The reading pass is told not to add conditions or reasons nobody said, and not to
+            asks the owner nothing. Each is reported once. PowerShell commands that can change files are now held
+            while a read-back waits (they weren't before; read-only ones run, since 2026-11-22). The reading pass is told not to add conditions or reasons nobody said, and not to
             guess what an unclear remark refers to: re-run twice on the exchange it had misread, both errors were gone.
       - [x] 7. Rule checks before tools (2026-11-21): a rule in `rules.json` may carry checks (the tools, the
             pattern that breaks it, what is allowed anyway, stop or warn); `sieve check` validates them. A repo adds a
@@ -111,8 +118,8 @@
       counts, the record's 1,600/2,000 characters, the reading pass's 60,000 characters, 8 MB and 30 open items, the
       read-back's 300/4,000 and the judge's 3,000/4,000 characters, the on-stop report's 10 lines, the transcript's last
       2 MB, ssh's 8-second connect limit and shortened error texts. Kept, with proof in `hooks.json` (`claude_code`):
-      Claude Code's own hook limits (30 s before a message, 600 s otherwise, none for background hooks; 10,000
-      characters per field). Text past that is saved whole to a file and the agent is told to read it. The hook keeps
+      Claude Code's own hook limits (30 s before a message, 600 s otherwise, none for background hooks; SessionEnd
+      1.5 s unless a hook asks for more, up to 60 s, which the core asks for; 10,000 characters per field). Text past that is saved whole to a file and the agent is told to read it. The hook keeps
       500 ms to answer in time (measured need 66-82 ms).
 - [x] Files are edited with the Edit and Write tools, never through shell commands (owner, 2026-11-21): the tool
       halves backslashes on the way to the shell, which corrupted code. Core rule `edit_with_tools` stops such

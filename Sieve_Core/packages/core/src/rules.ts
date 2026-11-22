@@ -3,8 +3,8 @@
  * rule files say: CLAUDE.md and the files it loads, the way Claude Code loads them (the user's global file, every
  * CLAUDE.md and CLAUDE.local.md from the root down to the project, and each file named with @path, up to five deep).
  * One rule is one line of such a file: a bullet, numbered item, paragraph or table row, with its wrapped lines joined.
- * A rule changes only when its file changes; each change is kept in rules-history.jsonl. When a rule applies and which
- * moment checks it are filled by the reading pass and kept while the rule's text stays the same.
+ * A rule changes only when its file changes; each change is kept in rules-history.jsonl. Each rule also has fields for
+ * when it applies and which moment checks it; nothing fills them yet.
  */
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";

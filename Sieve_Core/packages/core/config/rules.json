@@ -25,7 +25,8 @@
         "readback.not_owner"
       ],
       "lists": [
-        "readback.read_only"
+        "readback.read_only",
+        "readback.read_only_powershell"
       ]
     },
     {

@@ -13,7 +13,9 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
 
 1. **After every approval or answer, the agent reads back what it takes the owner to be approving.** It lists each
    question with the answer it will act on, and asks the owner to confirm before acting. This happens every time, not
-   only when a "yes" is vague or covers several questions.
+   only when a "yes" is vague or covers several questions. (Since 2026-11-22: a plain instruction that takes up
+   something the agent offered and changes nothing needs no read-back, and insisting on a waiting read-back confirms
+   it; see `judge.md`.)
 2. **A partial answer stays partial.** "No, I meant only questions 3 and 2" approves those two. The rest stay open
    and still need a decision.
 3. **Each confirmed question is linked directly to its decision,** with who decided and the owner's exact words.
@@ -27,7 +29,9 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
 
 ## Where it sits in the core
 
-- **Questions and Decisions buckets** hold the questions, the decisions and the links between them.
+- **The session's `readback.json`** holds the waiting read-back and each confirmed one with the owner's yes; changes
+  and commits are tied to the approved items (`changes.jsonl`, `links.jsonl`). Linking them to entries in the
+  Questions and Decisions buckets is not built.
 - **Before execution (UserPromptSubmit):** after the owner answers, the agent is told to read back what is being
   approved, before it acts.
 - **On stop (Stop):** a check that the agent didn't act on a question the owner never confirmed.
@@ -35,12 +39,17 @@ fault 7), "Now implement it" was read as approving a choice the owner had left t
 
 ## Status
 
-**First version built (2026-11-20), in CAUSE (`cause.py`), test first; offline suite 38 of 38.** When the owner's
-message answers or approves something the agent asked, the agent is told to read back (questions, answers, "still
-open", "decided by me, because you said", and "Approving this will:"), and file changes are denied until a plain yes
-to the read-back; a correction asks for it again; the confirmed read-back and the owner's yes are kept. Switches:
-`SIEVE_READBACK`, `SIEVE_READBACK_IMPACT` (to move into the core's rules file).
+(Old system: a first version was built in CAUSE, `cause.py`, with switches `SIEVE_READBACK` and
+`SIEVE_READBACK_IMPACT`.)
+
+**Built in Sieve Core (2026-11-20 on), test first, switched on in this repository:** `packages/core/src/parts/readback.ts`.
+When the owner's message answers or approves something the agent asked, the agent is told to read back (questions,
+answers, "still open", "decided by me, because you said", and "Approving this will:"), and changes are held until a
+plain yes to the read-back; commands that only read, in Bash or PowerShell, still run. A correction asks for it again;
+the confirmed read-back and the owner's yes are kept. Whether a message answers is read by a model (`judge.md`), with
+the patterns as the last resort. Switches: `settings.readback.enabled`, `impact` and `judge`. The on-stop check
+(`parts/stopcheck.ts`) reports changes made while a read-back waited, and asks the agent to name which approved item
+each change was for when several were approved. Checked live in this repository's own sessions.
 
 Not yet: Sieve's own lookup of what a decision replaces (the agent uses what is in its context); linking confirmed
-answers to decision records; the on-stop check; a live run. The scripted live tests answer "yes" and carry on, so
-they need a confirmation step.
+answers to decision records.
