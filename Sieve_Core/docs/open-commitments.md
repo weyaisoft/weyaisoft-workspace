@@ -335,7 +335,7 @@
         changed instead, and uses a map a repo keeps in its CLAUDE.md); changes made by shell commands aren't in the
         end-of-turn reminder (only file tools carry paths; the commit check sees them through git); the app's Rules
         page doesn't show the new fields.
-- [ ] Extensions: the old system's missing checks, outside the core, switched on or off per repo (owner approved,
+- [x] Extensions: the old system's missing checks, outside the core, switched on or off per repo (owner approved,
       2026-11-22: "we should do those 2 first but as extensions not part of core and can be toggled on or off"; read
       back as three items, built in order, each test first in its own PR). Found by comparing with the reference
       repository (its stage docs, plans and code).
@@ -371,9 +371,33 @@
             Not done: changes made by shell commands aren't counted (only file tools); a sub-agent's own claims aren't
             checked (no SubagentStop part); claims outside the patterns pass; how often reports are right in real
             sessions is not yet measured.
-      - [ ] 3. Extension `guards`: force-push, history rewrite, writes outside the repo (scratch and temp allowed), more
-            than three sub-agents or delegates at once, and detached runs, stopped before the tool; the owner's yes to a
-            read-back lets one stopped call through.
+      - [x] 3. Extension `guards` (`packages/core/extensions/guards/`, `src/extensions/guards/`; design in
+            core-config.md). Force-push, history rewrite, writes outside the repo (temp, Claude Code's memory and plans,
+            and `guards.allowed_paths` allowed; this repo lists `D:\scratch` and `/tmp/claude-1000`), more than three
+            sub-agents or delegates at once, and detached runs, stopped before the tool, each with its own switch; a
+            stopped call goes through once after the owner confirms a read-back naming its `guard-` id. Rebase, amend
+            and `reset --hard` pass (decided: they move only this checkout's branch; publishing needs a force-push,
+            which is stopped). Running sub-agents and delegates: read from the session's transcript and its
+            sub-agents' (launch result, then Claude Code's `<task-notification>` or T3's "Delegated task ... [status]"),
+            plus the calls the guard let through with no result yet, kept in `guards.json`. Switched on here. Tests:
+            `guards.test.ts` (24), on the real transcript shapes of this session's three background agents and of
+            three T3 delegates (fixtures cut from them). Measured (scratch `replay.mjs`, `detached.mjs`, `timing.mjs`):
+            over 252,091 Bash, PowerShell and file-tool calls in every project's transcripts on windows-host, 3
+            force-pushes and 10 history rewrites stopped, all real (an 11th, `git filter-repo --version`, now passes);
+            the detached check first stopped 1,431, where every PowerShell `&` hit was the call operator at a line's
+            start, plus an escaped `\&`, `( ... ) & done; wait` and `Start-Process` as a grep word; fixed and kept as
+            examples, it stops 782, read by sample as real (`... > log 2>&1 &`, `Start-Process ... -PassThru` left
+            running, `nohup`), with a few left from PowerShell's backtick-escaped quotes. On this repo's 1,420 calls,
+            9 detached runs stopped, all real, and one false outside-write stop (a later `git -C` taken
+            as the `Remove-Item`'s folder) found and fixed: `cd` is now followed segment by segment. Counting
+            delegates: 16 ms on this session's 4.9 MB transcript, 1.4 s on the largest here (678 MB, read in chunks:
+            Node can't hold it as one string), only on Agent and delegate calls. Live through the built hook, one
+            process per call: each kind stopped and its ordinary twin allowed; a fourth agent stopped on this session's
+            real transcript cut where three ran, allowed on the whole one (one running); the one-call exception went
+            through once, then stopped again.
+            Not done: shell writes by programs it doesn't know and relative paths it can't resolve; PowerShell's
+            backtick-escaped quotes; agents resumed with SendMessage or started by the Workflow tool aren't counted;
+            two parallel calls whose hooks run at once can both pass; outside-write stops in other repos not measured.
 - [x] Package and publish on npm (owner approved, 2026-11-21). Published 2026-11-21: sieve-core, sieve-app and
       sieve-core-cli 0.1.0, UNLICENSED: the owner chose no licence (2026-11-22) (npm answered 202 Accepted; it showed a
       placeholder "0.0.0-stage" while processing). npm refused `sieve-cli` as too close to `sirv-cli`, so the CLI is
