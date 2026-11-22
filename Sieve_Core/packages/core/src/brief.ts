@@ -19,7 +19,8 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
-  { title: "Goals", bucket: "goals_requirements", live: () => true, ids: false },
+  // A goal filed before goals had statuses has "" and stays live; a dropped one doesn't (2026-11-22).
+  { title: "Goals", bucket: "goals_requirements", live: (i) => i.status !== "dropped", ids: false },
   { title: "Open questions", bucket: "questions", live: (i) => i.status === "open" || i.status === "needs_revisiting", ids: true },
   { title: "Current decisions", bucket: "decisions", live: (i) => i.status === "current", ids: true },
   { title: "Outstanding work", bucket: "commitments_tasks", live: (i) => i.status === "outstanding", ids: true },

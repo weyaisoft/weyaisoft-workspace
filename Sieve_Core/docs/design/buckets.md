@@ -131,6 +131,7 @@ know" above.
 
 | Bucket | Status |
 |---|---|
+| Goals & Requirements | `current`, `dropped` (added by the owner, 2026-11-22: a goal from a withdrawn message couldn't be dropped; goals filed before carry no status and count as current) |
 | Questions | `open`, `answered`, `needs_revisiting` |
 | Decisions | `current`, `superseded`, `rejected` |
 | Commitments & Tasks | `outstanding`, `completed`, `dropped` |
