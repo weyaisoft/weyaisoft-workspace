@@ -1,7 +1,8 @@
 {
   "name": "@evo-auth/convex",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Convex component and server API for @evo-auth/core.",
+  "homepage": "https://weyaisoft.github.io/evo-auth-docs",
   "license": "MIT",
   "keywords": [
     "auth",

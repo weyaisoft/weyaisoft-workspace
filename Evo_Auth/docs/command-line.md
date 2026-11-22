@@ -66,7 +66,7 @@ Otherwise it writes:
 It then prints the install command, for the package manager it was run under (read from `npm_config_user_agent`, which pnpm, npm, yarn and bun set for the programs they run; `npm install` when it is not set):
 
 ```
-pnpm add @evo-auth/core@0.1.0 @evo-auth/convex@0.1.0 @evo-auth/react@0.1.0
+pnpm add @evo-auth/core@0.1.1 @evo-auth/convex@0.1.1 @evo-auth/react@0.1.1
 ```
 
 With `--from` it prints `npm install` of the release tarballs instead: with `--from https://example.com/releases/` the three URLs, with a folder the three file paths in it. Nothing is fetched. A URL install works only if the tarballs are published at that address.

@@ -9,7 +9,7 @@ This page takes you from an empty folder to a TanStack Start app on Convex where
 
 The commands below are for a Unix shell (macOS, Linux, or WSL). Run each block as a whole. Steps 8 and 9 each need their own terminal, so keep this one for the rest.
 
-Step 2 installs from the npm registry, so it works once Evo Auth has been published there.
+Step 2 installs from the npm registry.
 
 ## The steps
 
@@ -26,7 +26,7 @@ test -d .git || git init
 ### 2. Install the packages
 
 ```
-pnpm add convex@1.49.0 @evo-auth/core@0.1.0 @evo-auth/react@0.1.0 @evo-auth/convex@0.1.0
+pnpm add convex@1.49.0 @evo-auth/core@0.1.1 @evo-auth/react@0.1.1 @evo-auth/convex@0.1.1
 ```
 
 ### 3. Make the local Convex deployment

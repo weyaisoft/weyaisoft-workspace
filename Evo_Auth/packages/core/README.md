@@ -37,4 +37,6 @@ export default app;
 ## Links
 
 <!-- docs-links:start -->
+- [Documentation](https://weyaisoft.github.io/evo-auth-docs/)
+- [Changelog](https://weyaisoft.github.io/evo-auth-docs/changelog)
 <!-- docs-links:end -->
