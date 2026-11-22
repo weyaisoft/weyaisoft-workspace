@@ -3,16 +3,20 @@
  * (shipped, never edited in place), then the user's (~/.sieve/config, or SIEVE_HOME/config), then the repository's
  * (<project>/.sieve/config). A later layer changes a value or adds one; objects merge key by key, anything else is
  * replaced. Every value remembers which layer set it, so `sieve explain` can show where it came from.
+ * A switched-on extension (extensions.ts) adds its own layer after the core's: its settings.json and rules.json only.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { extensionLayers, findExtensions, type Extension } from "./extensions.js";
 import type { Systems } from "./systems.js";
 
 export const CORE_CONFIG = resolve(dirname(fileURLToPath(import.meta.url)), "..", "config");
 export const FILES = ["settings.json", "rules.json", "hooks.json", "buckets.json", "systems.json"] as const;
-export type Layer = { name: "core" | "user" | "repo"; dir: string };
+/** The files an extension's layer may hold (its parts are in its extension.json). */
+export const EXTENSION_FILES = ["settings.json", "rules.json"] as const;
+export type Layer = { name: "core" | "user" | "repo" | `extension:${string}`; dir: string };
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 export interface Pattern {
@@ -96,6 +100,8 @@ export interface Config {
     readback: { enabled: boolean; impact: boolean; /** A model reads the owner's messages (the judge role) instead of the patterns. */ judge: boolean };
     /** Which skills may run in this repo (skills.ts): every one except those listed, or only those listed; suggest: the judge names fitting ones. */
     skills?: { enabled: boolean; mode: "all_except" | "only"; list: string[]; suggest: boolean };
+    /** Extensions switched on or off by name; path names one Sieve doesn't ship (extensions.ts). */
+    extensions?: Record<string, { enabled?: boolean; path?: string }>;
   };
   rules: {
     /** Merged across layers by id; a layer switches one off with enabled: false. */
@@ -108,6 +114,8 @@ export interface Config {
     parts: Record<string, string[]>;
     /** Parts that run in a second, async hook for the event (the session never waits for them). */
     background?: Record<string, string[]>;
+    /** Core parts that stay after a switched-on extension's parts for the event. */
+    last?: Record<string, string[]>;
     command: string | null;
     /** A time limit a layer sets; Sieve sets none of its own. */
     timeout_seconds?: number;
@@ -121,16 +129,24 @@ export interface Config {
   instructions: (name: string) => string;
   origin: Record<string, string>; // "settings.readback.impact" -> "repo"
   removed: Removal[];
+  /** Every extension Sieve knows here, on or off. */
+  extensions: Extension[];
+  /** The layers read, in order (core, any switched-on extensions, user, repo). */
+  layerNames: string[];
 }
 
+/** The layers in order: the core's, each switched-on extension's, the user's, the repository's. */
 export function layers(project: string, env: NodeJS.ProcessEnv = process.env): Layer[] {
   const home = env.SIEVE_HOME || join(homedir(), ".sieve");
   return [
     { name: "core", dir: CORE_CONFIG },
+    ...extensionLayers(project, env),
     { name: "user", dir: join(home, "config") },
     { name: "repo", dir: join(project, ".sieve", "config") },
   ];
 }
+
+const isExtension = (layer: Layer) => layer.name.startsWith("extension:");
 
 function isObject(value: Json | undefined): value is { [key: string]: Json } {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -197,10 +213,12 @@ export function loadConfig(project: string, env: NodeJS.ProcessEnv = process.env
   const origin: Record<string, string> = {};
   const removed: Removal[] = [];
   const merged: Record<string, Json> = {};
+  const order = layers(project, env);
   for (const file of FILES) {
     const key = file.replace(".json", "");
     let value: Json = {};
-    for (const layer of layers(project, env)) {
+    for (const layer of order) {
+      if (isExtension(layer) && !(EXTENSION_FILES as readonly string[]).includes(file)) continue;
       const path = join(layer.dir, file);
       if (!existsSync(path)) {
         if (layer.name === "core") throw new Error(`Sieve's core file ${path} is missing`);
@@ -213,8 +231,10 @@ export function loadConfig(project: string, env: NodeJS.ProcessEnv = process.env
     merged[key] = value;
   }
   const config = { ...(merged as unknown as Omit<Config, "instructions" | "origin" | "removed">), origin, removed } as Config;
+  config.extensions = findExtensions(project, env);
+  config.layerNames = order.map((l) => l.name);
   config.instructions = (name: string) => {
-    for (const layer of [...layers(project, env)].reverse()) {
+    for (const layer of [...order].reverse()) {
       const path = join(layer.dir, "instructions", `${name}.md`);
       if (existsSync(path)) return readFileSync(path, "utf8");
     }

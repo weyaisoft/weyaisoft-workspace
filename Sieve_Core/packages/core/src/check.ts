@@ -5,7 +5,8 @@
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { FILES, layers, loadConfig, readJson, type Config } from "./config.js";
+import { EXTENSION_FILES, FILES, layers, loadConfig, readJson, type Config } from "./config.js";
+import { findExtensions } from "./extensions.js";
 import { layersOf } from "./examples.js";
 import { plannedHooks } from "./install.js";
 import { checkSystems } from "./systems.js";
@@ -60,14 +61,54 @@ export function checkConfig(project: string, env: NodeJS.ProcessEnv = process.en
   }
   if (problems.length) return { problems, warnings: [], layers: found };
 
-  // Settings are closed at every level; hooks.json only at its top (new events and parts are checked below).
+  // Extensions (extensions.ts): each one known here, on or off, is checked; its layer holds only its own settings (keys
+  // the core doesn't have) and rules, and its parts are in its extension.json.
+  const extensions = findExtensions(project, env);
+  const coreSettings = { ...(raw.core!["settings.json"] as Record<string, Json>) };
+  for (const ext of extensions) {
+    for (const p of ext.problems) problems.push(`extension ${ext.name}${ext.switchedBy ? ` (switched ${ext.enabled ? "on" : "off"} in ${ext.switchedBy})` : ""}: ${p}`);
+    if (!ext.manifest) continue;
+    const dir = join(ext.dir, "config");
+    for (const file of FILES) {
+      if ((EXTENSION_FILES as readonly string[]).includes(file) || !existsSync(join(dir, file))) continue;
+      problems.push(`extension ${ext.name}: config/${file} isn't read; an extension holds only settings.json and rules.json, and names its parts in its extension.json`);
+    }
+    const own = existsSync(join(dir, "settings.json")) ? readJson(join(dir, "settings.json")) : {};
+    for (const [key, value] of Object.entries(isObject(own) ? own : {})) {
+      if (key in (raw.core!["settings.json"] as Record<string, Json>)) {
+        problems.push(`extension ${ext.name}: settings.${key} is one of the core's settings; an extension adds settings of its own and doesn't change the core's`);
+      } else coreSettings[key] = value;
+    }
+    const known = new Set(Object.values((raw.core!["hooks.json"] as { moments?: Record<string, { events?: string[] }> }).moments ?? {}).flatMap((m) => m.events ?? []));
+    for (const field of ["parts", "background"] as const) {
+      for (const event of Object.keys(ext.manifest[field] ?? {})) {
+        if (!known.has(event)) problems.push(`extension ${ext.name}: gives ${field} to "${event}", which isn't an event of any moment`);
+      }
+    }
+  }
+
+  // Settings are closed at every level but extensions (any name; checked below); hooks.json only at its top (new
+  // events and parts are checked below).
   for (const layer of ["user", "repo"]) {
     for (const file of ["settings.json", "hooks.json", "systems.json"]) {
       const over = raw[layer]?.[file];
       if (over === undefined) continue;
       const name = file.replace(".json", "");
-      const closed = (path: string) => name === "settings" || path === "hooks" || path === "systems";
-      compareTypes(over, raw.core![file] as Json, name, layer, closed, problems);
+      const closed = (path: string) => (name === "settings" && path !== "settings.extensions") || path === "hooks" || path === "systems";
+      compareTypes(over, (file === "settings.json" ? coreSettings : raw.core![file]) as Json, name, layer, closed, problems);
+    }
+    const named = (raw[layer]?.["settings.json"] as Record<string, Json> | undefined)?.extensions;
+    for (const [ext, value] of Object.entries(isObject(named) ? named : {})) {
+      const at = `settings.extensions.${ext}`;
+      if (!isObject(value)) {
+        problems.push(`${at} (${layer}): should be an object with enabled and path, not ${article(kind(value))}`);
+        continue;
+      }
+      for (const [key, v] of Object.entries(value)) {
+        if (key === "enabled" && typeof v !== "boolean") problems.push(`${at}.enabled (${layer}): should be true or false`);
+        else if (key === "path" && (typeof v !== "string" || !v)) problems.push(`${at}.path (${layer}): should be the extension's folder`);
+        else if (key !== "enabled" && key !== "path") problems.push(`${at}.${key} (${layer}): not a setting Sieve knows (an extension's setting is enabled or path)`);
+      }
     }
   }
 

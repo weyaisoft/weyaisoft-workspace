@@ -10,6 +10,8 @@ Sieve CLI (npm package `sieve-core-cli`; the command is `sieve`).
 - `sieve rules`: the rules Sieve reads from CLAUDE.md and the files it loads.
 - `sieve skills`: every skill Claude Code can load here, whether this repo allows it, and what happened with each;
   `sieve skills on|off <name>` allows or stops one (then `sieve install`).
+- `sieve extensions`: the extensions Sieve knows (optional parts outside the core), and whether each is on here;
+  `sieve extensions on|off <name>` switches one in this repo and installs the hooks at once.
 - `sieve app [--port N]`: the app that displays and configures Sieve, on 127.0.0.1 (port 7341 unless given).
 - `sieve changes [--item <number or words>]`: the recorded changes with the approved item each was for and the linked
   commits, or one item's code changes.

@@ -27,7 +27,7 @@ export function layersOf(config: Config, prefix: string): string[] {
   for (const [path, layer] of Object.entries(config.origin)) {
     if (path === prefix || path.startsWith(`${prefix}.`)) found.add(layer);
   }
-  return ["core", "user", "repo"].filter((layer) => found.has(layer));
+  return (config.layerNames ?? ["core", "user", "repo"]).filter((layer) => found.has(layer));
 }
 
 function strings(value: unknown): string[] | null {

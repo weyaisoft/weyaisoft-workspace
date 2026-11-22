@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { CORE_CONFIG, type Config } from "./config.js";
+import { eventParts, extensionDeclares, partEvents } from "./extensions.js";
 import { PART_NAMES } from "./hook.js";
 import { skillAllowed } from "./skills.js";
 
@@ -43,12 +44,14 @@ export function plannedHooks(config: Config): Record<string, HookEntry[]> {
   const timeout = config.hooks.timeout_seconds; // Sieve sets none of its own; Claude Code's applies
   const planned: Record<string, HookEntry[]> = {};
   const check = (event: string, parts: string[], what: string) => {
-    if (!known.has(event)) throw new Error(`hooks.json gives ${what} to "${event}", which isn't an event of any moment`);
+    if (!known.has(event)) throw new Error(`hooks.json or an extension gives ${what} to "${event}", which isn't an event of any moment`);
     for (const part of parts) {
-      if (!PART_NAMES.includes(part)) throw new Error(`hooks.json names a part "${part}" that Sieve doesn't have`);
+      if (!PART_NAMES.includes(part) && !extensionDeclares(config, part)) throw new Error(`hooks.json names a part "${part}" that Sieve doesn't have`);
     }
   };
-  for (const [event, parts] of Object.entries(config.hooks.parts ?? {})) {
+  // The core's parts and those of the extensions switched on: an event only an extension uses gets a hook too.
+  for (const event of partEvents(config)) {
+    const parts = eventParts(config, event);
     check(event, parts, "parts");
     const options = config.hooks.events?.[event] ?? {};
     if (parts.length) {
@@ -56,7 +59,8 @@ export function plannedHooks(config: Config): Record<string, HookEntry[]> {
       planned[event] = [{ type: "command", command: `${base} ${SIEVE_MARK}`, ...(seconds ? { timeout: seconds } : {}), ...(options.async ? { async: true } : {}) }];
     }
   }
-  for (const [event, parts] of Object.entries(config.hooks.background ?? {})) {
+  for (const event of partEvents(config, true)) {
+    const parts = eventParts(config, event, true);
     check(event, parts, "background parts");
     if (parts.length) {
       planned[event] = [...(planned[event] ?? []), { type: "command", command: `${base} --background ${SIEVE_MARK}`, ...(timeout ? { timeout } : {}), async: true }];

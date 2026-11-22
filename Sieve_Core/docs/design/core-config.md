@@ -72,6 +72,19 @@ default, so every core rule has `needs_user_rule: false` and `sieve check` warns
 - **A new kind of check:** a part in `packages/core/src/parts/`, added to the hook's parts (`PARTS` in `src/hook.ts`)
   and then named in `hooks.json`, which can only name parts that exist (`sieve check`). This needs code.
 
+- **An extension (owner, 2026-11-22):** optional work outside the core, switched on or off per repo. Built
+  (`src/extensions.ts`): an extension is a folder with `extension.json` (`name`, `what`, `main`, and `parts` (and
+  `background`) by event, each part named `<name>.<part>`), its code (`main`, a module exporting `parts` in the hook's
+  Part shape), and `config/` with its own `settings.json` (keys of its own; it may not change the core's), `rules.json`
+  and `instructions/`. Sieve ships some in `packages/core/extensions/`; another is named by `path` (relative to the
+  project in the repo's layer, to SIEVE_HOME in the user's). `settings.json` `extensions.<name>.enabled` switches one
+  in any layer; a new repo starts with every one off. While one is on, its `config/` is a layer after the core's (so
+  the user and the repo can still change its settings, and `sieve explain` names it `extension:<name>`), and its
+  parts run after the core's for the same event, except the core parts `hooks.json` keeps `last` (the change memory,
+  last before a tool); its code is loaded only when one of its parts runs. While it is off, nothing of it is read.
+  `sieve check` checks every extension it knows, on or off; `sieve extensions [on|off <name>]` lists and switches
+  (and installs the hooks at once, since an extension can add events); the app has an Extensions page.
+
 ### 5. Testing it
 
 - **Every pattern carries examples:** sentences or commands it must catch, and ones it must not. `sieve test` runs
@@ -117,7 +130,9 @@ SemAtlas gives every piece of code (a function, a class) a lasting id and can sa
 ambiguous or lost (its identity contract, `sa_identity.py`, stdlib Python, passed M3). It also builds a map for search
 by meaning (model calls). Today Sieve uses it only after the fact, in experiments, from pinned copies.
 
-In the design it plugs in through the extension slot, named in `settings.json` and `hooks.json`, switchable per repo:
+In the design it plugs in through the extension slot, named in `settings.json` and `hooks.json`, switchable per repo.
+(As built, 2026-11-21, it is code inside the core, the part `atlas`, switched by `settings.atlas.enabled`; it isn't an
+extension in the sense of "4. Extending it", which came later, on 2026-11-22.)
 
 | Hook moment | What happens |
 |---|---|

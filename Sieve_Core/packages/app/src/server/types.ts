@@ -163,6 +163,23 @@ export interface SkillsResponse {
   note: string;
 }
 
+export interface ExtensionRow {
+  name: string;
+  what: string;
+  /** On in this repo. */
+  enabled: boolean;
+  /** Ships with Sieve, named by its folder, or not found. */
+  source: "shipped" | "path" | "unknown";
+  dir: string;
+  /** The layer whose settings switched it; null when none mentions it (off). */
+  switchedBy: "core" | "user" | "repo" | null;
+  problems: string[];
+}
+
+export interface ExtensionsResponse {
+  extensions: ExtensionRow[];
+}
+
 export interface WriteResult {
   saved: boolean;
   problems: string[];

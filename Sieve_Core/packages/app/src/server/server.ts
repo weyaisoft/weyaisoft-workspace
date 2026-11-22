@@ -12,6 +12,7 @@ import type { AddressInfo } from "node:net";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getBuckets, getCheck, getModels, getOverview, getRules, getSession, getSessions, getSettings } from "./api.js";
+import { getExtensions, setExtensionEnabled } from "./extensions.js";
 import { getSkills, setSkillAllowed } from "./skills.js";
 import { setRuleEnabled, setValue } from "./write.js";
 
@@ -96,6 +97,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, options:
     if (route === "sessions") return json(res, 200, getSessions(project, env));
     if (route === "check") return json(res, 200, getCheck(project, env));
     if (route === "skills") return json(res, 200, getSkills(project, env));
+    if (route === "extensions") return json(res, 200, getExtensions(project, env));
     const session = /^sessions\/([^/]+)$/.exec(route);
     if (session) {
       const found = getSession(project, env, decodeURIComponent(session[1]!));
@@ -129,6 +131,12 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL, options:
   if (skill) {
     if (typeof body.allowed !== "boolean") throw new HttpError(400, "give allowed: true or false");
     const result = setSkillAllowed(project, env, decodeURIComponent(skill[1]!), body.allowed);
+    return json(res, result.saved ? 200 : 422, result);
+  }
+  const extension = /^extensions\/([^/]+)$/.exec(route);
+  if (extension) {
+    if (typeof body.enabled !== "boolean") throw new HttpError(400, "give enabled: true or false");
+    const result = setExtensionEnabled(project, env, decodeURIComponent(extension[1]!), body.enabled);
     return json(res, result.saved ? 200 : 422, result);
   }
   throw new HttpError(404, "no such endpoint");

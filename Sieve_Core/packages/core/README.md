@@ -30,5 +30,9 @@ What it does, at Claude Code's hook moments:
   except the documents check: Sieve ships a `keep-docs-current` skill, and committing code changes with no document
   changes, or publishing, is warned about until it has been used.
 
+- **Extensions:** optional parts outside the core, each switched on or off per repository (`sieve extensions on|off
+  <name>`, or the app). A new repository starts with every one off. Sieve ships its own in `extensions/`; another is
+  named by its folder.
+
 Configuration is in three layers (the core's files in `config/`, the user's `~/.sieve/config/`, the repository's
-`.sieve/config/`). Models are called only through a cliproxy on the same machine, never with a provider API key.
+`.sieve/config/`), with a switched-on extension's settings and rules as a layer after the core's. Models are called only through a cliproxy on the same machine, never with a provider API key.
