@@ -1127,14 +1127,35 @@ scope system: `data.list_items` (items in a list or entries in a map, 1 to 249,9
 `evidence/BRN-0161/list-measurements.md`), `data.text_bytes` (1 to 16,384), `data.file_bytes` (1 to 1,048,576) and
 `data.folder_files` (1 to 1,000), each unproven with today's number as its default and most.
 
-A size bound in a value type (a text's `max_bytes`, a list's `max_items`, a map's `max_entries`) is a whole number or
-names a limit, `{"limit": "data.list_items"}`, and the schema's own 1,024 and 16,384 ceilings are gone. capc gives a
+A size bound in a value type (a text's `max_bytes`, a list's `max_items`, a map's `max_entries`, an int's `max`) is a
+whole number or names a limit, `{"limit": "data.list_items"}`, and the schema's own 1,024 and 16,384 ceilings are gone. capc gives a
 named limit the world's value of that setting and refuses a capsule's own number above the world's `data.list_items`
 (lists, maps and a use with each) or `data.text_bytes` (texts), naming it (`T_LIMIT`); a name that isn't a whole-number
 limit is refused the same way. The world's value is, for now, the newest stored system value for every capsule (`"*"`),
 else the default, as `logic.max_nodes` and the other run budgets are read today. A port the catalogue names a limit on
 carries that value in the image, so the runtime and the app see a number; the runtime reads a limit a declaration
-names as the shipped default until step 4. Core 35 names `data.folder_files` on `folder.listed`'s files.
+names as the shipped default until step 4. Core 35's ports name the limit they copied: the change effects' value and
+JSON inputs `logic.value_bytes` (issue 964), `records_find`'s and `records_remove`'s key (issue 604),
+`read_folder_file`'s name and `bind`'s output `data.text_bytes`, the file size ports `data.file_bytes`, `csv_read`'s rows
+`data.list_items` and `folder.listed`'s files `data.folder_files`. A test declaration's files (test.schema.json) are
+bounded by `data.file_bytes` too; a JSON-schema length can't name a setting, so the test runner refuses a longer file,
+naming it.
+
+A wire or a binding joins two ports by the way values flow (the ARC-0007 point 4 ruling): the types have the same
+shape, and each bound of the source lies inside the target's (`max_bytes`, `max_items` and `max_entries` no larger, an
+int's `min` and `max` inside). A narrower source joins a wider target; a wider one is refused with `L_WIRE_TYPE` or
+`T_BINDING_TYPE`, as before. A named limit compares by its world value. A control's or input's value bound to a
+variable reads it and writes it back, so both ways must fit there.
+[join_rule.rs](../crates/capsule-compiler/tests/join_rule.rs) proves each case. So an input that names a wider limit
+still takes every document wired to it. An output port is the source of its wires, so one naming a wider limit would
+refuse the narrower ports already joined to it: the count and list length outputs, `csv_read`'s refused rows,
+`table.row_selected`'s key, `layout.box`'s relations, `input.text`'s value and the error reason keep their numbers until
+those documents move with them.
+
+A store holding an older catalogue adopts core 35 after its catalogue step, since core 35's group policy names catalogue
+15's settings: the dev store's refresh tries the core first and, refused while a step is due, steps the catalogue and
+then adopts it. [core_adoption.rs](../crates/capsule-store/tests/core_adoption.rs) proves it on a store holding main's
+core 34, catalogue 14 and agent package.
 
 A limit's world value has one place, `platform.settings`: a world-level group capsule (ARC-0007 point 1). Core 35's
 group type turns every limit setting on after `"group:logic": "off"`, and `A_LIMIT_PLACE` refuses a limit setting's
