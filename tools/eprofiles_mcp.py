@@ -198,7 +198,7 @@ def call_tool(name, args):
         ep.known(eid)
     if name == "eprofiles_context":
         return ep.context(args["task"], ids, args.get("limit"), args.get("as_of"),
-                          int(args.get("max_chars", 0)))
+                          int(args.get("max_chars") or 0))
     if name == "eprofiles_search":
         return ep.ranked(args["query"], ids, ("decisions", "methods", "evolution", "evidence"),
                          args.get("limit"), args.get("as_of"))
@@ -226,13 +226,13 @@ def call_tool(name, args):
             e for e in all_ids if ep.records(e, "decisions") or ep.records(e, "methods")]
         return advisor.decide(args["decision"], researched, args.get("constraints") or [],
                               args.get("as_of"), args.get("max_questions"),
-                              int(args.get("max_chars", 0)))
+                              int(args.get("max_chars") or 0))
     if name == "eprofiles_wwtd":
         researched = args.get("engineers") or [
             e for e in all_ids if ep.records(e, "decisions") or ep.records(e, "methods")]
         return advisor.wwtd(args["decision"], researched, args.get("constraints") or [],
                             args.get("exclude") or [], args.get("as_of"),
-                            args.get("max_questions"), int(args.get("max_chars", 0)))
+                            args.get("max_questions"), int(args.get("max_chars") or 0))
     if name in ("eprofiles_papers", "eprofiles_match"):
         import research_papers as rp
         if name == "eprofiles_match":
@@ -242,7 +242,7 @@ def call_tool(name, args):
             return rp.trace(args["id"])
         if not args.get("query"):
             raise ValueError("give query or id")
-        return rp.search(args["query"], args.get("as_of"), int(args.get("max_chars", 0)))
+        return rp.search(args["query"], args.get("as_of"), int(args.get("max_chars") or 0))
     if name == "eprofiles_record_decision":
         return advisor.record_decision(args)
     if name == "eprofiles_request_gap":

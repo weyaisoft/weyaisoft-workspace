@@ -388,6 +388,9 @@ SCORE_NOTE = ("claims are in rank order; 'score' is the ranking value (reciproca
               "when hybrid, IDF sum when lexical), not a quality rating; 'dense_similarity' is "
               "semantic closeness to the query. omitted_ids are lower-ranked claims that did not "
               "fit max_chars: fetch with id.")
+NEXT_EMPTY = ("No collected paper claim matches. Do not infer a research basis; use "
+              "eprofiles_request_gap to ask for the paper, or proceed on engineering evidence "
+              "alone.")
 NEXT_LOW = ("The collected papers probably do not address this question (best semantic "
             "similarity {best:.3f} < {gate}). Check each claim's conditions before relying on it; "
             "request the missing research with eprofiles_request_gap.")
@@ -408,8 +411,11 @@ def search(query, as_of=None, max_chars=0, limit=None):
     tail = {"budget": {"max_chars": max_chars, "used_chars": 0, "approx_tokens": 0},
             "retrieval": backend["retrieval"], "retrieval_reason": backend.get("reason"),
             "best_dense_similarity": 0.0, "score_note": SCORE_NOTE, "warning": WARNING,
-            "next": NEXT_LOW.format(best=0.0, gate=gate) if result == "low-coverage" else None}
+            "next": max(NEXT_LOW.format(best=0.0, gate=gate), NEXT_EMPTY, key=len)}
+    tail["budget"].update(used_chars=10 ** 9, approx_tokens=10 ** 9)
+    tail["best_dense_similarity"] = 0.123456
     used = len(json.dumps(pack)) + len(json.dumps(tail, ensure_ascii=False))
+    minimum = used
     for score, cid, detail in hits:
         if limit is not None and len(pack["claims"]) >= limit:
             pack["omitted"] += 1
@@ -420,19 +426,20 @@ def search(query, as_of=None, max_chars=0, limit=None):
         size = len(json.dumps(item, ensure_ascii=False))
         if max_chars and used + size > max_chars:
             pack["omitted"] += 1
-            if used + len(cid) + 4 <= max_chars:  # ids too, while they fit
+            if len(pack["omitted_ids"]) == pack["omitted"] - 1 and \
+                    used + len(cid) + 4 <= max_chars:  # ids in rank order, while they fit
                 pack["omitted_ids"].append(cid)
                 used += len(cid) + 4
             continue
         pack["claims"].append(item)
         used += size
     if not hits:
-        pack["next"] = ("No collected paper claim matches. Do not infer a research basis; use "
-                        "eprofiles_request_gap to ask for the paper, or proceed on engineering "
-                        "evidence alone.")
+        pack["next"] = NEXT_EMPTY
     elif result == "low-coverage":
         pack["next"] = NEXT_LOW.format(best=best_dense, gate=gate)
     pack["budget"] = {"max_chars": max_chars, "used_chars": used, "approx_tokens": used // 4}
+    if max_chars and minimum > max_chars:  # header and notes alone exceed the caller's budget
+        pack["budget"].update(exceeded=True, minimum_chars=minimum)
     pack["retrieval"] = backend["retrieval"]
     pack["score_note"] = SCORE_NOTE
     if backend.get("reason"):

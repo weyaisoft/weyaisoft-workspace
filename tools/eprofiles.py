@@ -464,6 +464,14 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=0):
     pack = {"task": task, "as_of": as_of, "engineers": engineers, "comparisons": [],
             "matches": []}
     used = len(json.dumps(pack, ensure_ascii=False))
+    # With a caller budget, the fields added after the records count too.
+    tail = {"budget": {"max_chars": max_chars, "used_chars": 10 ** 9, "omitted_matches": 10 ** 6,
+                       "omitted_comparisons": [], "approx_tokens": 10 ** 9},
+            "retrieval": {"retrieval": "x" * 40, "reason": "x" * 160},
+            "strong_match_min_score": 0.123456, "next": CONTEXT_NEXT_BUDGET.format(n=10 ** 6),
+            "warning": CONTEXT_WARNING}
+    used += len(json.dumps(tail, ensure_ascii=False))
+    minimum = used
     truncated = 0
     # Comparisons first, from the questions of the top-ranked decisions/methods: they are the
     # densest summary of where engineers align or differ. Only reached through records at or
@@ -507,25 +515,35 @@ def context(task, engineer_ids, limit=None, as_of=None, max_chars=0):
             v = verification_of(rec.get("id"))
             item["verification"] = {k: v[k] for k in ("verdict", "issue", "change") if k in v}
         size = len(json.dumps(item, ensure_ascii=False))
-        if not unlimited and used + size > max_chars:
-            truncated += 1
+        if not unlimited and (truncated or used + size > max_chars):
+            truncated += 1  # relevance order kept: nothing after the first that does not fit
             continue
         pack["matches"].append(item)
         used += size
     pack["budget"] = {"max_chars": max_chars, "used_chars": used, "omitted_matches": truncated,
                       "omitted_comparisons": omitted_cmp, "approx_tokens": used // 4}
+    if max_chars and minimum > max_chars:  # header and notes alone exceed the caller's budget
+        pack["budget"].update(exceeded=True, minimum_chars=minimum)
     pack["retrieval"] = dict(LAST_BACKEND)
     if cut is not None:
         pack["strong_match_min_score"] = cut
-    if not pack["matches"] and not pack["comparisons"]:
-        pack["next"] = ("No record matched. Retrieval is semantic: describe the problem in words "
-                        "(bare acronyms or product names may not match). For research results "
-                        "use eprofiles_papers; for missing coverage eprofiles_request_gap.")
-    pack["warning"] = ("Records are attributable observations, not "
-                       "endorsements; comparisons are E-Profiles inferences and hypotheses, not verdicts; "
-                       "'inferred' is not 'explicit'; effectiveness 'observed' is not "
-                       "'validated'. Use trace <id> for full provenance. The caller decides.")
+    if not hits:
+        pack["next"] = CONTEXT_NEXT_EMPTY
+    elif not pack["matches"] and not pack["comparisons"]:
+        pack["next"] = CONTEXT_NEXT_BUDGET.format(n=len(hits))
+    pack["warning"] = CONTEXT_WARNING
     return pack
+
+
+CONTEXT_WARNING = ("Records are attributable observations, not endorsements; comparisons are "
+                   "E-Profiles inferences and hypotheses, not verdicts; 'inferred' is not "
+                   "'explicit'; effectiveness 'observed' is not 'validated'. Use trace <id> for "
+                   "full provenance. The caller decides.")
+CONTEXT_NEXT_EMPTY = ("No record matched. Retrieval is semantic: describe the problem in words "
+                      "(bare acronyms or product names may not match). For research results use "
+                      "eprofiles_papers; for missing coverage eprofiles_request_gap.")
+CONTEXT_NEXT_BUDGET = ("{n} records matched but none fit max_chars; raise it or omit it (no "
+                       "default budget).")
 
 
 def find_record(record_id):

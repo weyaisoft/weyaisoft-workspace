@@ -71,6 +71,22 @@ class BootstrapTest(unittest.TestCase):
                      "--engineer", "poteto")
         self.assertEqual(result["data"]["matches"], [])
 
+    def test_optional_budgets_fit_or_say_so(self):
+        import advisor
+        import eprofiles as ep
+        import research_papers as rp
+        ids = [e["id"] for e in ep.index()]
+        q = "how should code review work for agent-written changes"
+        for b in (300, 2500, 6000):
+            for name, d in (("context", ep.context(q, ids, None, None, b)),
+                            ("decide", advisor.decide(q, ids, (), None, None, b)),
+                            ("wwtd", advisor.wwtd(q, ids, (), (), None, None, b)),
+                            ("papers", rp.search(q, None, b))):
+                size = len(json.dumps(d, ensure_ascii=False))
+                self.assertTrue(size <= b or d["budget"].get("exceeded"), (name, b, size))
+                if name in ("decide", "wwtd") and not d["unmatched"]:
+                    self.assertTrue(d["matched_questions"] if name == "decide" else d["plans"])
+
     def test_no_default_size_limits(self):
         task = "how many models should review agent-written code"
         ctx = run("context", task)["data"]

@@ -152,23 +152,25 @@ def _compact_question(q):
 
 
 def _fit(items, max_chars, base, compact=None):
-    """Whole items in order within max_chars (0 = all). The first item is compacted when it
-    alone does not fit, so a non-empty answer always carries its best match."""
+    """Whole items in rank order within an optional max_chars (0 = all). Relevance order is
+    kept: after the first item that does not fit, the rest are omitted. The first item is always
+    returned (compacted if that helps) so a match is never hidden; if it still exceeds the budget
+    the response says so. Returns (kept, omitted ids, exceeded)."""
     if not max_chars:
-        return items, []
+        return items, [], False
     kept, omitted, used = [], [], base
-    for i, item in enumerate(items):
+    for item in items:
         size = len(json.dumps(item, ensure_ascii=False))
-        if used + size <= max_chars:
+        if not omitted and used + size <= max_chars:
             kept.append(item)
             used += size
-        elif not kept and compact:
-            small = compact(item)
+        elif not kept:
+            small = compact(item) if compact else item
             kept.append(small)
             used += len(json.dumps(small, ensure_ascii=False))
         else:
             omitted.append(item.get("question_id"))
-    return kept, omitted
+    return kept, omitted, used > max_chars
 
 
 def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=None,
@@ -176,7 +178,8 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
     """Options and a labelled suggestion for a decision, per matching decision question.
 
     match_strength per question: 'strong' when a record tagged with it scores at or above the
-    measured relevance cut-off (E15), else 'weak'; strong questions come first. Optional
+    measured relevance cut-off (E15), 'weak' below it, 'unmeasured' when no cut-off was measured
+    for the backend that answered; weak questions come last. Optional
     max_chars (default 0 = none) bounds the response by whole questions; omitted question ids
     are listed."""
     constraints = [c for c in constraints if c and c.strip()]
@@ -188,9 +191,9 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
         for qid in h["record"].get("questions", []):
             best[qid] = max(best.get(qid, 0), h["score"])
     ranked_q = ep.rank_questions(query, hits)
-    strength = {qid: "strong" if cut is None or best.get(qid, 0) >= cut else "weak"
-                for qid, _ in ranked_q}
-    ranked_q.sort(key=lambda qs: strength[qs[0]] != "strong")  # stable: keeps score order
+    strength = {qid: "unmeasured" if cut is None else
+                "strong" if best.get(qid, 0) >= cut else "weak" for qid, _ in ranked_q}
+    ranked_q.sort(key=lambda qs: strength[qs[0]] == "weak")  # stable: keeps score order
     if max_questions:
         ranked_q = ranked_q[:max_questions]
     rank = {h["record"]["id"]: i for i, h in enumerate(hits)}
@@ -226,13 +229,9 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
             "suggestion": {**_suggest(qindex[qid], options, comparison, constraints),
                            "basis": "inferred"},
         })
-    base = {"decision": decision, "constraints": constraints, "as_of": as_of}
-    kept, omitted = _fit(results, max_chars, len(json.dumps(base)) + 1500, _compact_question)
-    return {
-        **base,
-        "matched_questions": kept,
-        "omitted_questions": omitted,
-        "budget": {"max_chars": max_chars},
+    out = {"decision": decision, "constraints": constraints, "as_of": as_of,
+           "matched_questions": [], "omitted_questions": [r["question_id"] for r in results],
+           "budget": {"max_chars": max_chars, "exceeded": False},
         "strong_match_min_similarity": cut,
         "unmatched": not results,
         "next_steps": [
@@ -250,6 +249,10 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
                    "comparison. 'weak' questions were reached only through records below the "
                    "measured relevance cut-off.",
     }
+    base = len(json.dumps(out, ensure_ascii=False)) - len(json.dumps(out["omitted_questions"]))
+    out["matched_questions"], out["omitted_questions"], out["budget"]["exceeded"] = _fit(
+        results, max_chars, base, _compact_question)
+    return out
 
 
 def evidence_rank(option):
@@ -322,17 +325,19 @@ def wwtd(decision, engineer_ids, constraints=(), exclude=(), as_of=None, max_que
             "no_records": q["no_records"],
             "basis": "inferred",
         })
-    kept, omitted = _fit([dict(p, question_id=p["question_id"]) for p in plans], max_chars, 1500)
-    return {
+    out = {
         "decision": decision, "constraints": list(constraints), "excluded": sorted(exclude),
-        "as_of": as_of, "plans": kept, "omitted_questions": omitted,
-        "budget": {"max_chars": max_chars}, "unmatched": not plans,
+        "as_of": as_of, "plans": [], "omitted_questions": [p["question_id"] for p in plans],
+        "budget": {"max_chars": max_chars, "exceeded": False}, "unmatched": not plans,
         "rule": "consensus first; then exclude options that break your constraints; then order "
                 "by evidence tier (docs/EVIDENCE.md: effectiveness, then basis). Clear choice only "
                 "when the pick is in a higher tier; same tier = no clear choice, carry the "
                 "alternative and the test that settles it. Tiers measure support, not quality.",
         "warning": base["warning"],
     }
+    head = len(json.dumps(out, ensure_ascii=False)) - len(json.dumps(out["omitted_questions"]))
+    out["plans"], out["omitted_questions"], out["budget"]["exceeded"] = _fit(plans, max_chars, head)
+    return out
 
 
 def _clean(value, field):
