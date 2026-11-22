@@ -5,6 +5,8 @@ All notable changes to this project are listed here, in the form of [Keep a Chan
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-22
+
 ### Added
 
 - A documentation address: each package's `homepage` and the links at the end of its README now point to the docs site at https://weyaisoft.github.io/evo-auth-docs/, so the npm pages link the guides and the changelog.
