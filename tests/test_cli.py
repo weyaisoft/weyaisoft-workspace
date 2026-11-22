@@ -639,6 +639,15 @@ class PapersTest(unittest.TestCase):
         out = run("validate")
         self.assertEqual([p for p in out["data"]["problems"] if "claim" in p or "link" in p], [])
 
+    def test_paper_ids_drill_down_everywhere(self):
+        claim = "arxiv-1603.09320-claim-0005"
+        self.assertEqual(run("trace", claim)["data"]["type"], "claim")
+        self.assertEqual(run("papers", "--id", claim)["data"]["type"], "claim")
+        link = run("trace", claim)["data"]["links"][0]["link"]
+        self.assertEqual(run("trace", link)["data"]["type"], "link")
+        ev = run("trace", claim)["data"]["record"]["evidence_ids"][0]
+        self.assertIn(claim, run("trace", ev)["data"]["used_by"])
+
     def test_claim_pack_shows_code_releases(self):
         pack = run("papers", "HNSW hierarchy high dimensional")["data"]
         repos = {c["repo"] for item in pack["claims"] for c in item.get("code", [])}

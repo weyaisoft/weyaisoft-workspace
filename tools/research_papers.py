@@ -194,7 +194,7 @@ WARNING = ("Paper claims are the authors' claims under the stated conditions, no
            "workload. source_status (peer review) is not effectiveness; 'observed' is the authors' "
            "own measurement; only 'validated' has independent replication. Adverse links "
            "(challenges/contradicts/supersedes) are shown first. Engineer links show attributable "
-           "work, never endorsement of your task. Use trace <id> for provenance.")
+           "work, never endorsement of your task. Use trace <id> (CLI `trace` or `papers --id`, MCP eprofiles_trace or eprofiles_papers id) for provenance.")
 
 
 def _ev_date(ev_id):
@@ -387,7 +387,7 @@ def ranked_claims(query, as_of=None):
 SCORE_NOTE = ("claims are in rank order; 'score' is the ranking value (reciprocal-rank fusion "
               "when hybrid, IDF sum when lexical), not a quality rating; 'dense_similarity' is "
               "semantic closeness to the query. omitted_ids are lower-ranked claims that did not "
-              "fit max_chars: fetch with id.")
+              "fit max_chars: fetch with `trace <id>`.")
 NEXT_EMPTY = ("No collected paper claim matches. Do not infer a research basis; use "
               "eprofiles_request_gap to ask for the paper, or proceed on engineering evidence "
               "alone.")
@@ -451,8 +451,20 @@ def search(query, as_of=None, max_chars=0, limit=None):
 
 
 def trace(node_id):
-    """Full provenance for a paper or claim: record, evidence with envelopes, links both ways."""
+    """Full provenance for a paper, claim, paper evidence item or link."""
     data = load()
+    if node_id in data["evidence"]:
+        ev = data["evidence"][node_id]
+        return {"type": "evidence", "record": ev,
+                "used_by": [cid for cid, c in data["claims"].items()
+                            if node_id in c.get("evidence_ids", [])] +
+                [ln["id"] for ln in data["links"] if node_id in ln.get("evidence_ids", [])]}
+    for ln in data["links"]:
+        if ln["id"] == node_id:
+            return {"type": "link", "record": ln,
+                    "evidence": [data["evidence"][e] for e in ln.get("evidence_ids", [])
+                                 if e in data["evidence"]],
+                    "verification": verification_of(node_id)}
     if node_id in data["claims"]:
         c = data["claims"][node_id]
         evs = [data["evidence"][e] for e in c.get("evidence_ids", []) if e in data["evidence"]]
@@ -462,7 +474,7 @@ def trace(node_id):
         claims = [cid for cid, c in data["claims"].items() if c["paper_id"] == node_id]
         return {"type": "paper", "record": data["papers"][node_id], "claims": claims,
                 "links": [_link_view(ln, node_id) for ln in links_of(node_id)]}
-    raise ValueError("Unknown paper or claim id: " + node_id)
+    raise ValueError("Unknown paper, claim, evidence or link id: " + node_id)
 
 
 # --- Capability matching (docs/RESEARCH-TO-ENGINEERING.md) ------------------------------------
@@ -591,8 +603,12 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
                             "summary": (h["record"].get("choice") or h["record"].get("name") or
                                         h["record"].get("change") or "")[:240],
                             "verification": v.get("verdict")})
-            cands.append({"engineer_id": eid, "tier": tier,
-                          "direct_links": direct.get(eid, []), "records": ver})
+            cand = {"engineer_id": eid, "tier": tier, "direct_links": direct.get(eid, []),
+                    "records": ver}
+            if tier == "direct" and min_best is not None and recs[0]["score"] < min_best:
+                # The paper link is the evidence for 'direct'; the role match itself is weak.
+                cand["role_match"] = "weak (best record below the adjacent cut-off)"
+            cands.append(cand)
         order = {"direct": 0, "adjacent": 1}
         cands.sort(key=lambda c: (order[c["tier"]],
                                   -max([r["similarity"] for r in c["records"]] or [0])))

@@ -38,7 +38,7 @@ python -m unittest discover -s tests -v
 
 Experimental extras: `tools/collect.py` (bounded GitHub/feed/page collector, see [research/README.md](research/README.md)) `tools/advisor.py` (decision suggestions plus a local decision/outcome log) and `tools/eprofiles_mcp.py` (stdio MCP server, registered in `.mcp.json`).
 
-The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a deployed API. The query search is keyword-based until the agent team evaluates a better retrieval implementation. Empty or unresearched findings yield empty results, NEVER simulated evidence.
+The commands return **JSON on stdout**. This is a **local bootstrap reader**, not a deployed API. Search is semantic (dense bge-m3 embeddings served from the Ubuntu PC, E9) with a keyword fallback when that service is unreachable; every response says which was used in `meta.retrieval`. Empty or unresearched findings yield empty results, NEVER simulated evidence.
 
 ## Knowledge layout
 
@@ -84,7 +84,7 @@ Start with Theo and Poteto. Find a small set of attributable, high-signal decisi
 
 ## Planned extension: research papers and implementer matching
 
-Requirements for first-class research papers, testable claims, implementation artifacts, study evolution, contradictory evidence and matching research to engineer profiles. A pilot slice is live (6 papers; `papers`, `paper-trace`, `match` in the CLI; `eprofiles_papers`, `eprofiles_match` over MCP); status and measurements in the pilot doc:
+Requirements for first-class research papers, testable claims, implementation artifacts, study evolution, contradictory evidence and matching research to engineer profiles. A pilot slice is live (8 papers; `papers`, `paper-trace`, `match` in the CLI; `eprofiles_papers`, `eprofiles_match` over MCP); status and measurements in the pilot doc:
 
 - [Research paper intelligence](docs/PAPER-INTELLIGENCE.md)
 - [Research-to-engineering matching](docs/RESEARCH-TO-ENGINEERING.md)

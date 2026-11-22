@@ -61,7 +61,8 @@ TOOLS = [
     {"name": "eprofiles_trace",
      "description": "Full provenance for one record id: the record, its evidence with URLs, "
                     "quotes and collection envelopes (content hashes, revisions), and related "
-                    "records (supersession, evolution).",
+                    "records (supersession, evolution). Also takes paper, claim, paper evidence "
+                    "and link ids.",
      "inputSchema": {"type": "object", "required": ["record_id"], "properties": {
          "record_id": {"type": "string"}}}},
     {"name": "eprofiles_timeline",

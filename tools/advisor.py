@@ -246,8 +246,10 @@ def decide(decision, engineer_ids, constraints=(), as_of=None, max_questions=Non
             "If this is a recurring decision, file eprofiles_request_gap."],
         "warning": "Suggestions are rule-based E-Profiles inferences (basis 'inferred'). "
                    "Confidence is never 'high'; 'medium' needs a validated method or a resolved "
-                   "comparison. 'weak' questions were reached only through records below the "
-                   "measured relevance cut-off.",
+                   "comparison. match_strength 'weak' means the best record tagged with the "
+                   "question scored below the measured relevance cut-off: the question may still "
+                   "be yours (compare its wording with your decision), but the evidence is a "
+                   "looser match.",
     }
     base = len(json.dumps(out, ensure_ascii=False)) - len(json.dumps(out["omitted_questions"]))
     out["matched_questions"], out["omitted_questions"], out["budget"]["exceeded"] = _fit(
@@ -329,6 +331,11 @@ def wwtd(decision, engineer_ids, constraints=(), exclude=(), as_of=None, max_que
         "decision": decision, "constraints": list(constraints), "excluded": sorted(exclude),
         "as_of": as_of, "plans": [], "omitted_questions": [p["question_id"] for p in plans],
         "budget": {"max_chars": max_chars, "exceeded": False}, "unmatched": not plans,
+        "next_steps": [] if plans else [
+            "No decision question matched. Decide with normal engineering assessment.",
+            "If this is a recurring decision, file eprofiles_request_gap."],
+        "rank_key": "per option: (effectiveness tier, basis tier, evidence items) from "
+                    "docs/EVIDENCE.md; higher sorts first; only the first two decide 'clear-choice'",
         "rule": "consensus first; then exclude options that break your constraints; then order "
                 "by evidence tier (docs/EVIDENCE.md: effectiveness, then basis). Clear choice only "
                 "when the pick is in a higher tier; same tier = no clear choice, carry the "

@@ -568,7 +568,13 @@ def envelopes_for(eid, url):
 
 def trace(record_id):
     """Full provenance for one record: the record, its evidence, collection envelopes (all
-    revisions), supersession links and evolution events that mention it."""
+    revisions), supersession links and evolution events that mention it. Paper, claim, paper
+    evidence and link ids go to the paper trace."""
+    import research_papers as rp
+    data = rp.load()
+    if (record_id in data["papers"] or record_id in data["claims"] or
+            record_id in data["evidence"] or any(ln["id"] == record_id for ln in data["links"])):
+        return rp.trace(record_id)
     eid, kind, rec = find_record(record_id)
     ev_ids = [rec["id"]] if kind == "evidence" else rec.get("evidence_ids", [])
     ev_by_id = {r["id"]: r for r in records(eid, "evidence")}
@@ -883,7 +889,8 @@ def main():
     check.add_argument("--engineer", action="append")
     pp = sub.add_parser("papers", help="paper claims for a query, with status, conditions and "
                                        "challenges; 'insufficient-evidence' when none match")
-    pp.add_argument("query")
+    pp.add_argument("query", nargs="?", help="question or method (or use --id)")
+    pp.add_argument("--id", help="paper, claim or link id: full provenance instead of a search")
     pp.add_argument("--as-of")
     pp.add_argument("--max-chars", type=int, default=0,
                     help="optional size budget in characters (default 0 = none)")
@@ -952,7 +959,11 @@ def main():
             data = validate(a.engineer or all_ids)
         elif a.command in ("papers", "paper-trace", "match"):
             import research_papers as rp
-            if a.command == "papers":
+            if a.command == "papers" and a.id:
+                data = rp.trace(a.id)
+            elif a.command == "papers":
+                if not a.query:
+                    raise ValueError("give a query or --id")
                 data = rp.search(a.query, a.as_of, a.max_chars, a.limit)
             elif a.command == "paper-trace":
                 data = rp.trace(a.id)
