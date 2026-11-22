@@ -12,7 +12,9 @@ Lifts' own 74-byte set allows far more:
 - default 2,499, bound by `logic.step_budget`;
 - ceiling 217,829, bound by `logic.value_bytes`, or about 32,000 for a script's use each, which issue 978 holds back.
 
-How the two disagree is under [Proposal](#proposal), for the owner to decide.
+How the two disagree is under [Proposal](#proposal).
+**Decided 22 Nov:** the owner chose the step budget, so data.list_items is ceiling 249,999 and
+default 2,499 (REQ-0010 point 6 step 2, revision 5).
 
 ## Method
 
@@ -235,6 +237,10 @@ frames' slots that issue 978 leaves behind grow with each item.
 script counts its steps, not the rules they read. On steps alone it would run twice as many items.
 
 ## Proposal
+
+**Decided 22 Nov: the owner chose the recommendation below, the step budget: ceiling 249,999, default 2,499.** REQ-0010
+point 6 step 2 (revision 5) and ARC-0007 point 3 (revision 3) now say so; the rest of this section is the case as it
+was put.
 
 **By the rule as REQ-0010 states it, over every measured case: data.list_items ceiling 16,335 and default 1,020, with
 `logic.value_bytes` binding** (16 MiB and 1 MiB).

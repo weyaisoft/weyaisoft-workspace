@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 159,
+  "revision": 160,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1783,8 +1783,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 4,
-          "review_note": "REQ-0010 revision 4 adds the list measurements' evidence only; its description is unchanged"
+          "reviewed_revision": 5,
+          "review_note": "REQ-0010's list limit rule changed to the step budget; the user check is unaffected"
         }
       ],
       "history": [
