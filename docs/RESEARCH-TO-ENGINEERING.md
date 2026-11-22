@@ -34,7 +34,7 @@ Expected result: required work decomposition; existing related implementations; 
 
 ## Proposed future tool contracts
 
-Pilot (2026-11-22): `match_research`, `match_capabilities` and `research_team` are one operation, `eprofiles_match` (task, caller-supplied roles, papers in scope): per role, engineers by tier `direct` (a record linked to an in-scope paper by implements/uses/evaluates/replicates/extends), `adjacent` (records retrieved for the role) or `no_evidence`, with record ids and verification status; no numeric rating. `match_explain` is `paper-trace`/`trace` on the cited ids. `match_feedback` is the existing `eprofiles_record_decision`. The list below is the original proposal.
+Pilot (2026-11-22): `match_research`, `match_capabilities` and `research_team` are one operation, `eprofiles_match` (task, caller-supplied roles, papers in scope): per role, engineers by tier `direct` (a record linked to an in-scope paper by implements/uses/evaluates/replicates/extends), `adjacent` (records retrieved for the role whose best similarity clears a cut-off measured with blind relevance labels, E15), `weak_matches` (retrieved but below that cut-off; mostly unrelated, ids only) or `no_evidence`, with record ids and verification status; no numeric rating. `match_explain` is `paper-trace`/`trace` on the cited ids. `match_feedback` is the existing `eprofiles_record_decision`. The list below is the original proposal.
 
 - `eprofiles_match_research(paper_or_claim_id, task, constraints, as_of, max_chars)`
 - `eprofiles_match_capabilities(task, constraints, max_chars)`

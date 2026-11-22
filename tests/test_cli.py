@@ -605,6 +605,24 @@ class PapersTest(unittest.TestCase):
         out = run("validate")
         self.assertEqual([p for p in out["data"]["problems"] if "claim" in p or "link" in p], [])
 
+    def test_match_adjacent_cutoff_and_weak_matches(self):
+        out = run("match", "Add an LLM-judge step for agent pull requests",
+                  "--role", "design the review loop and when it stops",
+                  "--role", "state estimation and sensor fusion mathematics")["data"]
+        cut = out["adjacent_cutoff"]
+        self.assertEqual(cut["backend"], "lexical")  # tests force lexical retrieval
+        loop, offdomain = out["roles"]
+        for c in loop["candidates"]:
+            if c["tier"] == "adjacent":
+                self.assertGreaterEqual(c["records"][0]["similarity"], cut["min_best_similarity"])
+        for w in loop["weak_matches"]:
+            self.assertLess(w["similarity"], cut["min_best_similarity"])
+        listed = ([c["engineer_id"] for c in loop["candidates"]] +
+                  [w["engineer_id"] for w in loop["weak_matches"]] + loop["no_evidence"] +
+                  loop["paper_linked_without_role_evidence"])
+        self.assertEqual(sorted(listed), sorted(e["id"] for e in run("list")["data"]))
+        self.assertEqual(offdomain["candidates"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

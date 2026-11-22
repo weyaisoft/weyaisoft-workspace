@@ -5,7 +5,7 @@ description: Match a computing research paper or proposed algorithm to evidenced
 
 # E-Profiles research-to-engineering matching
 
-**Live (pilot):** MCP `eprofiles_match` / CLI `python tools/eprofiles.py match <task> --role <role> --paper <paper_id>`. It returns tiers from attributable records only; you decompose the task into roles. Other operations in the docs are proposals.
+**Live (pilot):** MCP `eprofiles_match` / CLI `python tools/eprofiles.py match <task> --role <role> --paper <paper_id>`. It returns tiers from attributable records only; you decompose the task into roles (one role per capability, phrased as the concrete problem). Tiers: `direct` (record linked to an in-scope paper and retrieved for the role), `adjacent` (best record clears the measured cut-off; about 0.94 precision dense, 0.77 lexical), `weak_matches` (below the cut-off: mostly unrelated, open their records before using them), `paper_linked_without_role_evidence`, `no_evidence`. Check `retrieval` and `adjacent_cutoff` in the response. Other operations in the docs are proposals.
 
 Read `docs/RESEARCH-TO-ENGINEERING.md`, `docs/PAPER-INTELLIGENCE.md`, and `docs/EVIDENCE.md`.
 

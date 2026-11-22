@@ -1,0 +1,1084 @@
+{
+ "labeller": "claude-opus-5-5",
+ "package": "data/eval/match-v1-lex-label-3.jsonl",
+ "labels": [
+  {
+   "role_id": "r25",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A Vue Class API RFC withdrawal says nothing about choosing a language for a performance-critical terminal."
+  },
+  {
+   "role_id": "r27",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Records cover how many agents he runs and how he delegates, not where agents run (laptop, self-hosted or cloud)."
+  },
+  {
+   "role_id": "r46",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Records are about AI code review and an edit-tool checksum, unrelated to soil sensor chemistry or calibration."
+  },
+  {
+   "role_id": "r30",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Kernel module-loading concurrency fixes have nothing to do with choosing REST, GraphQL or typed RPC."
+  },
+  {
+   "role_id": "r34",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Packaged installers, memory-safety testing and build-tool rules do not touch notarization or code signing."
+  },
+  {
+   "role_id": "r17",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Defaulting Rails to no bundling and database-backed defaults does not address tuning a bundler's incremental rebuild cache."
+  },
+  {
+   "role_id": "r37",
+   "engineer_id": "jarred-sumner",
+   "label": "relevant",
+   "best_record": "jarred-sumner-dec-0007",
+   "reason": "He chose a text JSONC lockfile over binary and other formats specifically for diffability, review and merge conflicts."
+  },
+  {
+   "role_id": "r06",
+   "engineer_id": "anthony-fu",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "An Epoch SemVer proposal is unrelated to labelling agent-authored commits or preserving human credit."
+  },
+  {
+   "role_id": "r04",
+   "engineer_id": "jarred-sumner",
+   "label": "partial",
+   "best_record": "jarred-sumner-meth-0001",
+   "reason": "Defines separate implementer/reviewer/fixer agent roles but does not say which model or effort each uses."
+  },
+  {
+   "role_id": "r46",
+   "engineer_id": "poteto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Reporting benchmark numbers in PR bodies is unrelated to soil sensor chemistry and calibration."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "theo",
+   "label": "partial",
+   "best_record": "theo-dec-0014",
+   "reason": "A subsystem rewrite (T3 Chat onto Convex) with alternatives, but nothing on running it alongside the old one until parity."
+  },
+  {
+   "role_id": "r17",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A React-API projection and a Redact library announcement do not address bundler rebuild caching."
+  },
+  {
+   "role_id": "r23",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Rails asset pipeline and Solid defaults are unrelated to embedding a JS engine or TLS library in a runtime."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "poteto",
+   "label": "relevant",
+   "best_record": "poteto-meth-0003",
+   "reason": "She set rules for reviewing agent PRs with a verifier and review panels from different model families."
+  },
+  {
+   "role_id": "r23",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A kernel mitigation pattern for callers' bugs does not inform JS engine or TLS library choice."
+  },
+  {
+   "role_id": "r41",
+   "engineer_id": "jarred-sumner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A TLS library swap is unrelated to choosing an app data layer (ORM, sync engine or backend platform)."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Rails asset and Solid defaults do not address CommonJS or node_modules resolution compatibility."
+  },
+  {
+   "role_id": "r38",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A terminal page-reuse memory decision is unrelated to multi-region CDN mirroring of tarballs."
+  },
+  {
+   "role_id": "r13",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "AI code review stance does not address deterministic union ordering or diagnostic output."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Cross-platform core and agent spec practices do not involve staging a rewrite alongside the old system."
+  },
+  {
+   "role_id": "r12",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Datasette Lite's architecture evolution is not a decision about reverting a latency-regressing change."
+  },
+  {
+   "role_id": "r21",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent tooling and CLI-first choices say nothing about naming client methods."
+  },
+  {
+   "role_id": "r09",
+   "engineer_id": "antirez",
+   "label": "relevant",
+   "best_record": "antirez-dec-0009",
+   "reason": "He implemented HNSW from the paper for Redis, adapting it with true deletion and relinking."
+  },
+  {
+   "role_id": "r41",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "GTK/GObject binding choices are unrelated to an app's data layer."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Replacing RSC content rendering and a Redact announcement do not address CommonJS/node_modules compatibility."
+  },
+  {
+   "role_id": "r15",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Minifier and package-manager choices do not address prerender versus on-demand rendering."
+  },
+  {
+   "role_id": "r21",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "TypeScript strictness exemptions for methods share only the word 'method' with naming client methods."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "RuboCop defaults and agent-access announcements do not address coordinating parallel agents' edits."
+  },
+  {
+   "role_id": "r14",
+   "engineer_id": "jarred-sumner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A whole-codebase port strategy does not address whether to fix a near-impossible race."
+  },
+  {
+   "role_id": "r05",
+   "engineer_id": "antirez",
+   "label": "partial",
+   "best_record": "antirez-meth-0002",
+   "reason": "Shows how he writes agent specs and context, transferable to instruction design but not to staying effective across model upgrades."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "theo",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Harness interface, replay bounding and not building a framework do not address CommonJS compatibility."
+  },
+  {
+   "role_id": "r23",
+   "engineer_id": "jarred-sumner",
+   "label": "relevant",
+   "best_record": "jarred-sumner-dec-0004",
+   "reason": "He chose BoringSSL as the TLS library for a JS runtime, with rejected alternatives and reasons."
+  },
+  {
+   "role_id": "r35",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A shared-source DSP test bench is not running a Python web app in the browser via WebAssembly."
+  },
+  {
+   "role_id": "r34",
+   "engineer_id": "theo",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent machine fleet and macOS preferences do not touch notarization or Windows code signing."
+  },
+  {
+   "role_id": "r04",
+   "engineer_id": "poteto",
+   "label": "relevant",
+   "best_record": "poteto-dec-0003",
+   "reason": "She set default models and effort levels by task type and panel seat, with escalation rules."
+  },
+  {
+   "role_id": "r40",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Lighthouse architecture comparisons are unrelated to PCB layout and power routing."
+  },
+  {
+   "role_id": "r47",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A template parser rewrite is unrelated to mapping patient records to FHIR."
+  },
+  {
+   "role_id": "r13",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Thread-count defaults from load tests do not address deterministic union ordering or diagnostics."
+  },
+  {
+   "role_id": "r07",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Reactivity refactors and benchmark practices do not address an edit tool that rejects stale edits."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "jarred-sumner",
+   "label": "relevant",
+   "best_record": "jarred-sumner-meth-0003",
+   "reason": "He ran many agents over work queues and sharded them by worktree to avoid collisions."
+  },
+  {
+   "role_id": "r45",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "TypeScript type-checking decisions are unrelated to antenna matching networks."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Removing unused x86 accessors does not address CommonJS or node_modules resolution."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "mario-zechner",
+   "label": "partial",
+   "best_record": "mario-zechner-dec-0007",
+   "reason": "A PR/issue intake gate for new contributors is related reasoning, but not about reviewing agent-written PRs before merge."
+  },
+  {
+   "role_id": "r42",
+   "engineer_id": "theo",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Bounding thread replay in an agent app is unrelated to actuarial pricing calibration."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "peter-steinberger",
+   "label": "relevant",
+   "best_record": "peter-steinberger-dec-0006",
+   "reason": "He decided how parallel agents avoid overwriting each other: shared checkout with per-agent file commits, later task-owned worktrees."
+  },
+  {
+   "role_id": "r26",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Reverting a pty fix is unrelated to preventing use-after-free or leaks in a renderer."
+  },
+  {
+   "role_id": "r39",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A semver preference is unrelated to keeping a fast memcpy path for older CPUs."
+  },
+  {
+   "role_id": "r08",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Edit-tool checksums and AI review stances do not address storing conversation state to switch providers."
+  },
+  {
+   "role_id": "r45",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "An agent sandbox design is unrelated to antenna matching for LoRa."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "relevant",
+   "best_record": "mitchell-hashimoto-meth-0002",
+   "reason": "He requires thorough manual review before merging any AI-written code and uses a reviewer model, plus AI disclosure."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Per-tab service-worker routing in Datasette Lite is not about coordinating parallel agents' changes."
+  },
+  {
+   "role_id": "r02",
+   "engineer_id": "jarred-sumner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A test-gated port decision does not define which actions an agent may take unattended."
+  },
+  {
+   "role_id": "r06",
+   "engineer_id": "theo",
+   "label": "relevant",
+   "best_record": "theo-dec-0010",
+   "reason": "He set rules labelling agent PR descriptions and comments with model/harness while preserving human contributor credit."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A parser rewrite does not address reviewing agent-written PRs."
+  },
+  {
+   "role_id": "r32",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Vector recall testing is unrelated to PCI-DSS tokenization and key rotation."
+  },
+  {
+   "role_id": "r39",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Rails asset defaults and agent access do not address keeping a memcpy path for older CPUs."
+  },
+  {
+   "role_id": "r06",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Joining a company and licensing choices do not address labelling agent-authored commits."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "anthony-fu",
+   "label": "partial",
+   "best_record": "anthony-fu-dec-0007",
+   "reason": "Shows how he reviewed and edited a contributor PR before merge, transferable but not about agent-written PRs."
+  },
+  {
+   "role_id": "r37",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A terminal/editor setup change is unrelated to lockfile format."
+  },
+  {
+   "role_id": "r18",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent commit rules and CI fallback rules do not address test-file isolation in a test runner."
+  },
+  {
+   "role_id": "r28",
+   "engineer_id": "jarred-sumner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Lockfile and TLS decisions do not address editor navigation between frequently used files."
+  },
+  {
+   "role_id": "r45",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A TanStack Query rename is unrelated to antenna matching networks."
+  },
+  {
+   "role_id": "r37",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A kernel mitigation pattern is unrelated to choosing a lockfile format."
+  },
+  {
+   "role_id": "r17",
+   "engineer_id": "anthony-fu",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "SemVer practice for v0.x projects does not address bundler incremental cache tuning."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "anthony-fu",
+   "label": "partial",
+   "best_record": "anthony-fu-dec-0001",
+   "reason": "Package-side CJS/ESM shipping decisions inform ecosystem interop, but not a runtime's CommonJS and node_modules support."
+  },
+  {
+   "role_id": "r02",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Memcpy, MIDI and pty decisions do not define agent unattended permissions."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "TypeScript flag compatibility decisions do not address runtime CommonJS/node_modules compatibility."
+  },
+  {
+   "role_id": "r12",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Replacing a float-parsing dependency and AI review stance are not decisions about reverting a latency regression."
+  },
+  {
+   "role_id": "r26",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent tool and harness design is unrelated to renderer memory safety."
+  },
+  {
+   "role_id": "r26",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent-generated spike and LLM attachment design do not address use-after-free or leak prevention."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "anthony-fu",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "ESLint/Prettier preset choices are not about staging a subsystem rewrite to parity."
+  },
+  {
+   "role_id": "r05",
+   "engineer_id": "theo",
+   "label": "relevant",
+   "best_record": "theo-meth-0007",
+   "reason": "He audits agent history with several models for per-model failure modes and rewrites skills accordingly, directly usable for keeping instructions effective across models."
+  },
+  {
+   "role_id": "r34",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A parser precedence rule is unrelated to notarization or code signing."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "jarred-sumner",
+   "label": "relevant",
+   "best_record": "jarred-sumner-meth-0002",
+   "reason": "He gated a full rewrite on the unchanged test suite passing 100% and a canary release, a concrete parity-proving method."
+  },
+  {
+   "role_id": "r47",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Extracting a Rails adapter is unrelated to mapping records to HL7 FHIR."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "antirez",
+   "label": "relevant",
+   "best_record": "antirez-dec-0006",
+   "reason": "He decided how AI-generated code gets reviewed (line-by-line for Redis versus design control), plus adversarial fresh-agent checks."
+  },
+  {
+   "role_id": "r19",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Brain-dumping context for an LLM is unrelated to choosing a formatter versus a linter."
+  },
+  {
+   "role_id": "r39",
+   "engineer_id": "theo",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Framework, skills and fail-open choices do not address a memcpy fast path for older CPUs."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "linus-torvalds",
+   "label": "partial",
+   "best_record": "linus-torvalds-meth-0004",
+   "reason": "He labels LLM-assisted fixes and has them reviewed, related to reviewing AI-assisted changes but not an agent PR review process."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "poteto",
+   "label": "relevant",
+   "best_record": "poteto-dec-0002",
+   "reason": "She built a coordinator that spawns workers, tracks state, verifies each PR and pilots one unit before fan-out."
+  },
+  {
+   "role_id": "r22",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A Puma thread-count default is unrelated to client retry and backoff."
+  },
+  {
+   "role_id": "r30",
+   "engineer_id": "primeagen",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Harpoon file navigation is unrelated to choosing REST, GraphQL or typed RPC."
+  },
+  {
+   "role_id": "r13",
+   "engineer_id": "anthony-fu",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "SemVer, formatter and ESM choices do not address deterministic union ordering."
+  },
+  {
+   "role_id": "r18",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "RuboCop and Rails asset defaults do not address test-file isolation."
+  },
+  {
+   "role_id": "r21",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Rails defaults and load-testing methods do not address naming client methods."
+  },
+  {
+   "role_id": "r11",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "RESP3 protocol negotiation is unrelated to bounding replay of event history on reconnect."
+  },
+  {
+   "role_id": "r27",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Delegation advice and evaluation methods do not address where long-running agents run."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "mario-zechner",
+   "label": "partial",
+   "best_record": "mario-zechner-dec-0008",
+   "reason": "He designed inspectable subagent processes per tmux session, related to multi-agent coordination but not to preventing overwritten changes."
+  },
+  {
+   "role_id": "r13",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "CLI-first tools and model routing do not address deterministic union ordering or diagnostics."
+  },
+  {
+   "role_id": "r39",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent harness rules, installers and page reuse do not address memcpy paths for older CPUs."
+  },
+  {
+   "role_id": "r06",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "An agent spec with commit rules does not address labelling agent-authored commits or credit."
+  },
+  {
+   "role_id": "r35",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A React-API projection is not running a Python web app in the browser via WebAssembly."
+  },
+  {
+   "role_id": "r33",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "relevant",
+   "best_record": "mitchell-hashimoto-dec-0002",
+   "reason": "He moved Vagrant from a RubyGem to self-contained packaged installers, exactly this choice."
+  },
+  {
+   "role_id": "r07",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Adopting agents by redoing work is unrelated to edit-tool design."
+  },
+  {
+   "role_id": "r29",
+   "engineer_id": "theo",
+   "label": "relevant",
+   "best_record": "theo-dec-0005",
+   "reason": "He decided what create-t3-app includes by default and declined extras like Prettier and Redux."
+  },
+  {
+   "role_id": "r08",
+   "engineer_id": "simon-willison",
+   "label": "partial",
+   "best_record": "simon-willison-meth-0002",
+   "reason": "Researching provider APIs before a shared abstraction transfers to multi-provider design, but not to storing conversation state locally."
+  },
+  {
+   "role_id": "r22",
+   "engineer_id": "theo",
+   "label": "relevant",
+   "best_record": "theo-dec-0002",
+   "reason": "He merged per-key exponential backoff on failed lookups with fail-open behaviour, directly usable for retry/backoff design."
+  },
+  {
+   "role_id": "r29",
+   "engineer_id": "jarred-sumner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A binary lockfile and cache decision does not address starter-template defaults."
+  },
+  {
+   "role_id": "r18",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Repeated-run agent evaluations do not address test-file isolation in a test runner."
+  },
+  {
+   "role_id": "r33",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "An upsert semantics change is unrelated to package manager versus installer distribution."
+  },
+  {
+   "role_id": "r10",
+   "engineer_id": "theo",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Model naming, review council and tRPC choices do not address measuring ANN recall."
+  },
+  {
+   "role_id": "r19",
+   "engineer_id": "poteto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Model defaults and plugin publishing do not address formatter versus linter choice."
+  },
+  {
+   "role_id": "r12",
+   "engineer_id": "poteto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Plugin publishing, tsup migration and orchestrator changes are not decisions about reverting a regression."
+  },
+  {
+   "role_id": "r15",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Reintroducing rep movsb is unrelated to prerender versus on-demand rendering."
+  },
+  {
+   "role_id": "r05",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "LLM attachments and upsert semantics do not address keeping instructions effective across model upgrades."
+  },
+  {
+   "role_id": "r28",
+   "engineer_id": "anthony-fu",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "ESLint-based formatting is unrelated to editor file navigation."
+  },
+  {
+   "role_id": "r30",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent delegation advice and CLI tools do not address the client-server call style."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Vue caching, reactivity and release staging do not address parallel agents overwriting changes."
+  },
+  {
+   "role_id": "r18",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Type ordering, readonly flags and real-code checks do not address test-file isolation."
+  },
+  {
+   "role_id": "r20",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "relevant",
+   "best_record": "mitchell-hashimoto-dec-0006",
+   "reason": "He wrote a policy closing drive-by AI PRs, limiting AI contributions to accepted issues and requiring disclosure."
+  },
+  {
+   "role_id": "r02",
+   "engineer_id": "poteto",
+   "label": "partial",
+   "best_record": "poteto-dec-0002",
+   "reason": "A coordinator that never writes code and a per-PR verifier bound agent roles, but do not define merge/push permissions."
+  },
+  {
+   "role_id": "r04",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A readonly type-check flag is unrelated to model and effort choice."
+  },
+  {
+   "role_id": "r41",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Replacing RSC content rendering does not choose an app data layer."
+  },
+  {
+   "role_id": "r02",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "TypeScript checker decisions do not define agent unattended permissions."
+  },
+  {
+   "role_id": "r23",
+   "engineer_id": "evan-you",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Vue RFC withdrawals are unrelated to JS engine or TLS library choice."
+  },
+  {
+   "role_id": "r17",
+   "engineer_id": "jarred-sumner",
+   "label": "partial",
+   "best_record": "jarred-sumner-dec-0002",
+   "reason": "His cache storage reasoning (small files, LMDB, SQLite) transfers to cache design but is a package-manager cache, not a bundler rebuild cache."
+  },
+  {
+   "role_id": "r26",
+   "engineer_id": "jarred-sumner",
+   "label": "relevant",
+   "best_record": "jarred-sumner-evo-0002",
+   "reason": "He moved Bun to Rust so use-after-free and double-free classes become compiler errors, directly addressing this problem."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A single-agent spec, no-agent stance and float parser do not address coordinating parallel agents."
+  },
+  {
+   "role_id": "r20",
+   "engineer_id": "dhh",
+   "label": "relevant",
+   "best_record": "dhh-dec-0009",
+   "reason": "He decided not to gate contributions on AI assistance, a direct stance on AI-generated contribution policy."
+  },
+  {
+   "role_id": "r10",
+   "engineer_id": "dhh",
+   "label": "partial",
+   "best_record": "dhh-meth-0002",
+   "reason": "Setting defaults from real-workload load tests transfers, but measures latency, not ANN recall."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Licensing and app-server announcements do not address staging a rewrite to parity."
+  },
+  {
+   "role_id": "r06",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "relevant",
+   "best_record": "mitchell-hashimoto-dec-0006",
+   "reason": "He decided how AI-assisted contributions are disclosed (tool, not model), a direct labelling policy."
+  },
+  {
+   "role_id": "r41",
+   "engineer_id": "dhh",
+   "label": "partial",
+   "best_record": "dhh-dec-0004",
+   "reason": "Database-backed versus Redis infrastructure defaults is related data-layer reasoning, not the ORM/sync engine/backend platform choice."
+  },
+  {
+   "role_id": "r24",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A contributor trust list is unrelated to CommonJS compatibility."
+  },
+  {
+   "role_id": "r21",
+   "engineer_id": "antirez",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "RESP3 protocol versioning concerns client libraries but not how to name client methods."
+  },
+  {
+   "role_id": "r02",
+   "engineer_id": "mario-zechner",
+   "label": "partial",
+   "best_record": "mario-zechner-dec-0009",
+   "reason": "Keeping the human as final quality gate informs where agents stop, but does not define merge/push permissions."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Upsert semantics, Datasette Lite and API research do not involve staging a rewrite to parity."
+  },
+  {
+   "role_id": "r10",
+   "engineer_id": "simon-willison",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Collecting provider API examples is unrelated to measuring ANN recall."
+  },
+  {
+   "role_id": "r26",
+   "engineer_id": "anthony-fu",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Package format and lint/format choices are unrelated to renderer memory safety."
+  },
+  {
+   "role_id": "r18",
+   "engineer_id": "jarred-sumner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Lockfile and cache format decisions do not address test-file isolation."
+  },
+  {
+   "role_id": "r42",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "An AI contribution policy is unrelated to actuarial pricing calibration."
+  },
+  {
+   "role_id": "r13",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent permission defaults and working-state files do not address deterministic union ordering."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "His records describe running one agent at a time and a GTK side-by-side port, not coordinating many parallel agents' edits."
+  },
+  {
+   "role_id": "r25",
+   "engineer_id": "jarred-sumner",
+   "label": "relevant",
+   "best_record": "jarred-sumner-dec-0008",
+   "reason": "He chose Zig and later Rust (over C++ and others) as the implementation language of a performance-critical runtime."
+  },
+  {
+   "role_id": "r06",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Worktree rules and CLI-first tools do not address labelling agent-authored commits or credit."
+  },
+  {
+   "role_id": "r18",
+   "engineer_id": "poteto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Build tool, release profile and model defaults do not address test-file isolation."
+  },
+  {
+   "role_id": "r04",
+   "engineer_id": "antirez",
+   "label": "partial",
+   "best_record": "antirez-dec-0004",
+   "reason": "He ranks which LLMs to use and pairs two, related to model choice but not per-role defaults or effort."
+  },
+  {
+   "role_id": "r41",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Language and threading choices are unrelated to the app's data layer."
+  },
+  {
+   "role_id": "r01",
+   "engineer_id": "peter-steinberger",
+   "label": "relevant",
+   "best_record": "peter-steinberger-dec-0005",
+   "reason": "He has Claude always review Codex output and verifies with a second model family, a direct agent-code review process."
+  },
+  {
+   "role_id": "r16",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "A cross-platform C++ core is unrelated to streaming deferred loader promises."
+  },
+  {
+   "role_id": "r23",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Content rendering and Redact choices are unrelated to JS engine or TLS library choice."
+  },
+  {
+   "role_id": "r20",
+   "engineer_id": "theo",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Declining feature requests for a starter is not a contribution policy for drive-by or AI PRs."
+  },
+  {
+   "role_id": "r22",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "MCP server best practices do not address retry and backoff on throttling."
+  },
+  {
+   "role_id": "r33",
+   "engineer_id": "dhh",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Rails Solid defaults are unrelated to package manager versus installer distribution."
+  },
+  {
+   "role_id": "r12",
+   "engineer_id": "peter-steinberger",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Skills, CLI loops and harness choice do not address reverting a latency regression."
+  },
+  {
+   "role_id": "r04",
+   "engineer_id": "theo",
+   "label": "relevant",
+   "best_record": "theo-dec-0008",
+   "reason": "He set the default model lineup for his review council role (one strong model per provider, no substitution)."
+  },
+  {
+   "role_id": "r32",
+   "engineer_id": "mario-zechner",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Agent permission defaults are unrelated to PCI-DSS tokenization and key rotation."
+  },
+  {
+   "role_id": "r05",
+   "engineer_id": "mario-zechner",
+   "label": "partial",
+   "best_record": "mario-zechner-dec-0002",
+   "reason": "Progressive disclosure of instructions is related instruction design, but not about staying effective across model upgrades."
+  },
+  {
+   "role_id": "r31",
+   "engineer_id": "linus-torvalds",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Kernel wait logic, MIDI and memcpy decisions do not involve staging a rewrite to parity."
+  },
+  {
+   "role_id": "r02",
+   "engineer_id": "dhh",
+   "label": "partial",
+   "best_record": "dhh-dec-0007",
+   "reason": "Isolating an agent on a VM away from personal data is related to bounding agent actions, not merge/push permissions."
+  },
+  {
+   "role_id": "r03",
+   "engineer_id": "tanner-linsley",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Content rendering and Lighthouse comparisons do not address parallel agent coordination."
+  },
+  {
+   "role_id": "r12",
+   "engineer_id": "mitchell-hashimoto",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Memory-safety testing methods do not address deciding to revert a latency regression."
+  },
+  {
+   "role_id": "r21",
+   "engineer_id": "tanner-linsley",
+   "label": "relevant",
+   "best_record": "tanner-linsley-dec-0003",
+   "reason": "He renamed a client API method to a clearer name when semantics changed, a direct client method naming decision."
+  },
+  {
+   "role_id": "r22",
+   "engineer_id": "anders-hejlsberg",
+   "label": "not-relevant",
+   "best_record": null,
+   "reason": "Parser rules and compiler benchmarking are unrelated to retry and backoff."
+  }
+ ]
+}

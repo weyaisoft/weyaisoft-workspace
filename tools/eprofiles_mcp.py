@@ -155,8 +155,10 @@ TOOLS = [
     {"name": "eprofiles_match",
      "description": "Which researched engineers' attributable work fits each implementation role "
                     "of a task or paper: tier direct (linked to the paper), adjacent (similar "
-                    "recorded work) or no evidence, with record ids. Suggests profiles to consult, "
-                    "never participation or endorsement; no fame ranking.",
+                    "recorded work above a measured cut-off), weak_matches (below it, mostly "
+                    "unrelated) or no evidence, with record ids. Pass one role per capability. "
+                    "Suggests profiles to consult, never participation or endorsement; no fame "
+                    "ranking.",
      "inputSchema": {"type": "object", "required": ["task"], "properties": {
          "task": {"type": "string"},
          "roles": {"type": "array", "items": {"type": "string"},

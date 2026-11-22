@@ -51,6 +51,59 @@ Committed envelope log: 1,236 envelopes = 1.1 MB. Raw payloads: 8.8 MB (not comm
 
 **Verdict.** Latency is not a deciding factor (both well under 100 ms). MCP's value is reaching agents without shell or repo access. Its cost is 2.6 KB of tool schemas in each session. Lexical retrieval worked here because the corpus is tiny and the queries share words with the records. It already misses obvious synonyms ("defaults" vs "default"), and Q6 of E3 got an irrelevant pack. Do not choose embeddings or a graph until E3 has a valid design to measure them with.
 
+## E15 — Tightening match's `adjacent` tier with blind relevance labels (2026-11-22)
+
+**Question.** E12 found `adjacent` too broad (8-12 of 15 engineers per agent-workflow role). Can a
+cut-off separate relevant from unrelated candidates, measured rather than guessed?
+
+**Setup.** A separate agent wrote 48 roles from 24 tasks (36 in-domain, 6 near-domain, 6
+off-domain) without reading any records (`research/eval/match-roles-v1.json`).
+`research/eval/build_match_pool.py` ran match's retrieval for every role and kept every engineer the
+old `adjacent` tier would list, with the 3 records it cites: 155 pairs with dense bge-m3 retrieval, 426
+with the lexical fallback. Six separate Opus 5.5 agents (3 per backend) labelled each pair blind
+(no scores or ranks) as relevant / partial / not-relevant from the cited records
+(`research/eval/MATCH-LABEL-BRIEF.md`); 24-28 pairs went to all three labellers. Agreement on the
+shared pairs: dense 18/24 exact, 22/24 on relevant vs not; lexical
+24/28 exact, 26/28. Rules (absolute best-score cut, gap or ratio to the role's top score, hit count,
+combinations) were ranked by precision-weighted F0.5 on the odd-numbered roles and reported on the
+even ones (`research/eval/analyse_match_v1.py`).
+
+**Result (dense).** Chosen: best record similarity ≥ 0.60.
+
+| Rule | kept | precision (relevant) | precision (relevant+partial) | recall (relevant) | not-relevant kept |
+|---|---|---|---|---|---|
+| old adjacent, all roles | 155/155 | 0.348 | 0.568 | 1.0 | 67 |
+| ≥ 0.60, dev roles | 23/90 | 0.957 | 1.0 | 0.71 | 0 |
+| ≥ 0.60, held-out roles | 16/65 | 0.938 | 1.0 | 0.652 | 0 |
+
+**Result (lexical fallback).** Chosen: best IDF score ≥ 15.21.
+
+| Rule | kept | precision (relevant) | precision (relevant+partial) | recall (relevant) | not-relevant kept |
+|---|---|---|---|---|---|
+| old adjacent, all roles | 426/426 | 0.134 | 0.246 | 1.0 | 321 |
+| ≥ 15.21, dev roles | 25/222 | 0.8 | 1.0 | 0.588 | 0 |
+| ≥ 15.21, held-out roles | 26/204 | 0.769 | 0.962 | 0.87 | 1 |
+
+Below the cut, 17 of 116 dense pairs and
+17 of 375 lexical pairs were relevant, so they are not discarded: `match` now
+returns them per role as `weak_matches` (engineer, best record id, similarity) and states the
+measured share. Near- and off-domain roles produced 1 dense pair and 43 lexical pairs, all
+not-relevant, and none clears either cut.
+
+**Change.** `research_papers.match`: `adjacent` needs the best retrieved record at or above
+`calibration.json` `match_adjacent.<backend>.min_best`; the response carries `adjacent_cutoff`
+(backend, cut, measured precision/recall). `direct` keeps the retrieval threshold: the paper link
+is independent evidence, and the cut would have dropped antirez for "implement an HNSW index"
+(his record scores 0.574). Re-run of match-v0: negative controls excluded
+13/13 (was 12/13), no unexpected direct 6/6, off-domain empty
+1/1; expected adjacent present 1/2 (was 2/2): for "choose reviewer and judge models" the expected
+Poteto, Theo and Steinberger (0.569-0.577) are now the top three `weak_matches`, not candidates.
+
+**Threats.** Labellers are the same model family as the role writer (separate agents, the
+owner's rule). Labels judge the 3 cited records, not the engineer's whole profile. Lexical cut is
+an IDF sum tied to the current corpus; re-measure after large collection changes. One corpus of
+15 engineers.
+
 ## E14 — pap-0002: research the model lacks (2026 paper) on this repo's own decision (2026-11-22)
 
 **Setup.** `research/experiments/pap-0002/` (pre-registered). Revised hypothesis after E13: paper
@@ -194,7 +247,8 @@ link author, so not independent; dense retrieval):
 threshold, which was calibrated to reject off-domain queries, not to separate capability. The
 order carries signal (top 3 for the reviewer-model role are the expected Poteto, Theo,
 Steinberger), but scores of relevant and unrelated engineers overlap (dhh 0.550 above Sumner
-0.539), so no cutoff was invented; candidates now carry `rank`. Two bugs fixed: a paper link made
+0.539), so no cutoff was invented; candidates now carry `rank`. (Superseded by E15: a cut-off
+measured with blind labels.) Two bugs fixed: a paper link made
 an engineer `direct` for unrelated roles, and links counted when no paper was in scope.
 
 **P4 access.** MCP schema +1,843 chars (8,489 → 10,332). Claim packs first held one claim per 6k

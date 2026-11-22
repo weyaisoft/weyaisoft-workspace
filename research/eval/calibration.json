@@ -237,5 +237,69 @@
   "computed_on": "2026-11-22",
   "timeout_s": 30,
   "index_timeout_s": 1800
+ },
+ "match_adjacent": {
+  "computed_on": "2026-11-22",
+  "source": "research/EXPERIMENTS.md E15; research/eval/match-v1-analysis.json and match-v1-lex-analysis.json (48 roles by a separate agent, 581 engineer-role pairs labelled blind by 6 separate agents; cut chosen on odd roles, reported on even)",
+  "rule": "'adjacent' needs the engineer's best retrieved record for the role at or above min_best; engineers above the retrieval threshold but below it are 'weak_matches'",
+  "dense": {
+   "model": "BAAI/bge-m3",
+   "min_best": 0.6,
+   "test_roles": {
+    "kept": 16,
+    "of": 65,
+    "precision_relevant": 0.938,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.652,
+    "not_relevant_kept": 0
+   },
+   "all_roles": {
+    "kept": 39,
+    "of": 155,
+    "precision_relevant": 0.949,
+    "precision_useful": 1.0,
+    "recall_relevant": 0.685,
+    "not_relevant_kept": 0
+   },
+   "before": {
+    "kept": 155,
+    "of": 155,
+    "precision_relevant": 0.348,
+    "precision_useful": 0.568,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 67
+   },
+   "weak_relevant_share": 0.147
+  },
+  "lexical": {
+   "scoring": "idf+stem",
+   "note": "IDF sums depend on the corpus; re-measure after large collection changes",
+   "min_best": 15.21,
+   "test_roles": {
+    "kept": 26,
+    "of": 204,
+    "precision_relevant": 0.769,
+    "precision_useful": 0.962,
+    "recall_relevant": 0.87,
+    "not_relevant_kept": 1
+   },
+   "all_roles": {
+    "kept": 51,
+    "of": 426,
+    "precision_relevant": 0.784,
+    "precision_useful": 0.98,
+    "recall_relevant": 0.702,
+    "not_relevant_kept": 1
+   },
+   "before": {
+    "kept": 426,
+    "of": 426,
+    "precision_relevant": 0.134,
+    "precision_useful": 0.246,
+    "recall_relevant": 1.0,
+    "not_relevant_kept": 321
+   },
+   "weak_relevant_share": 0.045
+  }
  }
 }

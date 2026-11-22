@@ -381,13 +381,24 @@ def _paper_of(node):
     return None
 
 
+def adjacent_cutoffs():
+    """{'dense': {...}, 'lexical': {...}} from research/eval/calibration.json (E15), or {}."""
+    import eprofiles as ep
+    try:
+        return json.loads(ep.CALIBRATION.read_text("utf-8")).get("match_adjacent") or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_role=None):
     """Engineer profiles per implementation role, by tier, from attributable records only.
 
     direct:   the engineer has a record linked (implements/uses/replicates/evaluates/extends) to
-              one of the papers or claims in scope.
-    adjacent: the engineer's records are retrieved for the role description (calibrated
-              retrieval: dense when available, else lexical); the cited records are the reason.
+              one of the papers or claims in scope, and a record retrieved for the role.
+    adjacent: the engineer's best record retrieved for the role clears the measured cut-off
+              (calibration.json match_adjacent, E15: precision ~0.95 dense / ~0.78 lexical on
+              held-out roles); the cited records are the reason.
+    weak_matches: retrieved, but below that cut-off (mostly not relevant in E15); ids only.
     no evidence: everyone else; listed by id only, never ranked by fame.
     Scores are retrieval similarities, not capability ratings. The caller decomposes the task
     into roles (none given -> one role, the task itself)."""
@@ -413,12 +424,15 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
                                                    "relation": ln["relation"], "paper": p,
                                                    "link": ln["id"], "basis": ln.get("basis")})
     out = {"task": task, "papers_in_scope": sorted(scope), "as_of": as_of, "roles": []}
+    cal = adjacent_cutoffs()
     for role in roles:
         hits = ep.ranked(role, engineer_ids, ("decisions", "methods", "evolution"), None, as_of)
+        cut = cal.get("dense" if ep.LAST_BACKEND["retrieval"].startswith("dense") else "lexical")
+        min_best = cut["min_best"] if cut else None
         by_eng = {}
         for h in hits:
             by_eng.setdefault(h["engineer_id"], []).append(h)
-        cands, linked_only = [], []
+        cands, linked_only, weak = [], [], []
         for eid in engineer_ids:
             recs = by_eng.get(eid, [])
             if not recs:
@@ -426,6 +440,10 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
                 # HNSW link made him 'direct' for capacity planning before this check).
                 if eid in direct:
                     linked_only.append(eid)
+                continue
+            if eid not in direct and min_best is not None and recs[0]["score"] < min_best:
+                weak.append({"engineer_id": eid, "best_record": recs[0]["record"]["id"],
+                             "similarity": recs[0]["score"]})
                 continue
             tier = "direct" if eid in direct else "adjacent"
             ver = []
@@ -447,13 +465,25 @@ def match(task, roles=None, paper_ids=None, engineer_ids=None, as_of=None, per_r
             c["rank"] = i
         if per_role:
             cands = cands[:per_role]
+        weak.sort(key=lambda w: -w["similarity"])
         out["roles"].append({"role": role, "candidates": cands,
                              "paper_linked_without_role_evidence": linked_only,
+                             "weak_matches": weak,
                              "no_evidence": sorted(set(engineer_ids) - {c["engineer_id"]
                                                                         for c in cands}
-                                                   - set(linked_only))})
+                                                   - set(linked_only)
+                                                   - {w["engineer_id"] for w in weak})})
     out["retrieval"] = dict(ep.LAST_BACKEND)
+    backend = "dense" if ep.LAST_BACKEND["retrieval"].startswith("dense") else "lexical"
+    if cal.get(backend):
+        c = cal[backend]
+        out["adjacent_cutoff"] = {
+            "backend": backend, "min_best_similarity": c["min_best"],
+            "measured": f"E15 held-out roles: precision {c['test_roles']['precision_relevant']}, "
+                        f"recall {c['test_roles']['recall_relevant']} for 'adjacent'; "
+                        f"{round(100 * c['weak_relevant_share'])}% of weak_matches were relevant"}
     out["warning"] = ("Profile-based suggestions from attributable records, not the engineers' "
                       "participation or endorsement. 'adjacent' means similar recorded work, not "
-                      "proven skill at this task. Test fit with a small experiment.")
+                      "proven skill at this task; 'weak_matches' are mostly unrelated. Test fit "
+                      "with a small experiment.")
     return out

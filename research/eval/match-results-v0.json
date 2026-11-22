@@ -1,19 +1,19 @@
 {
- "run_at": "2026-11-22T12:08:05Z",
+ "run_at": "2026-11-22T16:13:48Z",
  "retrieval": {
   "retrieval": "dense:BAAI/bge-m3",
   "reason": null
  },
  "latency_ms_per_task": [
-  446,
-  308,
-  134
+  500,
+  360,
+  116
  ],
  "checks": {
   "direct_expected_hit": "2/3",
   "no_unexpected_direct": "6/6",
-  "negative_controls_excluded": "12/13",
-  "adjacent_expected_present": "2/2",
+  "negative_controls_excluded": "13/13",
+  "adjacent_expected_present": "1/2",
   "off_domain_empty": "1/1"
  },
  "rows": [
@@ -34,18 +34,8 @@
   {
    "task": "m1",
    "role": "persisting and loading an in-memory graph index quickly",
-   "candidates": {
-    "mitchell-hashimoto": "adjacent",
-    "primeagen": "adjacent"
-   },
-   "records": {
-    "mitchell-hashimoto": [
-     "mitchell-hashimoto-dec-0009"
-    ],
-    "primeagen": [
-     "primeagen-dec-0001"
-    ]
-   },
+   "candidates": {},
+   "records": {},
    "paper_linked_without_role_evidence": [
     "antirez"
    ]
@@ -66,113 +56,21 @@
   {
    "task": "m2",
    "role": "choose reviewer and judge models relative to the model that wrote the change",
-   "candidates": {
-    "poteto": "adjacent",
-    "theo": "adjacent",
-    "peter-steinberger": "adjacent",
-    "dhh": "adjacent",
-    "jarred-sumner": "adjacent",
-    "antirez": "adjacent",
-    "tanner-linsley": "adjacent",
-    "evan-you": "adjacent"
-   },
-   "records": {
-    "poteto": [
-     "poteto-meth-0003"
-    ],
-    "theo": [
-     "theo-dec-0008",
-     "theo-evo-0005",
-     "theo-evo-0006"
-    ],
-    "peter-steinberger": [
-     "peter-steinberger-meth-0002",
-     "peter-steinberger-dec-0005",
-     "peter-steinberger-dec-0016"
-    ],
-    "dhh": [
-     "dhh-meth-0004"
-    ],
-    "jarred-sumner": [
-     "jarred-sumner-meth-0001"
-    ],
-    "antirez": [
-     "antirez-dec-0006"
-    ],
-    "tanner-linsley": [
-     "tanner-linsley-meth-0003"
-    ],
-    "evan-you": [
-     "evan-you-meth-0002"
-    ]
-   },
+   "candidates": {},
+   "records": {},
    "paper_linked_without_role_evidence": []
   },
   {
    "task": "m2",
    "role": "design the review loop and when it stops",
    "candidates": {
-    "theo": "adjacent",
-    "mitchell-hashimoto": "adjacent",
-    "antirez": "adjacent",
-    "peter-steinberger": "adjacent",
-    "anthony-fu": "adjacent",
-    "mario-zechner": "adjacent",
-    "linus-torvalds": "adjacent",
-    "evan-you": "adjacent",
-    "tanner-linsley": "adjacent",
-    "primeagen": "adjacent",
-    "simon-willison": "adjacent",
-    "jarred-sumner": "adjacent"
+    "theo": "adjacent"
    },
    "records": {
     "theo": [
      "theo-meth-0004",
      "theo-dec-0008",
      "theo-evo-0005"
-    ],
-    "mitchell-hashimoto": [
-     "mitchell-hashimoto-meth-0002"
-    ],
-    "antirez": [
-     "antirez-dec-0006",
-     "antirez-evo-0003",
-     "antirez-dec-0003"
-    ],
-    "peter-steinberger": [
-     "peter-steinberger-meth-0009",
-     "peter-steinberger-meth-0001",
-     "peter-steinberger-meth-0012"
-    ],
-    "anthony-fu": [
-     "anthony-fu-meth-0001"
-    ],
-    "mario-zechner": [
-     "mario-zechner-meth-0003",
-     "mario-zechner-dec-0007",
-     "mario-zechner-dec-0009"
-    ],
-    "linus-torvalds": [
-     "linus-torvalds-meth-0001",
-     "linus-torvalds-dec-0014",
-     "linus-torvalds-dec-0006"
-    ],
-    "evan-you": [
-     "evan-you-dec-0004"
-    ],
-    "tanner-linsley": [
-     "tanner-linsley-meth-0003"
-    ],
-    "primeagen": [
-     "primeagen-meth-0004",
-     "primeagen-meth-0001"
-    ],
-    "simon-willison": [
-     "simon-willison-meth-0003",
-     "simon-willison-meth-0001"
-    ],
-    "jarred-sumner": [
-     "jarred-sumner-meth-0001"
     ]
    },
    "paper_linked_without_role_evidence": []
