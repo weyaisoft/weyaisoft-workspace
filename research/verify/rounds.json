@@ -96,7 +96,7 @@
    "kind": "results",
    "file": "results-x-posts-1-sonnet.json",
    "date": "2026-11-22",
-   "note": "X posts (x-embed). Codex quota exhausted until ~2026-11-25, so verified by Claude Sonnet 5.5: same family as the extractor; Codex re-check pending."
+   "note": "X posts (x-embed). Codex quota exhausted until ~2026-11-25, so verified by Claude Sonnet 5.5: same family as the extractor; second check by Claude Fable 5.2 (owner chose Claude models over waiting)."
   },
   {
    "kind": "fixes",
@@ -107,7 +107,7 @@
    "kind": "results",
    "file": "results-x-posts-recheck-1.json",
    "date": "2026-11-22",
-   "note": "X posts (x-embed). Codex quota exhausted until ~2026-11-25, so verified by Claude Sonnet 5.5: same family as the extractor; Codex re-check pending."
+   "note": "X posts (x-embed). Codex quota exhausted until ~2026-11-25, so verified by Claude Sonnet 5.5: same family as the extractor; second check by Claude Fable 5.2 (owner chose Claude models over waiting)."
   },
   {
    "kind": "fixes",
@@ -118,7 +118,46 @@
    "kind": "results",
    "file": "results-x-posts-final.json",
    "date": "2026-11-22",
-   "note": "Claude Sonnet 5.5 (same family as extractor); Codex re-check pending quota reset."
+   "note": "Claude Sonnet 5.5 (same family as extractor); second check by Claude Fable 5.2 below."
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-fable.json",
+   "date": "2026-11-22",
+   "note": "Claude Fable 5.2: independent re-check of the 23 X records (different Claude model from the Opus extractor and Sonnet verifier; still same family). Owner chose Claude models over waiting for the Codex quota."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-x-posts-fable.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-fable-recheck.json",
+   "date": "2026-11-22",
+   "note": "Claude Fable 5.2 re-check of the 5 fixed records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-x-posts-fable-recheck.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-fable-final.json",
+   "date": "2026-11-22",
+   "note": "Claude Fable 5.2 check of the 2 re-fixed records."
+  },
+  {
+   "kind": "fixes",
+   "file": "fixes-x-posts-fable-final.json",
+   "date": "2026-11-22"
+  },
+  {
+   "kind": "results",
+   "file": "results-x-posts-fable-last.json",
+   "date": "2026-11-22",
+   "note": "Claude Fable 5.2 check of meth-0009 after the name fix."
   }
  ]
 }

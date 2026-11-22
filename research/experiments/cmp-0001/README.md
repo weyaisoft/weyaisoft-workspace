@@ -44,7 +44,13 @@ Per replicate (r1, r2, r3); FP = findings graded false-positive, extra = distinc
 
 Seat-level planted recall: 1.0 for every seat except Abliteration (0.917).
 
-Deviations from the design: one grader only (Claude Sonnet 5.5). The two OpenAI-family graders
-stalled (no output after ~5.5 h) and were cancelled, so grader agreement is not reported. Wall time
-was not recorded. Data: `data/` (diffs, raw reviews, anonymised findings, truth, grades, key, scores).
-Rescore: `python score.py score data/key data/grading/truth-A.json data/grading/truth-B.json data/grading/grades-sonnet.json`.
+The table uses the Sonnet grades alone. A second blind grader, Claude Opus 5.5, agreed with
+Sonnet on label and defect for 534 of 569 findings (93.8%). On the agreed findings, recall is still
+1.0 everywhere; agreed FP per setup a/b/c/d average 15.0 / 18.7 / 9.7 / 12.3 and agreed extra real
+issues 7.3 / 8.0 / 7.3 / 6.3 (`data/key/scores.json`).
+
+Deviations from the design: both graders are Claude models (owner chose Claude models after the
+OpenAI-family graders stalled for ~5.5 h on a Codex quota cooldown), and Opus is also a reviewer
+seat, though grading was blind. Wall time was not recorded. Data: `data/` (diffs, raw reviews,
+anonymised findings, truth, grades, key, scores).
+Rescore: `python score.py score data/key data/grading/truth-A.json data/grading/truth-B.json data/grading/grades-sonnet.json data/grading/grades-opus.json`.

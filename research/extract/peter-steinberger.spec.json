@@ -1382,7 +1382,7 @@
       "alternatives": [
         "A wrapper tool around Claude Code (behind an unresolved link; liked for its worktree management)"
       ],
-      "choice": "Stay with Claude Code in the terminal rather than a wrapper (2025-08-15); he says he built worktree support into VibeTunnel instead (sentence cut off).",
+      "choice": "Stay with Claude Code in the terminal rather than a wrapper (2025-08-15). He also says he built worktree support into VibeTunnel, but the sentence is cut off and its relation to this choice is not stated.",
       "rationale": "Wrapping loses inline diffs, the todo list, cancelling and plan mode (peter-steinberger-ev-0045).",
       "basis": "explicit",
       "evidence_ids": [
@@ -1432,10 +1432,8 @@
       "constraints": [
         "Uses both Codex and Claude"
       ],
-      "alternatives": [
-        "Claude for everything"
-      ],
-      "choice": "Prefers Codex, 'the quiet one' that works slow and steady, while judging Claude better for infra, tests and tooling (2025-10-12).",
+      "alternatives": [],
+      "choice": "Judges Codex 'the quiet one' that works slow and steady and 'gets shit done', while Claude is 'better for infra/tests/tooling' (2025-10-12). A preference for Codex overall is a reading of these judgements (inferred), not stated in this post.",
       "rationale": "Claude creates 'millions of markdowns' and irritates him more the more he uses both (peter-steinberger-ev-0057); Codex 'gets shit done' (peter-steinberger-ev-0056).",
       "basis": "explicit",
       "evidence_ids": [
@@ -1623,8 +1621,8 @@
     },
     {
       "id": "peter-steinberger-meth-0009",
-      "name": "Run long-lived processes in tmux so the agent loop does not stall",
-      "description": "Tell Codex to use tmux for long-running commands such as pnpm run dev; he says this gives Codex basically the same feature as Claude's background runner tool and stops the loop stalling. With chrome-devtools added he calls the loop 'fully closed'. The exact instruction is behind an unresolved link. Extends his close-the-loop method (peter-steinberger-meth-0001).",
+      "name": "Point Codex at a linked instruction (probably tmux) so the agent loop stops stalling on pnpm run dev",
+      "description": "'Mention this' to Codex, where 'this' is behind an unresolved link; the post opens 'Yesterday's tmux experiment was super useful', so the instruction is probably about tmux (inferred). He says it gives Codex basically the same feature as Claude's background runner tool and ends agent-loop stalling on pnpm run dev. With chrome-devtools added he calls the loop 'fully closed'. Generalising this to all long-running commands, and the conditions below, is an E-Profiles reading (inferred). Extends his close-the-loop method (peter-steinberger-meth-0001).",
       "basis": "explicit",
       "effectiveness": "observed",
       "evidence_ids": [
@@ -1632,11 +1630,11 @@
         "peter-steinberger-ev-0063"
       ],
       "conditions": [
-        "Codex CLI without a built-in background runner, October 2025",
-        "Web projects with a dev server"
+        "Inferred: Codex CLI without a built-in background runner, October 2025",
+        "Inferred: web projects with a dev server (his example is pnpm run dev)"
       ],
       "validation": null,
-      "lifecycle": "current",
+      "lifecycle": "historical",
       "supersedes": null,
       "questions": [
         "q-harness-core-scope",
@@ -1913,8 +1911,8 @@
       "after_ids": [
         "peter-steinberger-dec-0003"
       ],
-      "reason": "VS Code's terminal was too unstable, freezing when he pasted large text; 'Nothing beats Ghostty' (peter-steinberger-ev-0050).",
-      "reason_basis": "explicit",
+      "reason": "He explains Ghostty over VS Code's terminal: 'too unstable', freezing when he pasted large text; 'Nothing beats Ghostty' (peter-steinberger-ev-0050). Why he left the Cursor-hosted setup is not stated; applying this reason to that move is inferred.",
+      "reason_basis": "inferred",
       "evidence_ids": [
         "peter-steinberger-ev-0040",
         "peter-steinberger-ev-0042",
@@ -1924,8 +1922,8 @@
     },
     {
       "id": "peter-steinberger-evo-0010",
-      "change": "From using harness plan mode ('Opus/Sonnet combination for plan mode rules', 2025-08-14; losing plan mode listed as a cost of wrapping Claude, 2025-08-15) to 'just say let's discuss' instead of a Codex plan mode (2025-12-06) and 'plan mode was a hack ... Not needed with the gpt models or Opus 4.5' (2025-12-17). Adds the dated pro-plan-mode starting point to peter-steinberger-evo-0004, which records no plan mode from 2025-10-14.",
-      "event_at": "2025-12-17",
+      "change": "From using harness plan mode ('Opus/Sonnet combination for plan mode rules', 2025-08-14; losing plan mode listed as a cost of wrapping Claude, 2025-08-15) to 'just say let's discuss' instead of a Codex plan mode (2025-12-06) and 'plan mode was a hack ... Not needed with the gpt models or Opus 4.5' (2025-12-17). Adds the dated pro-plan-mode starting point to peter-steinberger-evo-0004, which records no plan mode from 2025-10-14. event_at is the earliest cited no-plan-mode source in this record (2025-12-06); peter-steinberger-dec-0009 places the practice from 2025-10-14 on its own evidence. The stated reason was published 2025-12-17.",
+      "event_at": "2025-12-06",
       "published_at": "2025-12-17",
       "collected_at": "2026-11-22",
       "before_ids": [

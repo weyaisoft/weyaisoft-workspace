@@ -74,7 +74,13 @@ Codex agreed on 44/45 material errors but kappa ~0.17 on minor ones). Round 1: 1
 (dhh records that filed a 37signals product announcement as his decision). Those 2 were removed;
 the rest fixed; final check 5/5 supported. Result: 23 records, all supported or minor.
 Pattern: replied-to posts and company "we" leak into records; separate posts get merged into one
-method. A Codex re-check of the 23 records is pending the quota reset.
+method.
+Second check (owner: use Claude models instead of waiting for Codex): Claude Fable 5.2, a different
+Claude model from the Opus extractor and the Sonnet verifier, re-checked all 23 blind to the
+earlier results: 18 supported, 5 minor (all Peter: small additions to cut-off posts, an unstated
+preference marked explicit, a reason applied to the wrong move, an event date). After fixes and
+three small re-checks (5, then 2, then 1 record): all 23 supported. Still same family; a
+cross-family check stays open.
 
 ## E10 — Reviewer setups on planted defects, testing cmp-0001 (2026-11-22)
 
@@ -100,15 +106,23 @@ than either three-seat panel. The diff-only adversarial pair found slightly fewe
 (8.7). Set B was a ceiling: every planted defect was found by 16-18 of 18 reviewer runs, and no real
 unplanted issues were graded there.
 
-**Limitations.** One grader (Sonnet 5.5, Claude family), so there is no agreement figure and no
-cross-family grading. Two OpenAI-family graders stalled for ~5.5 h with no output and were
-cancelled. Three of the six seats and the grader are Claude models. Abliteration's model family is
+**Second grader.** Claude Opus 5.5 graded all 569 findings blind (owner: Claude models instead of
+waiting for Codex). The two graders gave the same label and defect for 534 (93.8%). Counting only
+findings both agree on, recall stays 1.0 for every setup and seat recall is unchanged
+(Abliteration 0.917); means per replicate: findings 93 / 105 / 65 / 43, agreed FP 15.0 / 18.7 /
+9.7 / 12.3, agreed extra real issues 7.3 / 8.0 / 7.3 / 6.3, disputed 6.7 / 8.3 / 3.3 / 4.0
+(setups a / b / c / d). The single-reviewer conclusion holds. Opus also counted one real unplanted
+issue in set B (PR 07 `visit_count` counts ticket rows) that Sonnet called false positive.
+
+**Limitations.** Both graders are Claude models, and Opus is also a reviewer seat (grading was
+blind to reviewer identity). The OpenAI-family graders stalled for ~5.5 h with no output (Codex
+quota cooldown) and were cancelled. Three of the six seats and both graders are Claude models. Abliteration's model family is
 unknown. Synthetic defects planted by models are easier than real ones. No wall time or tokens were
 recorded. No human reference (owner decision).
 
 **Next.** A harder benchmark is needed before this says anything about diversity: real historical
 bugs (reverted or fixed-later commits) or subtler planted defects calibrated so a single reviewer
-finds ~50-70%, plus wall time per run and a non-Claude grader.
+finds ~50-70%, plus wall time per run and a non-Claude grader if one becomes available.
 
 ## E9 — Dense vs lexical retrieval; dense backend shipped (2026-11-22)
 
