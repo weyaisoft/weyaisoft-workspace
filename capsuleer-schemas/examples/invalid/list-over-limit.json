@@ -35,6 +35,55 @@
           "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
         },
         "state_fields": {
+          "run": {
+            "value_type": {
+              "kind": "bool"
+            },
+            "default": false,
+            "lifetime": "run",
+            "audience": "shared"
+          },
+          "session": {
+            "value_type": {
+              "kind": "bool"
+            },
+            "default": false,
+            "lifetime": "session",
+            "audience": "shared"
+          },
+          "device": {
+            "value_type": {
+              "kind": "bool"
+            },
+            "default": false,
+            "lifetime": "device",
+            "audience": "shared"
+          },
+          "person": {
+            "value_type": {
+              "kind": "bool"
+            },
+            "default": false,
+            "lifetime": "person",
+            "audience": "shared"
+          },
+          "world": {
+            "value_type": {
+              "kind": "bool"
+            },
+            "default": false,
+            "lifetime": "world",
+            "audience": "shared"
+          },
+          "reading": {
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            },
+            "default": "1",
+            "lifetime": "session",
+            "audience": "shared"
+          },
           "picks": {
             "value_type": {
               "kind": "list",

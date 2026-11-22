@@ -1459,11 +1459,6 @@
   "path": ".capsules[0].logic.op.max_effects",
   "message": "may run up to 4 effects, over its max_effects of 3"
  },
- "loop-max-iterations-over.json": {
-  "code": "S_RANGE",
-  "path": ".capsules[2].logic.op.max_iterations",
-  "message": "outside maximum 100000"
- },
  "loop-money-compensation-unbatched.json": {
   "code": "L_LOOP_MONEY",
   "path": ".capsules[0].flow",
@@ -3270,9 +3265,9 @@
   "message": "use pins a future component revision"
  },
  "use-max-items-over.json": {
-  "code": "S_RANGE",
+  "code": "T_LIMIT",
   "path": ".capsules[5].logic.op.max_items",
-  "message": "outside maximum 1024"
+  "message": "max_items 2500 is above data.list_items, which is 2499 in this world"
  },
  "use-revision-word.json": {
   "code": "S_ALTERNATIVE",

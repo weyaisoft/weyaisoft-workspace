@@ -857,7 +857,7 @@ decimal, duration, timestamp, date and time_of_day items. Group preserves item o
 its entry and group-size bounds are the input maximum length.
 
 **Compute ops (core 28, BRN-0130).** Every list function makes at most one pass over the list (distinct compares
-pairs), so its cost is bounded by the declared `max_items`, at most 1024; `count` and `find_first` run their program
+pairs), so its cost is bounded by the declared `max_items`, at most the world's `data.list_items`; `count` and `find_first` run their program
 once per item at most, as map does. Nothing out of range panics: `at` past the end gives `found: false` and an absent
 `out`; a `slice` bound past the end stops at the end, and an end before the start gives no items; `min` and `max` of no
 items give unknown, and `sum` of none gives zero in the item's unit; an `append`, `concat` or `map_put` past
@@ -980,8 +980,8 @@ setting is on, after a layout pass or a resize, and logic reads it in its next s
 Each relation names the other capsule and gives its box, measured the same way. `left_of` is true when that box
 ends at or before this one's left edge, and `above` when it ends at or before this one's top edge. `inside` is true
 when that box lies wholly within this one, `overlapping` when the two share any area, and `distance` is the
-straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries, the most
-any list value may declare (`max_items` in `value-types.schema.json`), so it sets no tighter limit of its own.
+straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries,
+under the world's `data.list_items` (2,499 by default, [Platform limits](#platform-limits)).
 
 **Units in mul and div (V8, core 28).** add, sub, min, max, mod and compare need one unit. mul and div need a side in
 `none` or `ratio` (an int with no unit counts as none): mul may take it on either side, div only as `b`, and `out` takes
@@ -1113,6 +1113,40 @@ version.
 The corpus holds every shipped migration (to 3), so a missing migration, a carried one, and a value the migration maps
 or retires are checked by capc on the corpus without the example that steps to 4 ([catalogue_changes.rs](../crates/capsule-compiler/tests/catalogue_changes.rs),
 with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
+
+#### Platform limits
+
+<!-- trace: REQ-0010 ARC-0007 -->
+Setting catalogue 15 marks the platform's limits (REQ-0010 step 3, ARC-0007 points 2 to 4). A setting whose definition
+has `limit` is one: `limit.section` says where the Settings page shows it (`runs`, `program_size` or `data_sizes`) and
+`limit.evidence` what backs its range and default: `measured` (an `evidence/` file, the day it was checked and a note),
+`source` (a URL or repository path, the day and a note) or `unproven` (how it will be measured). The note and measure
+words are catalogue text keys (`note_key`, `measure_key`), checked as every text key is. The fifteen run budgets
+(`logic.step_budget` to `logic.max_fan_out`) keep their ranges and defaults and are unproven. Four data limits are new,
+scope system: `data.list_items` (items in a list or entries in a map, 1 to 249,999, default 2,499, measured in
+`evidence/BRN-0161/list-measurements.md`), `data.text_bytes` (1 to 16,384), `data.file_bytes` (1 to 1,048,576) and
+`data.folder_files` (1 to 1,000), each unproven with today's number as its default and most.
+
+A size bound in a value type (a text's `max_bytes`, a list's `max_items`, a map's `max_entries`) is a whole number or
+names a limit, `{"limit": "data.list_items"}`, and the schema's own 1,024 and 16,384 ceilings are gone. capc gives a
+named limit the world's value of that setting and refuses a capsule's own number above the world's `data.list_items`
+(lists, maps and a use with each) or `data.text_bytes` (texts), naming it (`T_LIMIT`); a name that isn't a whole-number
+limit is refused the same way. The world's value is, for now, the newest stored system value for every capsule (`"*"`),
+else the default, as `logic.max_nodes` and the other run budgets are read today. A port the catalogue names a limit on
+carries that value in the image, so the runtime and the app see a number; the runtime reads a limit a declaration
+names as the shipped default until step 4. Core 35 names `data.folder_files` on `folder.listed`'s files.
+
+A limit's world value has one place, `platform.settings`: a world-level group capsule (ARC-0007 point 1). Core 35's
+group type turns every limit setting on after `"group:logic": "off"`, and `A_LIMIT_PLACE` refuses a limit setting's
+value on any other group. A second `platform.settings` is refused as declared twice (`R_DUPLICATE`). The world-wide
+stored rows (`"*"`) still hold today's values until step 4 moves them into `platform.settings`, so they are not refused
+yet. [limit_settings.rs](../crates/capsule-compiler/tests/limit_settings.rs) proves each refusal with a case that passes
+beside it, and [list-over-limit.json](examples/invalid/list-over-limit.json) and
+[limit-on-group.json](examples/invalid/limit-on-group.json) are the refused examples.
+
+Core 35 also drops a family's `max_members`, which nothing read, and the ceilings on a loop's `max_iterations`, a use
+with each's `max_items`, a plain wait's `duration_ms` and a cache's `max_age_ms` (the run budgets bound the first three;
+the last bounded no resource).
 
 #### Adding a setting catalogue release
 
