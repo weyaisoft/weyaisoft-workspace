@@ -6,9 +6,9 @@
         "value": {
           "schema": "capsuleer/setting-value@1",
           "capsule": "*",
-          "setting": "logic.max_nodes",
+          "setting": "logic.queue_policy",
           "scope": "system",
-          "value": 801,
+          "value": "drop_newest",
           "revision": 2,
           "changed_ms": 1793010000000,
           "changed_by": "spec"

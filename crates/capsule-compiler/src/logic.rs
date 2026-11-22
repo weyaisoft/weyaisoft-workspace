@@ -332,25 +332,11 @@ impl<'a> Logic<'a> {
     fn exits(&self, id: &str) -> Vec<String> {
         exits(self.w, self.op(id))
     }
+    /// A run budget for one capsule (REQ-0010 point 3, ARC-0007 point 5): the world's value, platform.settings's own,
+    /// combined with what the capsule or its owner declares by the smaller value (the larger floor for
+    /// logic.min_period_ms); with no world value, the declaration, type default or catalogue default.
     fn limit(&self, c: &Value, setting: &str, parents: &[&Value]) -> f64 {
         let scopes: Vec<_> = std::iter::once(c).chain(parents.iter().copied()).collect();
-        let mut current: BTreeMap<&str, &Value> = BTreeMap::new();
-        for e in &self.w.values {
-            let v = &e.value;
-            let target = s(&v["capsule"]);
-            if v["setting"] != setting
-                || v["scope"] != "system"
-                || (target != "*" && !scopes.iter().any(|c| s(&c["id"]) == target))
-            {
-                continue;
-            }
-            if current
-                .get(target)
-                .is_none_or(|old| integer(&v["revision"]) > integer(&old["revision"]))
-            {
-                current.insert(target, v);
-            }
-        }
         let combine = |a: f64, b: f64| {
             if setting == "logic.min_period_ms" {
                 a.max(b)
@@ -358,10 +344,7 @@ impl<'a> Logic<'a> {
                 a.min(b)
             }
         };
-        let system = current
-            .values()
-            .filter_map(|v| integer(&v["value"]))
-            .reduce(combine);
+        let system = super::limits::held(self.w, setting);
         let declaration = scopes.iter().find_map(|c| c["values"].get(setting));
         let default = scopes.iter().find_map(|c| {
             self.w
@@ -2644,12 +2627,13 @@ mod tests {
         assert!(got.contains(&"L_SCRIPT_USE_OWNER"), "a program's use of a script: got {got:?}");
     }
     #[test]
-    fn system_limits_use_latest_records_and_combine_targets() {
+    fn the_world_limit_is_platform_settings_and_combines_with_a_declaration() {
+        // REQ-0010 step 4: the world's value is platform.settings's own; a stored system row is no longer read.
         let (mut w, schemas) = world();
-        for (target, revision, value) in [("*", 1, 5), ("*", 2, 4), ("runrules.p", 1, 3)] {
-            w.values.push(super::super::Entry { path:"system".into(),
-                value:json!({"capsule":target,"scope":"system","setting":"logic.max_nodes","revision":revision,"value":value}) });
-        }
+        w.tables.get_mut("capsule").unwrap().insert("platform.settings".into(), super::super::Entry { path:"platform".into(),
+            value:json!({"id":"platform.settings","type":{"id":"group","version":1},"values":{"logic.max_nodes":3}}) });
+        w.values.push(super::super::Entry { path:"system".into(),
+            value:json!({"capsule":"*","scope":"system","setting":"logic.max_nodes","revision":1,"value":1}) });
         let ports = types::check(&w, &schemas, &mut vec![]);
         let logic = Logic::new(&w, &schemas, &ports);
         let mut c = logic.cap("runrules.p").clone();

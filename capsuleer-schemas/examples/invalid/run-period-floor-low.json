@@ -1,10 +1,29 @@
 {
-  "schema": "capsuleer/setting-value@1",
-  "capsule": "*",
-  "setting": "logic.min_period_ms",
-  "scope": "system",
-  "value": 0,
+  "schema": "capsuleer/capsule@1",
+  "id": "platform.settings",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
   "revision": 1,
-  "changed_ms": 1793059200000,
-  "changed_by": "builder"
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "capsule.rooms.main.title",
+    "intent": "Example: the world's shortest timer period, below its range.",
+    "description": "platform.settings holds the world's value of each platform limit (REQ-0010); here logic.min_period_ms is below its range."
+  },
+  "values": {
+    "placement.shown": false,
+    "logic.min_period_ms": 0
+  },
+  "origin": {
+    "made_by": {
+      "kind": "system",
+      "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+  }
 }

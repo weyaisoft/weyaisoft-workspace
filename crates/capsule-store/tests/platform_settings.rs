@@ -15,15 +15,15 @@ fn package(path: &str) -> Value {
     serde_json::from_str(&std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()))).unwrap()
 }
 /// A blank world's app root holding a world variable, `blank.kept`, a list of whole numbers as long as data.list_items
-/// allows (it names the limit), and declared lists `blank.held` of at most `declared` items.
+/// allows (it names the limit), and declared lists `blank.held` of at most `declared` items. Neither declares its port:
+/// a declared port naming a limit is refused today (issue 987), and the port comes from the op's value type.
 fn kept(declared: u64) -> Vec<Value> {
     let variable = |id: &str, vt: Value, value: Value| json!({"schema":"capsuleer/capsule@1","id":id,"type":{"id":"variable","version":1},
         "revision":1,"owner":{"kind":"agent","id":"claude"},"origin":{"made_by":{"kind":"agent","id":"claude"},"created_ms":SAVED_MS},
         "text":{"title_key":"blank.app.title","intent":"A kept list in the platform settings tests.",
             "description":"A world variable whose kept value the platform settings tests size against data.list_items."},
         "home":{"capsule":"blank.app","host":"logic"},
-        "logic":{"op":{"name":"variable","value_type":vt.clone(),"value":value,"lifetime":"world","audience":"shared"}},
-        "ports":[{"name":"value","direction":"out","value_type":vt}]});
+        "logic":{"op":{"name":"variable","value_type":vt,"value":value,"lifetime":"world","audience":"shared"}}});
     let list = |max: Value| json!({"kind":"list","item":{"kind":"int","min":0,"max":9},"max_items":max});
     vec![variable("blank.kept", list(json!({"limit":"data.list_items"})), json!([])),
          variable("blank.held", list(json!(declared)), json!([]))]

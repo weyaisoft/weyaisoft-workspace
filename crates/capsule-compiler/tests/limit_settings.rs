@@ -107,23 +107,6 @@ fn a_list_or_text_declared_above_the_worlds_limit_is_refused_naming_it() {
 }
 
 #[test]
-fn the_worlds_value_of_a_limit_is_its_stored_system_value() {
-    // A world-wide stored value lowers data.list_items to 100: 100 items pass, 101 are refused naming 100.
-    let mut world = docs();
-    world.push(("value-list-items.json".into(), json!({"schema":"capsuleer/setting-value@1","capsule":"*","setting":"data.list_items",
-        "scope":"system","value":100,"revision":1,"changed_ms":1793010000000_i64,"changed_by":"owner"})));
-    assert!(check(&world, &[change(vec![declaring(list(json!(100)))])]).accepted());
-    let report = check(&world, &[change(vec![declaring(list(json!(101)))])]);
-    let refusal = refused_at(&report, "T_LIMIT", "tx.idea", ".state_fields.picks.max_items");
-    assert!(refusal.message.contains("data.list_items, which is 100"), "{}", refusal.message);
-    // A named limit takes that value too: a list naming it holds 100 items, not 101.
-    let mut held = declaring(list(json!({"limit":"data.list_items"})));
-    held["state_fields"]["picks"]["default"] = json!(vec![true; 101]);
-    let report = check(&world, &[change(vec![held])]);
-    refused_at(&report, "T_VALUE", "tx.idea", ".state_fields.picks.default");
-}
-
-#[test]
 fn a_use_each_over_more_items_than_the_list_limit_is_refused() {
     // The typeops example's program runs typeops.mapper once per item, over at most 4: it passes as written.
     let each = |max: i64| {

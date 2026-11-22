@@ -223,6 +223,15 @@ impl CheckCache {
                 readers.remove(&to); if readers.is_empty() { dependencies.remove(&from); }
             }
         }
+        // platform.settings put or deleted: every capsule reads it while it exists (World::dependencies).
+        if direct.contains(limits::PLATFORM) {
+            if accepted.world.table("capsule").get(limits::PLATFORM).is_some() {
+                let readers = dependencies.entry(limits::PLATFORM.to_string()).or_default();
+                readers.extend(accepted.world.table("capsule").keys().filter(|id| *id != limits::PLATFORM).cloned());
+            } else {
+                dependencies.remove(limits::PLATFORM);
+            }
+        }
         for id in &direct {
             let old = reads(old_world,id); let new = reads(&accepted.world,id);
             for name in old.difference(&new) {
@@ -476,10 +485,25 @@ impl World {
         if let Some(inherited) = types.get(s(&capsule["type"]["id"])) { names.extend(inherited.iter().cloned()); }
         names
     }
+    /// The app a capsule is in: the nearest capsule of type app on its home chain, itself included.
+    fn app_of(&self, id: &str) -> Option<String> {
+        let mut at = id.to_string();
+        let mut seen = BTreeSet::new();
+        while seen.insert(at.clone()) {
+            let c = self.get("capsule", &at)?;
+            if c["type"]["id"] == "app" { return Some(at); }
+            at = c["home"]["capsule"].as_str()?.to_string();
+        }
+        None
+    }
     fn dependency_unit(&self, id: &str, names: &BTreeSet<String>) -> BTreeSet<(String,String)> {
         let Some(entry) = self.table("capsule").get(id) else { return BTreeSet::new(); };
         let mut edges: BTreeSet<_> = names.iter().filter(|name| self.table("capsule").get(name).is_some()).map(|name| (name.clone(),id.into())).collect();
         for (_,other) in self.capsule_refs(&entry.value) { edges.insert((id.into(),other.clone())); edges.insert((other,id.into())); }
+        // REQ-0010 step 4: every capsule's checks read the platform limits, whose world values platform.settings holds.
+        if id != limits::PLATFORM && self.table("capsule").get(limits::PLATFORM).is_some() {
+            edges.insert((limits::PLATFORM.into(), id.into()));
+        }
         edges
     }
     fn dependencies(&self) -> BTreeMap<String, BTreeSet<String>> {
@@ -503,6 +527,13 @@ impl World {
                 graph.entry(id.clone()).or_default().insert(other.clone());
                 graph.entry(other).or_default().insert(id.clone());
             }
+        }
+        // REQ-0010 step 4 (ARC-0007 point 5): every capsule's checks read the platform limits (run budgets, declared
+        // sizes, the catalogue ports that name a limit), so each depends on platform.settings, which holds their world
+        // values: a change to it checks them all again.
+        if self.table("capsule").get(limits::PLATFORM).is_some() {
+            let readers = graph.entry(limits::PLATFORM.to_string()).or_default();
+            readers.extend(self.table("capsule").keys().filter(|id| *id != limits::PLATFORM).cloned());
         }
         graph
     }
@@ -2381,6 +2412,8 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
+        // REQ-0010 step 4: the catalogue's ports that name a limit take its new world value.
+        if touched.contains(limits::PLATFORM) { limits::resolve_catalogue(&mut trial); }
         stored_adopted(&adopted, documents, &touched, &w, &trial, schemas, &mut errors);
         types_revised(d, path, &w, &mut trial, &mut errors);
         themes_revised(d, path, &w, &mut trial, &mut errors);
@@ -3269,13 +3302,21 @@ fn held_rows(rows: &HeldRows, d: &Value, path: &str, sound: &[(usize, &Value)], 
     }
     // The encoded address sorts by capsule first. Seek directly to each changed capsule's range, instead of
     // scanning unrelated profiles/capsules. A new value cannot hide an incompatible held row: reset it explicitly.
-    let touched = sound.iter().map(|(i, entry)| (s(&entry["capsule"]["id"]), format!("{path}.put[{i}]")))
-        .chain(list(&d["delete"]).iter().enumerate().map(|(i, entry)| (s(&entry["id"]), format!("{path}.delete[{i}]"))));
-    for (id, p) in touched {
-        let prefix = format!("[{},", json!(id));
+    let touched: Vec<(&str, String)> = sound.iter().map(|(i, entry)| (s(&entry["capsule"]["id"]), format!("{path}.put[{i}]")))
+        .chain(list(&d["delete"]).iter().enumerate().map(|(i, entry)| (s(&entry["id"]), format!("{path}.delete[{i}]")))).collect();
+    // REQ-0010 step 4 (ARC-0007 point 7): a change to platform.settings changes the world's limits, which every kept
+    // value's declared type may name, so every held row is checked against it, and a refusal names the app keeping it.
+    let platform = touched.iter().find(|(id, _)| *id == limits::PLATFORM).map(|(_, p)| p.clone());
+    let ranges: Vec<(Option<&str>, String)> = match &platform {
+        Some(p) => vec![(None, p.clone())],
+        None => touched.iter().map(|(id, p)| (Some(*id), p.clone())).collect(),
+    };
+    for (id, p) in ranges {
+        let prefix = id.map_or(String::new(), |id| format!("[{},", json!(id)));
         for (key, held) in (rows.rows)(w).range(prefix.clone()..).take_while(|(key,_)| key.starts_with(&prefix)) {
             if removed.contains(key) { continue; }
             let row = &held.value;
+            let id = (rows.owner)(row);
             let Some(declaration) = (rows.declaration)(trial, row, &p, errors) else { continue; };
             let name = (rows.name)(row);
             let mut invalid_types = vec![];
@@ -3283,7 +3324,12 @@ fn held_rows(rows: &HeldRows, d: &Value, path: &str, sound: &[(usize, &Value)], 
             types::value(trial, schemas, &declaration["value_type"], &row["value"], id,
                 &format!("{p}.value"), &mut invalid_types, &mut values);
             trial.value_refs(&declaration["value_type"], &row["value"], id, &format!("{p}.value"), schemas, &mut invalid_refs);
-            for e in invalid_types.iter_mut().chain(&mut invalid_refs) { e.message.push_str(&format!(" ({noun} {name})")); }
+            let kept_by = match (&platform, trial.app_of(id)) {
+                (Some(_), Some(app)) => format!(", kept by the app {app}, so {} can't go under it", limits::PLATFORM),
+                (Some(_), None) => format!(", so {} can't go under it", limits::PLATFORM),
+                _ => String::new(),
+            };
+            for e in invalid_types.iter_mut().chain(&mut invalid_refs) { e.message.push_str(&format!(" ({noun} {name}{kept_by})")); }
             type_errors.extend(invalid_types);
             errors.extend(invalid_refs);
         }

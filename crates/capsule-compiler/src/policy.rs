@@ -455,6 +455,7 @@ pub(super) fn value_unit(w: &World, e: &Entry, errors: &mut Vec<Diagnostic>) {
     let v = &e.value;
     let id = s(&v["capsule"]);
     let key = s(&v["setting"]);
+    super::limits::stored(w, v, &e.path, errors);
     if let Some(d) = w.get("setting", key) {
         if v["scope"] != "override" && !list(&d["scopes"]).contains(&v["scope"]) {
             issue(
