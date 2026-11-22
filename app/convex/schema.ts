@@ -25,11 +25,11 @@ export default defineSchema({
     .index('by_key', ['id']),
   setting_value: defineTable({
     id: v.string(), document: v.number(), capsule: v.string(), setting: v.string(), scope: v.string(),
-    person: optionalText, locale: optionalText, revision: v.number(), body: v.string(),
+    person: optionalText, locale: optionalText, revision: v.number(), body: big,
   }).index('by_key', ['id']),
-  stored_person_state: defineTable({ id: v.string(), profile: v.string(), capsule: v.string(), field: v.string(), revision: v.number(), value: v.string() })
+  stored_person_state: defineTable({ id: v.string(), profile: v.string(), capsule: v.string(), field: v.string(), revision: v.number(), value: big })
     .index('by_key', ['id']).index('by_profile', ['profile']),
-  stored_lasting: defineTable({ id: v.string(), profile: v.string(), variable: v.string(), instance: v.string(), revision: v.number(), value: v.string() })
+  stored_lasting: defineTable({ id: v.string(), profile: v.string(), variable: v.string(), instance: v.string(), revision: v.number(), value: big })
     .index('by_key', ['id']).index('by_profile', ['profile']),
   change_set_log: defineTable({ revision: v.number(), name: v.string(), made_by: v.string(), saved_ms: v.number(), change_set: big })
     .index('by_revision', ['revision']),

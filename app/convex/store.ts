@@ -176,8 +176,18 @@ export const kick_jobs = internalMutation({
 // Goal 28e (BRN-0041): file content, kept once by the SHA-256 of its bytes in Convex file storage, beside the capsule
 // store. put_file keeps the content of a file the person picked, or one a run wrote for save_file, and gives its hash;
 // read_file gives the content kept under a hash. Both take the access key, so nothing kept is readable without it, and
-// no storage URL ever leaves the store. Content is text of at most 1 MiB, the size a file handle allows.
-const MAX_FILE_BYTES = 1_048_576
+// no storage URL ever leaves the store. Content is text of at most data.file_bytes, the world's value (REQ-0010 step 4):
+// platform.settings's own value, else the catalogue default the latest image lists on it.
+export const file_bytes = internalQuery({ args: {}, handler: async (ctx): Promise<number> => {
+  const settings = await ctx.db.query('capsule').withIndex('by_key', q => q.eq('id', 'platform.settings')).unique()
+  const own = settings ? (JSON.parse(settings.body) as { values?: Record<string, unknown> }).values?.['data.file_bytes'] : undefined
+  if (typeof own === 'number') return own
+  const image = (await readTables(ctx.db, 'app_image')).image as { image?: string } | null
+  const layers = image?.image ? JSON.parse(image.image)?.capsules?.['platform.settings']?.settings?.['data.file_bytes']?.layers : undefined
+  const fallback = layers?.catalogue_default?.value
+  if (typeof fallback !== 'number') throw new ConvexError('The store has no image listing data.file_bytes yet, so it keeps no file.')
+  return fallback
+} })
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('')
 const keptFile = (ctx: QueryCtx, hash: string) => ctx.db.query('file').withIndex('by_hash', q => q.eq('hash', hash)).first()
 export const file_by_hash = internalQuery({ args: { hash: v.string() }, handler: (ctx, { hash }) => keptFile(ctx, hash) })
@@ -190,7 +200,8 @@ export const keep_file = internalMutation({ args: { hash: v.string(), size: v.nu
 export const put_file = action({ args: { ...KEY, content: v.string() }, handler: async (ctx, args) => {
   const { content } = unlock(args) as { content: string }
   const bytes = new TextEncoder().encode(content)
-  if (bytes.length > MAX_FILE_BYTES) throw new ConvexError(`A file holds at most ${MAX_FILE_BYTES} bytes; this one has ${bytes.length}.`)
+  const most = await ctx.runQuery(internal.store.file_bytes, {})
+  if (bytes.length > most) throw new ConvexError(`A file holds at most data.file_bytes, ${most} bytes in this world; this one has ${bytes.length}.`)
   const hash = hex(await crypto.subtle.digest('SHA-256', bytes))
   if (!await ctx.runQuery(internal.store.file_by_hash, { hash })) {
     const storage = await ctx.storage.store(new Blob([bytes], { type: 'text/plain' }))
