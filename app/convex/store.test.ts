@@ -307,7 +307,7 @@ test('only the revision notice and the module\'s answers are public; the owner r
     [string, { isPublic?: boolean; isInternal?: boolean; exportArgs(): string }][]
   // Each public one but the notice takes the access key.
   expect(functions.filter(([, f]) => f.isPublic && !('key' in JSON.parse(f.exportArgs()).value)).map(([n]) => n)).toEqual(['read_world_revision'])
-  expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'keep_file', 'kick_jobs', 'owner_tables', 'run_job', 'run_jobs'])
+  expect(functions.filter(([, f]) => f.isInternal).map(([n]) => n).sort()).toEqual(['file_by_hash', 'file_bytes', 'keep_file', 'kick_jobs', 'owner_tables', 'run_job', 'run_jobs'])
   expect(functions.filter(([, f]) => f.isPublic).map(([n]) => n).sort()).toEqual(['adopt_shipped_core', 'app_image', 'apply_change_set',
     'apply_command', 'client_world', 'effect_requests', 'history', 'image_as_of', 'lasting', 'live_history_as_of', 'load_world_batch',
     'person_state', 'put_file', 'read_file', 'read_store_audit', 'read_world_revision', 'record_live_state', 'request_effects',
