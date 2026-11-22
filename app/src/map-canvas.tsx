@@ -699,7 +699,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     const title = op === 'add_step' ? say(`cas.operation.made.step.${making.does}.title`, { capsule: titleOf(image, locale, target) }) : name
     // A step has no name field: what it is called (its title) names it in the intent it is held with.
     const why = { name: title, type: typeName, parent: titleOf(image, locale, zoom) }
-    const intent = say('cas.map.canvas.made.intent', why).slice(0, 160), description = say('cas.map.canvas.made.description', why).slice(0, 1000)
+    const intent = say('cas.map.canvas.made.intent', why), description = say('cas.map.canvas.made.description', why)
     const kind = VARIABLE_KINDS[making.kind]
     const args = op === 'add_step' ? { script: zoom, step: { do: making.does, capsule: target }, settings }
       : op === 'add_rule' ? { [isProgram(image.capsules[zoom]) ? 'program' : 'script']: zoom, name, op: { name: making.op }, intent, description, settings }
@@ -943,7 +943,7 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     setAlert(undefined)
     const names = { from: titleOf(image, locale, from), to: titleOf(image, locale, to), relation: relationWord(relation), parent: titleOf(image, locale, zoom) }
     const name = say('cas.map.canvas.link.name', names)
-    const intent = say('cas.map.canvas.link.intent', names).slice(0, 160), description = say('cas.map.canvas.link.description', names).slice(0, 1000)
+    const intent = say('cas.map.canvas.link.intent', names), description = say('cas.map.canvas.link.description', names)
     const key = `${PENDING}${++counter.current}`, link: CanvasLink = { id: key, from, to, relation }
     let given: (id: string | undefined) => void = () => {}
     creations.current.set(key, new Promise(resolve => { given = resolve }))

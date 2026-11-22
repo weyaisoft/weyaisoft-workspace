@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useFileEffects, type FileEffects } from './file-effects'
-import { placement, setting, type AppImage } from './image'
+import { placement, setting, type AppImage, worldLimit } from './image'
 import type { SignalControls } from './signals'
 import type { StoreAddress } from './store'
 import { said as catalogue } from './words'
@@ -48,7 +48,8 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
   const word = (key: string) => now.current.image.text[now.current.locale]?.[key]?.text ?? key
   const said = (text: string, capsule = '') => setNotices(previous => [...previous,
     { key: ++keys.current, text, capsule, level: levelOf(now.current.image, capsule) }])
-  const files = useFileEffects(runtime, address, key => now.current.image.text[now.current.locale]?.[key]?.text ?? catalogue(key), text => said(text), requestsChanged)
+  const files = useFileEffects(runtime, address, key => now.current.image.text[now.current.locale]?.[key]?.text ?? catalogue(key), text => said(text), requestsChanged,
+    id => worldLimit(now.current.image, id))
   const filesNow = useRef(files)
   filesNow.current = files
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {

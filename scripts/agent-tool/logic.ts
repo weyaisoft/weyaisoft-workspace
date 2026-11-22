@@ -147,9 +147,9 @@ function variableFor(draft: Draft, target: Json, part: string | undefined): Json
   const name = titleOf(draft.world, target)
   const variable = draft.add(draft.freeId(`${target.id}.shown`), 'variable', { capsule: app.id, host: 'logic' },
     draft.say('cas.operation.made.shown.title', { capsule: name }, `${name} shown`),
-    draft.say('cas.operation.made.shown.intent', { capsule: name }, `Whether ${name} is shown; logic sets it.`).slice(0, 160),
+    draft.say('cas.operation.made.shown.intent', { capsule: name }, `Whether ${name} is shown; logic sets it.`),
     draft.say('cas.operation.made.shown.description', { capsule: name },
-      `True while ${target.id} is drawn; a script's set step makes it false to hide it and true to show it again.`).slice(0, 1000),
+      `True while ${target.id} is drawn; a script's set step makes it false to hide it and true to show it again.`),
     { logic: { op: { name: 'variable', value_type: BOOL, value: true, lifetime: 'device', audience: 'shared' } } })
   draft.edit(target.id, next => {
     next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== 'shown'), { name: 'shown', direction: 'in', value_type: BOOL }]
@@ -197,13 +197,13 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json, b
     const step = draft.edit(id, next => {
       next.logic = { op }
       if (ports) next.ports = ports; else delete next.ports
-      next.text = { ...next.text, intent: says.slice(0, 160) }
+      next.text = { ...next.text, intent: says }
     })
     // Its title says what it now does, as a new step's would.
     if (step.text?.title_key) draft.text[step.text.title_key] = title
   } else {
-    draft.add(id, 'step', home, title, says.slice(0, 160),
-      draft.say('cas.operation.made.step.description', { script: draft.title(scriptId), intent: says }, `A step of ${scriptId}. ${says}`).slice(0, 1000),
+    draft.add(id, 'step', home, title, says,
+      draft.say('cas.operation.made.step.description', { script: draft.title(scriptId), intent: says }, `A step of ${scriptId}. ${says}`),
       { logic: { op }, ...(ports ? { ports } : {}), ...body })
   }
   // Fed from a port in the script: a wire, and no constant of its own.
@@ -217,8 +217,8 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json, b
   const rule = draft.freeId(`${id}.value`)
   const fixed = { step: title, port, value: JSON.stringify(value) }
   draft.add(rule, 'rule', home, draft.say('cas.operation.made.value.title', fixed, `${title} value`),
-    draft.say('cas.operation.made.value.intent', fixed, `The fixed ${port} the ${title} step takes.`).slice(0, 160),
-    draft.say('cas.operation.made.value.description', fixed, `A constant wired into ${id}'s ${port} port: ${JSON.stringify(value)}.`).slice(0, 1000),
+    draft.say('cas.operation.made.value.intent', fixed, `The fixed ${port} the ${title} step takes.`),
+    draft.say('cas.operation.made.value.description', fixed, `A constant wired into ${id}'s ${port} port: ${JSON.stringify(value)}.`),
     { logic: { op: { name: 'const', value_type: valueType, value } }, ports: [{ name: 'out', direction: 'out', value_type: valueType }] })
   draft.edit(scriptId, next => {
     next.wires = [...(next.wires ?? []), { from: { capsule: rule, port: 'out' }, to: { capsule: id, port } }]
@@ -247,8 +247,8 @@ function addTrigger(draft: Draft, scriptId: string, op: Json) {
   const from = source === undefined ? '' : titleOf(draft.world, capsule(draft.world, source)), started = { script: draft.title(scriptId), heard: what }
   draft.add(id, 'step', { capsule: scriptId, host: 'steps' },
     source === undefined ? draft.say('cas.operation.made.trigger.start', {}, 'start') : draft.say('cas.operation.made.trigger.on', { capsule: from }, `on ${from}`),
-    draft.say('cas.operation.made.trigger.intent', started, `Starts ${scriptId} on ${what}.`).slice(0, 160),
-    draft.say('cas.operation.made.trigger.description', started, `The trigger step of ${scriptId}: ${what} starts a run, which goes on to its first step.`).slice(0, 1000),
+    draft.say('cas.operation.made.trigger.intent', started, `Starts ${scriptId} on ${what}.`),
+    draft.say('cas.operation.made.trigger.description', started, `The trigger step of ${scriptId}: ${what} starts a run, which goes on to its first step.`),
     { logic: { op } })
   return id
 }

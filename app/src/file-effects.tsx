@@ -25,13 +25,21 @@ import type { Screen } from './dialog'
 import { loadEffectRequests, putFile, readFile, requestEffects, settleRequest, type EffectRequest, type StoreAddress } from './store'
 import { failure, fill, said } from './words'
 
-// The most bytes a file holds: a file handle's size allows no more (core catalogue, file.opened).
-export const MAX_FILE_BYTES = 1_048_576
 export interface FileHandle { name: string; type: string; size: number; hash: string }
 type Word = (key: string) => string
 
 const hex = (bytes: ArrayBuffer) => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('')
 export const contentHash = async (text: string) => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
+// The most characters a failed save's reason keeps: the run-time error reason's maxLength in value-types.schema.json,
+// which an effect request's reason copies (survey D12; naming data.text_bytes there is issue 985).
+const REASON_CHARS = 200
+// A reason within REASON_CHARS: one longer is cut and says so (REQ-0010 point 4).
+export function reasonOf(reason: string) {
+  const chars = [...reason]
+  if (chars.length <= REASON_CHARS) return reason
+  const note = ` … (cut at ${REASON_CHARS} characters)`
+  return chars.slice(0, REASON_CHARS - note.length).join('') + note
+}
 // Text cut to a number of UTF-8 bytes at a character's edge.
 function bytesOf(text: string, max: number) {
   let out = ''
@@ -97,8 +105,6 @@ export function pickFile(accept: string): Promise<File | undefined> {
     input.click()
   })
 }
-// The most files folder.listed carries, the first by name (core catalogue).
-export const MAX_FOLDER_FILES = 1000
 // A name that is one file directly in a folder: not empty, not . or .., and no path separator or NUL, so it can reach
 // nothing in a folder inside it or above it. The browser refuses such names too; this says so before asking.
 export const plainName = (name: string) => name.length > 0 && name !== '.' && name !== '..' && !/[/\\\0]/.test(name)
@@ -108,15 +114,17 @@ export function pickFolder(): Promise<FolderHandle | undefined> {
   if (typeof pickers.showDirectoryPicker !== 'function') return Promise.reject(failure('cas.files.no_folder_picker'))
   return pickers.showDirectoryPicker({ mode: 'read' }).catch(error => { if (aborted(error)) return undefined; throw error })
 }
-// The files directly in a folder, by name, the first MAX_FOLDER_FILES: name, type and size; folders in it are left out.
-export async function listFolder(folder: FolderHandle) {
+// The files directly in a folder, by name, the first `most` (the world's data.folder_files): name, type and size; folders
+// in it are left out. `cut` says the folder held more, so the listing is reported as part of it, never cut silently.
+export async function listFolder(folder: FolderHandle, most: number) {
   const files: { name: string; type: string; size: number }[] = []
   for await (const entry of folder.values()) {
     if (entry.kind !== 'file' || !entry.getFile) continue
     const file = await entry.getFile()
     files.push({ name: bytesOf(entry.name, 255), type: bytesOf(file.type, 255), size: file.size })
   }
-  return files.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0).slice(0, MAX_FOLDER_FILES)
+  files.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+  return { files: files.slice(0, most), cut: files.length > most }
 }
 
 // The file the person picks to save to, as what writes text to it, or discards it when nothing will be: undefined when
@@ -198,8 +206,10 @@ export interface FileEffects {
   approved: number
 }
 // changed is told once a save has settled, so another list of the profile's requests (the command line's) reads again.
+// limit gives the world's value of a platform limit (image.ts worldLimit): data.file_bytes bounds a file opened,
+// data.folder_files a folder's listing (REQ-0010 step 4).
 export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAddress | undefined, word: Word,
-  notice: (text: string) => void, changed?: () => void): FileEffects {
+  notice: (text: string) => void, changed?: () => void, limit: (id: string) => number = () => Infinity): FileEffects {
   const [pending, setPending] = useState<Pending[]>([])
   const [busy, setBusy] = useState<number>()
   const [ready, setReadyState] = useState<Ready[]>([])
@@ -210,8 +220,8 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   const local = useRef<{ next: number; requests: EffectRequest[] }>({ next: 1, requests: [] })
   // BRN-0141: the folders the person granted, by the group capsule each was picked for; gone when the page goes.
   const grants = useRef(new Map<string, FolderHandle>())
-  const now = useRef({ runtime, address, word, notice, changed })
-  now.current = { runtime, address, word, notice, changed }
+  const now = useRef({ runtime, address, word, notice, changed, limit })
+  now.current = { runtime, address, word, notice, changed, limit }
 
   // The profile's saves awaiting approval, read again after each change; each one's content is read once, by its hash.
   const reread = useCallback(async () => {
@@ -251,7 +261,8 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
 
   const opened = async (capsule: string, file: File) => {
     const { word, notice, address } = now.current
-    if (file.size > MAX_FILE_BYTES) { notice(`${word('cas.files.too_big')} ${file.name}`); return }
+    const most = now.current.limit('data.file_bytes')
+    if (file.size > most) { notice(`${fill(word('cas.files.too_big'), { bytes: most })} ${file.name}`); return }
     const text = textOf(await file.arrayBuffer())
     if (text === undefined) { notice(`${word('cas.files.not_text')} ${file.name}`); return }
     const hash = await contentHash(text)
@@ -324,7 +335,7 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     void (async () => {
       const { word, notice } = now.current
       const failed = async (reason: string) => { try { await settle(item.request, 'failed', reason, item.address) } catch { /* the notice says it wasn't saved */ } }
-      const why = (error: unknown) => (error as Error).message.slice(0, 200) || said('cas.files.reason.unwritten')
+      const why = (error: unknown) => reasonOf((error as Error).message) || said('cas.files.reason.unwritten')
       try {
         let target: SaveTarget | undefined
         try { target = await picked } catch (error) { notSaved(error); await failed(why(error)); return }
@@ -351,7 +362,7 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
     void (async () => {
       const { word, notice, address } = now.current
       const failed = async (reason: string) => { try { await settle(requestId, 'failed', reason, address) } catch { /* the notice says it wasn't saved */ } }
-      const why = (error: unknown) => (error as Error).message.slice(0, 200) || said('cas.files.reason.unwritten')
+      const why = (error: unknown) => reasonOf((error as Error).message) || said('cas.files.reason.unwritten')
       try {
         if (!granted || !asked) {
           const reason = said(granted ? 'cas.files.reason.not_a_name' : 'cas.files.reason.not_granted')
@@ -382,8 +393,10 @@ export function useFileEffects(runtime: BarRuntime | undefined, address: StoreAd
   // BRN-0141: lists a granted folder's files into the scripts that start on folder.listed.
   const listed = async (folder: string, granted: FolderHandle) => {
     const { word, notice } = now.current
-    let files: Awaited<ReturnType<typeof listFolder>>
-    try { files = await listFolder(granted) } catch (error) { notice(`${word('cas.files.not_listed')} ${(error as Error).message}`); return }
+    const most = now.current.limit('data.folder_files')
+    let files: Awaited<ReturnType<typeof listFolder>>['files'], cut: boolean
+    try { ({ files, cut } = await listFolder(granted, most)) } catch (error) { notice(`${word('cas.files.not_listed')} ${(error as Error).message}`); return }
+    if (cut) notice(`${fill(word('cas.files.listed_part'), { most })} ${granted.name}`)
     if (!now.current.runtime?.raise?.('folder.listed', { capsule: folder, name: bytesOf(granted.name, 255), files }, true))
       notice(`${word('cas.files.no_session_folder')} ${granted.name}`)
   }

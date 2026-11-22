@@ -153,7 +153,7 @@ fn the_core_adoption_moves_stored_system_limit_values_into_platform_settings() {
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(baseline).to_string(), true).unwrap();
     assert!(!store.capsules.contains_key("platform.settings"));
-    hold_system_value(&mut store, "*", "data.list_items", 900, 1);
+    hold_system_value(&mut store, "*", "data.list_items", 2000, 1);
     hold_system_value(&mut store, "*", "logic.step_budget", 5000, 2);
     let before = store.metadata.revision;
     let outcome: Value = serde_json::from_str(&adopt_shipped_core(&mut store).unwrap()).unwrap();
@@ -164,13 +164,26 @@ fn the_core_adoption_moves_stored_system_limit_values_into_platform_settings() {
     assert_eq!(entry.made_by, Maker { kind: "system".into(), id: "capsuleer".into() });
     // platform.settings came from packages/platform with the values; no system limit row is left, the queue policy stays.
     let settings = capsule(&store, "platform.settings");
-    assert_eq!(settings["values"], json!({"placement.shown": false, "data.list_items": 900, "logic.step_budget": 5000}));
+    assert_eq!(settings["values"], json!({"placement.shown": false, "data.list_items": 2000, "logic.step_budget": 5000}));
     assert!(!store.settings.values().any(|row| row.scope == "system" && row.setting != "logic.queue_policy"), "{:?}", store.settings.keys());
     assert!(store.settings.values().any(|row| row.setting == "logic.queue_policy"));
     assert!(store.text.values().any(|t| t.key == "platform.settings.title"));
     // The world the move left passes a change to platform.settings, and a second adoption moves nothing.
-    let kept = set_limit(&mut store, "data.list_items", json!(900));
+    let kept = set_limit(&mut store, "data.list_items", json!(2000));
     assert!(kept.is_ok(), "the moved values are a world the compiler accepts: {kept:?}");
     let again: Value = serde_json::from_str(&adopt_shipped_core(&mut store).unwrap()).unwrap();
     assert_eq!(again, json!({"adopted": false, "core": again["core"]}));
+}
+
+#[test]
+fn a_moved_value_under_what_a_capsule_declares_refuses_the_adoption_and_writes_nothing() {
+    // The examples' folders capsule declares 1,000 items; a "*" row of 900 can't become the world's value.
+    let baseline: Vec<(String, String)> = embedded::WITH_EXAMPLES.iter().map(|(n, t)| (n.to_string(), t.to_string())).collect();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(baseline).to_string(), true).unwrap();
+    hold_system_value(&mut store, "*", "data.list_items", 900, 1);
+    let before = store.clone();
+    let error = adopt_shipped_core(&mut store).unwrap_err();
+    assert!(error.contains("T_LIMIT") && error.contains("binder.files") && error.contains("which is 900"), "{error}");
+    assert!(store == before, "a refused move writes nothing");
 }
