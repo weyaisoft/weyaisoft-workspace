@@ -151,8 +151,14 @@ impl Session<'_> {
             if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error, at }).is_some() { return refused(id,"duplicate effect stub"); }
         }
         let mut inputs = Inputs::new();
+        // test.schema.json can't name data.file_bytes in a JSON-schema length, so a file's bound is checked here (REQ-0010).
+        let file_bytes = crate::limit_default("data.file_bytes").unwrap_or(u64::MAX);
         for file in crate::list(&declaration["files"]) {
-            inputs = inputs.file(file.as_str().unwrap_or_default());
+            let file = file.as_str().unwrap_or_default();
+            if file.len() as u64 > file_bytes {
+                return refused(target, format!("a test file is {} bytes, more than data.file_bytes ({file_bytes})", file.len()));
+            }
+            inputs = inputs.file(file);
         }
         if let Some(recording) = declaration.get("recording").filter(|r| !r.is_null()) {
             let Some(at) = crate::value::integer(&recording["at"]) else { return refused(target,"test recording needs the run's start time (at)"); };

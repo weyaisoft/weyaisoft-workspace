@@ -103,3 +103,21 @@ fn the_spending_pages_folder_paths_pass_their_cas_test_capsules() {
         assert_eq!(report["status"], "pass", "{test}: {report}");
     }
 }
+
+/// REQ-0010: a test declaration's file is at most data.file_bytes long. test.schema.json can't name the setting in a
+/// JSON-schema length, so the test runner refuses a longer file, naming it; a file at the bound runs as before.
+#[test]
+fn a_test_file_longer_than_data_file_bytes_is_refused_naming_the_setting() {
+    let text: Json = serde_json::from_slice(include_bytes!("../../../app/cas-image.json")).unwrap();
+    let run = |size: usize| {
+        let mut json = text.clone();
+        let test = &mut json["capsules"]["cas.tests.spending.open"]["declaration"]["test"];
+        test["files"] = json!(["a".repeat(size)]);
+        let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+        Session::new(&image, "en-GB").run_test("cas.tests.spending.open")
+    };
+    let over = run(1_048_577);
+    assert_eq!(over["status"], "refused", "{over}");
+    assert!(over["refusal"]["reason"].as_str().unwrap().contains("more than data.file_bytes (1048576)"), "{over}");
+    assert_ne!(run(1_048_576)["status"], "refused");
+}

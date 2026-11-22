@@ -31,10 +31,10 @@
   ],
   "properties": {
     "files": {
-      "description": "Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content.",
+      "description": "Goal 28e: the content of each file the test's runs may read, as the host gives a run the files the person picked. A trigger payload's file handle names one by the SHA-256 of its content. A file is at most data.file_bytes long (REQ-0010): a JSON-schema length can't name a setting, so the test runner refuses a longer file, naming the setting.",
       "type": "array",
       "maxItems": 16,
-      "items": { "type": "string", "maxLength": 1048576 }
+      "items": { "type": "string" }
     },
     "bindings": {
       "description": "Fixed snapshots for every binding read in the target call graph; no live context, table, variable or setting is read.",
