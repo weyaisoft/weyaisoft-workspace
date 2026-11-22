@@ -136,3 +136,21 @@ The unchanged spec's `tests/abi.rs` calls the exported entry points natively, co
 hidden/visible/hidden sequence, script and program calls, refusals, malformed bytes and session
 isolation. Neither uses union or ranges branches. `tests/edges.rs` covers malformed input fields,
 state input parity and closing sessions.
+
+## Measurement
+
+A module built with the `measure` feature (the runtime's, `crates/capsule-runtime/README.md`,
+Measurement) also takes `"past_ceilings": true` on `open` (`Image::load_past_ceilings`) and
+`"unbudgeted": true` in `inputs` (no step, time, value or memory budget), and its `evaluate` and
+`run` replies carry `measured: {peak_bytes, largest_value}`. Build it into its own target folder under the ignored temp/,
+so the app's module, which never has the feature, isn't replaced:
+
+```sh
+cargo build -p capsule-runtime-wasm --features measure --target wasm32-unknown-unknown --release --offline --target-dir temp/target-measure
+node crates/capsule-runtime-wasm/measure.mjs --wasm temp/target-measure/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm --cases /tmp/claude-1000/lm-out
+```
+
+`measure.mjs` runs every case `tests/list_measure.rs` wrote to the cases folder, in a fresh instance
+each time, timing the `capr_call` the app's `src/runtime.ts` makes. Each case's steps, byte figures
+and outcomes must equal the native run's, or it lists the differences and exits 1. It writes
+`wasm.json` and `table.md` there.

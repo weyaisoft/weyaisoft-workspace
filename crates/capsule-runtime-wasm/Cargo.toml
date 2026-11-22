@@ -15,3 +15,7 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 [dev-dependencies]
 # tests/lifetimes.rs compiles its machine fixture through capc's test support, as capsule-runtime's tests do.
 capsule-compiler = { path = "../capsule-compiler" }
+
+[features]
+# Measurement only: the runtime's measure feature through the ABI (README, Measurement). The app's module never has it.
+measure = ["capsule-runtime/measure"]

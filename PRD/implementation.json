@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 158,
+  "revision": 159,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -1783,8 +1783,8 @@
         {
           "id": "REQ-0010",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "REQ-0010 accepted; TST-0006 still checks its revision"
+          "reviewed_revision": 4,
+          "review_note": "REQ-0010 revision 4 adds the list measurements' evidence only; its description is unchanged"
         }
       ],
       "history": [

@@ -108,6 +108,8 @@ mod digest;
 mod files;
 mod live;
 mod machine;
+#[cfg(feature = "measure")]
+pub mod measure;
 mod ops;
 mod queue;
 mod script;
@@ -538,6 +540,11 @@ impl Image {
         // malformed capsule is left out on its own (goal 6, REQ-0036): the rest of the image still runs.
         let mut left_out = BTreeMap::new();
         let given = shape(&mut json, &mut left_out)?;
+        Self::checked(json, given, left_out)
+    }
+    /// The image after its check against the app-image schema: `given` is the image as given when that check took
+    /// entries out (`json` is then what is left), and `left_out` says why each went.
+    fn checked(mut json: Json, given: Option<Json>, mut left_out: BTreeMap<String, Refusal>) -> Result<Self, Refusal> {
         static CATALOGUES: std::sync::OnceLock<(Json, Json)> = std::sync::OnceLock::new();
         let (core, catalogue) = CATALOGUES.get_or_init(|| (
             serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"),
@@ -890,6 +897,18 @@ pub struct Inputs {
     /// missing and times out only once it has passed.
     until: Option<i64>,
     trace: bool,
+    /// Measurement only (src/measure.rs): no step, time, value or memory budget.
+    #[cfg(feature = "measure")]
+    unbudgeted: bool,
+}
+impl Inputs {
+    /// Whether the run has no step, time, value or memory budget: only a measurement build's harness asks for that.
+    pub(crate) fn budgeted(&self) -> bool {
+        #[cfg(feature = "measure")]
+        return !self.unbudgeted;
+        #[cfg(not(feature = "measure"))]
+        true
+    }
 }
 impl Inputs {
     pub fn new() -> Self {
@@ -1259,6 +1278,11 @@ impl ByteBudget {
             };
             natural(&value).filter(|n| *n > 0).ok_or_else(|| Refusal::new("R_SETTING", format!("{root}: invalid {id}")))
         };
+        #[cfg(feature = "measure")]
+        crate::measure::start();
+        if !inputs.budgeted() {
+            return Ok(Self { value: u64::MAX, memory: u64::MAX, live: Default::default(), slots: BTreeMap::new(), failure: None });
+        }
         Ok(Self { value: limit("logic.value_bytes")?, memory: limit("logic.memory_bytes")?,
             live: Default::default(), slots: BTreeMap::new(), failure: None })
     }
@@ -1280,6 +1304,8 @@ impl ByteBudget {
         }
         let released: u64 = removed.values().filter(|(held,n)| std::rc::Rc::strong_count(held) == *n).map(|(held,_)| held.size).sum();
         let added: u64 = sizes.iter().filter(|(_,_,owner)| owner.is_none()).map(|(_,size,_)| *size).sum();
+        #[cfg(feature = "measure")]
+        crate::measure::admitted(self.live.get() - released + added, sizes.iter().map(|(_,size,_)| *size).max().unwrap_or(0));
         if self.live.get() - released + added > self.memory { return self.fail("memory_budget"); }
         Ok(sizes.into_iter().map(|(port,size,owner)| {
             let held = if size == 0 { vec![] } else { vec![owner.unwrap_or_else(|| {
